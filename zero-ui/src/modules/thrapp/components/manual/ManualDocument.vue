@@ -5,15 +5,17 @@ import "./manual.css";
 import { paintModes } from "./manual.utils";
 
 const props = defineProps<{ html: string; class?: string }>();
+const emit = defineEmits<{ rendered: [] }>();
 
 const article = useTemplateRef<HTMLElement>("article");
 
-onMounted(() => paintModes(article.value!));
-watch(
-  () => props.html,
-  () => paintModes(article.value!),
-  { flush: "post" },
-);
+const decorate = () => {
+  paintModes(article.value!);
+  emit("rendered");
+};
+
+onMounted(decorate);
+watch(() => props.html, decorate, { flush: "post" });
 </script>
 
 <template>
