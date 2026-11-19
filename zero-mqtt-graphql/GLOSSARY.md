@@ -46,7 +46,7 @@ The chain of fields from the root of the Query or Mutation tree to a Topic or Gr
 _Avoid_: Operation path, field path, topic name
 
 **Leaf**:
-The end of a GraphQL path, where a Topic or Group sits and its tree stops branching. Each tree builds its fields leaf by leaf: at a Query leaf to read the Topic or Group, at a Mutation leaf to set the Topic. A Leaf is a place in a tree, not the Topic in it.
+The end of a GraphQL path, where a Topic or Group sits and its tree stops branching. Each tree builds its fields leaf by leaf: at a Query leaf to read the Topic or Group, at a Mutation leaf to set the Topic, at a Subscription leaf to show the Topic in an event. A Leaf is a place in a tree, not the Topic in it.
 _Avoid_: Node, endpoint
 
 **Mount**:
@@ -69,3 +69,11 @@ _Avoid_: Set topic, command topic
 **Mutation tree**:
 The nested, write part of the GraphQL API built from Receive operations, laid out by the same rules as the Query tree.
 _Avoid_: Commands, setters
+
+**Subscription tree**:
+The nested, live part of the GraphQL API, laid out like the Query tree. A subscription first gets a snapshot of the Topics it selects, then an event per MQTT message on one of them that shows only that Topic, as cached; `null` in an event means "not in this event".
+_Avoid_: Live query, stream
+
+**Snapshot**:
+A subscription event showing every selected Topic as cached, also one without a value: the first event, and the one after the subscription fell behind and missed messages.
+_Avoid_: Initial value, full state

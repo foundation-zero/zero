@@ -25,7 +25,8 @@ use std::sync::Arc;
 use anyhow::{Context, bail};
 use async_graphql::Value as GraphQlValue;
 use async_graphql::dynamic::{
-    Directive, Enum, Field, FieldValue, Object, Scalar, Schema, SchemaBuilder, Type, TypeRef,
+    Directive, Enum, Field, FieldValue, Object, Scalar, Schema, SchemaBuilder, Subscription, Type,
+    TypeRef,
 };
 use async_graphql::{Name, PathSegment, ServerError};
 use log::{info, warn};
@@ -33,15 +34,20 @@ use log::{info, warn};
 use crate::graphql::mutations::{MutationResolver, equal_value};
 pub use crate::graphql::mutations::{Mutations, PublishFuture, Publisher};
 use crate::graphql::queries::QueryResolver;
+use crate::graphql::subscriptions::subscription_root;
 use crate::naming::{pascal_case_graphql_name, sanitize_to_graphql_name};
 use crate::{
-    api_model::{Api, EnumValue, FieldDef, FieldType, GraphqlPath, PathNode, TopicDef, Tree},
+    api_model::{
+        Api, Direction, EnumValue, FieldDef, FieldType, GraphqlPath, PathNode, Payload, TopicDef,
+        Tree,
+    },
     cache::TopicCache,
 };
 
 mod groups;
 mod mutations;
 mod queries;
+mod subscriptions;
 
 /// Build a dynamic GraphQL schema from the Specs' Query trees and the cache.
 ///
@@ -69,6 +75,10 @@ mod queries;
 /// Topics, which publishes through it. A Receive Topic with a State topic
 /// returns that topic's value once it shows the input; one without returns
 /// `Boolean!`.
+///
+/// The Subscription tree mirrors Query for its Topics: an event per MQTT
+/// message on a selected Topic, showing only that Topic (see
+/// [`subscriptions`]).
 pub fn build_schema(
     api: &Api,
     cache: &Arc<TopicCache>,
@@ -103,10 +113,12 @@ pub fn build_schema(
         None => None,
     };
 
+    let subscription = subscription_root(api, cache, &mut known_types)?;
+
     let schema_builder = Schema::build(
         query.type_name(),
         mutation.as_ref().map(Object::type_name),
-        None,
+        subscription.as_ref().map(Subscription::type_name),
     )
     .register(json_scalar())
     .register(date_time_scalar())
@@ -117,6 +129,7 @@ pub fn build_schema(
         .into_values()
         .chain([query.into()])
         .chain(mutation.map(Type::from))
+        .chain(subscription.map(Type::from))
         .fold(schema_builder, SchemaBuilder::register)
         .finish()
         .with_context(|| "Schema building failed")
@@ -259,6 +272,26 @@ fn object(name: &str, fields: Vec<Field>) -> Option<Object> {
     (!fields.is_empty()).then(|| fields.into_iter().fold(Object::new(name), Object::field))
 }
 
+/// The payload of `topic` when it can be read, through Query or
+/// Subscription: a Send operation with a payload that names a valid type.
+fn readable_payload(topic: &TopicDef) -> Option<&Payload> {
+    if topic.operation != Direction::Send {
+        return None;
+    }
+    let Some(payload) = topic.payload.as_ref() else {
+        warn!("Topic {} without payload, ignoring", topic.topic);
+        return None;
+    };
+    if payload.name.is_empty() {
+        warn!(
+            "Topic {} would create an invalid payload type, ignoring",
+            topic.topic
+        );
+        return None;
+    }
+    Some(payload)
+}
+
 /// Type name of what sits at `path` in the Query tree: `Query` plus the
 /// full path in PascalCase (`marpower.freshWater` →
 /// `QueryMarpowerFreshWater`). A branch is named exactly this; a Group's
@@ -309,6 +342,11 @@ fn payload_object(name_prefix: &str, name: &str, fields: &BTreeMap<String, Field
     types
 }
 
+/// The parent value of a `<Topic>` object without a value, such as a
+/// cleared Topic in a subscription event: its fields are `null`, without
+/// the errors a missing required field gives.
+pub(super) struct NoValue;
+
 /// One payload field on a `<Topic>` object: projects the raw field name
 /// from the object value returned by [`topic_query_field`]. A value the
 /// Spec rules out as missing or `null` resolves to `null` with an error,
@@ -330,6 +368,9 @@ fn payload_field(name_prefix: &str, name: &str, def: &FieldDef) -> Option<(Field
         let raw_name = raw_name.clone();
         let def = def.clone();
         async_graphql::dynamic::FieldFuture::new(async move {
+            if ctx.parent_value.downcast_ref::<NoValue>().is_some() {
+                return Ok(None);
+            }
             // async-graphql resolves a `null` element of a list of objects
             // as an object; that element is reported, its fields are not.
             let GraphQlValue::Object(parent) = ctx.parent_value.try_to_value()? else {

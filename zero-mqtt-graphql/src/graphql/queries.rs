@@ -2,12 +2,14 @@ use std::sync::Arc;
 
 use async_graphql::Value as GraphQlValue;
 use async_graphql::dynamic::{Field, TypeRef};
-use log::{info, warn};
+use log::info;
 
-use crate::api_model::{Direction, GraphqlPath, TopicDef, TopicKind};
+use crate::api_model::{GraphqlPath, TopicDef, TopicKind};
 use crate::cache::TopicCache;
 use crate::graphql::groups::register_group_queries;
-use crate::graphql::{Leaf, TreeResolver, non_null, payload_object, payload_type_name};
+use crate::graphql::{
+    Leaf, TreeResolver, non_null, payload_object, payload_type_name, readable_payload,
+};
 
 /// How the Query tree of Spec `spec` resolves.
 pub(super) struct QueryResolver<'a> {
@@ -16,25 +18,14 @@ pub(super) struct QueryResolver<'a> {
 }
 
 impl TreeResolver for QueryResolver<'_> {
-    /// The Query fields of `topic` at `path`. A Topic only a client can set
-    /// belongs to Mutation alone. Payload types are named after the Spec.
+    /// The Query fields of `topic` at `path`. Payload types are named after
+    /// the Spec.
     fn leaf(&self, segment: &str, path: &GraphqlPath, topic: &TopicDef) -> anyhow::Result<Leaf> {
         let &Self { spec, cache } = self;
-        if topic.operation != Direction::Send {
-            return Ok(Leaf::default());
-        }
-        info!("Building schema for topic {}", topic.topic);
-        let Some(payload) = topic.payload.as_ref() else {
-            warn!("Topic {} without payload, ignoring", topic.topic);
+        let Some(payload) = readable_payload(topic) else {
             return Ok(Leaf::default());
         };
-        if payload.name.is_empty() {
-            warn!(
-                "Topic {} would create an invalid payload type, ignoring",
-                topic.topic
-            );
-            return Ok(Leaf::default());
-        }
+        info!("Building schema for topic {}", topic.topic);
 
         match &topic.kind {
             TopicKind::Single => {
@@ -54,6 +45,15 @@ impl TreeResolver for QueryResolver<'_> {
     }
 }
 
+/// The cached payload of `topic`, or `None` when it has none.
+pub(super) fn cached_value(
+    topic: &str,
+    cache: &TopicCache,
+) -> async_graphql::Result<Option<GraphQlValue>> {
+    let value = cache.get(topic).map(GraphQlValue::from_json).transpose()?;
+    Ok(non_null(value))
+}
+
 /// The `<Topic>` query field, of the payload object type `type_name`:
 /// resolves to the topic's whole cached MQTT payload object. The object's
 /// scalar subfields project from this value (see [`payload_field`]), so the
@@ -68,11 +68,8 @@ pub(super) fn payload_query_field(
     let topic = topic.to_string();
     let cache_for_query = cache.clone();
     Field::new(name, obj_ref, move |_ctx| {
-        let val = cache_for_query.get(&topic);
-        async_graphql::dynamic::FieldFuture::new(async move {
-            let value = val.map(GraphQlValue::from_json).transpose()?;
-            Ok(non_null(value))
-        })
+        let value = cached_value(&topic, &cache_for_query);
+        async_graphql::dynamic::FieldFuture::new(async move { value })
     })
 }
 
