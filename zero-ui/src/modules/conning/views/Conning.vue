@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { tScoped } from "@/modules/common/lib/utils";
+import { tScoped } from "@common/lib/utils";
 import { SectionPlaceholder } from "../components/section-placeholder";
 
 const t = tScoped("conning.sections");
@@ -42,7 +42,7 @@ const t = tScoped("conning.sections");
       />
       <SectionPlaceholder
         :title="t('heel')"
-        class="h-41"
+        class="h-40.75"
       />
     </div>
 

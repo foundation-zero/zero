@@ -21,11 +21,7 @@ const props = defineProps<{ class?: HTMLAttributes["class"] }>();
         <template #right-content>
           <div class="flex items-center gap-4">
             <DarkModeToggle :class="[ICON_BUTTON_CLASS, BANNER_BUTTON_CLASS]" />
-            <span
-              class="[&_[data-slot=button]]:bg-background/50 [&_[data-slot=button]]:text-brand [&_[data-slot=button]]:rounded-md pointer-coarse:[&_[data-slot=button]]:size-11"
-            >
-              <AppLauncher />
-            </span>
+            <AppLauncher :class="[ICON_BUTTON_CLASS, BANNER_BUTTON_CLASS]" />
           </div>
         </template>
       </TopNavToolbar>
