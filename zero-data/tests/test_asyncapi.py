@@ -199,66 +199,6 @@ def test_flow_meters_that_measure_only_a_flow_have_their_own_schema():
             "Drive",
             {"VpEnable", "TempPowerStage", "Power"},
         ),
-        (
-            "dc_ac.converter.05-11-u101",
-            "marpower/45-dc-ac/inverter/05-11-u101",
-            "Converter",
-            {"Running", "TempPowerStage", "PvPower"},
-        ),
-        (
-            "dc_ac.converter.05-12-u101",
-            "marpower/45-dc-ac/inverter/05-12-u101",
-            "Converter",
-            {"Running", "TempPowerStage", "PvPower"},
-        ),
-        (
-            "dc_700v.shore-converter.07-11-tbc1a",
-            "marpower/45-dc-700v/shore-converter/07-11-tbc1a",
-            "ShoreConverter",
-            {
-                "Online",
-                "EsiTransformerTemperature",
-                "EsiIgbtMinTemperature",
-                "EsiIgbtMaxTemperature",
-                "EsiAcBusActivePower3Phase",
-            },
-        ),
-        (
-            "dc_700v.shore-converter.07-11-tbc1b",
-            "marpower/45-dc-700v/shore-converter/07-11-tbc1b",
-            "ShoreConverter",
-            {
-                "Online",
-                "EsiTransformerTemperature",
-                "EsiIgbtMinTemperature",
-                "EsiIgbtMaxTemperature",
-                "EsiAcBusActivePower3Phase",
-            },
-        ),
-        (
-            "dc_700v.shore-converter.07-12-tbc1a",
-            "marpower/45-dc-700v/shore-converter/07-12-tbc1a",
-            "ShoreConverter",
-            {
-                "Online",
-                "EsiTransformerTemperature",
-                "EsiIgbtMinTemperature",
-                "EsiIgbtMaxTemperature",
-                "EsiAcBusActivePower3Phase",
-            },
-        ),
-        (
-            "dc_700v.shore-converter.07-12-tbc1b",
-            "marpower/45-dc-700v/shore-converter/07-12-tbc1b",
-            "ShoreConverter",
-            {
-                "Online",
-                "EsiTransformerTemperature",
-                "EsiIgbtMinTemperature",
-                "EsiIgbtMaxTemperature",
-                "EsiAcBusActivePower3Phase",
-            },
-        ),
     ],
 )
 def test_extra_devices_are_named_by_the_proposal_at_their_address(
@@ -273,6 +213,92 @@ def test_extra_devices_are_named_by_the_proposal_at_their_address(
     schema = document["components"]["schemas"][component]
     assert set(schema["properties"]) == fields
     assert document["operations"][channel_key]["action"] == "send"
+
+
+@pytest.mark.parametrize(
+    ("address", "channel_key", "component"),
+    [
+        (
+            "marpower/45-battery/pack/05-41-1",
+            "battery.pack.05-41-1",
+            ComponentType.BATTERY_PACK,
+        ),
+        (
+            "marpower/45-dc-700v/dc-switch/05-71-q101",
+            "dc_700v.dc-switch.05-71-q101",
+            ComponentType.DC_700V_DC_SWITCH,
+        ),
+        (
+            "marpower/45-dc-ac/inverter/05-11-u101",
+            "dc_ac.inverter.05-11-u101",
+            ComponentType.CONVERTER,
+        ),
+        (
+            "marpower/45-dc-350v/temperature-sensor/02-71-r102",
+            "dc_350v.temperature-sensor.02-71-r102",
+            ComponentType.TEMPERATURE,
+        ),
+        (
+            "marpower/45-amcs/general",
+            "amcs.general.general",
+            ComponentType.AMCS_GENERAL,
+        ),
+    ],
+)
+def test_a_two_digit_system_names_the_kind_in_the_address(
+    address: str, channel_key: str, component: ComponentType
+):
+    topic = extract_parts(IOTopic(address, [IOValue("Value", "REAL")]))
+
+    assert isinstance(topic, ManagedTopic)
+    assert key(topic) == channel_key
+    assert topic.component == component
+
+
+@pytest.mark.parametrize(
+    ("address", "reason"),
+    [
+        ("marpower/45-battery/rack/05-41-1", "Component is not of known type"),
+        ("marpower/45-amcs/plc/keb1/Command", "Too many topic parts"),
+    ],
+)
+def test_a_two_digit_system_topic_of_another_kind_or_depth_is_invalid(
+    address: str, reason: str
+):
+    assert extract_parts(IOTopic(address, [IOValue("Value", "REAL")])) == reason
+
+
+def test_every_system_45_topic_of_the_io_list_is_in_the_spec(
+    io_result: IOResult, document: dict
+):
+    addresses = {
+        topic.topic
+        for topic in io_result.topics
+        if topic.topic.startswith("marpower/45-")
+    }
+
+    assert addresses
+    assert addresses <= {
+        channel["address"] for channel in document["channels"].values()
+    }
+
+
+@pytest.mark.parametrize(
+    ("channel_key", "component", "field"),
+    [
+        ("battery.pack.05-41-1", "BatteryPack", "StateOfCharge"),
+        ("solar.dc-dc-converter.04-31-t101", "DcDcConverter", "HVDCPower"),
+        ("dc_700v.dc-switch.05-71-q101", "Dc700vDcSwitch", "Closed"),
+        ("dc_24v.breaker.14e1-10f01", "Dc24vBreaker", "OutputCurrent"),
+    ],
+)
+def test_system_45_devices_serve_their_values(
+    document: dict, channel_key: str, component: str, field: str
+):
+    payload = document["channels"][channel_key]["messages"]["message"]["payload"]
+
+    assert payload == {"$ref": f"{SCHEMA_REF_PREFIX}{component}"}
+    assert field in document["components"]["schemas"][component]["properties"]
 
 
 def test_document_does_not_depend_on_io_list_order(io_result: IOResult):

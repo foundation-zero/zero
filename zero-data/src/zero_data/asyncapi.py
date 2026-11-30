@@ -77,7 +77,8 @@ def enum_schema(enum: type[IntEnum]) -> dict[str, Any]:
 
 
 def component_name(component: str) -> str:
-    return stringcase.pascalcase(component)
+    # Not stringcase.pascalcase, which keeps the underscore before a digit (`Dc_700vBreaker`).
+    return "".join(word.capitalize() for word in component.split("_"))
 
 
 def component_schema(name: str, fields: dict[str, str]) -> dict[str, Any]:
