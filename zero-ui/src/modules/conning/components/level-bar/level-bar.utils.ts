@@ -16,3 +16,11 @@ export function getLevelBarSegments(
   const reserved = Math.min(toPercentage(reserve), total);
   return { reserve: reserved, fill: total - reserved };
 }
+
+/**
+ * Places a label under the bar: it starts at its level, except at the end of the bar, where it
+ * ends there instead so it stays under the bar.
+ */
+export function getLevelBarLabelPosition(at: number): { left: string } | { right: string } {
+  return at >= 1 ? { right: "0" } : { left: `${toPercentage(at)}%` };
+}

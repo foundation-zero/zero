@@ -1,20 +1,19 @@
 <script setup lang="ts">
 import { cn } from "@common/lib/utils";
 import type { HTMLAttributes } from "vue";
+import { provideRegion } from "../../lib/conning.utils";
 
-/** A titled group inside a panel, with room on the right of the title for a status. */
-const props = defineProps<{ title: string; class?: HTMLAttributes["class"] }>();
+/** A group inside a panel, such as Batteries or Power, named by its title. */
+const props = defineProps<{ class?: HTMLAttributes["class"] }>();
+
+const titleId = provideRegion();
 </script>
 
 <template>
   <section
-    :aria-label="props.title"
+    :aria-labelledby="titleId"
     :class="cn('flex flex-col gap-2', props.class)"
   >
-    <div class="flex items-center justify-between">
-      <h3 class="font-ui! text-base leading-8 font-bold">{{ props.title }}</h3>
-      <slot name="status" />
-    </div>
     <slot />
   </section>
 </template>

@@ -1,5 +1,5 @@
 import { describe, expect, test } from "vitest";
-import { getLevelBarSegments } from "./level-bar.utils";
+import { getLevelBarLabelPosition, getLevelBarSegments } from "./level-bar.utils";
 
 describe("getLevelBarSegments", () => {
   test("fills up to the level", () => {
@@ -21,5 +21,21 @@ describe("getLevelBarSegments", () => {
 
   test.each([null, undefined])("leaves the bar empty for %j", (level) => {
     expect(getLevelBarSegments(level, 0.15)).toEqual({ reserve: 0, fill: 0 });
+  });
+});
+
+describe("getLevelBarLabelPosition", () => {
+  test("starts a label at its level", () => {
+    expect(getLevelBarLabelPosition(0)).toEqual({ left: "0%" });
+    expect(getLevelBarLabelPosition(0.15)).toEqual({ left: "15%" });
+  });
+
+  test("ends a label at the end of the bar", () => {
+    expect(getLevelBarLabelPosition(1)).toEqual({ right: "0" });
+  });
+
+  test("keeps a label under the bar", () => {
+    expect(getLevelBarLabelPosition(-0.5)).toEqual({ left: "0%" });
+    expect(getLevelBarLabelPosition(1.5)).toEqual({ right: "0" });
   });
 });

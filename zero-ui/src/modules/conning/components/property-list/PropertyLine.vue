@@ -2,8 +2,8 @@
 import { cn } from "@common/lib/utils";
 import type { HTMLAttributes } from "vue";
 
-/** A label and its value on one outlined line; the default slot holds the value. */
-const props = defineProps<{ label: string; class?: HTMLAttributes["class"] }>();
+/** A label and its value on one outlined line. */
+const props = defineProps<{ class?: HTMLAttributes["class"] }>();
 </script>
 
 <template>
@@ -15,9 +15,6 @@ const props = defineProps<{ label: string; class?: HTMLAttributes["class"] }>();
       )
     "
   >
-    <dt class="text-muted-foreground whitespace-nowrap">{{ props.label }}</dt>
-    <dd class="text-foreground flex flex-1 justify-end whitespace-nowrap">
-      <slot />
-    </dd>
+    <slot />
   </div>
 </template>

@@ -9,11 +9,10 @@ import { getLevelBarSegments } from "./level-bar.utils";
 /**
  * A horizontal level from 0 to 1; the part below `reserve` shows in the reserve colours. Like the
  * THRS field renderers, it shows `level` or else the value of the `SensorValue` around it, so a
- * placeholder source leaves it empty.
+ * placeholder source leaves it empty. Name it with an `aria-label`.
  */
 const props = withDefaults(
   defineProps<{
-    label: string;
     level?: number | null;
     scale?: LevelBarScale;
     size?: LevelBarSize;
@@ -33,7 +32,6 @@ const isMeasured = computed(() => typeof level.value === "number");
 <template>
   <div
     :role="isMeasured ? 'meter' : undefined"
-    :aria-label="props.label"
     :aria-valuenow="isMeasured ? Math.round(segments.reserve + segments.fill) : undefined"
     :aria-valuemin="isMeasured ? 0 : undefined"
     :aria-valuemax="isMeasured ? 100 : undefined"

@@ -1,25 +1,13 @@
 <script setup lang="ts">
-import type { LevelBarMark } from "./level-bar.types";
+import { cn } from "@common/lib/utils";
+import type { HTMLAttributes } from "vue";
 
-/** The labels under a level bar: its minimum, its maximum and optionally a mark in between. */
-const props = defineProps<{ min: string; max: string; mark?: LevelBarMark }>();
+/** The row of labels under a level bar, each placed at its level. */
+const props = defineProps<{ class?: HTMLAttributes["class"] }>();
 </script>
 
 <template>
-  <div class="text-disabled-foreground flex text-[10px] leading-2.5">
-    <span
-      class="shrink-0"
-      :class="{ grow: !props.mark }"
-      :style="props.mark && { width: `${props.mark.at * 100}%` }"
-    >
-      {{ props.min }}
-    </span>
-    <span
-      v-if="props.mark"
-      class="grow"
-    >
-      {{ props.mark.label }}
-    </span>
-    <span class="shrink-0 text-right">{{ props.max }}</span>
+  <div :class="cn('text-disabled-foreground relative h-2.5 text-[10px] leading-2.5', props.class)">
+    <slot />
   </div>
 </template>

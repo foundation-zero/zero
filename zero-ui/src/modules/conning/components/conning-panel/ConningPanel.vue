@@ -1,15 +1,18 @@
 <script setup lang="ts">
 import { cn } from "@common/lib/utils";
-import type { Component, HTMLAttributes } from "vue";
+import type { HTMLAttributes } from "vue";
 import { SURFACE_CLASS } from "../../lib/conning.consts";
+import { provideRegion } from "../../lib/conning.utils";
 
-/** A full-height panel of the Conning display, such as Energy or Sailing. */
-const props = defineProps<{ title: string; icon: Component; class?: HTMLAttributes["class"] }>();
+/** A full-height panel of the Conning display, such as Energy or Sailing, named by its title. */
+const props = defineProps<{ class?: HTMLAttributes["class"] }>();
+
+const titleId = provideRegion();
 </script>
 
 <template>
   <section
-    :aria-label="props.title"
+    :aria-labelledby="titleId"
     :class="
       cn(
         SURFACE_CLASS,
@@ -18,13 +21,6 @@ const props = defineProps<{ title: string; icon: Component; class?: HTMLAttribut
       )
     "
   >
-    <h2 class="flex items-center gap-1 text-xl leading-6 font-semibold">
-      <component
-        :is="props.icon"
-        class="size-6 shrink-0"
-      />
-      {{ props.title }}
-    </h2>
     <slot />
   </section>
 </template>

@@ -2,14 +2,17 @@
 import { cn } from "@common/lib/utils";
 import type { HTMLAttributes } from "vue";
 import { SURFACE_CLASS } from "../../lib/conning.consts";
+import { provideRegion } from "../../lib/conning.utils";
 
-/** A small card of the Conning display, such as Speed or Thruster FWD. */
-const props = defineProps<{ title: string; class?: HTMLAttributes["class"] }>();
+/** A small card of the Conning display, such as Speed or Thruster FWD, named by its title. */
+const props = defineProps<{ class?: HTMLAttributes["class"] }>();
+
+const titleId = provideRegion();
 </script>
 
 <template>
   <section
-    :aria-label="props.title"
+    :aria-labelledby="titleId"
     :class="
       cn(
         SURFACE_CLASS,
@@ -18,9 +21,6 @@ const props = defineProps<{ title: string; class?: HTMLAttributes["class"] }>();
       )
     "
   >
-    <h3 class="font-ui! text-muted-foreground text-center text-sm leading-3.5 font-bold">
-      {{ props.title }}
-    </h3>
     <slot />
   </section>
 </template>
