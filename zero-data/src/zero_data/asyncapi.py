@@ -8,7 +8,7 @@ from typing import Any
 
 import stringcase
 
-from zero_data.io_list.enums import ENUMS
+from zero_data.io_list.enums import field_enum
 from zero_data.io_list.extra_topics import EXTRA_TOPICS
 from zero_data.io_list.managed_topics import (
     SYSTEMS,
@@ -39,9 +39,9 @@ JSON_TYPES = {
 SCHEMA_REF_PREFIX = "#/components/schemas/"
 
 
-def value_type(field: str, data_type: str) -> str:
+def value_type(component: str, field: str, data_type: str) -> str:
     """What a field's value is: its enum when it has one, else its JSON type."""
-    enum = ENUMS.get(field)
+    enum = field_enum(component, field)
     return enum.__name__ if enum is not None else JSON_TYPES[data_type]
 
 
@@ -87,7 +87,7 @@ def component_schema(name: str, fields: dict[str, str]) -> dict[str, Any]:
         "properties": {
             field: {
                 "$ref": SCHEMA_REF_PREFIX
-                + stamped_schema_name(value_type(field, data_type))
+                + stamped_schema_name(value_type(name, field, data_type))
             }
             for field, data_type in fields.items()
         },
@@ -201,7 +201,12 @@ def extract_schemas(
         for field, data_type in fields.items()
     ]
     enums = sorted(
-        {enum for field, _ in all_fields if (enum := ENUMS.get(field))},
+        {
+            enum
+            for component, fields in component_fields.items()
+            for field in fields
+            if (enum := field_enum(component, field))
+        },
         key=lambda enum: enum.__name__,
     )
     values = {

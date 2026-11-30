@@ -122,8 +122,31 @@ def test_enum_fields_have_named_values(component, field, enum):
     }
     assert schemas[f"enum{enum}"]["type"] == "integer"
     assert schemas[f"enum{enum}"]["oneOf"] == [
-        {"const": member.value, "title": member.name} for member in ENUMS[field]
+        {"const": member.value, "title": member.name}
+        for member in ENUMS[component][field]
     ]
+
+
+@pytest.mark.parametrize(
+    ("component", "field"),
+    [(ComponentType.PUMP, "Mode"), (ComponentType.AMCS_MODE, "CC_ControlMode")],
+)
+def test_enum_fields_of_other_components_stay_integers(component, field):
+    topic = ManagedTopic(
+        "500000-thrs",
+        "dhw",
+        "dhw-thing",
+        component,
+        IOTopic("marpower/500000-thrs/dhw/dhw-thing", [IOValue(field, "INTEGER")]),
+    )
+
+    schemas = extract_schemas([topic])
+
+    payload = schemas[component_name(component)]
+    assert payload["properties"][field] == {
+        "$ref": f"{SCHEMA_REF_PREFIX}stampedInteger"
+    }
+    assert not any(name.startswith("enum") for name in schemas)
 
 
 @pytest.mark.parametrize(
