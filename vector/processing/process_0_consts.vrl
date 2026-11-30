@@ -19,29 +19,7 @@ grouped_topics = [
   "marpower/280000-hydraulic-sail/vang-cylinder/",
   "marpower/350000-ventilation/",
   "marpower/380000-seawater-cooling/",
-  "marpower/450000-24vdc-system/",
-  "marpower/450000-350vdc-system/",
-  "marpower/450000-dc-distribution-esi/",
-  "marpower/450000-dc-distribution/350v-conv/",
-  "marpower/450000-dc-distribution/conv/",
-  "marpower/450000-dc-distribution/dc-switch/",
-  "marpower/450000-dc-distribution/esi/",
-  "marpower/450000-dc-distribution/pwr/",
-  "marpower/450000-dynamic-conv-ps/",
-  "marpower/450000-dynamic-conv-sb/",
-  "marpower/450000-fire-detection/",
-  "marpower/450000-hvac/",
-  "marpower/450000-main-power-storage-errors/",
-  "marpower/450000-ugrid/",
-  "marpower/450000-underwlights/",
   "marpower/550000-navigation-lights/",
-  "marpower/battery-dc-converter/",
-  "marpower/bms-master/",
-  "marpower/busbar/",
-  "marpower/helm-console/",
-  "marpower/hydrogeneration/",
-  "marpower/pvt/",
-  "marpower/thruster/",
   "power-tags/",
   "termodinamica/ac/",
   "termodinamica/ventilation/"
@@ -65,7 +43,7 @@ managed_tables = {
   },
   "marpower/250000-fresh-water/cold/cold-flow-crew-cabin-sb-aft": {
     "table": "marpower__fresh_water__flows",
-    "yard_tag": "25001007_11",
+    "yard_tag": "25001037_10",
     "technical_name": "cold-flow-crew-cabin-sb-aft"
   },
   "marpower/250000-fresh-water/cold/cold-flow-crew-cabin-sb-fwd": {
@@ -180,7 +158,7 @@ managed_tables = {
   },
   "marpower/250000-fresh-water/cold/cold-temperature-to-tanks": {
     "table": "marpower__fresh_water__temperatures",
-    "yard_tag": "25001038_2",
+    "yard_tag": "25001038_4",
     "technical_name": "cold-temperature-to-tanks"
   },
   "marpower/250000-fresh-water/hot/hot-flow-captains-cabin": {
@@ -200,7 +178,7 @@ managed_tables = {
   },
   "marpower/250000-fresh-water/hot/hot-flow-crew-cabin-sb-aft": {
     "table": "marpower__fresh_water__flows",
-    "yard_tag": "25001037_10",
+    "yard_tag": "25001007_11",
     "technical_name": "hot-flow-crew-cabin-sb-aft"
   },
   "marpower/250000-fresh-water/hot/hot-flow-crew-cabin-sb-fwd": {
@@ -310,17 +288,17 @@ managed_tables = {
   },
   "marpower/250000-fresh-water/hot/hot-temperature-from-tank": {
     "table": "marpower__fresh_water__temperatures",
-    "yard_tag": "25001038_1",
+    "yard_tag": "25001038_5",
     "technical_name": "hot-temperature-from-tank"
   },
   "marpower/250000-fresh-water/hot/hot-temperature-to-cabins": {
     "table": "marpower__fresh_water__temperatures",
-    "yard_tag": "25001038_4",
+    "yard_tag": "25001038_1",
     "technical_name": "hot-temperature-to-cabins"
   },
   "marpower/250000-fresh-water/hot/hot-temperature-to-pcm": {
     "table": "marpower__fresh_water__temperatures",
-    "yard_tag": "25001038_5",
+    "yard_tag": "25001038_2",
     "technical_name": "hot-temperature-to-pcm"
   },
   "marpower/250000-tech-water/clean/clean-level": {

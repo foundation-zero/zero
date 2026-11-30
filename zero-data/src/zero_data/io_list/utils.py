@@ -15,7 +15,7 @@ def detect_same_format(
 
     def _nesting(topic: IOTopic):
         """Extract the nesting from the topic."""
-        return topic.topic.split("/")[1:-1]
+        return topic.topic.split("/")[:-1]
 
     sorted_topics = sorted(nested_topics, key=_nesting)
     grouped = groupby(sorted_topics, key=_nesting)
@@ -32,7 +32,7 @@ def detect_same_format(
                 logger.info(f"Generating single table for nesting: {nest}")
                 squashed_topics.append(
                     IOTopic(
-                        topic="/".join(["marpower", *nest, "#"]),
+                        topic="/".join([*nest, "#"]),
                         fields=list_of_group[0].fields,
                     )
                 )
