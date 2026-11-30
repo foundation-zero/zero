@@ -17,6 +17,11 @@
   ],
   "packageRules": [
     {
+      "description": "Our own images get their tag from CI (empty tag = the chart's appVersion), so Renovate must not pin or bump them",
+      "matchPackageNames": ["europe-west1-docker.pkg.dev/common-449414/**"],
+      "enabled": false
+    },
+    {
       "description": "docker-compose.yml images follow what runs on board (edge-flux, or the on-board Home Assistant), so we bump them by hand instead of tracking upstream",
       "matchManagers": ["docker-compose"],
       "matchFileNames": ["docker-compose.yml"],
