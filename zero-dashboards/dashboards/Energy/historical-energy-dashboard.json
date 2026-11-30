@@ -37,7 +37,7 @@
         "spec": {
           "id": 2,
           "title": "State of charge (SoC)",
-          "description": "Battery state of charge and daily net consumption/production",
+          "description": "State of charge of the connected battery packs per day (UTC), from the PMS. Disconnected packs aren't in it, so the SoC stays the same when packs are connected or disconnected. The bars show how many packs were connected: the average of the day, rounded, where hours without a connected pack count as 0.",
           "links": [],
           "data": {
             "kind": "QueryGroup",
@@ -72,7 +72,7 @@
                         "pluginVersion": "3.0.2",
                         "queryType": "table",
                         "rawQuery": true,
-                        "rawSql": "SELECT\n  day,\n  (SUM(avg_energy_per_pack) / NULLIF(SUM(avg_energy_per_pack / NULLIF(avg_soc_per_pack, 0) * 100), 0)) * 100 AS soc\nFROM (\n  SELECT\n    date_bin(INTERVAL '1 day', ts) AS day,\n    topic,\n    AVG(energy)                    AS avg_energy_per_pack,\n    AVG(soc)                       AS avg_soc_per_pack\n  FROM views.slv_batteries\n  WHERE $__timeFilter(ts)\n  AND num_connected_strings > 0\n  GROUP BY day, topic\n)\nGROUP BY day\n",
+                        "rawSql": "-- Per day (UTC), from the PMS: the state of charge of the connected battery packs, over the samples with a pack\n-- connected (the SoC reads 0 without), and the average number of connected packs, rounded to whole packs.\nSELECT\n  date_bin(INTERVAL '1 day', ts)        AS day,\n  avg(CASE WHEN packs > 0 THEN soc END) AS soc,\n  round(avg(packs))                     AS packs\nFROM views.slv_battery_totals\nWHERE $__timeFilter(ts)\nGROUP BY day\nORDER BY day",
                         "sql": {
                           "columns": [
                             {
@@ -94,84 +94,6 @@
                     },
                     "refId": "SoC",
                     "hidden": false
-                  }
-                },
-                {
-                  "kind": "PanelQuery",
-                  "spec": {
-                    "query": {
-                      "kind": "DataQuery",
-                      "group": "info8fcc-greptimedb-datasource",
-                      "version": "v0",
-                      "datasource": {
-                        "name": "${datasource}"
-                      },
-                      "spec": {
-                        "dataset": "dev",
-                        "editorMode": "code",
-                        "format": "table",
-                        "rawQuery": true,
-                        "rawSql": "SELECT *\r\nFROM (\r\n  WITH\r\n  start_value AS (\r\n    SELECT\r\n      day AS start_day,\r\n      AVG(total_soc) as start_soc\r\n    FROM (\r\n      SELECT\r\n        date_trunc('day', hour) AS day,\r\n        SUM(soc) AS total_soc\r\n      FROM energy.electrical_soc_hourly\r\n      WHERE hour BETWEEN to_date('$start_date', 'DD Mon YYYY') AND to_date('$start_date', 'DD Mon YYYY') + TIME '23:59'\r\n      GROUP BY hour\r\n    )\r\n    GROUP BY day\r\n  ),\r\n  future AS (\r\n    SELECT\r\n      (start_day + n * INTERVAL '1 day')::date AS day,\r\n      start_soc - $daily_consumption * n AS soc\r\n    FROM start_value\r\n    CROSS JOIN generate_series(0, 30) AS n\r\n  )\r\n  SELECT\r\n    day AS time,\r\n    soc * 100 / $max_soc AS soc_prediction\r\n  FROM future\r\n)\r\nORDER BY time",
-                        "sql": {
-                          "columns": [
-                            {
-                              "parameters": [],
-                              "type": "function"
-                            }
-                          ],
-                          "groupBy": [
-                            {
-                              "property": {
-                                "type": "string"
-                              },
-                              "type": "groupBy"
-                            }
-                          ],
-                          "limit": 50
-                        }
-                      }
-                    },
-                    "refId": "SoC prediction",
-                    "hidden": true
-                  }
-                },
-                {
-                  "kind": "PanelQuery",
-                  "spec": {
-                    "query": {
-                      "kind": "DataQuery",
-                      "group": "info8fcc-greptimedb-datasource",
-                      "version": "v0",
-                      "datasource": {
-                        "name": "${datasource}"
-                      },
-                      "spec": {
-                        "dataset": "dev",
-                        "editorMode": "code",
-                        "format": "table",
-                        "rawQuery": true,
-                        "rawSql": "WITH\r\n  start_point AS (\r\n    SELECT\r\n      day::date AS start_day,\r\n      AVG(total_soc) as start_soc\r\n    FROM (\r\n      SELECT\r\n        date_trunc('day', hour) AS day,\r\n        SUM(soc) AS total_soc\r\n      FROM energy.electrical_soc_hourly\r\n      WHERE hour BETWEEN to_date('$start_date', 'DD Mon YYYY') AND to_date('$start_date', 'DD Mon YYYY') + TIME '23:59'\r\n      GROUP BY hour\r\n    )\r\n    GROUP BY day\r\n  ),\r\n  end_point AS (\r\n    SELECT\r\n      day::date AS end_day,\r\n      AVG(total_soc) as end_soc\r\n    FROM (\r\n      SELECT\r\n        date_trunc('day', hour) AS day,\r\n        SUM(soc) AS total_soc\r\n      FROM energy.electrical_soc_hourly\r\n      WHERE hour >= (SELECT date_trunc('day', MAX(hour)) FROM energy.electrical_soc_hourly)\r\n      GROUP BY hour\r\n    )\r\n    GROUP BY day\r\n  ),\r\n  consumption_values AS (\r\n    SELECT \r\n      s.start_day AS start_date,\r\n      e.end_day AS end_date,\r\n      s.start_soc AS start_value,\r\n      (e.end_soc - s.start_soc) / GREATEST(1, (e.end_day - s.start_day)) AS daily_consumption\r\n    FROM start_point s\r\n    CROSS JOIN end_point e\r\n  )\r\nSELECT\r\n  (start_date + n * INTERVAL '1 day')::date AS day,\r\n  CASE WHEN start_date = end_date\r\n    THEN NULL\r\n    ELSE (start_value + n * daily_consumption) * 100 / $max_soc\r\n  END AS soc_calculated\r\nFROM consumption_values\r\nCROSS JOIN generate_series(0, 30) AS n\r\n",
-                        "sql": {
-                          "columns": [
-                            {
-                              "parameters": [],
-                              "type": "function"
-                            }
-                          ],
-                          "groupBy": [
-                            {
-                              "property": {
-                                "type": "string"
-                              },
-                              "type": "groupBy"
-                            }
-                          ],
-                          "limit": 50
-                        }
-                      }
-                    },
-                    "refId": "SoC calculated",
-                    "hidden": true
                   }
                 },
                 {
@@ -226,45 +148,6 @@
                     "refId": "SoC threshold",
                     "hidden": false
                   }
-                },
-                {
-                  "kind": "PanelQuery",
-                  "spec": {
-                    "query": {
-                      "kind": "DataQuery",
-                      "group": "info8fcc-greptimedb-datasource",
-                      "version": "v0",
-                      "datasource": {
-                        "name": "${datasource}"
-                      },
-                      "spec": {
-                        "dataset": "dev",
-                        "editorMode": "code",
-                        "format": "table",
-                        "rawQuery": true,
-                        "rawSql": "SELECT\r\n  date_trunc('day',  hour) DAY,\r\n  CASE WHEN SUM(-energy_wh) > 0 THEN SUM(-energy_wh)\r\n  ELSE NULL END AS daily_consumption,\r\n  CASE WHEN SUM(energy_wh) > 0 THEN SUM(energy_wh)\r\n  ELSE NULL END AS daily_production\r\nFROM energy.electrical_hourly\r\nGROUP BY DAY\r\nORDER BY DAY desc",
-                        "sql": {
-                          "columns": [
-                            {
-                              "parameters": [],
-                              "type": "function"
-                            }
-                          ],
-                          "groupBy": [
-                            {
-                              "property": {
-                                "type": "string"
-                              },
-                              "type": "groupBy"
-                            }
-                          ],
-                          "limit": 50
-                        }
-                      }
-                    },
-                    "refId": "Net consumption/production",
-                    "hidden": true
-                  }
                 }
               ],
               "transformations": [
@@ -277,22 +160,16 @@
                       "includeByName": {},
                       "indexByName": {},
                       "renameByName": {
-                        "daily_consumption": "Net daily consumption",
-                        "daily_production": "Net daily production",
                         "day": "Day",
                         "soc": "State of charge",
-                        "soc_calculated": "State of charge (calculated)",
-                        "soc_prediction": "State of charge (estimated)",
-                        "soc_threshold": "Minimal state of charge"
+                        "soc_threshold": "Minimal state of charge",
+                        "packs": "Connected packs"
                       }
                     }
                   }
                 }
               ],
-              "queryOptions": {
-                "timeShift": "0d+7d",
-                "hideTimeOverride": true
-              }
+              "queryOptions": {}
             }
           },
           "vizConfig": {
@@ -379,43 +256,6 @@
                   {
                     "matcher": {
                       "id": "byName",
-                      "options": "soc_prediction"
-                    },
-                    "properties": [
-                      {
-                        "id": "color",
-                        "value": {
-                          "fixedColor": "light-orange",
-                          "mode": "fixed"
-                        }
-                      },
-                      {
-                        "id": "custom.lineStyle",
-                        "value": {
-                          "dash": [
-                            10,
-                            15
-                          ],
-                          "fill": "dash"
-                        }
-                      },
-                      {
-                        "id": "custom.showPoints",
-                        "value": "never"
-                      },
-                      {
-                        "id": "custom.pointSize",
-                        "value": 7
-                      },
-                      {
-                        "id": "custom.fillOpacity",
-                        "value": 0
-                      }
-                    ]
-                  },
-                  {
-                    "matcher": {
-                      "id": "byName",
                       "options": "soc_threshold"
                     },
                     "properties": [
@@ -461,43 +301,6 @@
                   {
                     "matcher": {
                       "id": "byName",
-                      "options": "soc_calculated"
-                    },
-                    "properties": [
-                      {
-                        "id": "custom.lineStyle",
-                        "value": {
-                          "dash": [
-                            10,
-                            15
-                          ],
-                          "fill": "dash"
-                        }
-                      },
-                      {
-                        "id": "custom.showPoints",
-                        "value": "never"
-                      },
-                      {
-                        "id": "color",
-                        "value": {
-                          "fixedColor": "green",
-                          "mode": "fixed"
-                        }
-                      },
-                      {
-                        "id": "custom.fillOpacity",
-                        "value": 0
-                      },
-                      {
-                        "id": "custom.pointSize",
-                        "value": 7
-                      }
-                    ]
-                  },
-                  {
-                    "matcher": {
-                      "id": "byName",
                       "options": "Day"
                     },
                     "properties": [
@@ -510,67 +313,60 @@
                   {
                     "matcher": {
                       "id": "byName",
-                      "options": "Net daily consumption"
+                      "options": "packs"
                     },
                     "properties": [
+                      {
+                        "id": "unit",
+                        "value": "none"
+                      },
+                      {
+                        "id": "decimals",
+                        "value": 0
+                      },
+                      {
+                        "id": "min",
+                        "value": 0
+                      },
+                      {
+                        "id": "max",
+                        "value": 22
+                      },
+                      {
+                        "id": "custom.axisPlacement",
+                        "value": "right"
+                      },
+                      {
+                        "id": "custom.axisLabel",
+                        "value": "Connected packs"
+                      },
+                      {
+                        "id": "custom.axisSoftMax",
+                        "value": null
+                      },
                       {
                         "id": "custom.drawStyle",
                         "value": "bars"
                       },
                       {
-                        "id": "custom.fillOpacity",
-                        "value": 70
+                        "id": "custom.barWidthFactor",
+                        "value": 0.15
                       },
                       {
-                        "id": "custom.barWidthFactor",
-                        "value": 0.5
+                        "id": "custom.fillOpacity",
+                        "value": 25
                       },
                       {
                         "id": "custom.lineWidth",
                         "value": 0
                       },
                       {
-                        "id": "unit",
-                        "value": "watth"
-                      },
-                      {
-                        "id": "color",
-                        "value": {
-                          "fixedColor": "yellow",
-                          "mode": "fixed"
-                        }
+                        "id": "custom.showPoints",
+                        "value": "never"
                       },
                       {
                         "id": "custom.pointSize",
-                        "value": 3
-                      }
-                    ]
-                  },
-                  {
-                    "matcher": {
-                      "id": "byName",
-                      "options": "Net daily production"
-                    },
-                    "properties": [
-                      {
-                        "id": "custom.drawStyle",
-                        "value": "bars"
-                      },
-                      {
-                        "id": "custom.fillOpacity",
-                        "value": 70
-                      },
-                      {
-                        "id": "custom.barWidthFactor",
-                        "value": 0.5
-                      },
-                      {
-                        "id": "custom.lineWidth",
-                        "value": 0
-                      },
-                      {
-                        "id": "unit",
-                        "value": "watth"
+                        "value": 4
                       },
                       {
                         "id": "color",
@@ -578,10 +374,6 @@
                           "fixedColor": "green",
                           "mode": "fixed"
                         }
-                      },
-                      {
-                        "id": "custom.pointSize",
-                        "value": 3
                       }
                     ]
                   }
@@ -1103,6 +895,268 @@
             }
           }
         }
+      },
+      "panel-5": {
+        "kind": "Panel",
+        "spec": {
+          "id": 5,
+          "title": "SoC forecast",
+          "description": "SoC of the connected packs from the start date until 7 days after today, whatever the time range. The start is the average of the start date (UTC); for today it's now, or the last moment in the past day with a connected pack when none is connected now.\n\n- **SoC:** the SoC per day from the start date until today, as in the SoC panel.\n- **SoC prediction:** $daily_consumption kWh per day taken off the energy the packs held at the start, without charging, shown as SoC of the same packs, until it reaches 0 %. The slope is steeper when fewer packs are connected.\n- **SoC calculated:** the straight line through the SoC of the start date and the SoC of today (the first and the last point of SoC), extended. It rises when the packs charged in between. Not drawn for today.",
+          "links": [],
+          "data": {
+            "kind": "QueryGroup",
+            "spec": {
+              "queries": [
+                {
+                  "kind": "PanelQuery",
+                  "spec": {
+                    "query": {
+                      "kind": "DataQuery",
+                      "group": "info8fcc-greptimedb-datasource",
+                      "version": "v0",
+                      "datasource": {
+                        "name": "${datasource}"
+                      },
+                      "spec": {
+                        "dataset": "dev",
+                        "editorMode": "code",
+                        "editorType": "sql",
+                        "format": 1,
+                        "meta": {
+                          "builderOptions": {
+                            "columns": [],
+                            "database": "",
+                            "limit": 1000,
+                            "meta": {},
+                            "mode": "list",
+                            "queryType": "table",
+                            "table": ""
+                          }
+                        },
+                        "pluginVersion": "3.0.2",
+                        "queryType": "table",
+                        "rawQuery": true,
+                        "rawSql": "-- The SoC forecast from the start date ($start_date) until 7 days after today, whatever the time range, from the battery\n-- totals of the PMS. SoC is how full the connected packs are and energy (kWh) what they hold, so their capacity is\n-- energy / SoC. For today the start is the last moment in the past day with a connected pack (now, unless all packs\n-- are disconnected), averaged over the 5 minutes before it; else the average of the start date (UTC), at 00:00 as in\n-- the SoC panel.\n--   actual:     the SoC per day from the start date until today, as in the SoC panel (none for today);\n--   prediction: the energy at the start minus $daily_consumption kWh per day, without charging, as SoC of the packs\n--               connected at the start, until it reaches 0 %;\n--   calculated: the straight line through the SoC of the start date and the SoC of today (the first and the last\n--               point of actual), extended until it reaches 0 or 100 % (none for today).\n-- Times are epoch ms, so the lines can run past the time range. Every read starts 9 days back, so the time filter\n-- reaches the raw table (the start date is at most 7 days back).\nWITH\nlast_connected AS (\n  SELECT max(ts) AS ts\n  FROM views.slv_battery_totals\n  WHERE ts >= date_sub(now(), '1 day'::INTERVAL)\n  AND packs > 0\n),\nparams AS (\n  SELECT\n    start_ts,\n    date_part('epoch', start_ts) * 1000             AS start_ms,\n    date_part('epoch', now()) * 1000 + 7 * 86400000 AS end_ms,\n    past\n  FROM (\n    SELECT\n      CASE WHEN '$start_date'::DATE >= CAST(now() AS DATE) THEN l.ts ELSE CAST('$start_date'::DATE AS TIMESTAMP) END\n        AS start_ts,\n      '$start_date'::DATE < CAST(now() AS DATE) AS past\n    FROM last_connected AS l\n  )\n),\nbattery_start AS (\n  SELECT avg(b.soc) AS soc, avg(b.energy) AS energy, avg(b.energy) / NULLIF(avg(b.soc), 0) * 100 AS capacity\n  FROM views.slv_battery_totals AS b\n  CROSS JOIN params AS p\n  WHERE b.ts >= date_sub(now(), '9 days'::INTERVAL)\n  AND b.packs > 0\n  AND (\n    (NOT p.past AND b.ts >= p.start_ts - '5 minutes'::INTERVAL AND b.ts <= p.start_ts)\n    OR (p.past AND b.ts >= p.start_ts AND b.ts < p.start_ts + '1 day'::INTERVAL)\n  )\n),\nbattery_today AS (\n  SELECT avg(soc) AS soc\n  FROM views.slv_battery_totals\n  WHERE ts >= date_trunc('day', now())\n  AND packs > 0\n),\n-- The slope of the calculated line in SoC % per day, from the start date to today\ntrend AS (\n  SELECT\n    CASE\n      WHEN p.past\n      THEN (n.soc - s.soc) / ((date_part('epoch', date_trunc('day', now())) * 1000 - p.start_ms) / 86400000)\n    END AS soc_per_day\n  FROM params AS p\n  CROSS JOIN battery_start AS s\n  CROSS JOIN battery_today AS n\n),\nactual AS (\n  SELECT date_part('epoch', date_bin('1 day'::INTERVAL, b.ts)) * 1000 AS time_ms, avg(b.soc) AS soc_actual\n  FROM views.slv_battery_totals AS b\n  CROSS JOIN params AS p\n  WHERE b.ts >= date_sub(now(), '9 days'::INTERVAL)\n  AND b.ts >= p.start_ts\n  AND p.past\n  AND b.packs > 0\n  GROUP BY date_bin('1 day'::INTERVAL, b.ts)\n),\n-- The points of the lines: the start, every day after it, 7 days after now, and where each line reaches 0 or 100 %\nline AS (\n  SELECT p.start_ms + d.n * 86400000 AS time_ms\n  FROM params AS p\n  CROSS JOIN (VALUES (0), (1), (2), (3), (4), (5), (6), (7), (8), (9), (10), (11), (12), (13), (14)) AS d(n)\n  UNION ALL\n  SELECT end_ms FROM params\n  UNION ALL\n  SELECT p.start_ms + s.energy / $daily_consumption * 86400000\n  FROM params AS p CROSS JOIN battery_start AS s\n  UNION ALL\n  SELECT\n    p.start_ms + CASE WHEN t.soc_per_day < 0 THEN s.soc / -t.soc_per_day ELSE (100 - s.soc) / t.soc_per_day END\n      * 86400000\n  FROM params AS p CROSS JOIN battery_start AS s CROSS JOIN trend AS t\n  WHERE t.soc_per_day <> 0\n),\npoints AS (\n  SELECT time_ms, soc_actual, NULL AS soc_prediction, NULL AS soc_calculated\n  FROM actual\n  UNION ALL\n  SELECT\n    l.time_ms,\n    NULL,\n    -- 0.001 absorbs the rounding at the point where a line reaches 0 or 100 %\n    CASE\n      WHEN s.energy - $daily_consumption * (l.time_ms - p.start_ms) / 86400000 > -0.001\n      THEN greatest(s.energy - $daily_consumption * (l.time_ms - p.start_ms) / 86400000, 0) / s.capacity * 100\n    END,\n    CASE\n      WHEN s.soc + t.soc_per_day * (l.time_ms - p.start_ms) / 86400000 BETWEEN -0.001 AND 100.001\n      THEN least(greatest(s.soc + t.soc_per_day * (l.time_ms - p.start_ms) / 86400000, 0), 100)\n    END\n  FROM line AS l\n  CROSS JOIN params AS p\n  CROSS JOIN battery_start AS s\n  CROSS JOIN trend AS t\n  WHERE l.time_ms >= p.start_ms AND l.time_ms <= p.end_ms\n)\nSELECT\n  time_ms,\n  max(soc_actual)     AS soc_actual,\n  max(soc_prediction) AS soc_prediction,\n  max(soc_calculated) AS soc_calculated,\n  $min_soc            AS soc_threshold\nFROM points\nGROUP BY time_ms\nORDER BY time_ms",
+                        "sql": {
+                          "columns": [
+                            {
+                              "parameters": [],
+                              "type": "function"
+                            }
+                          ],
+                          "groupBy": [
+                            {
+                              "property": {
+                                "type": "string"
+                              },
+                              "type": "groupBy"
+                            }
+                          ],
+                          "limit": 50
+                        }
+                      }
+                    },
+                    "refId": "Forecast",
+                    "hidden": false
+                  }
+                }
+              ],
+              "transformations": [],
+              "queryOptions": {}
+            }
+          },
+          "vizConfig": {
+            "kind": "VizConfig",
+            "group": "trend",
+            "version": "12.3.0",
+            "spec": {
+              "options": {
+                "xField": "time_ms",
+                "legend": {
+                  "calcs": [],
+                  "displayMode": "list",
+                  "placement": "bottom",
+                  "showLegend": true
+                },
+                "tooltip": {
+                  "hideZeros": false,
+                  "mode": "multi",
+                  "sort": "none"
+                }
+              },
+              "fieldConfig": {
+                "defaults": {
+                  "unit": "percent",
+                  "decimals": 1,
+                  "color": {
+                    "mode": "fixed",
+                    "fixedColor": "dark-blue"
+                  },
+                  "custom": {
+                    "axisBorderShow": true,
+                    "axisPlacement": "auto",
+                    "drawStyle": "line",
+                    "fillOpacity": 0,
+                    "lineInterpolation": "linear",
+                    "lineWidth": 3,
+                    "showPoints": "never",
+                    "spanNulls": true
+                  }
+                },
+                "overrides": [
+                  {
+                    "matcher": {
+                      "id": "byName",
+                      "options": "time_ms"
+                    },
+                    "properties": [
+                      {
+                        "id": "displayName",
+                        "value": "Time"
+                      },
+                      {
+                        "id": "unit",
+                        "value": "time:D MMM"
+                      }
+                    ]
+                  },
+                  {
+                    "matcher": {
+                      "id": "byRegexp",
+                      "options": "/^soc/"
+                    },
+                    "properties": [
+                      {
+                        "id": "min",
+                        "value": 0
+                      },
+                      {
+                        "id": "max",
+                        "value": 100
+                      }
+                    ]
+                  },
+                  {
+                    "matcher": {
+                      "id": "byName",
+                      "options": "soc_actual"
+                    },
+                    "properties": [
+                      {
+                        "id": "displayName",
+                        "value": "SoC"
+                      },
+                      {
+                        "id": "color",
+                        "value": {
+                          "fixedColor": "dark-blue",
+                          "mode": "fixed"
+                        }
+                      },
+                      {
+                        "id": "custom.lineWidth",
+                        "value": 2
+                      }
+                    ]
+                  },
+                  {
+                    "matcher": {
+                      "id": "byName",
+                      "options": "soc_prediction"
+                    },
+                    "properties": [
+                      {
+                        "id": "displayName",
+                        "value": "SoC prediction"
+                      },
+                      {
+                        "id": "color",
+                        "value": {
+                          "fixedColor": "light-orange",
+                          "mode": "fixed"
+                        }
+                      },
+                      {
+                        "id": "custom.lineStyle",
+                        "value": {
+                          "dash": [
+                            10,
+                            15
+                          ],
+                          "fill": "dash"
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "matcher": {
+                      "id": "byName",
+                      "options": "soc_calculated"
+                    },
+                    "properties": [
+                      {
+                        "id": "displayName",
+                        "value": "SoC calculated"
+                      },
+                      {
+                        "id": "color",
+                        "value": {
+                          "fixedColor": "green",
+                          "mode": "fixed"
+                        }
+                      },
+                      {
+                        "id": "custom.lineStyle",
+                        "value": {
+                          "dash": [
+                            10,
+                            15
+                          ],
+                          "fill": "dash"
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "matcher": {
+                      "id": "byName",
+                      "options": "soc_threshold"
+                    },
+                    "properties": [
+                      {
+                        "id": "displayName",
+                        "value": "Minimal state of charge"
+                      },
+                      {
+                        "id": "color",
+                        "value": {
+                          "fixedColor": "dark-red",
+                          "mode": "fixed"
+                        }
+                      },
+                      {
+                        "id": "custom.lineWidth",
+                        "value": 2
+                      },
+                      {
+                        "id": "custom.fillOpacity",
+                        "value": 21
+                      },
+                      {
+                        "id": "custom.hideFrom",
+                        "value": {
+                          "legend": true,
+                          "tooltip": true,
+                          "viz": false
+                        }
+                      }
+                    ]
+                  }
+                ]
+              }
+            }
+          }
+        }
       }
     },
     "layout": {
@@ -1114,11 +1168,24 @@
             "spec": {
               "x": 0,
               "y": 0,
-              "width": 24,
+              "width": 18,
               "height": 11,
               "element": {
                 "kind": "ElementReference",
                 "name": "panel-2"
+              }
+            }
+          },
+          {
+            "kind": "GridLayoutItem",
+            "spec": {
+              "x": 18,
+              "y": 0,
+              "width": 6,
+              "height": 11,
+              "element": {
+                "kind": "ElementReference",
+                "name": "panel-5"
               }
             }
           },
@@ -1290,12 +1357,12 @@
         "spec": {
           "name": "start_date",
           "current": {
-            "text": "None",
-            "value": "1 Jan 1970"
+            "text": "Today",
+            "value": ""
           },
           "label": "Start date",
           "hide": "dontHide",
-          "refresh": "onTimeRangeChanged",
+          "refresh": "onDashboardLoad",
           "skipUrlSync": false,
           "query": {
             "kind": "DataQuery",
@@ -1306,105 +1373,34 @@
             },
             "spec": {
               "queryType": "sql",
-              "rawSql": "SELECT date_format(day, '%Y_%m %d %m %Y') AS day\nFROM (\n  SELECT date_bin(INTERVAL '1 day', ts) AS day\n  FROM views.slv_batteries\n  WHERE ts > now() - INTERVAL '15 days'\n  GROUP BY day\n)\nORDER BY day DESC",
+              "rawSql": "-- Today and the 7 days before it (UTC): the date as the value, 'Today' or the date as the text\nSELECT\n  CAST(CAST(date_trunc('day', now()) - CAST(CAST(n AS STRING) || ' days' AS INTERVAL) AS DATE) AS STRING) AS value,\n  CASE\n    WHEN n = 0 THEN 'Today'\n    ELSE to_char(CAST(date_trunc('day', now()) - CAST(CAST(n AS STRING) || ' days' AS INTERVAL) AS DATE), '%d %b %Y')\n  END AS text\nFROM (VALUES (0), (1), (2), (3), (4), (5), (6), (7)) AS d(n)\nORDER BY n",
               "refId": "var"
             }
           },
-          "regex": "/\\d\\d_\\d\\d (.*)/",
+          "regex": "",
           "sort": "disabled",
           "definition": "",
           "options": [],
           "multi": false,
           "includeAll": false,
           "allowCustomValue": false,
-          "staticOptions": [
-            {
-              "selected": false,
-              "text": "None",
-              "value": "1 Jan 1970"
-            }
-          ],
-          "staticOptionsOrder": "before"
+          "staticOptions": [],
+          "description": "The day the SoC forecast starts: today (now, or the last moment with a connected pack), or a day in the last week, to compare the forecast with what happened since."
         }
       },
       {
-        "kind": "QueryVariable",
+        "kind": "TextVariable",
         "spec": {
           "name": "daily_consumption",
+          "query": "20",
           "current": {
             "text": "20",
             "value": "20"
           },
           "label": "Daily consumption (kWh)",
+          "description": "The energy taken from the battery packs per day in the SoC prediction, in kWh.",
           "hide": "dontHide",
-          "refresh": "onTimeRangeChanged",
-          "skipUrlSync": false,
-          "description": "The first element is the calculated daily consumption. Select any other value to evaluate a different scenario.",
-          "query": {
-            "kind": "DataQuery",
-            "group": "info8fcc-greptimedb-datasource",
-            "version": "v0",
-            "datasource": {
-              "name": "${datasource}"
-            },
-            "spec": {
-              "__legacyStringValue": "SELECT\n  ARG_MAX(avg_daily_consumption,\n  avg_daily_consumption_timestamp)\nFROM energy.energy_metrics"
-            }
-          },
-          "regex": "",
-          "sort": "disabled",
-          "definition": "SELECT\n  ARG_MAX(avg_daily_consumption,\n  avg_daily_consumption_timestamp)\nFROM energy.energy_metrics",
-          "options": [],
-          "multi": false,
-          "includeAll": false,
-          "allowCustomValue": false,
-          "staticOptions": [
-            {
-              "selected": false,
-              "text": "20",
-              "value": "20"
-            },
-            {
-              "selected": false,
-              "text": "30",
-              "value": "30"
-            },
-            {
-              "selected": false,
-              "text": "40",
-              "value": "40"
-            },
-            {
-              "selected": false,
-              "text": "50",
-              "value": "50"
-            },
-            {
-              "selected": false,
-              "text": "75",
-              "value": "75"
-            },
-            {
-              "selected": false,
-              "text": "100",
-              "value": "100"
-            }
-          ],
-          "staticOptionsOrder": "after"
-        }
-      },
-      {
-        "kind": "ConstantVariable",
-        "spec": {
-          "name": "max_soc",
-          "query": "300",
-          "current": {
-            "text": "300",
-            "value": "300"
-          },
-          "label": "Max state of charge",
-          "hide": "hideVariable",
-          "skipUrlSync": true
+          "skipUrlSync": false
         }
       },
       {
