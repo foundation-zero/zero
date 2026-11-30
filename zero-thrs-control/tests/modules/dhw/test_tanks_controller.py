@@ -280,6 +280,57 @@ def test_filling_tank_not_counted_full(
     assert filling.level_full(parameters) is False
 
 
+def test_full_tank_holds_filling_slot_until_inlets_read_closed(
+    tanks_controller: TanksController,
+    sensor_values: DhwSensorValues,
+    parameters: DhwParameters,
+):
+    set_temps(sensor_values, 60, 60, 60)
+    set_levels(sensor_values, 250, 100, 100)
+    run_tick_boosting(tanks_controller, sensor_values, parameters)
+    tank2, tank3 = tanks_controller._tanks[1], tanks_controller._tanks[2]
+    assert tanks_controller._filling_tank is tank2
+
+    sensor_values.dhw_level_tank2.level.value = parameters.maximum_tank_level
+    sensor_values.dhw_switch_tank2_inlet.position_rel.value = 1.0
+    run_tick_boosting(tanks_controller, sensor_values, parameters)
+
+    assert tank2._inlet.setpoint.value == 0.0
+    assert tanks_controller._filling_tank is tank2
+    assert tank3._inlet.setpoint.value == 0.0
+
+    sensor_values.dhw_switch_tank2_inlet.position_rel.value = 0.0
+    run_tick_boosting(tanks_controller, sensor_values, parameters)
+
+    assert tanks_controller._filling_tank is tank3
+    assert tank3._inlet.setpoint.value == 1.0
+
+
+def test_filling_inlet_closes_a_valve_travel_ahead_of_full(
+    tanks_controller: TanksController,
+    sensor_values: DhwSensorValues,
+    parameters: DhwParameters,
+):
+    set_temps(sensor_values, 60, 60, 60)
+    set_levels(sensor_values, 250, 100, 250)
+    run_tick_boosting(tanks_controller, sensor_values, parameters)
+    tank2 = tanks_controller._tanks[1]
+    liters_per_minute = 20
+    sensor_values.dhw_flow_drives.flow.value = liters_per_minute
+    sensor_values.dhw_switch_tank2_inlet.position_rel.value = 1.0
+
+    two_minutes_from_full = parameters.maximum_tank_level - 2 * liters_per_minute
+    sensor_values.dhw_level_tank2.level.value = two_minutes_from_full
+    run_tick_boosting(tanks_controller, sensor_values, parameters)
+    assert tank2._inlet.setpoint.value == 1.0
+
+    one_minute_from_full = parameters.maximum_tank_level - liters_per_minute
+    sensor_values.dhw_level_tank2.level.value = one_minute_from_full
+    run_tick_boosting(tanks_controller, sensor_values, parameters)
+    assert tank2._inlet.setpoint.value == 0.0
+    assert tanks_controller._filling_tank is tank2
+
+
 def test_fresh_takeover_selects_filling_and_sweeps(
     tanks_controller: TanksController,
     sensor_values: DhwSensorValues,

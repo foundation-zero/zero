@@ -614,6 +614,28 @@ def test_ht_stall_falls_back_to_heatpump_on_the_same_tank(parameters: DhwParamet
     ]
 
 
+def test_heatpump_gets_a_full_grace_after_taking_over_a_stalled_ht_tank(
+    parameters: DhwParameters,
+):
+    clock = _Clock(datetime(2026, 1, 1))
+    control = _stalling_ht_control(parameters, clock, heatpump_boosting_enabled=True)
+    # Only tank3 needs boosting.
+    sensor_values = _ht_stall_sensor_values(tank2_temperature=60)
+
+    history = _run_ticks(control, sensor_values, clock, 20)
+
+    takeover = _first_stall_tick(history)
+    grace_and_window = int(
+        control.parameters.boosting_startup_grace
+        + control.parameters.boosting_stall_window
+    )
+    assert (
+        history[takeover : takeover + grace_and_window]
+        == [("boosting_heatpump", 2)] * grace_and_window
+    )
+    assert history[takeover + grace_and_window + 1] == ("idle", None)
+
+
 def test_ht_stall_idles_until_lockout_expires(parameters: DhwParameters):
     clock = _Clock(datetime(2026, 1, 1))
     control = _stalling_ht_control(parameters, clock, heatpump_boosting_enabled=False)
