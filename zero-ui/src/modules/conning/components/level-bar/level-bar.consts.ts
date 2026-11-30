@@ -27,5 +27,4 @@ export const LEVEL_BAR_SIZES = {
   md: "h-2",
 } as const;
 
-// The gap between the reserve and the fill.
 export const LEVEL_BAR_GAP = 2; // px

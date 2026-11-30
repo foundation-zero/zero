@@ -2,6 +2,7 @@
 import { cn } from "@common/lib/utils";
 import type { HTMLAttributes } from "vue";
 
+/** Lines of labels and their values, as a description list. */
 const props = defineProps<{ class?: HTMLAttributes["class"] }>();
 </script>
 

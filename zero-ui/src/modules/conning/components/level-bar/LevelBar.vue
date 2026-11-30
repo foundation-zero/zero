@@ -40,6 +40,7 @@ const isMeasured = computed(() => typeof level.value === "number");
     :class="
       cn(
         'level-bar-track border-border relative w-full overflow-hidden rounded-full border-x',
+        '[--level-bar-hatch:var(--color-neutral-grey-500)] dark:[--level-bar-hatch:var(--color-neutral-grey-300)]',
         LEVEL_BAR_SIZES[props.size],
         props.class,
       )
@@ -64,12 +65,15 @@ const isMeasured = computed(() => typeof level.value === "number");
 </template>
 
 <style scoped>
-/* The empty part of the bar is hatched (design: "pattern/empty bar"). */
+/*
+ * The empty part of the bar is hatched (design: "pattern/empty bar", grey-300 on dark). Light mode
+ * hatches in a darker grey, since grey-300 is its disabled background.
+ */
 .level-bar-track {
   background:
     repeating-linear-gradient(
       135deg,
-      color-mix(in oklch, var(--color-neutral-grey-300) 50%, transparent) 0 1px,
+      color-mix(in oklch, var(--level-bar-hatch) 50%, transparent) 0 1px,
       transparent 1px 4px
     ),
     var(--disabled);

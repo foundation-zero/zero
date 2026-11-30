@@ -10,7 +10,7 @@ const props = defineProps<{ label: string; class?: HTMLAttributes["class"] }>();
   <div
     :class="
       cn(
-        'border-border-subtle flex items-center gap-6 rounded-lg border py-0.5 pr-0.5 pl-2 text-xs leading-3',
+        'border-border-subtle flex items-center gap-6 rounded-md border py-0.5 pr-0.5 pl-2 text-xs leading-3',
         props.class,
       )
     "

@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { cn } from "@common/lib/utils";
 import type { HTMLAttributes } from "vue";
-import { SURFACE_CLASS } from "../conning-panel";
+import { SURFACE_CLASS } from "../../lib/conning.consts";
 
 /** A small card of the Conning display, such as Speed or Thruster FWD. */
 const props = defineProps<{ title: string; class?: HTMLAttributes["class"] }>();
@@ -13,7 +13,7 @@ const props = defineProps<{ title: string; class?: HTMLAttributes["class"] }>();
     :class="
       cn(
         SURFACE_CLASS,
-        'border-border flex flex-col gap-2 rounded-lg border p-2 backdrop-blur-[2px]',
+        'border-border flex flex-col gap-2 rounded-md border p-2 backdrop-blur-[2px]',
         props.class,
       )
     "

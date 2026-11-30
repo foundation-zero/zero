@@ -12,7 +12,7 @@ const props = defineProps<{ tone: StatusPillTone; class?: HTMLAttributes["class"
   <span
     :class="
       cn(
-        'rounded-lg py-0.5 pr-0.5 pl-2 text-xs leading-3 whitespace-nowrap',
+        'rounded-md py-0.5 pr-0.5 pl-2 text-xs leading-3 whitespace-nowrap',
         STATUS_PILL_TONES[props.tone],
         props.class,
       )

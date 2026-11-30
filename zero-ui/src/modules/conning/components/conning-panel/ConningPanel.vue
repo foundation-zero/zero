@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { cn } from "@common/lib/utils";
 import type { Component, HTMLAttributes } from "vue";
-import { SURFACE_CLASS } from "./conning-panel.consts";
+import { SURFACE_CLASS } from "../../lib/conning.consts";
 
 /** A full-height panel of the Conning display, such as Energy or Sailing. */
 const props = defineProps<{ title: string; icon: Component; class?: HTMLAttributes["class"] }>();
