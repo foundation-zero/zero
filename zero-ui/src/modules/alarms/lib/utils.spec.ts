@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import { isActive, skipWhilePending } from "./utils";
+import { isActive, isUnacknowledged, skipWhilePending } from "./utils";
 
 describe("isActive", () => {
   it.each([
@@ -9,6 +9,18 @@ describe("isActive", () => {
     [null, false],
   ])("%o is active: %s", (alarm, expected) => {
     expect(isActive(alarm)).toBe(expected);
+  });
+});
+
+describe("isUnacknowledged", () => {
+  it.each([
+    [{ active: true, acknowledged: false }, true],
+    [{ active: true, acknowledged: null }, true],
+    [{ active: true, acknowledged: true }, false],
+    [{ active: false, acknowledged: false }, false],
+    [null, false],
+  ])("%o is unacknowledged: %s", (alarm, expected) => {
+    expect(isUnacknowledged(alarm)).toBe(expected);
   });
 });
 
