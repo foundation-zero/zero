@@ -8,17 +8,19 @@ if managed_table != null {
   .technical_name = managed_table.technical_name
 } else {
   # marpower/<NN>-<system>/<kind>/<instance>, or marpower/<NN>-<system>/<device> for a single
-  # device or a system's general topic: one table per kind.
+  # device or a system's general topic: one table per kind. Either can end in /Command.
   convention = parse_regex(
     string!(.topic),
-    r'^marpower/\d{2}-(?P<system>[a-z0-9]+(?:-[a-z0-9]+)*)/(?P<second>[a-z0-9]+(?:-[a-z0-9]+)*)(?:/(?P<third>[a-z0-9]+(?:-[a-z0-9]+)*))?$'
+    r'^marpower/\d{2}-(?P<system>[a-z0-9]+(?:-[a-z0-9]+)*)/(?P<second>[a-z0-9]+(?:-[a-z0-9]+)*)(?:/(?P<third>[a-z0-9]+(?:-[a-z0-9]+)*))?(?P<command>/Command)?$'
   ) ?? null
   if convention != null {
     second = string!(convention.second)
     third = convention.third
-    # A kind's general topic carries other keys than its devices, so it gets a table of its own.
+    # A kind's general topic and the commands written to its devices carry other keys than its
+    # devices publish, so each gets a table of its own.
     kind_table = if third == "general" { second + "/general" } else { second }
-    %table = "marpower__" + string!(convention.system) + "__" + kind_table
+    command_suffix = if convention.command == null { "" } else { "/command" }
+    %table = "marpower__" + string!(convention.system) + "__" + kind_table + command_suffix
     .technical_name = if third == null { second } else { third }
   } else {
     %table = .topic
