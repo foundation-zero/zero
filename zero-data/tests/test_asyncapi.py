@@ -253,3 +253,33 @@ def test_fields_whose_graphql_names_collide_are_both_left_out(caplog):
 
     assert [field for field in served_fields(topic)] == ["Pressure", "Temperature"]
     assert "Tank_Level_Sensor, Tank_level_sensor" in caplog.text
+
+
+def valve(technical_name: str, fields: list[IOValue]) -> ManagedTopic:
+    return ManagedTopic(
+        "500000-thrs",
+        "dc",
+        technical_name,
+        ComponentType.VALVE,
+        IOTopic(f"marpower/500000-thrs/dc/{technical_name}", fields),
+    )
+
+
+def test_a_component_schema_has_the_fields_of_all_its_topics(caplog):
+    schemas = extract_schemas(
+        [
+            valve("dc-switch-aft1", [IOValue("Position", "REAL")]),
+            valve(
+                "dc-mix-exchanger",
+                [
+                    IOValue("Position", "INTEGER"),
+                    IOValue("TC_DesiredTemperature", "REAL"),
+                ],
+            ),
+        ]
+    )
+
+    properties = schemas[component_name(ComponentType.VALVE)]["properties"]
+    assert list(properties) == ["Position", "TC_DesiredTemperature"]
+    assert properties["Position"] == {"$ref": f"{SCHEMA_REF_PREFIX}stampedNumber"}
+    assert "dc-mix-exchanger" in caplog.text

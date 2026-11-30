@@ -139,19 +139,25 @@ def served_fields(topic: IOTopic) -> dict[str, str]:
 def _merge_component_fields(
     existing: dict[str, Any] | None, fields: dict[str, Any], topic: ManagedTopic
 ) -> dict[str, Any]:
-    """Merge incoming fields with existing fields, warning on conflict."""
-    if existing is None or existing.items() <= fields.items():
+    """The union of a component's fields, keeping the first type of a field typed twice."""
+    if existing is None:
         return fields
 
-    if fields.items() <= existing.items():
-        return existing
-
-    logger.warning(
-        "We found mismatching types for component '%s' on topic '%s', ignoring.",
-        topic.component,
-        topic.topic.topic,
+    conflicting = sorted(
+        name
+        for name, data_type in fields.items()
+        if name in existing and existing[name] != data_type
     )
-    return existing
+    if conflicting:
+        logger.warning(
+            "Fields of component '%s' on topic '%s' have another type than before, keeping the first: %s",
+            topic.component,
+            topic.topic.topic,
+            ", ".join(conflicting),
+        )
+    return existing | {
+        name: data_type for name, data_type in fields.items() if name not in existing
+    }
 
 
 def extract_schemas(
