@@ -198,19 +198,39 @@ The old numbers don't depend on the range: no time filter reached the raw tables
 
 ## Caveats
 
-### Missing samples count as zero (no forward-fill)
+### A bucket without samples counts as zero (no forward-fill)
 
 A query averages the samples of each device within a time bucket. A device with samples in part of a bucket
-counts at that average for the whole bucket; a bucket without any sample counts as 0 W. Many signals are
-published only when their value changes. A steady load then publishes nothing and is counted too low, or not at
-all. Within a bucket, the average weighs each sample the same, not by how long its value held.
+counts at that average for the whole bucket; a bucket without any sample counts as 0 W. Within a bucket, the
+average weighs each sample the same, not by how long its value held.
 
-The fix is to forward-fill these signals: carry the last value forward until the next sample, up to a limit
-so a source that has stopped doesn't keep its last value for ever. First we need to know which signals
-publish only on change. See ZERO-2748.
+Marpower's MAS publishes on change: a tag updates only when its value changes, and MAS then publishes the
+tag's topic with the latest values of all the tags in it (`zero-data/docs/CAP-MQTT-290125-070502.pdf`). A
+topic goes quiet only when none of its tags changes. The power tags come from our own Modbus bridge, which
+publishes at a fixed interval.
 
-The *unallocated* series make this worse: when the breakers or power tags have no data in a bucket, all of
-the 24 VDC or AC output counts as unallocated.
+In practice every source arrives often enough for hour and day buckets (checked on Zero up to 29 Nov 2026):
+
+- Most Marpower topics arrive every second, and the power tags every 2–6 s.
+- **Aradex** is the most likely to have bigger gaps: its topics carry few tags that change while the thrusters
+  are idle. A sample comes every 2 s on average. The longest gap while the PCS kept publishing was 13 minutes
+  (FWD, 5 Jun 2026, during commissioning); since August it is at most 2.6 minutes, in November 56 s.
+- **24 VDC breakers** come about every 17 s. Since September the longest gap of a breaker while the rest of
+  Marpower kept publishing was 2 minutes. On 10 Nov 2026 19:04 – 11 Nov 13:17 UTC all 84 breakers were silent
+  for 18 hours while the 24 VDC supplies kept publishing. All of them at once points to the breaker feed
+  stopping, not to steady values, but the data can't tell the two apart.
+
+Over 23–29 Nov no device had an hour without a sample (apart from the excluded 10P2 feeder), and weighing each
+sample by how long it held changed the energy per source by at most 0.1 %. So the dashboards don't
+forward-fill: it would make the queries slower and change nothing measurable.
+
+The *unallocated* series take the hit when a gap does fill a bucket: when the breakers or power tags have no
+data in a bucket, all of the 24 VDC or AC output counts as unallocated. That happened on 10–11 Nov.
+
+If a source turns out to stay quiet for a whole bucket while its device keeps running (Aradex when the
+thrusters hold a steady load, or the 24 VDC breakers), forward-fill it: carry its last value forward until the
+next sample, up to 15 minutes, as for the *Stale data* link, so a source that has stopped doesn't keep its
+last value for ever. ZERO-2748 has the research.
 
 ### Long time ranges are slow
 
@@ -289,7 +309,7 @@ Eplan which breakers feed them.
 |---|---|
 | Days start at 00:00 UTC | To discuss with the team: whether days should follow Zero's local time, and where that time zone would come from. Changing it means giving `date_bin` an origin in every day bucket |
 | Long ranges are slow | Accepted while the model changes. When it is stable, rollups filled by a scheduled `INSERT … SELECT` from the gold views are the tested option (see the plan) |
-| Signals published only on change count too low | Forward-fill them (ZERO-2748) |
+| Sources that publish on change could leave a bucket empty | Not seen yet: the longest gaps are 13 minutes for Aradex and 2 minutes for a 24 VDC breaker, apart from outages. Forward-fill them if a source stays quiet for a whole bucket while its device runs (ZERO-2748) |
 | ESI DC current offsets | Marpower is asked to check them (ZERO-2737) |
 | PMS battery power and energy jumps | Check again after the battery tests; until then no panel reads the PMS battery power |
 | Load per segment and the cable offset | Planned for the Load balance dashboard (ZERO-2736) |
