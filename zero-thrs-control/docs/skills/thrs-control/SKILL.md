@@ -1,0 +1,189 @@
+---
+name: thrs-control
+description: >-
+  How a zero-thrs-control Control module is built and how to change one safely:
+  Control modes on python-statemachine, PID controllers and the injected clock,
+  Parameters and their path to zero-ui, alarms, and closed-loop tests on the
+  simulation runner. Use when adding or changing control logic, a Control mode,
+  a Parameter, a controller or an alarm in any module under
+  src/thrs/control/modules, or when writing or reviewing its tests.
+---
+
+# Changing a THRS Control module
+
+A Control module drives pumps and valves on board, once per second, unattended.
+A change is done when the **closed loop** (control and simulated plant together)
+shows the new behaviour and a **mutation check** proves the test would have
+caught its absence.
+
+Use the vocabulary of [`GLOSSARY.md`](../../../GLOSSARY.md). Commands run from
+`zero-thrs-control`.
+
+## Shape of a module
+
+`src/thrs/control/modules/<module>/`:
+
+- `io.py`: Sensor values, Control values, simulation inputs and outputs. One
+  field per Component, annotated with its yard tag and component type. Values
+  derived from other fields are `@computed_field`s; assigning to one is silently
+  discarded.
+- `state.py`: the Control mode, the Parameters and the Controller state.
+- `control.py`: the `Control` implementation, the alarms and the
+  `<MODULE>_MODULE_DESCRIPTION` that `runtime/descriptions/simulation.py`
+  registers.
+
+A module with repeated hardware delegates to a helper control per group
+(`dc/converters.py`, `pvt/group.py`). The helper has its own Parameters, which
+the parent maps from its own; a new helper Parameter needs both.
+
+`control(sensor_values)` runs once per tick and returns the Control values and
+the Controller state. The control keeps its Control values between ticks and
+mutates them, so a value nothing writes this tick keeps its last value.
+
+## Time
+
+Every time-dependent decision reads the injected `self._time()`. Under
+simulation that clock is the simulation's, which is what makes a test
+deterministic and lets an hour of plant time run in seconds.
+
+## Control modes
+
+Each module declares its modes as a `StateChart` (python-statemachine) next to
+its control class, with the control as the model:
+
+```python
+class _ConvertersStateMachine(StateChart["ConvertersControl"]):
+    catch_errors_as_events = False
+
+    idle = State(initial=True, enter="_close_circuit")
+    recovery = State(enter=["_enable_controllers", "_activate_pump"],
+                     exit=["_disable_controllers", "_deactivate_pump"])
+
+    check_converters_active = (
+        recovery.from_(idle, cond="_converter_active")
+        | idle.from_(recovery, cond="not _converter_active")
+    )
+```
+
+- **One event per check** that `control()` makes, called as
+  `self._state_machine.check_x(sensor_values)`. An event takes the first of its
+  transitions whose condition holds, in the order written. In a mode the event
+  has no transition from, it does nothing.
+- **Conditions and actions are named methods of the control.** Each receives the
+  event's arguments it declares: `sensor_values`, or nothing.
+- **Conditions are pure.** State changes belong in enter and exit actions or in
+  `control()`.
+- **`catch_errors_as_events = False`** on every machine, so an error in a
+  condition or action raises. The library default swallows it.
+- **The machine starts in its initial mode without running that mode's enter
+  actions**: the first outputs are the Initial values. A self-transition does
+  run exit and enter again.
+- The mode is stored in the control's `_state` and published through its `mode`
+  property.
+
+Order inside `control()` matters: the event fires first, then the per-tick
+logic runs in the new mode. Per-tick logic that writes a value an enter action
+just set overwrites it in the same tick.
+
+## Controllers
+
+`PidController` (`control/controllers.py`) takes its setpoint, tuning and output
+limits as values or as getters; pass getters reading `self._parameters` so a
+Parameter change applies on the next tick.
+
+- A controller is enabled and disabled by mode enter and exit actions.
+  `enable()` on an enabled controller raises, as does `disable()` on a disabled
+  one, so every path into a mode must leave it in the state the mode expects.
+- A disabled controller, or one called with `None` as measurement, returns its
+  last result or its initial output. Decide what the actuator should do in that
+  case and write it; the fallback is rarely the answer.
+- Each controller is published as a field of the Controller state, so the
+  mimic can show its setpoint, measurement and output.
+
+## Valves and pumps take time
+
+A valve takes about 90 s to travel, and a pump against a closed valve
+saturates its controller. Decide on what the plant reports: valve position
+feedback, a measured flow, an extrapolated time to full. A pump starts once the
+loop it feeds reads open, and a slot is released once its valves read closed
+(`_boosting_loop_open` and `_inlets_closed` in `dhw/control.py`).
+
+## Parameters
+
+A Parameter is a field of the module's Parameters model with a unit type from
+`input_output/definitions/units.py`, a default, a description and bounds:
+
+```python
+boosting_startup_grace: Annotated[
+    Seconds,
+    Field(description="Grace period after boosting starts ...", ge=0),
+] = 180
+```
+
+The description is what the engineer on board reads in zero-ui, so write it for
+them: what the value does to the plant, in plain words. Constraints between
+Parameters go in a `model_validator`.
+
+After adding, renaming or removing a Parameter or a controller:
+
+1. Update every reader; names change without aliases.
+2. `cd ../zero-ui && just generate_mqtt_graphql_queries` regenerates
+   `src/modules/thrapp/lib/definitions.generated.ts` from the specs. Commit the
+   result.
+3. Give a numeric Parameter its kind (`Temperature`, `Flow`, ...) in
+   `PARAMETER_KINDS` in `zero-ui/scripts/generate-mqtt-graphql-queries.ts`.
+   One that is missing there is shown as a `Ratio`, without an error.
+4. The thrapp parameter panels are curated per module
+   (`zero-ui/src/modules/thrapp/parameters/modules/<module>/sections/`); add
+   the Parameter to the section where the engineer would look for it.
+
+## Alarms
+
+An alarm is a method on the module's `BaseAlarms` subclass, decorated with
+`@alarm(code, severity)`, taking the Sensor values, Control values and
+Controller state and returning a message or `None`. Codes are unique per
+module.
+
+## Tests
+
+Control tests run the **closed loop** through the `runner` fixture in the
+module's `tests/modules/<module>/conftest.py`, a typed `SimulationTestRunner`
+(`tests/helpers/simulation_runner.py`). `tests/modules/pvt` and
+`tests/modules/thrusters` are the models to follow.
+
+- **Change the plant, then observe.** Physics change through
+  `runner.update_simulation_inputs(inputs.model_copy(update=...))`; modes are
+  reached through their real triggers. Calling `control()` without a tick leaves
+  the clock standing still, so integrators and timers never move.
+- **Wait on conditions, in simulated time.** `run_until(condition, within=...)`
+  for "reaches", `run_until_stable(condition, stable_for=..., within=...)` for
+  "settles at" (the first tick inside a band is often an overshoot),
+  `ticks_for(duration)` for "stays". Take `within` from a measured run plus
+  margin.
+- **Assert on what the module publishes:** `control.mode`, the returned Control
+  values, the Controller state, `runner.simulation_outputs`.
+- **End a scenario with `runner.mode_transitions(key)`** and assert the whole
+  sequence. It catches chattering and skipped modes that sampling hides.
+- **Mutation check:** break the behaviour under test in `src/`, see the test
+  fail, restore the file.
+- A test that exposes a control bug is `xfail(strict=True)` with the reason;
+  ask the user before fixing the control in the same change.
+
+Logic the FMU cannot model (a timer guard, a sensor dropping out) is tested by
+constructing the control with a clock the test advances, as in
+`tests/modules/dhw/test_control.py`.
+
+Each module's `test_simulation.py` drives every FMU input to an absurd value
+and expects the simulation to fail. It only tests something when the loops
+circulate (pumps on, valves open) and the expected exception is narrowed to
+`(ValidationError, FMICallException)`.
+
+## Before handing over
+
+- `just check` passes.
+- `tests/manuals/test_published_manuals.py` fails when a module with a
+  published manual changed. If what the manual says is still true,
+  `just manual_stamp <module>`; otherwise refresh it with the
+  [`thrs-module-manual`](../thrs-module-manual/SKILL.md) skill.
+- `tests/modules/<module>/test_io.py` enumerates fields; a new field without a
+  yard tag goes in its exclude set.
