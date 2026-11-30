@@ -30,7 +30,7 @@ domestic_control = "domestic_control.__main__:run"
 [dependency-groups]
 dev = ["ruff>=0.17.2,<0.18", "python-dotenv>=1.1.0,<2", "pyrefly~=1.5"]
 test = [
-    "httpx>=0.28.1,<0.29",
+    "httpx>=0.29,<0.30",
     "pytest>=9.1.1,<10",
     "pytest-asyncio>=1.5,<1.6",
     "pytest-cov>=7.1.0,<8",
