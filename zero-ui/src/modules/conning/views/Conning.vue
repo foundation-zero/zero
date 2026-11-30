@@ -2,7 +2,6 @@
 import { tScoped } from "@common/lib/utils";
 import { RiFlashlightLine, RiSailboatLine } from "@remixicon/vue";
 import { ConningCard, ConningCardTitle } from "../components/conning-card";
-import { ConningPanel, ConningPanelTitle } from "../components/conning-panel";
 import { SectionPlaceholder } from "../components/section-placeholder";
 
 const t = tScoped("conning.sections");
@@ -11,12 +10,12 @@ const t = tScoped("conning.sections");
 <template>
   <!-- Designed for the 1920 × 1080 kiosk: the side columns keep their size, the ship takes the rest. -->
   <div class="grid min-h-0 flex-1 grid-cols-[360px_160px_minmax(0,1fr)_160px_360px] gap-4 p-6">
-    <ConningPanel>
-      <ConningPanelTitle>
+    <ConningCard size="lg">
+      <ConningCardTitle>
         <RiFlashlightLine />
         {{ t("energy") }}
-      </ConningPanelTitle>
-    </ConningPanel>
+      </ConningCardTitle>
+    </ConningCard>
 
     <div class="flex flex-col justify-center gap-[100px]">
       <ConningCard class="h-44">
@@ -47,11 +46,11 @@ const t = tScoped("conning.sections");
       </ConningCard>
     </div>
 
-    <ConningPanel>
-      <ConningPanelTitle>
+    <ConningCard size="lg">
+      <ConningCardTitle>
         <RiSailboatLine />
         {{ t("sailing") }}
-      </ConningPanelTitle>
-    </ConningPanel>
+      </ConningCardTitle>
+    </ConningCard>
   </div>
 </template>

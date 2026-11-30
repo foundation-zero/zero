@@ -6,8 +6,8 @@ type RegionContext = { titleId: string };
 const [injectRegionContext, provideRegionContext] = createContext<RegionContext>("ConningRegion");
 
 /**
- * Makes a panel, section or card a region named by the title inside it: the region provides the
- * id that its title takes, so the nearest region names a title.
+ * Makes a card or a section a region named by the title inside it: the region provides the id
+ * that its title takes, so the nearest region names a title.
  */
 export function provideRegion() {
   const titleId = useId();
@@ -15,5 +15,5 @@ export function provideRegion() {
   return titleId;
 }
 
-/** The id the title of the nearest panel, section or card takes. */
+/** The id the title of the nearest card or section takes. */
 export const injectRegionTitleId = () => injectRegionContext().titleId;

@@ -3,7 +3,7 @@ import { cn } from "@common/lib/utils";
 import type { HTMLAttributes } from "vue";
 import { provideRegion } from "../../lib/conning.utils";
 
-/** A group inside a panel, such as Batteries or Power, named by its title. */
+/** A group inside a large card, such as Batteries or Power, named by its title. */
 const props = defineProps<{ class?: HTMLAttributes["class"] }>();
 
 const titleId = provideRegion();
