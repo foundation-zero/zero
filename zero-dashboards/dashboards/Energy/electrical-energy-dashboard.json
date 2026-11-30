@@ -466,7 +466,7 @@
                         },
                         "pluginVersion": "3.0.2",
                         "queryType": "table",
-                        "rawSql": "-- The battery packs over the last 5 minutes before the end of the time range: the stored energy, the SoC weighted\n-- by each pack's capacity (energy / SoC), and the power of the packs that charge and of those that discharge.\nSELECT\n  max(time)                                                                                        AS time,\n  sum(energy)                                                                                      AS energy,\n  (sum(energy) / NULLIF(sum(energy / NULLIF(soc, 0) * 100), 0)) * 100                              AS soc,\n  sum(charging_power)                                                                              AS charging_power,\n  sum(discharging_power)                                                                           AS discharging_power\nFROM (\n  SELECT\n    max(ts)                                                           AS time,\n    topic,\n    avg(energy)                                                       AS energy,\n    avg(soc)                                                          AS soc,\n    CASE WHEN max(charging) THEN avg(abs(battery_power)) ELSE 0 END   AS charging_power,\n    CASE WHEN max(discharging) THEN avg(battery_power) ELSE 0 END     AS discharging_power\n  FROM views.slv_batteries\n  WHERE ts >= date_sub($__toTime, '5 minutes'::INTERVAL) AND ts < $__toTime\n  AND num_connected_strings > 0\n  GROUP BY topic\n)\n"
+                        "rawSql": "-- The battery over the last 5 minutes before the end of the time range. From the PMS: the energy the connected packs\n-- hold, their SoC and how many are connected. From the packs: the power of those that charge and of those that\n-- discharge (the PMS only has their net power).\nWITH\ntotals AS (\n  SELECT\n    max(ts)                       AS time,\n    avg(energy)                   AS energy,\n    avg(soc)                      AS soc,\n    last_value(packs ORDER BY ts) AS packs\n  FROM views.slv_battery_totals\n  WHERE ts >= date_sub($__toTime, '5 minutes'::INTERVAL) AND ts < $__toTime\n),\npack_power AS (\n  SELECT\n    sum(charging_power)    AS charging_power,\n    sum(discharging_power) AS discharging_power\n  FROM (\n    SELECT\n      topic,\n      CASE WHEN max(charging) THEN avg(abs(battery_power)) ELSE 0 END   AS charging_power,\n      CASE WHEN max(discharging) THEN avg(battery_power) ELSE 0 END     AS discharging_power\n    FROM views.slv_batteries\n    WHERE ts >= date_sub($__toTime, '5 minutes'::INTERVAL) AND ts < $__toTime\n    AND num_connected_strings > 0\n    GROUP BY topic\n  )\n)\nSELECT\n  t.time,\n  t.energy,\n  t.soc,\n  -- The canvas can't put text before a number, so the SoC line is made here\n  'SoC: ' || CAST(CAST(round(t.soc) AS BIGINT) AS STRING) || '%' AS soc_label,\n  t.packs,\n  p.charging_power,\n  p.discharging_power\nFROM totals AS t\nCROSS JOIN pack_power AS p"
                       },
                       "version": "v0"
                     },
@@ -533,7 +533,27 @@
                     "properties": [
                       {
                         "id": "unit",
-                        "value": "watth"
+                        "value": "suffix: kWh"
+                      },
+                      {
+                        "id": "decimals",
+                        "value": 0
+                      }
+                    ]
+                  },
+                  {
+                    "matcher": {
+                      "id": "byName",
+                      "options": "packs"
+                    },
+                    "properties": [
+                      {
+                        "id": "unit",
+                        "value": "prefix:Connected packs: "
+                      },
+                      {
+                        "id": "decimals",
+                        "value": 0
                       }
                     ]
                   }
@@ -992,10 +1012,10 @@
                         "color": {
                           "fixed": "text"
                         },
-                        "size": 18,
+                        "size": 20,
                         "text": {
-                          "field": "soc",
-                          "fixed": "100.00 %",
+                          "field": "soc_label",
+                          "fixed": "",
                           "mode": "field"
                         },
                         "valign": "middle"
@@ -1007,11 +1027,50 @@
                       "links": [],
                       "name": "SoC",
                       "placement": {
-                        "height": 40,
-                        "left": 436,
+                        "height": 32,
+                        "left": 306,
                         "rotation": 0,
-                        "top": 10,
-                        "width": 94
+                        "top": 307,
+                        "width": 180
+                      },
+                      "type": "metric-value"
+                    },
+                    {
+                      "background": {
+                        "color": {
+                          "fixed": "#00000000"
+                        }
+                      },
+                      "border": {
+                        "color": {
+                          "fixed": "dark-green"
+                        }
+                      },
+                      "config": {
+                        "align": "center",
+                        "color": {
+                          "fixed": "text"
+                        },
+                        "size": 12,
+                        "text": {
+                          "field": "packs",
+                          "fixed": "",
+                          "mode": "field"
+                        },
+                        "valign": "middle"
+                      },
+                      "constraint": {
+                        "horizontal": "left",
+                        "vertical": "top"
+                      },
+                      "links": [],
+                      "name": "Connected packs",
+                      "placement": {
+                        "height": 22,
+                        "left": 306,
+                        "rotation": 0,
+                        "top": 341,
+                        "width": 180
                       },
                       "type": "metric-value"
                     },
