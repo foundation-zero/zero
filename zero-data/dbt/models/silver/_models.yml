@@ -23,6 +23,36 @@ models:
         description: "Total active power consumption in W."
         tests:
           - not_null
+  - name: slv_battery_totals
+    description: >
+      The battery totals of the PMS, as sent to the AFT propulsion control system. SoC and energy only cover the
+      connected packs and read 0 while none is connected.
+      Materialized as a view in the `views` database.
+    columns:
+      - name: ts
+        description: "Ingest timestamp."
+        tests:
+          - not_null
+      - name: topic
+        description: "MQTT topic associated with the raw message."
+        tests:
+          - not_null
+      - name: packs
+        description: "Number of battery packs connected."
+        tests:
+          - not_null
+      - name: soc
+        description: "State of charge of the connected battery packs in %."
+        tests:
+          - not_null
+      - name: energy
+        description: "Energy held by the connected battery packs in kWh."
+        tests:
+          - not_null
+      - name: power
+        description: "Net power of the battery packs in kW, positive when discharging."
+        tests:
+          - not_null
   - name: slv_batteries
     description: >
       Battery metrics enriched with metadata.

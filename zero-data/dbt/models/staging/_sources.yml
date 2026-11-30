@@ -170,6 +170,47 @@ sources:
             description: "Phase B-to-neutral voltage."
           - name: voltage_cn
             description: "Phase C-to-neutral voltage."
+      - name: marpower__150000_propulsion__pcs_aft
+        description: "The AFT propulsion control system (PCS) from Marpower, with the battery totals the PMS sends it. Only the columns we model are listed."
+        columns:
+          - name: timestamp
+            description: "Ingest time index. Always present; the raw-schema assumption we rely on."
+            tests:
+              - not_null
+          - name: topic
+            description: "MQTT topic associated with the raw message."
+          - name: number_of_power_packs_connected__has_value
+            description: "Indicates whether a value is present for the number of battery packs connected."
+          - name: number_of_power_packs_connected__is_valid
+            description: "Indicates whether the number of battery packs connected value is valid."
+          - name: number_of_power_packs_connected__timestamp
+            description: "Timestamp of the number of battery packs connected reading."
+          - name: number_of_power_packs_connected__value
+            description: "Number of battery packs connected."
+          - name: total_so_c_avail_batteries__has_value
+            description: "Indicates whether a value is present for the state of charge of the connected battery packs in %."
+          - name: total_so_c_avail_batteries__is_valid
+            description: "Indicates whether the state of charge of the connected battery packs in % value is valid."
+          - name: total_so_c_avail_batteries__timestamp
+            description: "Timestamp of the state of charge of the connected battery packs in % reading."
+          - name: total_so_c_avail_batteries__value
+            description: "State of charge of the connected battery packs in %."
+          - name: total_energy_avail_batteries__has_value
+            description: "Indicates whether a value is present for the energy held by the connected battery packs in kWh."
+          - name: total_energy_avail_batteries__is_valid
+            description: "Indicates whether the energy held by the connected battery packs in kWh value is valid."
+          - name: total_energy_avail_batteries__timestamp
+            description: "Timestamp of the energy held by the connected battery packs in kWh reading."
+          - name: total_energy_avail_batteries__value
+            description: "Energy held by the connected battery packs in kWh."
+          - name: total_power_batteries__has_value
+            description: "Indicates whether a value is present for the net power of the battery packs in kW, positive when discharging."
+          - name: total_power_batteries__is_valid
+            description: "Indicates whether the net power of the battery packs in kW, positive when discharging value is valid."
+          - name: total_power_batteries__timestamp
+            description: "Timestamp of the net power of the battery packs in kW, positive when discharging reading."
+          - name: total_power_batteries__value
+            description: "Net power of the battery packs in kW, positive when discharging."
       - name: marpower__150000_propulsion__pcs_aft_ara1
         description: "AFT thruster Aradex 1 telemetry from Marpower."
         columns:
