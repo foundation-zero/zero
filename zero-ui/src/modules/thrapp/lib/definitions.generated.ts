@@ -660,7 +660,7 @@ export const DC700_V_SHORE_CONVERTER_SENSOR_VALUES_DEFINITION = {
   },
 } as const satisfies SensorDefinitions;
 
-export const DC_AC_CONVERTER_SENSOR_VALUES_DEFINITION = {
+export const DC_AC_INVERTER_SENSOR_VALUES_DEFINITION = {
   _05_11U101: {
     yardTag: "45002082",
     componentType: SensorComponentType.Ugrid,
@@ -3839,8 +3839,8 @@ export const MQTT_GRAPHQL_DEFINITIONS = {
     parameters: {},
     controllerState: {},
   },
-  dcAcConverter: {
-    sensorValues: DC_AC_CONVERTER_SENSOR_VALUES_DEFINITION,
+  dcAcInverter: {
+    sensorValues: DC_AC_INVERTER_SENSOR_VALUES_DEFINITION,
     controlValues: {},
     parameters: {},
     controllerState: {},

@@ -757,8 +757,8 @@ fragment Dc700VShoreConverterSensorValues on Query {
 }
 `;
 
-export const DC_AC_CONVERTER_SENSOR_VALUES_FRAGMENT = `
-fragment DcAcConverterSensorValues on Query {
+export const DC_AC_INVERTER_SENSOR_VALUES_FRAGMENT = `
+fragment DcAcInverterSensorValues on Query {
   marpower {
     _45DcAc {
       inverter {

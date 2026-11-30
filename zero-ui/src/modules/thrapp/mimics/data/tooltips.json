@@ -418,8 +418,8 @@
     "dc700VShoreConverter:_07_11Tbc1B": "PowerConverter/drives:shorepower-1b",
     "dc700VShoreConverter:_07_12Tbc1A": "PowerConverter/drives:shorepower-2a",
     "dc700VShoreConverter:_07_12Tbc1B": "PowerConverter/drives:shorepower-2b",
-    "dcAcConverter:_05_11U101": "PowerConverter/dc:ugrid-1",
-    "dcAcConverter:_05_12U101": "PowerConverter/dc:ugrid-2",
+    "dcAcInverter:_05_11U101": "PowerConverter/dc:ugrid-1",
+    "dcAcInverter:_05_12U101": "PowerConverter/dc:ugrid-2",
     "dcConverters": "ExchangeCircuit/dhw:dcConverters",
     "dhw": "ExchangeCircuit/pcm:dhw",
     "dhw:dhwAdsorptionExchanger": "HeatExchanger/1004",
@@ -1565,13 +1565,13 @@
           "converters": [
             [
               "sensor:ugrid",
-              "dcAcConverter",
+              "dcAcInverter",
               "_05_11U101",
               null
             ],
             [
               "sensor:ugrid",
-              "dcAcConverter",
+              "dcAcInverter",
               "_05_12U101",
               null
             ]
@@ -6089,7 +6089,7 @@
         },
         "source": [
           "sensor:ugrid",
-          "dcAcConverter",
+          "dcAcInverter",
           "_05_11U101",
           null
         ],
@@ -6112,7 +6112,7 @@
         },
         "source": [
           "sensor:ugrid",
-          "dcAcConverter",
+          "dcAcInverter",
           "_05_12U101",
           null
         ],
