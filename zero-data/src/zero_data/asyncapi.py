@@ -8,6 +8,7 @@ from typing import Any
 
 import stringcase
 
+from zero_data.device_metadata import read_devices
 from zero_data.io_list.enums import field_enum
 from zero_data.io_list.extra_topics import EXTRA_TOPICS
 from zero_data.io_list.managed_topics import (
@@ -231,12 +232,11 @@ def extract_schemas(
     )
 
 
-def channel(topic: ManagedTopic) -> dict[str, Any]:
+def channel(topic: ManagedTopic, device_yard_tag: str | None = None) -> dict[str, Any]:
+    yard_tag = topic.topic.yard_tag or device_yard_tag
     return {
         "address": address(topic.topic.topic),
-        "x-zero-yard-tag": topic.topic.yard_tag.replace("_", "-")
-        if topic.topic.yard_tag
-        else None,
+        "x-zero-yard-tag": yard_tag.replace("_", "-") if yard_tag else None,
         "x-zero-component-type": topic.component,
         **({"x-zero-valve-type": topic.valve_type} if topic.valve_type else {}),
         "messages": {
@@ -262,7 +262,17 @@ def build_asyncapi(io_result: IOResult) -> dict[str, Any]:
         }
         for system in SYSTEMS
     }
-    channels = {key(topic): channel(topic) for topic in topics}
+    # TODO: the IO-list export gives a yard tag per wired IO point, so system 45's devices, whose
+    # values come from the PMS and the PLCs, have none there. Until Marpower puts a yard tag per
+    # device in the export, the Spec falls back to the hand-kept device metadata CSV, which has
+    # them for only a few devices (the uGrid inverters and shore converters from thrs-control).
+    device_yard_tags = {
+        device.topic: device.yard_tag for device in read_devices() if device.yard_tag
+    }
+    channels = {
+        key(topic): channel(topic, device_yard_tags.get(topic.topic.topic))
+        for topic in topics
+    }
 
     subscribe_operations = {
         f"subscribe{system}": {

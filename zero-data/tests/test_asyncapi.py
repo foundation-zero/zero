@@ -301,6 +301,32 @@ def test_system_45_devices_serve_their_values(
     assert field in document["components"]["schemas"][component]["properties"]
 
 
+@pytest.mark.parametrize(
+    ("channel_key", "yard_tag"),
+    [
+        ("dc_ac.inverter.05-11-u101", "45002082"),
+        ("dc_700v.shore-converter.07-11-tbc1a", "45002001"),
+        ("battery.compartment.ps-fwd", "45008026-1"),
+    ],
+)
+def test_system_45_devices_have_the_yard_tag_of_the_export_or_the_device_metadata(
+    document: dict, channel_key: str, yard_tag: str
+):
+    assert document["channels"][channel_key]["x-zero-yard-tag"] == yard_tag
+
+
+def test_the_export_yard_tag_wins_over_the_device_metadata():
+    topic = extract_parts(
+        IOTopic(
+            "marpower/45-battery/compartment/ps-fwd",
+            [IOValue("HighTemperature", "BOOLEAN", yard_tag="45008026_1")],
+        )
+    )
+    assert isinstance(topic, ManagedTopic)
+
+    assert channel(topic, "45009999")["x-zero-yard-tag"] == "45008026-1"
+
+
 def test_document_does_not_depend_on_io_list_order(io_result: IOResult):
     reversed_result = IOResult(io_result.io_list, list(reversed(io_result.topics)))
 

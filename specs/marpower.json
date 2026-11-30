@@ -3575,7 +3575,7 @@
     },
     "dc_700v.shore-converter.07-11-tbc1a": {
       "address": "marpower/45-dc-700v/shore-converter/07-11-tbc1a",
-      "x-zero-yard-tag": null,
+      "x-zero-yard-tag": "45002001",
       "x-zero-component-type": "shore_converter",
       "messages": {
         "message": {
@@ -3588,7 +3588,7 @@
     },
     "dc_700v.shore-converter.07-11-tbc1b": {
       "address": "marpower/45-dc-700v/shore-converter/07-11-tbc1b",
-      "x-zero-yard-tag": null,
+      "x-zero-yard-tag": "45002001",
       "x-zero-component-type": "shore_converter",
       "messages": {
         "message": {
@@ -3601,7 +3601,7 @@
     },
     "dc_700v.shore-converter.07-12-tbc1a": {
       "address": "marpower/45-dc-700v/shore-converter/07-12-tbc1a",
-      "x-zero-yard-tag": null,
+      "x-zero-yard-tag": "45002001",
       "x-zero-component-type": "shore_converter",
       "messages": {
         "message": {
@@ -3614,7 +3614,7 @@
     },
     "dc_700v.shore-converter.07-12-tbc1b": {
       "address": "marpower/45-dc-700v/shore-converter/07-12-tbc1b",
-      "x-zero-yard-tag": null,
+      "x-zero-yard-tag": "45002001",
       "x-zero-component-type": "shore_converter",
       "messages": {
         "message": {
@@ -3731,7 +3731,7 @@
     },
     "dc_ac.inverter.05-11-u101": {
       "address": "marpower/45-dc-ac/inverter/05-11-u101",
-      "x-zero-yard-tag": null,
+      "x-zero-yard-tag": "45002082",
       "x-zero-component-type": "converter",
       "messages": {
         "message": {
@@ -3744,7 +3744,7 @@
     },
     "dc_ac.inverter.05-12-u101": {
       "address": "marpower/45-dc-ac/inverter/05-12-u101",
-      "x-zero-yard-tag": null,
+      "x-zero-yard-tag": "45002081",
       "x-zero-component-type": "converter",
       "messages": {
         "message": {
