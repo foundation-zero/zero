@@ -23,7 +23,8 @@ from pathlib import Path
 from types import ModuleType
 from typing import Any
 
-from thrs.classes.machine_state_logger import MachineStateLoggingServiceNoop
+from transitions.extensions import GraphMachine
+
 from thrs.input_output.definitions.units import unit_meta
 
 # Display units for the `modelica_name` carried by each unit alias in
@@ -32,7 +33,7 @@ UNITS: dict[str, str] = {
     "C": "°C",
     "K": "K",
     "l_min": "l/min",
-    "ratio": "0–1",
+    "ratio": "0\u20131",
     "Bar": "bar",
     "Watt": "W",
     "s": "s",
@@ -152,20 +153,9 @@ def describe_modes(description: Any, control: Any) -> None:
     for name in type(control.mode).model_fields:
         print(f"- {name}")
     print()
-    for label, member in (
-        ("mode", type(control).mode),
-        ("initial_mode", type(control).initial_mode),
-        ("modes()", getattr(type(control), "modes", None)),
-    ):
-        target = getattr(member, "fget", member)
-        if target is None:
-            continue
-        try:
-            print(f"### `{label}`\n")
-            print(inspect.getsource(target).rstrip())
-            print()
-        except OSError, TypeError:
-            continue
+    print("### `mode`\n")
+    print(inspect.getsource(type(control).mode.fget).rstrip())
+    print()
 
 
 def describe_io(description: Any) -> None:
@@ -186,10 +176,7 @@ def state_machines(control: Any) -> list[tuple[str, Any]]:
     for attr in sorted(dir(control)):
         if attr.startswith("__"):
             continue
-        try:
-            sub = getattr(control, attr)
-        except Exception:
-            continue
+        sub = inspect.getattr_static(control, attr)
         if sub is not control and getattr(sub, "_states", None):
             subs.append((f"sub-control `{attr}`", sub))
     top = [("top level", control)] if getattr(control, "_states", None) else []
@@ -230,8 +217,6 @@ def describe_state_machines(control: Any) -> None:
 
 
 def draw_diagram(control: Any, states: Any, transitions: Any, path: str) -> None:
-    from transitions.extensions import GraphMachine
-
     GraphMachine(
         model=control,
         states=states,
@@ -272,9 +257,7 @@ def module_description(module_name: str) -> Any:
 
 
 def build_control(description: Any) -> Any:
-    return description.control(
-        description.parameters_cls(), datetime.now, MachineStateLoggingServiceNoop()
-    )
+    return description.control(description.parameters_cls(), datetime.now)
 
 
 def print_facts(description: Any, control: Any) -> None:

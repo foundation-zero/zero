@@ -3,10 +3,6 @@ from datetime import UTC, datetime
 from typing import Annotated
 
 from thrs.classes.control import Control
-from thrs.classes.machine_state_logger import (
-    MachineStateLoggingServiceNoop,
-    StateLogger,
-)
 from thrs.control.state import ControlState
 from thrs.input_output.alarms import BaseAlarms
 from thrs.input_output.base import Stamped, ThrsValues, component_meta
@@ -88,18 +84,13 @@ class SimpleControl(
         self,
         parameters: SimpleParameters,
         time_fn: Callable[[], datetime],
-        state_logger: StateLogger | None = None,
     ):
         self._parameters = parameters
         self._time = time_fn
-        self.state_logger: StateLogger = (
-            state_logger or MachineStateLoggingServiceNoop()
-        )
-        self._current_values: SimpleInOut = SimpleInOut.zero()
 
     def initial(self) -> tuple[SimpleInOut, SimpleControllerState]:
         return (
-            SimpleInOut.zero(),
+            SimpleInOut.initial(),
             SimpleControllerState(parameters=SimpleParameters()),
         )
 
@@ -111,14 +102,6 @@ class SimpleControl(
             SimpleControllerState(parameters=self._parameters, control_mode=self.mode),
         )
 
-    @staticmethod
-    def modes() -> list[str]:
-        return []
-
-    @staticmethod
-    def initial_mode() -> str:
-        return ""
-
     @property
     def mode(self) -> SimpleMode | None:
         return SimpleMode()
@@ -129,12 +112,6 @@ class SimpleControl(
 
     def update_parameters(self, parameters: SimpleParameters):
         self._parameters = parameters
-
-    def update_controls(self, control_values: SimpleInOut) -> None:
-        self._current_values.update_in_place(control_values)
-
-    def reset(self) -> None:
-        self._current_values = SimpleInOut.zero()
 
 
 def simple_controller_state() -> SimpleControllerState:

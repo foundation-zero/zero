@@ -1,6 +1,7 @@
 from datetime import UTC, datetime, timedelta
 from functools import partial
 from types import SimpleNamespace
+from unittest import mock
 from unittest.mock import AsyncMock, Mock, call
 
 from tests.helpers.collector import PolarsCollector
@@ -9,9 +10,6 @@ from tests.helpers.simulation_runner import (
     flatten_controller_state,
 )
 from tests.orchestration.simples import simple_control_values, simple_controller_state
-from thrs.classes.machine_state_logger import MachineStateLoggingServiceNoop
-from thrs.classes.persistence.engine import NoopPersistentEngine
-from thrs.classes.persistence.manager import PersistManager
 from thrs.control.modules.thrusters.control import ThrustersAlarms, ThrustersControl
 from thrs.control.modules.thrusters.io import (
     ThrustersControlValues,
@@ -27,6 +25,8 @@ from thrs.input_output.definitions.system import AmcsControlMode, ControlMode
 from thrs.input_output.fmu_mapping import build_fmu_key_mapping
 from thrs.orchestration.module import Module
 from thrs.orchestration.simulation import Simulation, SimulationUnit
+from thrs.persistence.engine import NoopPersistentEngine
+from thrs.persistence.manager import PersistManager
 from thrs.runtime.descriptions.simulation import SIMULATION_INPUTS
 from thrs.runtime.runners.control import ControlRunner
 from thrs.runtime.runners.lockstep import LockstepRunner
@@ -34,16 +34,6 @@ from thrs.runtime.runners.simulator import SimulationRunner
 from thrs.simulation.fmu import Fmu
 from thrs.simulation.io_mapping import ThrsModelIoMapping, flatten_model_values
 from thrs.simulation.models.fmu_paths import thrusters_path
-
-
-class ModelDumpable:
-    """Minimal stand-in for a ThrsValues instance: identity-based equality (like
-    `mock.sentinel`) plus a `model_dump()`, since `Module.get_persistence_snapshot()`
-    is now called on every tick by the persistence-wired runners and would otherwise
-    blow up on a plain sentinel/dict test double."""
-
-    def model_dump(self, mode: str = "json", exclude: set | None = None) -> dict:
-        return {}
 
 
 def _mock_description(control: Mock, alarms: Mock) -> Mock:
@@ -68,11 +58,7 @@ def test_simulation_test_runner():
             timedelta(seconds=1),
         )
 
-        control = ThrustersControl(
-            ThrustersParameters(),
-            simulation.time,
-            MachineStateLoggingServiceNoop(),
-        )
+        control = ThrustersControl(ThrustersParameters(), simulation.time)
         alarms = ThrustersAlarms()
 
         io_mapping = ThrsModelIoMapping(
@@ -83,7 +69,7 @@ def test_simulation_test_runner():
         _, _, controller_state = runner.run(20, collector)
         frame = collector.result()
         inputs = io_mapping.generate_inputs(
-            ThrustersControlValues.zero(), simulation_inputs
+            ThrustersControlValues.initial(), simulation_inputs
         )
         outputs = fmu.tick(
             inputs,
@@ -92,7 +78,7 @@ def test_simulation_test_runner():
         mock_fmu_outputs = io_mapping.construct_outputs(
             inputs,
             outputs,
-            ThrustersControlValues.zero(),
+            ThrustersControlValues.initial(),
             simulation_inputs,
             datetime.now(UTC),
         )[2]
@@ -102,13 +88,17 @@ def test_simulation_test_runner():
 
         all_keys = partial(build_fmu_key_mapping, fmu_only=False)
         not_in_fmu = {
-            *flatten_model_values(ThrustersSensorValues.zero(), all_keys),
-            *flatten_model_values(ThrustersControlValues.zero(), all_keys),
+            *flatten_model_values(ThrustersSensorValues.initial(), all_keys),
+            *flatten_model_values(ThrustersControlValues.initial(), all_keys),
             *flatten_controller_state(controller_state),
             *flatten_model_values(simulation_inputs, all_keys),
         } - {
-            *flatten_model_values(ThrustersSensorValues.zero(), build_fmu_key_mapping),
-            *flatten_model_values(ThrustersControlValues.zero(), build_fmu_key_mapping),
+            *flatten_model_values(
+                ThrustersSensorValues.initial(), build_fmu_key_mapping
+            ),
+            *flatten_model_values(
+                ThrustersControlValues.initial(), build_fmu_key_mapping
+            ),
             *flatten_model_values(simulation_inputs, build_fmu_key_mapping),
         }
 
@@ -121,7 +111,7 @@ def test_simulation_test_runner():
 async def test_lockstep_runner_ticks_and_publishes_channels():
     control_values = simple_control_values(flow=1.0)
     controller_state = simple_controller_state()
-    parameters = ModelDumpable()
+    parameters = mock.sentinel.parameters
     sensor_values = Mock(mode=AmcsControlMode(mode=Stamped.stamp(ControlMode.EXTERNAL)))
 
     combined_sensor_values = CombinedValues(values={"module": sensor_values})
@@ -147,6 +137,7 @@ async def test_lockstep_runner_ticks_and_publishes_channels():
     control_channels.get_automation_modes.return_value = None
     control_channels.get_manual_controls.return_value = control_values
     control_channels.get_control_values_set.return_value = None
+    control_channels.get_actuated_control_values.return_value = control_values
     control_channels.send_control_values = AsyncMock()
     control_channels.send_computed_values = AsyncMock()
     control_channels.send_controller_state = AsyncMock()
@@ -166,7 +157,6 @@ async def test_lockstep_runner_ticks_and_publishes_channels():
         description=_mock_description(control, alarms),
         channels=control_channels,
         time_fn=datetime.now,
-        state_logger=MachineStateLoggingServiceNoop(),
     )
     module.set_automation_mode(AutomationMode(mode="automatic"))
 
@@ -187,7 +177,7 @@ async def test_lockstep_runner_ticks_and_publishes_channels():
     assert controller_state.automation_mode == AutomationMode(mode="automatic")
     assert controller_state.manual_values == control_values
 
-    assert control.initial.call_count == 2
+    assert control.initial.call_count == 1
     assert simulation.tick.call_count == 3
     assert control.control.call_count == 3
     assert alarms.check.call_count == 3
@@ -246,7 +236,7 @@ async def test_control_runner_ticks_and_uses_channels():
     control_values = simple_control_values(flow=1.0)
     control_values_new = simple_control_values(flow=2.0)
     controller_state = simple_controller_state()
-    parameters = ModelDumpable()
+    parameters = mock.sentinel.parameters
     sensor_values = Mock(mode=AmcsControlMode(mode=Stamped.stamp(ControlMode.EXTERNAL)))
 
     mock_liveness = Mock()
@@ -263,6 +253,7 @@ async def test_control_runner_ticks_and_uses_channels():
     channels.get_automation_modes.return_value = None
     channels.get_manual_controls.return_value = control_values_new
     channels.get_control_values_set.return_value = None
+    channels.get_actuated_control_values.return_value = control_values
     channels.get_sensor_values.return_value = sensor_values
     channels.send_computed_values = AsyncMock()
     channels.send_control_values = AsyncMock()
@@ -277,7 +268,6 @@ async def test_control_runner_ticks_and_uses_channels():
         description=_mock_description(control, alarms),
         channels=channels,
         time_fn=datetime.now,
-        state_logger=MachineStateLoggingServiceNoop(),
     )
     module.set_automation_mode(AutomationMode(mode="automatic"))
 
@@ -333,7 +323,6 @@ async def test_simulation_runner_ticks_and_uses_inputs():
     channels = Mock()
     channels.get_control_values.return_value = control_values
     channels.get_simulation_inputs.return_value = simulation_inputs
-    channels.wait_for_control_values = AsyncMock()
     channels.send_device_values = AsyncMock()
     channels.send_simulation_inputs = AsyncMock()
     channels.send_simulation_outputs = AsyncMock()
@@ -348,7 +337,6 @@ async def test_simulation_runner_ticks_and_uses_inputs():
     assert mock_liveness.signal.call_count == 4
 
     assert channels.get_control_values.call_count == 4
-    assert channels.wait_for_control_values.await_count == 0
     assert simulation.update_simulation_inputs.call_count == 4
     assert simulation.tick.call_count == 4
 

@@ -2,11 +2,8 @@ from collections.abc import Callable
 from datetime import datetime
 
 from thrs.classes.control import Control
-from thrs.classes.machine_state_logger import StateLogger
 from thrs.control.controllers import PidController
 from thrs.control.modules.pvt.group import (
-    _INITIAL_PVT_GROUP_CONTROLLER_STATE,
-    IDLE_MIX_POSITION,
     PvtGroupControl,
     PvtGroupControllerState,
     PvtGroupControlValues,
@@ -21,65 +18,8 @@ from thrs.control.modules.pvt.state import (
 )
 from thrs.input_output.alarms import BaseAlarms
 from thrs.input_output.base import Stamped
-from thrs.input_output.definitions.control import Pump, Valve
 from thrs.input_output.definitions.units import Celsius, Ratio
 from thrs.orchestration.module import ModuleDescription
-
-
-def _INITIAL_CONTROL_VALUES(timestamp: datetime) -> PvtControlValues:  # noqa: N802
-    return PvtControlValues(
-        pvt_pump_main_fwd=Pump(
-            dutypoint=Stamped(value=0.1, timestamp=timestamp),
-            on=Stamped(value=False, timestamp=timestamp),
-        ),
-        pvt_pump_main_aft=Pump(
-            dutypoint=Stamped(value=0.1, timestamp=timestamp),
-            on=Stamped(value=False, timestamp=timestamp),
-        ),
-        pvt_pump_owners=Pump(
-            dutypoint=Stamped(value=0.1, timestamp=timestamp),
-            on=Stamped(value=False, timestamp=timestamp),
-        ),
-        pvt_mix_main_fwd=Valve(
-            setpoint=Stamped(value=IDLE_MIX_POSITION, timestamp=timestamp)
-        ),
-        pvt_mix_main_aft=Valve(
-            setpoint=Stamped(value=IDLE_MIX_POSITION, timestamp=timestamp)
-        ),
-        pvt_mix_owners=Valve(
-            setpoint=Stamped(value=IDLE_MIX_POSITION, timestamp=timestamp)
-        ),
-        pvt_switch_main_fwd=Valve(
-            setpoint=Stamped(value=Valve.OPEN, timestamp=timestamp)
-        ),
-        pvt_switch_main_aft=Valve(
-            setpoint=Stamped(value=Valve.OPEN, timestamp=timestamp)
-        ),
-        pvt_switch_owners=Valve(
-            setpoint=Stamped(value=Valve.OPEN, timestamp=timestamp)
-        ),
-        pvt_mix_exchanger=Valve(
-            setpoint=Stamped(
-                value=Valve.MIXING_A_TO_AB,
-                timestamp=timestamp,
-            )
-        ),
-    )
-
-
-def _INITIAL_CONTROLLER_STATE(timestamp: datetime) -> PvtControllerState:  # noqa: N802
-    pvt_group_state = _INITIAL_PVT_GROUP_CONTROLLER_STATE(timestamp)
-    return PvtControllerState(
-        pvt_heat_dump_controller=PidController.zero(timestamp),
-        pvt_main_aft_warmup_mix_controller=pvt_group_state.pvt_group_warmup_mix_controller,
-        pvt_main_aft_pump_controller=pvt_group_state.pvt_group_pump_controller,
-        pvt_main_fwd_warmup_mix_controller=pvt_group_state.pvt_group_warmup_mix_controller,
-        pvt_main_fwd_pump_controller=pvt_group_state.pvt_group_pump_controller,
-        pvt_owners_warmup_mix_controller=pvt_group_state.pvt_group_warmup_mix_controller,
-        pvt_owners_pump_controller=pvt_group_state.pvt_group_pump_controller,
-        parameters=PvtParameters(),
-        control_mode=None,
-    )
 
 
 def main_pvt_group_parameters(pvt_parameters: PvtParameters) -> PvtGroupParameters:
@@ -131,17 +71,12 @@ class PvtControl(
         self,
         parameters: PvtParameters,
         time_fn: Callable[[], datetime],
-        state_logger: StateLogger,
     ) -> None:
         self._parameters = parameters
         self._time = time_fn
-        self.state_logger = state_logger
-        self._current_values = _INITIAL_CONTROL_VALUES(self._time()).model_copy(
-            deep=True
-        )
+        self._current_values = PvtControlValues.initial(self._time())
 
         self._init_controllers(parameters, time_fn)
-        self.state_logger.log_parameters_initial_state(parameters)
 
     def _init_controllers(
         self, parameters: PvtParameters, time_fn: Callable[[], datetime]
@@ -162,7 +97,6 @@ class PvtControl(
                 mix=self._current_values.pvt_mix_main_fwd,
             ),
             time_fn=time_fn,
-            state_logger=self.state_logger,
         )
         self._main_aft_control = PvtGroupControl(
             aft_pvt_group_parameters(parameters),
@@ -171,7 +105,6 @@ class PvtControl(
                 mix=self._current_values.pvt_mix_main_aft,
             ),
             time_fn=time_fn,
-            state_logger=self.state_logger,
         )
         self._owners_control = PvtGroupControl(
             owners_pvt_group_parameters(parameters),
@@ -180,7 +113,6 @@ class PvtControl(
                 mix=self._current_values.pvt_mix_owners,
             ),
             time_fn=time_fn,
-            state_logger=self.state_logger,
         )
 
     @property
@@ -195,39 +127,18 @@ class PvtControl(
             owners=self._owners_control.mode,
         )
 
-    @staticmethod
-    def modes() -> list[str]:
-        return [""]
-
-    @property
-    def initial_mode(self) -> PvtControlMode:
-        return PvtControlMode(
-            fwd=self._main_fwd_control.initial_mode,
-            aft=self._main_aft_control.initial_mode,
-            owners=self._owners_control.initial_mode,
-        )
-
     def initial(self) -> tuple[PvtControlValues, PvtControllerState]:
+        timestamp = self._time()
         return (
-            _INITIAL_CONTROL_VALUES(self._time()),
-            _INITIAL_CONTROLLER_STATE(self._time()),
+            PvtControlValues.initial(timestamp),
+            PvtControllerState.initial(timestamp),
         )
 
-    def reset(self) -> None:
-        self._current_values = _INITIAL_CONTROL_VALUES(self._time()).model_copy(
-            deep=True
-        )
-        self._init_controllers(self._parameters, self._time)
-
-    @StateLogger.log_parameters
     def update_parameters(self, parameters: PvtParameters):
         self._parameters = parameters
         self._main_fwd_control.update_parameters(main_pvt_group_parameters(parameters))
         self._main_aft_control.update_parameters(aft_pvt_group_parameters(parameters))
         self._owners_control.update_parameters(owners_pvt_group_parameters(parameters))
-
-    def update_controls(self, control_values: PvtControlValues):
-        self._current_values.update_in_place(control_values)
 
     def _control_heat_dump(self, sensor_values: PvtSensorValues):
         self._current_values.pvt_mix_exchanger.setpoint = Stamped(
@@ -300,7 +211,6 @@ class PvtControl(
             "pvt_owners": owners_controller_state,
         }
 
-    @StateLogger.log_warnings
     def control(
         self, sensor_values: PvtSensorValues
     ) -> tuple[PvtControlValues, PvtControllerState]:

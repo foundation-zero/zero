@@ -1,10 +1,9 @@
 from collections.abc import Callable
 from datetime import datetime
 
-from transitions import State
+from transitions import Machine, State
 
 from thrs.classes.control import Control
-from thrs.classes.machine_state_logger import StateLogger
 from thrs.control.controllers import PidController
 from thrs.control.modules.adsorption.io import (
     AdsorptionControlValues,
@@ -17,57 +16,14 @@ from thrs.control.modules.adsorption.state import (
 )
 from thrs.input_output.alarms import BaseAlarms
 from thrs.input_output.base import Stamped
-from thrs.input_output.definitions.control import AdsorptionChiller, Valve
+from thrs.input_output.definitions.control import Valve
 from thrs.input_output.definitions.units import (
     AdsorptionChillerMode,
     Celsius,
     FreeCoolingMode,
     Ratio,
-    TankControlMode,
 )
 from thrs.orchestration.module import ModuleDescription
-
-
-def _INITIAL_CONTROL_VALUES(timestamp: datetime) -> AdsorptionControlValues:  # noqa: N802
-    return AdsorptionControlValues(
-        adsorption_flowcontrol_waste=Valve(
-            setpoint=Stamped(value=Valve.CLOSED, timestamp=timestamp)
-        ),
-        adsorption_mix_hot=Valve(
-            setpoint=Stamped(value=Valve.MIXING_A_TO_AB, timestamp=timestamp)
-        ),
-        adsorption_mix_waste=Valve(
-            setpoint=Stamped(value=Valve.MIXING_A_TO_AB, timestamp=timestamp)
-        ),
-        adsorption_switch_dhw=Valve(
-            setpoint=Stamped(value=Valve.OPEN, timestamp=timestamp)
-        ),
-        adsorption_chiller=AdsorptionChiller(
-            enable=Stamped(value=False, timestamp=timestamp),
-            mode=Stamped(value=AdsorptionChillerMode.OFF, timestamp=timestamp),
-            cooling_setpoint=Stamped(value=17.0, timestamp=timestamp),
-            free_cooling_mode=Stamped(value=FreeCoolingMode.AUTO, timestamp=timestamp),
-            available_seawater_temperature=Stamped(value=20.0, timestamp=timestamp),
-            available_hot_temperature=Stamped(value=20.0, timestamp=timestamp),
-            available_cold_temperature=Stamped(value=20.0, timestamp=timestamp),
-            cold_minimum=Stamped(value=15.0, timestamp=timestamp),
-            hot_minimum=Stamped(value=53.0, timestamp=timestamp),
-            cold_hysteresis=Stamped(value=2.0, timestamp=timestamp),
-            hot_hysteresis=Stamped(value=2.0, timestamp=timestamp),
-            tank_control_mode=Stamped(value=TankControlMode.BOTH, timestamp=timestamp),
-        ),
-    )
-
-
-def _INITIAL_CONTROLLER_STATE(timestamp: datetime) -> AdsorptionControllerState:  # noqa: N802
-
-    return AdsorptionControllerState(
-        adsorption_hot_mix_controller=PidController.zero(timestamp),
-        adsorption_recovery_controller=PidController.zero(timestamp),
-        adsorption_waste_cooling_controller=PidController.zero(timestamp),
-        parameters=AdsorptionParameters(),
-        control_mode=None,
-    )
 
 
 class AdsorptionControl(
@@ -85,26 +41,21 @@ class AdsorptionControl(
         self,
         parameters: AdsorptionParameters,
         time_fn: Callable[[], datetime],
-        state_logger: StateLogger,
     ) -> None:
         self._parameters = parameters
         self._time = time_fn
-        self.state_logger = state_logger
-        self._current_values = _INITIAL_CONTROL_VALUES(self._time()).model_copy(
-            deep=True
-        )
+        self._current_values = AdsorptionControlValues.initial(self._time())
 
         self._init_state_machine_states()
         self._init_state_machine_transitions()
 
-        self._state_machine = self.state_logger.create_logged_state_machine(
+        self._state_machine = Machine(
             self,
             transitions=self._transitions,
             states=self._states,
             initial="idle",
         )
         self._init_controllers()
-        self.state_logger.log_parameters_initial_state(parameters)
 
     def _init_controllers(self):
         self._hot_mix_controller = PidController[Ratio, Celsius](
@@ -184,20 +135,8 @@ class AdsorptionControl(
     def parameters(self) -> AdsorptionParameters:
         return self._parameters
 
-    @StateLogger.log_parameters
     def update_parameters(self, parameters: AdsorptionParameters) -> None:
         self._parameters = parameters
-
-    def update_controls(self, control_values: AdsorptionControlValues):
-        self._current_values.update_in_place(control_values)
-
-    def modes(self) -> list[str]:
-        return list(self._state_machine.states.keys())
-
-    @property
-    def initial_mode(self) -> AdsorptionControlMode:
-        initial_mode: str = self._state_machine.initial  # pyrefly: ignore[bad-assignment]
-        return AdsorptionControlMode(mode=initial_mode)
 
     @property
     def mode(self) -> AdsorptionControlMode:
@@ -205,19 +144,12 @@ class AdsorptionControl(
         return AdsorptionControlMode(mode=mode)
 
     def initial(self) -> tuple[AdsorptionControlValues, AdsorptionControllerState]:
+        timestamp = self._time()
         return (
-            _INITIAL_CONTROL_VALUES(self._time()),
-            _INITIAL_CONTROLLER_STATE(self._time()),
+            AdsorptionControlValues.initial(timestamp),
+            AdsorptionControllerState.initial(timestamp),
         )
 
-    def reset(self) -> None:
-        self._current_values = _INITIAL_CONTROL_VALUES(self._time()).model_copy(
-            deep=True
-        )
-        self._state_machine.set_state(self._state_machine.initial)  # pyrefly: ignore[bad-argument-type]
-        self._init_controllers()
-
-    @StateLogger.log_warnings
     def control(
         self, sensor_values: AdsorptionSensorValues
     ) -> tuple[AdsorptionControlValues, AdsorptionControllerState]:

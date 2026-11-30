@@ -11,7 +11,6 @@ from tests.orchestration.simples import (
     simple_control_values,
     simple_controller_state,
 )
-from thrs.classes.persistence.module_snapshot import ModulePersistenceSnapshot
 from thrs.control.state import AutomationMode
 
 
@@ -23,7 +22,7 @@ async def test_module_returns_control_when_sensor_values_are_none(
 
     module = module_factory()
 
-    control_values = await module.tick(None)
+    control_values, _ = await module.tick(None)
 
     assert control_values == initial
     assert mock_control.control.call_count == 0
@@ -38,7 +37,7 @@ async def test_module_returns_initial_control_when_manual(
 
     module = module_factory()
 
-    control_values = await module.tick(advisory_sensor_values)
+    control_values, _ = await module.tick(advisory_sensor_values)
 
     assert control_values == initial
     assert mock_control.control.call_count == 0
@@ -64,7 +63,7 @@ async def test_module_returns_control_when_automatic(
     module = module_factory()
     module.set_automation_mode(AutomationMode(mode="automatic"))
 
-    control_values = await module.tick(advisory_sensor_values)
+    control_values, _ = await module.tick(advisory_sensor_values)
 
     assert control_values == mock.sentinel.control_values
     assert mock_control.control.call_args_list == [mock.call(advisory_sensor_values)]
@@ -147,7 +146,7 @@ async def test_tick_publishes_actuated_echo_when_not_advisory(
 
     module = module_factory()
 
-    control_values = await module.tick(manual_values)
+    control_values, _ = await module.tick(manual_values)
 
     assert control_values == actuated
     assert mock_channels.send_control_values.await_args == mock.call(actuated)
@@ -228,6 +227,53 @@ async def test_tick_publishes_no_control_values_before_any_are_actuated(
     assert not mock_channels.send_actuated_control_values.called
 
 
+async def test_tick_sends_no_commands_until_the_values_are_known(
+    mock_channels, mock_control, module_factory
+):
+    mock_control.initial.return_value = (
+        simple_control_values(flow=1.0),
+        simple_controller_state(),
+    )
+    actuated = simple_control_values(flow=6.0)
+    mock_channels.get_actuated_control_values.return_value = None
+
+    module = module_factory()
+    [start_from_actuated] = (
+        mock_channels.on_first_actuated_control_values.call_args.args
+    )
+
+    await module.tick(None)
+    assert mock_channels.send_control_values.await_count == 0
+    assert mock_channels.send_controller_state.await_count == 1
+
+    mock_channels.get_actuated_control_values.return_value = actuated
+    start_from_actuated(actuated)
+    await module.tick(None)
+    assert mock_channels.send_control_values.await_args == mock.call(actuated)
+
+
+async def test_manual_starts_from_the_first_actuated_values(
+    advisory_sensor_values, mock_channels, mock_control, module_factory
+):
+    mock_control.initial.return_value = (
+        simple_control_values(flow=1.0),
+        simple_controller_state(),
+    )
+    first = simple_control_values(flow=6.0)
+    module = module_factory()
+    [start_from_actuated] = (
+        mock_channels.on_first_actuated_control_values.call_args.args
+    )
+
+    start_from_actuated(first)
+    mock_channels.get_actuated_control_values.return_value = simple_control_values(
+        flow=7.0
+    )
+    control_values, _ = await module.tick(advisory_sensor_values)
+
+    assert control_values == first
+
+
 async def test_control_values_set_becomes_the_manual_controls(
     advisory_sensor_values, mock_channels, mock_control, module_factory
 ):
@@ -241,14 +287,14 @@ async def test_control_values_set_becomes_the_manual_controls(
     module = module_factory()
 
     await module.sync_control_channels_state()
-    control_values = await module.tick(advisory_sensor_values)
+    control_values, _ = await module.tick(advisory_sensor_values)
 
     assert control_values == requested
     controller_state = mock_channels.send_controller_state.await_args.args[0]
     assert controller_state.manual_values == requested
 
 
-async def test_automatic_control_resets_and_returns_first_control_tick(
+async def test_automatic_control_rebuilds_and_returns_first_control_tick(
     advisory_sensor_values,
     manual_values,
     mock_channels,
@@ -266,14 +312,12 @@ async def test_automatic_control_resets_and_returns_first_control_tick(
     module = module_factory()
     assert mock_description.control.call_count == 1  # initial build
 
-    manual_control_values = await module.tick(manual_values)
+    manual_control_values, _ = await module.tick(manual_values)
     module.set_automation_mode(AutomationMode(mode="automatic"))
-    automatic_control_values = await module.tick(advisory_sensor_values)
+    automatic_control_values, _ = await module.tick(advisory_sensor_values)
 
     assert manual_control_values == actuated
-    assert mock_description.control.call_count == 1  # no rebuild, reset in place
-    assert module._control.automatic_control is mock_control
-    mock_control.reset.assert_called_once_with()
+    assert mock_description.control.call_count == 2  # rebuilt on engage
     assert mock_control.control.call_args_list == [mock.call(advisory_sensor_values)]
     assert automatic_control_values == fresh_values
     assert automatic_control_values != initial
@@ -281,38 +325,23 @@ async def test_automatic_control_resets_and_returns_first_control_tick(
 
 
 async def test_parameters_changed_while_manual_survive_engage():
-    channels = make_async_channels()
-    module = make_module(channels=channels)
+    module = make_module(channels=make_async_channels())
     module._control.update_parameters(ConfigurableParameters(setpoint=77.0))
-    automatic = module._control.automatic_control
-    logger_before = module.control_state_logger
 
     module.set_automation_mode(AutomationMode(mode="automatic"))
-    await module.tick(simple_advisory_values(flow=2.0))
+    _, controller_state = await module.tick(simple_advisory_values(flow=2.0))
 
-    assert module._control.automatic_control is automatic
-    assert automatic.parameters.setpoint == 77.0
-    assert module._control.parameters.setpoint == 77.0
-    assert module.control_state_logger is logger_before
+    assert controller_state.parameters.setpoint == 77.0
 
 
-async def test_snapshot_with_custom_params_restores_into_first_automatic_tick():
-    module = make_module(channels=make_async_channels())
-    module.apply_persistence_snapshot(
-        ModulePersistenceSnapshot(
-            parameters={"setpoint": 77.0},
-            manual_control_values=None,
-            control_mode="automatic",
-        )
+async def test_starting_parameters_carry_into_the_first_automatic_tick():
+    module = make_module(
+        parameters=ConfigurableParameters(setpoint=77.0), automation_mode="automatic"
     )
-    assert module._control.parameters.setpoint == 77.0
-    automatic = module._control.automatic_control
 
-    await module.tick(simple_advisory_values(flow=2.0))
+    _, controller_state = await module.tick(simple_advisory_values(flow=2.0))
 
-    assert module._control.automatic_control is automatic
-    assert automatic.parameters.setpoint == 77.0
-    assert module._control.parameters.setpoint == 77.0
+    assert controller_state.parameters.setpoint == 77.0
 
 
 async def test_automatic_to_manual_snaps_to_actuated_while_advisory(
@@ -329,11 +358,11 @@ async def test_automatic_to_manual_snaps_to_actuated_while_advisory(
 
     module = module_factory()
     module.set_automation_mode(AutomationMode(mode="automatic"))
-    assert await module.tick(advisory_sensor_values) == auto_values
+    assert (await module.tick(advisory_sensor_values))[0] == auto_values
 
     module.set_automation_mode(AutomationMode(mode="manual"))
     mock_channels.get_actuated_control_values.return_value = actuated
-    control_values = await module.tick(advisory_sensor_values)
+    control_values, _ = await module.tick(advisory_sensor_values)
 
     assert control_values == actuated
     controller_state = mock_channels.send_controller_state.await_args.args[0]
@@ -388,16 +417,16 @@ async def test_stale_automation_mode_not_reapplied_after_advisory_return(
     module = module_factory()
 
     await module.sync_control_channels_state()
-    await module.tick(advisory_sensor_values)
-    assert module._control.control_mode == "automatic"
+    _, controller_state = await module.tick(advisory_sensor_values)
+    assert controller_state.automation_mode == AutomationMode(mode="automatic")
 
     await module.sync_control_channels_state()
-    await module.tick(manual_values)
-    assert module._control.control_mode == "manual"
+    _, controller_state = await module.tick(manual_values)
+    assert controller_state.automation_mode == AutomationMode(mode="manual")
 
     await module.sync_control_channels_state()
-    await module.tick(advisory_sensor_values)
-    assert module._control.control_mode == "manual"
+    _, controller_state = await module.tick(advisory_sensor_values)
+    assert controller_state.automation_mode == AutomationMode(mode="manual")
 
 
 async def test_tick_without_sensors_echoes_actuated(manual_values):
@@ -408,10 +437,10 @@ async def test_tick_without_sensors_echoes_actuated(manual_values):
 
     module = make_module(channels=channels)
 
-    control_values = await module.tick(manual_values)
+    control_values, _ = await module.tick(manual_values)
     assert control_values == actuated
 
-    control_values = await module.tick(None)
+    control_values, _ = await module.tick(None)
     assert control_values == actuated
 
 
@@ -437,13 +466,13 @@ async def test_tick_always_updates_watchdog_timestamp(manual_values):
 
     timestamps = set()
 
-    control_values = await module.tick(manual_values)
+    control_values, _ = await module.tick(manual_values)
     timestamps.add(control_values.external_available.since.value)
 
-    control_values = await module.tick(manual_values)
+    control_values, _ = await module.tick(manual_values)
     timestamps.add(control_values.external_available.since.value)
 
-    control_values = await module.tick(None)
+    control_values, _ = await module.tick(None)
     timestamps.add(control_values.external_available.since.value)
 
     assert len(timestamps) == 3

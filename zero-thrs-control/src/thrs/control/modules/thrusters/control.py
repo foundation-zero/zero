@@ -5,7 +5,6 @@ from typing import Literal, NoReturn
 from transitions import Machine, State
 
 from thrs.classes.control import Control
-from thrs.classes.machine_state_logger import StateLogger
 from thrs.control.controllers import FlowBalanceController, PidController
 from thrs.control.modules.thrusters.io import (
     ThrustersControlValues,
@@ -16,9 +15,6 @@ from thrs.control.modules.thrusters.state import (
     ThrustersControlMode,
     ThrustersParameters,
 )
-from thrs.db.models.machine_state import (
-    MachineStateEvent,
-)
 from thrs.input_output.alarms import BaseAlarms, Severity, alarm
 from thrs.input_output.base import Stamped
 from thrs.input_output.definitions.control import Pump, Valve
@@ -27,57 +23,6 @@ from thrs.orchestration.module import ModuleDescription
 
 RECOVERY_MIX_UPPER_BOUND: Ratio = 0.2
 RECOVERY_MIX_LOWER_BOUND: Ratio = 0.05
-
-
-def _INITIAL_CONTROL_VALUES(timestamp: datetime) -> ThrustersControlValues:  # noqa: N802
-    return ThrustersControlValues(
-        thrusters_pump1=Pump(
-            dutypoint=Stamped(value=0.1, timestamp=timestamp),
-            on=Stamped(value=False, timestamp=timestamp),
-        ),
-        thrusters_pump2=Pump(
-            dutypoint=Stamped(value=0.1, timestamp=timestamp),
-            on=Stamped(value=False, timestamp=timestamp),
-        ),
-        thrusters_mix_recovery=Valve(
-            setpoint=Stamped(value=Valve.MIXING_B_TO_AB, timestamp=timestamp)
-        ),
-        thrusters_mix_exchanger=Valve(
-            setpoint=Stamped(
-                value=Valve.MIXING_A_TO_AB,
-                timestamp=timestamp,
-            )
-        ),
-        thrusters_flowcontrol_aft=Valve(
-            setpoint=Stamped(value=Valve.CLOSED, timestamp=timestamp)
-        ),
-        thrusters_flowcontrol_fwd=Valve(
-            setpoint=Stamped(value=Valve.CLOSED, timestamp=timestamp)
-        ),
-        thrusters_switch_recovery=Valve(
-            setpoint=Stamped(value=Valve.OPEN, timestamp=timestamp)
-        ),
-        thrusters_switch_aft=Valve(
-            setpoint=Stamped(value=Valve.SWITCH_B, timestamp=timestamp)
-        ),
-        thrusters_switch_fwd=Valve(
-            setpoint=Stamped(value=Valve.SWITCH_B, timestamp=timestamp)
-        ),
-    )
-
-
-def _INITIAL_CONTROLLER_STATE(timestamp: datetime) -> ThrustersControllerState:  # noqa: N802
-    return ThrustersControllerState(
-        thrusters_heat_dump_controller=PidController.zero(timestamp),
-        thrusters_warmup_mix_controller=PidController.zero(timestamp),
-        thrusters_pump_controller=PidController.zero(timestamp),
-        thrusters_aft_recovery_temperature_controller=PidController.zero(timestamp),
-        thrusters_fwd_recovery_temperature_controller=PidController.zero(timestamp),
-        thrusters_aft_flow_controller=PidController.zero(timestamp),
-        thrusters_fwd_flow_controller=PidController.zero(timestamp),
-        parameters=ThrustersParameters(),
-        control_mode=None,
-    )
 
 
 class ThrustersControl(
@@ -94,32 +39,23 @@ class ThrustersControl(
     _states: list[State]
     _parameters: ThrustersParameters
 
-    # Log state machine attributes
-    state_logger: StateLogger
     state: str  # Value set by Machine transitions logic
 
     def __init__(
         self,
         parameters: ThrustersParameters,
         time_fn: Callable[[], datetime],
-        state_logger: StateLogger,
     ) -> None:
         self._parameters = parameters
         self._time: Callable[[], datetime] = time_fn
-        self.state_logger = state_logger
-        self._current_control_values = _INITIAL_CONTROL_VALUES(self._time()).model_copy(
-            deep=True
-        )
+        self._current_control_values = ThrustersControlValues.initial(self._time())
 
         self._init_state_machine_states()
         self._init_state_machine_transitions()
-        self._state_machine = self.state_logger.create_logged_state_machine(
+        self._state_machine = Machine(
             self, transitions=self._transitions, states=self._states, initial="idle"
         )
         self._init_controllers(parameters)
-
-        # Log configuration
-        self.state_logger.log_parameters_initial_state(parameters)
 
     def _init_controllers(self, parameters):
         if not hasattr(self, "_state_machine") or self._state_machine is None:
@@ -197,9 +133,9 @@ class ThrustersControl(
                 self._current_control_values.thrusters_flowcontrol_fwd,
             ],
             [self._aft_flow_controller, self._fwd_flow_controller],
+            self._time,
             self._active_pump,
             self._pump_controller,
-            self._time,
         )
 
     def _init_state_machine_transitions(self):
@@ -315,20 +251,8 @@ class ThrustersControl(
     def parameters(self) -> ThrustersParameters:
         return self._parameters
 
-    @StateLogger.log_parameters
     def update_parameters(self, parameters: ThrustersParameters):
         self._parameters = parameters
-
-    def update_controls(self, control_values: ThrustersControlValues):
-        self._current_control_values.update_in_place(control_values)
-
-    def modes(self) -> list[str]:
-        return list(self._state_machine.states.keys())
-
-    @property
-    def initial_mode(self) -> ThrustersControlMode:
-        initial_mode: str = self._state_machine.initial  # pyrefly: ignore[bad-assignment]
-        return ThrustersControlMode(mode=initial_mode)
 
     @property
     def mode(self) -> ThrustersControlMode:
@@ -336,19 +260,12 @@ class ThrustersControl(
         return ThrustersControlMode(mode=mode)
 
     def initial(self) -> tuple[ThrustersControlValues, ThrustersControllerState]:
+        timestamp = self._time()
         return (
-            _INITIAL_CONTROL_VALUES(self._time()),
-            _INITIAL_CONTROLLER_STATE(self._time()),
+            ThrustersControlValues.initial(timestamp),
+            ThrustersControllerState.initial(timestamp),
         )
 
-    def reset(self) -> None:
-        self._current_control_values = _INITIAL_CONTROL_VALUES(self._time()).model_copy(
-            deep=True
-        )
-        self._state_machine.set_state(self._state_machine.initial)  # pyrefly: ignore[bad-argument-type]
-        self._init_controllers(self._parameters)
-
-    @StateLogger.log_warnings
     def control(
         self, sensor_values: ThrustersSensorValues
     ) -> tuple[ThrustersControlValues, ThrustersControllerState]:
@@ -585,34 +502,24 @@ class ThrustersControl(
 
     def _activate_pump(self, sensor_values: ThrustersSensorValues):
         if self._active_pump:
-            self.raise_warning("A pump was already active upon selecting")
+            self._raise_warning("A pump was already active upon selecting")
+        elif self._most_recently_active_pump == "pump1":
+            self._most_recently_active_pump = "pump2"
+            self._active_pump = self._current_control_values.thrusters_pump2
         else:
-            if self._most_recently_active_pump == "pump1":
-                self._most_recently_active_pump = "pump2"
-                self._active_pump = self._current_control_values.thrusters_pump2
+            self._most_recently_active_pump = "pump1"
+            self._active_pump = self._current_control_values.thrusters_pump1
 
-            else:
-                self._most_recently_active_pump = "pump1"
-                self._active_pump = self._current_control_values.thrusters_pump1
-
-            # Example event log
-            self.state_logger.log_event(
-                MachineStateEvent(
-                    control_name=self.__class__.__name__,
-                    event_name="pump activated",
-                    event_details=self._most_recently_active_pump,
-                )
-            )
         self._active_pump.on = Stamped(value=True, timestamp=self._time())
 
     def _deactivate_pump(self, sensor_values: ThrustersSensorValues):
         if not self._active_pump:
-            self.raise_warning("No pump active when deactivating")
+            self._raise_warning("No pump active when deactivating")
 
         self._active_pump.on = Stamped(value=False, timestamp=self._time())
         self._active_pump = None
 
-    def raise_warning(self, message: str) -> NoReturn:
+    def _raise_warning(self, message: str) -> NoReturn:
         raise Warning(message)
 
 

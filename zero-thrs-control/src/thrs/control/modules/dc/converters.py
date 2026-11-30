@@ -2,11 +2,11 @@ from collections.abc import Callable
 from datetime import datetime
 from typing import Annotated
 
-from transitions import State
+from transitions import Machine, State
 
-from thrs.classes.control import Control, ControlMode
-from thrs.classes.machine_state_logger import StateLogger
+from thrs.classes.control import Control
 from thrs.control.controllers import PidController
+from thrs.control.state import ControlMode
 from thrs.input_output.base import Stamped, ThrsValues, component_meta
 from thrs.input_output.definitions import control, sensor
 from thrs.input_output.definitions.control import Valve
@@ -40,16 +40,6 @@ class ConvertersControllerState(ThrsValues):
     converters_warmup_mix_controller: Annotated[
         PidControllerValues, component_meta(component_type="pid_controller")
     ]
-
-
-def _INITIAL_CONVERTERS_CONTROLLER_STATE(  # noqa: N802
-    timestamp: datetime,
-) -> ConvertersControllerState:
-
-    return ConvertersControllerState(
-        converters_pump_controller=PidController.zero(timestamp),
-        converters_warmup_mix_controller=PidController.zero(timestamp),
-    )
 
 
 class ConvertersSensorValues(ThrsValues):
@@ -105,23 +95,20 @@ class ConvertersControl(
         parameters: ConvertersParameters,
         time_fn: Callable[[], datetime],
         initial_control_values: ConvertersControlValues,
-        state_logger: StateLogger,
     ) -> None:
         self._parameters = parameters
         self._time = time_fn
-        self.state_logger = state_logger
         self._current_values = initial_control_values
 
         self._init_state_machine_states()
         self._init_state_machine_transitions()
-        self._state_machine = self.state_logger.create_logged_state_machine(
+        self._state_machine = Machine(
             self,
             transitions=self._transitions,
             states=self._states,
             initial="idle",
         )
         self._init_controllers()
-        self.state_logger.log_parameters_initial_state(parameters)
 
     def _init_controllers(self):
         if not hasattr(self, "_state_machine") or self._state_machine is None:
@@ -187,20 +174,8 @@ class ConvertersControl(
     def parameters(self) -> ConvertersParameters:
         return self._parameters
 
-    @StateLogger.log_parameters
     def update_parameters(self, parameters: ConvertersParameters):
         self._parameters = parameters
-
-    def update_controls(self, control_values: ConvertersControlValues):
-        self._current_values.update_in_place(control_values)
-
-    def modes(self) -> list[str]:
-        return list(self._state_machine.states.keys())
-
-    @property
-    def initial_mode(self) -> ConvertersControlMode:
-        initial_mode: str = self._state_machine.initial  # pyrefly: ignore[bad-assignment]
-        return ConvertersControlMode(mode=initial_mode)
 
     @property
     def mode(self) -> ConvertersControlMode:
@@ -210,12 +185,7 @@ class ConvertersControl(
     def initial(self) -> tuple[ConvertersControlValues, ConvertersControllerState]:
         return (
             self._current_values,
-            _INITIAL_CONVERTERS_CONTROLLER_STATE(self._time()),
-        )
-
-    def reset(self) -> None:
-        raise NotImplementedError(
-            "Reset is not implemented as this control is intended to be used as a subcontrol of DcControl"
+            ConvertersControllerState.initial(self._time()),
         )
 
     def _close_circuit(self):
@@ -232,7 +202,6 @@ class ConvertersControl(
     def _converter_active(self, sensor_values: ConvertersSensorValues) -> bool:
         return any(converter.active.value for converter in sensor_values.converters)
 
-    @StateLogger.log_warnings
     def control(
         self, sensor_values: ConvertersSensorValues
     ) -> tuple[ConvertersControlValues, ConvertersControllerState]:

@@ -1,7 +1,7 @@
-from thrs.classes.persistence.manager import PersistManager
 from thrs.input_output.base import CombinedValues, ThrsValues
 from thrs.orchestration.module import Module
 from thrs.orchestration.simulation import SimulationUnit
+from thrs.persistence.manager import PersistManager
 from thrs.runtime.runners.base import Runner
 
 
@@ -24,7 +24,8 @@ class LockstepRunner[
 
         self._control_values = CombinedValues(
             values={
-                module.name: module._control.initial()[0] for module in control_modules
+                module.name: module._control.manual_controls
+                for module in control_modules
             }
         )
 
@@ -45,16 +46,12 @@ class LockstepRunner[
 
         await self.simulation_module.send_simulation_updates(sim_result)
 
-        control_values_map = {
-            module.name: control_values
-            for module in self.control_modules
-            if (
-                control_values := await module.tick(
-                    sim_result.sensor_values.values.get(module.name)
-                )
+        control_values_map = {}
+        for module in self.control_modules:
+            control_values, controller_state = await module.tick(
+                sim_result.sensor_values.values.get(module.name)
             )
-        }
+            control_values_map[module.name] = control_values
+            await self._persistence.persist(module.name, controller_state)
 
         self._control_values = CombinedValues(values=control_values_map)
-
-        await self._persistence.persist_all(self.control_modules)
