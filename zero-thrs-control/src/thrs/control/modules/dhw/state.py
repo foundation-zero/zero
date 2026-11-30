@@ -92,13 +92,13 @@ class DhwParameters(ThrsValues):
     drives_flowcontrol_minimum_setpoint: Annotated[
         ValvePosition,
         Field(
-            description="Minimum pump dutypoint to guarantee sufficient flow for a temperature measurement"
+            description="Minimum position of the drives flow-control valve while a tank fills, so enough water keeps flowing past the drives return temperature sensor for it to measure"
         ),
     ] = 0.1
     dc_flowcontrol_minimum_setpoint: Annotated[
         ValvePosition,
         Field(
-            description="Minimum pump dutypoint to guarantee sufficient flow for a temperature measurement"
+            description="Minimum position of the DC flow-control valve while a tank fills, so enough water keeps flowing past the DC return temperature sensor for it to measure"
         ),
     ] = 0.1
     minimum_pump_dutypoint: Annotated[
