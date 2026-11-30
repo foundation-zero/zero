@@ -1,8 +1,14 @@
 # Energy dashboards: how the model works
 
 This page describes how the electrical and historical energy dashboards count energy: where each number
-comes from, how producers, consumers and losses are counted, and what the model can't see yet. It describes
-the model as built on 25 Nov 2026. Update it when the model or the IO changes.
+comes from, how producers, consumers and losses are counted, why the queries are built the way they are, and
+what the model can't see yet. It describes the model as built on 30 Nov 2026. Update it when the model or the
+IO changes.
+
+The research behind the query design (Flows, Range Queries, rollups, sampling, and all measurements) is in the
+final version of the plan it came from:
+[docs/plans/electrical-energy-dashboards.md](https://github.com/foundation-zero/zero/blob/25864462b655f43c4d2a0df15b6160bcbb3b90e3/docs/plans/electrical-energy-dashboards.md)
+(ZERO-2534, ZERO-2620).
 
 ## The picture
 
@@ -114,6 +120,72 @@ the measured sources feed in and take out, whatever the switches read. The switc
 segment it shows on. On 18 Nov 08:00–14:00, shore equalled consumers + losses + battery charging + cable
 offset to within 0.02 kWh.
 
+### The battery
+
+The SoC, the energy and the number of connected packs come from the PMS (`slv_battery_totals`): the battery
+totals it sends to the AFT propulsion control system. SoC is how full the connected packs are; energy is what
+they hold in kWh. Disconnected packs aren't in either, so the SoC doesn't change when packs are connected or
+disconnected, but the energy does. The SoC panel of the historical dashboard shows the number of connected packs
+as bars: the average of each day, rounded, where hours without a connected pack count as 0.
+
+The SoC forecast on the historical dashboard runs from a start date until 7 days after today, whatever the time
+range. The start is the average of a day in the last week (UTC). For *Today* it is now, or, when no pack is
+connected now, the last moment in the past day with a connected pack, so the lines don't disappear during a
+disconnect.
+
+- **SoC:** the SoC per day from the start date until today, as in the SoC panel, so a forecast can be
+  compared with what happened.
+- **SoC prediction:** `$daily_consumption` kWh per day taken off the energy the packs held at the start, without
+  charging, shown as SoC of the same packs, until it reaches 0 %. With fewer packs connected, the same energy is
+  a bigger share, so the line drops faster.
+- **SoC calculated:** the straight line through the SoC of the start date and the SoC of today (the first and the
+  last point of the SoC line), extended. It rises when the packs charged in between, and isn't drawn for *Today*.
+
+The charging and discharging power on the flow diagram comes from the packs.
+
+## Why the queries look like this
+
+The dashboards read the raw tables through dbt views on every refresh. Nothing is stored in between.
+
+- **No stored aggregates** (decided 25 Nov 2026, ZERO-2620). Flows, rollup tables and a scheduled
+  `INSERT … SELECT` were all tested and would make long ranges fast. They aren't used because the data and
+  the logic still change (new sources, metadata fixes, sign corrections), and every change would mean
+  refilling the stored data. The cost: a query reads every raw row in the selected range.
+- **Thin views.** The staging, silver and gold views only rename, filter and add row-level columns: no time
+  buckets, no `GROUP BY` and no metadata joins. Grafana's time filter then reaches the raw time index, so a
+  query reads only the files of its range. A view that groups by a calculated time (`date_bin`) makes
+  Greptime read the whole table first: the old gold views took over 2 minutes, whatever the range.
+- **Aggregate first, then join the metadata.** Each query averages per device and time bucket, then joins
+  the groups to that small result. `power_tags` over 7 days took 15.5 s with the join first and 0.36 s with
+  the join last.
+- **One base query per dashboard.** The production and consumption panel holds it; the treemap reuses its
+  result through Grafana's `-- Dashboard --` source. Greptime runs a CTE again for every reference, so the
+  base query reads each view once and repeats a row that counts in two series (`CROSS JOIN (VALUES (1), (2))`).
+- **Greptime aggregates, Grafana reshapes.** Sending raw rows to Grafana is far too slow (6 h of
+  `power_tags` took 96 s), and Grafana's `$__interval` only reduces the rows returned, not the rows read.
+  Sampling one value per minute and Range Queries read as many rows as an average, so they aren't used.
+- **The battery comes from the PMS totals**: one row per second instead of 22 packs. The SoC panel went
+  from 34 s to under 1 s for 30 days, and the SoC forecast takes 1–4 s.
+- **A 300 s query timeout** on the Greptime datasources (`grafana/greptime.yaml`). The plugin's default of
+  60 s is too short for 30 days on the historical dashboard.
+- **Old views are dropped on deploy.** `just dbt-deploy <tier>` runs the `drop_orphan_views` macro after
+  `dbt build`; it drops every view in `views` that no dbt model builds any more.
+
+## Query times
+
+Measured on Zero on 25 Nov 2026 (the base queries) and 30 Nov 2026 (the battery), one query at a time.
+
+| Query | Before | 24 h | 7 d | 30 d |
+|---|---|---|---|---|
+| Electrical: bars and treemap (base query, hours) | > 120 s (timed out) | 4.0 s | 17.7 s | – |
+| Electrical: flow canvas (last 5 minutes) | > 120 s | 1.6 s | – | – |
+| Electrical: battery (last 5 minutes) | 71 s | 0.1 s | – | – |
+| Historical: bars and treemap (base query, days) | > 120 s | 3.3 s | 18.1 s | 74 s |
+| Historical: SoC per day | ≥ 71 s | – | – | 0.9 s |
+| Historical: SoC forecast | – | 1–4 s, whatever the range | | |
+
+The old numbers don't depend on the range: no time filter reached the raw tables. The new ones grow with it.
+
 ## Where the groups are set
 
 | What | Where |
@@ -140,6 +212,12 @@ publish only on change. See ZERO-2748.
 The *unallocated* series make this worse: when the breakers or power tags have no data in a bucket, all of
 the 24 VDC or AC output counts as unallocated.
 
+### Long time ranges are slow
+
+Without stored aggregates, a query reads every raw row in its range. 30 days on the historical dashboard take
+about 75 s and 60 days about 150 s; 7 days on the electrical energy dashboard about 18 s. The historical
+dashboard warns in its *Range* link when the range is longer than 30 days.
+
 ### Known errors and assumptions
 
 - **Remainders are measurements, not consumers.** A remainder holds every unmeasured consumer on its
@@ -158,6 +236,13 @@ the 24 VDC or AC output counts as unallocated.
   fwd, and power flows in at one converter and out at another (up to about 2 kW). Only the sum is the load.
 - **Battery packs charge each other** in about 9 % of the minutes, about 15 kW. The flow diagram adds the
   charging and the discharging packs up separately, so at those times it shows both sides too high.
+- **The PMS battery power isn't used (checked 26 Nov 2026).** The PMS SoC, energy and pack count match the
+  packs: SoC within 1 %, energy within 1 kWh. Its net battery power reads about 0.6 kW per connected pack
+  higher than the packs. On 21 Nov, with 10 packs connected all day, the energy rose 205 kWh; the packs'
+  power gives 208 kWh of charging, the PMS power only 57 kWh. The PMS energy also jumps by up to 284 kWh within
+  a minute while the pack count stays the same. The battery tests on board may explain both. Until this is
+  checked again, no panel reads the PMS battery power; the flow diagram takes the charging and discharging power
+  from the packs.
 - **24 VDC supply placement is assumed.** Their load is too steady to fit to a segment. From the drawings,
   group _01 is on the aft feed and _02 on the fwd feed.
 - **Solar converters aren't connected yet**, so Solar reads 0.
@@ -197,3 +282,15 @@ unallocated about 1.8 kW.
 (`marpower__350000_ventilation`): they report power, but they are most likely behind breakers that already
 have a power tag, so they would be counted twice. Use them only to split a sub group, after checking in
 Eplan which breakers feed them.
+
+## Open issues
+
+| Issue | Where it stands |
+|---|---|
+| Days start at 00:00 UTC | To discuss with the team: whether days should follow Zero's local time, and where that time zone would come from. Changing it means giving `date_bin` an origin in every day bucket |
+| Long ranges are slow | Accepted while the model changes. When it is stable, rollups filled by a scheduled `INSERT … SELECT` from the gold views are the tested option (see the plan) |
+| Signals published only on change count too low | Forward-fill them (ZERO-2748) |
+| ESI DC current offsets | Marpower is asked to check them (ZERO-2737) |
+| PMS battery power and energy jumps | Check again after the battery tests; until then no panel reads the PMS battery power |
+| Load per segment and the cable offset | Planned for the Load balance dashboard (ZERO-2736) |
+| Consumers without a power signal | See [More IO would split the unallocated groups](#more-io-would-split-the-unallocated-groups) |
