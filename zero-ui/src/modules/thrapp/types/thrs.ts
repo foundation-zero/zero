@@ -615,7 +615,13 @@ export const PARAMETERS_TYPES = [
   ParametersType.Power,
 ];
 
-export type ParameterDefinition<T extends ParametersType = ParametersType> = SchemaDefinition<T>;
+// Distributes over the types, so a definition's default has its own type's value.
+export type ParameterDefinition<T extends ParametersType = ParametersType> = T extends unknown
+  ? SchemaDefinition<T> & {
+      /** thrs-control's value when nothing is stored, from the AsyncAPI Spec. */
+      default: Readonly<ParameterDefinitionMap[T]>;
+    }
+  : never;
 
 export type ParameterDefinitions = SchemaDefinitions<ParameterDefinition>;
 export type TemperatureParameterDefinition = ParameterDefinition<ParametersType.Temperature>;

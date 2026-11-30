@@ -369,6 +369,8 @@ interface DefinitionEntry {
   yardTag?: string;
   valveType?: string;
   description?: string;
+  /** A parameter's default, as the Spec gives it. */
+  default?: unknown;
 }
 
 interface ModuleOutput {
@@ -665,6 +667,7 @@ const addParameters = (context: ModuleContext): void => {
       componentType: `ParametersType.${parameterKind(context.module, key, resolve(thrsControl, schema) ?? schema)}`,
       path: [...path, key],
       description: schema.description,
+      default: schema.default,
     });
     context.output.selections.parameters.push({
       path,
@@ -780,6 +783,7 @@ const renderEntry = ({
   yardTag,
   valveType,
   description,
+  default: defaultValue,
 }: DefinitionEntry): string =>
   [
     `  ${key}: {`,
@@ -787,6 +791,7 @@ const renderEntry = ({
     `    componentType: ${componentType},`,
     valveType ? `    valveType: ${valveType},` : undefined,
     description ? `    description: ${JSON.stringify(description)},` : undefined,
+    defaultValue === undefined ? undefined : `    default: ${JSON.stringify(defaultValue)},`,
     `    path: ${JSON.stringify(path)},`,
     "  },",
   ]
