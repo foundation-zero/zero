@@ -1,4 +1,3 @@
-import { PlaceholderValue as Placeholder } from "@/modules/common/components/placeholder";
 import Auto from "./AutoRenderer.vue";
 import BoilerTankControllerMode from "./BoilerTankControllerModeRenderer.vue";
 import BoilerTankMode from "./BoilerTankModeRenderer.vue";
@@ -20,6 +19,7 @@ import Level from "./LevelRenderer.vue";
 import Number from "./NumberRenderer.vue";
 import OnOff from "./OnOffRenderer.vue";
 import Percentage from "./PercentageRenderer.vue";
+import Placeholder from "./PlaceholderRenderer.vue";
 import Power from "./PowerRenderer.vue";
 import Pressure from "./PressureRenderer.vue";
 import PvtMode from "./PvtModeRenderer.vue";

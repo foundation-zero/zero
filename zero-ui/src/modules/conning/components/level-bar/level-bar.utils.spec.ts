@@ -1,6 +1,4 @@
-import { PLACEHOLDER } from "@common/components/placeholder";
 import { describe, expect, test } from "vitest";
-import type { MeasuredValue } from "../conning-value";
 import { getLevelBarSegments } from "./level-bar.utils";
 
 describe("getLevelBarSegments", () => {
@@ -21,10 +19,7 @@ describe("getLevelBarSegments", () => {
     expect(getLevelBarSegments(-0.2, 0.15)).toEqual({ reserve: 0, fill: 0 });
   });
 
-  test.each<MeasuredValue>([null, undefined, PLACEHOLDER])(
-    "leaves the bar empty for %j",
-    (level) => {
-      expect(getLevelBarSegments(level, 0.15)).toEqual({ reserve: 0, fill: 0 });
-    },
-  );
+  test.each([null, undefined])("leaves the bar empty for %j", (level) => {
+    expect(getLevelBarSegments(level, 0.15)).toEqual({ reserve: 0, fill: 0 });
+  });
 });

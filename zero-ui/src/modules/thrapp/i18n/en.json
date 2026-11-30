@@ -424,7 +424,8 @@
       "open": "Open",
       "closed": "Closed",
       "empty": "Empty",
-      "notEmpty": "Not empty"
+      "notEmpty": "Not empty",
+      "placeholder": "Placeholder"
     },
     "tooltips": {
       "titles": {

@@ -1,27 +1,33 @@
 <script setup lang="ts">
 import { cn } from "@common/lib/utils";
 import { computed, type HTMLAttributes } from "vue";
-import type { MeasuredValue } from "../conning-value";
+import { getFieldValue } from "@/modules/thrapp/mimics/providers";
 import { LEVEL_BAR_GAP, LEVEL_BAR_SCALES, LEVEL_BAR_SIZES } from "./level-bar.consts";
 import type { LevelBarScale, LevelBarSize } from "./level-bar.types";
 import { getLevelBarSegments } from "./level-bar.utils";
 
-/** A horizontal level from 0 to 1; the part below `reserve` shows in the reserve colours. */
+/**
+ * A horizontal level from 0 to 1; the part below `reserve` shows in the reserve colours. Like the
+ * THRS field renderers, it shows `level` or else the value of the `SensorValue` around it, so a
+ * placeholder source leaves it empty.
+ */
 const props = withDefaults(
   defineProps<{
     label: string;
-    level: MeasuredValue;
+    level?: number | null;
     scale?: LevelBarScale;
     size?: LevelBarSize;
     reserve?: number;
     class?: HTMLAttributes["class"];
   }>(),
-  { scale: "brand", size: "md", reserve: 0, class: undefined },
+  { level: undefined, scale: "brand", size: "md", reserve: 0, class: undefined },
 );
 
-const segments = computed(() => getLevelBarSegments(props.level, props.reserve));
+const fieldValue = getFieldValue<number>();
+const level = computed(() => (props.level !== undefined ? props.level : fieldValue.value));
+const segments = computed(() => getLevelBarSegments(level.value, props.reserve));
 const gap = computed(() => (segments.value.reserve ? LEVEL_BAR_GAP : 0));
-const isMeasured = computed(() => typeof props.level === "number");
+const isMeasured = computed(() => typeof level.value === "number");
 </script>
 
 <template>

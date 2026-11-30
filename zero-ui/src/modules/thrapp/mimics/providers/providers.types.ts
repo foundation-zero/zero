@@ -39,7 +39,7 @@ export type ModuleField<
     : null,
 > = [type: Type, module: Module, field: string, customData: CustomData];
 
-export type { Placeholder } from "@/modules/common/components/placeholder";
+export type Placeholder = "placeholder";
 
 export interface MimicDataProvider {
   getSensorValue: <Type extends SensorComponentType, Module extends keyof ThrsDefinitions>(
