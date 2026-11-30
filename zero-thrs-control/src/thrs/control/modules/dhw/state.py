@@ -12,11 +12,12 @@ from thrs.input_output.definitions.controllers import (
 from thrs.input_output.definitions.units import (
     Celsius,
     DeltaT,
+    Dutypoint,
     Liter,
     LMin,
-    Ratio,
     Seconds,
     Tuning,
+    ValvePosition,
     Watt,
 )
 
@@ -89,19 +90,19 @@ class DhwParameters(ThrsValues):
         ),
     ] = 1000
     drives_flowcontrol_minimum_setpoint: Annotated[
-        Ratio,
+        ValvePosition,
         Field(
             description="Minimum pump dutypoint to guarantee sufficient flow for a temperature measurement"
         ),
     ] = 0.1
     dc_flowcontrol_minimum_setpoint: Annotated[
-        Ratio,
+        ValvePosition,
         Field(
             description="Minimum pump dutypoint to guarantee sufficient flow for a temperature measurement"
         ),
     ] = 0.1
     minimum_pump_dutypoint: Annotated[
-        Ratio,
+        Dutypoint,
         Field(
             description="Minimum output of the boosting pump controllers",
             ge=0.1,
