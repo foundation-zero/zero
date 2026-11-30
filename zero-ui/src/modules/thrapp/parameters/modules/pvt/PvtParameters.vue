@@ -15,7 +15,7 @@ provideHideEditorIfNotEditable(false);
   <Parameters.Root>
     <Parameters.Header>
       {{ t("pvt.title") }}
-      <Parameters.ResetButton />
+      <Parameters.ResetButton module="pvt" />
     </Parameters.Header>
     <PvtTemperatureSettings />
     <PvtPumpControl />

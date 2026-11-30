@@ -17,6 +17,7 @@ import {
   ControlValues,
   ParameterDefinitionMap,
   ParametersType,
+  ParameterType,
   SensorComponentType,
   SensorDefinitionMap,
 } from "@/modules/thrapp/types/thrs";
@@ -106,10 +107,13 @@ export const useGraphQLDataProvider = (): MimicDataProvider => {
     }
   };
 
+  const setParameters = (module: keyof ThrsDefinitions, values: Record<string, ParameterType>) =>
+    send(module, "parameters", values);
+
   const setParameter = <Type extends ParametersType, Module extends keyof ThrsDefinitions>(
     [_type, module, field]: ModuleField<Type, Module>,
     value: ParameterDefinitionMap[Type],
-  ) => send(module, "parameters", { [field]: value });
+  ) => setParameters(module, { [field]: value });
 
   const setControlValue = <Type extends ControlComponentType, Module extends keyof ThrsDefinitions>(
     [_type, module, field]: ModuleField<Type, Module>,
@@ -122,6 +126,7 @@ export const useGraphQLDataProvider = (): MimicDataProvider => {
     getParameter: getParameterValue,
     getControllerState,
     setParameter,
+    setParameters,
     setControlValue,
     getComponentState: (state) =>
       computed(() => {

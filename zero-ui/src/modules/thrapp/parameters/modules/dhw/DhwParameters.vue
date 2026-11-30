@@ -18,7 +18,7 @@ provideHideEditorIfNotEditable(false);
   <Parameters.Root>
     <Parameters.Header>
       {{ t("dhw.title") }}
-      <Parameters.ResetButton />
+      <Parameters.ResetButton module="dhw" />
     </Parameters.Header>
     <DhwTankSelection />
     <DhwFillingParameters />
