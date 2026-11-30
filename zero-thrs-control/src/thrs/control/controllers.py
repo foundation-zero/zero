@@ -137,27 +137,15 @@ class PidController[ActuatorUnit: float, MeasurementUnit: float]:
             components=Stamped(value=self._pid.components, timestamp=timestamp),
         )
 
-    @classmethod
-    def zero(cls, timestamp: datetime, setpoint: float = 0.0) -> PidControllerValues:
-        return PidControllerValues(
-            target=Stamped(value=setpoint, timestamp=timestamp),
-            measurement=Stamped(value=None, timestamp=timestamp),
-            output=Stamped(value=None, timestamp=timestamp),
-            error=Stamped(value=None, timestamp=timestamp),
-            enabled=Stamped(value=False, timestamp=timestamp),
-            tuning=Stamped(value=(0.0, 0.0, 0.0), timestamp=timestamp),
-            components=Stamped(value=(0.0, 0.0, 0.0), timestamp=timestamp),
-        )
-
 
 class FlowBalanceController:
     def __init__(
         self,
         valves: list[Valve],
         valve_controllers: list[PidController[Ratio, LMin]],
+        time_fn: Callable[[], datetime],
         pump: Pump | None = None,
         pump_controller: PidController[Ratio, LMin] | None = None,
-        time_fn: Callable[[], datetime] = datetime.now,
     ):
         self._valve_controllers = valve_controllers
         self._pump_controller = pump_controller
@@ -254,8 +242,11 @@ class FlowDistributionController:
         self,
         valves: list[Valve],
         valve_controllers: list[PidController[Ratio, LMin]],
+        time_fn: Callable[[], datetime],
     ):
-        self._flow_balance_controller = FlowBalanceController(valves, valve_controllers)
+        self._flow_balance_controller = FlowBalanceController(
+            valves, valve_controllers, time_fn
+        )
 
     def set_active_valves(self, actives: list[bool]):
         self._flow_balance_controller.set_active_valves(actives)

@@ -2,10 +2,9 @@ from collections.abc import Callable
 from datetime import datetime
 from typing import Literal
 
-from transitions import State
+from transitions import Machine, State
 
 from thrs.classes.control import Control
-from thrs.classes.machine_state_logger import StateLogger
 from thrs.control.controllers import FlowBalanceController, PidController
 from thrs.control.modules.drives.io import DrivesControlValues, DrivesSensorValues
 from thrs.control.modules.drives.state import (
@@ -13,69 +12,11 @@ from thrs.control.modules.drives.state import (
     DrivesControlMode,
     DrivesParameters,
 )
-from thrs.control.modules.thrusters.state import ThrustersControlMode
 from thrs.input_output.alarms import BaseAlarms
 from thrs.input_output.base import Stamped
 from thrs.input_output.definitions.control import Pump, Valve
 from thrs.input_output.definitions.units import Celsius, LMin, Ratio
 from thrs.orchestration.module import ModuleDescription
-
-
-def _INITIAL_CONTROL_VALUES(timestamp: datetime) -> DrivesControlValues:  # noqa: N802
-    return DrivesControlValues(
-        drives_pump1=Pump(
-            dutypoint=Stamped(value=0.1, timestamp=timestamp),
-            on=Stamped(value=False, timestamp=timestamp),
-        ),
-        drives_pump2=Pump(
-            dutypoint=Stamped(value=0.1, timestamp=timestamp),
-            on=Stamped(value=False, timestamp=timestamp),
-        ),
-        drives_mix_exchanger=Valve(
-            setpoint=Stamped(value=Valve.MIXING_A_TO_AB, timestamp=timestamp)
-        ),
-        drives_mix_recovery=Valve(
-            setpoint=Stamped(value=Valve.MIXING_B_TO_AB, timestamp=timestamp)
-        ),
-        drives_flowcontrol_propdrive_aft=Valve(
-            setpoint=Stamped(value=Valve.OPEN, timestamp=timestamp)
-        ),
-        drives_flowcontrol_propdrive_fwd=Valve(
-            setpoint=Stamped(value=Valve.OPEN, timestamp=timestamp)
-        ),
-        drives_switch_shorepower_supply=Valve(
-            setpoint=Stamped(value=Valve.CLOSED, timestamp=timestamp)
-        ),
-        drives_switch_shorepower_return=Valve(
-            setpoint=Stamped(value=Valve.CLOSED, timestamp=timestamp)
-        ),
-        drives_switch_propdrive_aft1=Valve(
-            setpoint=Stamped(value=Valve.OPEN, timestamp=timestamp)
-        ),
-        drives_switch_propdrive_aft2=Valve(
-            setpoint=Stamped(value=Valve.OPEN, timestamp=timestamp)
-        ),
-        drives_switch_propdrive_fwd1=Valve(
-            setpoint=Stamped(value=Valve.OPEN, timestamp=timestamp)
-        ),
-        drives_switch_propdrive_fwd2=Valve(
-            setpoint=Stamped(value=Valve.OPEN, timestamp=timestamp)
-        ),
-    )
-
-
-def _INITIAL_CONTROLLER_STATE(timestamp: datetime) -> DrivesControllerState:  # noqa: N802
-
-    return DrivesControllerState(
-        drives_heat_dump_controller=PidController.zero(timestamp),
-        drives_recovery_mix_controller=PidController.zero(timestamp),
-        drives_pump_controller_shorepower=PidController.zero(timestamp),
-        drives_pump_controller_propulsion=PidController.zero(timestamp),
-        drives_aft_flow_controller=PidController.zero(timestamp),
-        drives_fwd_flow_controller=PidController.zero(timestamp),
-        parameters=DrivesParameters(),
-        control_mode=None,
-    )
 
 
 class DrivesControl(
@@ -93,25 +34,20 @@ class DrivesControl(
         self,
         parameters: DrivesParameters,
         time_fn: Callable[[], datetime],
-        state_logger: StateLogger,
     ) -> None:
         self._parameters = parameters
         self._time = time_fn
-        self.state_logger = state_logger
-        self._current_values = _INITIAL_CONTROL_VALUES(self._time()).model_copy(
-            deep=True
-        )
+        self._current_values = DrivesControlValues.initial(self._time())
 
         self._init_state_machine_states()
         self._init_state_machine_transitions()
-        self._state_machine = self.state_logger.create_logged_state_machine(
+        self._state_machine = Machine(
             self,
             transitions=self._transitions,
             states=self._states,
             initial="idle",
         )
         self._init_controllers()
-        self.state_logger.log_parameters_initial_state(parameters)
 
     def _init_state_machine_states(self):
         self._states = [
@@ -238,29 +174,17 @@ class DrivesControl(
                 self._current_values.drives_flowcontrol_propdrive_fwd,
             ],
             [self._aft_flow_controller, self._fwd_flow_controller],
+            self._time,
             self._active_pump,
             self._pump_controller_propulsion,
-            self._time,
         )
 
     @property
     def parameters(self) -> DrivesParameters:
         return self._parameters
 
-    @StateLogger.log_parameters
     def update_parameters(self, parameters: DrivesParameters):
         self._parameters = parameters
-
-    def update_controls(self, control_values: DrivesControlValues):
-        self._current_values.update_in_place(control_values)
-
-    def modes(self) -> list[str]:
-        return list(self._state_machine.states.keys())
-
-    @property
-    def initial_mode(self) -> ThrustersControlMode:
-        initial_mode: str = self._state_machine.initial  # pyrefly: ignore[bad-assignment]
-        return ThrustersControlMode(mode=initial_mode)
 
     @property
     def mode(self) -> DrivesControlMode:
@@ -268,19 +192,12 @@ class DrivesControl(
         return DrivesControlMode(mode=mode)
 
     def initial(self) -> tuple[DrivesControlValues, DrivesControllerState]:
+        timestamp = self._time()
         return (
-            _INITIAL_CONTROL_VALUES(self._time()),
-            _INITIAL_CONTROLLER_STATE(self._time()),
+            DrivesControlValues.initial(timestamp),
+            DrivesControllerState.initial(timestamp),
         )
 
-    def reset(self) -> None:
-        self._current_values = _INITIAL_CONTROL_VALUES(self._time()).model_copy(
-            deep=True
-        )
-        self._state_machine.set_state(self._state_machine.initial)  # pyrefly: ignore[bad-argument-type]
-        self._init_controllers()
-
-    @StateLogger.log_warnings
     def control(
         self, sensor_values: DrivesSensorValues
     ) -> tuple[DrivesControlValues, DrivesControllerState]:

@@ -9,8 +9,6 @@ from tests.orchestration.simples import (
     SimpleParameters,
     simple_control_values,
 )
-from thrs.classes.machine_state_logger import MachineStateLoggingService
-from thrs.control.manual import ManualControl
 from thrs.control.modules.thrusters.control import ThrustersControl
 from thrs.control.modules.thrusters.io import (
     ThrustersSensorValues,
@@ -47,22 +45,18 @@ def simulation(
 
 @fixture
 def thrusters_control(simulation: ThrustersSimulation, postgres_db) -> ThrustersControl:
-    return ThrustersControl(
-        parameters=ThrustersParameters(),
-        time_fn=simulation.time,
-        state_logger=MachineStateLoggingService(postgres_db),
-    )
+    return ThrustersControl(parameters=ThrustersParameters(), time_fn=simulation.time)
 
 
 @fixture
 def switching() -> Callable[[float], Switching]:
     def _make(manual_flow: float = 1.0) -> Switching:
-        manual = ManualControl(simple_control_values(flow=manual_flow))
-        automatic = SimpleControl(SimpleParameters.zero(), datetime.now)
-        return Switching(
-            manual,
-            automatic,
+        switching = Switching(
+            lambda parameters: SimpleControl(parameters, datetime.now),
+            SimpleParameters.initial(),
             name="simple",
         )
+        switching.update_manual_controls(simple_control_values(flow=manual_flow))
+        return switching
 
     return _make

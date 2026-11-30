@@ -6,7 +6,6 @@ import pytest
 from tests.helpers.modules import make_async_channels
 from tests.orchestration.simples import SimpleParameters, simple_non_advisory_values
 from thrs.classes.control import Control
-from thrs.classes.machine_state_logger import MachineStateLoggingServiceNoop
 from thrs.input_output.alarms import BaseAlarms
 from thrs.input_output.base import Stamped
 from thrs.input_output.definitions.system import AmcsControlMode, ControlMode
@@ -36,6 +35,7 @@ def mock_channels():
 @pytest.fixture
 def mock_description(mock_control, mock_alarms):
     description = mock.Mock()
+    description.parameters_cls = SimpleParameters
     description.control.return_value = mock_control
     description.alarms.return_value = mock_alarms
     return description
@@ -49,7 +49,6 @@ def module_factory(mock_channels, mock_description):
             description=mock_description,
             channels=mock_channels,
             time_fn=datetime.now,
-            state_logger=MachineStateLoggingServiceNoop(),
         )
 
     return make_module

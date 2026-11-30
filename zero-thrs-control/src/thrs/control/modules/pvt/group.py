@@ -3,17 +3,17 @@ from datetime import datetime
 from typing import Annotated
 
 from pydantic import model_validator
-from transitions import State
+from transitions import Machine, State
 
-from thrs.classes.control import Control, ControlMode
-from thrs.classes.machine_state_logger import StateLogger
+from thrs.classes.control import Control
 from thrs.control.controllers import PidController
+from thrs.control.modules.pvt.io import IDLE_MIX_POSITION
+from thrs.control.state import ControlMode
 from thrs.input_output.base import Stamped, ThrsValues, component_meta
 from thrs.input_output.definitions import control, sensor
 from thrs.input_output.definitions.controllers import PidControllerValues
 from thrs.input_output.definitions.units import Celsius, Ratio, Tuning
 
-IDLE_MIX_POSITION: Ratio = 0.2
 RECOVERY_MIX_UPPER_BOUND: Ratio = 0.2
 RECOVERY_MIX_LOWER_BOUND: Ratio = 0.05
 
@@ -71,13 +71,6 @@ class PvtGroupControllerState(ControlMode):
     ]
 
 
-def _INITIAL_PVT_GROUP_CONTROLLER_STATE(timestamp: datetime) -> PvtGroupControllerState:  # noqa: N802
-    return PvtGroupControllerState(
-        pvt_group_warmup_mix_controller=PidController.zero(timestamp),
-        pvt_group_pump_controller=PidController.zero(timestamp),
-    )
-
-
 class PvtGroupControl(
     Control[
         PvtGroupSensorValues,
@@ -94,23 +87,20 @@ class PvtGroupControl(
         parameters: PvtGroupParameters,
         time_fn: Callable[[], datetime],
         initial_control_values: PvtGroupControlValues,
-        state_logger: StateLogger,
     ) -> None:
         self._parameters = parameters
         self._time = time_fn
-        self.state_logger = state_logger
         self._current_values = initial_control_values
 
         self._init_state_machine_states()
         self._init_state_machine_transitions()
-        self._state_machine = self.state_logger.create_logged_state_machine(
+        self._state_machine = Machine(
             self,
             transitions=self._transitions,
             states=self._states,
             initial="idle",
         )
         self._init_controllers()
-        self.state_logger.log_parameters_initial_state(parameters)
 
     def _init_state_machine_states(self):
         self._states = [
@@ -187,35 +177,18 @@ class PvtGroupControl(
     def parameters(self) -> PvtGroupParameters:
         return self._parameters
 
-    def modes(self) -> list[str]:
-        return list(self._state_machine.states.keys())
-
-    @property
-    def initial_mode(self) -> PvtGroupControlMode:
-        initial_mode: str = self._state_machine.initial  # pyrefly: ignore[bad-assignment]
-        return PvtGroupControlMode(mode=initial_mode)
-
     @property
     def mode(self) -> PvtGroupControlMode:
         mode: str = self.state
         return PvtGroupControlMode(mode=mode)
 
-    @StateLogger.log_parameters
     def update_parameters(self, parameters: PvtGroupParameters):
         self._parameters = parameters
-
-    def update_controls(self, control_values: PvtGroupControlValues):
-        self._current_values.update_in_place(control_values)
 
     def initial(self) -> tuple[PvtGroupControlValues, PvtGroupControllerState]:
         return (
             self._current_values,
-            _INITIAL_PVT_GROUP_CONTROLLER_STATE(self._time()),
-        )
-
-    def reset(self) -> None:
-        raise NotImplementedError(
-            "Reset is not implemented as this control is intended to be used as a subcontrol of PvtControl"
+            PvtGroupControllerState.initial(self._time()),
         )
 
     def _string_warm(self, sensor_values: PvtGroupSensorValues):
@@ -265,7 +238,6 @@ class PvtGroupControl(
     def _deactivate_pump(self, sensor_values: PvtGroupSensorValues):
         self._current_values.pump.on = Stamped(value=False, timestamp=self._time())
 
-    @StateLogger.log_warnings
     def control(
         self, sensor_values: PvtGroupSensorValues
     ) -> tuple[PvtGroupControlValues, PvtGroupControllerState]:

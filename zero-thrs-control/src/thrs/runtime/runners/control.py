@@ -1,8 +1,8 @@
-from thrs.classes.persistence.manager import PersistManager
 from thrs.control.state import ControlState
 from thrs.input_output.base import ThrsValues
 from thrs.input_output.root_types import AmcsModeSensorValues, AmcsWatchdogControlValues
 from thrs.orchestration.module import Module
+from thrs.persistence.manager import PersistManager
 from thrs.runtime.liveness import Liveness
 from thrs.runtime.runners.base import Runner
 
@@ -27,6 +27,6 @@ class ControlRunner[S: AmcsModeSensorValues](Runner):
         for module in self._modules:
             sensor_values = await module.sync_control_channels_state()
 
-            await module.tick(sensor_values)
+            _, controller_state = await module.tick(sensor_values)
 
-            await self._persistence.persist(module)
+            await self._persistence.persist(module.name, controller_state)

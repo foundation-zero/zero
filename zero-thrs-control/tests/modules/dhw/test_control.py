@@ -366,70 +366,6 @@ def test_minimum_pump_dutypoint_rejects_below_pump_floor(
         DhwParameters(**{**parameters.model_dump(), "minimum_pump_dutypoint": 0.05})  # pyrefly: ignore[bad-argument-type]
 
 
-def test_reset_restores_initial_control_state(
-    control: DhwControl, parameters, sensor_values: DhwSensorValues
-):
-    state_logger = control.state_logger
-
-    # Dirty all mutable state: tick once, then force the rest.
-    control.control(sensor_values)
-    control._current_values.dhw_pump.dutypoint = Stamped.stamp(0.9)
-    for pid in (
-        control._drives_flow_controller,
-        control._dc_flow_controller,
-        control._pump_flow_controller,
-    ):
-        if not pid.enabled():
-            pid.enable()
-    control._pump_flow_controller(control._pump_flow_controller.setpoint)
-    control._state_machine.set_state("boosting_heatpump")
-    control._tanks_controller._filling_tank = control._tanks_controller._tanks[0]
-    control._boosting_entered_at = datetime.now()
-    control._boosting_shortfall_since = datetime.now()
-    control._stall_tracking_key = (
-        "boosting_heatpump",
-        control._tanks_controller._tanks[2],
-    )
-    control._tanks_controller._boosting_tank = control._tanks_controller._tanks[2]
-    control._tanks_controller.lock_out_boosting_tank(
-        "boosting_heatpump", datetime.now()
-    )
-
-    control.reset()
-
-    # Parameters, time function and logger are kept (same objects, no re-log).
-    assert control.parameters is parameters
-    assert control.state_logger is state_logger
-    # State machine is back at its initial state without firing transitions.
-    assert control.mode == control.initial_mode
-    assert control.mode.is_boosting_idle
-    # Current controls are back at initial values.
-    assert control._current_values.dhw_pump.dutypoint.value == approx(0.1)
-    assert control._current_values.dhw_pump.on.value is False
-    assert control._current_values.dhw_heatpump.on.value is False
-    assert control._current_values.dhw_flowcontrol_drives.setpoint.value == approx(0.0)
-    assert control._current_values.dhw_flowcontrol_dc.setpoint.value == approx(0.0)
-    # Sub-controllers are fresh: PIDs disabled with no integral state, pump
-    # selection cleared, tanks controller rebound to the new control values.
-    assert not control._drives_flow_controller.enabled()
-    assert not control._dc_flow_controller.enabled()
-    assert not control._pump_flow_controller.enabled()
-    assert control._boosting_entered_at is None
-    assert control._boosting_shortfall_since is None
-    assert control._stall_tracking_key is None
-    assert control._tanks_controller._boost_lockout_until == {}
-    assert not control._tanks_controller.filling
-    assert not control._tanks_controller.boosting
-    assert (
-        control._tanks_controller._tanks[0]._inlet
-        is control._current_values.dhw_switch_tank1_inlet
-    )
-    assert (
-        control._current_controller_state.dhw_tanks_controller.tank1_state.value
-        == TankState.NEEDS_FILL.value
-    )
-
-
 class _Clock:
     def __init__(self, start: datetime):
         self._now = start
@@ -458,7 +394,7 @@ def _drive_heatpump_boosting_heat(
 def test_boosting_stall_grace_suppresses_check(parameters: DhwParameters):
     clock = _Clock(datetime(2026, 1, 1))
     control = DhwControl(parameters, clock)
-    sensor_values = DhwSensorValues.zero()  # heatpump heat reads zero (valves shut)
+    sensor_values = DhwSensorValues.initial()  # heatpump heat reads zero (valves shut)
     control._state_machine.set_state("boosting_heatpump")
     control._boosting_entered_at = clock()
 
@@ -473,7 +409,7 @@ def test_boosting_stall_trips_after_window(
 ):
     clock = _Clock(datetime(2026, 1, 1))
     control = DhwControl(parameters, clock)
-    sensor_values = DhwSensorValues.zero()
+    sensor_values = DhwSensorValues.initial()
     control._state_machine.set_state("boosting_heatpump")
     control._boosting_entered_at = clock()
 
@@ -493,7 +429,7 @@ def test_boosting_stall_trips_after_window(
 def test_boosting_stall_debounce_resets_on_recovery(parameters: DhwParameters):
     clock = _Clock(datetime(2026, 1, 1))
     control = DhwControl(parameters, clock)
-    sensor_values = DhwSensorValues.zero()
+    sensor_values = DhwSensorValues.initial()
     control._state_machine.set_state("boosting_heatpump")
     control._boosting_entered_at = clock()
     clock.advance(parameters.boosting_startup_grace + 1)
@@ -509,7 +445,7 @@ def test_boosting_stall_debounce_resets_on_recovery(parameters: DhwParameters):
     assert control._boosting_shortfall_since is None
 
     # A fresh shortfall must run the full window again, not the leftover.
-    recovered = DhwSensorValues.zero()
+    recovered = DhwSensorValues.initial()
     assert not control._boosting_stalled(recovered, "boosting_heatpump")
     clock.advance(parameters.boosting_stall_window / 2)
     assert not control._boosting_stalled(recovered, "boosting_heatpump")
@@ -522,7 +458,7 @@ def test_boosting_stall_locks_out_boosting_tank_for_its_source(
 ):
     clock = _Clock(datetime(2026, 1, 1))
     control = DhwControl(parameters, clock)
-    sensor_values = DhwSensorValues.zero()
+    sensor_values = DhwSensorValues.initial()
     boosting_tank = control._tanks_controller._tanks[2]
     control._tanks_controller._boosting_tank = boosting_tank
     control._state_machine.set_state("boosting_high_temperature")
@@ -554,7 +490,7 @@ def test_control_loop_aborts_stalled_heatpump_boost(parameters: DhwParameters):
         }
     )
     control = DhwControl(fast, clock)
-    sensor_values = DhwSensorValues.zero()
+    sensor_values = DhwSensorValues.initial()
     # tank1 hot+full (kept in use), tank2 full+cold (boosts), tank3 empty. The
     # boosting loop sensor valves stay shut, so heat transfer reads zero.
     sensor_values.dhw_temperature_tank1.temperature.value = 60
@@ -601,7 +537,7 @@ def _stalling_ht_control(
 def _ht_stall_sensor_values(tank2_temperature: float) -> DhwSensorValues:
     # The HT primary side passes the start gate, but the boosting loop sensor
     # valves stay shut, so heat transfer to the tank reads zero.
-    sensor_values = DhwSensorValues.zero()
+    sensor_values = DhwSensorValues.initial()
     sensor_values.consumers_temperature_dhw_supply.temperature.value = 70
     sensor_values.consumers_flow_dhw.flow.value = 10
     sensor_values.dhw_temperature_tank1.temperature.value = 60

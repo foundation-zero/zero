@@ -4,17 +4,6 @@ Node.js scripts that generate or convert zero-ui's code and data.
 
 ## Scripts
 
-### `render-manual.ts`
-
-Prints a THRS module manual (an HTML fragment) to an A4 PDF and a full-length PNG
-preview, using the same `ManualDocument` component as the Documentation tab.
-Used by the `thrs-module-manual` skill in `zero-thrs-control`.
-
-```bash
-pnpm exec playwright install chromium   # once
-pnpm render-manual /tmp/thrs-manuals/dhw.html
-```
-
 ### `generate-tooltips.ts`
 
 Generates `src/modules/thrapp/mimics/data/tooltips.json` from every
@@ -87,6 +76,11 @@ pnpm convert-direction-arrows dc
 ```
 
 `<module>` is the folder name under `src/modules/thrapp/mimics/modules/<module>/layers/DirectionArrows.vue`.
+
+The DC converter groups share their layers in `dc-converter-pair`:
+
+- `dc-fwd` and `dc-ugrid` have no `layers/` of their own, so the script fails for them. Run `pnpm convert-direction-arrows dc-converter-pair` instead; the arrows change for both groups and for the top half of `dc-aft`.
+- `dc-aft/layers/DirectionArrows.vue` only holds the arrows of its lower half and its risers.
 
 **What it does:**
 

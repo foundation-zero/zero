@@ -3,13 +3,9 @@ from collections.abc import Callable
 from datetime import datetime, timedelta
 from typing import Literal
 
-from transitions import State
+from transitions import Machine, State
 
 from thrs.classes.control import Control
-from thrs.classes.machine_state_logger import (
-    MachineStateLoggingServiceNoop,
-    StateLogger,
-)
 from thrs.control.controllers import PidController
 from thrs.control.modules.dhw.io import DhwControlValues, DhwSensorValues
 from thrs.control.modules.dhw.state import (
@@ -19,7 +15,7 @@ from thrs.control.modules.dhw.state import (
 )
 from thrs.input_output.alarms import BaseAlarms, Severity, alarm
 from thrs.input_output.base import Stamped
-from thrs.input_output.definitions.control import HeatPump, Pump, Valve
+from thrs.input_output.definitions.control import Valve
 from thrs.input_output.definitions.controllers import (
     TanksControllerValues,
 )
@@ -42,70 +38,6 @@ BOOSTING_SOURCES: tuple[BoostingSource, ...] = (
     "boosting_high_temperature",
     "boosting_heatpump",
 )
-
-
-def _INITIAL_CONTROL_VALUES(timestamp: datetime) -> DhwControlValues:  # noqa: N802
-    return DhwControlValues(
-        dhw_pump=Pump(
-            dutypoint=Stamped(value=0.1, timestamp=timestamp),
-            on=Stamped(value=False, timestamp=timestamp),
-        ),
-        dhw_heatpump=HeatPump(
-            on=Stamped(value=False, timestamp=timestamp),
-            temperature_setpoint=Stamped(value=50.0, timestamp=timestamp),
-        ),
-        dhw_flowcontrol_dc=Valve(setpoint=Stamped(value=0.0, timestamp=timestamp)),
-        dhw_flowcontrol_drives=Valve(setpoint=Stamped(value=0.0, timestamp=timestamp)),
-        dhw_switch_tank3_inlet=Valve(setpoint=Stamped(value=0.0, timestamp=timestamp)),
-        dhw_switch_tank3_boosting_return=Valve(
-            setpoint=Stamped(value=0.0, timestamp=timestamp)
-        ),
-        dhw_switch_tank3_outlet=Valve(setpoint=Stamped(value=0.0, timestamp=timestamp)),
-        dhw_switch_tank3_boosting_supply=Valve(
-            setpoint=Stamped(value=0.0, timestamp=timestamp)
-        ),
-        dhw_switch_tank2_inlet=Valve(setpoint=Stamped(value=0.0, timestamp=timestamp)),
-        dhw_switch_tank2_boosting_return=Valve(
-            setpoint=Stamped(value=0.0, timestamp=timestamp)
-        ),
-        dhw_switch_tank2_outlet=Valve(setpoint=Stamped(value=0.0, timestamp=timestamp)),
-        dhw_switch_tank2_boosting_supply=Valve(
-            setpoint=Stamped(value=0.0, timestamp=timestamp)
-        ),
-        dhw_switch_tank1_inlet=Valve(setpoint=Stamped(value=0.0, timestamp=timestamp)),
-        dhw_switch_tank1_boosting_return=Valve(
-            setpoint=Stamped(value=0.0, timestamp=timestamp)
-        ),
-        dhw_switch_tank1_outlet=Valve(setpoint=Stamped(value=0.0, timestamp=timestamp)),
-        dhw_switch_tank1_boosting_supply=Valve(
-            setpoint=Stamped(value=0.0, timestamp=timestamp)
-        ),
-        dhw_switch_low_temperature=Valve(
-            setpoint=Stamped(value=0.0, timestamp=timestamp)
-        ),
-        dhw_switch_heatpump=Valve(setpoint=Stamped(value=0.0, timestamp=timestamp)),
-        dhw_switch_high_temperature=Valve(
-            setpoint=Stamped(value=0.0, timestamp=timestamp)
-        ),
-    )
-
-
-def _INITIAL_CONTROLLER_STATE(timestamp: datetime) -> DhwControllerState:  # noqa: N802
-
-    return DhwControllerState(
-        dhw_tanks_controller=TanksControllerValues(
-            tank1_state=Stamped(value=TankState.NEEDS_FILL, timestamp=timestamp),
-            tank2_state=Stamped(value=TankState.NEEDS_FILL, timestamp=timestamp),
-            tank3_state=Stamped(value=TankState.NEEDS_FILL, timestamp=timestamp),
-            time_to_fill=Stamped(value=None, timestamp=timestamp),
-            time_to_hot=Stamped(value=None, timestamp=timestamp),
-        ),
-        dhw_drives_flow_controller=PidController.zero(timestamp),
-        dhw_dc_flow_controller=PidController.zero(timestamp),
-        dhw_pump_flow_controller=PidController.zero(timestamp, setpoint=0.0),
-        parameters=DhwParameters(),
-        control_mode=None,
-    )
 
 
 class Tank:
@@ -591,11 +523,9 @@ class DhwControl(
         self,
         parameters: DhwParameters,
         time_fn: Callable[[], datetime],
-        state_logger: StateLogger | None = None,
     ) -> None:
         self._parameters = parameters
         self._time = time_fn
-        self.state_logger = state_logger or MachineStateLoggingServiceNoop()
         self._current_values, self._current_controller_state = self.initial()
         self._boosting_entered_at: datetime | None = None
         self._boosting_shortfall_since: datetime | None = None
@@ -603,14 +533,13 @@ class DhwControl(
 
         self._init_state_machine_states()
         self._init_state_machine_transitions()
-        self._state_machine = self.state_logger.create_logged_state_machine(
+        self._state_machine = Machine(
             self,
             transitions=self._transitions,
             states=self._states,
             initial="idle",
         )
         self._init_controllers()
-        self.state_logger.log_parameters_initial_state(parameters)
 
     def _init_state_machine_states(self):
         self._states = [
@@ -730,7 +659,7 @@ class DhwControl(
             time_fn=self._time,
         )
 
-    def update_controller_state(self, sensor_values: DhwSensorValues):
+    def _update_controller_state(self, sensor_values: DhwSensorValues):
         self._current_controller_state.dhw_tanks_controller = (
             self._tanks_controller.values(
                 sensor_values=sensor_values,
@@ -754,20 +683,8 @@ class DhwControl(
     def parameters(self) -> DhwParameters:
         return self._parameters
 
-    @StateLogger.log_parameters
     def update_parameters(self, parameters: DhwParameters):
         self._parameters = parameters
-
-    def update_controls(self, control_values: DhwControlValues):
-        self._current_values.update_in_place(control_values)
-
-    def modes(self) -> list[str]:
-        return list(self._state_machine.states.keys())
-
-    @property
-    def initial_mode(self) -> DhwControlMode:
-        initial_mode: str = self._state_machine.initial  # pyrefly: ignore[bad-assignment]
-        return DhwControlMode(boosting_mode=initial_mode, filling_mode="idle")
 
     @property
     def mode(self) -> DhwControlMode:
@@ -776,22 +693,12 @@ class DhwControl(
         return DhwControlMode(boosting_mode=mode, filling_mode=filling_mode)
 
     def initial(self) -> tuple[DhwControlValues, DhwControllerState]:
-        controller_state = _INITIAL_CONTROLLER_STATE(self._time())
-
+        timestamp = self._time()
         return (
-            _INITIAL_CONTROL_VALUES(self._time()).model_copy(deep=True),
-            controller_state.model_copy(deep=True),
+            DhwControlValues.initial(timestamp),
+            DhwControllerState.initial(timestamp),
         )
 
-    def reset(self) -> None:
-        self._current_values, self._current_controller_state = self.initial()
-        self._boosting_entered_at = None
-        self._boosting_shortfall_since = None
-        self._stall_tracking_key = None
-        self._state_machine.set_state(self._state_machine.initial)  # pyrefly: ignore[bad-argument-type]
-        self._init_controllers()
-
-    @StateLogger.log_warnings
     def control(
         self, sensor_values: DhwSensorValues
     ) -> tuple[DhwControlValues, DhwControllerState]:
@@ -806,7 +713,7 @@ class DhwControl(
         self._control_filling_flow(sensor_values)
         self._control_boosting_flow(sensor_values)
 
-        self.update_controller_state(sensor_values)
+        self._update_controller_state(sensor_values)
 
         return (self._current_values, self._current_controller_state)
 
