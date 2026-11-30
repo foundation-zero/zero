@@ -17,6 +17,7 @@ _DATA_TYPES = {
     "Int32": "INTEGER",
     "Int16": "INTEGER",
     "String": "STRING",
+    "AsciiString": "STRING",
     "DateTime": "TIMESTAMP",
 }
 
