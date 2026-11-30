@@ -56,13 +56,14 @@ class _ConvertersStateMachine(StateChart["ConvertersControl"]):
     catch_errors_as_events = False
 
     idle = State(initial=True, enter="_close_circuit")
-    recovery = State(enter=["_enable_controllers", "_activate_pump"],
-                     exit=["_disable_controllers", "_deactivate_pump"])
-
-    check_converters_active = (
-        recovery.from_(idle, cond="_converter_active")
-        | idle.from_(recovery, cond="not _converter_active")
+    recovery = State(
+        enter=["_enable_controllers", "_activate_pump"],
+        exit=["_disable_controllers", "_deactivate_pump"],
     )
+
+    check_converters_active = recovery.from_(
+        idle, cond="_converter_active"
+    ) | idle.from_(recovery, cond="not _converter_active")
 ```
 
 - **One event per check** that `control()` makes, called as
