@@ -1,0 +1,16 @@
+{
+  "conning": {
+    "sections": {
+      "energy": "Energy",
+      "thrusterFwd": "Thruster FWD",
+      "thrusterAft": "Thruster AFT",
+      "pvt": "PVT",
+      "ship": "Ship",
+      "windAndDirection": "Wind & Direction",
+      "speed": "Speed",
+      "rudderAngle": "Rudder angle",
+      "heel": "Heel",
+      "sailing": "Sailing"
+    }
+  }
+}

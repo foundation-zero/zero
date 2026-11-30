@@ -57,7 +57,8 @@
     "powerTags": "Power Tags",
     "alarms": "Alarms",
     "grafana": "Grafana",
-    "sailSystem": "Sail system"
+    "sailSystem": "Sail system",
+    "conning": "Conning"
   },
   "labels": {
     "airConditioning": {

@@ -2,9 +2,14 @@
 import { INCLUDED_APPS, ZeroApps } from "@/apps";
 import { Button } from "@/components/ui/button";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
+import { cn } from "@common/lib/utils";
 import { RiApps2Line } from "@remixicon/vue";
+import type { HTMLAttributes } from "vue";
 import { useI18n } from "vue-i18n";
 import { ZeroLogo } from "../zero-logo";
+
+// The class goes to the trigger button: the popover itself renders no element.
+const props = defineProps<{ class?: HTMLAttributes["class"] }>();
 
 const { t } = useI18n();
 
@@ -17,6 +22,10 @@ const APPS: App[] = [
   {
     name: ZeroApps.loads,
     link: "/loads",
+  },
+  {
+    name: ZeroApps.conning,
+    link: "/conning",
   },
   {
     name: ZeroApps.thrs,
@@ -54,6 +63,7 @@ const APPS: App[] = [
       <Button
         variant="ghost"
         size="icon"
+        :class="cn(props.class)"
       >
         <RiApps2Line class="size-5" />
       </Button>
