@@ -15,7 +15,7 @@ from zero_data.io_list.managed_topics import (
     ManagedTopic,
     extract_managed_topics,
 )
-from zero_data.io_list.types import IOResult, IOTopic, IOValue
+from zero_data.io_list.types import IOResult, IOTopic
 
 logger = logging.getLogger(__name__)
 
@@ -105,35 +105,52 @@ def key(topic: ManagedTopic) -> str:
     return f"{topic.system_name}.{topic.module_name}.{topic.technical_name}"
 
 
+# The word boundaries of the bridge's sanitize_to_graphql_name (zero-mqtt-graphql/src/naming.rs):
+# lower to upper case, the end of an acronym, and a digit to a letter.
+GRAPHQL_WORD_BOUNDARY = re.compile(
+    r"(?<=[a-z])(?=[A-Z])|(?<=[A-Z])(?=[A-Z][a-z])|(?<=[0-9])(?=[A-Za-z])"
+)
+
+
 def graphql_words(name: str) -> tuple[str, ...]:
     """Keys the bridge serves under the same GraphQL field name share these words."""
-    return tuple(word.lower() for word in re.split(r"[^0-9A-Za-z]+", name) if word)
+    return tuple(
+        word.lower()
+        for part in re.split(r"[^0-9A-Za-z]+", name)
+        for word in GRAPHQL_WORD_BOUNDARY.split(part)
+        if word
+    )
+
+
+def without_colliding_names(fields: dict[str, str], owner: str) -> dict[str, str]:
+    """The fields, without those whose GraphQL names collide.
+
+    The bridge names a field after its key, so two keys that differ only in
+    case or punctuation (e.g. Tank_Level_Sensor and Tank_level_sensor, or
+    TC_DesiredTemperature and TC_Desired_Temperature) would stop it; neither
+    can be told apart, so both are left out.
+    """
+    by_words: dict[tuple[str, ...], list[str]] = defaultdict(list)
+    for name in fields:
+        by_words[graphql_words(name)].append(name)
+    for names in by_words.values():
+        if len(names) > 1:
+            logger.warning(
+                "Leaving out fields of %s whose GraphQL names collide: %s",
+                owner,
+                ", ".join(sorted(names)),
+            )
+    return {
+        names[0]: fields[names[0]] for names in by_words.values() if len(names) == 1
+    }
 
 
 def served_fields(topic: IOTopic) -> dict[str, str]:
-    """The fields of a topic, without those whose GraphQL names collide.
-
-    The bridge names a field after its key, so two keys that differ only in
-    case or punctuation (e.g. Tank_Level_Sensor and Tank_level_sensor) would
-    stop it; neither can be told apart, so both are left out.
-    """
+    """The fields of a topic, without those whose GraphQL names collide."""
     # A key listed more than once (e.g. per yard tag) is one field on the wire.
-    by_name = {field.name: field for field in topic.fields}
-    by_words: dict[tuple[str, ...], list[IOValue]] = defaultdict(list)
-    for field in by_name.values():
-        by_words[graphql_words(field.name)].append(field)
-    for fields in by_words.values():
-        if len(fields) > 1:
-            logger.warning(
-                "Leaving out fields of %s whose GraphQL names collide: %s",
-                topic.topic,
-                ", ".join(sorted(field.name for field in fields)),
-            )
-    return {
-        fields[0].name: fields[0].data_type
-        for fields in by_words.values()
-        if len(fields) == 1
-    }
+    return without_colliding_names(
+        {field.name: field.data_type for field in topic.fields}, topic.topic
+    )
 
 
 def _merge_component_fields(
@@ -171,9 +188,16 @@ def extract_schemas(
             topic,
         )
 
+    # Topics of one component can name a field differently (TC_DesiredTemperature and
+    # TC_Desired_Temperature), which the component's GraphQL type can't hold both of.
+    component_fields = {
+        component: without_colliding_names(fields, component)
+        for component, fields in component_types.items()
+    }
+
     all_fields = [
         (field, data_type)
-        for fields in component_types.values()
+        for fields in component_fields.values()
         for field, data_type in fields.items()
     ]
     enums = sorted(
@@ -191,7 +215,7 @@ def extract_schemas(
     return (
         {
             component_name(component): component_schema(component, fields)
-            for component, fields in component_types.items()
+            for component, fields in component_fields.items()
         }
         | {enum_schema_name(enum): enum_schema(enum) for enum in enums}
         | {

@@ -1,3 +1,4 @@
+from collections import defaultdict
 from pathlib import Path
 
 import pytest
@@ -9,6 +10,7 @@ from zero_data.asyncapi import (
     channel,
     component_name,
     extract_schemas,
+    graphql_words,
     key,
     served_fields,
 )
@@ -57,6 +59,20 @@ def test_every_field_is_a_stamped_value_of_its_data_type(
     managed_topics: list[ManagedTopic], document: dict
 ):
     schemas = document["components"]["schemas"]
+    names_by_component: dict[str, set[str]] = defaultdict(set)
+    for topic in managed_topics:
+        names_by_component[topic.component] |= set(served_fields(topic.topic))
+    names_colliding_within_component = {
+        component: {
+            name
+            for name in names
+            if any(
+                other != name and graphql_words(other) == graphql_words(name)
+                for other in names
+            )
+        }
+        for component, names in names_by_component.items()
+    }
     for topic in managed_topics:
         message_payload = document["channels"][key(topic)]["messages"]["message"][
             "payload"
@@ -67,8 +83,11 @@ def test_every_field_is_a_stamped_value_of_its_data_type(
             else message_payload
         )
 
-        assert set(served_fields(topic.topic)) <= set(payload["properties"])
+        left_out = set(served_fields(topic.topic)) - set(payload["properties"])
+        assert left_out <= names_colliding_within_component[topic.component]
         for field in topic.topic.fields:
+            if field.name in left_out:
+                continue
             ref = payload["properties"][field.name]["$ref"]
             stamped = schemas[ref.removeprefix(SCHEMA_REF_PREFIX)]
             assert set(stamped["properties"]) == {"Value", "TimeStamp"}
@@ -283,3 +302,49 @@ def test_a_component_schema_has_the_fields_of_all_its_topics(caplog):
     assert list(properties) == ["Position", "TC_DesiredTemperature"]
     assert properties["Position"] == {"$ref": f"{SCHEMA_REF_PREFIX}stampedNumber"}
     assert "dc-mix-exchanger" in caplog.text
+
+
+def test_no_schema_has_two_fields_with_one_graphql_name(document: dict):
+    for name, schema in document["components"]["schemas"].items():
+        words = [graphql_words(field) for field in schema.get("properties", {})]
+        assert len(words) == len(set(words)), name
+
+
+def test_fields_named_differently_by_topics_of_a_component_are_both_left_out(caplog):
+    schemas = extract_schemas(
+        [
+            valve("dc-mix-exchanger", [IOValue("TC_DesiredTemperature", "REAL")]),
+            valve("hot-mix-pcm", [IOValue("TC_Desired_Temperature", "REAL")]),
+        ]
+    )
+
+    assert schemas[component_name(ComponentType.VALVE)]["properties"] == {}
+    assert "TC_DesiredTemperature, TC_Desired_Temperature" in caplog.text
+
+
+def bridge_name(words: tuple[str, ...]) -> str:
+    """The name sanitize_to_graphql_name in zero-mqtt-graphql/src/naming.rs makes of these words."""
+    joined = "".join(
+        ("_" if index and words[index - 1][-1].isdigit() and word[0].isdigit() else "")
+        + (word if index == 0 else word.capitalize())
+        for index, word in enumerate(words)
+    )
+    return f"_{joined}" if joined[:1].isdigit() else joined
+
+
+@pytest.mark.parametrize(
+    ("raw", "graphql_name"),
+    [
+        ("a/b/c", "aBC"),
+        ("my-topic", "myTopic"),
+        ("123abc", "_123Abc"),
+        ("a/-b", "aB"),
+        ("my_field_name", "myFieldName"),
+        ("94455001-26", "_94455001_26"),
+        ("Hello", "hello"),
+        ("TC_DesiredTemperature", "tcDesiredTemperature"),
+        ("TC_Desired_Temperature", "tcDesiredTemperature"),
+    ],
+)
+def test_graphql_words_split_a_key_as_the_bridge_does(raw, graphql_name):
+    assert bridge_name(graphql_words(raw)) == graphql_name
