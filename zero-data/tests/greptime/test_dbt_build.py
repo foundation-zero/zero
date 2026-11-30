@@ -9,7 +9,7 @@ import json
 import os
 import subprocess
 
-from tests.greptime.conftest import Greptime
+from tests.greptime.conftest import GreptimeQueries
 from zero_data.greptime.config import PROJECT_ROOT, SNAPSHOT_DIR, GreptimeConnection
 from zero_data.greptime.snapshot import load_snapshot
 
@@ -103,7 +103,7 @@ def test_proof_view_is_queryable_with_explicit_columns(
         "table",
         "topic",
     ]
-    views = Greptime(connection, "views")
+    views = GreptimeQueries(connection, "views")
     # Selecting the exact explicit columns proves the contract and cross-db resolution.
     rows = views.fetch(
         f"select {', '.join(explicit_columns)} from {PROOF_VIEW} limit 1"

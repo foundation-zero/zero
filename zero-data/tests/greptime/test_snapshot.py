@@ -8,7 +8,7 @@ from pathlib import Path
 
 import pytest
 
-from tests.greptime.conftest import Greptime
+from tests.greptime.conftest import GreptimeQueries
 from zero_data.greptime.config import GreptimeConnection
 from zero_data.greptime.snapshot import connect, dump_table_ddl, write_snapshot
 
@@ -28,7 +28,7 @@ def _normalize(sql: str) -> str:
 
 def test_snapshot_emits_replayable_ddl_for_known_table(
     connection: GreptimeConnection,
-    public: Greptime,
+    public: GreptimeQueries,
     temp_table: str,
     tmp_path: Path,
 ) -> None:
@@ -47,7 +47,7 @@ def test_snapshot_emits_replayable_ddl_for_known_table(
 
 def test_snapshot_ddl_recreates_the_same_table_shape(
     connection: GreptimeConnection,
-    public: Greptime,
+    public: GreptimeQueries,
     temp_table: str,
     tmp_path: Path,
 ) -> None:

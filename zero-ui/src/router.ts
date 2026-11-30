@@ -2,6 +2,7 @@ import { createRouter, createWebHistory, RouteRecordRaw } from "vue-router";
 import { INCLUDED_APPS, ZeroApps } from "./apps";
 import { alarmRoutes } from "./modules/alarms/router";
 import { grafanaRoute, sailSystemRoute, sharedRoutes } from "./modules/common/router";
+import { conningRoutes } from "./modules/conning/router";
 import { domesticRoutes } from "./modules/domestic/router";
 import { loadsRoutes } from "./modules/loads/router";
 import { powerRoutes } from "./modules/power-tags/router";
@@ -17,6 +18,7 @@ const appRoutes: Record<ZeroApps, RouteRecordRaw> = {
   [ZeroApps.thrs]: thrappRoutes,
   [ZeroApps.powerTags]: powerRoutes,
   [ZeroApps.alarms]: alarmRoutes,
+  [ZeroApps.conning]: conningRoutes,
 };
 
 const includedRoutes = INCLUDED_APPS.map((app) => appRoutes[app]);

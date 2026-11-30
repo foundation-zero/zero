@@ -21,12 +21,14 @@ from collections.abc import Callable, Generator, Iterable, Iterator
 from contextlib import contextmanager
 from datetime import UTC, date, datetime
 from functools import partial
-from typing import Any
+from typing import Any, Self
 
 import psycopg
 from pydantic import BaseModel
 
+from zero_data.greptime.config import GreptimeConnection
 from zero_data.greptime.migration_spec import MigrationSpec, Unit
+from zero_data.greptime.snapshot import open_handle
 
 logger = logging.getLogger(__name__)
 
@@ -72,25 +74,76 @@ def day_start(day: date) -> int:
     return int(datetime(day.year, day.month, day.day, tzinfo=UTC).timestamp()) * 10**9
 
 
+def _before_next_day(up_to: date | None) -> str:
+    return (
+        f' AND "timestamp" < {timestamp_literal(day_start(up_to) + DAY_NS)}'
+        if up_to
+        else ""
+    )
+
+
 def _chunks(columns: list[str]) -> Iterator[list[str]]:
     for start in range(0, len(columns), COLUMNS_PER_QUERY):
         yield columns[start : start + COLUMNS_PER_QUERY]
 
 
 class Greptime:
-    """Queries against one Greptime database over its Postgres wire endpoint."""
+    """Queries against one Greptime database over its Postgres wire endpoint.
 
-    def __init__(self, handle: psycopg.Connection, dbname: str) -> None:
-        self._handle = handle
-        self._dbname = dbname
+    A lost connection is opened again before the next statement. Queries are sent again when
+    Greptime drops them or the connection is lost; other statements only through `retried`.
+    """
 
-    def rows(self, sql: str) -> list[tuple[Any, ...]]:
-        with self._handle.cursor() as cursor:
+    def __init__(
+        self,
+        connection: GreptimeConnection,
+        sleep: Callable[[float], None] = time.sleep,
+    ) -> None:
+        self._connection = connection
+        self._dbname = connection.dbname
+        self._sleep = sleep
+        self._handle = open_handle(connection)
+
+    def __enter__(self) -> Self:
+        return self
+
+    def __exit__(self, *_: object) -> None:
+        self._handle.close()
+
+    def _open(self) -> psycopg.Connection:
+        if self._handle.broken:
+            self._handle = open_handle(self._connection)
+        return self._handle
+
+    def _fetch(self, sql: str) -> list[tuple[Any, ...]]:
+        with self._open().cursor() as cursor:
             cursor.execute(sql)  # pyrefly: ignore[no-matching-overload]
             return cursor.fetchall()
 
+    def retried[T](self, action: Callable[[], T]) -> T:
+        """The action's result, trying again when Greptime drops the statement or the
+        connection is lost.
+
+        Safe for an insert: it leaves out the timestamps a failed attempt already wrote.
+        """
+        for attempt in range(1, ATTEMPTS):
+            try:
+                return action()
+            except psycopg.Error as error:
+                if not (isinstance(error, CONNECTION_DROPPED) or self._handle.broken):
+                    raise
+                logger.warning("Attempt %d failed, trying again: %s", attempt, error)
+                self._sleep(RETRY_WAIT)
+        return action()
+
+    def pause(self, seconds: float) -> None:
+        self._sleep(seconds)
+
+    def rows(self, sql: str) -> list[tuple[Any, ...]]:
+        return self.retried(partial(self._fetch, sql))
+
     def run(self, sql: str) -> None:
-        with self._handle.cursor() as cursor:
+        with self._open().cursor() as cursor:
             cursor.execute(sql)  # pyrefly: ignore[no-matching-overload]
 
     def count(self, sql: str) -> int:
@@ -229,6 +282,7 @@ class Migration(BaseModel):
     additions: dict[str, dict[str, str]]
     mismatches: list[Mismatch]
     refused: list[Refusal]
+    up_to: date | None = None
 
     def touching(self, old_table: str) -> list[History]:
         return [
@@ -248,9 +302,13 @@ def _days(greptime: Greptime, table: str, where: str) -> list[tuple[int, int, in
 
 
 def load(
-    greptime: Greptime, spec: MigrationSpec, old_tables: Iterable[str] = ()
+    greptime: Greptime,
+    spec: MigrationSpec,
+    old_tables: Iterable[str] = (),
+    up_to: date | None = None,
 ) -> Migration:
-    """Read what there is to copy and what is already there. Only reads."""
+    """Read what there is to copy and what is already there, up to and including a day. Only reads."""
+    before_next_day = _before_next_day(up_to)
     selected = set(old_tables)
     unknown = sorted(selected - set(spec.old_tables))
     if unknown:
@@ -322,7 +380,9 @@ def load(
             )
             continue
         copy_days = _days(
-            greptime, unit.old_table, _rows_with_a_value(unit.old_topic, pairs)
+            greptime,
+            unit.old_table,
+            _rows_with_a_value(unit.old_topic, pairs) + before_next_day,
         )
         if not copy_days:
             continue
@@ -349,7 +409,10 @@ def load(
             new_table=new_table, new_topic=new_topic, copies=topic_copies, present={}
         )
         present = {
-            day: rows for day, rows, _ in _days(greptime, new_table, history.new_rows())
+            day: rows
+            for day, rows, _ in _days(
+                greptime, new_table, history.new_rows() + before_next_day
+            )
         }
         expected = history.expected
         surplus = sorted(
@@ -379,6 +442,7 @@ def load(
         },
         mismatches=mismatches,
         refused=refused,
+        up_to=up_to,
     )
 
 
@@ -565,26 +629,11 @@ def lock(greptime: Greptime, unlock: bool = False) -> Generator[None]:
             signal.signal(signal.SIGINT, interrupt)
 
 
-def _retried[T](action: Callable[[], T], sleep: Callable[[float], None]) -> T:
-    """The action's result, trying again when Greptime drops the statement.
-
-    Safe for an insert: it leaves out the timestamps a failed attempt already wrote.
-    """
-    for attempt in range(1, ATTEMPTS):
-        try:
-            return action()
-        except CONNECTION_DROPPED as error:
-            logger.warning("Attempt %d failed, trying again: %s", attempt, error)
-            sleep(RETRY_WAIT)
-    return action()
-
-
 def run(
     greptime: Greptime,
     migration: Migration,
     until: date | None = None,
     pause: float = 0.1,
-    sleep: Callable[[float], None] = time.sleep,
 ) -> int:
     """Copy day by day, newest first, across all units; returns the rows copied."""
     for table, columns in migration.additions.items():
@@ -609,8 +658,8 @@ def run(
             for copy in history.copies:
                 if day in copy.days:
                     for start, end in copy.slices(day):
-                        _retried(
-                            partial(greptime.run, copy.insert_sql(start, end)), sleep
+                        greptime.retried(
+                            partial(greptime.run, copy.insert_sql(start, end))
                         )
             rows_of_the_day = (
                 f"SELECT count(*) FROM {quote_ident(history.new_table)} "
@@ -618,14 +667,14 @@ def run(
                 f'AND "timestamp" >= {timestamp_literal(day)} '
                 f'AND "timestamp" < {timestamp_literal(day + DAY_NS)}'
             )
-            there = _retried(partial(greptime.count, rows_of_the_day), sleep)
+            there = greptime.count(rows_of_the_day)
             if there != expected:
                 raise MigrationFailed(
                     f"{history.new_topic} holds {there} rows on {day_label(day)} "
                     f"after copying, {expected} expected"
                 )
             copied_today += there - present
-            sleep(pause)
+            greptime.pause(pause)
         copied += copied_today
         logger.info("%s: %d rows copied", day_label(day), copied_today)
     return copied
@@ -662,11 +711,14 @@ def _merged(stats: list[tuple[Any, ...]]) -> tuple[Any, ...]:
     )
 
 
-def check(greptime: Greptime, migration: Migration) -> list[str]:
+def check(
+    greptime: Greptime, migration: Migration, *, days_only: bool = False
+) -> list[str]:
     """Where the new tables differ from the old ones; empty when the copy is complete.
 
-    Per new topic it compares the rows per day, and `count`, `min` and `max` of every copied
-    column, between the old topics and the new topic up to the old topics' last row.
+    Per new topic it compares the rows per day, and unless `days_only`, `count`, `min` and
+    `max` of every copied column, between the old topics and the new topic up to the old
+    topics' last row, both up to the migration's last day.
     """
     findings = [
         f"{r.unit.old_table} {r.unit.label}: left out. {r.reason}"
@@ -680,12 +732,14 @@ def check(greptime: Greptime, migration: Migration) -> list[str]:
             for day in sorted(set(expected) | set(history.present))
             if expected.get(day, 0) != history.present.get(day, 0)
         )
+        if days_only:
+            continue
         old_stats: dict[str, list[tuple[Any, ...]]] = defaultdict(list)
         for copy in history.copies:
             stats = _aggregates(
                 greptime,
                 copy.unit.old_table,
-                copy.old_rows(),
+                copy.old_rows() + _before_next_day(migration.up_to),
                 [old for old, _ in copy.pairs],
             )
             for old, new in copy.pairs:
@@ -737,6 +791,7 @@ def drop(
             additions={},
             mismatches=[],
             refused=[r for r in migration.refused if r.unit.old_table == table],
+            up_to=migration.up_to,
         )
         findings = check(greptime, selected)
         recent = greptime.count(
