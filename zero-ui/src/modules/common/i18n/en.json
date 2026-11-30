@@ -61,6 +61,7 @@
     "conning": "Conning"
   },
   "labels": {
+    "placeholder": "Placeholder",
     "airConditioning": {
       "short": "A/C",
       "long": "Air conditioning"

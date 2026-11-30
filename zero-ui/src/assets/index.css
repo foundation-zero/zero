@@ -110,6 +110,17 @@
   --cooling-medium: var(--color-accent-f-400);
   --cooling-high: var(--color-accent-f-600);
 
+  /* Electric power: net, consumed and generated (Conning display). */
+  --energy-netto-low: oklch(0.368 0.0647 185.6);
+  --energy-netto-medium: oklch(0.5203 0.0927 183.02);
+  --energy-netto-high: oklch(0.7032 0.1246 183.97);
+  --energy-consumption-low: oklch(0.3763 0.0906 327.19);
+  --energy-consumption-medium: oklch(0.4339 0.1034 327.17);
+  --energy-consumption-high: oklch(0.6093 0.1257 326.98);
+  --energy-generation-low: oklch(0.3401 0.0892 128.21);
+  --energy-generation-medium: oklch(0.5714 0.1525 129.42);
+  --energy-generation-high: oklch(0.77 0.2062 129.67);
+
   --flows-pipe: oklch(0.451543 0.214199 322.2162);
   --flows-pipe-arrow: oklch(0.5413 0.2335 322.85 / 55%);
   --flows-connecting: oklch(0.3793 0.1661 319.97);
@@ -484,6 +495,16 @@ h6 {
   --color-cooling-low: var(--cooling-low);
   --color-cooling-medium: var(--cooling-medium);
   --color-cooling-high: var(--cooling-high);
+
+  --color-energy-netto-low: var(--energy-netto-low);
+  --color-energy-netto-medium: var(--energy-netto-medium);
+  --color-energy-netto-high: var(--energy-netto-high);
+  --color-energy-consumption-low: var(--energy-consumption-low);
+  --color-energy-consumption-medium: var(--energy-consumption-medium);
+  --color-energy-consumption-high: var(--energy-consumption-high);
+  --color-energy-generation-low: var(--energy-generation-low);
+  --color-energy-generation-medium: var(--energy-generation-medium);
+  --color-energy-generation-high: var(--energy-generation-high);
 
   --color-flows-use-low: var(--flows-use-low);
   --color-flows-use-medium: var(--flows-use-medium);

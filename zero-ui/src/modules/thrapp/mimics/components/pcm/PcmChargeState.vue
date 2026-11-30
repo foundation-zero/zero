@@ -2,7 +2,7 @@
 import { tScoped } from "@/modules/common/lib/utils";
 import { computed } from "vue";
 import { CHARGE_STATE_COLORS, ChargeState, PcmChargeStateProps } from ".";
-import Placeholder from "../../renderers/PlaceholderRenderer.vue";
+import { PlaceholderValue as Placeholder } from "@/modules/common/components/placeholder";
 
 const props = defineProps<PcmChargeStateProps>();
 

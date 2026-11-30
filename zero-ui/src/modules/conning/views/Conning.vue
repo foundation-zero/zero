@@ -1,5 +1,8 @@
 <script setup lang="ts">
 import { tScoped } from "@common/lib/utils";
+import { RiFlashlightLine, RiSailboatLine } from "@remixicon/vue";
+import { ConningCard } from "../components/conning-card";
+import { ConningPanel } from "../components/conning-panel";
 import { SectionPlaceholder } from "../components/section-placeholder";
 
 const t = tScoped("conning.sections");
@@ -8,18 +11,21 @@ const t = tScoped("conning.sections");
 <template>
   <!-- Designed for the 1920 × 1080 kiosk: the side columns keep their size, the ship takes the rest. -->
   <div class="grid min-h-0 flex-1 grid-cols-[360px_160px_minmax(0,1fr)_160px_360px] gap-4 p-6">
-    <SectionPlaceholder :title="t('energy')" />
+    <ConningPanel
+      :title="t('energy')"
+      :icon="RiFlashlightLine"
+    />
 
     <div class="flex flex-col justify-center gap-[100px]">
-      <SectionPlaceholder
+      <ConningCard
         :title="t('thrusterFwd')"
         class="h-44"
       />
-      <SectionPlaceholder
+      <ConningCard
         :title="t('thrusterAft')"
         class="h-44"
       />
-      <SectionPlaceholder
+      <ConningCard
         :title="t('pvt')"
         class="h-23"
       />
@@ -28,24 +34,27 @@ const t = tScoped("conning.sections");
     <SectionPlaceholder :title="t('ship')" />
 
     <div class="flex flex-col gap-4">
-      <SectionPlaceholder
+      <ConningCard
         :title="t('windAndDirection')"
         class="h-73"
       />
-      <SectionPlaceholder
+      <ConningCard
         :title="t('speed')"
         class="h-19"
       />
-      <SectionPlaceholder
+      <ConningCard
         :title="t('rudderAngle')"
         class="h-45.5"
       />
-      <SectionPlaceholder
+      <ConningCard
         :title="t('heel')"
         class="h-40.75"
       />
     </div>
 
-    <SectionPlaceholder :title="t('sailing')" />
+    <ConningPanel
+      :title="t('sailing')"
+      :icon="RiSailboatLine"
+    />
   </div>
 </template>
