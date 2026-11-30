@@ -307,7 +307,7 @@ export const CONSUMERS_PARAMETERS_DEFINITION = {
     path: ["thrs", "controller", "consumers", "parameters", "adsorptionFlowBalanceTuning"],
   },
   adsorptionFlowRatioSetpoint: {
-    componentType: ParametersType.Flow,
+    componentType: ParametersType.FlowRatio,
     default: 0.3,
     path: ["thrs", "controller", "consumers", "parameters", "adsorptionFlowRatioSetpoint"],
   },
@@ -327,7 +327,7 @@ export const CONSUMERS_PARAMETERS_DEFINITION = {
     path: ["thrs", "controller", "consumers", "parameters", "dhwFlowBalanceTuning"],
   },
   dhwFlowRatioSetpoint: {
-    componentType: ParametersType.Flow,
+    componentType: ParametersType.FlowRatio,
     default: 0.3,
     path: ["thrs", "controller", "consumers", "parameters", "dhwFlowRatioSetpoint"],
   },

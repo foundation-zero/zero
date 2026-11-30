@@ -573,7 +573,7 @@ const PARAMETER_KINDS: Record<string, ParameterKind> = {
   temperature: "Temperature",
   temperature_difference: "dT",
   flow: "Flow",
-  flow_ratio: "Flow",
+  flow_ratio: "FlowRatio",
   duration: "Duration",
   power: "Power",
   volume: "Level",

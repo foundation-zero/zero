@@ -7,6 +7,7 @@ describe("parameterKind", () => {
     [{ type: "array" }, "Tuning"],
     [{ type: "number", "x-quantity": "temperature" }, "Temperature"],
     [{ type: "number", "x-quantity": "dutypoint" }, "Dutypoint"],
+    [{ type: "number", "x-quantity": "flow_ratio" }, "FlowRatio"],
     [{ type: "number", "x-quantity": "valve_position" }, "FlowControl"],
   ])("reads %o as %s", (schema, kind) => {
     expect(parameterKind("dhw", "parameter", schema)).toBe(kind);

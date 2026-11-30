@@ -18,7 +18,7 @@ const t = tScoped("thrapp.parameters.pcm");
         {{ t("items.domesticHotWater") }}
       </ParameterItems.Enabled>
       <ParameterItems.FlowRatio
-        :source="getField(ParametersType.Flow, 'consumers', 'dhwFlowRatioSetpoint')"
+        :source="getField(ParametersType.FlowRatio, 'consumers', 'dhwFlowRatioSetpoint')"
       >
         {{ t("items.flowRatioToCircuit") }}
       </ParameterItems.FlowRatio>
@@ -28,7 +28,7 @@ const t = tScoped("thrapp.parameters.pcm");
         {{ t("items.adsorption") }}
       </ParameterItems.Enabled>
       <ParameterItems.FlowRatio
-        :source="getField(ParametersType.Flow, 'consumers', 'adsorptionFlowRatioSetpoint')"
+        :source="getField(ParametersType.FlowRatio, 'consumers', 'adsorptionFlowRatioSetpoint')"
       >
         {{ t("items.flowRatioToCircuit") }}
       </ParameterItems.FlowRatio>
