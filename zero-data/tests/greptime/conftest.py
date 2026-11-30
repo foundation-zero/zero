@@ -19,7 +19,7 @@ def connection() -> GreptimeConnection:
     return GreptimeConnection()
 
 
-class Greptime:
+class GreptimeQueries:
     """A thin query helper bound to one Greptime database, for arranging and asserting."""
 
     def __init__(self, connection: GreptimeConnection, dbname: str) -> None:
@@ -60,13 +60,13 @@ class Greptime:
 
 
 @pytest.fixture
-def public(connection: GreptimeConnection) -> Greptime:
+def public(connection: GreptimeConnection) -> GreptimeQueries:
     """Query helper against the raw-ingest `public` database."""
-    return Greptime(connection, "public")
+    return GreptimeQueries(connection, "public")
 
 
 @pytest.fixture
-def temp_table(public: Greptime) -> Iterator[str]:
+def temp_table(public: GreptimeQueries) -> Iterator[str]:
     """A distinctive table name in `public`, dropped before and after the test."""
     table = "zero_greptime_test_engine"
     public.drop_table(table)
