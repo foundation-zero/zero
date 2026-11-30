@@ -1,4 +1,5 @@
 import logging
+import re
 from pathlib import Path
 
 from pydantic import BaseModel, TypeAdapter
@@ -9,18 +10,13 @@ from zero_data.io_list.utils import detect_same_format
 from zero_data.vector_gen.controller_topics import generate_controller_managed_topics
 
 EXTRA_GROUPED_TOPICS = [
-    "marpower/450000-dc-distribution/350v-conv/",
-    "marpower/450000-dc-distribution/conv/",
-    "marpower/450000-dc-distribution/dc-switch/",
-    "marpower/450000-dc-distribution/esi/",
-    "marpower/450000-dc-distribution/pwr/",
-    "marpower/450000-24vdc-system/",
-    "marpower/450000-dynamic-conv-ps/",
-    "marpower/450000-dynamic-conv-sb/",
     "termodinamica/ac/",
     "termodinamica/ventilation/",
     "power-tags/",
 ]
+
+# process_2_table.vrl names the tables of topics on the Marpower topic convention itself.
+CONVENTION_TOPIC = re.compile(r"^marpower/\d{2}-")
 
 COMPONENT_TYPE_TABLE: dict[ComponentType, str] = {
     ComponentType.VALVE: "valves",
@@ -81,9 +77,11 @@ class MarpowerVectorGenerator:
         mapping_adapter = TypeAdapter(dict[str, ManagedTopicMapping])
 
         _, squashed, _ = detect_same_format(other_topics + invalid_managed_topics)
-        grouped_topics = set(
-            [topic.topic.removesuffix("#").replace("//", "/") for topic in squashed]
-        )
+        grouped_topics = {
+            topic.topic.removesuffix("#").replace("//", "/")
+            for topic in squashed
+            if not CONVENTION_TOPIC.match(topic.topic)
+        }
         without_extra_topics = [
             topic
             for topic in grouped_topics

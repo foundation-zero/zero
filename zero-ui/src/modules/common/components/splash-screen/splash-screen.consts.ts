@@ -47,7 +47,12 @@ const ALL_SPLASH_GROUPS: SplashGroup[] = [
         nameKey: "views.splash.apps.loads.title",
         icon: RiSailboatLine,
       },
-      { nameKey: "views.splash.apps.conning.title", icon: RiCompass3Line },
+      {
+        app: ZeroApps.conning,
+        to: "/conning",
+        nameKey: "views.splash.apps.conning.title",
+        icon: RiCompass3Line,
+      },
       { nameKey: "views.splash.apps.weatherRouting.title", icon: RiRouteLine },
       {
         app: ZeroApps.sailSystem,

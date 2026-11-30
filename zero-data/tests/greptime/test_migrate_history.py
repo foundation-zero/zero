@@ -4,6 +4,8 @@ The old table holds a sounder that was renamed on day 2 (an earlier name of the 
 and a catch-all topic whose keys belong to two devices in two new tables.
 """
 
+import re
+import socket
 from collections.abc import Iterator
 from datetime import date
 from pathlib import Path
@@ -11,7 +13,7 @@ from pathlib import Path
 import psycopg
 import pytest
 
-from tests.greptime.conftest import Greptime as Query
+from tests.greptime.conftest import GreptimeQueries
 from tests.greptime.rehearsal_tables import create_new_tables
 from zero_data.greptime import migrate_history
 from zero_data.greptime.cli import MigrateCheckCmd, MigrateDropCmd, MigrateRunCmd
@@ -19,8 +21,10 @@ from zero_data.greptime.config import GreptimeConnection
 from zero_data.greptime.migrate_history import (
     LOCK_TABLE,
     Greptime,
+    Migration,
     MigrationFailed,
     check,
+    day_label,
     drop,
     leftover,
     load,
@@ -99,13 +103,18 @@ def ts(day: int, hour: int, nanos: int = 0) -> str:
 
 
 @pytest.fixture
-def greptime(connection: GreptimeConnection) -> Iterator[Greptime]:
-    with connect(connection.with_dbname("public")) as handle:
-        yield Greptime(handle, "public")
+def waits() -> list[float]:
+    return []
 
 
 @pytest.fixture
-def tables(public: Query, greptime: Greptime) -> Iterator[Query]:
+def greptime(connection: GreptimeConnection, waits: list[float]) -> Iterator[Greptime]:
+    with Greptime(connection.with_dbname("public"), waits.append) as opened:
+        yield opened
+
+
+@pytest.fixture
+def tables(public: GreptimeQueries, greptime: Greptime) -> Iterator[GreptimeQueries]:
     for table in TABLES:
         public.drop_table(table)
     public.execute(
@@ -155,15 +164,19 @@ def tables(public: Query, greptime: Greptime) -> Iterator[Query]:
             public.drop_table(table)
 
 
-def no_sleep(_: float) -> None:
-    pass
-
-
 def migrate(greptime: Greptime, until: date | None = None) -> int:
-    return run(greptime, load(greptime, SPEC), until, 0, no_sleep)
+    return run(greptime, load(greptime, SPEC), until, 0)
 
 
-def sounder_rows(tables: Query) -> list[tuple[object, ...]]:
+def lose_connection(greptime: Greptime) -> psycopg.Connection:
+    """Close the socket under the live connection, as a dead peer leaves it; returns it."""
+    lost = greptime._open()
+    with socket.socket(fileno=socket.dup(lost.fileno())) as dead:
+        dead.shutdown(socket.SHUT_RDWR)
+    return lost
+
+
+def sounder_rows(tables: GreptimeQueries) -> list[tuple[object, ...]]:
     return tables.fetch(
         'SELECT "topic", "technical_name", "alarm__value", "alarm__timestamp", '
         f'"pre_alarm__value", "level__value" FROM "{SOUNDER}" ORDER BY "timestamp"'
@@ -171,7 +184,7 @@ def sounder_rows(tables: Query) -> list[tuple[object, ...]]:
 
 
 def test_run_copies_an_earlier_name_and_its_successor_under_the_new_names(
-    tables: Query, greptime: Greptime
+    tables: GreptimeQueries, greptime: Greptime
 ) -> None:
     assert migrate(greptime) == 10
 
@@ -187,7 +200,7 @@ def test_run_copies_an_earlier_name_and_its_successor_under_the_new_names(
 
 
 def test_run_splits_a_catch_all_topic_over_its_devices(
-    tables: Query, greptime: Greptime
+    tables: GreptimeQueries, greptime: Greptime
 ) -> None:
     migrate(greptime)
 
@@ -200,7 +213,7 @@ def test_run_splits_a_catch_all_topic_over_its_devices(
 
 
 def test_run_copies_a_wide_day_in_parts(
-    tables: Query, greptime: Greptime, monkeypatch: pytest.MonkeyPatch
+    tables: GreptimeQueries, greptime: Greptime, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     monkeypatch.setattr(migrate_history, "VALUES_PER_INSERT", 3)
     inserts: list[str] = []
@@ -226,13 +239,13 @@ def test_run_copies_a_wide_day_in_parts(
     ],
 )
 def test_run_sends_a_statement_again_when_greptime_drops_it(
-    tables: Query,
+    tables: GreptimeQueries,
     greptime: Greptime,
+    waits: list[float],
     monkeypatch: pytest.MonkeyPatch,
     dropped: psycopg.Error,
 ) -> None:
     failures = [dropped]
-    waits: list[float] = []
 
     def failing_once(sql: str) -> None:
         if sql.startswith("INSERT") and failures:
@@ -241,32 +254,108 @@ def test_run_sends_a_statement_again_when_greptime_drops_it(
 
     monkeypatch.setattr(greptime, "run", failing_once)
 
-    assert run(greptime, load(greptime, SPEC), None, 0, waits.append) == 10
+    assert migrate(greptime) == 10
 
     assert migrate_history.RETRY_WAIT in waits
     assert check(greptime, load(greptime, SPEC)) == []
 
 
 def test_run_counts_a_day_again_when_greptime_drops_the_count(
-    tables: Query, greptime: Greptime, monkeypatch: pytest.MonkeyPatch
+    tables: GreptimeQueries,
+    greptime: Greptime,
+    waits: list[float],
+    monkeypatch: pytest.MonkeyPatch,
 ) -> None:
+    migration = load(greptime, SPEC)
     failures = [psycopg.errors.InternalError_("Internal error: 1003")]
-    waits: list[float] = []
 
-    def failing_once(sql: str) -> int:
-        if failures:
+    def failing_once(sql: str) -> list[tuple[object, ...]]:
+        if sql.startswith("SELECT count(*)") and failures:
             raise failures.pop()
-        return Greptime.count(greptime, sql)
+        return Greptime._fetch(greptime, sql)
 
-    monkeypatch.setattr(greptime, "count", failing_once)
+    monkeypatch.setattr(greptime, "_fetch", failing_once)
 
-    assert run(greptime, load(greptime, SPEC), None, 0, waits.append) == 10
+    assert run(greptime, migration, None, 0) == 10
 
     assert waits.count(migrate_history.RETRY_WAIT) == 1
 
 
+def test_run_opens_a_lost_connection_again_and_sends_the_statement_again(
+    tables: GreptimeQueries,
+    greptime: Greptime,
+    waits: list[float],
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    lost: list[psycopg.Connection] = []
+
+    def losing_once(sql: str) -> None:
+        if sql.startswith("INSERT") and not lost:
+            lost.append(lose_connection(greptime))
+        Greptime.run(greptime, sql)
+
+    monkeypatch.setattr(greptime, "run", losing_once)
+
+    assert migrate(greptime) == 10
+
+    assert lost[0].broken
+    assert waits.count(migrate_history.RETRY_WAIT) == 1
+    assert check(greptime, load(greptime, SPEC)) == []
+
+
+def test_run_gives_up_when_the_connection_keeps_getting_lost(
+    tables: GreptimeQueries, greptime: Greptime, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    attempts: list[str] = []
+
+    def losing(sql: str) -> None:
+        if sql.startswith("INSERT"):
+            attempts.append(sql)
+            lose_connection(greptime)
+        Greptime.run(greptime, sql)
+
+    monkeypatch.setattr(greptime, "run", losing)
+
+    with pytest.raises(psycopg.OperationalError, match="closed the connection"):
+        migrate(greptime)
+
+    assert len(attempts) == migrate_history.ATTEMPTS
+
+
+def test_load_and_check_open_a_lost_connection_again(
+    tables: GreptimeQueries, greptime: Greptime, waits: list[float]
+) -> None:
+    migrate(greptime)
+    lose_connection(greptime)
+    migration = load(greptime, SPEC)
+    lose_connection(greptime)
+
+    assert check(greptime, migration) == []
+    assert waits.count(migrate_history.RETRY_WAIT) == 2
+
+
+def test_a_statement_that_is_not_retried_still_opens_a_lost_connection_again(
+    tables: GreptimeQueries, greptime: Greptime
+) -> None:
+    lose_connection(greptime)
+    with pytest.raises(psycopg.OperationalError):
+        greptime.run(f'DROP TABLE IF EXISTS "{LOCK_TABLE}"')
+
+    greptime.run(f'DROP TABLE IF EXISTS "{LOCK_TABLE}"')
+
+
+def test_connect_turns_on_tcp_keepalives(connection: GreptimeConnection) -> None:
+    with connect(connection) as handle:
+        parameters = handle.info.get_parameters()
+
+    assert parameters["keepalives"] == "1"
+    assert int(parameters["keepalives_idle"]) > 0
+    assert int(parameters["keepalives_count"]) > 0
+    assert int(parameters["connect_timeout"]) > 0
+
+
 def test_run_gives_up_when_greptime_keeps_failing(
-    tables: Query, greptime: Greptime, monkeypatch: pytest.MonkeyPatch
+    tables: GreptimeQueries, greptime: Greptime, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     attempts: list[str] = []
 
@@ -284,14 +373,48 @@ def test_run_gives_up_when_greptime_keeps_failing(
     assert len(attempts) == migrate_history.ATTEMPTS
 
 
-def test_a_second_run_copies_nothing(tables: Query, greptime: Greptime) -> None:
+def test_run_pauses_through_the_same_sleep_as_its_retries(
+    tables: GreptimeQueries, greptime: Greptime, waits: list[float]
+) -> None:
+    run(greptime, load(greptime, SPEC), None, 0.5)
+
+    assert waits
+    assert set(waits) == {0.5}
+
+
+def test_a_second_run_copies_nothing(
+    tables: GreptimeQueries, greptime: Greptime
+) -> None:
     migrate(greptime)
 
     assert migrate(greptime) == 0
     assert len(sounder_rows(tables)) == 6
 
 
-def test_run_goes_back_no_further_than_until(tables: Query, greptime: Greptime) -> None:
+def test_run_from_a_day_reads_and_copies_nothing_newer(
+    tables: GreptimeQueries, greptime: Greptime
+) -> None:
+    def days(migration: Migration) -> set[str]:
+        return {day_label(day) for h in migration.histories for day in h.expected}
+
+    migration = load(greptime, SPEC, up_to=date(2026, 8, 7))
+
+    assert max(days(migration)) == "2026-08-07"
+    assert max(days(load(greptime, SPEC))) == "2026-08-08"
+    run(greptime, migration, None, 0)
+    missing_days = {
+        day
+        for finding in check(greptime, load(greptime, SPEC))
+        for day in re.findall(r"\b\d{4}-\d{2}-\d{2}\b", finding)
+    }
+    assert missing_days == {"2026-08-08"}
+    migrate(greptime)
+    assert check(greptime, load(greptime, SPEC)) == []
+
+
+def test_run_goes_back_no_further_than_until(
+    tables: GreptimeQueries, greptime: Greptime
+) -> None:
     assert migrate(greptime, until=date(2026, 8, 8)) == 4
 
     findings = check(greptime, load(greptime, SPEC))
@@ -301,10 +424,10 @@ def test_run_goes_back_no_further_than_until(tables: Query, greptime: Greptime) 
 
 
 def test_run_completes_a_day_that_was_copied_in_part(
-    tables: Query, greptime: Greptime
+    tables: GreptimeQueries, greptime: Greptime
 ) -> None:
     load_first = load(greptime, SPEC)
-    run(greptime, load_first, date(2026, 8, 9), 0, no_sleep)
+    run(greptime, load_first, date(2026, 8, 9), 0)
     tables.execute(
         f'INSERT INTO "{SOUNDER}" ("timestamp", "topic", "technical_name", '
         f'"alarm__value", "alarm__timestamp", "pre_alarm__value", "level__value") '
@@ -318,7 +441,7 @@ def test_run_completes_a_day_that_was_copied_in_part(
 
 
 def test_a_column_of_another_type_leaves_its_unit_out_until_it_is_altered(
-    tables: Query, greptime: Greptime
+    tables: GreptimeQueries, greptime: Greptime
 ) -> None:
     tables.execute(f'ALTER TABLE "{SOUNDER}" ADD COLUMN "level__value" DOUBLE NULL')
 
@@ -329,7 +452,7 @@ def test_a_column_of_another_type_leaves_its_unit_out_until_it_is_altered(
         ("level__value", "bigint", "double"),
     ]
     assert [r.unit.new_table for r in migration.refused] == [SOUNDER, SOUNDER]
-    run(greptime, migration, None, 0, no_sleep)
+    run(greptime, migration, None, 0)
     assert tables.fetch(f'SELECT count(*) FROM "{SOUNDER}"') == [(0,)]
     assert len(check(greptime, load(greptime, SPEC))) == 2
 
@@ -341,7 +464,7 @@ def test_a_column_of_another_type_leaves_its_unit_out_until_it_is_altered(
 
 
 def test_two_old_topics_of_one_new_topic_keep_their_rows_at_the_same_moment(
-    tables: Query, greptime: Greptime
+    tables: GreptimeQueries, greptime: Greptime
 ) -> None:
     tables.execute(
         f'INSERT INTO "{OLD}" ("timestamp", "topic", "spare__value") '
@@ -361,8 +484,8 @@ def test_two_old_topics_of_one_new_topic_keep_their_rows_at_the_same_moment(
         ]
     )
 
-    assert run(greptime, load(greptime, spec), None, 0, no_sleep) == 11
-    assert run(greptime, load(greptime, spec), None, 0, no_sleep) == 0
+    assert run(greptime, load(greptime, spec), None, 0) == 11
+    assert run(greptime, load(greptime, spec), None, 0) == 0
 
     assert tables.fetch(
         f'SELECT "command__value", "spare__value" FROM "{PANEL}" '
@@ -371,7 +494,7 @@ def test_two_old_topics_of_one_new_topic_keep_their_rows_at_the_same_moment(
     assert check(greptime, load(greptime, spec)) == []
 
 
-def foreign_rows(tables: Query, hours: list[int]) -> None:
+def foreign_rows(tables: GreptimeQueries, hours: list[int]) -> None:
     tables.execute(
         f'INSERT INTO "{SOUNDER}" ("timestamp", "topic", "technical_name") VALUES '
         + ", ".join(f"({ts(8, hour)}, '{NEW_SOUNDER}', '201h1-s')" for hour in hours)
@@ -379,7 +502,7 @@ def foreign_rows(tables: Query, hours: list[int]) -> None:
 
 
 def test_a_new_topic_with_more_rows_than_the_old_one_is_left_out(
-    tables: Query, greptime: Greptime
+    tables: GreptimeQueries, greptime: Greptime
 ) -> None:
     foreign_rows(tables, [1, 2, 3])
 
@@ -391,7 +514,7 @@ def test_a_new_topic_with_more_rows_than_the_old_one_is_left_out(
 
 
 def test_run_stops_on_a_day_that_ends_up_with_other_rows_than_the_old_topic(
-    tables: Query, greptime: Greptime
+    tables: GreptimeQueries, greptime: Greptime
 ) -> None:
     foreign_rows(tables, [1])
 
@@ -400,7 +523,7 @@ def test_run_stops_on_a_day_that_ends_up_with_other_rows_than_the_old_topic(
 
 
 def test_check_finds_rows_and_values_that_differ(
-    tables: Query, greptime: Greptime
+    tables: GreptimeQueries, greptime: Greptime
 ) -> None:
     migrate(greptime)
     tables.execute(
@@ -419,8 +542,60 @@ def test_check_finds_rows_and_values_that_differ(
     ]
 
 
+def test_check_days_only_finds_a_missing_day_but_not_a_value_that_differs(
+    tables: GreptimeQueries, greptime: Greptime
+) -> None:
+    migrate(greptime)
+    tables.execute(
+        f'INSERT INTO "{OLD}" ("timestamp", "topic", "level__value") VALUES '
+        f"({ts(8, 12)}, '{OLD_SOUNDER}', 99), ({ts(9, 10)}, '{OLD_SOUNDER}', 5)"
+    )
+    tables.execute(
+        f'INSERT INTO "{SOUNDER}" ("timestamp", "topic", "technical_name", '
+        f"\"level__value\") VALUES ({ts(8, 12)}, '{NEW_SOUNDER}', '201h1-s', 8)"
+    )
+    migration = load(greptime, SPEC)
+
+    findings = check(greptime, migration, days_only=True)
+
+    assert findings == [f"{SOUNDER} {NEW_SOUNDER} 2026-08-09: 1 old rows, 0 new rows"]
+    assert (
+        f"{SOUNDER} {NEW_SOUNDER} level__value: count, min, max (8, 3, 99) old, "
+        "(7, 3, 8) new" in check(greptime, migration)
+    )
+
+
+def test_check_days_only_sends_no_column_query(
+    tables: GreptimeQueries, greptime: Greptime, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    migrate(greptime)
+    migration = load(greptime, SPEC)
+    queries: list[str] = []
+
+    def recording(sql: str) -> list[tuple[object, ...]]:
+        queries.append(sql)
+        return Greptime._fetch(greptime, sql)
+
+    monkeypatch.setattr(greptime, "_fetch", recording)
+
+    assert check(greptime, migration, days_only=True) == []
+    assert queries == []
+    assert check(greptime, migration) == []
+    assert any("min(" in sql for sql in queries)
+
+
+def test_check_up_to_a_day_finds_nothing_about_newer_days(
+    tables: GreptimeQueries, greptime: Greptime
+) -> None:
+    migration = load(greptime, SPEC, up_to=date(2026, 8, 7))
+    run(greptime, migration, None, 0)
+
+    assert check(greptime, load(greptime, SPEC, up_to=date(2026, 8, 7))) == []
+    assert check(greptime, load(greptime, SPEC)) != []
+
+
 def test_leftover_names_the_topics_and_columns_no_unit_copies(
-    tables: Query, greptime: Greptime
+    tables: GreptimeQueries, greptime: Greptime
 ) -> None:
     left = leftover(greptime, SPEC, OLD)
 
@@ -430,7 +605,7 @@ def test_leftover_names_the_topics_and_columns_no_unit_copies(
 
 
 def test_the_report_lists_what_a_run_would_do(
-    tables: Query, greptime: Greptime
+    tables: GreptimeQueries, greptime: Greptime
 ) -> None:
     text = report(load(greptime, SPEC), {OLD: leftover(greptime, SPEC, OLD)})
 
@@ -441,7 +616,7 @@ def test_the_report_lists_what_a_run_would_do(
 
 
 def test_drop_keeps_a_table_until_its_history_is_checked(
-    tables: Query, greptime: Greptime
+    tables: GreptimeQueries, greptime: Greptime
 ) -> None:
     outcomes = drop(greptime, SPEC, [OLD_GENERAL], True, True)
 
@@ -450,7 +625,7 @@ def test_drop_keeps_a_table_until_its_history_is_checked(
 
 
 def test_drop_removes_checked_tables_and_asks_before_losing_data(
-    tables: Query, greptime: Greptime
+    tables: GreptimeQueries, greptime: Greptime
 ) -> None:
     migrate(greptime)
 
@@ -468,7 +643,7 @@ def test_drop_removes_checked_tables_and_asks_before_losing_data(
 
 
 def test_drop_checks_old_tables_of_one_new_topic_before_dropping_either(
-    tables: Query, greptime: Greptime
+    tables: GreptimeQueries, greptime: Greptime
 ) -> None:
     spec = MigrationSpec(
         units=[
@@ -483,7 +658,7 @@ def test_drop_checks_old_tables_of_one_new_topic_before_dropping_either(
             ),
         ]
     )
-    run(greptime, load(greptime, spec), None, 0, no_sleep)
+    run(greptime, load(greptime, spec), None, 0)
 
     outcomes = drop(greptime, spec, [OLD, OLD_GENERAL], True, True)
 
@@ -491,7 +666,7 @@ def test_drop_checks_old_tables_of_one_new_topic_before_dropping_either(
 
 
 def test_drop_keeps_a_table_that_still_receives_rows(
-    tables: Query, greptime: Greptime
+    tables: GreptimeQueries, greptime: Greptime
 ) -> None:
     migrate(greptime)
     tables.execute(
@@ -504,7 +679,7 @@ def test_drop_keeps_a_table_that_still_receives_rows(
 
 
 def test_a_second_run_is_refused_while_one_holds_the_lock(
-    tables: Query, greptime: Greptime
+    tables: GreptimeQueries, greptime: Greptime
 ) -> None:
     with lock(greptime):
         with pytest.raises(MigrationFailed, match="A run or drop holds the lock"):
@@ -517,7 +692,7 @@ def test_a_second_run_is_refused_while_one_holds_the_lock(
 
 
 def test_a_failed_run_releases_the_lock_and_unlock_clears_one_left_behind(
-    tables: Query, greptime: Greptime
+    tables: GreptimeQueries, greptime: Greptime
 ) -> None:
     foreign_rows(tables, [1])
     with pytest.raises(MigrationFailed, match="holds 3 rows"):
@@ -537,7 +712,7 @@ def test_a_failed_run_releases_the_lock_and_unlock_clears_one_left_behind(
 
 
 def test_drop_is_refused_while_a_run_holds_the_lock(
-    tables: Query, greptime: Greptime, tmp_path: Path
+    tables: GreptimeQueries, greptime: Greptime, tmp_path: Path
 ) -> None:
     spec_path = tmp_path / "spec.json"
     spec_path.write_text(SPEC.model_dump_json())
@@ -550,14 +725,14 @@ def test_drop_is_refused_while_a_run_holds_the_lock(
 
 
 def test_load_refuses_a_table_the_spec_does_not_have(
-    tables: Query, greptime: Greptime
+    tables: GreptimeQueries, greptime: Greptime
 ) -> None:
     with pytest.raises(MigrationFailed, match="Not an old table"):
         load(greptime, SPEC, ["zz_mh_unknown"])
 
 
 def test_the_commands_run_check_and_drop(
-    tables: Query, tmp_path: Path, capsys: pytest.CaptureFixture[str]
+    tables: GreptimeQueries, tmp_path: Path, capsys: pytest.CaptureFixture[str]
 ) -> None:
     spec_path = tmp_path / "spec.json"
     spec_path.write_text(SPEC.model_dump_json())
@@ -568,6 +743,9 @@ def test_the_commands_run_check_and_drop(
         MigrateCheckCmd(spec=spec_path).cli_cmd()
     MigrateRunCmd(spec=spec_path, pause=0).cli_cmd()
     MigrateCheckCmd(spec=spec_path).cli_cmd()
+    MigrateCheckCmd.model_validate(
+        {"spec": spec_path, "from": "2026-08-07", "days_only": True}
+    ).cli_cmd()
     MigrateDropCmd(spec=spec_path, table=[OLD_GENERAL]).cli_cmd()
     assert f"{OLD_GENERAL}: would be dropped" in capsys.readouterr().out
     with pytest.raises(SystemExit, match="needs the tables named"):

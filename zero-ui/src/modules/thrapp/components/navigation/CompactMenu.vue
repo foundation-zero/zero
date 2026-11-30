@@ -16,7 +16,7 @@ import {
 } from "reka-ui";
 import { ref, watch } from "vue";
 import { useRoute } from "vue-router";
-import { ICON_BUTTON_CLASS } from "./navigation.consts";
+import { ICON_BUTTON_CLASS } from "@/modules/common/components/navigation";
 import { useThrappNavigation } from "./navigation.utils";
 import ThrappLogo from "./ThrappLogo.vue";
 

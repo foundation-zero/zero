@@ -121,6 +121,14 @@ class MigrateRunCmd(_MigrateCmd):
         date | None,
         Field(description="Copy back to and including this day (default: everything)."),
     ] = None
+    from_: Annotated[
+        date | None,
+        Field(
+            alias="from",
+            description="Start at this day and leave newer days alone, so a restart "
+            "reads only the days still to copy (default: every day).",
+        ),
+    ] = None
     dry_run: Annotated[
         CliImplicitFlag[bool],
         Field(description="Only read, and print what a run would do."),
@@ -140,21 +148,24 @@ class MigrateRunCmd(_MigrateCmd):
     def cli_cmd(self) -> None:
         connection = _connection(self.host)
         spec = read_spec(self.spec)
-        with connect(connection) as handle:
-            greptime = Greptime(handle, connection.dbname)
+        with Greptime(connection) as greptime:
             if self.dry_run:
                 leftovers = {
                     table: leftover(greptime, spec, table)
                     for table in self.table or spec.old_tables
                     if table in greptime.tables()
                 }
-                print(report(load(greptime, spec, self.table), leftovers))
+                print(
+                    report(
+                        load(greptime, spec, self.table, up_to=self.from_), leftovers
+                    )
+                )
                 return
             with (
-                connect(connection) as lock_handle,
-                lock(Greptime(lock_handle, connection.dbname), self.unlock),
+                Greptime(connection) as lock_greptime,
+                lock(lock_greptime, self.unlock),
             ):
-                migration = load(greptime, spec, self.table)
+                migration = load(greptime, spec, self.table, up_to=self.from_)
                 for refusal in migration.refused:
                     logger.warning(
                         "Left out %s: %s", refusal.unit.label, refusal.reason
@@ -166,11 +177,25 @@ class MigrateRunCmd(_MigrateCmd):
 class MigrateCheckCmd(_MigrateCmd):
     """Compare the old and new rows of every unit; exits 1 when they differ."""
 
+    from_: Annotated[
+        date | None,
+        Field(
+            alias="from",
+            description="Check only this day and older.",
+        ),
+    ] = None
+    days_only: Annotated[
+        CliImplicitFlag[bool],
+        Field(
+            description="Compare only the rows per day, not the values of every column."
+        ),
+    ] = False
+
     def cli_cmd(self) -> None:
         connection = _connection(self.host)
-        with connect(connection) as handle:
-            greptime = Greptime(handle, connection.dbname)
-            findings = check(greptime, load(greptime, read_spec(self.spec), self.table))
+        with Greptime(connection) as greptime:
+            migration = load(greptime, read_spec(self.spec), self.table, self.from_)
+            findings = check(greptime, migration, days_only=self.days_only)
         for finding in findings:
             print(finding)
         if findings:
@@ -197,14 +222,12 @@ class MigrateDropCmd(_MigrateCmd):
         if self.accept_unmigrated and not self.table:
             raise SystemExit("--accept-unmigrated needs the tables named with --table")
         connection = _connection(self.host)
-        with connect(connection) as handle, ExitStack() as held:
+        with Greptime(connection) as greptime, ExitStack() as held:
             if self.execute:
-                lock_handle = held.enter_context(connect(connection))
-                held.enter_context(
-                    lock(Greptime(lock_handle, connection.dbname), self.unlock)
-                )
+                lock_greptime = held.enter_context(Greptime(connection))
+                held.enter_context(lock(lock_greptime, self.unlock))
             outcomes = drop(
-                Greptime(handle, connection.dbname),
+                greptime,
                 read_spec(self.spec),
                 self.table,
                 self.accept_unmigrated,
