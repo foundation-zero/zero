@@ -19,6 +19,10 @@ const APPS: App[] = [
     link: "/loads",
   },
   {
+    name: ZeroApps.conning,
+    link: "/conning",
+  },
+  {
     name: ZeroApps.thrs,
     link: "/thrs",
   },

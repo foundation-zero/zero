@@ -3,7 +3,7 @@ import { Button } from "@/components/ui/button";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { cn, tScoped } from "@/modules/common/lib/utils";
 import { RiBookOpenLine } from "@remixicon/vue";
-import { ICON_BUTTON_CLASS } from "./navigation.consts";
+import { ICON_BUTTON_CLASS } from "@/modules/common/components/navigation";
 import { useThrappNavigation } from "./navigation.utils";
 
 const t = tScoped("thrapp.components.navigation");
