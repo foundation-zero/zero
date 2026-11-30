@@ -1,23 +1,21 @@
 <script setup lang="ts">
-import TopNav from "@/modules/common/components/navigation/TopNav.vue";
-import TopNavAppLogo from "@/modules/common/components/navigation/TopNavAppLogo.vue";
-import TopNavToolbar from "@/modules/common/components/navigation/TopNavToolbar.vue";
+import { AppHeader, AppHeaderLogo } from "@/modules/common/components/navigation";
 import { useI18n } from "vue-i18n";
 
 const { t } = useI18n();
 </script>
 
 <template>
-  <main class="h-svh px-3 pt-[8.5em] pb-4 lg:px-4">
-    <Suspense>
-      <slot />
-    </Suspense>
-  </main>
-  <TopNav class="z-1">
-    <TopNavToolbar>
-      <template #left-content>
-        <TopNavAppLogo>{{ t("apps.alarms") }}</TopNavAppLogo>
+  <div class="flex h-svh flex-col">
+    <AppHeader>
+      <template #logo>
+        <AppHeaderLogo :to="{ name: 'alarms/list' }">{{ t("apps.alarms") }}</AppHeaderLogo>
       </template>
-    </TopNavToolbar>
-  </TopNav>
+    </AppHeader>
+    <main class="flex min-h-0 flex-1 flex-col overflow-y-auto p-4 md:p-6">
+      <Suspense>
+        <slot />
+      </Suspense>
+    </main>
+  </div>
 </template>

@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { cn } from "@common/lib/utils";
 import type { HTMLAttributes } from "vue";
+import { useRoute } from "vue-router";
 import { AppLauncher } from "../app-launcher";
 import { DarkModeToggle } from "../dark-mode";
 import { BANNER_BUTTON_CLASS, ICON_BUTTON_CLASS } from "./navigation.consts";
@@ -9,6 +10,8 @@ import TopNavZero from "./TopNavZero.vue";
 
 /** The dark ZERO banner on top of an app; the default slot replaces its contents. */
 const props = defineProps<{ class?: HTMLAttributes["class"] }>();
+
+const route = useRoute();
 </script>
 
 <template>
@@ -21,7 +24,10 @@ const props = defineProps<{ class?: HTMLAttributes["class"] }>();
         <template #right-content>
           <div class="flex items-center gap-4">
             <DarkModeToggle :class="[ICON_BUTTON_CLASS, BANNER_BUTTON_CLASS]" />
-            <AppLauncher :class="[ICON_BUTTON_CLASS, BANNER_BUTTON_CLASS]" />
+            <AppLauncher
+              v-if="!route.meta.hideAppSwitcher"
+              :class="[ICON_BUTTON_CLASS, BANNER_BUTTON_CLASS]"
+            />
           </div>
         </template>
       </TopNavToolbar>
