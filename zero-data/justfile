@@ -7,6 +7,10 @@ generate-device-metadata:
 generate-asyncapi file="../specs/marpower.json":
     uv run zero-data generate-asyncapi {{ file }}
 
+# Fail when the committed spec differs from what this service generates (as in CI)
+check_spec: generate-asyncapi
+    git diff --exit-code -- ../specs/marpower.json
+
 check: lint type_check test
 
 check_static: lint_no_fix format type_check

@@ -4,6 +4,7 @@ on:
     paths:
       - packages/py/zero-modbus-bridge/**
       - zero-termodinamica/**
+      - specs/termodinamica.json
       - .github/workflows/ci_termodinamica.yaml
       - .github/actions/coverage-report/**
   release:
@@ -14,6 +15,7 @@ on:
     paths:
       - packages/py/zero-modbus-bridge/**
       - zero-termodinamica/**
+      - specs/termodinamica.json
       - .github/workflows/ci_termodinamica.yaml
       - .github/actions/coverage-report/**
 
@@ -37,6 +39,9 @@ jobs:
       - run: uv sync --locked
         working-directory: zero-termodinamica
       - run: just check_static
+        working-directory: zero-termodinamica
+      - name: Check that specs/termodinamica.json is up to date
+        run: just check_spec
         working-directory: zero-termodinamica
       - name: Tests
         run: just test --cov-report=xml

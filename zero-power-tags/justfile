@@ -26,3 +26,7 @@ refresh_io:
 
 generate-asyncapi file="../specs/power-tags.json":
     uv run python -m zero_power_tags generate-asyncapi {{ file }}
+
+# Fail when the committed spec differs from what this service generates (as in CI)
+check_spec: generate-asyncapi
+    git diff --exit-code -- ../specs/power-tags.json

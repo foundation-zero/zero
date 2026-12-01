@@ -1,0 +1,1805 @@
+{
+  "asyncapi": "3.0.0",
+  "channels": {
+    "atpx_processed_nmea_alc_sender": {
+      "address": "atpx/processed/nmea/alc/{sender}",
+      "description": "Parsed JSON envelope for NMEA 0183 ALC sentences. ``{sender}`` identifies the originating A+T device.",
+      "messages": {
+        "alc_envelope": {
+          "$ref": "#/components/messages/alc_envelope"
+        }
+      },
+      "parameters": {
+        "sender": {
+          "description": "A+T device identifier (e.g. 3143, 3145)",
+          "location": "$message.header#/topic/parts/4"
+        }
+      },
+      "title": "ALC processed envelope",
+      "x-group-by": "sender",
+      "x-group-topic-metadata": {}
+    },
+    "atpx_processed_nmea_alr_sender": {
+      "address": "atpx/processed/nmea/alr/{sender}",
+      "description": "Parsed JSON envelope for NMEA 0183 ALR sentences. ``{sender}`` identifies the originating A+T device.",
+      "messages": {
+        "alr_envelope": {
+          "$ref": "#/components/messages/alr_envelope"
+        }
+      },
+      "parameters": {
+        "sender": {
+          "description": "A+T device identifier (e.g. 3143, 3145)",
+          "location": "$message.header#/topic/parts/4"
+        }
+      },
+      "title": "ALR processed envelope",
+      "x-group-by": "sender",
+      "x-group-topic-metadata": {}
+    },
+    "atpx_processed_nmea_dbt_sender": {
+      "address": "atpx/processed/nmea/dbt/{sender}",
+      "description": "Parsed JSON envelope for NMEA 0183 DBT sentences. ``{sender}`` identifies the originating A+T device.",
+      "messages": {
+        "dbt_envelope": {
+          "$ref": "#/components/messages/dbt_envelope"
+        }
+      },
+      "parameters": {
+        "sender": {
+          "description": "A+T device identifier (e.g. 3143, 3145)",
+          "location": "$message.header#/topic/parts/4"
+        }
+      },
+      "title": "DBT processed envelope",
+      "x-group-by": "sender",
+      "x-group-topic-metadata": {}
+    },
+    "atpx_processed_nmea_dpt_sender": {
+      "address": "atpx/processed/nmea/dpt/{sender}",
+      "description": "Parsed JSON envelope for NMEA 0183 DPT sentences. ``{sender}`` identifies the originating A+T device.",
+      "messages": {
+        "dpt_envelope": {
+          "$ref": "#/components/messages/dpt_envelope"
+        }
+      },
+      "parameters": {
+        "sender": {
+          "description": "A+T device identifier (e.g. 3143, 3145)",
+          "location": "$message.header#/topic/parts/4"
+        }
+      },
+      "title": "DPT processed envelope",
+      "x-group-by": "sender",
+      "x-group-topic-metadata": {}
+    },
+    "atpx_processed_nmea_fec_sender": {
+      "address": "atpx/processed/nmea/fec/{sender}",
+      "description": "Parsed JSON envelope for NMEA 0183 FEC sentences. ``{sender}`` identifies the originating A+T device.",
+      "messages": {
+        "fec_envelope": {
+          "$ref": "#/components/messages/fec_envelope"
+        }
+      },
+      "parameters": {
+        "sender": {
+          "description": "A+T device identifier (e.g. 3143, 3145)",
+          "location": "$message.header#/topic/parts/4"
+        }
+      },
+      "title": "FEC processed envelope",
+      "x-group-by": "sender",
+      "x-group-topic-metadata": {}
+    },
+    "atpx_processed_nmea_gga_sender": {
+      "address": "atpx/processed/nmea/gga/{sender}",
+      "description": "Parsed JSON envelope for NMEA 0183 GGA sentences. ``{sender}`` identifies the originating A+T device.",
+      "messages": {
+        "gga_envelope": {
+          "$ref": "#/components/messages/gga_envelope"
+        }
+      },
+      "parameters": {
+        "sender": {
+          "description": "A+T device identifier (e.g. 3143, 3145)",
+          "location": "$message.header#/topic/parts/4"
+        }
+      },
+      "title": "GGA processed envelope",
+      "x-group-by": "sender",
+      "x-group-topic-metadata": {}
+    },
+    "atpx_processed_nmea_gll_sender": {
+      "address": "atpx/processed/nmea/gll/{sender}",
+      "description": "Parsed JSON envelope for NMEA 0183 GLL sentences. ``{sender}`` identifies the originating A+T device.",
+      "messages": {
+        "gll_envelope": {
+          "$ref": "#/components/messages/gll_envelope"
+        }
+      },
+      "parameters": {
+        "sender": {
+          "description": "A+T device identifier (e.g. 3143, 3145)",
+          "location": "$message.header#/topic/parts/4"
+        }
+      },
+      "title": "GLL processed envelope",
+      "x-group-by": "sender",
+      "x-group-topic-metadata": {}
+    },
+    "atpx_processed_nmea_hdt_sender": {
+      "address": "atpx/processed/nmea/hdt/{sender}",
+      "description": "Parsed JSON envelope for NMEA 0183 HDT sentences. ``{sender}`` identifies the originating A+T device.",
+      "messages": {
+        "hdt_envelope": {
+          "$ref": "#/components/messages/hdt_envelope"
+        }
+      },
+      "parameters": {
+        "sender": {
+          "description": "A+T device identifier (e.g. 3143, 3145)",
+          "location": "$message.header#/topic/parts/4"
+        }
+      },
+      "title": "HDT processed envelope",
+      "x-group-by": "sender",
+      "x-group-topic-metadata": {}
+    },
+    "atpx_processed_nmea_pos_sender": {
+      "address": "atpx/processed/nmea/pos/{sender}",
+      "description": "Parsed JSON envelope for NMEA 0183 POS sentences. ``{sender}`` identifies the originating A+T device.",
+      "messages": {
+        "pos_envelope": {
+          "$ref": "#/components/messages/pos_envelope"
+        }
+      },
+      "parameters": {
+        "sender": {
+          "description": "A+T device identifier (e.g. 3143, 3145)",
+          "location": "$message.header#/topic/parts/4"
+        }
+      },
+      "title": "POS processed envelope",
+      "x-group-by": "sender",
+      "x-group-topic-metadata": {}
+    },
+    "atpx_processed_nmea_rmc_sender": {
+      "address": "atpx/processed/nmea/rmc/{sender}",
+      "description": "Parsed JSON envelope for NMEA 0183 RMC sentences. ``{sender}`` identifies the originating A+T device.",
+      "messages": {
+        "rmc_envelope": {
+          "$ref": "#/components/messages/rmc_envelope"
+        }
+      },
+      "parameters": {
+        "sender": {
+          "description": "A+T device identifier (e.g. 3143, 3145)",
+          "location": "$message.header#/topic/parts/4"
+        }
+      },
+      "title": "RMC processed envelope",
+      "x-group-by": "sender",
+      "x-group-topic-metadata": {}
+    },
+    "atpx_processed_nmea_rot_sender": {
+      "address": "atpx/processed/nmea/rot/{sender}",
+      "description": "Parsed JSON envelope for NMEA 0183 ROT sentences. ``{sender}`` identifies the originating A+T device.",
+      "messages": {
+        "rot_envelope": {
+          "$ref": "#/components/messages/rot_envelope"
+        }
+      },
+      "parameters": {
+        "sender": {
+          "description": "A+T device identifier (e.g. 3143, 3145)",
+          "location": "$message.header#/topic/parts/4"
+        }
+      },
+      "title": "ROT processed envelope",
+      "x-group-by": "sender",
+      "x-group-topic-metadata": {}
+    },
+    "atpx_processed_nmea_vbw_sender": {
+      "address": "atpx/processed/nmea/vbw/{sender}",
+      "description": "Parsed JSON envelope for NMEA 0183 VBW sentences. ``{sender}`` identifies the originating A+T device.",
+      "messages": {
+        "vbw_envelope": {
+          "$ref": "#/components/messages/vbw_envelope"
+        }
+      },
+      "parameters": {
+        "sender": {
+          "description": "A+T device identifier (e.g. 3143, 3145)",
+          "location": "$message.header#/topic/parts/4"
+        }
+      },
+      "title": "VBW processed envelope",
+      "x-group-by": "sender",
+      "x-group-topic-metadata": {}
+    },
+    "atpx_processed_nmea_vhw_sender": {
+      "address": "atpx/processed/nmea/vhw/{sender}",
+      "description": "Parsed JSON envelope for NMEA 0183 VHW sentences. ``{sender}`` identifies the originating A+T device.",
+      "messages": {
+        "vhw_envelope": {
+          "$ref": "#/components/messages/vhw_envelope"
+        }
+      },
+      "parameters": {
+        "sender": {
+          "description": "A+T device identifier (e.g. 3143, 3145)",
+          "location": "$message.header#/topic/parts/4"
+        }
+      },
+      "title": "VHW processed envelope",
+      "x-group-by": "sender",
+      "x-group-topic-metadata": {}
+    },
+    "atpx_processed_nmea_vlw_sender": {
+      "address": "atpx/processed/nmea/vlw/{sender}",
+      "description": "Parsed JSON envelope for NMEA 0183 VLW sentences. ``{sender}`` identifies the originating A+T device.",
+      "messages": {
+        "vlw_envelope": {
+          "$ref": "#/components/messages/vlw_envelope"
+        }
+      },
+      "parameters": {
+        "sender": {
+          "description": "A+T device identifier (e.g. 3143, 3145)",
+          "location": "$message.header#/topic/parts/4"
+        }
+      },
+      "title": "VLW processed envelope",
+      "x-group-by": "sender",
+      "x-group-topic-metadata": {}
+    },
+    "atpx_processed_nmea_vtg_sender": {
+      "address": "atpx/processed/nmea/vtg/{sender}",
+      "description": "Parsed JSON envelope for NMEA 0183 VTG sentences. ``{sender}`` identifies the originating A+T device.",
+      "messages": {
+        "vtg_envelope": {
+          "$ref": "#/components/messages/vtg_envelope"
+        }
+      },
+      "parameters": {
+        "sender": {
+          "description": "A+T device identifier (e.g. 3143, 3145)",
+          "location": "$message.header#/topic/parts/4"
+        }
+      },
+      "title": "VTG processed envelope",
+      "x-group-by": "sender",
+      "x-group-topic-metadata": {}
+    },
+    "atpx_processed_nmea_zda_sender": {
+      "address": "atpx/processed/nmea/zda/{sender}",
+      "description": "Parsed JSON envelope for NMEA 0183 ZDA sentences. ``{sender}`` identifies the originating A+T device.",
+      "messages": {
+        "zda_envelope": {
+          "$ref": "#/components/messages/zda_envelope"
+        }
+      },
+      "parameters": {
+        "sender": {
+          "description": "A+T device identifier (e.g. 3143, 3145)",
+          "location": "$message.header#/topic/parts/4"
+        }
+      },
+      "title": "ZDA processed envelope",
+      "x-group-by": "sender",
+      "x-group-topic-metadata": {}
+    }
+  },
+  "components": {
+    "messages": {
+      "alc_envelope": {
+        "contentType": "application/json",
+        "description": "Parsed payload for NMEA 0183 ALC sentence type",
+        "name": "alc_envelope",
+        "payload": {
+          "properties": {
+            "num_alerts": {
+              "type": [
+                "integer",
+                "null"
+              ]
+            },
+            "raw": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "sender": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "sentence_number": {
+              "type": [
+                "integer",
+                "null"
+              ]
+            },
+            "sequence_id": {
+              "type": [
+                "integer",
+                "null"
+              ]
+            },
+            "talker": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "total_sentences": {
+              "type": [
+                "integer",
+                "null"
+              ]
+            },
+            "type": {
+              "type": [
+                "string",
+                "null"
+              ]
+            }
+          },
+          "required": [
+            "total_sentences",
+            "sentence_number",
+            "sequence_id",
+            "num_alerts",
+            "type",
+            "sender",
+            "talker",
+            "raw"
+          ],
+          "type": "object"
+        },
+        "title": "ALC envelope"
+      },
+      "alr_envelope": {
+        "contentType": "application/json",
+        "description": "Parsed payload for NMEA 0183 ALR sentence type",
+        "name": "alr_envelope",
+        "payload": {
+          "properties": {
+            "alarm_ack_state": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "alarm_condition": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "alarm_number": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "alarm_text": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "nmea_time": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "raw": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "sender": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "talker": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "type": {
+              "type": [
+                "string",
+                "null"
+              ]
+            }
+          },
+          "required": [
+            "nmea_time",
+            "alarm_number",
+            "alarm_condition",
+            "alarm_ack_state",
+            "alarm_text",
+            "type",
+            "sender",
+            "talker",
+            "raw"
+          ],
+          "type": "object"
+        },
+        "title": "ALR envelope"
+      },
+      "dbt_envelope": {
+        "contentType": "application/json",
+        "description": "Parsed payload for NMEA 0183 DBT sentence type",
+        "name": "dbt_envelope",
+        "payload": {
+          "properties": {
+            "depth_fathoms": {
+              "type": [
+                "number",
+                "null"
+              ]
+            },
+            "depth_feet": {
+              "type": [
+                "number",
+                "null"
+              ]
+            },
+            "depth_meters": {
+              "type": [
+                "number",
+                "null"
+              ]
+            },
+            "raw": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "sender": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "talker": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "type": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "unit_fathoms": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "unit_feet": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "unit_meters": {
+              "type": [
+                "string",
+                "null"
+              ]
+            }
+          },
+          "required": [
+            "depth_feet",
+            "unit_feet",
+            "depth_meters",
+            "unit_meters",
+            "depth_fathoms",
+            "unit_fathoms",
+            "type",
+            "sender",
+            "talker",
+            "raw"
+          ],
+          "type": "object"
+        },
+        "title": "DBT envelope"
+      },
+      "dpt_envelope": {
+        "contentType": "application/json",
+        "description": "Parsed payload for NMEA 0183 DPT sentence type",
+        "name": "dpt_envelope",
+        "payload": {
+          "properties": {
+            "depth": {
+              "type": [
+                "number",
+                "null"
+              ]
+            },
+            "offset": {
+              "type": [
+                "number",
+                "null"
+              ]
+            },
+            "range": {
+              "type": [
+                "number",
+                "null"
+              ]
+            },
+            "raw": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "sender": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "talker": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "type": {
+              "type": [
+                "string",
+                "null"
+              ]
+            }
+          },
+          "required": [
+            "depth",
+            "offset",
+            "range",
+            "type",
+            "sender",
+            "talker",
+            "raw"
+          ],
+          "type": "object"
+        },
+        "title": "DPT envelope"
+      },
+      "fec_envelope": {
+        "contentType": "application/json",
+        "description": "Parsed payload for NMEA 0183 FEC sentence type",
+        "name": "fec_envelope",
+        "payload": {
+          "properties": {
+            "data": {
+              "type": [
+                "array",
+                "null"
+              ]
+            },
+            "manufacturer": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "raw": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "sender": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "talker": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "type": {
+              "type": [
+                "string",
+                "null"
+              ]
+            }
+          },
+          "required": [
+            "manufacturer",
+            "data",
+            "type",
+            "sender",
+            "talker",
+            "raw"
+          ],
+          "type": "object"
+        },
+        "title": "FEC envelope"
+      },
+      "gga_envelope": {
+        "contentType": "application/json",
+        "description": "Parsed payload for NMEA 0183 GGA sentence type",
+        "name": "gga_envelope",
+        "payload": {
+          "properties": {
+            "age_gps_data": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "altitude": {
+              "type": [
+                "number",
+                "null"
+              ]
+            },
+            "altitude_units": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "geo_sep": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "geo_sep_units": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "gps_qual": {
+              "type": [
+                "integer",
+                "null"
+              ]
+            },
+            "horizontal_dil": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "lat": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "lat_dir": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "latitude": {
+              "type": [
+                "number",
+                "null"
+              ]
+            },
+            "lon": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "lon_dir": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "longitude": {
+              "type": [
+                "number",
+                "null"
+              ]
+            },
+            "nmea_time": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "num_sats": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "raw": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "ref_station_id": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "sender": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "talker": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "type": {
+              "type": [
+                "string",
+                "null"
+              ]
+            }
+          },
+          "required": [
+            "nmea_time",
+            "lat",
+            "lat_dir",
+            "lon",
+            "lon_dir",
+            "gps_qual",
+            "num_sats",
+            "horizontal_dil",
+            "altitude",
+            "altitude_units",
+            "geo_sep",
+            "geo_sep_units",
+            "age_gps_data",
+            "ref_station_id",
+            "latitude",
+            "longitude",
+            "type",
+            "sender",
+            "talker",
+            "raw"
+          ],
+          "type": "object"
+        },
+        "title": "GGA envelope"
+      },
+      "gll_envelope": {
+        "contentType": "application/json",
+        "description": "Parsed payload for NMEA 0183 GLL sentence type",
+        "name": "gll_envelope",
+        "payload": {
+          "properties": {
+            "faa_mode": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "lat": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "lat_dir": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "latitude": {
+              "type": [
+                "number",
+                "null"
+              ]
+            },
+            "lon": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "lon_dir": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "longitude": {
+              "type": [
+                "number",
+                "null"
+              ]
+            },
+            "nmea_time": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "raw": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "sender": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "status": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "talker": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "type": {
+              "type": [
+                "string",
+                "null"
+              ]
+            }
+          },
+          "required": [
+            "lat",
+            "lat_dir",
+            "lon",
+            "lon_dir",
+            "nmea_time",
+            "status",
+            "faa_mode",
+            "latitude",
+            "longitude",
+            "type",
+            "sender",
+            "talker",
+            "raw"
+          ],
+          "type": "object"
+        },
+        "title": "GLL envelope"
+      },
+      "hdt_envelope": {
+        "contentType": "application/json",
+        "description": "Parsed payload for NMEA 0183 HDT sentence type",
+        "name": "hdt_envelope",
+        "payload": {
+          "properties": {
+            "hdg_true": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "heading": {
+              "type": [
+                "number",
+                "null"
+              ]
+            },
+            "raw": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "sender": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "talker": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "type": {
+              "type": [
+                "string",
+                "null"
+              ]
+            }
+          },
+          "required": [
+            "heading",
+            "hdg_true",
+            "type",
+            "sender",
+            "talker",
+            "raw"
+          ],
+          "type": "object"
+        },
+        "title": "HDT envelope"
+      },
+      "pos_envelope": {
+        "contentType": "application/json",
+        "description": "Parsed payload for NMEA 0183 POS sentence type",
+        "name": "pos_envelope",
+        "payload": {
+          "properties": {
+            "beam": {
+              "type": [
+                "number",
+                "null"
+              ]
+            },
+            "device_talker": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "equipment_number": {
+              "type": [
+                "integer",
+                "null"
+              ]
+            },
+            "length": {
+              "type": [
+                "number",
+                "null"
+              ]
+            },
+            "position_valid": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "raw": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "sender": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "sentence_status": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "status": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "talker": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "type": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "x_offset": {
+              "type": [
+                "number",
+                "null"
+              ]
+            },
+            "y_offset": {
+              "type": [
+                "number",
+                "null"
+              ]
+            },
+            "z_offset": {
+              "type": [
+                "number",
+                "null"
+              ]
+            }
+          },
+          "required": [
+            "device_talker",
+            "equipment_number",
+            "status",
+            "x_offset",
+            "y_offset",
+            "z_offset",
+            "position_valid",
+            "length",
+            "beam",
+            "sentence_status",
+            "type",
+            "sender",
+            "talker",
+            "raw"
+          ],
+          "type": "object"
+        },
+        "title": "POS envelope"
+      },
+      "rmc_envelope": {
+        "contentType": "application/json",
+        "description": "Parsed payload for NMEA 0183 RMC sentence type",
+        "name": "rmc_envelope",
+        "payload": {
+          "properties": {
+            "datestamp": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "lat": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "lat_dir": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "latitude": {
+              "type": [
+                "number",
+                "null"
+              ]
+            },
+            "lon": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "lon_dir": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "longitude": {
+              "type": [
+                "number",
+                "null"
+              ]
+            },
+            "mag_var_dir": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "mag_variation": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "mode_indicator": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "nav_status": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "nmea_time": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "raw": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "sender": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "spd_over_grnd": {
+              "type": [
+                "number",
+                "null"
+              ]
+            },
+            "status": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "talker": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "true_course": {
+              "type": [
+                "number",
+                "null"
+              ]
+            },
+            "type": {
+              "type": [
+                "string",
+                "null"
+              ]
+            }
+          },
+          "required": [
+            "nmea_time",
+            "status",
+            "lat",
+            "lat_dir",
+            "lon",
+            "lon_dir",
+            "spd_over_grnd",
+            "true_course",
+            "datestamp",
+            "mag_variation",
+            "mag_var_dir",
+            "mode_indicator",
+            "nav_status",
+            "latitude",
+            "longitude",
+            "type",
+            "sender",
+            "talker",
+            "raw"
+          ],
+          "type": "object"
+        },
+        "title": "RMC envelope"
+      },
+      "rot_envelope": {
+        "contentType": "application/json",
+        "description": "Parsed payload for NMEA 0183 ROT sentence type",
+        "name": "rot_envelope",
+        "payload": {
+          "properties": {
+            "rate_of_turn": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "raw": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "sender": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "status": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "talker": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "type": {
+              "type": [
+                "string",
+                "null"
+              ]
+            }
+          },
+          "required": [
+            "rate_of_turn",
+            "status",
+            "type",
+            "sender",
+            "talker",
+            "raw"
+          ],
+          "type": "object"
+        },
+        "title": "ROT envelope"
+      },
+      "vbw_envelope": {
+        "contentType": "application/json",
+        "description": "Parsed payload for NMEA 0183 VBW sentence type",
+        "name": "vbw_envelope",
+        "payload": {
+          "properties": {
+            "data_validity_grnd_spd": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "data_validity_water_spd": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "lon_grnd_spd": {
+              "type": [
+                "number",
+                "null"
+              ]
+            },
+            "lon_water_spd": {
+              "type": [
+                "number",
+                "null"
+              ]
+            },
+            "raw": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "sender": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "talker": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "trans_grnd_spd": {
+              "type": [
+                "number",
+                "null"
+              ]
+            },
+            "trans_water_spd": {
+              "type": [
+                "number",
+                "null"
+              ]
+            },
+            "type": {
+              "type": [
+                "string",
+                "null"
+              ]
+            }
+          },
+          "required": [
+            "lon_water_spd",
+            "trans_water_spd",
+            "data_validity_water_spd",
+            "lon_grnd_spd",
+            "trans_grnd_spd",
+            "data_validity_grnd_spd",
+            "type",
+            "sender",
+            "talker",
+            "raw"
+          ],
+          "type": "object"
+        },
+        "title": "VBW envelope"
+      },
+      "vhw_envelope": {
+        "contentType": "application/json",
+        "description": "Parsed payload for NMEA 0183 VHW sentence type",
+        "name": "vhw_envelope",
+        "payload": {
+          "properties": {
+            "heading_magnetic": {
+              "type": [
+                "number",
+                "null"
+              ]
+            },
+            "heading_true": {
+              "type": [
+                "number",
+                "null"
+              ]
+            },
+            "kilometers": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "knots": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "magnetic": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "raw": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "sender": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "talker": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "true": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "type": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "water_speed_km": {
+              "type": [
+                "number",
+                "null"
+              ]
+            },
+            "water_speed_knots": {
+              "type": [
+                "number",
+                "null"
+              ]
+            }
+          },
+          "required": [
+            "heading_true",
+            "true",
+            "heading_magnetic",
+            "magnetic",
+            "water_speed_knots",
+            "knots",
+            "water_speed_km",
+            "kilometers",
+            "type",
+            "sender",
+            "talker",
+            "raw"
+          ],
+          "type": "object"
+        },
+        "title": "VHW envelope"
+      },
+      "vlw_envelope": {
+        "contentType": "application/json",
+        "description": "Parsed payload for NMEA 0183 VLW sentence type",
+        "name": "vlw_envelope",
+        "payload": {
+          "properties": {
+            "raw": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "sender": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "talker": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "trip_distance": {
+              "type": [
+                "number",
+                "null"
+              ]
+            },
+            "trip_distance_miles": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "trip_distance_reset": {
+              "type": [
+                "number",
+                "null"
+              ]
+            },
+            "trip_distance_reset_miles": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "type": {
+              "type": [
+                "string",
+                "null"
+              ]
+            }
+          },
+          "required": [
+            "trip_distance",
+            "trip_distance_miles",
+            "trip_distance_reset",
+            "trip_distance_reset_miles",
+            "type",
+            "sender",
+            "talker",
+            "raw"
+          ],
+          "type": "object"
+        },
+        "title": "VLW envelope"
+      },
+      "vtg_envelope": {
+        "contentType": "application/json",
+        "description": "Parsed payload for NMEA 0183 VTG sentence type",
+        "name": "vtg_envelope",
+        "payload": {
+          "properties": {
+            "faa_mode": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "mag_track": {
+              "type": [
+                "number",
+                "null"
+              ]
+            },
+            "mag_track_sym": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "raw": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "sender": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "spd_over_grnd_kmph": {
+              "type": [
+                "number",
+                "null"
+              ]
+            },
+            "spd_over_grnd_kmph_sym": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "spd_over_grnd_kts": {
+              "type": [
+                "number",
+                "null"
+              ]
+            },
+            "spd_over_grnd_kts_sym": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "talker": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "true_track": {
+              "type": [
+                "number",
+                "null"
+              ]
+            },
+            "true_track_sym": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "type": {
+              "type": [
+                "string",
+                "null"
+              ]
+            }
+          },
+          "required": [
+            "true_track",
+            "true_track_sym",
+            "mag_track",
+            "mag_track_sym",
+            "spd_over_grnd_kts",
+            "spd_over_grnd_kts_sym",
+            "spd_over_grnd_kmph",
+            "spd_over_grnd_kmph_sym",
+            "faa_mode",
+            "type",
+            "sender",
+            "talker",
+            "raw"
+          ],
+          "type": "object"
+        },
+        "title": "VTG envelope"
+      },
+      "zda_envelope": {
+        "contentType": "application/json",
+        "description": "Parsed payload for NMEA 0183 ZDA sentence type",
+        "name": "zda_envelope",
+        "payload": {
+          "properties": {
+            "day": {
+              "type": [
+                "integer",
+                "null"
+              ]
+            },
+            "local_zone": {
+              "type": [
+                "integer",
+                "null"
+              ]
+            },
+            "local_zone_minutes": {
+              "type": [
+                "integer",
+                "null"
+              ]
+            },
+            "month": {
+              "type": [
+                "integer",
+                "null"
+              ]
+            },
+            "nmea_time": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "raw": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "sender": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "talker": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "type": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "year": {
+              "type": [
+                "integer",
+                "null"
+              ]
+            }
+          },
+          "required": [
+            "nmea_time",
+            "day",
+            "month",
+            "year",
+            "local_zone",
+            "local_zone_minutes",
+            "type",
+            "sender",
+            "talker",
+            "raw"
+          ],
+          "type": "object"
+        },
+        "title": "ZDA envelope"
+      }
+    }
+  },
+  "info": {
+    "description": "Zero ATPX NMEA bridges A+T's raw NMEA 0183 stream onto our own MQTT broker. It subscribes to `atpx/nmea0183/<sender>/<TYPE>` on **A+T's onboard broker** (the ATPX MQTT host), parses each sentence with pynmea2 into a JSON envelope, and republishes it to `atpx/processed/nmea/<type>/<sender>` on **our own MQTT broker** (the output MQTT host).\n\n**Known-type scope.** The documented type set below is the known/supported subset for which this service has been tested with real A+T data. The service subscribes to `atpx/nmea0183/#` and parses any type pynmea2 or our registered custom parsers support, including types not listed here \u2014 an undocumented type carries whatever fields pynmea2 produces rather than a curated schema, while unparseable sentences are dropped. Adding a new documented type is a one-line corpus addition plus a spec regeneration.",
+    "title": "Zero ATPX NMEA",
+    "version": "0.1.0"
+  },
+  "operations": {
+    "send_alc_envelope": {
+      "action": "send",
+      "channel": {
+        "$ref": "#/channels/atpx_processed_nmea_alc_sender"
+      }
+    },
+    "send_alr_envelope": {
+      "action": "send",
+      "channel": {
+        "$ref": "#/channels/atpx_processed_nmea_alr_sender"
+      }
+    },
+    "send_dbt_envelope": {
+      "action": "send",
+      "channel": {
+        "$ref": "#/channels/atpx_processed_nmea_dbt_sender"
+      }
+    },
+    "send_dpt_envelope": {
+      "action": "send",
+      "channel": {
+        "$ref": "#/channels/atpx_processed_nmea_dpt_sender"
+      }
+    },
+    "send_fec_envelope": {
+      "action": "send",
+      "channel": {
+        "$ref": "#/channels/atpx_processed_nmea_fec_sender"
+      }
+    },
+    "send_gga_envelope": {
+      "action": "send",
+      "channel": {
+        "$ref": "#/channels/atpx_processed_nmea_gga_sender"
+      }
+    },
+    "send_gll_envelope": {
+      "action": "send",
+      "channel": {
+        "$ref": "#/channels/atpx_processed_nmea_gll_sender"
+      }
+    },
+    "send_hdt_envelope": {
+      "action": "send",
+      "channel": {
+        "$ref": "#/channels/atpx_processed_nmea_hdt_sender"
+      }
+    },
+    "send_pos_envelope": {
+      "action": "send",
+      "channel": {
+        "$ref": "#/channels/atpx_processed_nmea_pos_sender"
+      }
+    },
+    "send_rmc_envelope": {
+      "action": "send",
+      "channel": {
+        "$ref": "#/channels/atpx_processed_nmea_rmc_sender"
+      }
+    },
+    "send_rot_envelope": {
+      "action": "send",
+      "channel": {
+        "$ref": "#/channels/atpx_processed_nmea_rot_sender"
+      }
+    },
+    "send_vbw_envelope": {
+      "action": "send",
+      "channel": {
+        "$ref": "#/channels/atpx_processed_nmea_vbw_sender"
+      }
+    },
+    "send_vhw_envelope": {
+      "action": "send",
+      "channel": {
+        "$ref": "#/channels/atpx_processed_nmea_vhw_sender"
+      }
+    },
+    "send_vlw_envelope": {
+      "action": "send",
+      "channel": {
+        "$ref": "#/channels/atpx_processed_nmea_vlw_sender"
+      }
+    },
+    "send_vtg_envelope": {
+      "action": "send",
+      "channel": {
+        "$ref": "#/channels/atpx_processed_nmea_vtg_sender"
+      }
+    },
+    "send_zda_envelope": {
+      "action": "send",
+      "channel": {
+        "$ref": "#/channels/atpx_processed_nmea_zda_sender"
+      }
+    }
+  }
+}

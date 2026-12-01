@@ -4,6 +4,7 @@ on:
     paths:
       - packages/py/zero-modbus-bridge/**
       - zero-hull-temperature/**
+      - specs/hull-temperature.json
       - docker-compose.yml
       - hass/**
       - hasura/**
@@ -17,6 +18,7 @@ on:
     paths:
       - packages/py/zero-modbus-bridge/**
       - zero-hull-temperature/**
+      - specs/hull-temperature.json
       - docker-compose.yml
       - hass/**
       - hasura/**
@@ -43,6 +45,9 @@ jobs:
       - run: uv sync --locked
         working-directory: zero-hull-temperature
       - run: just check_static
+        working-directory: zero-hull-temperature
+      - name: Check that specs/hull-temperature.json is up to date
+        run: just check_spec
         working-directory: zero-hull-temperature
       - name: Create .env file from secret in root for services
         run: |
