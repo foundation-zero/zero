@@ -18,12 +18,12 @@ const formatCurrent = formatNumber(0, { useGrouping: false });
 
     <PropertyList variant="filled">
       <PropertyLine
-        v-for="{ circuit, source } in CIRCUIT_LOADS"
+        v-for="{ circuit, current } in CIRCUIT_LOADS"
         :key="circuit"
       >
         <PropertyLabel>{{ t(`circuits.${circuit}`) }}</PropertyLabel>
         <PropertyValue class="ml-auto w-24.5 flex-none justify-center">
-          <SensorValue :source="source">
+          <SensorValue :source="current">
             <FieldRenderer.Number
               :unit="tUnits('ampere')"
               :format="formatCurrent"

@@ -3,20 +3,27 @@ import { SensorComponentType } from "@/modules/thrapp/types/thrs";
 import { RiCheckLine } from "@remixicon/vue";
 
 /**
- * The battery totals and circuit currents are not in the specs yet (ZERO-2782), so they read from
- * THRS placeholder fields until the backend serves them.
+ * The battery totals and circuit currents are not in the specs yet (ZERO-2782), so each value reads
+ * from its own THRS placeholder field. Wiring a value means giving it a real source and passing the
+ * field it shows to its `SensorValue`, since a source's default field is not that value.
  */
-export const BATTERIES_SOURCE = getField(
-  SensorComponentType.PropulsionDrive,
-  "propulsionDrive",
-  "placeholder",
-);
+const batteryPlaceholder = () =>
+  getField(SensorComponentType.PropulsionDrive, "propulsionDrive", "placeholder");
+const circuitPlaceholder = () =>
+  getField(SensorComponentType.Ugrid, "dcAcConverter", "placeholder");
+
+export const BATTERY_SOURCES = {
+  chargingState: batteryPlaceholder(),
+  stateOfCharge: batteryPlaceholder(),
+  energy: batteryPlaceholder(),
+  timeToFull: batteryPlaceholder(),
+};
 
 export const CIRCUIT_LOADS = [
-  { circuit: "dc700", source: getField(SensorComponentType.Ugrid, "dcAcConverter", "placeholder") },
-  { circuit: "ac400", source: getField(SensorComponentType.Ugrid, "dcAcConverter", "placeholder") },
-  { circuit: "dc350", source: getField(SensorComponentType.Ugrid, "dcAcConverter", "placeholder") },
-  { circuit: "dc24", source: getField(SensorComponentType.Ugrid, "dcAcConverter", "placeholder") },
+  { circuit: "dc700", current: circuitPlaceholder() },
+  { circuit: "ac400", current: circuitPlaceholder() },
+  { circuit: "dc350", current: circuitPlaceholder() },
+  { circuit: "dc24", current: circuitPlaceholder() },
 ] as const;
 
 /** The battery bank as designed: 4.8 MWh, of which the lowest 15% is kept in reserve. */
