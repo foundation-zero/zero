@@ -25,8 +25,9 @@ Use the vocabulary of [`GLOSSARY.md`](../../../GLOSSARY.md). Commands run from
 
 - `io.py`: Sensor values, Control values, simulation inputs and outputs. One
   field per Component, annotated with its yard tag and component type. Values
-  derived from other fields are `@computed_field`s; assigning to one is silently
-  discarded.
+  derived from other fields are read-only `@computed_field`s, rebuilt on every
+  read: assigning to one raises and writing into the value it returns is lost.
+  Set the fields it derives from.
 - `state.py`: the Control mode, the Parameters and the Controller state.
 - `control.py`: the `Control` implementation, the alarms and the
   `<MODULE>_MODULE_DESCRIPTION` that `runtime/descriptions/simulation.py`
@@ -48,8 +49,9 @@ deterministic and lets an hour of plant time run in seconds.
 
 ## Control modes
 
-Each module declares its modes as a `StateChart` (python-statemachine) next to
-its control class, with the control as the model:
+A module with modes declares them as a `StateChart` (python-statemachine) next
+to its control class, with the control as the model. `consumers` has none, and
+the `dc` and `pvt` modes combine those of their helper controls' machines:
 
 ```python
 class _ConvertersStateMachine(StateChart["ConvertersControl"]):
@@ -80,7 +82,7 @@ class _ConvertersStateMachine(StateChart["ConvertersControl"]):
   actions**: the first outputs are the Initial values. A self-transition does
   run exit and enter again.
 - The mode is stored in the control's `_state` and published through its `mode`
-  property.
+  property; a parent with helper controls builds its `mode` from theirs.
 
 Order inside `control()` matters: the event fires first, then the per-tick
 logic runs in the new mode. Per-tick logic that writes a value an enter action
@@ -92,7 +94,8 @@ just set overwrites it in the same tick.
 limits as values or as getters; pass getters reading `self._parameters` so a
 Parameter change applies on the next tick.
 
-- A controller is enabled and disabled by mode enter and exit actions.
+- A controller that runs in some modes only is enabled and disabled by their
+  enter and exit actions; one that always runs is enabled in `__init__`.
   `enable()` on an enabled controller raises, as does `disable()` on a disabled
   one, so every path into a mode must leave it in the state the mode expects.
 - A disabled controller, or one called with `None` as measurement, returns its
@@ -175,9 +178,11 @@ constructing the control with a clock the test advances, as in
 `tests/modules/dhw/test_control.py`.
 
 Each module's `test_simulation.py` drives every FMU input to an absurd value
-and expects the simulation to fail. It only tests something when the loops
-circulate (pumps on, valves open) and the expected exception is narrowed to
-`(ValidationError, FMICallException)`.
+and expects the simulation to fail; inputs the FMU tolerates are listed in the
+`ignore` of `simulator_input_field_setters` with the reason. It only tests
+something when the loops circulate (pumps on, valves open) and the expected
+exception is narrowed to `(ValidationError, FMICallException)`; some modules
+still expect a bare `Exception`.
 
 ## Before handing over
 
