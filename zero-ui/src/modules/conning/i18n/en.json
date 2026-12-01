@@ -11,6 +11,24 @@
       "rudderAngle": "Rudder angle",
       "heel": "Heel",
       "sailing": "Sailing"
+    },
+    "energy": {
+      "batteries": "Batteries",
+      "stateOfCharge": "State of charge",
+      "soc": "SOC",
+      "timeToFull": "Time to full",
+      "chargingStates": {
+        "charging": "Charging",
+        "discharging": "Discharging",
+        "idle": "Idle"
+      },
+      "circuitLoads": "Circuit loads",
+      "circuits": {
+        "dc700": "700 Volt DC",
+        "ac400": "400 Volt AC",
+        "dc350": "350 Volt DC",
+        "dc24": "24 Volt DC"
+      }
     }
   }
 }
