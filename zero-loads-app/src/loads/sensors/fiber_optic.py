@@ -51,7 +51,8 @@ class FiberOptic(LoadsModel):
     mizzen_forestay: Annotated[
         Load,
         VariableMeta(display_name="Forestay", scale_min=0, scale_max=31, unit="tonne"),
-    ] = 0
+        Field(validation_alias="mz-rigging-load-forestay"),
+    ]
     main_mast_bending_moment_fore_aft_s1: Annotated[
         float,
         VariableMeta(display_name="S1", unit="T.m", type="actual"),
@@ -1812,6 +1813,11 @@ class FiberOptic(LoadsModel):
         VariableMeta(display_name="V1 SB", unit="um/m", type="actual"),
         Field(validation_alias="mz-rigging-strain-v1-stbd"),
     ]
+    mizzen_rigging_strain_forestay: Annotated[
+        float,
+        VariableMeta(display_name="Forestay", unit="um/m", type="actual"),
+        Field(validation_alias="mz-rigging-strain-forestay"),
+    ]
     mizzen_rigging_sum_load_v1_port: Annotated[
         float,
         VariableMeta(display_name="V1 PT", unit="tonne", type="actual"),
@@ -1911,4 +1917,9 @@ class FiberOptic(LoadsModel):
         float,
         VariableMeta(display_name="V1 SB", unit="degC", type="actual"),
         Field(validation_alias="mz-rigging-temperature-v1-stbd"),
+    ]
+    mizzen_rigging_temperature_forestay: Annotated[
+        float,
+        VariableMeta(display_name="Forestay", unit="degC", type="actual"),
+        Field(validation_alias="mz-rigging-temperature-forestay"),
     ]

@@ -879,7 +879,9 @@ async def test_fiber_optics_actual(async_client: AsyncClient, mqtt_client_send):
         json={
             "query": """
             query {
-                variables(variables: ["fiber-optic-main-v1-ps"]) {
+                variables(
+                    variables: ["fiber-optic-main-v1-ps", "fiber-optic-mizzen-forestay"]
+                ) {
                     id
                     variable {
                         id
@@ -911,7 +913,19 @@ async def test_fiber_optics_actual(async_client: AsyncClient, mqtt_client_send):
                         "id": "fiber-optic-main-v1-ps",
                         "value": fo_payload["mm-rigging-load-v1-port"],
                     },
-                }
+                },
+                {
+                    "id": "fiber-optic-mizzen-forestay",
+                    "variable": {
+                        "id": "fiber-optic-mizzen-forestay",
+                        "name": "Forestay",
+                        "unit": "tonne",
+                    },
+                    "actual": {
+                        "id": "fiber-optic-mizzen-forestay",
+                        "value": fo_payload["mz-rigging-load-forestay"],
+                    },
+                },
             ]
         }
     }
