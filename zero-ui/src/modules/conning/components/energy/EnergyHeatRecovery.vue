@@ -16,7 +16,6 @@ import {
   HEAT_STORAGE_CAPACITY,
   HEAT_STORAGE_RESERVE,
 } from "./energy.consts";
-import { formatScaleNumber, formatSignedPower } from "./energy.utils";
 
 const t = tScoped("conning.energy");
 </script>
@@ -46,13 +45,13 @@ const t = tScoped("conning.energy");
           <LevelBarLabel :at="HEAT_STORAGE_RESERVE">
             <FieldRenderer.Energy
               :value="HEAT_STORAGE_RESERVE * HEAT_STORAGE_CAPACITY"
-              :format="formatScaleNumber"
+              :format-options="{ maximumFractionDigits: 2 }"
             />
           </LevelBarLabel>
           <LevelBarLabel :at="1">
             <FieldRenderer.Energy
               :value="HEAT_STORAGE_CAPACITY"
-              :format="formatScaleNumber"
+              :format-options="{ maximumFractionDigits: 2 }"
             />
           </LevelBarLabel>
         </LevelBarLabels>
@@ -86,7 +85,7 @@ const t = tScoped("conning.energy");
       </LevelBarStack>
       <LevelBarValues class="w-18.25 items-center text-base leading-4 font-bold">
         <SensorValue :source="HEAT_RECOVERY_SOURCES.power">
-          <FieldRenderer.Power :format="formatSignedPower" />
+          <FieldRenderer.Power :format-options="{ signDisplay: 'exceptZero' }" />
         </SensorValue>
       </LevelBarValues>
     </LevelBarRow>

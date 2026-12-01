@@ -19,7 +19,6 @@ import {
   LevelBarValues,
 } from "../level-bar";
 import { POWER_GROUPS, POWER_MAX, POWER_SOURCES } from "./energy.consts";
-import { formatScaleNumber, formatSignedPower } from "./energy.utils";
 
 const t = tScoped("conning.energy");
 </script>
@@ -60,7 +59,7 @@ const t = tScoped("conning.energy");
                 <template #value>
                   <FieldRenderer.Power
                     :value="0"
-                    :format="formatScaleNumber"
+                    :format-options="{ maximumFractionDigits: 2 }"
                   />
                 </template>
               </i18n-t>
@@ -73,7 +72,7 @@ const t = tScoped("conning.energy");
                 <template #value>
                   <FieldRenderer.Power
                     :value="POWER_MAX"
-                    :format="formatScaleNumber"
+                    :format-options="{ maximumFractionDigits: 2 }"
                   />
                 </template>
               </i18n-t>
@@ -90,15 +89,15 @@ const t = tScoped("conning.energy");
           <SensorValue :source="POWER_SOURCES.net">
             <FieldRenderer.Power
               class="text-base leading-4 font-medium"
-              :format="formatSignedPower"
+              :format-options="{ signDisplay: 'exceptZero' }"
             />
           </SensorValue>
           <div class="text-muted-foreground flex flex-col gap-0.5 text-xs leading-3">
             <SensorValue :source="POWER_SOURCES.consumption">
-              <FieldRenderer.Power :format="formatSignedPower" />
+              <FieldRenderer.Power :format-options="{ signDisplay: 'exceptZero' }" />
             </SensorValue>
             <SensorValue :source="POWER_SOURCES.generation">
-              <FieldRenderer.Power :format="formatSignedPower" />
+              <FieldRenderer.Power :format-options="{ signDisplay: 'exceptZero' }" />
             </SensorValue>
           </div>
         </LevelBarValues>
@@ -129,7 +128,7 @@ const t = tScoped("conning.energy");
             class="h-7 w-16 items-center justify-center text-sm leading-3.5 font-semibold"
           >
             <SensorValue :source="power">
-              <FieldRenderer.Power :format="formatSignedPower" />
+              <FieldRenderer.Power :format-options="{ signDisplay: 'exceptZero' }" />
             </SensorValue>
           </LevelBarValues>
         </LevelBarRow>

@@ -18,7 +18,6 @@ import {
 import { PropertyLabel, PropertyLine, PropertyList, PropertyValue } from "../property-list";
 import BatteryChargingBadge from "./BatteryChargingBadge.vue";
 import { BATTERY_CAPACITY, BATTERY_RESERVE, BATTERY_SOURCES } from "./energy.consts";
-import { formatScaleNumber } from "./energy.utils";
 
 const t = tScoped("conning.energy");
 </script>
@@ -52,13 +51,13 @@ const t = tScoped("conning.energy");
           <LevelBarLabel :at="BATTERY_RESERVE">
             <FieldRenderer.Energy
               :value="BATTERY_RESERVE * BATTERY_CAPACITY"
-              :format="formatScaleNumber"
+              :format-options="{ maximumFractionDigits: 2 }"
             />
           </LevelBarLabel>
           <LevelBarLabel :at="1">
             <FieldRenderer.Energy
               :value="BATTERY_CAPACITY"
-              :format="formatScaleNumber"
+              :format-options="{ maximumFractionDigits: 2 }"
             />
           </LevelBarLabel>
         </LevelBarLabels>
