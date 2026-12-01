@@ -7,6 +7,7 @@ import {
   ControlValues,
   ParameterDefinitionMap,
   ParametersType,
+  ParameterType,
   SensorComponentType,
   SensorDefinitionMap,
 } from "@/modules/thrapp/types/thrs";
@@ -67,6 +68,11 @@ export interface MimicDataProvider {
   setParameter: <Type extends ParametersType, Module extends keyof ThrsDefinitions>(
     prop: ModuleField<Type, Module>,
     value: ParameterDefinitionMap[Type],
+  ) => Promise<void>;
+  /** Sets several of a module's parameters at once, keeping the others. */
+  setParameters: (
+    module: keyof ThrsDefinitions,
+    values: Record<string, ParameterType>,
   ) => Promise<void>;
   // setControllerState: <
   //   Type extends ControllerStateComponentType,

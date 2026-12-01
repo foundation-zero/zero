@@ -14,7 +14,7 @@ provideHideEditorIfNotEditable(false);
   <Parameters.Root>
     <Parameters.Header>
       {{ t("adsorption.title") }}
-      <Parameters.ResetButton />
+      <Parameters.ResetButton module="adsorption" />
     </Parameters.Header>
     <AdsorptionSettings />
   </Parameters.Root>
