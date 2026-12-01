@@ -452,6 +452,7 @@
         "closed": "Closed",
         "mode": "Mode",
         "heatExchange": "Heat exchange",
+        "heatGeneration": "Heat generation",
         "thisCircuit": "This circuit",
         "exchangeCircuit": "Exchange circuit",
         "connectingCircuit": "Connecting circuit",

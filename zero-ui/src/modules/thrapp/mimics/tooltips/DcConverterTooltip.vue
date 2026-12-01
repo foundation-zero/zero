@@ -85,8 +85,11 @@ const { currentRoute } = useRouter();
         </RouterLink>
       </TooltipListItem>
 
-      <TooltipListHeader>{{ labels("heatExchange") }}</TooltipListHeader>
-      <Partials.ExchangeCircuit :source="sensors.heatTransfer" />
+      <TooltipListHeader>{{ labels("heatGeneration") }}</TooltipListHeader>
+      <Partials.ExchangeCircuit
+        :source="sensors.heatTransfer"
+        heat-label="heatGeneration"
+      />
     </TooltipList>
 
     <TooltipList>
