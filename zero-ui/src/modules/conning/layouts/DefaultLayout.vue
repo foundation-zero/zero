@@ -7,7 +7,7 @@ import { ZeroBanner } from "@/modules/common/components/navigation";
     <header class="shrink-0">
       <ZeroBanner />
     </header>
-    <main class="flex min-h-0 flex-1 flex-col">
+    <main class="flex min-h-0 flex-1 flex-col overflow-auto">
       <Suspense>
         <slot />
       </Suspense>

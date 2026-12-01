@@ -3,7 +3,12 @@ import { tScoped } from "@common/lib/utils";
 import { MockProvider } from "@/modules/thrapp/mimics/providers";
 import { RiFlashlightLine, RiSailboatLine } from "@remixicon/vue";
 import { ConningCard, ConningCardTitle } from "../components/conning-card";
-import { EnergyBatteries, EnergyCircuitLoads } from "../components/energy";
+import {
+  EnergyBatteries,
+  EnergyCircuitLoads,
+  EnergyHeatRecovery,
+  EnergyPower,
+} from "../components/energy";
 import { SectionPlaceholder } from "../components/section-placeholder";
 
 const t = tScoped("conning.sections");
@@ -12,8 +17,11 @@ const t = tScoped("conning.sections");
 <template>
   <!-- Nothing the page shows is served yet, so its placeholder sources read from the mock. -->
   <MockProvider>
-    <!-- Designed for the 1920 × 1080 kiosk: the side columns keep their size, the ship takes the rest. -->
-    <div class="grid min-h-0 flex-1 grid-cols-[360px_160px_minmax(0,1fr)_160px_360px] gap-4 p-6">
+    <!--
+      Designed for the 1920 × 1080 kiosk: the side columns keep their size, the ship takes the rest.
+      A card never gets shorter than its content; on a lower screen the page scrolls instead.
+    -->
+    <div class="grid flex-1 grid-cols-[360px_160px_minmax(0,1fr)_160px_360px] gap-4 p-6">
       <ConningCard size="lg">
         <ConningCardTitle>
           <RiFlashlightLine />
@@ -21,6 +29,8 @@ const t = tScoped("conning.sections");
         </ConningCardTitle>
         <EnergyBatteries />
         <EnergyCircuitLoads />
+        <EnergyPower />
+        <EnergyHeatRecovery />
       </ConningCard>
 
       <div class="flex flex-col justify-center gap-[100px]">

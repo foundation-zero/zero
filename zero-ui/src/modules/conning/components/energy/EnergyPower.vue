@@ -1,0 +1,120 @@
+<script setup lang="ts">
+import { tScoped } from "@common/lib/utils";
+import { SensorValue } from "@/modules/thrapp/mimics/providers";
+import { FieldRenderer } from "@/modules/thrapp/mimics/renderers";
+import {
+  ConningCardGroup,
+  ConningCardGroupTitle,
+  ConningCardSection,
+  ConningCardSectionTitle,
+} from "../conning-card";
+import {
+  LevelBar,
+  LevelBarLabel,
+  LevelBarLabels,
+  LevelBarLegend,
+  LevelBarLegendItem,
+  LevelBarRow,
+  LevelBarStack,
+  LevelBarValues,
+} from "../level-bar";
+import { POWER_GROUPS, POWER_MAX_KW, POWER_SOURCES } from "./energy.consts";
+import { formatScaleValue, formatSignedPower } from "./energy.utils";
+
+const t = tScoped("conning.energy");
+const tUnits = tScoped("units");
+</script>
+
+<template>
+  <ConningCardSection class="gap-6">
+    <div class="flex flex-col gap-2">
+      <ConningCardSectionTitle>{{ t("power") }}</ConningCardSectionTitle>
+
+      <LevelBarRow>
+        <LevelBarStack class="gap-2">
+          <SensorValue :source="POWER_SOURCES.net">
+            <LevelBar
+              :aria-label="t('net')"
+              scale="netto"
+            />
+          </SensorValue>
+          <SensorValue :source="POWER_SOURCES.consumption">
+            <LevelBar
+              :aria-label="t('consumption')"
+              scale="consumption"
+              size="sm"
+            />
+          </SensorValue>
+          <SensorValue :source="POWER_SOURCES.generation">
+            <LevelBar
+              :aria-label="t('generation')"
+              scale="generation"
+              size="sm"
+            />
+          </SensorValue>
+          <LevelBarLabels>
+            <LevelBarLabel :at="0">
+              {{ t("minOf", { value: formatScaleValue(0, tUnits("kilowatt")) }) }}
+            </LevelBarLabel>
+            <LevelBarLabel :at="1">
+              {{ t("maxOf", { value: formatScaleValue(POWER_MAX_KW, tUnits("kilowatt")) }) }}
+            </LevelBarLabel>
+          </LevelBarLabels>
+          <LevelBarLegend>
+            <LevelBarLegendItem scale="netto">{{ t("net") }}</LevelBarLegendItem>
+            <LevelBarLegendItem scale="consumption">{{ t("consumption") }}</LevelBarLegendItem>
+            <LevelBarLegendItem scale="generation">{{ t("generation") }}</LevelBarLegendItem>
+          </LevelBarLegend>
+        </LevelBarStack>
+
+        <LevelBarValues class="w-16 items-start gap-1 self-start">
+          <SensorValue :source="POWER_SOURCES.net">
+            <FieldRenderer.Power
+              class="text-base leading-4 font-medium"
+              :format="formatSignedPower"
+            />
+          </SensorValue>
+          <div class="text-muted-foreground flex flex-col gap-0.5 text-xs leading-3">
+            <SensorValue :source="POWER_SOURCES.consumption">
+              <FieldRenderer.Power :format="formatSignedPower" />
+            </SensorValue>
+            <SensorValue :source="POWER_SOURCES.generation">
+              <FieldRenderer.Power :format="formatSignedPower" />
+            </SensorValue>
+          </div>
+        </LevelBarValues>
+      </LevelBarRow>
+    </div>
+
+    <div class="flex flex-col gap-2">
+      <ConningCardGroup
+        v-for="{ group, scale, power } in POWER_GROUPS"
+        :key="group"
+      >
+        <ConningCardGroupTitle>{{ t(`powerGroups.${group}`) }}</ConningCardGroupTitle>
+        <LevelBarRow>
+          <LevelBarStack>
+            <SensorValue :source="power">
+              <LevelBar
+                :aria-label="t(`powerGroups.${group}`)"
+                :scale="scale"
+                size="sm"
+              />
+            </SensorValue>
+            <LevelBarLabels>
+              <LevelBarLabel :at="0">{{ t("min") }}</LevelBarLabel>
+              <LevelBarLabel :at="1">{{ t("max") }}</LevelBarLabel>
+            </LevelBarLabels>
+          </LevelBarStack>
+          <LevelBarValues
+            class="h-7 w-16 items-center justify-center text-sm leading-3.5 font-semibold"
+          >
+            <SensorValue :source="power">
+              <FieldRenderer.Power :format="formatSignedPower" />
+            </SensorValue>
+          </LevelBarValues>
+        </LevelBarRow>
+      </ConningCardGroup>
+    </div>
+  </ConningCardSection>
+</template>
