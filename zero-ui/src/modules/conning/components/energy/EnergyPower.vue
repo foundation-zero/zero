@@ -51,19 +51,8 @@ const t = tScoped("conning.energy");
             />
           </SensorValue>
           <LevelBarLabels>
-            <LevelBarLabel :at="0">
-              <i18n-t
-                keypath="conning.energy.minOf"
-                scope="global"
-              >
-                <template #value>
-                  <FieldRenderer.Power
-                    :value="0"
-                    :format-options="{ maximumFractionDigits: 2 }"
-                  />
-                </template>
-              </i18n-t>
-            </LevelBarLabel>
+            <!-- Zero needs no unit, as on the other scales; a renderer would call it 0 W. -->
+            <LevelBarLabel :at="0">{{ t("minOf", { value: 0 }) }}</LevelBarLabel>
             <LevelBarLabel :at="1">
               <i18n-t
                 keypath="conning.energy.maxOf"
