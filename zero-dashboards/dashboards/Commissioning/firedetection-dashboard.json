@@ -73,7 +73,7 @@
         "kind": "Panel",
         "spec": {
           "title": "Alarms",
-          "description": "Per time bucket: true when the signal was true at any moment in that bucket. All three are shown as the inverse of their inputs, which are on almost all the time in normal operation. Only the aux. system emergency supply input is documented as on while the supply is present (Eekels AB V3.3 p.1452); the polarity of the other two is not documented.",
+          "description": "Per time bucket: true when the signal was true at any moment in that bucket. All three are shown as the inverse of their inputs, which are on almost all the time in normal operation. Only the aux. system emergency supply input is documented as on while the supply is present (Eekels AB V3.3 p.1452); the polarity of the other two is not documented. Grey: no value received in that interval.",
           "links": [],
           "data": {
             "kind": "QueryGroup",
@@ -95,7 +95,7 @@
                         "pluginVersion": "2.1.4",
                         "queryType": "table",
                         "rawQuery": true,
-                        "rawSql": "SELECT date_bin('$__interval', timestamp, TIMESTAMP '1970-01-01') AS time,\n  max(NOT muster__value) AS \"Fire detection\",\n  max(NOT fire_door_power_supply_failure__value) AS \"Fire door power supply failure\",\n  max(NOT auxiliary_system_emergency_supply_failure__value) AS \"Aux. system emergency supply failure\"\nFROM public.marpower__fire_detection__general\nWHERE $__timeFilter(timestamp) \nGROUP BY 1 ORDER BY 1"
+                        "rawSql": "WITH g AS (\n  SELECT unnest(generate_series(date_bin('$__interval', CAST($__fromTime AS TIMESTAMP), TIMESTAMP '1970-01-01'), CAST($__toTime AS TIMESTAMP) - CAST(concat($__interval_ms, ' milliseconds') AS INTERVAL), CAST(concat($__interval_ms, ' milliseconds') AS INTERVAL))) AS time\n),\nq AS (\nSELECT date_bin('$__interval', timestamp, TIMESTAMP '1970-01-01') AS time,\n  max(NOT muster__value) AS \"Fire detection\",\n  max(NOT fire_door_power_supply_failure__value) AS \"Fire door power supply failure\",\n  max(NOT auxiliary_system_emergency_supply_failure__value) AS \"Aux. system emergency supply failure\"\nFROM public.marpower__fire_detection__general\nWHERE $__timeFilter(timestamp) \nGROUP BY 1\n)\nSELECT g.time, CASE WHEN coalesce(q.\"Fire detection\", CASE WHEN g.time < CAST($__fromTime AS TIMESTAMP) THEN LEAD(q.\"Fire detection\") OVER (ORDER BY g.time) END) IS NULL THEN 'No data' ELSE CAST(coalesce(q.\"Fire detection\", CASE WHEN g.time < CAST($__fromTime AS TIMESTAMP) THEN LEAD(q.\"Fire detection\") OVER (ORDER BY g.time) END) AS VARCHAR) END AS \"Fire detection\", CASE WHEN coalesce(q.\"Fire door power supply failure\", CASE WHEN g.time < CAST($__fromTime AS TIMESTAMP) THEN LEAD(q.\"Fire door power supply failure\") OVER (ORDER BY g.time) END) IS NULL THEN 'No data' ELSE CAST(coalesce(q.\"Fire door power supply failure\", CASE WHEN g.time < CAST($__fromTime AS TIMESTAMP) THEN LEAD(q.\"Fire door power supply failure\") OVER (ORDER BY g.time) END) AS VARCHAR) END AS \"Fire door power supply failure\", CASE WHEN coalesce(q.\"Aux. system emergency supply failure\", CASE WHEN g.time < CAST($__fromTime AS TIMESTAMP) THEN LEAD(q.\"Aux. system emergency supply failure\") OVER (ORDER BY g.time) END) IS NULL THEN 'No data' ELSE CAST(coalesce(q.\"Aux. system emergency supply failure\", CASE WHEN g.time < CAST($__fromTime AS TIMESTAMP) THEN LEAD(q.\"Aux. system emergency supply failure\") OVER (ORDER BY g.time) END) AS VARCHAR) END AS \"Aux. system emergency supply failure\"\nFROM g LEFT JOIN q ON q.time = g.time\nORDER BY 1"
                       }
                     },
                     "refId": "A",
@@ -105,7 +105,8 @@
               ],
               "transformations": [],
               "queryOptions": {
-                "maxDataPoints": 1000
+                "maxDataPoints": 1000,
+                "interval": "2m"
               }
             }
           },
@@ -158,6 +159,22 @@
                           "index": 1,
                           "text": "No",
                           "color": "transparent"
+                        },
+                        "No data": {
+                          "text": "No data",
+                          "color": "#646464",
+                          "index": 98
+                        }
+                      }
+                    },
+                    {
+                      "type": "special",
+                      "options": {
+                        "match": "null",
+                        "result": {
+                          "text": "No data",
+                          "color": "#646464",
+                          "index": 99
                         }
                       }
                     }
@@ -345,7 +362,7 @@
         "kind": "Panel",
         "spec": {
           "title": "Status",
-          "description": "Per time bucket: true when the signal was true at any moment in that bucket.",
+          "description": "Per time bucket: true when the signal was true at any moment in that bucket. Grey: no value received in that interval.",
           "links": [],
           "data": {
             "kind": "QueryGroup",
@@ -367,7 +384,7 @@
                         "pluginVersion": "2.1.4",
                         "queryType": "table",
                         "rawQuery": true,
-                        "rawSql": "SELECT date_bin('$__interval', timestamp, TIMESTAMP '1970-01-01') AS time,\n  max(fire_doors_release__value) AS \"Fire doors release\"\nFROM public.marpower__fire_detection__general\nWHERE $__timeFilter(timestamp) \nGROUP BY 1 ORDER BY 1"
+                        "rawSql": "WITH g AS (\n  SELECT unnest(generate_series(date_bin('$__interval', CAST($__fromTime AS TIMESTAMP), TIMESTAMP '1970-01-01'), CAST($__toTime AS TIMESTAMP) - CAST(concat($__interval_ms, ' milliseconds') AS INTERVAL), CAST(concat($__interval_ms, ' milliseconds') AS INTERVAL))) AS time\n),\nq AS (\nSELECT date_bin('$__interval', timestamp, TIMESTAMP '1970-01-01') AS time,\n  max(fire_doors_release__value) AS \"Fire doors release\"\nFROM public.marpower__fire_detection__general\nWHERE $__timeFilter(timestamp) \nGROUP BY 1\n)\nSELECT g.time, CASE WHEN coalesce(q.\"Fire doors release\", CASE WHEN g.time < CAST($__fromTime AS TIMESTAMP) THEN LEAD(q.\"Fire doors release\") OVER (ORDER BY g.time) END) IS NULL THEN 'No data' ELSE CAST(coalesce(q.\"Fire doors release\", CASE WHEN g.time < CAST($__fromTime AS TIMESTAMP) THEN LEAD(q.\"Fire doors release\") OVER (ORDER BY g.time) END) AS VARCHAR) END AS \"Fire doors release\"\nFROM g LEFT JOIN q ON q.time = g.time\nORDER BY 1"
                       }
                     },
                     "refId": "A",
@@ -377,7 +394,8 @@
               ],
               "transformations": [],
               "queryOptions": {
-                "maxDataPoints": 1000
+                "maxDataPoints": 1000,
+                "interval": "2m"
               }
             }
           },
@@ -430,6 +448,22 @@
                           "index": 1,
                           "text": "No",
                           "color": "transparent"
+                        },
+                        "No data": {
+                          "text": "No data",
+                          "color": "#646464",
+                          "index": 98
+                        }
+                      }
+                    },
+                    {
+                      "type": "special",
+                      "options": {
+                        "match": "null",
+                        "result": {
+                          "text": "No data",
+                          "color": "#646464",
+                          "index": 99
                         }
                       }
                     }
@@ -617,7 +651,7 @@
         "kind": "Panel",
         "spec": {
           "title": "Fire panel",
-          "description": "Per time bucket: true when the signal was true at any moment in that bucket.",
+          "description": "Per time bucket: true when the signal was true at any moment in that bucket. Grey: no value received in that interval.",
           "links": [],
           "data": {
             "kind": "QueryGroup",
@@ -639,7 +673,7 @@
                         "pluginVersion": "2.1.4",
                         "queryType": "table",
                         "rawQuery": true,
-                        "rawSql": "SELECT date_bin('$__interval', timestamp, TIMESTAMP '1970-01-01') AS time,\n  max(alarms__value) AS \"Common alarm\",\n  max(faults__value) AS \"Faults\",\n  max(disablements__value) AS \"Disablements\",\n  max(tests__value) AS \"Tests\",\n  max(testbit__value) AS \"Test bit\"\nFROM public.marpower__fire_detection__main_panel\nWHERE $__timeFilter(timestamp) \nGROUP BY 1 ORDER BY 1"
+                        "rawSql": "WITH g AS (\n  SELECT unnest(generate_series(date_bin('$__interval', CAST($__fromTime AS TIMESTAMP), TIMESTAMP '1970-01-01'), CAST($__toTime AS TIMESTAMP) - CAST(concat($__interval_ms, ' milliseconds') AS INTERVAL), CAST(concat($__interval_ms, ' milliseconds') AS INTERVAL))) AS time\n),\nq AS (\nSELECT date_bin('$__interval', timestamp, TIMESTAMP '1970-01-01') AS time,\n  max(alarms__value) AS \"Common alarm\",\n  max(faults__value) AS \"Faults\",\n  max(disablements__value) AS \"Disablements\",\n  max(tests__value) AS \"Tests\",\n  max(testbit__value) AS \"Test bit\"\nFROM public.marpower__fire_detection__main_panel\nWHERE $__timeFilter(timestamp) \nGROUP BY 1\n)\nSELECT g.time, CASE WHEN coalesce(q.\"Common alarm\", CASE WHEN g.time < CAST($__fromTime AS TIMESTAMP) THEN LEAD(q.\"Common alarm\") OVER (ORDER BY g.time) END) IS NULL THEN 'No data' ELSE CAST(coalesce(q.\"Common alarm\", CASE WHEN g.time < CAST($__fromTime AS TIMESTAMP) THEN LEAD(q.\"Common alarm\") OVER (ORDER BY g.time) END) AS VARCHAR) END AS \"Common alarm\", CASE WHEN coalesce(q.\"Faults\", CASE WHEN g.time < CAST($__fromTime AS TIMESTAMP) THEN LEAD(q.\"Faults\") OVER (ORDER BY g.time) END) IS NULL THEN 'No data' ELSE CAST(coalesce(q.\"Faults\", CASE WHEN g.time < CAST($__fromTime AS TIMESTAMP) THEN LEAD(q.\"Faults\") OVER (ORDER BY g.time) END) AS VARCHAR) END AS \"Faults\", CASE WHEN coalesce(q.\"Disablements\", CASE WHEN g.time < CAST($__fromTime AS TIMESTAMP) THEN LEAD(q.\"Disablements\") OVER (ORDER BY g.time) END) IS NULL THEN 'No data' ELSE CAST(coalesce(q.\"Disablements\", CASE WHEN g.time < CAST($__fromTime AS TIMESTAMP) THEN LEAD(q.\"Disablements\") OVER (ORDER BY g.time) END) AS VARCHAR) END AS \"Disablements\", CASE WHEN coalesce(q.\"Tests\", CASE WHEN g.time < CAST($__fromTime AS TIMESTAMP) THEN LEAD(q.\"Tests\") OVER (ORDER BY g.time) END) IS NULL THEN 'No data' ELSE CAST(coalesce(q.\"Tests\", CASE WHEN g.time < CAST($__fromTime AS TIMESTAMP) THEN LEAD(q.\"Tests\") OVER (ORDER BY g.time) END) AS VARCHAR) END AS \"Tests\", CASE WHEN coalesce(q.\"Test bit\", CASE WHEN g.time < CAST($__fromTime AS TIMESTAMP) THEN LEAD(q.\"Test bit\") OVER (ORDER BY g.time) END) IS NULL THEN 'No data' ELSE CAST(coalesce(q.\"Test bit\", CASE WHEN g.time < CAST($__fromTime AS TIMESTAMP) THEN LEAD(q.\"Test bit\") OVER (ORDER BY g.time) END) AS VARCHAR) END AS \"Test bit\"\nFROM g LEFT JOIN q ON q.time = g.time\nORDER BY 1"
                       }
                     },
                     "refId": "A",
@@ -649,7 +683,8 @@
               ],
               "transformations": [],
               "queryOptions": {
-                "maxDataPoints": 1000
+                "maxDataPoints": 1000,
+                "interval": "2m"
               }
             }
           },
@@ -702,6 +737,22 @@
                           "index": 1,
                           "text": "No",
                           "color": "transparent"
+                        },
+                        "No data": {
+                          "text": "No data",
+                          "color": "#646464",
+                          "index": 98
+                        }
+                      }
+                    },
+                    {
+                      "type": "special",
+                      "options": {
+                        "match": "null",
+                        "result": {
+                          "text": "No data",
+                          "color": "#646464",
+                          "index": 99
                         }
                       }
                     }
@@ -1035,7 +1086,7 @@
         "kind": "Panel",
         "spec": {
           "title": "Cabins",
-          "description": "Per device and time bucket, the worst flag seen: alarm, pre-alarm, fault, disabled, test. No data: the device published nothing in the selected time range.",
+          "description": "Per device and time bucket, the worst flag seen: alarm, pre-alarm, fault, disabled, test. No data: the device published nothing in the selected time range. Grey: no value received in that interval.",
           "links": [],
           "data": {
             "kind": "QueryGroup",
@@ -1057,7 +1108,7 @@
                         "pluginVersion": "2.1.4",
                         "queryType": "table",
                         "rawQuery": true,
-                        "rawSql": "WITH d AS (\nSELECT date_bin('$__interval', fire.ts, TIMESTAMP '1970-01-01') AS time,\n  meta.description,\n  max(CASE\n      WHEN fire.alarm__value THEN 5\n      WHEN fire.pre_alarm__value THEN 4\n      WHEN fire.fault__value THEN 3\n      WHEN fire.disabled__value THEN 2\n      WHEN fire.test__value THEN 1\n      ELSE 0 END) AS state\nFROM views.stg_marpower__fire_detection AS fire\nJOIN public.marpower__firedetection_metadata AS meta ON fire.topic = meta.topic\nWHERE fire.ts >= $__fromTime AND fire.ts <= $__toTime\n  AND meta.section = 'Accommodation' AND meta.room_or_area LIKE '%Cabin%'\nGROUP BY 1, 2\n)\nSELECT time, description, state FROM d\nUNION ALL\nSELECT t.time, meta.description, -1 AS state\nFROM public.marpower__firedetection_metadata AS meta\nCROSS JOIN (SELECT $__fromTime AS time UNION ALL SELECT $__toTime AS time) AS t\nWHERE meta.section = 'Accommodation' AND meta.room_or_area LIKE '%Cabin%'\n  AND meta.description NOT IN (SELECT description FROM d)\nORDER BY 2, 1"
+                        "rawSql": "WITH g AS (\n  SELECT unnest(generate_series(date_bin('$__interval', CAST($__fromTime AS TIMESTAMP), TIMESTAMP '1970-01-01'), CAST($__toTime AS TIMESTAMP) - CAST(concat($__interval_ms, ' milliseconds') AS INTERVAL), CAST(concat($__interval_ms, ' milliseconds') AS INTERVAL))) AS time\n),\nq AS (\nSELECT date_bin('$__interval', fire.ts, TIMESTAMP '1970-01-01') AS time,\n  meta.description,\n  max(CASE\n      WHEN fire.alarm__value THEN 5\n      WHEN fire.pre_alarm__value THEN 4\n      WHEN fire.fault__value THEN 3\n      WHEN fire.disabled__value THEN 2\n      WHEN fire.test__value THEN 1\n      ELSE 0 END) AS state\nFROM views.stg_marpower__fire_detection AS fire\nJOIN public.marpower__firedetection_metadata AS meta ON fire.topic = meta.topic\nWHERE fire.ts >= $__fromTime AND fire.ts <= $__toTime\n  AND meta.section = 'Accommodation' AND meta.room_or_area LIKE '%Cabin%'\nGROUP BY 1, 2\n),\ns AS (\n  SELECT meta.description FROM public.marpower__firedetection_metadata AS meta WHERE meta.section = 'Accommodation' AND meta.room_or_area LIKE '%Cabin%'\n)\nSELECT g.time, s.description, CASE WHEN coalesce(q.state, CASE WHEN g.time < CAST($__fromTime AS TIMESTAMP) THEN LEAD(q.state) OVER (PARTITION BY s.description ORDER BY g.time) END) IS NULL THEN 'No data' ELSE CAST(coalesce(q.state, CASE WHEN g.time < CAST($__fromTime AS TIMESTAMP) THEN LEAD(q.state) OVER (PARTITION BY s.description ORDER BY g.time) END) AS VARCHAR) END AS state\nFROM g CROSS JOIN s\nLEFT JOIN q ON q.time = g.time AND q.description = s.description\nORDER BY 2, 1"
                       }
                     },
                     "refId": "A",
@@ -1083,7 +1134,8 @@
                 }
               ],
               "queryOptions": {
-                "maxDataPoints": 500
+                "maxDataPoints": 500,
+                "interval": "1m"
               }
             }
           },
@@ -1161,6 +1213,22 @@
                           "index": 6,
                           "text": "No data",
                           "color": "#646464"
+                        },
+                        "No data": {
+                          "text": "No data",
+                          "color": "#646464",
+                          "index": 98
+                        }
+                      }
+                    },
+                    {
+                      "type": "special",
+                      "options": {
+                        "match": "null",
+                        "result": {
+                          "text": "No data",
+                          "color": "#646464",
+                          "index": 99
                         }
                       }
                     }
@@ -1403,7 +1471,7 @@
         "kind": "Panel",
         "spec": {
           "title": "Corridors",
-          "description": "Per device and time bucket, the worst flag seen: alarm, pre-alarm, fault, disabled, test. No data: the device published nothing in the selected time range.",
+          "description": "Per device and time bucket, the worst flag seen: alarm, pre-alarm, fault, disabled, test. No data: the device published nothing in the selected time range. Grey: no value received in that interval.",
           "links": [],
           "data": {
             "kind": "QueryGroup",
@@ -1425,7 +1493,7 @@
                         "pluginVersion": "2.1.4",
                         "queryType": "table",
                         "rawQuery": true,
-                        "rawSql": "WITH d AS (\nSELECT date_bin('$__interval', fire.ts, TIMESTAMP '1970-01-01') AS time,\n  meta.description,\n  max(CASE\n      WHEN fire.alarm__value THEN 5\n      WHEN fire.pre_alarm__value THEN 4\n      WHEN fire.fault__value THEN 3\n      WHEN fire.disabled__value THEN 2\n      WHEN fire.test__value THEN 1\n      ELSE 0 END) AS state\nFROM views.stg_marpower__fire_detection AS fire\nJOIN public.marpower__firedetection_metadata AS meta ON fire.topic = meta.topic\nWHERE fire.ts >= $__fromTime AND fire.ts <= $__toTime\n  AND meta.section = 'Accommodation' AND meta.room_or_area LIKE '%Corridor%'\nGROUP BY 1, 2\n)\nSELECT time, description, state FROM d\nUNION ALL\nSELECT t.time, meta.description, -1 AS state\nFROM public.marpower__firedetection_metadata AS meta\nCROSS JOIN (SELECT $__fromTime AS time UNION ALL SELECT $__toTime AS time) AS t\nWHERE meta.section = 'Accommodation' AND meta.room_or_area LIKE '%Corridor%'\n  AND meta.description NOT IN (SELECT description FROM d)\nORDER BY 2, 1"
+                        "rawSql": "WITH g AS (\n  SELECT unnest(generate_series(date_bin('$__interval', CAST($__fromTime AS TIMESTAMP), TIMESTAMP '1970-01-01'), CAST($__toTime AS TIMESTAMP) - CAST(concat($__interval_ms, ' milliseconds') AS INTERVAL), CAST(concat($__interval_ms, ' milliseconds') AS INTERVAL))) AS time\n),\nq AS (\nSELECT date_bin('$__interval', fire.ts, TIMESTAMP '1970-01-01') AS time,\n  meta.description,\n  max(CASE\n      WHEN fire.alarm__value THEN 5\n      WHEN fire.pre_alarm__value THEN 4\n      WHEN fire.fault__value THEN 3\n      WHEN fire.disabled__value THEN 2\n      WHEN fire.test__value THEN 1\n      ELSE 0 END) AS state\nFROM views.stg_marpower__fire_detection AS fire\nJOIN public.marpower__firedetection_metadata AS meta ON fire.topic = meta.topic\nWHERE fire.ts >= $__fromTime AND fire.ts <= $__toTime\n  AND meta.section = 'Accommodation' AND meta.room_or_area LIKE '%Corridor%'\nGROUP BY 1, 2\n),\ns AS (\n  SELECT meta.description FROM public.marpower__firedetection_metadata AS meta WHERE meta.section = 'Accommodation' AND meta.room_or_area LIKE '%Corridor%'\n)\nSELECT g.time, s.description, CASE WHEN coalesce(q.state, CASE WHEN g.time < CAST($__fromTime AS TIMESTAMP) THEN LEAD(q.state) OVER (PARTITION BY s.description ORDER BY g.time) END) IS NULL THEN 'No data' ELSE CAST(coalesce(q.state, CASE WHEN g.time < CAST($__fromTime AS TIMESTAMP) THEN LEAD(q.state) OVER (PARTITION BY s.description ORDER BY g.time) END) AS VARCHAR) END AS state\nFROM g CROSS JOIN s\nLEFT JOIN q ON q.time = g.time AND q.description = s.description\nORDER BY 2, 1"
                       }
                     },
                     "refId": "A",
@@ -1451,7 +1519,8 @@
                 }
               ],
               "queryOptions": {
-                "maxDataPoints": 500
+                "maxDataPoints": 500,
+                "interval": "1m"
               }
             }
           },
@@ -1529,6 +1598,22 @@
                           "index": 6,
                           "text": "No data",
                           "color": "#646464"
+                        },
+                        "No data": {
+                          "text": "No data",
+                          "color": "#646464",
+                          "index": 98
+                        }
+                      }
+                    },
+                    {
+                      "type": "special",
+                      "options": {
+                        "match": "null",
+                        "result": {
+                          "text": "No data",
+                          "color": "#646464",
+                          "index": 99
                         }
                       }
                     }
@@ -1771,7 +1856,7 @@
         "kind": "Panel",
         "spec": {
           "title": "Owner",
-          "description": "Per device and time bucket, the worst flag seen: alarm, pre-alarm, fault, disabled, test. No data: the device published nothing in the selected time range.",
+          "description": "Per device and time bucket, the worst flag seen: alarm, pre-alarm, fault, disabled, test. No data: the device published nothing in the selected time range. Grey: no value received in that interval.",
           "links": [],
           "data": {
             "kind": "QueryGroup",
@@ -1793,7 +1878,7 @@
                         "pluginVersion": "2.1.4",
                         "queryType": "table",
                         "rawQuery": true,
-                        "rawSql": "WITH d AS (\nSELECT date_bin('$__interval', fire.ts, TIMESTAMP '1970-01-01') AS time,\n  meta.description,\n  max(CASE\n      WHEN fire.alarm__value THEN 5\n      WHEN fire.pre_alarm__value THEN 4\n      WHEN fire.fault__value THEN 3\n      WHEN fire.disabled__value THEN 2\n      WHEN fire.test__value THEN 1\n      ELSE 0 END) AS state\nFROM views.stg_marpower__fire_detection AS fire\nJOIN public.marpower__firedetection_metadata AS meta ON fire.topic = meta.topic\nWHERE fire.ts >= $__fromTime AND fire.ts <= $__toTime\n  AND meta.section = 'Accommodation' AND meta.room_or_area LIKE '%Owner%' AND meta.room_or_area NOT LIKE '%Cabin%' AND meta.room_or_area NOT LIKE '%Corridor%'\nGROUP BY 1, 2\n)\nSELECT time, description, state FROM d\nUNION ALL\nSELECT t.time, meta.description, -1 AS state\nFROM public.marpower__firedetection_metadata AS meta\nCROSS JOIN (SELECT $__fromTime AS time UNION ALL SELECT $__toTime AS time) AS t\nWHERE meta.section = 'Accommodation' AND meta.room_or_area LIKE '%Owner%' AND meta.room_or_area NOT LIKE '%Cabin%' AND meta.room_or_area NOT LIKE '%Corridor%'\n  AND meta.description NOT IN (SELECT description FROM d)\nORDER BY 2, 1"
+                        "rawSql": "WITH g AS (\n  SELECT unnest(generate_series(date_bin('$__interval', CAST($__fromTime AS TIMESTAMP), TIMESTAMP '1970-01-01'), CAST($__toTime AS TIMESTAMP) - CAST(concat($__interval_ms, ' milliseconds') AS INTERVAL), CAST(concat($__interval_ms, ' milliseconds') AS INTERVAL))) AS time\n),\nq AS (\nSELECT date_bin('$__interval', fire.ts, TIMESTAMP '1970-01-01') AS time,\n  meta.description,\n  max(CASE\n      WHEN fire.alarm__value THEN 5\n      WHEN fire.pre_alarm__value THEN 4\n      WHEN fire.fault__value THEN 3\n      WHEN fire.disabled__value THEN 2\n      WHEN fire.test__value THEN 1\n      ELSE 0 END) AS state\nFROM views.stg_marpower__fire_detection AS fire\nJOIN public.marpower__firedetection_metadata AS meta ON fire.topic = meta.topic\nWHERE fire.ts >= $__fromTime AND fire.ts <= $__toTime\n  AND meta.section = 'Accommodation' AND meta.room_or_area LIKE '%Owner%' AND meta.room_or_area NOT LIKE '%Cabin%' AND meta.room_or_area NOT LIKE '%Corridor%'\nGROUP BY 1, 2\n),\ns AS (\n  SELECT meta.description FROM public.marpower__firedetection_metadata AS meta WHERE meta.section = 'Accommodation' AND meta.room_or_area LIKE '%Owner%' AND meta.room_or_area NOT LIKE '%Cabin%' AND meta.room_or_area NOT LIKE '%Corridor%'\n)\nSELECT g.time, s.description, CASE WHEN coalesce(q.state, CASE WHEN g.time < CAST($__fromTime AS TIMESTAMP) THEN LEAD(q.state) OVER (PARTITION BY s.description ORDER BY g.time) END) IS NULL THEN 'No data' ELSE CAST(coalesce(q.state, CASE WHEN g.time < CAST($__fromTime AS TIMESTAMP) THEN LEAD(q.state) OVER (PARTITION BY s.description ORDER BY g.time) END) AS VARCHAR) END AS state\nFROM g CROSS JOIN s\nLEFT JOIN q ON q.time = g.time AND q.description = s.description\nORDER BY 2, 1"
                       }
                     },
                     "refId": "A",
@@ -1819,7 +1904,8 @@
                 }
               ],
               "queryOptions": {
-                "maxDataPoints": 500
+                "maxDataPoints": 500,
+                "interval": "1m"
               }
             }
           },
@@ -1897,6 +1983,22 @@
                           "index": 6,
                           "text": "No data",
                           "color": "#646464"
+                        },
+                        "No data": {
+                          "text": "No data",
+                          "color": "#646464",
+                          "index": 98
+                        }
+                      }
+                    },
+                    {
+                      "type": "special",
+                      "options": {
+                        "match": "null",
+                        "result": {
+                          "text": "No data",
+                          "color": "#646464",
+                          "index": 99
                         }
                       }
                     }
@@ -2127,7 +2229,7 @@
         "kind": "Panel",
         "spec": {
           "title": "Lounges",
-          "description": "Per device and time bucket, the worst flag seen: alarm, pre-alarm, fault, disabled, test. No data: the device published nothing in the selected time range.",
+          "description": "Per device and time bucket, the worst flag seen: alarm, pre-alarm, fault, disabled, test. No data: the device published nothing in the selected time range. Grey: no value received in that interval.",
           "links": [],
           "data": {
             "kind": "QueryGroup",
@@ -2149,7 +2251,7 @@
                         "pluginVersion": "2.1.4",
                         "queryType": "table",
                         "rawQuery": true,
-                        "rawSql": "WITH d AS (\nSELECT date_bin('$__interval', fire.ts, TIMESTAMP '1970-01-01') AS time,\n  meta.description,\n  max(CASE\n      WHEN fire.alarm__value THEN 5\n      WHEN fire.pre_alarm__value THEN 4\n      WHEN fire.fault__value THEN 3\n      WHEN fire.disabled__value THEN 2\n      WHEN fire.test__value THEN 1\n      ELSE 0 END) AS state\nFROM views.stg_marpower__fire_detection AS fire\nJOIN public.marpower__firedetection_metadata AS meta ON fire.topic = meta.topic\nWHERE fire.ts >= $__fromTime AND fire.ts <= $__toTime\n  AND meta.section = 'Accommodation' AND (meta.room_or_area LIKE '%Lounge%' OR meta.room_or_area LIKE '%Salon%') AND meta.room_or_area NOT LIKE '%Cabin%' AND meta.room_or_area NOT LIKE '%Corridor%' AND meta.room_or_area NOT LIKE '%Crew%' AND meta.room_or_area NOT LIKE '%Owner%'\nGROUP BY 1, 2\n)\nSELECT time, description, state FROM d\nUNION ALL\nSELECT t.time, meta.description, -1 AS state\nFROM public.marpower__firedetection_metadata AS meta\nCROSS JOIN (SELECT $__fromTime AS time UNION ALL SELECT $__toTime AS time) AS t\nWHERE meta.section = 'Accommodation' AND (meta.room_or_area LIKE '%Lounge%' OR meta.room_or_area LIKE '%Salon%') AND meta.room_or_area NOT LIKE '%Cabin%' AND meta.room_or_area NOT LIKE '%Corridor%' AND meta.room_or_area NOT LIKE '%Crew%' AND meta.room_or_area NOT LIKE '%Owner%'\n  AND meta.description NOT IN (SELECT description FROM d)\nORDER BY 2, 1"
+                        "rawSql": "WITH g AS (\n  SELECT unnest(generate_series(date_bin('$__interval', CAST($__fromTime AS TIMESTAMP), TIMESTAMP '1970-01-01'), CAST($__toTime AS TIMESTAMP) - CAST(concat($__interval_ms, ' milliseconds') AS INTERVAL), CAST(concat($__interval_ms, ' milliseconds') AS INTERVAL))) AS time\n),\nq AS (\nSELECT date_bin('$__interval', fire.ts, TIMESTAMP '1970-01-01') AS time,\n  meta.description,\n  max(CASE\n      WHEN fire.alarm__value THEN 5\n      WHEN fire.pre_alarm__value THEN 4\n      WHEN fire.fault__value THEN 3\n      WHEN fire.disabled__value THEN 2\n      WHEN fire.test__value THEN 1\n      ELSE 0 END) AS state\nFROM views.stg_marpower__fire_detection AS fire\nJOIN public.marpower__firedetection_metadata AS meta ON fire.topic = meta.topic\nWHERE fire.ts >= $__fromTime AND fire.ts <= $__toTime\n  AND meta.section = 'Accommodation' AND (meta.room_or_area LIKE '%Lounge%' OR meta.room_or_area LIKE '%Salon%') AND meta.room_or_area NOT LIKE '%Cabin%' AND meta.room_or_area NOT LIKE '%Corridor%' AND meta.room_or_area NOT LIKE '%Crew%' AND meta.room_or_area NOT LIKE '%Owner%'\nGROUP BY 1, 2\n),\ns AS (\n  SELECT meta.description FROM public.marpower__firedetection_metadata AS meta WHERE meta.section = 'Accommodation' AND (meta.room_or_area LIKE '%Lounge%' OR meta.room_or_area LIKE '%Salon%') AND meta.room_or_area NOT LIKE '%Cabin%' AND meta.room_or_area NOT LIKE '%Corridor%' AND meta.room_or_area NOT LIKE '%Crew%' AND meta.room_or_area NOT LIKE '%Owner%'\n)\nSELECT g.time, s.description, CASE WHEN coalesce(q.state, CASE WHEN g.time < CAST($__fromTime AS TIMESTAMP) THEN LEAD(q.state) OVER (PARTITION BY s.description ORDER BY g.time) END) IS NULL THEN 'No data' ELSE CAST(coalesce(q.state, CASE WHEN g.time < CAST($__fromTime AS TIMESTAMP) THEN LEAD(q.state) OVER (PARTITION BY s.description ORDER BY g.time) END) AS VARCHAR) END AS state\nFROM g CROSS JOIN s\nLEFT JOIN q ON q.time = g.time AND q.description = s.description\nORDER BY 2, 1"
                       }
                     },
                     "refId": "A",
@@ -2175,7 +2277,8 @@
                 }
               ],
               "queryOptions": {
-                "maxDataPoints": 500
+                "maxDataPoints": 500,
+                "interval": "1m"
               }
             }
           },
@@ -2253,6 +2356,22 @@
                           "index": 6,
                           "text": "No data",
                           "color": "#646464"
+                        },
+                        "No data": {
+                          "text": "No data",
+                          "color": "#646464",
+                          "index": 98
+                        }
+                      }
+                    },
+                    {
+                      "type": "special",
+                      "options": {
+                        "match": "null",
+                        "result": {
+                          "text": "No data",
+                          "color": "#646464",
+                          "index": 99
                         }
                       }
                     }
@@ -2483,7 +2602,7 @@
         "kind": "Panel",
         "spec": {
           "title": "Rooms & storage",
-          "description": "Per device and time bucket, the worst flag seen: alarm, pre-alarm, fault, disabled, test. No data: the device published nothing in the selected time range.",
+          "description": "Per device and time bucket, the worst flag seen: alarm, pre-alarm, fault, disabled, test. No data: the device published nothing in the selected time range. Grey: no value received in that interval.",
           "links": [],
           "data": {
             "kind": "QueryGroup",
@@ -2505,7 +2624,7 @@
                         "pluginVersion": "2.1.4",
                         "queryType": "table",
                         "rawQuery": true,
-                        "rawSql": "WITH d AS (\nSELECT date_bin('$__interval', fire.ts, TIMESTAMP '1970-01-01') AS time,\n  meta.description,\n  max(CASE\n      WHEN fire.alarm__value THEN 5\n      WHEN fire.pre_alarm__value THEN 4\n      WHEN fire.fault__value THEN 3\n      WHEN fire.disabled__value THEN 2\n      WHEN fire.test__value THEN 1\n      ELSE 0 END) AS state\nFROM views.stg_marpower__fire_detection AS fire\nJOIN public.marpower__firedetection_metadata AS meta ON fire.topic = meta.topic\nWHERE fire.ts >= $__fromTime AND fire.ts <= $__toTime\n  AND meta.section = 'Accommodation' AND ( meta.room_or_area LIKE '%Storage%' OR meta.room_or_area LIKE '%Office%' OR meta.room_or_area LIKE '%Galley%' OR meta.room_or_area LIKE '%Laundry%' ) AND meta.room_or_area NOT LIKE '%Cabin%' AND meta.room_or_area NOT LIKE '%Corridor%'\nGROUP BY 1, 2\n)\nSELECT time, description, state FROM d\nUNION ALL\nSELECT t.time, meta.description, -1 AS state\nFROM public.marpower__firedetection_metadata AS meta\nCROSS JOIN (SELECT $__fromTime AS time UNION ALL SELECT $__toTime AS time) AS t\nWHERE meta.section = 'Accommodation' AND ( meta.room_or_area LIKE '%Storage%' OR meta.room_or_area LIKE '%Office%' OR meta.room_or_area LIKE '%Galley%' OR meta.room_or_area LIKE '%Laundry%' ) AND meta.room_or_area NOT LIKE '%Cabin%' AND meta.room_or_area NOT LIKE '%Corridor%'\n  AND meta.description NOT IN (SELECT description FROM d)\nORDER BY 2, 1"
+                        "rawSql": "WITH g AS (\n  SELECT unnest(generate_series(date_bin('$__interval', CAST($__fromTime AS TIMESTAMP), TIMESTAMP '1970-01-01'), CAST($__toTime AS TIMESTAMP) - CAST(concat($__interval_ms, ' milliseconds') AS INTERVAL), CAST(concat($__interval_ms, ' milliseconds') AS INTERVAL))) AS time\n),\nq AS (\nSELECT date_bin('$__interval', fire.ts, TIMESTAMP '1970-01-01') AS time,\n  meta.description,\n  max(CASE\n      WHEN fire.alarm__value THEN 5\n      WHEN fire.pre_alarm__value THEN 4\n      WHEN fire.fault__value THEN 3\n      WHEN fire.disabled__value THEN 2\n      WHEN fire.test__value THEN 1\n      ELSE 0 END) AS state\nFROM views.stg_marpower__fire_detection AS fire\nJOIN public.marpower__firedetection_metadata AS meta ON fire.topic = meta.topic\nWHERE fire.ts >= $__fromTime AND fire.ts <= $__toTime\n  AND meta.section = 'Accommodation' AND ( meta.room_or_area LIKE '%Storage%' OR meta.room_or_area LIKE '%Office%' OR meta.room_or_area LIKE '%Galley%' OR meta.room_or_area LIKE '%Laundry%' ) AND meta.room_or_area NOT LIKE '%Cabin%' AND meta.room_or_area NOT LIKE '%Corridor%'\nGROUP BY 1, 2\n),\ns AS (\n  SELECT meta.description FROM public.marpower__firedetection_metadata AS meta WHERE meta.section = 'Accommodation' AND ( meta.room_or_area LIKE '%Storage%' OR meta.room_or_area LIKE '%Office%' OR meta.room_or_area LIKE '%Galley%' OR meta.room_or_area LIKE '%Laundry%' ) AND meta.room_or_area NOT LIKE '%Cabin%' AND meta.room_or_area NOT LIKE '%Corridor%'\n)\nSELECT g.time, s.description, CASE WHEN coalesce(q.state, CASE WHEN g.time < CAST($__fromTime AS TIMESTAMP) THEN LEAD(q.state) OVER (PARTITION BY s.description ORDER BY g.time) END) IS NULL THEN 'No data' ELSE CAST(coalesce(q.state, CASE WHEN g.time < CAST($__fromTime AS TIMESTAMP) THEN LEAD(q.state) OVER (PARTITION BY s.description ORDER BY g.time) END) AS VARCHAR) END AS state\nFROM g CROSS JOIN s\nLEFT JOIN q ON q.time = g.time AND q.description = s.description\nORDER BY 2, 1"
                       }
                     },
                     "refId": "A",
@@ -2531,7 +2650,8 @@
                 }
               ],
               "queryOptions": {
-                "maxDataPoints": 500
+                "maxDataPoints": 500,
+                "interval": "1m"
               }
             }
           },
@@ -2609,6 +2729,22 @@
                           "index": 6,
                           "text": "No data",
                           "color": "#646464"
+                        },
+                        "No data": {
+                          "text": "No data",
+                          "color": "#646464",
+                          "index": 98
+                        }
+                      }
+                    },
+                    {
+                      "type": "special",
+                      "options": {
+                        "match": "null",
+                        "result": {
+                          "text": "No data",
+                          "color": "#646464",
+                          "index": 99
                         }
                       }
                     }
@@ -2839,7 +2975,7 @@
         "kind": "Panel",
         "spec": {
           "title": "Crew areas",
-          "description": "Per device and time bucket, the worst flag seen: alarm, pre-alarm, fault, disabled, test. No data: the device published nothing in the selected time range.",
+          "description": "Per device and time bucket, the worst flag seen: alarm, pre-alarm, fault, disabled, test. No data: the device published nothing in the selected time range. Grey: no value received in that interval.",
           "links": [],
           "data": {
             "kind": "QueryGroup",
@@ -2861,7 +2997,7 @@
                         "pluginVersion": "2.1.4",
                         "queryType": "table",
                         "rawQuery": true,
-                        "rawSql": "WITH d AS (\nSELECT date_bin('$__interval', fire.ts, TIMESTAMP '1970-01-01') AS time,\n  meta.description,\n  max(CASE\n      WHEN fire.alarm__value THEN 5\n      WHEN fire.pre_alarm__value THEN 4\n      WHEN fire.fault__value THEN 3\n      WHEN fire.disabled__value THEN 2\n      WHEN fire.test__value THEN 1\n      ELSE 0 END) AS state\nFROM views.stg_marpower__fire_detection AS fire\nJOIN public.marpower__firedetection_metadata AS meta ON fire.topic = meta.topic\nWHERE fire.ts >= $__fromTime AND fire.ts <= $__toTime\n  AND meta.section = 'Accommodation' AND meta.room_or_area LIKE '%Crew%' AND meta.room_or_area NOT LIKE '%Cabin%' AND meta.room_or_area NOT LIKE '%Corridor%'\nGROUP BY 1, 2\n)\nSELECT time, description, state FROM d\nUNION ALL\nSELECT t.time, meta.description, -1 AS state\nFROM public.marpower__firedetection_metadata AS meta\nCROSS JOIN (SELECT $__fromTime AS time UNION ALL SELECT $__toTime AS time) AS t\nWHERE meta.section = 'Accommodation' AND meta.room_or_area LIKE '%Crew%' AND meta.room_or_area NOT LIKE '%Cabin%' AND meta.room_or_area NOT LIKE '%Corridor%'\n  AND meta.description NOT IN (SELECT description FROM d)\nORDER BY 2, 1"
+                        "rawSql": "WITH g AS (\n  SELECT unnest(generate_series(date_bin('$__interval', CAST($__fromTime AS TIMESTAMP), TIMESTAMP '1970-01-01'), CAST($__toTime AS TIMESTAMP) - CAST(concat($__interval_ms, ' milliseconds') AS INTERVAL), CAST(concat($__interval_ms, ' milliseconds') AS INTERVAL))) AS time\n),\nq AS (\nSELECT date_bin('$__interval', fire.ts, TIMESTAMP '1970-01-01') AS time,\n  meta.description,\n  max(CASE\n      WHEN fire.alarm__value THEN 5\n      WHEN fire.pre_alarm__value THEN 4\n      WHEN fire.fault__value THEN 3\n      WHEN fire.disabled__value THEN 2\n      WHEN fire.test__value THEN 1\n      ELSE 0 END) AS state\nFROM views.stg_marpower__fire_detection AS fire\nJOIN public.marpower__firedetection_metadata AS meta ON fire.topic = meta.topic\nWHERE fire.ts >= $__fromTime AND fire.ts <= $__toTime\n  AND meta.section = 'Accommodation' AND meta.room_or_area LIKE '%Crew%' AND meta.room_or_area NOT LIKE '%Cabin%' AND meta.room_or_area NOT LIKE '%Corridor%'\nGROUP BY 1, 2\n),\ns AS (\n  SELECT meta.description FROM public.marpower__firedetection_metadata AS meta WHERE meta.section = 'Accommodation' AND meta.room_or_area LIKE '%Crew%' AND meta.room_or_area NOT LIKE '%Cabin%' AND meta.room_or_area NOT LIKE '%Corridor%'\n)\nSELECT g.time, s.description, CASE WHEN coalesce(q.state, CASE WHEN g.time < CAST($__fromTime AS TIMESTAMP) THEN LEAD(q.state) OVER (PARTITION BY s.description ORDER BY g.time) END) IS NULL THEN 'No data' ELSE CAST(coalesce(q.state, CASE WHEN g.time < CAST($__fromTime AS TIMESTAMP) THEN LEAD(q.state) OVER (PARTITION BY s.description ORDER BY g.time) END) AS VARCHAR) END AS state\nFROM g CROSS JOIN s\nLEFT JOIN q ON q.time = g.time AND q.description = s.description\nORDER BY 2, 1"
                       }
                     },
                     "refId": "A",
@@ -2887,7 +3023,8 @@
                 }
               ],
               "queryOptions": {
-                "maxDataPoints": 500
+                "maxDataPoints": 500,
+                "interval": "1m"
               }
             }
           },
@@ -2965,6 +3102,22 @@
                           "index": 6,
                           "text": "No data",
                           "color": "#646464"
+                        },
+                        "No data": {
+                          "text": "No data",
+                          "color": "#646464",
+                          "index": 98
+                        }
+                      }
+                    },
+                    {
+                      "type": "special",
+                      "options": {
+                        "match": "null",
+                        "result": {
+                          "text": "No data",
+                          "color": "#646464",
+                          "index": 99
                         }
                       }
                     }
@@ -3195,7 +3348,7 @@
         "kind": "Panel",
         "spec": {
           "title": "Batteries",
-          "description": "Per device and time bucket, the worst flag seen: alarm, pre-alarm, fault, disabled, test. No data: the device published nothing in the selected time range.",
+          "description": "Per device and time bucket, the worst flag seen: alarm, pre-alarm, fault, disabled, test. No data: the device published nothing in the selected time range. Grey: no value received in that interval.",
           "links": [],
           "data": {
             "kind": "QueryGroup",
@@ -3217,7 +3370,7 @@
                         "pluginVersion": "2.1.4",
                         "queryType": "table",
                         "rawQuery": true,
-                        "rawSql": "WITH d AS (\nSELECT date_bin('$__interval', fire.ts, TIMESTAMP '1970-01-01') AS time,\n  meta.description,\n  max(CASE\n      WHEN fire.alarm__value THEN 5\n      WHEN fire.pre_alarm__value THEN 4\n      WHEN fire.fault__value THEN 3\n      WHEN fire.disabled__value THEN 2\n      WHEN fire.test__value THEN 1\n      ELSE 0 END) AS state\nFROM views.stg_marpower__fire_detection AS fire\nJOIN public.marpower__firedetection_metadata AS meta ON fire.topic = meta.topic\nWHERE fire.ts >= $__fromTime AND fire.ts <= $__toTime\n  AND meta.section = 'Technical' AND meta.room_or_area LIKE '%Battery%'\nGROUP BY 1, 2\n)\nSELECT time, description, state FROM d\nUNION ALL\nSELECT t.time, meta.description, -1 AS state\nFROM public.marpower__firedetection_metadata AS meta\nCROSS JOIN (SELECT $__fromTime AS time UNION ALL SELECT $__toTime AS time) AS t\nWHERE meta.section = 'Technical' AND meta.room_or_area LIKE '%Battery%'\n  AND meta.description NOT IN (SELECT description FROM d)\nORDER BY 2, 1"
+                        "rawSql": "WITH g AS (\n  SELECT unnest(generate_series(date_bin('$__interval', CAST($__fromTime AS TIMESTAMP), TIMESTAMP '1970-01-01'), CAST($__toTime AS TIMESTAMP) - CAST(concat($__interval_ms, ' milliseconds') AS INTERVAL), CAST(concat($__interval_ms, ' milliseconds') AS INTERVAL))) AS time\n),\nq AS (\nSELECT date_bin('$__interval', fire.ts, TIMESTAMP '1970-01-01') AS time,\n  meta.description,\n  max(CASE\n      WHEN fire.alarm__value THEN 5\n      WHEN fire.pre_alarm__value THEN 4\n      WHEN fire.fault__value THEN 3\n      WHEN fire.disabled__value THEN 2\n      WHEN fire.test__value THEN 1\n      ELSE 0 END) AS state\nFROM views.stg_marpower__fire_detection AS fire\nJOIN public.marpower__firedetection_metadata AS meta ON fire.topic = meta.topic\nWHERE fire.ts >= $__fromTime AND fire.ts <= $__toTime\n  AND meta.section = 'Technical' AND meta.room_or_area LIKE '%Battery%'\nGROUP BY 1, 2\n),\ns AS (\n  SELECT meta.description FROM public.marpower__firedetection_metadata AS meta WHERE meta.section = 'Technical' AND meta.room_or_area LIKE '%Battery%'\n)\nSELECT g.time, s.description, CASE WHEN coalesce(q.state, CASE WHEN g.time < CAST($__fromTime AS TIMESTAMP) THEN LEAD(q.state) OVER (PARTITION BY s.description ORDER BY g.time) END) IS NULL THEN 'No data' ELSE CAST(coalesce(q.state, CASE WHEN g.time < CAST($__fromTime AS TIMESTAMP) THEN LEAD(q.state) OVER (PARTITION BY s.description ORDER BY g.time) END) AS VARCHAR) END AS state\nFROM g CROSS JOIN s\nLEFT JOIN q ON q.time = g.time AND q.description = s.description\nORDER BY 2, 1"
                       }
                     },
                     "refId": "A",
@@ -3243,7 +3396,8 @@
                 }
               ],
               "queryOptions": {
-                "maxDataPoints": 500
+                "maxDataPoints": 500,
+                "interval": "1m"
               }
             }
           },
@@ -3321,6 +3475,22 @@
                           "index": 6,
                           "text": "No data",
                           "color": "#646464"
+                        },
+                        "No data": {
+                          "text": "No data",
+                          "color": "#646464",
+                          "index": 98
+                        }
+                      }
+                    },
+                    {
+                      "type": "special",
+                      "options": {
+                        "match": "null",
+                        "result": {
+                          "text": "No data",
+                          "color": "#646464",
+                          "index": 99
                         }
                       }
                     }
@@ -3551,7 +3721,7 @@
         "kind": "Panel",
         "spec": {
           "title": "Other",
-          "description": "Per device and time bucket, the worst flag seen: alarm, pre-alarm, fault, disabled, test. No data: the device published nothing in the selected time range.",
+          "description": "Per device and time bucket, the worst flag seen: alarm, pre-alarm, fault, disabled, test. No data: the device published nothing in the selected time range. Grey: no value received in that interval.",
           "links": [],
           "data": {
             "kind": "QueryGroup",
@@ -3573,7 +3743,7 @@
                         "pluginVersion": "2.1.4",
                         "queryType": "table",
                         "rawQuery": true,
-                        "rawSql": "WITH d AS (\nSELECT date_bin('$__interval', fire.ts, TIMESTAMP '1970-01-01') AS time,\n  meta.description,\n  max(CASE\n      WHEN fire.alarm__value THEN 5\n      WHEN fire.pre_alarm__value THEN 4\n      WHEN fire.fault__value THEN 3\n      WHEN fire.disabled__value THEN 2\n      WHEN fire.test__value THEN 1\n      ELSE 0 END) AS state\nFROM views.stg_marpower__fire_detection AS fire\nJOIN public.marpower__firedetection_metadata AS meta ON fire.topic = meta.topic\nWHERE fire.ts >= $__fromTime AND fire.ts <= $__toTime\n  AND meta.section = 'Technical' AND ( meta.room_or_area LIKE '%Fore%' OR meta.room_or_area LIKE '%Lazarette%' OR meta.room_or_area LIKE '%Bilge%' OR meta.room_or_area LIKE '%Pod%' )\nGROUP BY 1, 2\n)\nSELECT time, description, state FROM d\nUNION ALL\nSELECT t.time, meta.description, -1 AS state\nFROM public.marpower__firedetection_metadata AS meta\nCROSS JOIN (SELECT $__fromTime AS time UNION ALL SELECT $__toTime AS time) AS t\nWHERE meta.section = 'Technical' AND ( meta.room_or_area LIKE '%Fore%' OR meta.room_or_area LIKE '%Lazarette%' OR meta.room_or_area LIKE '%Bilge%' OR meta.room_or_area LIKE '%Pod%' )\n  AND meta.description NOT IN (SELECT description FROM d)\nORDER BY 2, 1"
+                        "rawSql": "WITH g AS (\n  SELECT unnest(generate_series(date_bin('$__interval', CAST($__fromTime AS TIMESTAMP), TIMESTAMP '1970-01-01'), CAST($__toTime AS TIMESTAMP) - CAST(concat($__interval_ms, ' milliseconds') AS INTERVAL), CAST(concat($__interval_ms, ' milliseconds') AS INTERVAL))) AS time\n),\nq AS (\nSELECT date_bin('$__interval', fire.ts, TIMESTAMP '1970-01-01') AS time,\n  meta.description,\n  max(CASE\n      WHEN fire.alarm__value THEN 5\n      WHEN fire.pre_alarm__value THEN 4\n      WHEN fire.fault__value THEN 3\n      WHEN fire.disabled__value THEN 2\n      WHEN fire.test__value THEN 1\n      ELSE 0 END) AS state\nFROM views.stg_marpower__fire_detection AS fire\nJOIN public.marpower__firedetection_metadata AS meta ON fire.topic = meta.topic\nWHERE fire.ts >= $__fromTime AND fire.ts <= $__toTime\n  AND meta.section = 'Technical' AND ( meta.room_or_area LIKE '%Fore%' OR meta.room_or_area LIKE '%Lazarette%' OR meta.room_or_area LIKE '%Bilge%' OR meta.room_or_area LIKE '%Pod%' )\nGROUP BY 1, 2\n),\ns AS (\n  SELECT meta.description FROM public.marpower__firedetection_metadata AS meta WHERE meta.section = 'Technical' AND ( meta.room_or_area LIKE '%Fore%' OR meta.room_or_area LIKE '%Lazarette%' OR meta.room_or_area LIKE '%Bilge%' OR meta.room_or_area LIKE '%Pod%' )\n)\nSELECT g.time, s.description, CASE WHEN coalesce(q.state, CASE WHEN g.time < CAST($__fromTime AS TIMESTAMP) THEN LEAD(q.state) OVER (PARTITION BY s.description ORDER BY g.time) END) IS NULL THEN 'No data' ELSE CAST(coalesce(q.state, CASE WHEN g.time < CAST($__fromTime AS TIMESTAMP) THEN LEAD(q.state) OVER (PARTITION BY s.description ORDER BY g.time) END) AS VARCHAR) END AS state\nFROM g CROSS JOIN s\nLEFT JOIN q ON q.time = g.time AND q.description = s.description\nORDER BY 2, 1"
                       }
                     },
                     "refId": "A",
@@ -3599,7 +3769,8 @@
                 }
               ],
               "queryOptions": {
-                "maxDataPoints": 500
+                "maxDataPoints": 500,
+                "interval": "1m"
               }
             }
           },
@@ -3677,6 +3848,22 @@
                           "index": 6,
                           "text": "No data",
                           "color": "#646464"
+                        },
+                        "No data": {
+                          "text": "No data",
+                          "color": "#646464",
+                          "index": 98
+                        }
+                      }
+                    },
+                    {
+                      "type": "special",
+                      "options": {
+                        "match": "null",
+                        "result": {
+                          "text": "No data",
+                          "color": "#646464",
+                          "index": 99
                         }
                       }
                     }
@@ -3907,7 +4094,7 @@
         "kind": "Panel",
         "spec": {
           "title": "Technical spaces",
-          "description": "Per device and time bucket, the worst flag seen: alarm, pre-alarm, fault, disabled, test. No data: the device published nothing in the selected time range.",
+          "description": "Per device and time bucket, the worst flag seen: alarm, pre-alarm, fault, disabled, test. No data: the device published nothing in the selected time range. Grey: no value received in that interval.",
           "links": [],
           "data": {
             "kind": "QueryGroup",
@@ -3929,7 +4116,7 @@
                         "pluginVersion": "2.1.4",
                         "queryType": "table",
                         "rawQuery": true,
-                        "rawSql": "WITH d AS (\nSELECT date_bin('$__interval', fire.ts, TIMESTAMP '1970-01-01') AS time,\n  meta.description,\n  max(CASE\n      WHEN fire.alarm__value THEN 5\n      WHEN fire.pre_alarm__value THEN 4\n      WHEN fire.fault__value THEN 3\n      WHEN fire.disabled__value THEN 2\n      WHEN fire.test__value THEN 1\n      ELSE 0 END) AS state\nFROM views.stg_marpower__fire_detection AS fire\nJOIN public.marpower__firedetection_metadata AS meta ON fire.topic = meta.topic\nWHERE fire.ts >= $__fromTime AND fire.ts <= $__toTime\n  AND meta.section = 'Technical' AND meta.room_or_area LIKE '%Technical%'\nGROUP BY 1, 2\n)\nSELECT time, description, state FROM d\nUNION ALL\nSELECT t.time, meta.description, -1 AS state\nFROM public.marpower__firedetection_metadata AS meta\nCROSS JOIN (SELECT $__fromTime AS time UNION ALL SELECT $__toTime AS time) AS t\nWHERE meta.section = 'Technical' AND meta.room_or_area LIKE '%Technical%'\n  AND meta.description NOT IN (SELECT description FROM d)\nORDER BY 2, 1"
+                        "rawSql": "WITH g AS (\n  SELECT unnest(generate_series(date_bin('$__interval', CAST($__fromTime AS TIMESTAMP), TIMESTAMP '1970-01-01'), CAST($__toTime AS TIMESTAMP) - CAST(concat($__interval_ms, ' milliseconds') AS INTERVAL), CAST(concat($__interval_ms, ' milliseconds') AS INTERVAL))) AS time\n),\nq AS (\nSELECT date_bin('$__interval', fire.ts, TIMESTAMP '1970-01-01') AS time,\n  meta.description,\n  max(CASE\n      WHEN fire.alarm__value THEN 5\n      WHEN fire.pre_alarm__value THEN 4\n      WHEN fire.fault__value THEN 3\n      WHEN fire.disabled__value THEN 2\n      WHEN fire.test__value THEN 1\n      ELSE 0 END) AS state\nFROM views.stg_marpower__fire_detection AS fire\nJOIN public.marpower__firedetection_metadata AS meta ON fire.topic = meta.topic\nWHERE fire.ts >= $__fromTime AND fire.ts <= $__toTime\n  AND meta.section = 'Technical' AND meta.room_or_area LIKE '%Technical%'\nGROUP BY 1, 2\n),\ns AS (\n  SELECT meta.description FROM public.marpower__firedetection_metadata AS meta WHERE meta.section = 'Technical' AND meta.room_or_area LIKE '%Technical%'\n)\nSELECT g.time, s.description, CASE WHEN coalesce(q.state, CASE WHEN g.time < CAST($__fromTime AS TIMESTAMP) THEN LEAD(q.state) OVER (PARTITION BY s.description ORDER BY g.time) END) IS NULL THEN 'No data' ELSE CAST(coalesce(q.state, CASE WHEN g.time < CAST($__fromTime AS TIMESTAMP) THEN LEAD(q.state) OVER (PARTITION BY s.description ORDER BY g.time) END) AS VARCHAR) END AS state\nFROM g CROSS JOIN s\nLEFT JOIN q ON q.time = g.time AND q.description = s.description\nORDER BY 2, 1"
                       }
                     },
                     "refId": "A",
@@ -3955,7 +4142,8 @@
                 }
               ],
               "queryOptions": {
-                "maxDataPoints": 500
+                "maxDataPoints": 500,
+                "interval": "1m"
               }
             }
           },
@@ -4033,6 +4221,22 @@
                           "index": 6,
                           "text": "No data",
                           "color": "#646464"
+                        },
+                        "No data": {
+                          "text": "No data",
+                          "color": "#646464",
+                          "index": 98
+                        }
+                      }
+                    },
+                    {
+                      "type": "special",
+                      "options": {
+                        "match": "null",
+                        "result": {
+                          "text": "No data",
+                          "color": "#646464",
+                          "index": 99
                         }
                       }
                     }
@@ -4263,7 +4467,7 @@
         "kind": "Panel",
         "spec": {
           "title": "Hatches",
-          "description": "Per device and time bucket, the worst flag seen: alarm, pre-alarm, fault, disabled, test. No data: the device published nothing in the selected time range.",
+          "description": "Per device and time bucket, the worst flag seen: alarm, pre-alarm, fault, disabled, test. No data: the device published nothing in the selected time range. Grey: no value received in that interval.",
           "links": [],
           "data": {
             "kind": "QueryGroup",
@@ -4285,7 +4489,7 @@
                         "pluginVersion": "2.1.4",
                         "queryType": "table",
                         "rawQuery": true,
-                        "rawSql": "WITH d AS (\nSELECT date_bin('$__interval', fire.ts, TIMESTAMP '1970-01-01') AS time,\n  meta.description,\n  max(CASE\n      WHEN fire.alarm__value THEN 5\n      WHEN fire.pre_alarm__value THEN 4\n      WHEN fire.fault__value THEN 3\n      WHEN fire.disabled__value THEN 2\n      WHEN fire.test__value THEN 1\n      ELSE 0 END) AS state\nFROM views.stg_marpower__fire_detection AS fire\nJOIN public.marpower__firedetection_metadata AS meta ON fire.topic = meta.topic\nWHERE fire.ts >= $__fromTime AND fire.ts <= $__toTime\n  AND meta.section = 'Hatch'\nGROUP BY 1, 2\n)\nSELECT time, description, state FROM d\nUNION ALL\nSELECT t.time, meta.description, -1 AS state\nFROM public.marpower__firedetection_metadata AS meta\nCROSS JOIN (SELECT $__fromTime AS time UNION ALL SELECT $__toTime AS time) AS t\nWHERE meta.section = 'Hatch'\n  AND meta.description NOT IN (SELECT description FROM d)\nORDER BY 2, 1"
+                        "rawSql": "WITH g AS (\n  SELECT unnest(generate_series(date_bin('$__interval', CAST($__fromTime AS TIMESTAMP), TIMESTAMP '1970-01-01'), CAST($__toTime AS TIMESTAMP) - CAST(concat($__interval_ms, ' milliseconds') AS INTERVAL), CAST(concat($__interval_ms, ' milliseconds') AS INTERVAL))) AS time\n),\nq AS (\nSELECT date_bin('$__interval', fire.ts, TIMESTAMP '1970-01-01') AS time,\n  meta.description,\n  max(CASE\n      WHEN fire.alarm__value THEN 5\n      WHEN fire.pre_alarm__value THEN 4\n      WHEN fire.fault__value THEN 3\n      WHEN fire.disabled__value THEN 2\n      WHEN fire.test__value THEN 1\n      ELSE 0 END) AS state\nFROM views.stg_marpower__fire_detection AS fire\nJOIN public.marpower__firedetection_metadata AS meta ON fire.topic = meta.topic\nWHERE fire.ts >= $__fromTime AND fire.ts <= $__toTime\n  AND meta.section = 'Hatch'\nGROUP BY 1, 2\n),\ns AS (\n  SELECT meta.description FROM public.marpower__firedetection_metadata AS meta WHERE meta.section = 'Hatch'\n)\nSELECT g.time, s.description, CASE WHEN coalesce(q.state, CASE WHEN g.time < CAST($__fromTime AS TIMESTAMP) THEN LEAD(q.state) OVER (PARTITION BY s.description ORDER BY g.time) END) IS NULL THEN 'No data' ELSE CAST(coalesce(q.state, CASE WHEN g.time < CAST($__fromTime AS TIMESTAMP) THEN LEAD(q.state) OVER (PARTITION BY s.description ORDER BY g.time) END) AS VARCHAR) END AS state\nFROM g CROSS JOIN s\nLEFT JOIN q ON q.time = g.time AND q.description = s.description\nORDER BY 2, 1"
                       }
                     },
                     "refId": "A",
@@ -4311,7 +4515,8 @@
                 }
               ],
               "queryOptions": {
-                "maxDataPoints": 500
+                "maxDataPoints": 500,
+                "interval": "1m"
               }
             }
           },
@@ -4389,6 +4594,22 @@
                           "index": 6,
                           "text": "No data",
                           "color": "#646464"
+                        },
+                        "No data": {
+                          "text": "No data",
+                          "color": "#646464",
+                          "index": 98
+                        }
+                      }
+                    },
+                    {
+                      "type": "special",
+                      "options": {
+                        "match": "null",
+                        "result": {
+                          "text": "No data",
+                          "color": "#646464",
+                          "index": 99
                         }
                       }
                     }
@@ -4619,7 +4840,7 @@
         "kind": "Panel",
         "spec": {
           "title": "General storage",
-          "description": "Per device and time bucket, the worst flag seen: alarm, pre-alarm, fault, disabled, test. No data: the device published nothing in the selected time range.",
+          "description": "Per device and time bucket, the worst flag seen: alarm, pre-alarm, fault, disabled, test. No data: the device published nothing in the selected time range. Grey: no value received in that interval.",
           "links": [],
           "data": {
             "kind": "QueryGroup",
@@ -4641,7 +4862,7 @@
                         "pluginVersion": "2.1.4",
                         "queryType": "table",
                         "rawQuery": true,
-                        "rawSql": "WITH d AS (\nSELECT date_bin('$__interval', fire.ts, TIMESTAMP '1970-01-01') AS time,\n  meta.description,\n  max(CASE\n      WHEN fire.alarm__value THEN 5\n      WHEN fire.pre_alarm__value THEN 4\n      WHEN fire.fault__value THEN 3\n      WHEN fire.disabled__value THEN 2\n      WHEN fire.test__value THEN 1\n      ELSE 0 END) AS state\nFROM views.stg_marpower__fire_detection AS fire\nJOIN public.marpower__firedetection_metadata AS meta ON fire.topic = meta.topic\nWHERE fire.ts >= $__fromTime AND fire.ts <= $__toTime\n  AND meta.section = 'Storage'\nGROUP BY 1, 2\n)\nSELECT time, description, state FROM d\nUNION ALL\nSELECT t.time, meta.description, -1 AS state\nFROM public.marpower__firedetection_metadata AS meta\nCROSS JOIN (SELECT $__fromTime AS time UNION ALL SELECT $__toTime AS time) AS t\nWHERE meta.section = 'Storage'\n  AND meta.description NOT IN (SELECT description FROM d)\nORDER BY 2, 1"
+                        "rawSql": "WITH g AS (\n  SELECT unnest(generate_series(date_bin('$__interval', CAST($__fromTime AS TIMESTAMP), TIMESTAMP '1970-01-01'), CAST($__toTime AS TIMESTAMP) - CAST(concat($__interval_ms, ' milliseconds') AS INTERVAL), CAST(concat($__interval_ms, ' milliseconds') AS INTERVAL))) AS time\n),\nq AS (\nSELECT date_bin('$__interval', fire.ts, TIMESTAMP '1970-01-01') AS time,\n  meta.description,\n  max(CASE\n      WHEN fire.alarm__value THEN 5\n      WHEN fire.pre_alarm__value THEN 4\n      WHEN fire.fault__value THEN 3\n      WHEN fire.disabled__value THEN 2\n      WHEN fire.test__value THEN 1\n      ELSE 0 END) AS state\nFROM views.stg_marpower__fire_detection AS fire\nJOIN public.marpower__firedetection_metadata AS meta ON fire.topic = meta.topic\nWHERE fire.ts >= $__fromTime AND fire.ts <= $__toTime\n  AND meta.section = 'Storage'\nGROUP BY 1, 2\n),\ns AS (\n  SELECT meta.description FROM public.marpower__firedetection_metadata AS meta WHERE meta.section = 'Storage'\n)\nSELECT g.time, s.description, CASE WHEN coalesce(q.state, CASE WHEN g.time < CAST($__fromTime AS TIMESTAMP) THEN LEAD(q.state) OVER (PARTITION BY s.description ORDER BY g.time) END) IS NULL THEN 'No data' ELSE CAST(coalesce(q.state, CASE WHEN g.time < CAST($__fromTime AS TIMESTAMP) THEN LEAD(q.state) OVER (PARTITION BY s.description ORDER BY g.time) END) AS VARCHAR) END AS state\nFROM g CROSS JOIN s\nLEFT JOIN q ON q.time = g.time AND q.description = s.description\nORDER BY 2, 1"
                       }
                     },
                     "refId": "A",
@@ -4667,7 +4888,8 @@
                 }
               ],
               "queryOptions": {
-                "maxDataPoints": 500
+                "maxDataPoints": 500,
+                "interval": "1m"
               }
             }
           },
@@ -4745,6 +4967,22 @@
                           "index": 6,
                           "text": "No data",
                           "color": "#646464"
+                        },
+                        "No data": {
+                          "text": "No data",
+                          "color": "#646464",
+                          "index": 98
+                        }
+                      }
+                    },
+                    {
+                      "type": "special",
+                      "options": {
+                        "match": "null",
+                        "result": {
+                          "text": "No data",
+                          "color": "#646464",
+                          "index": 99
                         }
                       }
                     }
@@ -4975,7 +5213,7 @@
         "kind": "Panel",
         "spec": {
           "title": "Devices without metadata",
-          "description": "These devices publish, but have no row in the fire detection metadata table in the database, so they appear on no other panel. Adding them to the metadata table resolves this. They are named by the type and yard tag in their topic.",
+          "description": "These devices publish, but have no row in the fire detection metadata table in the database, so they appear on no other panel. Adding them to the metadata table resolves this. They are named by the type and yard tag in their topic. Grey: no value received in that interval.",
           "links": [],
           "data": {
             "kind": "QueryGroup",
@@ -4997,7 +5235,7 @@
                         "pluginVersion": "2.1.4",
                         "queryType": "table",
                         "rawQuery": true,
-                        "rawSql": "SELECT date_bin('$__interval', fire.ts, TIMESTAMP '1970-01-01') AS time,\n  concat(CASE split_part(fire.topic, '/', 3) WHEN 'sounder' THEN 'Sounder Base' WHEN 'detector' THEN 'Smoke/Heat Detector' WHEN 'call-point' THEN 'Manual Callpoint' ELSE split_part(fire.topic, '/', 3) END, ' (', upper(replace(split_part(fire.topic, '/', 4), '-', '.')), ')') AS description,\n  max(CASE\n      WHEN fire.alarm__value THEN 5\n      WHEN fire.pre_alarm__value THEN 4\n      WHEN fire.fault__value THEN 3\n      WHEN fire.disabled__value THEN 2\n      WHEN fire.test__value THEN 1\n      ELSE 0 END) AS state\nFROM views.stg_marpower__fire_detection AS fire\nLEFT JOIN public.marpower__firedetection_metadata AS meta ON fire.topic = meta.topic\nWHERE fire.ts >= $__fromTime AND fire.ts <= $__toTime\n  AND meta.topic IS NULL\nGROUP BY 1, 2 ORDER BY 2, 1"
+                        "rawSql": "WITH g AS (\n  SELECT unnest(generate_series(date_bin('$__interval', CAST($__fromTime AS TIMESTAMP), TIMESTAMP '1970-01-01'), CAST($__toTime AS TIMESTAMP) - CAST(concat($__interval_ms, ' milliseconds') AS INTERVAL), CAST(concat($__interval_ms, ' milliseconds') AS INTERVAL))) AS time\n),\nq AS (\nSELECT date_bin('$__interval', fire.ts, TIMESTAMP '1970-01-01') AS time,\n  concat(CASE split_part(fire.topic, '/', 3) WHEN 'sounder' THEN 'Sounder Base' WHEN 'detector' THEN 'Smoke/Heat Detector' WHEN 'call-point' THEN 'Manual Callpoint' ELSE split_part(fire.topic, '/', 3) END, ' (', upper(replace(split_part(fire.topic, '/', 4), '-', '.')), ')') AS description,\n  max(CASE\n      WHEN fire.alarm__value THEN 5\n      WHEN fire.pre_alarm__value THEN 4\n      WHEN fire.fault__value THEN 3\n      WHEN fire.disabled__value THEN 2\n      WHEN fire.test__value THEN 1\n      ELSE 0 END) AS state\nFROM views.stg_marpower__fire_detection AS fire\nLEFT JOIN public.marpower__firedetection_metadata AS meta ON fire.topic = meta.topic\nWHERE fire.ts >= $__fromTime AND fire.ts <= $__toTime\n  AND meta.topic IS NULL\nGROUP BY 1, 2\n),\ns AS (\n  SELECT DISTINCT description FROM q\n)\nSELECT g.time, s.description, CASE WHEN coalesce(q.state, CASE WHEN g.time < CAST($__fromTime AS TIMESTAMP) THEN LEAD(q.state) OVER (PARTITION BY s.description ORDER BY g.time) END) IS NULL THEN 'No data' ELSE CAST(coalesce(q.state, CASE WHEN g.time < CAST($__fromTime AS TIMESTAMP) THEN LEAD(q.state) OVER (PARTITION BY s.description ORDER BY g.time) END) AS VARCHAR) END AS state\nFROM g CROSS JOIN s\nLEFT JOIN q ON q.time = g.time AND q.description = s.description\nORDER BY 2, 1"
                       }
                     },
                     "refId": "A",
@@ -5023,7 +5261,8 @@
                 }
               ],
               "queryOptions": {
-                "maxDataPoints": 500
+                "maxDataPoints": 500,
+                "interval": "1m"
               }
             }
           },
@@ -5096,6 +5335,22 @@
                           "index": 5,
                           "text": "Normal",
                           "color": "orange"
+                        },
+                        "No data": {
+                          "text": "No data",
+                          "color": "#646464",
+                          "index": 98
+                        }
+                      }
+                    },
+                    {
+                      "type": "special",
+                      "options": {
+                        "match": "null",
+                        "result": {
+                          "text": "No data",
+                          "color": "#646464",
+                          "index": 99
                         }
                       }
                     }
