@@ -15,6 +15,18 @@ generate_specs:
     just zero-alert-forwarder/generate-asyncapi "$specs/alert-forwarder.json" || failed+=(alert-forwarder)
     if [ ${#failed[@]} -gt 0 ]; then echo "WARNING: no spec generated for: ${failed[*]}" >&2; fi
 
+# Generate HTML docs of each committed spec into specs/docs/<spec>/ (git-ignored).
+# The AsyncAPI CLI and html-template versions match zero-atpx-nmea's docs recipe and CI.
+generate_spec_docs:
+    #!/usr/bin/env bash
+    set -euo pipefail
+    rm -rf specs/docs
+    for spec in specs/*.json; do
+        name=$(basename "$spec" .json)
+        SUPPRESS_NO_CONFIG_WARNING=true npx --yes -p @asyncapi/cli@6.0.2 \
+            asyncapi generate fromTemplate "$spec" @asyncapi/html-template@3.5.6 -o "specs/docs/$name" --force-write
+    done
+
 # Run a recipe across all subprojects, continuing on errors and reporting failures
 run-all recipe:
     #!/usr/bin/env bash

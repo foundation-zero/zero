@@ -274,7 +274,7 @@ $RECYCLE.BIN/
 .gsheet-sa-key.json
 
 # The AsyncAPI specs in /specs/ are committed (`just generate_specs`); the GraphQL schema printed
-# next to them and the old HTML docs are not
+# next to them and their HTML docs (`just generate_spec_docs`) are not
 /specs/schema.graphql
 /specs/docs/
 # Same specs copied into the zero-mqtt-graphql Docker build context by CI
