@@ -73,7 +73,7 @@
         "kind": "Panel",
         "spec": {
           "title": "Alarms",
-          "description": "Per time bucket: true when the signal was true at any moment in that bucket.",
+          "description": "Per time bucket: true when the signal was true at any moment in that bucket. Aux. system emergency supply failure is the inverse of the fire panel input, which is on while the emergency supply is present (Eekels AB V3.3 p.1452).",
           "links": [],
           "data": {
             "kind": "QueryGroup",
@@ -95,7 +95,7 @@
                         "pluginVersion": "2.1.4",
                         "queryType": "table",
                         "rawQuery": true,
-                        "rawSql": "SELECT date_bin('$__interval', timestamp, TIMESTAMP '1970-01-01') AS time,\n  max(muster__value) AS \"Fire detection\",\n  max(fire_door_power_supply_failure__value) AS \"Fire door power supply failure\",\n  max(auxiliary_system_emergency_supply_failure__value) AS \"Aux. system emergency supply failure\"\nFROM public.marpower__fire_detection__general\nWHERE $__timeFilter(timestamp) \nGROUP BY 1 ORDER BY 1"
+                        "rawSql": "SELECT date_bin('$__interval', timestamp, TIMESTAMP '1970-01-01') AS time,\n  max(muster__value) AS \"Fire detection\",\n  max(fire_door_power_supply_failure__value) AS \"Fire door power supply failure\",\n  max(NOT auxiliary_system_emergency_supply_failure__value) AS \"Aux. system emergency supply failure\"\nFROM public.marpower__fire_detection__general\nWHERE $__timeFilter(timestamp) \nGROUP BY 1 ORDER BY 1"
                       }
                     },
                     "refId": "A",
@@ -182,7 +182,7 @@
         "kind": "Panel",
         "spec": {
           "title": "Alarms",
-          "description": "The latest value within the live window ($live_window), independent of the selected time range; empty when nothing was published in that window. Updated: seconds since the latest message.",
+          "description": "The latest value within the live window ($live_window), independent of the selected time range; empty when nothing was published in that window. Updated: seconds since the latest message. Aux. system emergency supply failure is the inverse of the fire panel input, which is on while the emergency supply is present (Eekels AB V3.3 p.1452).",
           "links": [],
           "data": {
             "kind": "QueryGroup",
@@ -204,7 +204,7 @@
                         "pluginVersion": "2.1.4",
                         "queryType": "table",
                         "rawQuery": true,
-                        "rawSql": "WITH l AS (\n  SELECT * FROM public.marpower__fire_detection__general\n  WHERE timestamp > now() - INTERVAL '$live_window' \n  ORDER BY timestamp DESC LIMIT 1\n)\nSELECT s.signal AS \"Signal\",\n  CASE s.n\n    WHEN 1 THEN CASE l.muster__value WHEN true THEN 'Active' WHEN false THEN 'No' END\n    WHEN 2 THEN CASE l.fire_door_power_supply_failure__value WHEN true THEN 'Active' WHEN false THEN 'No' END\n    WHEN 3 THEN CASE l.auxiliary_system_emergency_supply_failure__value WHEN true THEN 'Active' WHEN false THEN 'No' END\n  END AS \"State\",\n  to_unixtime(now()) - to_unixtime(l.timestamp) AS \"Updated\"\nFROM (VALUES\n  (1, 'Fire detection', arrow_cast(NULL, 'Utf8'), arrow_cast(NULL, 'Utf8')),\n  (2, 'Fire door power supply failure', arrow_cast(NULL, 'Utf8'), arrow_cast(NULL, 'Utf8')),\n  (3, 'Aux. system emergency supply failure', arrow_cast(NULL, 'Utf8'), arrow_cast(NULL, 'Utf8'))\n) AS s(n, signal, path, tag)\nLEFT JOIN l ON true\nORDER BY s.n"
+                        "rawSql": "WITH l AS (\n  SELECT * FROM public.marpower__fire_detection__general\n  WHERE timestamp > now() - INTERVAL '$live_window' \n  ORDER BY timestamp DESC LIMIT 1\n)\nSELECT s.signal AS \"Signal\",\n  CASE s.n\n    WHEN 1 THEN CASE l.muster__value WHEN true THEN 'Active' WHEN false THEN 'No' END\n    WHEN 2 THEN CASE l.fire_door_power_supply_failure__value WHEN true THEN 'Active' WHEN false THEN 'No' END\n    WHEN 3 THEN CASE l.auxiliary_system_emergency_supply_failure__value WHEN false THEN 'Active' WHEN true THEN 'No' END\n  END AS \"State\",\n  to_unixtime(now()) - to_unixtime(l.timestamp) AS \"Updated\"\nFROM (VALUES\n  (1, 'Fire detection', arrow_cast(NULL, 'Utf8'), arrow_cast(NULL, 'Utf8')),\n  (2, 'Fire door power supply failure', arrow_cast(NULL, 'Utf8'), arrow_cast(NULL, 'Utf8')),\n  (3, 'Aux. system emergency supply failure', arrow_cast(NULL, 'Utf8'), arrow_cast(NULL, 'Utf8'))\n) AS s(n, signal, path, tag)\nLEFT JOIN l ON true\nORDER BY s.n"
                       }
                     },
                     "refId": "A",
@@ -4901,6 +4901,151 @@
           },
           "id": 30
         }
+      },
+      "panel-31": {
+        "kind": "Panel",
+        "spec": {
+          "title": "Devices without metadata",
+          "description": "Devices that published within the live window ($live_window) but have no row in marpower__firedetection_metadata, so they appear on no other panel. Add them to zero-data/metadata/firedetection_metadata.sql.",
+          "links": [],
+          "data": {
+            "kind": "QueryGroup",
+            "spec": {
+              "queries": [
+                {
+                  "kind": "PanelQuery",
+                  "spec": {
+                    "query": {
+                      "kind": "DataQuery",
+                      "group": "info8fcc-greptimedb-datasource",
+                      "version": "v0",
+                      "datasource": {
+                        "name": "${datasource}"
+                      },
+                      "spec": {
+                        "editorType": "sql",
+                        "format": 1,
+                        "pluginVersion": "2.1.4",
+                        "queryType": "table",
+                        "rawQuery": true,
+                        "rawSql": "WITH f AS (\n  SELECT topic, max(ts) AS ts\n  FROM views.stg_marpower__fire_detection\n  WHERE ts > now() - INTERVAL '$live_window'\n  GROUP BY topic\n)\nSELECT f.topic AS \"Topic\",\n  to_unixtime(now()) - to_unixtime(f.ts) AS \"Updated\"\nFROM f\nLEFT JOIN public.marpower__firedetection_metadata AS meta ON f.topic = meta.topic\nWHERE meta.topic IS NULL\nORDER BY f.topic"
+                      }
+                    },
+                    "refId": "A",
+                    "hidden": false
+                  }
+                }
+              ],
+              "transformations": [],
+              "queryOptions": {}
+            }
+          },
+          "vizConfig": {
+            "kind": "VizConfig",
+            "group": "table",
+            "version": "13.3.0",
+            "spec": {
+              "options": {
+                "cellHeight": "sm",
+                "showHeader": true,
+                "footer": {
+                  "show": false
+                }
+              },
+              "fieldConfig": {
+                "defaults": {
+                  "mappings": [
+                    {
+                      "type": "value",
+                      "options": {
+                        "Active": {
+                          "index": 0,
+                          "text": "Active",
+                          "color": "red"
+                        },
+                        "Yes": {
+                          "index": 1,
+                          "text": "Yes",
+                          "color": "green"
+                        },
+                        "No": {
+                          "index": 2,
+                          "text": "No",
+                          "color": "text"
+                        }
+                      }
+                    }
+                  ],
+                  "thresholds": {
+                    "mode": "absolute",
+                    "steps": [
+                      {
+                        "value": null,
+                        "color": "text"
+                      }
+                    ]
+                  },
+                  "color": {
+                    "mode": "thresholds"
+                  },
+                  "custom": {
+                    "align": "auto",
+                    "cellOptions": {
+                      "type": "auto"
+                    },
+                    "inspect": false
+                  },
+                  "noValue": "None"
+                },
+                "overrides": [
+                  {
+                    "matcher": {
+                      "id": "byName",
+                      "options": "Updated"
+                    },
+                    "properties": [
+                      {
+                        "id": "unit",
+                        "value": "suffix: sec ago"
+                      },
+                      {
+                        "id": "decimals",
+                        "value": 0
+                      },
+                      {
+                        "id": "thresholds",
+                        "value": {
+                          "mode": "absolute",
+                          "steps": [
+                            {
+                              "value": null,
+                              "color": "text"
+                            },
+                            {
+                              "value": 60,
+                              "color": "orange"
+                            }
+                          ]
+                        }
+                      },
+                      {
+                        "id": "custom.cellOptions",
+                        "value": {
+                          "type": "color-text"
+                        }
+                      },
+                      {
+                        "id": "custom.width",
+                        "value": 110
+                      }
+                    ]
+                  }
+                ]
+              }
+            }
+          },
+          "id": 31
+        }
       }
     },
     "layout": {
@@ -5053,6 +5198,19 @@
                                   "element": {
                                     "kind": "ElementReference",
                                     "name": "panel-7"
+                                  }
+                                }
+                              },
+                              {
+                                "kind": "GridLayoutItem",
+                                "spec": {
+                                  "x": 0,
+                                  "y": 16,
+                                  "width": 24,
+                                  "height": 5,
+                                  "element": {
+                                    "kind": "ElementReference",
+                                    "name": "panel-31"
                                   }
                                 }
                               }
