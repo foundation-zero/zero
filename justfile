@@ -10,7 +10,7 @@ generate_specs:
     just zero-power-tags/generate-asyncapi "$specs/power-tags.json" || failed+=(power-tags)
     just zero-hull-temperature/generate-asyncapi "$specs/hull-temperature.json" || failed+=(hull-temperature)
     just zero-atpx-nmea/generate-asyncapi "$specs/atpx-nmea.json" || failed+=(atpx-nmea)
-    just zero-data/generate-asyncapi "$specs/marpower.json" || failed+=(data)
+    just zero-data/generate-asyncapi "$specs" || failed+=(data)
     just zero-thrs-control/generate-asyncapi "$specs/thrs-control.json" || failed+=(thrs-control)
     just zero-alert-forwarder/generate-asyncapi "$specs/alert-forwarder.json" || failed+=(alert-forwarder)
     if [ ${#failed[@]} -gt 0 ]; then echo "WARNING: no spec generated for: ${failed[*]}" >&2; fi

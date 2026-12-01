@@ -4,7 +4,7 @@ import logging
 import signal
 import sys
 from pathlib import Path
-from typing import Annotated
+from typing import Annotated, Any, Literal, assert_never, get_args
 
 from pydantic import BaseModel, Field
 from pydantic_settings import BaseSettings, CliApp, CliPositionalArg, CliSubCommand
@@ -64,32 +64,48 @@ class GenerateVectorCmd(BaseModel):
         generate_vector(Path(self.cache_dir) if self.cache_dir else None)
 
 
-class GenerateAsyncapiCmd(BaseModel):
-    """Generate the AsyncAPI document of the MarPower topics"""
+SpecSource = Literal["marpower"]
 
-    output_file: Annotated[
-        CliPositionalArg[str], Field(description="File to store the resulting asyncapi")
+
+def build_spec(source: SpecSource, cache_dir: Path | None) -> dict[str, Any]:
+    paths = [
+        Path(f"io_lists/{file_name}")
+        for io_source, file_names in io_lists
+        if io_source == source
+        for file_name in file_names
+    ]
+    io_result = read_io_list(paths, source, cache_dir)
+    match source:
+        case "marpower":
+            return build_asyncapi(io_result)
+        case _:
+            assert_never(source)
+
+
+class GenerateAsyncapiCmd(BaseModel):
+    """Generate the AsyncAPI documents of the MarPower topics"""
+
+    spec_dir: Annotated[
+        CliPositionalArg[str],
+        Field(description="Directory to write each source's <source>.json into"),
+    ]
+    source: Annotated[
+        list[SpecSource],
+        Field(
+            default_factory=lambda: list(get_args(SpecSource)),
+            description="Sources to generate (repeat option for multiple sources)",
+        ),
     ]
     cache_dir: Annotated[
         str | None, Field(description="Directory to cache IO list results")
     ] = None
 
     def cli_cmd(self):
-        # stdout carries the document, so warnings go to stderr.
-        for handler in logging.getLogger().handlers:
-            if isinstance(handler, logging.StreamHandler):
-                handler.setStream(sys.stderr)
-        paths = [
-            Path(f"io_lists/{file_name}")
-            for source, file_names in io_lists
-            if source == "marpower"
-            for file_name in file_names
-        ]
-        io_result = read_io_list(
-            paths, "marpower", Path(self.cache_dir) if self.cache_dir else None
-        )
-        with Path(self.output_file).open("w") as result_file:
-            json.dump(build_asyncapi(io_result), result_file, indent=2)
+        cache_dir = Path(self.cache_dir) if self.cache_dir else None
+        for source in self.source:
+            spec = build_spec(source, cache_dir)
+            with (Path(self.spec_dir) / f"{source}.json").open("w") as spec_file:
+                json.dump(spec, spec_file, indent=2)
 
 
 class GenerateDeviceMetadataCmd(BaseModel):

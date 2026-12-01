@@ -4,10 +4,10 @@ generate-vector:
 generate-device-metadata:
     uv run zero-data generate-device-metadata
 
-generate-asyncapi file="../specs/marpower.json":
-    uv run zero-data generate-asyncapi {{ file }}
+generate-asyncapi dir="../specs":
+    uv run zero-data generate-asyncapi {{ dir }}
 
-# Fail when the committed spec differs from what this service generates (as in CI)
+# Fail when the committed specs differ from what this service generates (as in CI)
 check_spec: generate-asyncapi
     git diff --exit-code -- ../specs/marpower.json
 
