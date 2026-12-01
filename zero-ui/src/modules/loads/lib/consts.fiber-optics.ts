@@ -204,6 +204,25 @@ const card = (
   rows: FiberOpticRow[],
 ): FiberOpticCard => ({ titleKey, columns, rows });
 
+const FORESTAY_CARD = card(
+  "loads.fiberOptics.cards.forestay",
+  [
+    { titleKey: "loads.fiberOptics.columns.load" },
+    { titleKey: "loads.fiberOptics.columns.strain" },
+    { titleKey: "loads.fiberOptics.columns.temperature" },
+  ],
+  [
+    {
+      label: "Forestay",
+      variableIds: [
+        id("fiber-optic-mizzen-forestay"),
+        id("fiber-optic-mizzen-rigging-strain-forestay"),
+        id("fiber-optic-mizzen-rigging-temperature-forestay"),
+      ],
+    },
+  ],
+);
+
 const fiberCards = (mast: "main" | "mizzen"): FiberOpticCard[] => [
   card(
     "loads.fiberOptics.cards.bendingMomentStrain",
@@ -265,6 +284,7 @@ const fiberCards = (mast: "main" | "mizzen"): FiberOpticCard[] => [
     [{ titleKey: "loads.fiberOptics.columns.pt" }, { titleKey: "loads.fiberOptics.columns.sb" }],
     riggingSumRows(mast),
   ),
+  ...(mast === "mizzen" ? [FORESTAY_CARD] : []),
   card(
     "loads.fiberOptics.cards.spreaderTemperature",
     [

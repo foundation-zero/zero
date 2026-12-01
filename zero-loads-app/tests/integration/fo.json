@@ -355,6 +355,7 @@
   "mz-rigging-load-d4-stbd": 4.829504013061523,
   "mz-rigging-load-d5-port": 11.928770065307617,
   "mz-rigging-load-d5-stbd": 11.991204261779785,
+  "mz-rigging-load-forestay": 6.355646133422852,
   "mz-rigging-load-v1-port": 25.105690002441406,
   "mz-rigging-load-v1-stbd": 27.758676528930664,
   "mz-rigging-strain-d1-port": 539.0582275390625,
@@ -367,6 +368,7 @@
   "mz-rigging-strain-d4-stbd": 1819.952880859375,
   "mz-rigging-strain-d5-port": 1648.1893310546875,
   "mz-rigging-strain-d5-stbd": 1656.8157958984375,
+  "mz-rigging-strain-forestay": -257.92919921875,
   "mz-rigging-strain-v1-port": 1369.9744873046875,
   "mz-rigging-strain-v1-stbd": 1625.58935546875,
   "mz-rigging-sum-load-v1-port": 24.3209228515625,
@@ -387,6 +389,7 @@
   "mz-rigging-temperature-d4-stbd": 35.264156341552734,
   "mz-rigging-temperature-d5-port": 38.017398834228516,
   "mz-rigging-temperature-d5-stbd": 34.412052154541016,
+  "mz-rigging-temperature-forestay": -11.5691499710083,
   "mz-rigging-temperature-v1-port": 29.5773868560791,
   "mz-rigging-temperature-v1-stbd": 30.31013298034668
 }

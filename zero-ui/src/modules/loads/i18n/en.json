@@ -38,7 +38,10 @@
         "loadPt": "Load PT",
         "loadSb": "Load SB",
         "strainPt": "Strain PT",
-        "strainSb": "Strain SB"
+        "strainSb": "Strain SB",
+        "load": "Load",
+        "strain": "Strain",
+        "temperature": "Temperature"
       },
       "cards": {
         "bendingMomentStrain": "Bending Moment & Strain",
@@ -49,7 +52,8 @@
         "spreaderTemperature": "Spreader Temperature",
         "riggingLoadStrain": "Rigging Load & Strain",
         "riggingSumLoad": "Rigging Sum Load",
-        "riggingTemperature": "Rigging Temperature"
+        "riggingTemperature": "Rigging Temperature",
+        "forestay": "Forestay"
       },
       "table": {
         "location": "Location"
