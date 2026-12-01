@@ -633,7 +633,7 @@ def test_heatpump_gets_a_full_grace_after_taking_over_a_stalled_ht_tank(
         history[takeover : takeover + grace_and_window]
         == [("boosting_heatpump", 2)] * grace_and_window
     )
-    assert history[takeover + grace_and_window + 1] == ("idle", None)
+    assert history[takeover + grace_and_window] == ("idle", None)
 
 
 def test_ht_stall_idles_until_lockout_expires(parameters: DhwParameters):
