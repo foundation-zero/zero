@@ -1,14 +1,14 @@
 import { describe, expect, test } from "vitest";
-import { formatScaleValue, formatSignedPower } from "./energy.utils";
+import { formatScaleNumber, formatSignedPower } from "./energy.utils";
 
-describe("formatScaleValue", () => {
+describe("formatScaleNumber", () => {
   test.each([
-    [0.72, "MWh", "0.72 MWh"],
-    [4.8, "MWh", "4.8 MWh"],
-    [500, "kW", "500 kW"],
-    [9.6, "kWh", "9.6 kWh"],
-  ])("formats %d %s as %s", (value, unit, expected) => {
-    expect(formatScaleValue(value, unit)).toBe(expected);
+    [0.72, "0.72"],
+    [4.8, "4.8"],
+    [80, "80"],
+    [9.6, "9.6"],
+  ])("formats %d as %s", (value, expected) => {
+    expect(formatScaleNumber(value)).toBe(expected);
   });
 });
 

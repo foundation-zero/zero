@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { formatPercentage, tScoped } from "@common/lib/utils";
+import { tScoped } from "@common/lib/utils";
 import { SensorValue } from "@/modules/thrapp/mimics/providers";
 import { FieldRenderer } from "@/modules/thrapp/mimics/renderers";
 import {
@@ -17,11 +17,10 @@ import {
 } from "../level-bar";
 import { PropertyLabel, PropertyLine, PropertyList, PropertyValue } from "../property-list";
 import BatteryChargingBadge from "./BatteryChargingBadge.vue";
-import { BATTERY_CAPACITY_MWH, BATTERY_RESERVE, BATTERY_SOURCES } from "./energy.consts";
-import { formatScaleValue } from "./energy.utils";
+import { BATTERY_CAPACITY, BATTERY_RESERVE, BATTERY_SOURCES } from "./energy.consts";
+import { formatScaleNumber } from "./energy.utils";
 
 const t = tScoped("conning.energy");
-const tUnits = tScoped("units");
 </script>
 
 <template>
@@ -42,19 +41,25 @@ const tUnits = tScoped("units");
           />
         </SensorValue>
         <LevelBarLabels>
-          <LevelBarLabel :at="0">{{ formatPercentage.default(0) }}</LevelBarLabel>
+          <LevelBarLabel :at="0"><FieldRenderer.Percentage :value="0" /></LevelBarLabel>
           <LevelBarLabel :at="BATTERY_RESERVE">
-            {{ formatPercentage.default(BATTERY_RESERVE * 100) }}
+            <FieldRenderer.Percentage :value="BATTERY_RESERVE" />
           </LevelBarLabel>
-          <LevelBarLabel :at="1">{{ formatPercentage.default(100) }}</LevelBarLabel>
+          <LevelBarLabel :at="1"><FieldRenderer.Percentage :value="1" /></LevelBarLabel>
         </LevelBarLabels>
         <LevelBarLabels>
           <LevelBarLabel :at="0">0</LevelBarLabel>
           <LevelBarLabel :at="BATTERY_RESERVE">
-            {{ formatScaleValue(BATTERY_RESERVE * BATTERY_CAPACITY_MWH, tUnits("megawatthours")) }}
+            <FieldRenderer.Energy
+              :value="BATTERY_RESERVE * BATTERY_CAPACITY"
+              :format="formatScaleNumber"
+            />
           </LevelBarLabel>
           <LevelBarLabel :at="1">
-            {{ formatScaleValue(BATTERY_CAPACITY_MWH, tUnits("megawatthours")) }}
+            <FieldRenderer.Energy
+              :value="BATTERY_CAPACITY"
+              :format="formatScaleNumber"
+            />
           </LevelBarLabel>
         </LevelBarLabels>
       </LevelBarStack>

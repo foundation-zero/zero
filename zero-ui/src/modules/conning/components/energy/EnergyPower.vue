@@ -18,11 +18,10 @@ import {
   LevelBarStack,
   LevelBarValues,
 } from "../level-bar";
-import { POWER_GROUPS, POWER_MAX_KW, POWER_SOURCES } from "./energy.consts";
-import { formatScaleValue, formatSignedPower } from "./energy.utils";
+import { POWER_GROUPS, POWER_MAX, POWER_SOURCES } from "./energy.consts";
+import { formatScaleNumber, formatSignedPower } from "./energy.utils";
 
 const t = tScoped("conning.energy");
-const tUnits = tScoped("units");
 </script>
 
 <template>
@@ -54,10 +53,30 @@ const tUnits = tScoped("units");
           </SensorValue>
           <LevelBarLabels>
             <LevelBarLabel :at="0">
-              {{ t("minOf", { value: formatScaleValue(0, tUnits("kilowatt")) }) }}
+              <i18n-t
+                keypath="conning.energy.minOf"
+                scope="global"
+              >
+                <template #value>
+                  <FieldRenderer.Power
+                    :value="0"
+                    :format="formatScaleNumber"
+                  />
+                </template>
+              </i18n-t>
             </LevelBarLabel>
             <LevelBarLabel :at="1">
-              {{ t("maxOf", { value: formatScaleValue(POWER_MAX_KW, tUnits("kilowatt")) }) }}
+              <i18n-t
+                keypath="conning.energy.maxOf"
+                scope="global"
+              >
+                <template #value>
+                  <FieldRenderer.Power
+                    :value="POWER_MAX"
+                    :format="formatScaleNumber"
+                  />
+                </template>
+              </i18n-t>
             </LevelBarLabel>
           </LevelBarLabels>
           <LevelBarLegend>

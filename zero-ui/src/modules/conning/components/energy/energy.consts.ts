@@ -28,8 +28,14 @@ export const CIRCUIT_LOADS = [
   { circuit: "dc24", current: electricalPlaceholder() },
 ] as const;
 
+/**
+ * The scales are in the units the THRS fields use (J, W), so the renderers that show the values
+ * also show the scales.
+ */
+const WATTHOUR = 3600; // J
+
 /** The battery bank as designed: 4.8 MWh, of which the lowest 15% is kept in reserve. */
-export const BATTERY_CAPACITY_MWH = 4.8;
+export const BATTERY_CAPACITY = 4.8e6 * WATTHOUR;
 export const BATTERY_RESERVE = 0.15;
 
 export const BATTERY_CHARGING_BADGES = {
@@ -39,7 +45,7 @@ export const BATTERY_CHARGING_BADGES = {
 } as const;
 
 /** The scale of the power bars, as designed. */
-export const POWER_MAX_KW = 500;
+export const POWER_MAX = 500e3; // W
 
 export const POWER_SOURCES = {
   net: electricalPlaceholder(),
@@ -54,7 +60,7 @@ export const POWER_GROUPS = [
 ] as const;
 
 /** The heat storage as designed: 80 kWh, of which the lowest 12% is kept in reserve. */
-export const HEAT_STORAGE_CAPACITY_KWH = 80;
+export const HEAT_STORAGE_CAPACITY = 80e3 * WATTHOUR;
 export const HEAT_STORAGE_RESERVE = 0.12;
 
 export const HEAT_RECOVERY_SOURCES = {

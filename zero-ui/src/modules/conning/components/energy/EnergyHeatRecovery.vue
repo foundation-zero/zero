@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { formatPercentage, tScoped } from "@common/lib/utils";
+import { tScoped } from "@common/lib/utils";
 import { SensorValue } from "@/modules/thrapp/mimics/providers";
 import { FieldRenderer } from "@/modules/thrapp/mimics/renderers";
 import { ConningCardSection, ConningCardSectionTitle } from "../conning-card";
@@ -13,13 +13,12 @@ import {
 } from "../level-bar";
 import {
   HEAT_RECOVERY_SOURCES,
-  HEAT_STORAGE_CAPACITY_KWH,
+  HEAT_STORAGE_CAPACITY,
   HEAT_STORAGE_RESERVE,
 } from "./energy.consts";
-import { formatScaleValue, formatSignedPower } from "./energy.utils";
+import { formatScaleNumber, formatSignedPower } from "./energy.utils";
 
 const t = tScoped("conning.energy");
-const tUnits = tScoped("units");
 </script>
 
 <template>
@@ -36,24 +35,25 @@ const tUnits = tScoped("units");
           />
         </SensorValue>
         <LevelBarLabels>
-          <LevelBarLabel :at="0">{{ formatPercentage.default(0) }}</LevelBarLabel>
+          <LevelBarLabel :at="0"><FieldRenderer.Percentage :value="0" /></LevelBarLabel>
           <LevelBarLabel :at="HEAT_STORAGE_RESERVE">
-            {{ formatPercentage.default(HEAT_STORAGE_RESERVE * 100) }}
+            <FieldRenderer.Percentage :value="HEAT_STORAGE_RESERVE" />
           </LevelBarLabel>
-          <LevelBarLabel :at="1">{{ formatPercentage.default(100) }}</LevelBarLabel>
+          <LevelBarLabel :at="1"><FieldRenderer.Percentage :value="1" /></LevelBarLabel>
         </LevelBarLabels>
         <LevelBarLabels>
           <LevelBarLabel :at="0">0</LevelBarLabel>
           <LevelBarLabel :at="HEAT_STORAGE_RESERVE">
-            {{
-              formatScaleValue(
-                HEAT_STORAGE_RESERVE * HEAT_STORAGE_CAPACITY_KWH,
-                tUnits("kilowatthours"),
-              )
-            }}
+            <FieldRenderer.Energy
+              :value="HEAT_STORAGE_RESERVE * HEAT_STORAGE_CAPACITY"
+              :format="formatScaleNumber"
+            />
           </LevelBarLabel>
           <LevelBarLabel :at="1">
-            {{ formatScaleValue(HEAT_STORAGE_CAPACITY_KWH, tUnits("kilowatthours")) }}
+            <FieldRenderer.Energy
+              :value="HEAT_STORAGE_CAPACITY"
+              :format="formatScaleNumber"
+            />
           </LevelBarLabel>
         </LevelBarLabels>
       </LevelBarStack>
@@ -80,8 +80,8 @@ const tUnits = tScoped("units");
           />
         </SensorValue>
         <LevelBarLabels>
-          <LevelBarLabel :at="0">{{ formatPercentage.default(0) }}</LevelBarLabel>
-          <LevelBarLabel :at="1">{{ formatPercentage.default(100) }}</LevelBarLabel>
+          <LevelBarLabel :at="0"><FieldRenderer.Percentage :value="0" /></LevelBarLabel>
+          <LevelBarLabel :at="1"><FieldRenderer.Percentage :value="1" /></LevelBarLabel>
         </LevelBarLabels>
       </LevelBarStack>
       <LevelBarValues class="w-18.25 items-center text-base leading-4 font-bold">
