@@ -860,7 +860,7 @@
                         "pluginVersion": "2.1.4",
                         "queryType": "table",
                         "rawQuery": true,
-                        "rawSql": "SELECT date_bin('$__interval', timestamp, TIMESTAMP '1970-01-01') AS time,\n  max(NOT level_sub_pump_1_alarm__value) AS \"Subm. pump 1\",\n  max(NOT level_sub_pump_2_alarm__value) AS \"Subm. pump 2\",\n  max(NOT level_sub_pump_3_alarm__value) AS \"Subm. pump 3\",\n  max(NOT batt_comp_5_alarm__value) AS \"Battery comp 5\",\n  max(NOT batt_comp_6_alarm__value) AS \"Battery comp 6\",\n  max(NOT frame_13_alarm__value) AS \"Frame 13\",\n  max(NOT frame_15_alarm__value) AS \"Frame 15\",\n  max(NOT frame_30_alarm__value) AS \"Frame 30\",\n  max(NOT frame_38_alarm__value) AS \"Frame 38\",\n  max(NOT frame_38_ps_alarm__value) AS \"Frame 38 PS\",\n  max(NOT frame_38_sb_alarm__value) AS \"Frame 38 SB\",\n  max(NOT frame_46_alarm__value) AS \"Frame 46\",\n  max(NOT frame_47_sb_alarm__value) AS \"Frame 47 SB\",\n  max(NOT frame_48_alarm__value) AS \"Frame 48\",\n  max(NOT frame_53_alarm__value) AS \"Frame 53\",\n  max(NOT frame_68_alarm__value) AS \"Frame 68\",\n  max(water_separator_ppm_alarm__value) AS \"Water separator PPM\"\nFROM marpower__210000_bilge_fifi_general\nWHERE $__timeFilter(timestamp) \nGROUP BY 1 ORDER BY 1"
+                        "rawSql": "SELECT date_bin('$__interval', timestamp, TIMESTAMP '1970-01-01') AS time,\n  max(NOT level_sub_pump_1_alarm__value) AS \"Subm. pump 1\",\n  max(NOT level_sub_pump_2_alarm__value) AS \"Subm. pump 2\",\n  max(NOT level_sub_pump_3_alarm__value) AS \"Subm. pump 3\",\n  max(NOT batt_comp_5_alarm__value) AS \"Battery comp 5\",\n  max(NOT batt_comp_6_alarm__value) AS \"Battery comp 6\",\n  max(NOT frame_13_alarm__value) AS \"Frame 13\",\n  max(NOT frame_15_alarm__value) AS \"Frame 15\",\n  max(NOT frame_30_alarm__value) AS \"Frame 30\",\n  max(NOT frame_38_alarm__value) AS \"Frame 38\",\n  max(NOT frame_38_ps_alarm__value) AS \"Frame 38 PS\",\n  max(NOT frame_38_sb_alarm__value) AS \"Frame 38 SB\",\n  max(NOT frame_46_alarm__value) AS \"Frame 46\",\n  max(NOT frame_47_sb_alarm__value) AS \"Frame 47 SB\",\n  max(NOT frame_48_alarm__value) AS \"Frame 48\",\n  max(NOT frame_53_alarm__value) AS \"Frame 53\",\n  max(NOT frame_68_alarm__value) AS \"Frame 68\",\n  max(NOT water_separator_ppm_alarm__value) AS \"Water separator PPM\"\nFROM marpower__210000_bilge_fifi_general\nWHERE $__timeFilter(timestamp) \nGROUP BY 1 ORDER BY 1"
                       },
                       "version": "v0"
                     },
@@ -874,7 +874,7 @@
               "transformations": []
             }
           },
-          "description": "Per time bucket: true when the signal was true at any moment in that bucket. The water sensors are normally closed contacts (AMCS functional description R2.5 p.70), so the dashboard shows the inverse of the raw input: Active means water. The water separator PPM alarm is shown as received.",
+          "description": "Per time bucket: true when the signal was true at any moment in that bucket. The water sensors are normally closed contacts (AMCS functional description R2.5 p.70), so the dashboard shows the inverse of the raw input: Active means water. The water separator PPM alarm is inverted too, as its input is on almost all the time; its polarity is not documented.",
           "id": 2,
           "links": [],
           "title": "Alarms",
@@ -885,7 +885,8 @@
               "fieldConfig": {
                 "defaults": {
                   "color": {
-                    "mode": "thresholds"
+                    "mode": "fixed",
+                    "fixedColor": "transparent"
                   },
                   "custom": {
                     "axisPlacement": "auto",
@@ -972,7 +973,7 @@
                         "pluginVersion": "2.1.4",
                         "queryType": "table",
                         "rawQuery": true,
-                        "rawSql": "WITH l AS (\n  SELECT * FROM marpower__210000_bilge_fifi_general\n  WHERE timestamp > now() - INTERVAL '$live_window' \n  ORDER BY timestamp DESC LIMIT 1\n),\nm AS (\n  SELECT mqtt_json_path, max(yard_tag) AS yard_tag FROM public.marpower__io_metadata\n  WHERE mqtt_topic = 'marpower/210000-bilge-fifi-general' GROUP BY mqtt_json_path\n)\nSELECT s.signal AS \"Signal\",\n  coalesce(nullif(m.yard_tag, ''), s.tag) AS \"Tag\",\n  CASE s.n\n    WHEN 1 THEN CASE l.level_sub_pump_1_alarm__value WHEN false THEN 'Active' WHEN true THEN 'No' END\n    WHEN 2 THEN CASE l.level_sub_pump_2_alarm__value WHEN false THEN 'Active' WHEN true THEN 'No' END\n    WHEN 3 THEN CASE l.level_sub_pump_3_alarm__value WHEN false THEN 'Active' WHEN true THEN 'No' END\n    WHEN 4 THEN CASE l.batt_comp_5_alarm__value WHEN false THEN 'Active' WHEN true THEN 'No' END\n    WHEN 5 THEN CASE l.batt_comp_6_alarm__value WHEN false THEN 'Active' WHEN true THEN 'No' END\n    WHEN 6 THEN CASE l.frame_13_alarm__value WHEN false THEN 'Active' WHEN true THEN 'No' END\n    WHEN 7 THEN CASE l.frame_15_alarm__value WHEN false THEN 'Active' WHEN true THEN 'No' END\n    WHEN 8 THEN CASE l.frame_30_alarm__value WHEN false THEN 'Active' WHEN true THEN 'No' END\n    WHEN 9 THEN CASE l.frame_38_alarm__value WHEN false THEN 'Active' WHEN true THEN 'No' END\n    WHEN 10 THEN CASE l.frame_38_ps_alarm__value WHEN false THEN 'Active' WHEN true THEN 'No' END\n    WHEN 11 THEN CASE l.frame_38_sb_alarm__value WHEN false THEN 'Active' WHEN true THEN 'No' END\n    WHEN 12 THEN CASE l.frame_46_alarm__value WHEN false THEN 'Active' WHEN true THEN 'No' END\n    WHEN 13 THEN CASE l.frame_47_sb_alarm__value WHEN false THEN 'Active' WHEN true THEN 'No' END\n    WHEN 14 THEN CASE l.frame_48_alarm__value WHEN false THEN 'Active' WHEN true THEN 'No' END\n    WHEN 15 THEN CASE l.frame_53_alarm__value WHEN false THEN 'Active' WHEN true THEN 'No' END\n    WHEN 16 THEN CASE l.frame_68_alarm__value WHEN false THEN 'Active' WHEN true THEN 'No' END\n    WHEN 17 THEN CASE l.water_separator_ppm_alarm__value WHEN true THEN 'Active' WHEN false THEN 'No' END\n  END AS \"State\",\n  to_unixtime(now()) - to_unixtime(l.timestamp) AS \"Updated\"\nFROM (VALUES\n  (1, 'Subm. pump 1', 'level_sub_pump1_alarm', arrow_cast(NULL, 'Utf8')),\n  (2, 'Subm. pump 2', 'level_sub_pump2_alarm', arrow_cast(NULL, 'Utf8')),\n  (3, 'Subm. pump 3', 'level_sub_pump3_alarm', arrow_cast(NULL, 'Utf8')),\n  (4, 'Battery comp 5', 'batt_comp_5_alarm', arrow_cast(NULL, 'Utf8')),\n  (5, 'Battery comp 6', 'batt_comp_6_alarm', arrow_cast(NULL, 'Utf8')),\n  (6, 'Frame 13', 'frame13_alarm', arrow_cast(NULL, 'Utf8')),\n  (7, 'Frame 15', 'frame15_alarm', arrow_cast(NULL, 'Utf8')),\n  (8, 'Frame 30', 'frame30_alarm', arrow_cast(NULL, 'Utf8')),\n  (9, 'Frame 38', 'frame38_alarm', arrow_cast(NULL, 'Utf8')),\n  (10, 'Frame 38 PS', 'frame38ps_alarm', arrow_cast(NULL, 'Utf8')),\n  (11, 'Frame 38 SB', 'frame38sb_alarm', arrow_cast(NULL, 'Utf8')),\n  (12, 'Frame 46', 'frame46_alarm', arrow_cast(NULL, 'Utf8')),\n  (13, 'Frame 47 SB', 'frame47sb_alarm', '21001031_9'),\n  (14, 'Frame 48', 'frame48_alarm', arrow_cast(NULL, 'Utf8')),\n  (15, 'Frame 53', 'frame53_alarm', arrow_cast(NULL, 'Utf8')),\n  (16, 'Frame 68', 'frame68_alarm', arrow_cast(NULL, 'Utf8')),\n  (17, 'Water separator PPM', 'water_separator_ppm_alarm', arrow_cast(NULL, 'Utf8'))\n) AS s(n, signal, path, tag)\nLEFT JOIN l ON true\nLEFT JOIN m ON m.mqtt_json_path = s.path\nORDER BY s.n"
+                        "rawSql": "WITH l AS (\n  SELECT * FROM marpower__210000_bilge_fifi_general\n  WHERE timestamp > now() - INTERVAL '$live_window' \n  ORDER BY timestamp DESC LIMIT 1\n),\nm AS (\n  SELECT mqtt_json_path, max(yard_tag) AS yard_tag FROM public.marpower__io_metadata\n  WHERE mqtt_topic = 'marpower/210000-bilge-fifi-general' GROUP BY mqtt_json_path\n)\nSELECT s.signal AS \"Signal\",\n  coalesce(nullif(m.yard_tag, ''), s.tag) AS \"Tag\",\n  CASE s.n\n    WHEN 1 THEN CASE l.level_sub_pump_1_alarm__value WHEN false THEN 'Active' WHEN true THEN 'No' END\n    WHEN 2 THEN CASE l.level_sub_pump_2_alarm__value WHEN false THEN 'Active' WHEN true THEN 'No' END\n    WHEN 3 THEN CASE l.level_sub_pump_3_alarm__value WHEN false THEN 'Active' WHEN true THEN 'No' END\n    WHEN 4 THEN CASE l.batt_comp_5_alarm__value WHEN false THEN 'Active' WHEN true THEN 'No' END\n    WHEN 5 THEN CASE l.batt_comp_6_alarm__value WHEN false THEN 'Active' WHEN true THEN 'No' END\n    WHEN 6 THEN CASE l.frame_13_alarm__value WHEN false THEN 'Active' WHEN true THEN 'No' END\n    WHEN 7 THEN CASE l.frame_15_alarm__value WHEN false THEN 'Active' WHEN true THEN 'No' END\n    WHEN 8 THEN CASE l.frame_30_alarm__value WHEN false THEN 'Active' WHEN true THEN 'No' END\n    WHEN 9 THEN CASE l.frame_38_alarm__value WHEN false THEN 'Active' WHEN true THEN 'No' END\n    WHEN 10 THEN CASE l.frame_38_ps_alarm__value WHEN false THEN 'Active' WHEN true THEN 'No' END\n    WHEN 11 THEN CASE l.frame_38_sb_alarm__value WHEN false THEN 'Active' WHEN true THEN 'No' END\n    WHEN 12 THEN CASE l.frame_46_alarm__value WHEN false THEN 'Active' WHEN true THEN 'No' END\n    WHEN 13 THEN CASE l.frame_47_sb_alarm__value WHEN false THEN 'Active' WHEN true THEN 'No' END\n    WHEN 14 THEN CASE l.frame_48_alarm__value WHEN false THEN 'Active' WHEN true THEN 'No' END\n    WHEN 15 THEN CASE l.frame_53_alarm__value WHEN false THEN 'Active' WHEN true THEN 'No' END\n    WHEN 16 THEN CASE l.frame_68_alarm__value WHEN false THEN 'Active' WHEN true THEN 'No' END\n    WHEN 17 THEN CASE l.water_separator_ppm_alarm__value WHEN false THEN 'Active' WHEN true THEN 'No' END\n  END AS \"State\",\n  to_unixtime(now()) - to_unixtime(l.timestamp) AS \"Updated\"\nFROM (VALUES\n  (1, 'Subm. pump 1', 'level_sub_pump1_alarm', arrow_cast(NULL, 'Utf8')),\n  (2, 'Subm. pump 2', 'level_sub_pump2_alarm', arrow_cast(NULL, 'Utf8')),\n  (3, 'Subm. pump 3', 'level_sub_pump3_alarm', arrow_cast(NULL, 'Utf8')),\n  (4, 'Battery comp 5', 'batt_comp_5_alarm', arrow_cast(NULL, 'Utf8')),\n  (5, 'Battery comp 6', 'batt_comp_6_alarm', arrow_cast(NULL, 'Utf8')),\n  (6, 'Frame 13', 'frame13_alarm', arrow_cast(NULL, 'Utf8')),\n  (7, 'Frame 15', 'frame15_alarm', arrow_cast(NULL, 'Utf8')),\n  (8, 'Frame 30', 'frame30_alarm', arrow_cast(NULL, 'Utf8')),\n  (9, 'Frame 38', 'frame38_alarm', arrow_cast(NULL, 'Utf8')),\n  (10, 'Frame 38 PS', 'frame38ps_alarm', arrow_cast(NULL, 'Utf8')),\n  (11, 'Frame 38 SB', 'frame38sb_alarm', arrow_cast(NULL, 'Utf8')),\n  (12, 'Frame 46', 'frame46_alarm', arrow_cast(NULL, 'Utf8')),\n  (13, 'Frame 47 SB', 'frame47sb_alarm', '21001031_9'),\n  (14, 'Frame 48', 'frame48_alarm', arrow_cast(NULL, 'Utf8')),\n  (15, 'Frame 53', 'frame53_alarm', arrow_cast(NULL, 'Utf8')),\n  (16, 'Frame 68', 'frame68_alarm', arrow_cast(NULL, 'Utf8')),\n  (17, 'Water separator PPM', 'water_separator_ppm_alarm', arrow_cast(NULL, 'Utf8'))\n) AS s(n, signal, path, tag)\nLEFT JOIN l ON true\nLEFT JOIN m ON m.mqtt_json_path = s.path\nORDER BY s.n"
                       },
                       "version": "v0"
                     },
@@ -984,7 +985,7 @@
               "transformations": []
             }
           },
-          "description": "The latest value within the live window ($live_window), independent of the selected time range; empty when nothing was published in that window. Updated: seconds since the latest message. The water sensors are normally closed contacts (AMCS functional description R2.5 p.70), so the dashboard shows the inverse of the raw input: Active means water. The water separator PPM alarm is shown as received.",
+          "description": "The latest value within the live window ($live_window), independent of the selected time range; empty when nothing was published in that window. Updated: seconds since the latest message. The water sensors are normally closed contacts (AMCS functional description R2.5 p.70), so the dashboard shows the inverse of the raw input: Active means water. The water separator PPM alarm is inverted too, as its input is on almost all the time; its polarity is not documented.",
           "id": 3,
           "links": [],
           "title": "Alarms",
@@ -1175,7 +1176,8 @@
               "fieldConfig": {
                 "defaults": {
                   "color": {
-                    "mode": "thresholds"
+                    "mode": "fixed",
+                    "fixedColor": "transparent"
                   },
                   "custom": {
                     "axisPlacement": "auto",
@@ -1465,7 +1467,8 @@
               "fieldConfig": {
                 "defaults": {
                   "color": {
-                    "mode": "thresholds"
+                    "mode": "fixed",
+                    "fixedColor": "transparent"
                   },
                   "custom": {
                     "axisPlacement": "auto",
