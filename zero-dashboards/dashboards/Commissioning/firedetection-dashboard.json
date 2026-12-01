@@ -73,7 +73,7 @@
         "kind": "Panel",
         "spec": {
           "title": "Alarms",
-          "description": "Per time bucket: true when the signal was true at any moment in that bucket. Aux. system emergency supply failure is the inverse of the fire panel input, which is on while the emergency supply is present (Eekels AB V3.3 p.1452).",
+          "description": "Per time bucket: true when the signal was true at any moment in that bucket. All three are shown as the inverse of their inputs, which are on almost all the time in normal operation. Only the aux. system emergency supply input is documented as on while the supply is present (Eekels AB V3.3 p.1452); the polarity of the other two is not documented.",
           "links": [],
           "data": {
             "kind": "QueryGroup",
@@ -95,7 +95,7 @@
                         "pluginVersion": "2.1.4",
                         "queryType": "table",
                         "rawQuery": true,
-                        "rawSql": "SELECT date_bin('$__interval', timestamp, TIMESTAMP '1970-01-01') AS time,\n  max(muster__value) AS \"Fire detection\",\n  max(fire_door_power_supply_failure__value) AS \"Fire door power supply failure\",\n  max(NOT auxiliary_system_emergency_supply_failure__value) AS \"Aux. system emergency supply failure\"\nFROM public.marpower__fire_detection__general\nWHERE $__timeFilter(timestamp) \nGROUP BY 1 ORDER BY 1"
+                        "rawSql": "SELECT date_bin('$__interval', timestamp, TIMESTAMP '1970-01-01') AS time,\n  max(NOT muster__value) AS \"Fire detection\",\n  max(NOT fire_door_power_supply_failure__value) AS \"Fire door power supply failure\",\n  max(NOT auxiliary_system_emergency_supply_failure__value) AS \"Aux. system emergency supply failure\"\nFROM public.marpower__fire_detection__general\nWHERE $__timeFilter(timestamp) \nGROUP BY 1 ORDER BY 1"
                       }
                     },
                     "refId": "A",
@@ -133,7 +133,8 @@
               "fieldConfig": {
                 "defaults": {
                   "color": {
-                    "mode": "thresholds"
+                    "mode": "fixed",
+                    "fixedColor": "transparent"
                   },
                   "thresholds": {
                     "mode": "absolute",
@@ -182,7 +183,7 @@
         "kind": "Panel",
         "spec": {
           "title": "Alarms",
-          "description": "The latest value within the live window ($live_window), independent of the selected time range; empty when nothing was published in that window. Updated: seconds since the latest message. Aux. system emergency supply failure is the inverse of the fire panel input, which is on while the emergency supply is present (Eekels AB V3.3 p.1452).",
+          "description": "The latest value within the live window ($live_window), independent of the selected time range; empty when nothing was published in that window. Updated: seconds since the latest message. All three are shown as the inverse of their inputs, which are on almost all the time in normal operation. Only the aux. system emergency supply input is documented as on while the supply is present (Eekels AB V3.3 p.1452); the polarity of the other two is not documented.",
           "links": [],
           "data": {
             "kind": "QueryGroup",
@@ -204,7 +205,7 @@
                         "pluginVersion": "2.1.4",
                         "queryType": "table",
                         "rawQuery": true,
-                        "rawSql": "WITH l AS (\n  SELECT * FROM public.marpower__fire_detection__general\n  WHERE timestamp > now() - INTERVAL '$live_window' \n  ORDER BY timestamp DESC LIMIT 1\n)\nSELECT s.signal AS \"Signal\",\n  CASE s.n\n    WHEN 1 THEN CASE l.muster__value WHEN true THEN 'Active' WHEN false THEN 'No' END\n    WHEN 2 THEN CASE l.fire_door_power_supply_failure__value WHEN true THEN 'Active' WHEN false THEN 'No' END\n    WHEN 3 THEN CASE l.auxiliary_system_emergency_supply_failure__value WHEN false THEN 'Active' WHEN true THEN 'No' END\n  END AS \"State\",\n  to_unixtime(now()) - to_unixtime(l.timestamp) AS \"Updated\"\nFROM (VALUES\n  (1, 'Fire detection', arrow_cast(NULL, 'Utf8'), arrow_cast(NULL, 'Utf8')),\n  (2, 'Fire door power supply failure', arrow_cast(NULL, 'Utf8'), arrow_cast(NULL, 'Utf8')),\n  (3, 'Aux. system emergency supply failure', arrow_cast(NULL, 'Utf8'), arrow_cast(NULL, 'Utf8'))\n) AS s(n, signal, path, tag)\nLEFT JOIN l ON true\nORDER BY s.n"
+                        "rawSql": "WITH l AS (\n  SELECT * FROM public.marpower__fire_detection__general\n  WHERE timestamp > now() - INTERVAL '$live_window' \n  ORDER BY timestamp DESC LIMIT 1\n)\nSELECT s.signal AS \"Signal\",\n  CASE s.n\n    WHEN 1 THEN CASE l.muster__value WHEN false THEN 'Active' WHEN true THEN 'No' END\n    WHEN 2 THEN CASE l.fire_door_power_supply_failure__value WHEN false THEN 'Active' WHEN true THEN 'No' END\n    WHEN 3 THEN CASE l.auxiliary_system_emergency_supply_failure__value WHEN false THEN 'Active' WHEN true THEN 'No' END\n  END AS \"State\",\n  to_unixtime(now()) - to_unixtime(l.timestamp) AS \"Updated\"\nFROM (VALUES\n  (1, 'Fire detection', arrow_cast(NULL, 'Utf8'), arrow_cast(NULL, 'Utf8')),\n  (2, 'Fire door power supply failure', arrow_cast(NULL, 'Utf8'), arrow_cast(NULL, 'Utf8')),\n  (3, 'Aux. system emergency supply failure', arrow_cast(NULL, 'Utf8'), arrow_cast(NULL, 'Utf8'))\n) AS s(n, signal, path, tag)\nLEFT JOIN l ON true\nORDER BY s.n"
                       }
                     },
                     "refId": "A",
@@ -404,7 +405,8 @@
               "fieldConfig": {
                 "defaults": {
                   "color": {
-                    "mode": "thresholds"
+                    "mode": "fixed",
+                    "fixedColor": "transparent"
                   },
                   "thresholds": {
                     "mode": "absolute",
@@ -675,7 +677,8 @@
               "fieldConfig": {
                 "defaults": {
                   "color": {
-                    "mode": "thresholds"
+                    "mode": "fixed",
+                    "fixedColor": "transparent"
                   },
                   "thresholds": {
                     "mode": "absolute",
@@ -1032,7 +1035,7 @@
         "kind": "Panel",
         "spec": {
           "title": "Cabins",
-          "description": "Per device and time bucket, the worst flag seen: alarm, pre-alarm, fault, disabled, test.",
+          "description": "Per device and time bucket, the worst flag seen: alarm, pre-alarm, fault, disabled, test. No data: the device published nothing in the selected time range.",
           "links": [],
           "data": {
             "kind": "QueryGroup",
@@ -1054,7 +1057,7 @@
                         "pluginVersion": "2.1.4",
                         "queryType": "table",
                         "rawQuery": true,
-                        "rawSql": "SELECT date_bin('$__interval', fire.ts, TIMESTAMP '1970-01-01') AS time,\n  meta.description,\n  max(CASE\n      WHEN fire.alarm__value THEN 5\n      WHEN fire.pre_alarm__value THEN 4\n      WHEN fire.fault__value THEN 3\n      WHEN fire.disabled__value THEN 2\n      WHEN fire.test__value THEN 1\n      ELSE 0 END) AS state\nFROM views.stg_marpower__fire_detection AS fire\nJOIN public.marpower__firedetection_metadata AS meta ON fire.topic = meta.topic\nWHERE fire.ts >= $__fromTime AND fire.ts <= $__toTime\n  AND meta.section = 'Accommodation' AND meta.room_or_area LIKE '%Cabin%'\nGROUP BY 1, 2 ORDER BY 1, 2"
+                        "rawSql": "WITH d AS (\nSELECT date_bin('$__interval', fire.ts, TIMESTAMP '1970-01-01') AS time,\n  meta.description,\n  max(CASE\n      WHEN fire.alarm__value THEN 5\n      WHEN fire.pre_alarm__value THEN 4\n      WHEN fire.fault__value THEN 3\n      WHEN fire.disabled__value THEN 2\n      WHEN fire.test__value THEN 1\n      ELSE 0 END) AS state\nFROM views.stg_marpower__fire_detection AS fire\nJOIN public.marpower__firedetection_metadata AS meta ON fire.topic = meta.topic\nWHERE fire.ts >= $__fromTime AND fire.ts <= $__toTime\n  AND meta.section = 'Accommodation' AND meta.room_or_area LIKE '%Cabin%'\nGROUP BY 1, 2\n)\nSELECT time, description, state FROM d\nUNION ALL\nSELECT t.time, meta.description, -1 AS state\nFROM public.marpower__firedetection_metadata AS meta\nCROSS JOIN (SELECT $__fromTime AS time UNION ALL SELECT $__toTime AS time) AS t\nWHERE meta.section = 'Accommodation' AND meta.room_or_area LIKE '%Cabin%'\n  AND meta.description NOT IN (SELECT description FROM d)\nORDER BY 2, 1"
                       }
                     },
                     "refId": "A",
@@ -1108,7 +1111,8 @@
               "fieldConfig": {
                 "defaults": {
                   "color": {
-                    "mode": "thresholds"
+                    "mode": "fixed",
+                    "fixedColor": "transparent"
                   },
                   "thresholds": {
                     "mode": "absolute",
@@ -1152,6 +1156,11 @@
                           "index": 5,
                           "text": "Normal",
                           "color": "transparent"
+                        },
+                        "-1": {
+                          "index": 6,
+                          "text": "No data",
+                          "color": "#646464"
                         }
                       }
                     }
@@ -1394,7 +1403,7 @@
         "kind": "Panel",
         "spec": {
           "title": "Corridors",
-          "description": "Per device and time bucket, the worst flag seen: alarm, pre-alarm, fault, disabled, test.",
+          "description": "Per device and time bucket, the worst flag seen: alarm, pre-alarm, fault, disabled, test. No data: the device published nothing in the selected time range.",
           "links": [],
           "data": {
             "kind": "QueryGroup",
@@ -1416,7 +1425,7 @@
                         "pluginVersion": "2.1.4",
                         "queryType": "table",
                         "rawQuery": true,
-                        "rawSql": "SELECT date_bin('$__interval', fire.ts, TIMESTAMP '1970-01-01') AS time,\n  meta.description,\n  max(CASE\n      WHEN fire.alarm__value THEN 5\n      WHEN fire.pre_alarm__value THEN 4\n      WHEN fire.fault__value THEN 3\n      WHEN fire.disabled__value THEN 2\n      WHEN fire.test__value THEN 1\n      ELSE 0 END) AS state\nFROM views.stg_marpower__fire_detection AS fire\nJOIN public.marpower__firedetection_metadata AS meta ON fire.topic = meta.topic\nWHERE fire.ts >= $__fromTime AND fire.ts <= $__toTime\n  AND meta.section = 'Accommodation' AND meta.room_or_area LIKE '%Corridor%'\nGROUP BY 1, 2 ORDER BY 1, 2"
+                        "rawSql": "WITH d AS (\nSELECT date_bin('$__interval', fire.ts, TIMESTAMP '1970-01-01') AS time,\n  meta.description,\n  max(CASE\n      WHEN fire.alarm__value THEN 5\n      WHEN fire.pre_alarm__value THEN 4\n      WHEN fire.fault__value THEN 3\n      WHEN fire.disabled__value THEN 2\n      WHEN fire.test__value THEN 1\n      ELSE 0 END) AS state\nFROM views.stg_marpower__fire_detection AS fire\nJOIN public.marpower__firedetection_metadata AS meta ON fire.topic = meta.topic\nWHERE fire.ts >= $__fromTime AND fire.ts <= $__toTime\n  AND meta.section = 'Accommodation' AND meta.room_or_area LIKE '%Corridor%'\nGROUP BY 1, 2\n)\nSELECT time, description, state FROM d\nUNION ALL\nSELECT t.time, meta.description, -1 AS state\nFROM public.marpower__firedetection_metadata AS meta\nCROSS JOIN (SELECT $__fromTime AS time UNION ALL SELECT $__toTime AS time) AS t\nWHERE meta.section = 'Accommodation' AND meta.room_or_area LIKE '%Corridor%'\n  AND meta.description NOT IN (SELECT description FROM d)\nORDER BY 2, 1"
                       }
                     },
                     "refId": "A",
@@ -1470,7 +1479,8 @@
               "fieldConfig": {
                 "defaults": {
                   "color": {
-                    "mode": "thresholds"
+                    "mode": "fixed",
+                    "fixedColor": "transparent"
                   },
                   "thresholds": {
                     "mode": "absolute",
@@ -1514,6 +1524,11 @@
                           "index": 5,
                           "text": "Normal",
                           "color": "transparent"
+                        },
+                        "-1": {
+                          "index": 6,
+                          "text": "No data",
+                          "color": "#646464"
                         }
                       }
                     }
@@ -1756,7 +1771,7 @@
         "kind": "Panel",
         "spec": {
           "title": "Owner",
-          "description": "Per device and time bucket, the worst flag seen: alarm, pre-alarm, fault, disabled, test.",
+          "description": "Per device and time bucket, the worst flag seen: alarm, pre-alarm, fault, disabled, test. No data: the device published nothing in the selected time range.",
           "links": [],
           "data": {
             "kind": "QueryGroup",
@@ -1778,7 +1793,7 @@
                         "pluginVersion": "2.1.4",
                         "queryType": "table",
                         "rawQuery": true,
-                        "rawSql": "SELECT date_bin('$__interval', fire.ts, TIMESTAMP '1970-01-01') AS time,\n  meta.description,\n  max(CASE\n      WHEN fire.alarm__value THEN 5\n      WHEN fire.pre_alarm__value THEN 4\n      WHEN fire.fault__value THEN 3\n      WHEN fire.disabled__value THEN 2\n      WHEN fire.test__value THEN 1\n      ELSE 0 END) AS state\nFROM views.stg_marpower__fire_detection AS fire\nJOIN public.marpower__firedetection_metadata AS meta ON fire.topic = meta.topic\nWHERE fire.ts >= $__fromTime AND fire.ts <= $__toTime\n  AND meta.section = 'Accommodation' AND meta.room_or_area LIKE '%Owner%' AND meta.room_or_area NOT LIKE '%Cabin%' AND meta.room_or_area NOT LIKE '%Corridor%'\nGROUP BY 1, 2 ORDER BY 1, 2"
+                        "rawSql": "WITH d AS (\nSELECT date_bin('$__interval', fire.ts, TIMESTAMP '1970-01-01') AS time,\n  meta.description,\n  max(CASE\n      WHEN fire.alarm__value THEN 5\n      WHEN fire.pre_alarm__value THEN 4\n      WHEN fire.fault__value THEN 3\n      WHEN fire.disabled__value THEN 2\n      WHEN fire.test__value THEN 1\n      ELSE 0 END) AS state\nFROM views.stg_marpower__fire_detection AS fire\nJOIN public.marpower__firedetection_metadata AS meta ON fire.topic = meta.topic\nWHERE fire.ts >= $__fromTime AND fire.ts <= $__toTime\n  AND meta.section = 'Accommodation' AND meta.room_or_area LIKE '%Owner%' AND meta.room_or_area NOT LIKE '%Cabin%' AND meta.room_or_area NOT LIKE '%Corridor%'\nGROUP BY 1, 2\n)\nSELECT time, description, state FROM d\nUNION ALL\nSELECT t.time, meta.description, -1 AS state\nFROM public.marpower__firedetection_metadata AS meta\nCROSS JOIN (SELECT $__fromTime AS time UNION ALL SELECT $__toTime AS time) AS t\nWHERE meta.section = 'Accommodation' AND meta.room_or_area LIKE '%Owner%' AND meta.room_or_area NOT LIKE '%Cabin%' AND meta.room_or_area NOT LIKE '%Corridor%'\n  AND meta.description NOT IN (SELECT description FROM d)\nORDER BY 2, 1"
                       }
                     },
                     "refId": "A",
@@ -1832,7 +1847,8 @@
               "fieldConfig": {
                 "defaults": {
                   "color": {
-                    "mode": "thresholds"
+                    "mode": "fixed",
+                    "fixedColor": "transparent"
                   },
                   "thresholds": {
                     "mode": "absolute",
@@ -1876,6 +1892,11 @@
                           "index": 5,
                           "text": "Normal",
                           "color": "transparent"
+                        },
+                        "-1": {
+                          "index": 6,
+                          "text": "No data",
+                          "color": "#646464"
                         }
                       }
                     }
@@ -2106,7 +2127,7 @@
         "kind": "Panel",
         "spec": {
           "title": "Lounges",
-          "description": "Per device and time bucket, the worst flag seen: alarm, pre-alarm, fault, disabled, test.",
+          "description": "Per device and time bucket, the worst flag seen: alarm, pre-alarm, fault, disabled, test. No data: the device published nothing in the selected time range.",
           "links": [],
           "data": {
             "kind": "QueryGroup",
@@ -2128,7 +2149,7 @@
                         "pluginVersion": "2.1.4",
                         "queryType": "table",
                         "rawQuery": true,
-                        "rawSql": "SELECT date_bin('$__interval', fire.ts, TIMESTAMP '1970-01-01') AS time,\n  meta.description,\n  max(CASE\n      WHEN fire.alarm__value THEN 5\n      WHEN fire.pre_alarm__value THEN 4\n      WHEN fire.fault__value THEN 3\n      WHEN fire.disabled__value THEN 2\n      WHEN fire.test__value THEN 1\n      ELSE 0 END) AS state\nFROM views.stg_marpower__fire_detection AS fire\nJOIN public.marpower__firedetection_metadata AS meta ON fire.topic = meta.topic\nWHERE fire.ts >= $__fromTime AND fire.ts <= $__toTime\n  AND meta.section = 'Accommodation' AND (meta.room_or_area LIKE '%Lounge%' OR meta.room_or_area LIKE '%Salon%') AND meta.room_or_area NOT LIKE '%Cabin%' AND meta.room_or_area NOT LIKE '%Corridor%' AND meta.room_or_area NOT LIKE '%Crew%' AND meta.room_or_area NOT LIKE '%Owner%'\nGROUP BY 1, 2 ORDER BY 1, 2"
+                        "rawSql": "WITH d AS (\nSELECT date_bin('$__interval', fire.ts, TIMESTAMP '1970-01-01') AS time,\n  meta.description,\n  max(CASE\n      WHEN fire.alarm__value THEN 5\n      WHEN fire.pre_alarm__value THEN 4\n      WHEN fire.fault__value THEN 3\n      WHEN fire.disabled__value THEN 2\n      WHEN fire.test__value THEN 1\n      ELSE 0 END) AS state\nFROM views.stg_marpower__fire_detection AS fire\nJOIN public.marpower__firedetection_metadata AS meta ON fire.topic = meta.topic\nWHERE fire.ts >= $__fromTime AND fire.ts <= $__toTime\n  AND meta.section = 'Accommodation' AND (meta.room_or_area LIKE '%Lounge%' OR meta.room_or_area LIKE '%Salon%') AND meta.room_or_area NOT LIKE '%Cabin%' AND meta.room_or_area NOT LIKE '%Corridor%' AND meta.room_or_area NOT LIKE '%Crew%' AND meta.room_or_area NOT LIKE '%Owner%'\nGROUP BY 1, 2\n)\nSELECT time, description, state FROM d\nUNION ALL\nSELECT t.time, meta.description, -1 AS state\nFROM public.marpower__firedetection_metadata AS meta\nCROSS JOIN (SELECT $__fromTime AS time UNION ALL SELECT $__toTime AS time) AS t\nWHERE meta.section = 'Accommodation' AND (meta.room_or_area LIKE '%Lounge%' OR meta.room_or_area LIKE '%Salon%') AND meta.room_or_area NOT LIKE '%Cabin%' AND meta.room_or_area NOT LIKE '%Corridor%' AND meta.room_or_area NOT LIKE '%Crew%' AND meta.room_or_area NOT LIKE '%Owner%'\n  AND meta.description NOT IN (SELECT description FROM d)\nORDER BY 2, 1"
                       }
                     },
                     "refId": "A",
@@ -2182,7 +2203,8 @@
               "fieldConfig": {
                 "defaults": {
                   "color": {
-                    "mode": "thresholds"
+                    "mode": "fixed",
+                    "fixedColor": "transparent"
                   },
                   "thresholds": {
                     "mode": "absolute",
@@ -2226,6 +2248,11 @@
                           "index": 5,
                           "text": "Normal",
                           "color": "transparent"
+                        },
+                        "-1": {
+                          "index": 6,
+                          "text": "No data",
+                          "color": "#646464"
                         }
                       }
                     }
@@ -2456,7 +2483,7 @@
         "kind": "Panel",
         "spec": {
           "title": "Rooms & storage",
-          "description": "Per device and time bucket, the worst flag seen: alarm, pre-alarm, fault, disabled, test.",
+          "description": "Per device and time bucket, the worst flag seen: alarm, pre-alarm, fault, disabled, test. No data: the device published nothing in the selected time range.",
           "links": [],
           "data": {
             "kind": "QueryGroup",
@@ -2478,7 +2505,7 @@
                         "pluginVersion": "2.1.4",
                         "queryType": "table",
                         "rawQuery": true,
-                        "rawSql": "SELECT date_bin('$__interval', fire.ts, TIMESTAMP '1970-01-01') AS time,\n  meta.description,\n  max(CASE\n      WHEN fire.alarm__value THEN 5\n      WHEN fire.pre_alarm__value THEN 4\n      WHEN fire.fault__value THEN 3\n      WHEN fire.disabled__value THEN 2\n      WHEN fire.test__value THEN 1\n      ELSE 0 END) AS state\nFROM views.stg_marpower__fire_detection AS fire\nJOIN public.marpower__firedetection_metadata AS meta ON fire.topic = meta.topic\nWHERE fire.ts >= $__fromTime AND fire.ts <= $__toTime\n  AND meta.section = 'Accommodation' AND ( meta.room_or_area LIKE '%Storage%' OR meta.room_or_area LIKE '%Office%' OR meta.room_or_area LIKE '%Galley%' OR meta.room_or_area LIKE '%Laundry%' ) AND meta.room_or_area NOT LIKE '%Cabin%' AND meta.room_or_area NOT LIKE '%Corridor%'\nGROUP BY 1, 2 ORDER BY 1, 2"
+                        "rawSql": "WITH d AS (\nSELECT date_bin('$__interval', fire.ts, TIMESTAMP '1970-01-01') AS time,\n  meta.description,\n  max(CASE\n      WHEN fire.alarm__value THEN 5\n      WHEN fire.pre_alarm__value THEN 4\n      WHEN fire.fault__value THEN 3\n      WHEN fire.disabled__value THEN 2\n      WHEN fire.test__value THEN 1\n      ELSE 0 END) AS state\nFROM views.stg_marpower__fire_detection AS fire\nJOIN public.marpower__firedetection_metadata AS meta ON fire.topic = meta.topic\nWHERE fire.ts >= $__fromTime AND fire.ts <= $__toTime\n  AND meta.section = 'Accommodation' AND ( meta.room_or_area LIKE '%Storage%' OR meta.room_or_area LIKE '%Office%' OR meta.room_or_area LIKE '%Galley%' OR meta.room_or_area LIKE '%Laundry%' ) AND meta.room_or_area NOT LIKE '%Cabin%' AND meta.room_or_area NOT LIKE '%Corridor%'\nGROUP BY 1, 2\n)\nSELECT time, description, state FROM d\nUNION ALL\nSELECT t.time, meta.description, -1 AS state\nFROM public.marpower__firedetection_metadata AS meta\nCROSS JOIN (SELECT $__fromTime AS time UNION ALL SELECT $__toTime AS time) AS t\nWHERE meta.section = 'Accommodation' AND ( meta.room_or_area LIKE '%Storage%' OR meta.room_or_area LIKE '%Office%' OR meta.room_or_area LIKE '%Galley%' OR meta.room_or_area LIKE '%Laundry%' ) AND meta.room_or_area NOT LIKE '%Cabin%' AND meta.room_or_area NOT LIKE '%Corridor%'\n  AND meta.description NOT IN (SELECT description FROM d)\nORDER BY 2, 1"
                       }
                     },
                     "refId": "A",
@@ -2532,7 +2559,8 @@
               "fieldConfig": {
                 "defaults": {
                   "color": {
-                    "mode": "thresholds"
+                    "mode": "fixed",
+                    "fixedColor": "transparent"
                   },
                   "thresholds": {
                     "mode": "absolute",
@@ -2576,6 +2604,11 @@
                           "index": 5,
                           "text": "Normal",
                           "color": "transparent"
+                        },
+                        "-1": {
+                          "index": 6,
+                          "text": "No data",
+                          "color": "#646464"
                         }
                       }
                     }
@@ -2806,7 +2839,7 @@
         "kind": "Panel",
         "spec": {
           "title": "Crew areas",
-          "description": "Per device and time bucket, the worst flag seen: alarm, pre-alarm, fault, disabled, test.",
+          "description": "Per device and time bucket, the worst flag seen: alarm, pre-alarm, fault, disabled, test. No data: the device published nothing in the selected time range.",
           "links": [],
           "data": {
             "kind": "QueryGroup",
@@ -2828,7 +2861,7 @@
                         "pluginVersion": "2.1.4",
                         "queryType": "table",
                         "rawQuery": true,
-                        "rawSql": "SELECT date_bin('$__interval', fire.ts, TIMESTAMP '1970-01-01') AS time,\n  meta.description,\n  max(CASE\n      WHEN fire.alarm__value THEN 5\n      WHEN fire.pre_alarm__value THEN 4\n      WHEN fire.fault__value THEN 3\n      WHEN fire.disabled__value THEN 2\n      WHEN fire.test__value THEN 1\n      ELSE 0 END) AS state\nFROM views.stg_marpower__fire_detection AS fire\nJOIN public.marpower__firedetection_metadata AS meta ON fire.topic = meta.topic\nWHERE fire.ts >= $__fromTime AND fire.ts <= $__toTime\n  AND meta.section = 'Accommodation' AND meta.room_or_area LIKE '%Crew%' AND meta.room_or_area NOT LIKE '%Cabin%' AND meta.room_or_area NOT LIKE '%Corridor%'\nGROUP BY 1, 2 ORDER BY 1, 2"
+                        "rawSql": "WITH d AS (\nSELECT date_bin('$__interval', fire.ts, TIMESTAMP '1970-01-01') AS time,\n  meta.description,\n  max(CASE\n      WHEN fire.alarm__value THEN 5\n      WHEN fire.pre_alarm__value THEN 4\n      WHEN fire.fault__value THEN 3\n      WHEN fire.disabled__value THEN 2\n      WHEN fire.test__value THEN 1\n      ELSE 0 END) AS state\nFROM views.stg_marpower__fire_detection AS fire\nJOIN public.marpower__firedetection_metadata AS meta ON fire.topic = meta.topic\nWHERE fire.ts >= $__fromTime AND fire.ts <= $__toTime\n  AND meta.section = 'Accommodation' AND meta.room_or_area LIKE '%Crew%' AND meta.room_or_area NOT LIKE '%Cabin%' AND meta.room_or_area NOT LIKE '%Corridor%'\nGROUP BY 1, 2\n)\nSELECT time, description, state FROM d\nUNION ALL\nSELECT t.time, meta.description, -1 AS state\nFROM public.marpower__firedetection_metadata AS meta\nCROSS JOIN (SELECT $__fromTime AS time UNION ALL SELECT $__toTime AS time) AS t\nWHERE meta.section = 'Accommodation' AND meta.room_or_area LIKE '%Crew%' AND meta.room_or_area NOT LIKE '%Cabin%' AND meta.room_or_area NOT LIKE '%Corridor%'\n  AND meta.description NOT IN (SELECT description FROM d)\nORDER BY 2, 1"
                       }
                     },
                     "refId": "A",
@@ -2882,7 +2915,8 @@
               "fieldConfig": {
                 "defaults": {
                   "color": {
-                    "mode": "thresholds"
+                    "mode": "fixed",
+                    "fixedColor": "transparent"
                   },
                   "thresholds": {
                     "mode": "absolute",
@@ -2926,6 +2960,11 @@
                           "index": 5,
                           "text": "Normal",
                           "color": "transparent"
+                        },
+                        "-1": {
+                          "index": 6,
+                          "text": "No data",
+                          "color": "#646464"
                         }
                       }
                     }
@@ -3156,7 +3195,7 @@
         "kind": "Panel",
         "spec": {
           "title": "Batteries",
-          "description": "Per device and time bucket, the worst flag seen: alarm, pre-alarm, fault, disabled, test.",
+          "description": "Per device and time bucket, the worst flag seen: alarm, pre-alarm, fault, disabled, test. No data: the device published nothing in the selected time range.",
           "links": [],
           "data": {
             "kind": "QueryGroup",
@@ -3178,7 +3217,7 @@
                         "pluginVersion": "2.1.4",
                         "queryType": "table",
                         "rawQuery": true,
-                        "rawSql": "SELECT date_bin('$__interval', fire.ts, TIMESTAMP '1970-01-01') AS time,\n  meta.description,\n  max(CASE\n      WHEN fire.alarm__value THEN 5\n      WHEN fire.pre_alarm__value THEN 4\n      WHEN fire.fault__value THEN 3\n      WHEN fire.disabled__value THEN 2\n      WHEN fire.test__value THEN 1\n      ELSE 0 END) AS state\nFROM views.stg_marpower__fire_detection AS fire\nJOIN public.marpower__firedetection_metadata AS meta ON fire.topic = meta.topic\nWHERE fire.ts >= $__fromTime AND fire.ts <= $__toTime\n  AND meta.section = 'Technical' AND meta.room_or_area LIKE '%Battery%'\nGROUP BY 1, 2 ORDER BY 1, 2"
+                        "rawSql": "WITH d AS (\nSELECT date_bin('$__interval', fire.ts, TIMESTAMP '1970-01-01') AS time,\n  meta.description,\n  max(CASE\n      WHEN fire.alarm__value THEN 5\n      WHEN fire.pre_alarm__value THEN 4\n      WHEN fire.fault__value THEN 3\n      WHEN fire.disabled__value THEN 2\n      WHEN fire.test__value THEN 1\n      ELSE 0 END) AS state\nFROM views.stg_marpower__fire_detection AS fire\nJOIN public.marpower__firedetection_metadata AS meta ON fire.topic = meta.topic\nWHERE fire.ts >= $__fromTime AND fire.ts <= $__toTime\n  AND meta.section = 'Technical' AND meta.room_or_area LIKE '%Battery%'\nGROUP BY 1, 2\n)\nSELECT time, description, state FROM d\nUNION ALL\nSELECT t.time, meta.description, -1 AS state\nFROM public.marpower__firedetection_metadata AS meta\nCROSS JOIN (SELECT $__fromTime AS time UNION ALL SELECT $__toTime AS time) AS t\nWHERE meta.section = 'Technical' AND meta.room_or_area LIKE '%Battery%'\n  AND meta.description NOT IN (SELECT description FROM d)\nORDER BY 2, 1"
                       }
                     },
                     "refId": "A",
@@ -3232,7 +3271,8 @@
               "fieldConfig": {
                 "defaults": {
                   "color": {
-                    "mode": "thresholds"
+                    "mode": "fixed",
+                    "fixedColor": "transparent"
                   },
                   "thresholds": {
                     "mode": "absolute",
@@ -3276,6 +3316,11 @@
                           "index": 5,
                           "text": "Normal",
                           "color": "transparent"
+                        },
+                        "-1": {
+                          "index": 6,
+                          "text": "No data",
+                          "color": "#646464"
                         }
                       }
                     }
@@ -3506,7 +3551,7 @@
         "kind": "Panel",
         "spec": {
           "title": "Other",
-          "description": "Per device and time bucket, the worst flag seen: alarm, pre-alarm, fault, disabled, test.",
+          "description": "Per device and time bucket, the worst flag seen: alarm, pre-alarm, fault, disabled, test. No data: the device published nothing in the selected time range.",
           "links": [],
           "data": {
             "kind": "QueryGroup",
@@ -3528,7 +3573,7 @@
                         "pluginVersion": "2.1.4",
                         "queryType": "table",
                         "rawQuery": true,
-                        "rawSql": "SELECT date_bin('$__interval', fire.ts, TIMESTAMP '1970-01-01') AS time,\n  meta.description,\n  max(CASE\n      WHEN fire.alarm__value THEN 5\n      WHEN fire.pre_alarm__value THEN 4\n      WHEN fire.fault__value THEN 3\n      WHEN fire.disabled__value THEN 2\n      WHEN fire.test__value THEN 1\n      ELSE 0 END) AS state\nFROM views.stg_marpower__fire_detection AS fire\nJOIN public.marpower__firedetection_metadata AS meta ON fire.topic = meta.topic\nWHERE fire.ts >= $__fromTime AND fire.ts <= $__toTime\n  AND meta.section = 'Technical' AND ( meta.room_or_area LIKE '%Fore%' OR meta.room_or_area LIKE '%Lazarette%' OR meta.room_or_area LIKE '%Bilge%' OR meta.room_or_area LIKE '%Pod%' )\nGROUP BY 1, 2 ORDER BY 1, 2"
+                        "rawSql": "WITH d AS (\nSELECT date_bin('$__interval', fire.ts, TIMESTAMP '1970-01-01') AS time,\n  meta.description,\n  max(CASE\n      WHEN fire.alarm__value THEN 5\n      WHEN fire.pre_alarm__value THEN 4\n      WHEN fire.fault__value THEN 3\n      WHEN fire.disabled__value THEN 2\n      WHEN fire.test__value THEN 1\n      ELSE 0 END) AS state\nFROM views.stg_marpower__fire_detection AS fire\nJOIN public.marpower__firedetection_metadata AS meta ON fire.topic = meta.topic\nWHERE fire.ts >= $__fromTime AND fire.ts <= $__toTime\n  AND meta.section = 'Technical' AND ( meta.room_or_area LIKE '%Fore%' OR meta.room_or_area LIKE '%Lazarette%' OR meta.room_or_area LIKE '%Bilge%' OR meta.room_or_area LIKE '%Pod%' )\nGROUP BY 1, 2\n)\nSELECT time, description, state FROM d\nUNION ALL\nSELECT t.time, meta.description, -1 AS state\nFROM public.marpower__firedetection_metadata AS meta\nCROSS JOIN (SELECT $__fromTime AS time UNION ALL SELECT $__toTime AS time) AS t\nWHERE meta.section = 'Technical' AND ( meta.room_or_area LIKE '%Fore%' OR meta.room_or_area LIKE '%Lazarette%' OR meta.room_or_area LIKE '%Bilge%' OR meta.room_or_area LIKE '%Pod%' )\n  AND meta.description NOT IN (SELECT description FROM d)\nORDER BY 2, 1"
                       }
                     },
                     "refId": "A",
@@ -3582,7 +3627,8 @@
               "fieldConfig": {
                 "defaults": {
                   "color": {
-                    "mode": "thresholds"
+                    "mode": "fixed",
+                    "fixedColor": "transparent"
                   },
                   "thresholds": {
                     "mode": "absolute",
@@ -3626,6 +3672,11 @@
                           "index": 5,
                           "text": "Normal",
                           "color": "transparent"
+                        },
+                        "-1": {
+                          "index": 6,
+                          "text": "No data",
+                          "color": "#646464"
                         }
                       }
                     }
@@ -3856,7 +3907,7 @@
         "kind": "Panel",
         "spec": {
           "title": "Technical spaces",
-          "description": "Per device and time bucket, the worst flag seen: alarm, pre-alarm, fault, disabled, test.",
+          "description": "Per device and time bucket, the worst flag seen: alarm, pre-alarm, fault, disabled, test. No data: the device published nothing in the selected time range.",
           "links": [],
           "data": {
             "kind": "QueryGroup",
@@ -3878,7 +3929,7 @@
                         "pluginVersion": "2.1.4",
                         "queryType": "table",
                         "rawQuery": true,
-                        "rawSql": "SELECT date_bin('$__interval', fire.ts, TIMESTAMP '1970-01-01') AS time,\n  meta.description,\n  max(CASE\n      WHEN fire.alarm__value THEN 5\n      WHEN fire.pre_alarm__value THEN 4\n      WHEN fire.fault__value THEN 3\n      WHEN fire.disabled__value THEN 2\n      WHEN fire.test__value THEN 1\n      ELSE 0 END) AS state\nFROM views.stg_marpower__fire_detection AS fire\nJOIN public.marpower__firedetection_metadata AS meta ON fire.topic = meta.topic\nWHERE fire.ts >= $__fromTime AND fire.ts <= $__toTime\n  AND meta.section = 'Technical' AND meta.room_or_area LIKE '%Technical%'\nGROUP BY 1, 2 ORDER BY 1, 2"
+                        "rawSql": "WITH d AS (\nSELECT date_bin('$__interval', fire.ts, TIMESTAMP '1970-01-01') AS time,\n  meta.description,\n  max(CASE\n      WHEN fire.alarm__value THEN 5\n      WHEN fire.pre_alarm__value THEN 4\n      WHEN fire.fault__value THEN 3\n      WHEN fire.disabled__value THEN 2\n      WHEN fire.test__value THEN 1\n      ELSE 0 END) AS state\nFROM views.stg_marpower__fire_detection AS fire\nJOIN public.marpower__firedetection_metadata AS meta ON fire.topic = meta.topic\nWHERE fire.ts >= $__fromTime AND fire.ts <= $__toTime\n  AND meta.section = 'Technical' AND meta.room_or_area LIKE '%Technical%'\nGROUP BY 1, 2\n)\nSELECT time, description, state FROM d\nUNION ALL\nSELECT t.time, meta.description, -1 AS state\nFROM public.marpower__firedetection_metadata AS meta\nCROSS JOIN (SELECT $__fromTime AS time UNION ALL SELECT $__toTime AS time) AS t\nWHERE meta.section = 'Technical' AND meta.room_or_area LIKE '%Technical%'\n  AND meta.description NOT IN (SELECT description FROM d)\nORDER BY 2, 1"
                       }
                     },
                     "refId": "A",
@@ -3932,7 +3983,8 @@
               "fieldConfig": {
                 "defaults": {
                   "color": {
-                    "mode": "thresholds"
+                    "mode": "fixed",
+                    "fixedColor": "transparent"
                   },
                   "thresholds": {
                     "mode": "absolute",
@@ -3976,6 +4028,11 @@
                           "index": 5,
                           "text": "Normal",
                           "color": "transparent"
+                        },
+                        "-1": {
+                          "index": 6,
+                          "text": "No data",
+                          "color": "#646464"
                         }
                       }
                     }
@@ -4206,7 +4263,7 @@
         "kind": "Panel",
         "spec": {
           "title": "Hatches",
-          "description": "Per device and time bucket, the worst flag seen: alarm, pre-alarm, fault, disabled, test.",
+          "description": "Per device and time bucket, the worst flag seen: alarm, pre-alarm, fault, disabled, test. No data: the device published nothing in the selected time range.",
           "links": [],
           "data": {
             "kind": "QueryGroup",
@@ -4228,7 +4285,7 @@
                         "pluginVersion": "2.1.4",
                         "queryType": "table",
                         "rawQuery": true,
-                        "rawSql": "SELECT date_bin('$__interval', fire.ts, TIMESTAMP '1970-01-01') AS time,\n  meta.description,\n  max(CASE\n      WHEN fire.alarm__value THEN 5\n      WHEN fire.pre_alarm__value THEN 4\n      WHEN fire.fault__value THEN 3\n      WHEN fire.disabled__value THEN 2\n      WHEN fire.test__value THEN 1\n      ELSE 0 END) AS state\nFROM views.stg_marpower__fire_detection AS fire\nJOIN public.marpower__firedetection_metadata AS meta ON fire.topic = meta.topic\nWHERE fire.ts >= $__fromTime AND fire.ts <= $__toTime\n  AND meta.section = 'Hatch'\nGROUP BY 1, 2 ORDER BY 1, 2"
+                        "rawSql": "WITH d AS (\nSELECT date_bin('$__interval', fire.ts, TIMESTAMP '1970-01-01') AS time,\n  meta.description,\n  max(CASE\n      WHEN fire.alarm__value THEN 5\n      WHEN fire.pre_alarm__value THEN 4\n      WHEN fire.fault__value THEN 3\n      WHEN fire.disabled__value THEN 2\n      WHEN fire.test__value THEN 1\n      ELSE 0 END) AS state\nFROM views.stg_marpower__fire_detection AS fire\nJOIN public.marpower__firedetection_metadata AS meta ON fire.topic = meta.topic\nWHERE fire.ts >= $__fromTime AND fire.ts <= $__toTime\n  AND meta.section = 'Hatch'\nGROUP BY 1, 2\n)\nSELECT time, description, state FROM d\nUNION ALL\nSELECT t.time, meta.description, -1 AS state\nFROM public.marpower__firedetection_metadata AS meta\nCROSS JOIN (SELECT $__fromTime AS time UNION ALL SELECT $__toTime AS time) AS t\nWHERE meta.section = 'Hatch'\n  AND meta.description NOT IN (SELECT description FROM d)\nORDER BY 2, 1"
                       }
                     },
                     "refId": "A",
@@ -4282,7 +4339,8 @@
               "fieldConfig": {
                 "defaults": {
                   "color": {
-                    "mode": "thresholds"
+                    "mode": "fixed",
+                    "fixedColor": "transparent"
                   },
                   "thresholds": {
                     "mode": "absolute",
@@ -4326,6 +4384,11 @@
                           "index": 5,
                           "text": "Normal",
                           "color": "transparent"
+                        },
+                        "-1": {
+                          "index": 6,
+                          "text": "No data",
+                          "color": "#646464"
                         }
                       }
                     }
@@ -4556,7 +4619,7 @@
         "kind": "Panel",
         "spec": {
           "title": "General storage",
-          "description": "Per device and time bucket, the worst flag seen: alarm, pre-alarm, fault, disabled, test.",
+          "description": "Per device and time bucket, the worst flag seen: alarm, pre-alarm, fault, disabled, test. No data: the device published nothing in the selected time range.",
           "links": [],
           "data": {
             "kind": "QueryGroup",
@@ -4578,7 +4641,7 @@
                         "pluginVersion": "2.1.4",
                         "queryType": "table",
                         "rawQuery": true,
-                        "rawSql": "SELECT date_bin('$__interval', fire.ts, TIMESTAMP '1970-01-01') AS time,\n  meta.description,\n  max(CASE\n      WHEN fire.alarm__value THEN 5\n      WHEN fire.pre_alarm__value THEN 4\n      WHEN fire.fault__value THEN 3\n      WHEN fire.disabled__value THEN 2\n      WHEN fire.test__value THEN 1\n      ELSE 0 END) AS state\nFROM views.stg_marpower__fire_detection AS fire\nJOIN public.marpower__firedetection_metadata AS meta ON fire.topic = meta.topic\nWHERE fire.ts >= $__fromTime AND fire.ts <= $__toTime\n  AND meta.section = 'Storage'\nGROUP BY 1, 2 ORDER BY 1, 2"
+                        "rawSql": "WITH d AS (\nSELECT date_bin('$__interval', fire.ts, TIMESTAMP '1970-01-01') AS time,\n  meta.description,\n  max(CASE\n      WHEN fire.alarm__value THEN 5\n      WHEN fire.pre_alarm__value THEN 4\n      WHEN fire.fault__value THEN 3\n      WHEN fire.disabled__value THEN 2\n      WHEN fire.test__value THEN 1\n      ELSE 0 END) AS state\nFROM views.stg_marpower__fire_detection AS fire\nJOIN public.marpower__firedetection_metadata AS meta ON fire.topic = meta.topic\nWHERE fire.ts >= $__fromTime AND fire.ts <= $__toTime\n  AND meta.section = 'Storage'\nGROUP BY 1, 2\n)\nSELECT time, description, state FROM d\nUNION ALL\nSELECT t.time, meta.description, -1 AS state\nFROM public.marpower__firedetection_metadata AS meta\nCROSS JOIN (SELECT $__fromTime AS time UNION ALL SELECT $__toTime AS time) AS t\nWHERE meta.section = 'Storage'\n  AND meta.description NOT IN (SELECT description FROM d)\nORDER BY 2, 1"
                       }
                     },
                     "refId": "A",
@@ -4632,7 +4695,8 @@
               "fieldConfig": {
                 "defaults": {
                   "color": {
-                    "mode": "thresholds"
+                    "mode": "fixed",
+                    "fixedColor": "transparent"
                   },
                   "thresholds": {
                     "mode": "absolute",
@@ -4676,6 +4740,11 @@
                           "index": 5,
                           "text": "Normal",
                           "color": "transparent"
+                        },
+                        "-1": {
+                          "index": 6,
+                          "text": "No data",
+                          "color": "#646464"
                         }
                       }
                     }
@@ -4906,7 +4975,7 @@
         "kind": "Panel",
         "spec": {
           "title": "Devices without metadata",
-          "description": "Devices that published within the live window ($live_window) but have no row in marpower__firedetection_metadata, so they appear on no other panel. Add them to zero-data/metadata/firedetection_metadata.sql.",
+          "description": "These devices publish, but have no row in the fire detection metadata table in the database, so they appear on no other panel. Adding them to the metadata table resolves this. They are named by the type and yard tag in their topic.",
           "links": [],
           "data": {
             "kind": "QueryGroup",
@@ -4928,7 +4997,7 @@
                         "pluginVersion": "2.1.4",
                         "queryType": "table",
                         "rawQuery": true,
-                        "rawSql": "WITH f AS (\n  SELECT topic, max(ts) AS ts\n  FROM views.stg_marpower__fire_detection\n  WHERE ts > now() - INTERVAL '$live_window'\n  GROUP BY topic\n)\nSELECT f.topic AS \"Topic\",\n  to_unixtime(now()) - to_unixtime(f.ts) AS \"Updated\"\nFROM f\nLEFT JOIN public.marpower__firedetection_metadata AS meta ON f.topic = meta.topic\nWHERE meta.topic IS NULL\nORDER BY f.topic"
+                        "rawSql": "SELECT date_bin('$__interval', fire.ts, TIMESTAMP '1970-01-01') AS time,\n  concat(CASE split_part(fire.topic, '/', 3) WHEN 'sounder' THEN 'Sounder Base' WHEN 'detector' THEN 'Smoke/Heat Detector' WHEN 'call-point' THEN 'Manual Callpoint' ELSE split_part(fire.topic, '/', 3) END, ' (', upper(replace(split_part(fire.topic, '/', 4), '-', '.')), ')') AS description,\n  max(CASE\n      WHEN fire.alarm__value THEN 5\n      WHEN fire.pre_alarm__value THEN 4\n      WHEN fire.fault__value THEN 3\n      WHEN fire.disabled__value THEN 2\n      WHEN fire.test__value THEN 1\n      ELSE 0 END) AS state\nFROM views.stg_marpower__fire_detection AS fire\nLEFT JOIN public.marpower__firedetection_metadata AS meta ON fire.topic = meta.topic\nWHERE fire.ts >= $__fromTime AND fire.ts <= $__toTime\n  AND meta.topic IS NULL\nGROUP BY 1, 2 ORDER BY 2, 1"
                       }
                     },
                     "refId": "A",
@@ -4936,7 +5005,170 @@
                   }
                 }
               ],
-              "transformations": [],
+              "transformations": [
+                {
+                  "group": "partitionByValues",
+                  "kind": "Transformation",
+                  "spec": {
+                    "options": {
+                      "fields": [
+                        "description"
+                      ],
+                      "keepFields": false,
+                      "naming": {
+                        "asLabels": true
+                      }
+                    }
+                  }
+                }
+              ],
+              "queryOptions": {
+                "maxDataPoints": 500
+              }
+            }
+          },
+          "vizConfig": {
+            "kind": "VizConfig",
+            "group": "state-timeline",
+            "version": "13.3.0",
+            "spec": {
+              "options": {
+                "showValue": "never",
+                "mergeValues": true,
+                "alignValue": "left",
+                "rowHeight": 0.8,
+                "legend": {
+                  "showLegend": false,
+                  "displayMode": "list",
+                  "placement": "bottom"
+                },
+                "tooltip": {
+                  "mode": "single",
+                  "sort": "none",
+                  "hideZeros": false
+                }
+              },
+              "fieldConfig": {
+                "defaults": {
+                  "color": {
+                    "mode": "fixed",
+                    "fixedColor": "transparent"
+                  },
+                  "thresholds": {
+                    "mode": "absolute",
+                    "steps": [
+                      {
+                        "value": null,
+                        "color": "transparent"
+                      }
+                    ]
+                  },
+                  "mappings": [
+                    {
+                      "type": "value",
+                      "options": {
+                        "5": {
+                          "index": 0,
+                          "text": "Alarm",
+                          "color": "red"
+                        },
+                        "4": {
+                          "index": 1,
+                          "text": "Pre-alarm",
+                          "color": "yellow"
+                        },
+                        "3": {
+                          "index": 2,
+                          "text": "Fault",
+                          "color": "orange"
+                        },
+                        "2": {
+                          "index": 3,
+                          "text": "Disabled",
+                          "color": "purple"
+                        },
+                        "1": {
+                          "index": 4,
+                          "text": "Test",
+                          "color": "blue"
+                        },
+                        "0": {
+                          "index": 5,
+                          "text": "Normal",
+                          "color": "orange"
+                        }
+                      }
+                    }
+                  ],
+                  "displayName": "${__field.labels.description}",
+                  "custom": {
+                    "fillOpacity": 15,
+                    "lineWidth": 2
+                  },
+                  "noValue": "None"
+                },
+                "overrides": []
+              }
+            }
+          },
+          "id": 31
+        }
+      },
+      "panel-32": {
+        "kind": "Panel",
+        "spec": {
+          "title": "Devices without metadata",
+          "description": "These devices publish, but have no row in the fire detection metadata table in the database, so they appear on no other panel. Adding them to the metadata table resolves this. They are named by the type and yard tag in their topic.",
+          "links": [],
+          "data": {
+            "kind": "QueryGroup",
+            "spec": {
+              "queries": [
+                {
+                  "kind": "PanelQuery",
+                  "spec": {
+                    "query": {
+                      "kind": "DataQuery",
+                      "group": "info8fcc-greptimedb-datasource",
+                      "version": "v0",
+                      "datasource": {
+                        "name": "${datasource}"
+                      },
+                      "spec": {
+                        "editorType": "sql",
+                        "format": 1,
+                        "pluginVersion": "2.1.4",
+                        "queryType": "table",
+                        "rawQuery": true,
+                        "rawSql": "WITH f AS (\n  SELECT topic,\n    last_value(disabled__value ORDER BY ts) AS disabled,\n    last_value(fault__value ORDER BY ts) AS fault,\n    last_value(pre_alarm__value ORDER BY ts) AS prealarm,\n    last_value(alarm__value ORDER BY ts) AS alarm,\n    last_value(test__value ORDER BY ts) AS test,\n    max(ts) AS ts\n  FROM views.stg_marpower__fire_detection\n  WHERE ts > now() - INTERVAL '$live_window'\n  GROUP BY topic\n)\nSELECT concat(CASE split_part(fire.topic, '/', 3) WHEN 'sounder' THEN 'Sounder Base' WHEN 'detector' THEN 'Smoke/Heat Detector' WHEN 'call-point' THEN 'Manual Callpoint' ELSE split_part(fire.topic, '/', 3) END, ' (', upper(replace(split_part(fire.topic, '/', 4), '-', '.')), ')') AS description,\n  fire.disabled AS disabled,\n  fire.fault AS fault,\n  fire.prealarm AS prealarm,\n  fire.alarm AS alarm,\n  fire.test AS test,\n  to_unixtime(now()) - to_unixtime(fire.ts) AS \"Updated\"\nFROM f AS fire\nLEFT JOIN public.marpower__firedetection_metadata AS meta ON fire.topic = meta.topic\nWHERE meta.topic IS NULL\nORDER BY 1"
+                      }
+                    },
+                    "refId": "A",
+                    "hidden": false
+                  }
+                }
+              ],
+              "transformations": [
+                {
+                  "group": "organize",
+                  "kind": "Transformation",
+                  "spec": {
+                    "options": {
+                      "excludeByName": {},
+                      "includeByName": {},
+                      "indexByName": {},
+                      "renameByName": {
+                        "alarm": "Alarm",
+                        "description": "Device",
+                        "disabled": "Disabled",
+                        "fault": "Fault",
+                        "prealarm": "Pre-alarm",
+                        "test": "Test"
+                      }
+                    }
+                  }
+                }
+              ],
               "queryOptions": {}
             }
           },
@@ -4947,31 +5179,60 @@
             "spec": {
               "options": {
                 "cellHeight": "sm",
+                "enablePagination": false,
+                "frozenColumns": {
+                  "left": 1
+                },
                 "showHeader": true,
-                "footer": {
-                  "show": false
-                }
+                "sortBy": []
               },
               "fieldConfig": {
                 "defaults": {
+                  "color": {
+                    "mode": "thresholds"
+                  },
+                  "custom": {
+                    "align": "center",
+                    "cellOptions": {
+                      "applyToRow": false,
+                      "mode": "basic",
+                      "type": "color-background"
+                    },
+                    "filterable": false,
+                    "footer": {
+                      "reducers": []
+                    },
+                    "inspect": false,
+                    "minWidth": 60,
+                    "tooltip": {
+                      "placement": "auto"
+                    },
+                    "wrapHeaderText": true
+                  },
                   "mappings": [
                     {
-                      "type": "value",
                       "options": {
-                        "Active": {
-                          "index": 0,
-                          "text": "Active",
-                          "color": "red"
-                        },
-                        "Yes": {
+                        "false": {
+                          "color": "transparent",
                           "index": 1,
-                          "text": "Yes",
-                          "color": "green"
+                          "text": "❌"
                         },
-                        "No": {
+                        "true": {
+                          "color": "transparent",
+                          "index": 0,
+                          "text": "✅"
+                        }
+                      },
+                      "type": "value"
+                    },
+                    {
+                      "type": "special",
+                      "options": {
+                        "match": "null",
+                        "result": {
                           "index": 2,
-                          "text": "No",
-                          "color": "text"
+                          "text": "–",
+                          "color": "#5a5a5a"
                         }
                       }
                     }
@@ -4980,24 +5241,43 @@
                     "mode": "absolute",
                     "steps": [
                       {
-                        "value": null,
-                        "color": "text"
+                        "color": "green",
+                        "value": 0
                       }
                     ]
-                  },
-                  "color": {
-                    "mode": "thresholds"
-                  },
-                  "custom": {
-                    "align": "auto",
-                    "cellOptions": {
-                      "type": "auto"
-                    },
-                    "inspect": false
                   },
                   "noValue": "None"
                 },
                 "overrides": [
+                  {
+                    "matcher": {
+                      "id": "byName",
+                      "options": "description"
+                    },
+                    "properties": [
+                      {
+                        "id": "custom.cellOptions",
+                        "value": {
+                          "type": "color-text"
+                        }
+                      },
+                      {
+                        "id": "color",
+                        "value": {
+                          "mode": "fixed",
+                          "fixedColor": "orange"
+                        }
+                      },
+                      {
+                        "id": "custom.align",
+                        "value": "left"
+                      },
+                      {
+                        "id": "custom.width",
+                        "value": 320
+                      }
+                    ]
+                  },
                   {
                     "matcher": {
                       "id": "byName",
@@ -5037,6 +5317,10 @@
                       {
                         "id": "custom.width",
                         "value": 110
+                      },
+                      {
+                        "id": "custom.align",
+                        "value": "right"
                       }
                     ]
                   }
@@ -5044,7 +5328,7 @@
               }
             }
           },
-          "id": 31
+          "id": 32
         }
       }
     },
@@ -5116,7 +5400,7 @@
                                   "x": 0,
                                   "y": 6,
                                   "width": 24,
-                                  "height": 5,
+                                  "height": 3,
                                   "element": {
                                     "kind": "ElementReference",
                                     "name": "panel-4"
@@ -5127,7 +5411,7 @@
                                 "kind": "GridLayoutItem",
                                 "spec": {
                                   "x": 0,
-                                  "y": 11,
+                                  "y": 9,
                                   "width": 24,
                                   "height": 7,
                                   "element": {
@@ -5140,7 +5424,7 @@
                                 "kind": "GridLayoutItem",
                                 "spec": {
                                   "x": 0,
-                                  "y": 18,
+                                  "y": 16,
                                   "width": 24,
                                   "height": 8,
                                   "element": {
@@ -5198,19 +5482,6 @@
                                   "element": {
                                     "kind": "ElementReference",
                                     "name": "panel-7"
-                                  }
-                                }
-                              },
-                              {
-                                "kind": "GridLayoutItem",
-                                "spec": {
-                                  "x": 0,
-                                  "y": 16,
-                                  "width": 24,
-                                  "height": 5,
-                                  "element": {
-                                    "kind": "ElementReference",
-                                    "name": "panel-31"
                                   }
                                 }
                               }
@@ -5620,6 +5891,19 @@
                                     "name": "panel-29"
                                   }
                                 }
+                              },
+                              {
+                                "kind": "GridLayoutItem",
+                                "spec": {
+                                  "x": 12,
+                                  "y": 6,
+                                  "width": 12,
+                                  "height": 4,
+                                  "element": {
+                                    "kind": "ElementReference",
+                                    "name": "panel-31"
+                                  }
+                                }
                               }
                             ]
                           }
@@ -5640,7 +5924,7 @@
                                   "x": 0,
                                   "y": 0,
                                   "width": 12,
-                                  "height": 13,
+                                  "height": 14,
                                   "element": {
                                     "kind": "ElementReference",
                                     "name": "panel-28"
@@ -5657,6 +5941,19 @@
                                   "element": {
                                     "kind": "ElementReference",
                                     "name": "panel-30"
+                                  }
+                                }
+                              },
+                              {
+                                "kind": "GridLayoutItem",
+                                "spec": {
+                                  "x": 12,
+                                  "y": 7,
+                                  "width": 12,
+                                  "height": 7,
+                                  "element": {
+                                    "kind": "ElementReference",
+                                    "name": "panel-32"
                                   }
                                 }
                               }
