@@ -14,7 +14,7 @@ import { POWER_CONVERTER_TEMPERATURE_FIELDS } from "../components/power-converte
 import { SensorGraph } from "../components/sensor-graph";
 import { YardTag } from "../components/yard-tag";
 import { PowerConverterInstance } from "../instances";
-import { getMimicDataProvider, SensorValue } from "../providers";
+import { getMimicDataProvider, ModuleField, SensorValue } from "../providers";
 import { FieldRenderer } from "../renderers";
 import * as Partials from "./partials";
 
@@ -26,9 +26,13 @@ const { labels, items } = useTranslations();
 const LABELS = {
   [SensorComponentType.Brightloop]: { temperature: "internalTemperatureMax", power: "powerSum" },
   [SensorComponentType.Ugrid]: { temperature: "internalTemperature", power: "power" },
-  [SensorComponentType.ShorePowerConverter]: { temperature: "internalTemperature", power: "power" },
+  [SensorComponentType.ShorePowerConverter]: {
+    temperature: "internalTemperatureMax",
+    power: "acBusActivePower",
+  },
 } as const;
 const labelKeys = LABELS[props.source[0]];
+const isShorePowerConverter = props.source[0] === SensorComponentType.ShorePowerConverter;
 
 const { getSensorValue } = getMimicDataProvider();
 const converters = props.custom.converters ?? [];
@@ -48,6 +52,12 @@ const converterTemperatures = computed(() =>
     return temperatures.length ? Math.max(...temperatures) : undefined;
   }),
 );
+
+const SHORE_POWER_CONVERTER_TEMPERATURES = {
+  transformerTemperature: "esiTransformerTemperature",
+  igbtMinTemperature: "esiIgbtMinTemperature",
+  igbtMaxTemperature: "esiIgbtMaxTemperature",
+} as const;
 </script>
 
 <template>
@@ -62,6 +72,7 @@ const converterTemperatures = computed(() =>
     <TooltipList class="border-b-0">
       <Partials.ComponentInfo :tooltip="tooltip" />
       <SensorGraph
+        v-if="sensors.heatTransfer"
         :device="tooltip?.technicalName ? `${tooltip.technicalName}-heat` : undefined"
         type="heat_transfers"
         :field="['heat', 'flow', 'delta_t']"
@@ -83,6 +94,7 @@ const converterTemperatures = computed(() =>
       </SensorValue>
 
       <Partials.ExchangeCircuit
+        v-if="sensors.heatTransfer"
         :source="sensors.heatTransfer"
         heat-label="heatGeneration"
       />
@@ -112,6 +124,24 @@ const converterTemperatures = computed(() =>
           <FieldRenderer.Temperature :value="converterTemperatures[index]" />
         </template>
       </Partials.ListItem>
+      <template v-if="isShorePowerConverter">
+        <SensorValue
+          v-for="(field, label) in SHORE_POWER_CONVERTER_TEMPERATURES"
+          :key="field"
+          :source="source as ModuleField<SensorComponentType.ShorePowerConverter>"
+          :field="field"
+        >
+          <Partials.ListItem
+            size="sm"
+            no-source
+          >
+            {{ items(label) }}
+            <template #renderer>
+              <FieldRenderer.Temperature />
+            </template>
+          </Partials.ListItem>
+        </SensorValue>
+      </template>
 
       <SensorValue
         :source="source"

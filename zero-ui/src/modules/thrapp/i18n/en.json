@@ -555,7 +555,11 @@
         "estBatteryLoad": "Est. battery load",
         "internalTemperature": "Internal temperature",
         "internalTemperatureMax": "Internal temperature (max)",
+        "transformerTemperature": "Transformer temperature",
+        "igbtMinTemperature": "IGBT min temperature",
+        "igbtMaxTemperature": "IGBT max temperature",
         "power": "Power",
+        "acBusActivePower": "AC bus active power 3 phase power",
         "powerSum": "Power (sum)",
         "converter": "Converter {number}"
       }

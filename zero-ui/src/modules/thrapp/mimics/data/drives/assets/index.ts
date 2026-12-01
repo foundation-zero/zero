@@ -37,10 +37,8 @@ const shorePowerConverter = (
     controllerState: {},
     custom: {},
     parameters: {},
-    sensors: {
-      // The converters only report their power and temperatures; heat is measured per group.
-      heatTransfer: getField(SensorComponentType.HeatTransferDevice, "drives", "placeholder"),
-    },
+    // The converters only report their power and temperatures; heat is measured per group.
+    sensors: {},
     source: getField(SensorComponentType.ShorePowerConverter, "dc700VShoreConverter", field),
     get tooltip() {
       return fieldTooltip(this.source, { title, componentType: "Shore power converter" });

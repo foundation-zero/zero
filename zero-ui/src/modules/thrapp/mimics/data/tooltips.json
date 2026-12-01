@@ -6281,14 +6281,6 @@
         }
       },
       "drives:shorepower-1a": {
-        "sensors": {
-          "heatTransfer": [
-            "sensor:heatTransferDevice",
-            "drives",
-            "placeholder",
-            null
-          ]
-        },
         "source": [
           "sensor:shorePowerConverter",
           "dc700VShoreConverter",
@@ -6304,14 +6296,6 @@
         }
       },
       "drives:shorepower-1b": {
-        "sensors": {
-          "heatTransfer": [
-            "sensor:heatTransferDevice",
-            "drives",
-            "placeholder",
-            null
-          ]
-        },
         "source": [
           "sensor:shorePowerConverter",
           "dc700VShoreConverter",
@@ -6327,14 +6311,6 @@
         }
       },
       "drives:shorepower-2a": {
-        "sensors": {
-          "heatTransfer": [
-            "sensor:heatTransferDevice",
-            "drives",
-            "placeholder",
-            null
-          ]
-        },
         "source": [
           "sensor:shorePowerConverter",
           "dc700VShoreConverter",
@@ -6350,14 +6326,6 @@
         }
       },
       "drives:shorepower-2b": {
-        "sensors": {
-          "heatTransfer": [
-            "sensor:heatTransferDevice",
-            "drives",
-            "placeholder",
-            null
-          ]
-        },
         "source": [
           "sensor:shorePowerConverter",
           "dc700VShoreConverter",

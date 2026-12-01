@@ -70,8 +70,10 @@ const forwardedProps = reactiveOmit(props, ["registerField", "type"]);
         class="pt-1"
       >
         <ValueListSeparator />
-        <ValueListHeatPowerItem :source="sensors.heatTransfer" />
-        <ValueListDeltaTItem :source="sensors.heatTransfer" />
+        <template v-if="sensors.heatTransfer">
+          <ValueListHeatPowerItem :source="sensors.heatTransfer" />
+          <ValueListDeltaTItem :source="sensors.heatTransfer" />
+        </template>
         <!-- The field fits its source's kind; the item's type can't follow a union of kinds. -->
         <ValueListTemperatureItem
           class="text-brand"
