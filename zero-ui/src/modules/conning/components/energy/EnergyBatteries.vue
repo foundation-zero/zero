@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { formatNumber, formatPercentage, tScoped } from "@common/lib/utils";
+import { tScoped } from "@common/lib/utils";
 import { SensorValue } from "@/modules/thrapp/mimics/providers";
 import { FieldRenderer } from "@/modules/thrapp/mimics/renderers";
 import {
@@ -7,16 +7,19 @@ import {
   ConningCardSectionHeader,
   ConningCardSectionTitle,
 } from "../conning-card";
-import { LevelBar, LevelBarLabel, LevelBarLabels } from "../level-bar";
+import {
+  LevelBar,
+  LevelBarLabel,
+  LevelBarLabels,
+  LevelBarRow,
+  LevelBarStack,
+  LevelBarValues,
+} from "../level-bar";
 import { PropertyLabel, PropertyLine, PropertyList, PropertyValue } from "../property-list";
 import BatteryChargingBadge from "./BatteryChargingBadge.vue";
-import { BATTERY_CAPACITY_MWH, BATTERY_RESERVE, BATTERY_SOURCES } from "./energy.consts";
+import { BATTERY_CAPACITY, BATTERY_RESERVE, BATTERY_SOURCES } from "./energy.consts";
 
 const t = tScoped("conning.energy");
-const tUnits = tScoped("units");
-
-const formatMegawatthours = (value: number) =>
-  `${formatNumber(0, { maximumFractionDigits: 2 })(value)} ${tUnits("megawatthours")}`;
 </script>
 
 <template>
@@ -28,8 +31,8 @@ const formatMegawatthours = (value: number) =>
       </SensorValue>
     </ConningCardSectionHeader>
 
-    <div class="flex items-center gap-4">
-      <div class="flex min-w-0 flex-1 flex-col gap-1">
+    <LevelBarRow>
+      <LevelBarStack>
         <SensorValue :source="BATTERY_SOURCES.stateOfCharge">
           <LevelBar
             :aria-label="t('stateOfCharge')"
@@ -37,22 +40,30 @@ const formatMegawatthours = (value: number) =>
           />
         </SensorValue>
         <LevelBarLabels>
-          <LevelBarLabel :at="0">{{ formatPercentage.default(0) }}</LevelBarLabel>
+          <LevelBarLabel :at="0"><FieldRenderer.Percentage :value="0" /></LevelBarLabel>
           <LevelBarLabel :at="BATTERY_RESERVE">
-            {{ formatPercentage.default(BATTERY_RESERVE * 100) }}
+            <FieldRenderer.Percentage :value="BATTERY_RESERVE" />
           </LevelBarLabel>
-          <LevelBarLabel :at="1">{{ formatPercentage.default(100) }}</LevelBarLabel>
+          <LevelBarLabel :at="1"><FieldRenderer.Percentage :value="1" /></LevelBarLabel>
         </LevelBarLabels>
         <LevelBarLabels>
           <LevelBarLabel :at="0">0</LevelBarLabel>
           <LevelBarLabel :at="BATTERY_RESERVE">
-            {{ formatMegawatthours(BATTERY_RESERVE * BATTERY_CAPACITY_MWH) }}
+            <FieldRenderer.Energy
+              :value="BATTERY_RESERVE * BATTERY_CAPACITY"
+              :format-options="{ maximumFractionDigits: 2 }"
+            />
           </LevelBarLabel>
-          <LevelBarLabel :at="1">{{ formatMegawatthours(BATTERY_CAPACITY_MWH) }}</LevelBarLabel>
+          <LevelBarLabel :at="1">
+            <FieldRenderer.Energy
+              :value="BATTERY_CAPACITY"
+              :format-options="{ maximumFractionDigits: 2 }"
+            />
+          </LevelBarLabel>
         </LevelBarLabels>
-      </div>
+      </LevelBarStack>
 
-      <div class="text-foreground flex flex-col items-end gap-3.5 whitespace-nowrap">
+      <LevelBarValues class="w-18.25 gap-3.5">
         <span class="text-base leading-4 font-bold">
           <SensorValue :source="BATTERY_SOURCES.stateOfCharge">
             <FieldRenderer.Percentage />
@@ -62,14 +73,15 @@ const formatMegawatthours = (value: number) =>
         <SensorValue :source="BATTERY_SOURCES.energy">
           <FieldRenderer.Energy class="text-sm leading-3.5 font-medium" />
         </SensorValue>
-      </div>
-    </div>
+      </LevelBarValues>
+    </LevelBarRow>
 
     <PropertyList
       variant="filled"
       class="py-0"
     >
-      <PropertyLine>
+      <!-- A lone line keeps the box at the design's 28 px, borders included. -->
+      <PropertyLine class="h-6.5">
         <PropertyLabel>{{ t("timeToFull") }}</PropertyLabel>
         <PropertyValue>
           <SensorValue :source="BATTERY_SOURCES.timeToFull">

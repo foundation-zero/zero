@@ -28,7 +28,23 @@
         "ac400": "400 Volt AC",
         "dc350": "350 Volt DC",
         "dc24": "24 Volt DC"
-      }
+      },
+      "power": "Power",
+      "net": "Net",
+      "consumption": "Consumption",
+      "generation": "Generation",
+      "min": "Min",
+      "max": "Max",
+      "minOf": "Min ({value})",
+      "maxOf": "Max ({value})",
+      "powerGroups": {
+        "propulsion": "Propulsion",
+        "solar": "Solar",
+        "consumption": "Consumption"
+      },
+      "heatRecovery": "Heat recovery",
+      "heatStateOfCharge": "Heat storage state of charge",
+      "heatPower": "Heat recovery power"
     }
   }
 }
