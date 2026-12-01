@@ -27,21 +27,21 @@ export const DC_EXCHANGE_CIRCUIT_DATA = toFieldsMap({
         custom: { circuitName: "DC converters", modeModule: "dc" },
         source: getField(SensorComponentType.HeatTransferDevice, "dc", "dcAftHeat"),
       },
-      { componentType: "DC/DC group 1 loop" },
+      { componentType: "Brightloops AFT loop" },
     ),
     ugrid: toConnectingCircuit(
       {
         custom: { circuitName: "DC converters", modeModule: "dc" },
         source: getField(SensorComponentType.HeatTransferDevice, "dc", "dcUgridHeat"),
       },
-      { componentType: "DC/AC group 1 loop" },
+      { componentType: "µGrids loop" },
     ),
     fwd: toConnectingCircuit(
       {
         custom: { circuitName: "DC converters", modeModule: "dc" },
         source: getField(SensorComponentType.HeatTransferDevice, "dc", "dcFwdHeat"),
       },
-      { componentType: "DC/DC group 2 loop" },
+      { componentType: "Brightloops FWD loop" },
     ),
   },
 });

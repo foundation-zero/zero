@@ -8,5 +8,3 @@ export type DcConverterStatusProps = {
     | SensorComponentType.ShorePowerConverter
   >[];
 };
-
-export type DcConverterTitleKey = "group1" | "group2" | "group3";

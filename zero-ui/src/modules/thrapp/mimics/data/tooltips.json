@@ -1243,7 +1243,7 @@
           "title": "Connecting circuit",
           "technicalName": "dc-aft-heat",
           "mqttTopic": ".../dc-aft-heat",
-          "componentType": "DC/DC group 1 loop",
+          "componentType": "Brightloops AFT loop",
           "yardTag": "dc:aft"
         }
       },
@@ -1262,7 +1262,7 @@
           "title": "Connecting circuit",
           "technicalName": "dc-fwd-heat",
           "mqttTopic": ".../dc-fwd-heat",
-          "componentType": "DC/DC group 2 loop",
+          "componentType": "Brightloops FWD loop",
           "yardTag": "dc:fwd"
         }
       },
@@ -1281,13 +1281,13 @@
           "title": "Connecting circuit",
           "technicalName": "dc-ugrid-heat",
           "mqttTopic": ".../dc-ugrid-heat",
-          "componentType": "DC/AC group 1 loop",
+          "componentType": "µGrids loop",
           "yardTag": "dc:ugrid"
         }
       },
       "drives:shorepower": {
         "custom": {
-          "circuitName": "Drives shorepower",
+          "circuitName": "Drives shore power",
           "modeModule": "drives"
         },
         "source": [
@@ -1300,7 +1300,7 @@
           "title": "Connecting circuit",
           "technicalName": "drives-shorepower-heat",
           "mqttTopic": ".../drives-shorepower-heat",
-          "componentType": "Shorepower loop",
+          "componentType": "Shore power loop",
           "yardTag": "drives:shorepower"
         }
       },
@@ -1513,7 +1513,7 @@
         ],
         "tooltip": {
           "componentType": "DC converter",
-          "title": "group1",
+          "title": "Brightloops AFT",
           "technicalName": "dc-brightloop-aft",
           "mqttTopic": "dc-brightloop-aft",
           "yardTag": "dc:aft"
@@ -1554,7 +1554,7 @@
         ],
         "tooltip": {
           "componentType": "DC converter",
-          "title": "group3",
+          "title": "Brightloops FWD",
           "technicalName": "dc-brightloop-fwd",
           "mqttTopic": "dc-brightloop-fwd",
           "yardTag": "dc:fwd"
@@ -1595,7 +1595,7 @@
         ],
         "tooltip": {
           "componentType": "DC converter",
-          "title": "group2",
+          "title": "µGrids",
           "technicalName": "dc-ugrids",
           "mqttTopic": "dc-ugrids",
           "yardTag": "dc:ugrid"
@@ -6094,10 +6094,10 @@
           null
         ],
         "tooltip": {
-          "title": "U-Grid 1",
+          "title": "µGrid AFT",
           "yardTag": "45002081",
-          "technicalName": "05-11-u-101",
-          "mqttTopic": ".../05-11-u-101",
+          "technicalName": "05-11-u101",
+          "mqttTopic": ".../05-11-u101",
           "componentType": "DC converter"
         }
       },
@@ -6117,10 +6117,10 @@
           null
         ],
         "tooltip": {
-          "title": "U-Grid 2",
+          "title": "µGrid FWD",
           "yardTag": "45002082",
-          "technicalName": "05-12-u-101",
-          "mqttTopic": ".../05-12-u-101",
+          "technicalName": "05-12-u101",
+          "mqttTopic": ".../05-12-u101",
           "componentType": "DC converter"
         }
       },
@@ -6144,7 +6144,7 @@
           "yardTag": "45002001",
           "technicalName": "07-11-tbc-1-a",
           "mqttTopic": ".../07-11-tbc-1-a",
-          "componentType": "Shorepower converter"
+          "componentType": "Shore power converter"
         }
       },
       "drives:shorepower-1b": {
@@ -6167,7 +6167,7 @@
           "yardTag": "45002001",
           "technicalName": "07-11-tbc-1-b",
           "mqttTopic": ".../07-11-tbc-1-b",
-          "componentType": "Shorepower converter"
+          "componentType": "Shore power converter"
         }
       },
       "drives:shorepower-2a": {
@@ -6190,7 +6190,7 @@
           "yardTag": "45002001",
           "technicalName": "07-12-tbc-1-a",
           "mqttTopic": ".../07-12-tbc-1-a",
-          "componentType": "Shorepower converter"
+          "componentType": "Shore power converter"
         }
       },
       "drives:shorepower-2b": {
@@ -6213,7 +6213,7 @@
           "yardTag": "45002001",
           "technicalName": "07-12-tbc-1-b",
           "mqttTopic": ".../07-12-tbc-1-b",
-          "componentType": "Shorepower converter"
+          "componentType": "Shore power converter"
         }
       }
     },
@@ -7919,11 +7919,11 @@
           null
         ],
         "tooltip": {
-          "title": "shorepower",
+          "title": "Shore power converters",
           "yardTag": "45002001",
           "technicalName": "drives-shorepower",
           "mqttTopic": ".../drives-shorepower",
-          "componentType": "Shorepower converter"
+          "componentType": "Shore power converter"
         }
       }
     },

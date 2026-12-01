@@ -3,12 +3,11 @@ import { ZiDcConverter } from "@/modules/common/components/icons";
 import { SensorComponentType } from "@/modules/thrapp/types/thrs";
 import { reactiveOmit } from "@vueuse/core";
 import { first, last } from "lodash";
-import { useI18n } from "vue-i18n";
 import { MimicComponentInstanceProps } from ".";
 import { MimicTooltipTrigger, TooltipComponentContext } from "../../components/tooltip";
 import { useDcMode } from "../../state";
 import { MimicComponentType } from "../../types";
-import { AssetBox, AssetBoxTitle } from "../components/asset-box";
+import { AssetBox, AssetBoxTitle, AssetBoxTitleText } from "../components/asset-box";
 import { DC_CONVERTER_HEIGHT, DC_CONVERTER_WIDTH, DcMode } from "../components/dc-converter";
 import DcConverterStatus from "../components/dc-converter/DcConverterStatus.vue";
 import {
@@ -38,8 +37,6 @@ const props = withDefaults(
     forceHeight: true,
   },
 );
-
-const { t } = useI18n();
 
 const { getComponentState } = getMimicDataProvider();
 
@@ -74,7 +71,7 @@ const forwardedProps = reactiveOmit(props, ["registerField", "type"]);
       </div>
       <AssetBoxTitle class="gap-2 py-1">
         <ZiDcConverter />
-        {{ t(`thrapp.mimics.dc.groups.${tooltip?.title}`) }}
+        <AssetBoxTitleText :text="tooltip?.title" />
       </AssetBoxTitle>
 
       <DcMode

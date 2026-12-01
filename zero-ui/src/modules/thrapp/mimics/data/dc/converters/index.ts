@@ -36,7 +36,7 @@ const dcConverter = (
 
 const powerConverter = (
   source: ModuleField<SensorComponentType.Brightloop | SensorComponentType.Ugrid>,
-  title: string,
+  tooltip: Partial<TooltipContent>,
 ) =>
   toInstance<MimicComponentType.PowerConverter>({
     controls: {},
@@ -49,7 +49,7 @@ const powerConverter = (
     },
     source,
     get tooltip() {
-      return fieldTooltip(this.source, { title, componentType: "DC converter" });
+      return fieldTooltip(this.source, { componentType: "DC converter", ...tooltip });
     },
   });
 
@@ -66,7 +66,11 @@ export const DC_CONVERTER_DATA = toFieldsMap({
       getField(SensorComponentType.HeatTransferDevice, "dc", "dcAftHeat"),
       "brightloopsAft",
       "dc-aft",
-      { title: "group1", technicalName: "dc-brightloop-aft", mqttTopic: "dc-brightloop-aft" },
+      {
+        title: "Brightloops AFT",
+        technicalName: "dc-brightloop-aft",
+        mqttTopic: "dc-brightloop-aft",
+      },
     ),
     ugrid: dcConverter(
       getField(SensorComponentType.UgridGroup, "dc", "dcUgrids"),
@@ -77,7 +81,7 @@ export const DC_CONVERTER_DATA = toFieldsMap({
       getField(SensorComponentType.HeatTransferDevice, "dc", "dcUgridHeat"),
       "ugrids",
       "dc-ugrid",
-      { title: "group2", technicalName: "dc-ugrids", mqttTopic: "dc-ugrids" },
+      { title: "µGrids", technicalName: "dc-ugrids", mqttTopic: "dc-ugrids" },
     ),
     fwd: dcConverter(
       getField(SensorComponentType.BrightloopGroup, "dc", "dcFwdBrightloops"),
@@ -88,41 +92,41 @@ export const DC_CONVERTER_DATA = toFieldsMap({
       getField(SensorComponentType.HeatTransferDevice, "dc", "dcFwdHeat"),
       "brightloopsFwd",
       "dc-fwd",
-      { title: "group3", technicalName: "dc-brightloop-fwd", mqttTopic: "dc-brightloop-fwd" },
+      {
+        title: "Brightloops FWD",
+        technicalName: "dc-brightloop-fwd",
+        mqttTopic: "dc-brightloop-fwd",
+      },
     ),
   },
   [MimicComponentType.PowerConverter]: {
-    "aft-1": powerConverter(
-      getField(SensorComponentType.Brightloop, "dc", "dcBrightloopAft1"),
-      "Brightloop AFT 1",
-    ),
-    "aft-2": powerConverter(
-      getField(SensorComponentType.Brightloop, "dc", "dcBrightloopAft2"),
-      "Brightloop AFT 2",
-    ),
-    "aft-3": powerConverter(
-      getField(SensorComponentType.Brightloop, "dc", "dcBrightloopAft3"),
-      "Brightloop AFT 3",
-    ),
-    "aft-4": powerConverter(
-      getField(SensorComponentType.Brightloop, "dc", "dcBrightloopAft4"),
-      "Brightloop AFT 4",
-    ),
-    "ugrid-1": powerConverter(
-      getField(SensorComponentType.Ugrid, "dcAcInverter", "_05_11U101"),
-      "U-Grid 1",
-    ),
-    "ugrid-2": powerConverter(
-      getField(SensorComponentType.Ugrid, "dcAcInverter", "_05_12U101"),
-      "U-Grid 2",
-    ),
-    "fwd-1": powerConverter(
-      getField(SensorComponentType.Brightloop, "dc", "dcBrightloopFwd1"),
-      "Brightloop FWD 1",
-    ),
-    "fwd-2": powerConverter(
-      getField(SensorComponentType.Brightloop, "dc", "dcBrightloopFwd2"),
-      "Brightloop FWD 2",
-    ),
+    "aft-1": powerConverter(getField(SensorComponentType.Brightloop, "dc", "dcBrightloopAft1"), {
+      title: "Brightloop AFT 1",
+    }),
+    "aft-2": powerConverter(getField(SensorComponentType.Brightloop, "dc", "dcBrightloopAft2"), {
+      title: "Brightloop AFT 2",
+    }),
+    "aft-3": powerConverter(getField(SensorComponentType.Brightloop, "dc", "dcBrightloopAft3"), {
+      title: "Brightloop AFT 3",
+    }),
+    "aft-4": powerConverter(getField(SensorComponentType.Brightloop, "dc", "dcBrightloopAft4"), {
+      title: "Brightloop AFT 4",
+    }),
+    "ugrid-1": powerConverter(getField(SensorComponentType.Ugrid, "dcAcInverter", "_05_11U101"), {
+      title: "µGrid AFT",
+      technicalName: "05-11-u101",
+      mqttTopic: ".../05-11-u101",
+    }),
+    "ugrid-2": powerConverter(getField(SensorComponentType.Ugrid, "dcAcInverter", "_05_12U101"), {
+      title: "µGrid FWD",
+      technicalName: "05-12-u101",
+      mqttTopic: ".../05-12-u101",
+    }),
+    "fwd-1": powerConverter(getField(SensorComponentType.Brightloop, "dc", "dcBrightloopFwd1"), {
+      title: "Brightloop FWD 1",
+    }),
+    "fwd-2": powerConverter(getField(SensorComponentType.Brightloop, "dc", "dcBrightloopFwd2"), {
+      title: "Brightloop FWD 2",
+    }),
   },
 });

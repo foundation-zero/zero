@@ -130,11 +130,11 @@
           "description": "PLACEHOLDER"
         },
         "dcUgridsPumpController": {
-          "title": "Ugrids Pump Controller",
+          "title": "µGrids Pump Controller",
           "description": "PLACEHOLDER"
         },
         "dcUgridsWarmupMixController": {
-          "title": "Ugrids Warmup Mix Controller",
+          "title": "µGrids Warmup Mix Controller",
           "description": "PLACEHOLDER"
         },
         "drivesHeatDumpController": {
@@ -146,7 +146,7 @@
           "description": "PLACEHOLDER"
         },
         "drivesPumpControllerShorepower": {
-          "title": "Shorepower Pump Controller",
+          "title": "Shore power Pump Controller",
           "description": "PLACEHOLDER"
         },
         "drivesPumpControllerPropulsion": {
@@ -190,21 +190,21 @@
         "resetToDefaults": "Reset to defaults"
       },
       "drives": {
-        "title": "Drives & Shorepower parameters",
+        "title": "Drives & Shore power parameters",
         "items": {
           "recoveryTemperature": "Recovery temperature",
-          "shorepowerMaximumSupplyTemperature": "Shorepower maximum supply temperature",
+          "shorepowerMaximumSupplyTemperature": "Shore power maximum supply temperature",
           "propulsionMaximumSupplyTemperature": "Propulsion maximum supply temperature",
-          "shorepowerFlowSetpoint": "Shorepower flow",
+          "shorepowerFlowSetpoint": "Shore power flow",
           "propulsionDrivesFlowSetpoint": "Propulsion drives flow"
         },
         "temperatureSettings": {
           "title": "Temperature settings",
-          "description": "Target temperatures for propulsion and shorepower cooling and heat recovery"
+          "description": "Target temperatures for propulsion and shore power cooling and heat recovery"
         },
         "flowSettings": {
           "title": "Flow settings",
-          "description": "Cooling flow setpoints for propulsion drives and shorepower"
+          "description": "Cooling flow setpoints for propulsion drives and shore power"
         }
       },
       "adsorption": {
@@ -232,9 +232,9 @@
           "recoveryTemperature": "Recovery temperature",
           "maximumSupplyTemperature": "Maximum supply temperature",
           "brightloopReturnTemperature": "Brightloop return temperature",
-          "ugridReturnTemperature": "Ugrid return temperature",
+          "ugridReturnTemperature": "µGrid return temperature",
           "brightloopFlowSetpoint": "Brightloop flow",
-          "ugridFlowSetpoint": "Ugrid flow"
+          "ugridFlowSetpoint": "µGrid flow"
         },
         "temperatureSettings": {
           "title": "Temperature settings",
@@ -242,7 +242,7 @@
         },
         "flowSettings": {
           "title": "Flow settings",
-          "description": "Cooling flow setpoints for Brightloop and Ugrid converters"
+          "description": "Cooling flow setpoints for Brightloop and µGrid converters"
         }
       },
       "pvt": {
@@ -325,7 +325,7 @@
           "maximumTankLevel": "Maximum tank level",
           "fullTankLevel": "Full tank level",
           "fillingTemperature": "Filling temperature",
-          "minimumFlowDrives": "Minimum flow valve position - drives & shorepower",
+          "minimumFlowDrives": "Minimum flow valve position - drives & shore power",
           "minimumFlowDC": "Minimum flow valve position - DC converters",
           "tank1": "Tank 1",
           "tank2": "Tank 2",
@@ -429,13 +429,11 @@
     },
     "tooltips": {
       "titles": {
-        "DcConverter": "DC Converter",
         "Pcm": "Flextherm Eco G2",
         "Thruster": "Thruster",
         "Pvt": "PVT",
         "PropulsionDrive": "Propulsion drive",
-        "PropulsionCooler": "Propulsion cooler",
-        "ShorePowerConverter": "Shorepower converter"
+        "PropulsionCooler": "Propulsion cooler"
       },
       "actions": {
         "viewCircuitMimic": "Switch to circuit mimic",
@@ -681,17 +679,7 @@
           }
         }
       },
-      "converters": {
-        "brightloop": "Brightloop DC/DC",
-        "ugrid": "U-Grid DC/AC",
-        "shorePower": "Ugrid SPC"
-      },
       "dc": {
-        "groups": {
-          "group1": "DC/DC group 1",
-          "group2": "DC/AC group 1",
-          "group3": "DC/DC group 2"
-        },
         "assets": {
           "modes": {
             "recovery": "Recovery",
@@ -702,7 +690,7 @@
       "drives": {
         "assets": {
           "propulsionDrive": "Aradex prop Drive",
-          "shorepower": "Shorepower converters",
+          "shorepower": "Shore power converters",
           "propulsionCooler": {
             "aft": "Aft. Prop. Oil Cooler",
             "fwd": "Fwd. Prop. Oil Cooler"
@@ -770,7 +758,7 @@
           "dc": {
             "brightloopsAft": "AFT",
             "brightloopsFwd": "FWD",
-            "ugrids": "Ugrids"
+            "ugrids": "µGrids"
           }
         },
         "amcs": {
@@ -994,15 +982,15 @@
       "adsorption": "Adsorption",
       "dc": "DC converters",
       "dhw": "Domestic hot water",
-      "drives": "Drives & shorepower",
+      "drives": "Drives & shore power",
       "pcm": "PCM",
       "pvt": "PVT",
       "pvt-main": "PVT main bimini",
       "pvt-owners": "PVT owners bimini",
-      "dc-aft": "DC/DC group 1",
-      "dc-ugrid": "DC/AC group 1",
-      "dc-fwd": "DC/DC group 2",
-      "drives-shorepower": "Shorepower converters",
+      "dc-aft": "Brightloops AFT",
+      "dc-ugrid": "µGrids",
+      "dc-fwd": "Brightloops FWD",
+      "drives-shorepower": "Shore power converters",
       "thrusters": "Thrusters"
     }
   }

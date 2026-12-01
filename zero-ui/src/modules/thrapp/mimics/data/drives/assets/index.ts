@@ -43,7 +43,7 @@ const shorePowerConverter = (
     },
     source: getField(SensorComponentType.ShorePowerConverter, "dc700VShoreConverter", field),
     get tooltip() {
-      return fieldTooltip(this.source, { title, componentType: "Shorepower converter" });
+      return fieldTooltip(this.source, { title, componentType: "Shore power converter" });
     },
   });
 
@@ -107,8 +107,8 @@ export const DRIVES_ASSET_DATA = toFieldsMap({
       source: getField(SensorComponentType.ShorePowerGroup, "drives", "drivesShorepower"),
       get tooltip() {
         return fieldTooltip(this.source, {
-          title: "shorepower",
-          componentType: "Shorepower converter",
+          title: "Shore power converters",
+          componentType: "Shore power converter",
         });
       },
     }),
