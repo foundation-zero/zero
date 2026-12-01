@@ -4,6 +4,7 @@ import BoilerTankMode from "./BoilerTankModeRenderer.vue";
 import BoilerTankTemperature from "./BoilerTankTemperatureRenderer.vue";
 import ChargeState from "./ChargeStateRenderer.vue";
 import ChargingMode from "./ChargingModeRenderer.vue";
+import Current from "./CurrentRenderer.vue";
 import Degree from "./DegreeRenderer.vue";
 import DeltaT from "./DeltaTRenderer.vue";
 import Empty from "./EmptyRenderer.vue";
@@ -96,6 +97,9 @@ export const FieldRenderer = {
   },
   get Power() {
     return Power;
+  },
+  get Current() {
+    return Current;
   },
   get Frequency() {
     return Frequency;
