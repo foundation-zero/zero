@@ -3,14 +3,7 @@ on:
   pull_request:
     paths:
       - zero-mqtt-graphql/**
-      - packages/py/zero-modbus-bridge/**
-      - zero-termodinamica/**
-      - zero-power-tags/**
-      - zero-hull-temperature/**
-      - zero-atpx-nmea/**
-      - zero-data/**
-      - zero-thrs-control/**
-      - zero-alert-forwarder/**
+      - specs/**
       - .github/workflows/ci_mqtt_graphql.yaml
       - .github/actions/coverage-report/**
   push:
@@ -18,14 +11,7 @@ on:
       - main
     paths:
       - zero-mqtt-graphql/**
-      - packages/py/zero-modbus-bridge/**
-      - zero-termodinamica/**
-      - zero-power-tags/**
-      - zero-hull-temperature/**
-      - zero-atpx-nmea/**
-      - zero-data/**
-      - zero-thrs-control/**
-      - zero-alert-forwarder/**
+      - specs/**
       - .github/workflows/ci_mqtt_graphql.yaml
       - .github/actions/coverage-report/**
   release:
@@ -43,10 +29,6 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
           fetch-depth: "0"
-      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7
-        with:
-          python-version: 3.15
-      - uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d # v10.4.0
       - uses: actions-rust-lang/setup-rust-toolchain@a188e68d0fd2bd36ad51dccb2b07ba6e75105f30 # v2
         with:
           components: clippy, rustfmt, llvm-tools-preview
@@ -55,31 +37,6 @@ jobs:
       - uses: taiki-e/install-action@073e1fd0bc889c9aee68dbaaa927cde1b5653a83 # v2.90.11
         with:
           tool: cargo-llvm-cov
-      - name: Sync termodinamica
-        run: uv sync --locked
-        working-directory: zero-termodinamica
-      - name: Sync power-tags
-        run: uv sync --locked
-        working-directory: zero-power-tags
-      - name: Sync hull-temperature
-        run: uv sync --locked
-        working-directory: zero-hull-temperature
-      - name: Sync thrs-control
-        run: uv sync --locked
-        working-directory: zero-thrs-control
-      - name: Sync atpx-nmea
-        run: uv sync --locked
-        working-directory: zero-atpx-nmea
-      - name: Sync data
-        run: uv sync --locked
-        working-directory: zero-data
-      - name: Sync alert-forwarder
-        run: uv sync --locked
-        working-directory: zero-alert-forwarder
-      - name: Aggregate AsyncAPI specs
-        run: bash scripts/aggregate-specs.sh
-        env:
-          AGGREGATE_STRICT: "1"
       - name: Check formatting
         run: just format
         working-directory: zero-mqtt-graphql
@@ -100,6 +57,7 @@ jobs:
       - name: Validate specs (no sanitization collisions)
         run: just validate
         working-directory: zero-mqtt-graphql
+      # The committed specs; each service's CI checks its spec is up to date.
       - name: Copy specs into image build context
         run: cp -r specs zero-mqtt-graphql/specs
       - name: Upload specs artifact
