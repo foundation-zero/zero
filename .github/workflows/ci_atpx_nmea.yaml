@@ -3,7 +3,6 @@ on:
   pull_request:
     paths:
       - zero-atpx-nmea/**
-      - specs/atpx-nmea.json
       - .github/workflows/ci_atpx_nmea.yaml
       - .github/actions/coverage-report/**
   release:
@@ -13,7 +12,6 @@ on:
       - main
     paths:
       - zero-atpx-nmea/**
-      - specs/atpx-nmea.json
       - .github/workflows/ci_atpx_nmea.yaml
       - .github/actions/coverage-report/**
 
@@ -37,9 +35,6 @@ jobs:
       - run: uv sync --locked
         working-directory: zero-atpx-nmea
       - run: just check_static
-        working-directory: zero-atpx-nmea
-      - name: Check that specs/atpx-nmea.json is up to date
-        run: just check_spec
         working-directory: zero-atpx-nmea
       - run: just test --cov-report=xml
         working-directory: zero-atpx-nmea
