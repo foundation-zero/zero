@@ -6,6 +6,7 @@ export const ACTIVE_ALARMS = gql`
       alarmList {
         alarms {
           active
+          acknowledged
         }
       }
     }

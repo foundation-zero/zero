@@ -1,9 +1,9 @@
 <script setup lang="ts">
 import { useI18n } from "vue-i18n";
-import { useActiveAlarmCount } from "./active-alarms-badge.utils";
+import { useUnacknowledgedAlarmCount } from "./active-alarms-badge.utils";
 
 const { t } = useI18n();
-const count = useActiveAlarmCount();
+const count = useUnacknowledgedAlarmCount();
 </script>
 
 <template>
@@ -14,6 +14,6 @@ const count = useActiveAlarmCount();
     data-testid="active-alarms-badge"
   >
     <span aria-hidden="true">{{ count }}</span>
-    <span class="sr-only">{{ t("alarms.activeCount", { count }, count) }}</span>
+    <span class="sr-only">{{ t("alarms.unacknowledgedCount", { count }, count) }}</span>
   </span>
 </template>
