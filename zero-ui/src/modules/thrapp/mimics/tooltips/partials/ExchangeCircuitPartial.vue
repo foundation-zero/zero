@@ -20,9 +20,12 @@ const props = withDefaults(
   defineProps<{
     source: ModuleField<SensorComponentType.HeatTransferDevice>;
     heatExchange?: boolean;
+    // A heat source generates the heat it gives to the circuit; other devices exchange it.
+    heatLabel?: "heatExchange" | "heatGeneration";
   }>(),
   {
     heatExchange: true,
+    heatLabel: "heatExchange",
   },
 );
 
@@ -42,10 +45,10 @@ const medium = computed(() =>
     field="heat"
   >
     <Partials.ListItem>
-      {{ items("heatExchange") }}
+      {{ items(heatLabel) }}
       <template #source>
         <FieldRenderer.Source no-link>{{ sources("calculated") }}</FieldRenderer.Source>
-        <SimpleInfoTooltip description="heatExchange" />
+        <SimpleInfoTooltip :description="heatLabel" />
       </template>
     </Partials.ListItem>
   </SensorValue>

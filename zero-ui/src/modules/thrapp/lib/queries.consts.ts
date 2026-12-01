@@ -123,10 +123,12 @@ export const DC_SECTION_MIMIC_QUERY = gql`
     ...DcSensorValues
     ...DcControlValues
     ...DcAcInverterSensorValues
+    ...BatteryPackSensorValues
   }
   ${F.DC_SENSOR_VALUES_FRAGMENT}
   ${F.DC_CONTROL_VALUES_FRAGMENT}
   ${F.DC_AC_INVERTER_SENSOR_VALUES_FRAGMENT}
+  ${F.BATTERY_PACK_SENSOR_VALUES_FRAGMENT}
 `;
 
 export const ADSORPTION_MIMIC_QUERY = gql`

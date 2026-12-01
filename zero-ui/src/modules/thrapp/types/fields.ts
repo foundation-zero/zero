@@ -378,7 +378,10 @@ export type CustomFieldDefinitions = CustomFields<{
     group: PvtGroup;
     mimic?: MimicKey;
   };
-  [MimicComponentType.PowerConverter]: EmptyObject;
+  [MimicComponentType.PowerConverter]: {
+    /** A Brightloop's converters: its battery packs. */
+    converters?: ModuleField<SensorComponentType.BrightloopConverter>[];
+  };
   [MimicComponentType.PvtString]: EmptyObject;
   [MimicComponentType.Thruster]: {
     titleKey: "fwdTitle" | "aftTitle";

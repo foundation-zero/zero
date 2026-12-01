@@ -5941,11 +5941,39 @@
     },
     "PowerConverter": {
       "dc:aft-1": {
+        "custom": {
+          "converters": [
+            [
+              "sensor:brightloopConverter",
+              "batteryPack",
+              "_05_44_1",
+              null
+            ],
+            [
+              "sensor:brightloopConverter",
+              "batteryPack",
+              "_05_44_2",
+              null
+            ],
+            [
+              "sensor:brightloopConverter",
+              "batteryPack",
+              "_05_44_3",
+              null
+            ],
+            [
+              "sensor:brightloopConverter",
+              "batteryPack",
+              "_05_44_4",
+              null
+            ]
+          ]
+        },
         "sensors": {
           "heatTransfer": [
             "sensor:heatTransferDevice",
             "dc",
-            "placeholder",
+            "dcBrightloopAft1Heat",
             null
           ]
         },
@@ -5964,11 +5992,33 @@
         }
       },
       "dc:aft-2": {
+        "custom": {
+          "converters": [
+            [
+              "sensor:brightloopConverter",
+              "batteryPack",
+              "_05_43_1",
+              null
+            ],
+            [
+              "sensor:brightloopConverter",
+              "batteryPack",
+              "_05_43_2",
+              null
+            ],
+            [
+              "sensor:brightloopConverter",
+              "batteryPack",
+              "_05_43_3",
+              null
+            ]
+          ]
+        },
         "sensors": {
           "heatTransfer": [
             "sensor:heatTransferDevice",
             "dc",
-            "placeholder",
+            "dcBrightloopAft2Heat",
             null
           ]
         },
@@ -5987,11 +6037,33 @@
         }
       },
       "dc:aft-3": {
+        "custom": {
+          "converters": [
+            [
+              "sensor:brightloopConverter",
+              "batteryPack",
+              "_05_42_1",
+              null
+            ],
+            [
+              "sensor:brightloopConverter",
+              "batteryPack",
+              "_05_42_2",
+              null
+            ],
+            [
+              "sensor:brightloopConverter",
+              "batteryPack",
+              "_05_42_3",
+              null
+            ]
+          ]
+        },
         "sensors": {
           "heatTransfer": [
             "sensor:heatTransferDevice",
             "dc",
-            "placeholder",
+            "dcBrightloopAft3Heat",
             null
           ]
         },
@@ -6010,11 +6082,39 @@
         }
       },
       "dc:aft-4": {
+        "custom": {
+          "converters": [
+            [
+              "sensor:brightloopConverter",
+              "batteryPack",
+              "_05_41_1",
+              null
+            ],
+            [
+              "sensor:brightloopConverter",
+              "batteryPack",
+              "_05_41_2",
+              null
+            ],
+            [
+              "sensor:brightloopConverter",
+              "batteryPack",
+              "_05_41_3",
+              null
+            ],
+            [
+              "sensor:brightloopConverter",
+              "batteryPack",
+              "_05_41_4",
+              null
+            ]
+          ]
+        },
         "sensors": {
           "heatTransfer": [
             "sensor:heatTransferDevice",
             "dc",
-            "placeholder",
+            "dcBrightloopAft4Heat",
             null
           ]
         },
@@ -6033,11 +6133,39 @@
         }
       },
       "dc:fwd-1": {
+        "custom": {
+          "converters": [
+            [
+              "sensor:brightloopConverter",
+              "batteryPack",
+              "_05_46_1",
+              null
+            ],
+            [
+              "sensor:brightloopConverter",
+              "batteryPack",
+              "_05_46_2",
+              null
+            ],
+            [
+              "sensor:brightloopConverter",
+              "batteryPack",
+              "_05_46_3",
+              null
+            ],
+            [
+              "sensor:brightloopConverter",
+              "batteryPack",
+              "_05_46_4",
+              null
+            ]
+          ]
+        },
         "sensors": {
           "heatTransfer": [
             "sensor:heatTransferDevice",
             "dc",
-            "placeholder",
+            "dcBrightloopFwd1Heat",
             null
           ]
         },
@@ -6056,11 +6184,39 @@
         }
       },
       "dc:fwd-2": {
+        "custom": {
+          "converters": [
+            [
+              "sensor:brightloopConverter",
+              "batteryPack",
+              "_05_45_1",
+              null
+            ],
+            [
+              "sensor:brightloopConverter",
+              "batteryPack",
+              "_05_45_2",
+              null
+            ],
+            [
+              "sensor:brightloopConverter",
+              "batteryPack",
+              "_05_45_3",
+              null
+            ],
+            [
+              "sensor:brightloopConverter",
+              "batteryPack",
+              "_05_45_4",
+              null
+            ]
+          ]
+        },
         "sensors": {
           "heatTransfer": [
             "sensor:heatTransferDevice",
             "dc",
-            "placeholder",
+            "dcBrightloopFwd2Heat",
             null
           ]
         },
@@ -6083,7 +6239,7 @@
           "heatTransfer": [
             "sensor:heatTransferDevice",
             "dc",
-            "placeholder",
+            "dcUgrid1Heat",
             null
           ]
         },
@@ -6106,7 +6262,7 @@
           "heatTransfer": [
             "sensor:heatTransferDevice",
             "dc",
-            "placeholder",
+            "dcUgrid2Heat",
             null
           ]
         },

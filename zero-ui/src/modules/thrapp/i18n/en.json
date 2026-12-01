@@ -483,6 +483,7 @@
       "descriptions": {
         "pidError": "Target - Measure = Error",
         "heatExchange": "Heat exchange = Delta temperature * flow * heat capacity",
+        "heatGeneration": "Heat generation = Delta temperature * flow * heat capacity",
         "thrustersSeawaterExchanger": "Temperature values depend on the position of the 3-way switch valves 1091-01 and 1091-02. When in position A the weighted average of 1038-01 and 1038-02 is used. When in position B, the value of 1038-30 is used.",
         "minimumTankTemperature": "This is the minimum temperature of the tank"
       },
@@ -543,6 +544,7 @@
         "automatedControl": "Automated control",
         "exchanger": "Exchanger",
         "heatExchange": "Heat exchange",
+        "heatGeneration": "Heat generation",
         "deltaTemperature": "Delta temperature",
         "flow": "Flow",
         "heatCapacity": "Heat capacity",
@@ -551,8 +553,11 @@
         "heat": "Heat",
         "charged": "Charged",
         "estBatteryLoad": "Est. battery load",
-        "internalTemperature": "Internal temp",
-        "power": "Power"
+        "internalTemperature": "Internal temperature",
+        "internalTemperatureMax": "Internal temperature (max)",
+        "power": "Power",
+        "powerSum": "Power (sum)",
+        "converter": "Converter {number}"
       }
     },
     "mimics": {

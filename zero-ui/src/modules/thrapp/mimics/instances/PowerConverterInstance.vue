@@ -1,5 +1,4 @@
 <script setup lang="ts">
-import { SensorComponentType } from "@/modules/thrapp/types/thrs";
 import { reactiveOmit } from "@vueuse/core";
 import { MimicComponentInstanceProps } from ".";
 import { MimicTooltipTrigger, TooltipComponentContext } from "../../components/tooltip";
@@ -8,6 +7,7 @@ import { AssetBox, AssetBoxTitle, AssetBoxTitleText } from "../components/asset-
 import {
   POWER_CONVERTER_HEIGHT,
   POWER_CONVERTER_ICONS,
+  POWER_CONVERTER_TEMPERATURE_FIELDS,
   POWER_CONVERTER_WIDTH,
 } from "../components/power-converter";
 import {
@@ -19,7 +19,7 @@ import {
   ValueListTemperatureItem,
 } from "../components/value-list";
 import { YardTag } from "../components/yard-tag";
-import { getMimicDataProvider, ModuleField, SensorValue } from "../providers";
+import { getMimicDataProvider, SensorValue } from "../providers";
 import { FieldRenderer } from "../renderers";
 
 const props = withDefaults(
@@ -72,25 +72,11 @@ const forwardedProps = reactiveOmit(props, ["registerField", "type"]);
         <ValueListSeparator />
         <ValueListHeatPowerItem :source="sensors.heatTransfer" />
         <ValueListDeltaTItem :source="sensors.heatTransfer" />
+        <!-- The field fits its source's kind; the item's type can't follow a union of kinds. -->
         <ValueListTemperatureItem
-          v-if="source[0] === SensorComponentType.Brightloop"
           class="text-brand"
-          :source="source as ModuleField<SensorComponentType.Brightloop>"
-          field="maxChannelTemperature"
-          temperature-label="internal"
-        />
-        <ValueListTemperatureItem
-          v-if="source[0] === SensorComponentType.Ugrid"
-          class="text-brand"
-          :source="source as ModuleField<SensorComponentType.Ugrid>"
-          field="tempPowerStage"
-          temperature-label="internal"
-        />
-        <ValueListTemperatureItem
-          v-if="source[0] === SensorComponentType.ShorePowerConverter"
-          class="text-brand"
-          :source="source as ModuleField<SensorComponentType.ShorePowerConverter>"
-          field="esiIgbtMaxTemperature"
+          :source="source"
+          :field="POWER_CONVERTER_TEMPERATURE_FIELDS[source[0]] as never"
           temperature-label="internal"
         />
         <ValueListPowerItem

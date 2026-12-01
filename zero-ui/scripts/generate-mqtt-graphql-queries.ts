@@ -43,7 +43,7 @@ const THRS_SYSTEM = "thrs";
 /**
  * The devices thrapp shows, by zero-data's system and module (`true`: every module). THRS's own,
  * the fresh water and seawater sensors its circuits connect to, and the drives and converters it
- * cools.
+ * cools (a battery pack is a Brightloop's converter).
  */
 const SHOWN: Record<string, true | string[]> = {
   [THRS_SYSTEM]: true,
@@ -52,6 +52,7 @@ const SHOWN: Record<string, true | string[]> = {
   propulsion: ["drive"],
   dc_700v: ["shore-converter"],
   dc_ac: ["inverter"],
+  battery: ["pack"],
 };
 
 const isShown = (channelKey: string): boolean => {
@@ -78,6 +79,7 @@ const SENSOR_TYPES: Record<string, keyof typeof Thrs.SensorComponentType> = {
   calculated_flow: "CalculatedFlow",
   calculated_temperature: "CalculatedTemperature",
   brightloop: "Brightloop",
+  battery_pack: "BrightloopConverter",
   brightloop_group: "BrightloopGroup",
   ugrid_group: "UgridGroup",
   shore_power_group: "ShorePowerGroup",
@@ -148,6 +150,14 @@ const SENSOR_FIELDS: Record<string, string[]> = {
   HeatTransferDevice: ["temperatureSupply", "temperatureReturn", "flow", "heat", "deltaT"],
   CalculatedFlow: ["flow"],
   Brightloop: ["active", "maxChannelTemperature", "power"],
+  BrightloopConverter: [
+    "active",
+    "cell01Temperature1",
+    "cell01Temperature2",
+    "cell02Temperature1",
+    "cell02Temperature2",
+    "power",
+  ],
   BrightloopGroup: ["anyActive", "maxChannelTemperature", "totalPower"],
   UgridGroup: ["anyActive", "maxTempPowerStage", "totalPower"],
   ShorePowerGroup: [
@@ -189,6 +199,7 @@ const SENSOR_KEYS: Record<string, Record<string, string>> = {
   PropulsionDrive: { active: "VpEnable" },
   ShorePowerConverter: { active: "Online", power: "EsiAcBusActivePower3Phase" },
   Ugrid: { active: "Running", power: "PvPower" },
+  BrightloopConverter: { active: "Running", power: "PvPower" },
 };
 
 // ============================================================================

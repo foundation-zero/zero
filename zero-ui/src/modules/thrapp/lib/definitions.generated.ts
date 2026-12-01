@@ -247,6 +247,97 @@ export const ADSORPTION_SENSOR_VALUES_DEFINITION = {
   },
 } as const satisfies SensorDefinitions;
 
+export const BATTERY_PACK_SENSOR_VALUES_DEFINITION = {
+  _05_41_1: {
+    componentType: SensorComponentType.BrightloopConverter,
+    path: ["marpower", "_45Battery", "pack", "_05_41_1"],
+  },
+  _05_41_2: {
+    componentType: SensorComponentType.BrightloopConverter,
+    path: ["marpower", "_45Battery", "pack", "_05_41_2"],
+  },
+  _05_41_3: {
+    componentType: SensorComponentType.BrightloopConverter,
+    path: ["marpower", "_45Battery", "pack", "_05_41_3"],
+  },
+  _05_41_4: {
+    componentType: SensorComponentType.BrightloopConverter,
+    path: ["marpower", "_45Battery", "pack", "_05_41_4"],
+  },
+  _05_42_1: {
+    componentType: SensorComponentType.BrightloopConverter,
+    path: ["marpower", "_45Battery", "pack", "_05_42_1"],
+  },
+  _05_42_2: {
+    componentType: SensorComponentType.BrightloopConverter,
+    path: ["marpower", "_45Battery", "pack", "_05_42_2"],
+  },
+  _05_42_3: {
+    componentType: SensorComponentType.BrightloopConverter,
+    path: ["marpower", "_45Battery", "pack", "_05_42_3"],
+  },
+  _05_43_1: {
+    componentType: SensorComponentType.BrightloopConverter,
+    path: ["marpower", "_45Battery", "pack", "_05_43_1"],
+  },
+  _05_43_2: {
+    componentType: SensorComponentType.BrightloopConverter,
+    path: ["marpower", "_45Battery", "pack", "_05_43_2"],
+  },
+  _05_43_3: {
+    componentType: SensorComponentType.BrightloopConverter,
+    path: ["marpower", "_45Battery", "pack", "_05_43_3"],
+  },
+  _05_44_1: {
+    componentType: SensorComponentType.BrightloopConverter,
+    path: ["marpower", "_45Battery", "pack", "_05_44_1"],
+  },
+  _05_44_2: {
+    componentType: SensorComponentType.BrightloopConverter,
+    path: ["marpower", "_45Battery", "pack", "_05_44_2"],
+  },
+  _05_44_3: {
+    componentType: SensorComponentType.BrightloopConverter,
+    path: ["marpower", "_45Battery", "pack", "_05_44_3"],
+  },
+  _05_44_4: {
+    componentType: SensorComponentType.BrightloopConverter,
+    path: ["marpower", "_45Battery", "pack", "_05_44_4"],
+  },
+  _05_45_1: {
+    componentType: SensorComponentType.BrightloopConverter,
+    path: ["marpower", "_45Battery", "pack", "_05_45_1"],
+  },
+  _05_45_2: {
+    componentType: SensorComponentType.BrightloopConverter,
+    path: ["marpower", "_45Battery", "pack", "_05_45_2"],
+  },
+  _05_45_3: {
+    componentType: SensorComponentType.BrightloopConverter,
+    path: ["marpower", "_45Battery", "pack", "_05_45_3"],
+  },
+  _05_45_4: {
+    componentType: SensorComponentType.BrightloopConverter,
+    path: ["marpower", "_45Battery", "pack", "_05_45_4"],
+  },
+  _05_46_1: {
+    componentType: SensorComponentType.BrightloopConverter,
+    path: ["marpower", "_45Battery", "pack", "_05_46_1"],
+  },
+  _05_46_2: {
+    componentType: SensorComponentType.BrightloopConverter,
+    path: ["marpower", "_45Battery", "pack", "_05_46_2"],
+  },
+  _05_46_3: {
+    componentType: SensorComponentType.BrightloopConverter,
+    path: ["marpower", "_45Battery", "pack", "_05_46_3"],
+  },
+  _05_46_4: {
+    componentType: SensorComponentType.BrightloopConverter,
+    path: ["marpower", "_45Battery", "pack", "_05_46_4"],
+  },
+} as const satisfies SensorDefinitions;
+
 export const CONSUMERS_CONTROLLER_STATE_DEFINITION = {
   consumersAdsorptionFlowController: {
     componentType: ControllerStateComponentType.PIDController,
@@ -895,30 +986,54 @@ export const DC_SENSOR_VALUES_DEFINITION = {
     componentType: SensorComponentType.Brightloop,
     path: ["thrs", "controller", "dc", "dcBrightloopAft1"],
   },
+  dcBrightloopAft1Heat: {
+    componentType: SensorComponentType.HeatTransferDevice,
+    path: ["thrs", "controller", "dc", "dcBrightloopAft1Heat"],
+  },
   dcBrightloopAft2: {
     yardTag: "45002075",
     componentType: SensorComponentType.Brightloop,
     path: ["thrs", "controller", "dc", "dcBrightloopAft2"],
+  },
+  dcBrightloopAft2Heat: {
+    componentType: SensorComponentType.HeatTransferDevice,
+    path: ["thrs", "controller", "dc", "dcBrightloopAft2Heat"],
   },
   dcBrightloopAft3: {
     yardTag: "45002074",
     componentType: SensorComponentType.Brightloop,
     path: ["thrs", "controller", "dc", "dcBrightloopAft3"],
   },
+  dcBrightloopAft3Heat: {
+    componentType: SensorComponentType.HeatTransferDevice,
+    path: ["thrs", "controller", "dc", "dcBrightloopAft3Heat"],
+  },
   dcBrightloopAft4: {
     yardTag: "45002073",
     componentType: SensorComponentType.Brightloop,
     path: ["thrs", "controller", "dc", "dcBrightloopAft4"],
+  },
+  dcBrightloopAft4Heat: {
+    componentType: SensorComponentType.HeatTransferDevice,
+    path: ["thrs", "controller", "dc", "dcBrightloopAft4Heat"],
   },
   dcBrightloopFwd1: {
     yardTag: "45002078",
     componentType: SensorComponentType.Brightloop,
     path: ["thrs", "controller", "dc", "dcBrightloopFwd1"],
   },
+  dcBrightloopFwd1Heat: {
+    componentType: SensorComponentType.HeatTransferDevice,
+    path: ["thrs", "controller", "dc", "dcBrightloopFwd1Heat"],
+  },
   dcBrightloopFwd2: {
     yardTag: "45002077",
     componentType: SensorComponentType.Brightloop,
     path: ["thrs", "controller", "dc", "dcBrightloopFwd2"],
+  },
+  dcBrightloopFwd2Heat: {
+    componentType: SensorComponentType.HeatTransferDevice,
+    path: ["thrs", "controller", "dc", "dcBrightloopFwd2Heat"],
   },
   dcDhwExchanger: {
     yardTag: "50001008",
@@ -1207,6 +1322,14 @@ export const DC_SENSOR_VALUES_DEFINITION = {
   dcTotalFlow: {
     componentType: SensorComponentType.CalculatedFlow,
     path: ["thrs", "controller", "dc", "dcTotalFlow"],
+  },
+  dcUgrid1Heat: {
+    componentType: SensorComponentType.HeatTransferDevice,
+    path: ["thrs", "controller", "dc", "dcUgrid1Heat"],
+  },
+  dcUgrid2Heat: {
+    componentType: SensorComponentType.HeatTransferDevice,
+    path: ["thrs", "controller", "dc", "dcUgrid2Heat"],
   },
   dcUgridFlow: {
     componentType: SensorComponentType.CalculatedFlow,
@@ -3815,6 +3938,12 @@ export const MQTT_GRAPHQL_DEFINITIONS = {
     parameters: ADSORPTION_PARAMETERS_DEFINITION,
     controllerState: ADSORPTION_CONTROLLER_STATE_DEFINITION,
   },
+  batteryPack: {
+    sensorValues: BATTERY_PACK_SENSOR_VALUES_DEFINITION,
+    controlValues: {},
+    parameters: {},
+    controllerState: {},
+  },
   consumers: {
     sensorValues: CONSUMERS_SENSOR_VALUES_DEFINITION,
     controlValues: CONSUMERS_CONTROL_VALUES_DEFINITION,
@@ -3931,6 +4060,28 @@ export const MQTT_TOPICS = {
   hotTemperatureToCabins: "marpower/250000-fresh-water/hot/hot-temperature-to-cabins",
   hotTemperatureToPcm: "marpower/250000-fresh-water/hot/hot-temperature-to-pcm",
   coldFlowLowSeawater: "marpower/380000-sea-water/cold/cold-flow-low-seawater",
+  _05_41_1: "marpower/45-battery/pack/05-41-1",
+  _05_41_2: "marpower/45-battery/pack/05-41-2",
+  _05_41_3: "marpower/45-battery/pack/05-41-3",
+  _05_41_4: "marpower/45-battery/pack/05-41-4",
+  _05_42_1: "marpower/45-battery/pack/05-42-1",
+  _05_42_2: "marpower/45-battery/pack/05-42-2",
+  _05_42_3: "marpower/45-battery/pack/05-42-3",
+  _05_43_1: "marpower/45-battery/pack/05-43-1",
+  _05_43_2: "marpower/45-battery/pack/05-43-2",
+  _05_43_3: "marpower/45-battery/pack/05-43-3",
+  _05_44_1: "marpower/45-battery/pack/05-44-1",
+  _05_44_2: "marpower/45-battery/pack/05-44-2",
+  _05_44_3: "marpower/45-battery/pack/05-44-3",
+  _05_44_4: "marpower/45-battery/pack/05-44-4",
+  _05_45_1: "marpower/45-battery/pack/05-45-1",
+  _05_45_2: "marpower/45-battery/pack/05-45-2",
+  _05_45_3: "marpower/45-battery/pack/05-45-3",
+  _05_45_4: "marpower/45-battery/pack/05-45-4",
+  _05_46_1: "marpower/45-battery/pack/05-46-1",
+  _05_46_2: "marpower/45-battery/pack/05-46-2",
+  _05_46_3: "marpower/45-battery/pack/05-46-3",
+  _05_46_4: "marpower/45-battery/pack/05-46-4",
   _07_11Tbc1A: "marpower/45-dc-700v/shore-converter/07-11-tbc1a",
   _07_11Tbc1B: "marpower/45-dc-700v/shore-converter/07-11-tbc1b",
   _07_12Tbc1A: "marpower/45-dc-700v/shore-converter/07-12-tbc1a",
@@ -4351,11 +4502,17 @@ export const MQTT_TOPICS = {
   dcAftFlow: "thrs/controller/dc/dc-aft-flow",
   dcAftHeat: "thrs/controller/dc/dc-aft-heat",
   dcBrightloopAft1: "thrs/controller/dc/dc-brightloop-aft1",
+  dcBrightloopAft1Heat: "thrs/controller/dc/dc-brightloop-aft1-heat",
   dcBrightloopAft2: "thrs/controller/dc/dc-brightloop-aft2",
+  dcBrightloopAft2Heat: "thrs/controller/dc/dc-brightloop-aft2-heat",
   dcBrightloopAft3: "thrs/controller/dc/dc-brightloop-aft3",
+  dcBrightloopAft3Heat: "thrs/controller/dc/dc-brightloop-aft3-heat",
   dcBrightloopAft4: "thrs/controller/dc/dc-brightloop-aft4",
+  dcBrightloopAft4Heat: "thrs/controller/dc/dc-brightloop-aft4-heat",
   dcBrightloopFwd1: "thrs/controller/dc/dc-brightloop-fwd1",
+  dcBrightloopFwd1Heat: "thrs/controller/dc/dc-brightloop-fwd1-heat",
   dcBrightloopFwd2: "thrs/controller/dc/dc-brightloop-fwd2",
+  dcBrightloopFwd2Heat: "thrs/controller/dc/dc-brightloop-fwd2-heat",
   dcBrightloopsAftPumpController: "thrs/controller/dc/dc-brightloops-aft-pump-controller",
   dcBrightloopsAftWarmupMixController:
     "thrs/controller/dc/dc-brightloops-aft-warmup-mix-controller",
@@ -4372,6 +4529,8 @@ export const MQTT_TOPICS = {
   dcTotalFlow: "thrs/controller/dc/dc-total-flow",
   dcUgridFlow: "thrs/controller/dc/dc-ugrid-flow",
   dcUgridHeat: "thrs/controller/dc/dc-ugrid-heat",
+  dcUgrid1Heat: "thrs/controller/dc/dc-ugrid1-heat",
+  dcUgrid2Heat: "thrs/controller/dc/dc-ugrid2-heat",
   dcUgrids: "thrs/controller/dc/dc-ugrids",
   dcUgridsPumpController: "thrs/controller/dc/dc-ugrids-pump-controller",
   dcUgridsWarmupMixController: "thrs/controller/dc/dc-ugrids-warmup-mix-controller",
