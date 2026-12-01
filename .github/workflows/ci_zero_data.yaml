@@ -4,6 +4,7 @@ on:
     paths:
       - zero-data/**
       - specs/marpower.json
+      - specs/atpx.json
       - docker-compose.yml
       - .github/workflows/ci_zero_data.yaml
       - .github/actions/coverage-report/**
@@ -15,6 +16,7 @@ on:
     paths:
       - zero-data/**
       - specs/marpower.json
+      - specs/atpx.json
       - docker-compose.yml
       - .github/workflows/ci_zero_data.yaml
       - .github/actions/coverage-report/**
@@ -45,7 +47,7 @@ jobs:
         working-directory: zero-data
       - run: just check_static
         working-directory: zero-data
-      - name: Check that specs/marpower.json is up to date
+      - name: Check that specs/marpower.json and specs/atpx.json are up to date
         run: just check_spec
         working-directory: zero-data
       # Local GreptimeDB for tests/greptime; offline — tests load the committed snapshot and run dbt build.

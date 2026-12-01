@@ -9,6 +9,7 @@ from typing import Annotated, Any, Literal, assert_never, get_args
 from pydantic import BaseModel, Field
 from pydantic_settings import BaseSettings, CliApp, CliPositionalArg, CliSubCommand
 
+from zero_data import atpx_asyncapi
 from zero_data.asyncapi import build_asyncapi
 from zero_data.config import io_lists
 from zero_data.data_gen import DEFAULT_PUBLISH_INTERVAL_SECONDS, generate_data
@@ -64,7 +65,7 @@ class GenerateVectorCmd(BaseModel):
         generate_vector(Path(self.cache_dir) if self.cache_dir else None)
 
 
-SpecSource = Literal["marpower"]
+SpecSource = Literal["marpower", "atpx"]
 
 
 def build_spec(source: SpecSource, cache_dir: Path | None) -> dict[str, Any]:
@@ -78,12 +79,16 @@ def build_spec(source: SpecSource, cache_dir: Path | None) -> dict[str, Any]:
     match source:
         case "marpower":
             return build_asyncapi(io_result)
+        case "atpx":
+            return atpx_asyncapi.build_asyncapi(
+                io_result, atpx_asyncapi.read_fields(atpx_asyncapi.FIELDS_FILE)
+            )
         case _:
             assert_never(source)
 
 
 class GenerateAsyncapiCmd(BaseModel):
-    """Generate the AsyncAPI documents of the MarPower topics"""
+    """Generate the AsyncAPI documents of the MarPower topics and the A+T values"""
 
     spec_dir: Annotated[
         CliPositionalArg[str],

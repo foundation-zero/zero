@@ -9,7 +9,7 @@ generate-asyncapi dir="../specs":
 
 # Fail when the committed specs differ from what this service generates (as in CI)
 check_spec: generate-asyncapi
-    git diff --exit-code -- ../specs/marpower.json
+    git diff --exit-code -- ../specs/marpower.json ../specs/atpx.json
 
 check: lint type_check test
 

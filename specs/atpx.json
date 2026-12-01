@@ -1,0 +1,2010 @@
+{
+  "asyncapi": "3.0.0",
+  "info": {
+    "title": "A+T processor",
+    "version": "1.0.0"
+  },
+  "defaultContentType": "application/json",
+  "channels": {
+    "subscribeAtprocessor": {
+      "address": "atpx/processed/+/atprocessor_0",
+      "messages": {}
+    },
+    "air_temp_degc": {
+      "address": "atpx/processed/air_temp_degc/atprocessor_0",
+      "messages": {
+        "message": {
+          "payload": {
+            "$ref": "#/components/schemas/value"
+          },
+          "x-ttl": "30s"
+        }
+      }
+    },
+    "air_temp_degf": {
+      "address": "atpx/processed/air_temp_degf/atprocessor_0",
+      "messages": {
+        "message": {
+          "payload": {
+            "$ref": "#/components/schemas/value"
+          },
+          "x-ttl": "30s"
+        }
+      }
+    },
+    "app_wind_angle": {
+      "address": "atpx/processed/app_wind_angle/atprocessor_0",
+      "messages": {
+        "message": {
+          "payload": {
+            "$ref": "#/components/schemas/value"
+          },
+          "x-ttl": "30s"
+        }
+      }
+    },
+    "app_wind_speed_kts": {
+      "address": "atpx/processed/app_wind_speed_kts/atprocessor_0",
+      "messages": {
+        "message": {
+          "payload": {
+            "$ref": "#/components/schemas/value"
+          },
+          "x-ttl": "30s"
+        }
+      }
+    },
+    "app_wind_speed_m_s": {
+      "address": "atpx/processed/app_wind_speed_m_s/atprocessor_0",
+      "messages": {
+        "message": {
+          "payload": {
+            "$ref": "#/components/schemas/value"
+          },
+          "x-ttl": "30s"
+        }
+      }
+    },
+    "atp_messages_rxd": {
+      "address": "atpx/processed/atp_messages_rxd/atprocessor_0",
+      "messages": {
+        "message": {
+          "payload": {
+            "$ref": "#/components/schemas/value"
+          },
+          "x-ttl": "30s"
+        }
+      }
+    },
+    "atp_messages_sent": {
+      "address": "atpx/processed/atp_messages_sent/atprocessor_0",
+      "messages": {
+        "message": {
+          "payload": {
+            "$ref": "#/components/schemas/value"
+          },
+          "x-ttl": "30s"
+        }
+      }
+    },
+    "awa_correction": {
+      "address": "atpx/processed/awa_correction/atprocessor_0",
+      "messages": {
+        "message": {
+          "payload": {
+            "$ref": "#/components/schemas/value"
+          },
+          "x-ttl": "30s"
+        }
+      }
+    },
+    "aws_correction": {
+      "address": "atpx/processed/aws_correction/atprocessor_0",
+      "messages": {
+        "message": {
+          "payload": {
+            "$ref": "#/components/schemas/value"
+          },
+          "x-ttl": "30s"
+        }
+      }
+    },
+    "baro_1hr_change_mbar": {
+      "address": "atpx/processed/baro_1hr_change_mbar/atprocessor_0",
+      "messages": {
+        "message": {
+          "payload": {
+            "$ref": "#/components/schemas/value"
+          },
+          "x-ttl": "30s"
+        }
+      }
+    },
+    "barometer_mbar": {
+      "address": "atpx/processed/barometer_mbar/atprocessor_0",
+      "messages": {
+        "message": {
+          "payload": {
+            "$ref": "#/components/schemas/value"
+          },
+          "x-ttl": "30s"
+        }
+      }
+    },
+    "base_speed_ss_1": {
+      "address": "atpx/processed/base_speed_ss_1/atprocessor_0",
+      "messages": {
+        "message": {
+          "payload": {
+            "$ref": "#/components/schemas/value"
+          },
+          "x-ttl": "30s"
+        }
+      }
+    },
+    "base_speed_ss_2": {
+      "address": "atpx/processed/base_speed_ss_2/atprocessor_0",
+      "messages": {
+        "message": {
+          "payload": {
+            "$ref": "#/components/schemas/value"
+          },
+          "x-ttl": "30s"
+        }
+      }
+    },
+    "base_speed_ss_3": {
+      "address": "atpx/processed/base_speed_ss_3/atprocessor_0",
+      "messages": {
+        "message": {
+          "payload": {
+            "$ref": "#/components/schemas/value"
+          },
+          "x-ttl": "30s"
+        }
+      }
+    },
+    "bmi160_temperature": {
+      "address": "atpx/processed/bmi160_temperature/atprocessor_0",
+      "messages": {
+        "message": {
+          "payload": {
+            "$ref": "#/components/schemas/value"
+          },
+          "x-ttl": "30s"
+        }
+      }
+    },
+    "boat_speed_before_calibration_kts": {
+      "address": "atpx/processed/boat_speed_before_calibration_kts/atprocessor_0",
+      "messages": {
+        "message": {
+          "payload": {
+            "$ref": "#/components/schemas/value"
+          },
+          "x-ttl": "30s"
+        }
+      }
+    },
+    "boat_speed_kts": {
+      "address": "atpx/processed/boat_speed_kts/atprocessor_0",
+      "messages": {
+        "message": {
+          "payload": {
+            "$ref": "#/components/schemas/value"
+          },
+          "x-ttl": "30s"
+        }
+      }
+    },
+    "boat_speed_m_s": {
+      "address": "atpx/processed/boat_speed_m_s/atprocessor_0",
+      "messages": {
+        "message": {
+          "payload": {
+            "$ref": "#/components/schemas/value"
+          },
+          "x-ttl": "30s"
+        }
+      }
+    },
+    "calc_water_tws_m_s": {
+      "address": "atpx/processed/calc_water_tws_m_s/atprocessor_0",
+      "messages": {
+        "message": {
+          "payload": {
+            "$ref": "#/components/schemas/value"
+          },
+          "x-ttl": "30s"
+        }
+      }
+    },
+    "calculated_latitude": {
+      "address": "atpx/processed/calculated_latitude/atprocessor_0",
+      "messages": {
+        "message": {
+          "payload": {
+            "$ref": "#/components/schemas/value"
+          },
+          "x-ttl": "30s"
+        }
+      }
+    },
+    "calculated_longitude": {
+      "address": "atpx/processed/calculated_longitude/atprocessor_0",
+      "messages": {
+        "message": {
+          "payload": {
+            "$ref": "#/components/schemas/value"
+          },
+          "x-ttl": "30s"
+        }
+      }
+    },
+    "corrected_calibration_value": {
+      "address": "atpx/processed/corrected_calibration_value/atprocessor_0",
+      "messages": {
+        "message": {
+          "payload": {
+            "$ref": "#/components/schemas/value"
+          },
+          "x-ttl": "30s"
+        }
+      }
+    },
+    "course_degm": {
+      "address": "atpx/processed/course_degm/atprocessor_0",
+      "messages": {
+        "message": {
+          "payload": {
+            "$ref": "#/components/schemas/value"
+          },
+          "x-ttl": "30s"
+        }
+      }
+    },
+    "course_degt": {
+      "address": "atpx/processed/course_degt/atprocessor_0",
+      "messages": {
+        "message": {
+          "payload": {
+            "$ref": "#/components/schemas/value"
+          },
+          "x-ttl": "30s"
+        }
+      }
+    },
+    "cpu_temperature_degc": {
+      "address": "atpx/processed/cpu_temperature_degc/atprocessor_0",
+      "messages": {
+        "message": {
+          "payload": {
+            "$ref": "#/components/schemas/value"
+          },
+          "x-ttl": "30s"
+        }
+      }
+    },
+    "current_depth_source": {
+      "address": "atpx/processed/current_depth_source/atprocessor_0",
+      "messages": {
+        "message": {
+          "payload": {
+            "$ref": "#/components/schemas/value"
+          },
+          "x-ttl": "30s"
+        }
+      }
+    },
+    "current_speed_source": {
+      "address": "atpx/processed/current_speed_source/atprocessor_0",
+      "messages": {
+        "message": {
+          "payload": {
+            "$ref": "#/components/schemas/value"
+          },
+          "x-ttl": "30s"
+        }
+      }
+    },
+    "current_wind_source": {
+      "address": "atpx/processed/current_wind_source/atprocessor_0",
+      "messages": {
+        "message": {
+          "payload": {
+            "$ref": "#/components/schemas/value"
+          },
+          "x-ttl": "30s"
+        }
+      }
+    },
+    "depth_source_1_datum": {
+      "address": "atpx/processed/depth_source_1_datum/atprocessor_0",
+      "messages": {
+        "message": {
+          "payload": {
+            "$ref": "#/components/schemas/value"
+          },
+          "x-ttl": "30s"
+        }
+      }
+    },
+    "depth_source_2": {
+      "address": "atpx/processed/depth_source_2/atprocessor_0",
+      "messages": {
+        "message": {
+          "payload": {
+            "$ref": "#/components/schemas/value"
+          },
+          "x-ttl": "30s"
+        }
+      }
+    },
+    "depth_source_2_datum": {
+      "address": "atpx/processed/depth_source_2_datum/atprocessor_0",
+      "messages": {
+        "message": {
+          "payload": {
+            "$ref": "#/components/schemas/value"
+          },
+          "x-ttl": "30s"
+        }
+      }
+    },
+    "depth_source_2_raw": {
+      "address": "atpx/processed/depth_source_2_raw/atprocessor_0",
+      "messages": {
+        "message": {
+          "payload": {
+            "$ref": "#/components/schemas/value"
+          },
+          "x-ttl": "30s"
+        }
+      }
+    },
+    "field_20768": {
+      "address": "atpx/processed/field_20768/atprocessor_0",
+      "messages": {
+        "message": {
+          "payload": {
+            "$ref": "#/components/schemas/value"
+          },
+          "x-ttl": "30s"
+        }
+      }
+    },
+    "gnss_cog_m": {
+      "address": "atpx/processed/gnss_cog_m/atprocessor_0",
+      "messages": {
+        "message": {
+          "payload": {
+            "$ref": "#/components/schemas/value"
+          },
+          "x-ttl": "30s"
+        }
+      }
+    },
+    "gnss_cog_t": {
+      "address": "atpx/processed/gnss_cog_t/atprocessor_0",
+      "messages": {
+        "message": {
+          "payload": {
+            "$ref": "#/components/schemas/value"
+          },
+          "x-ttl": "30s"
+        }
+      }
+    },
+    "gnss_fix_time": {
+      "address": "atpx/processed/gnss_fix_time/atprocessor_0",
+      "messages": {
+        "message": {
+          "payload": {
+            "$ref": "#/components/schemas/value"
+          },
+          "x-ttl": "30s"
+        }
+      }
+    },
+    "gnss_sog_kts": {
+      "address": "atpx/processed/gnss_sog_kts/atprocessor_0",
+      "messages": {
+        "message": {
+          "payload": {
+            "$ref": "#/components/schemas/value"
+          },
+          "x-ttl": "30s"
+        }
+      }
+    },
+    "gnss_source_1_latitude": {
+      "address": "atpx/processed/gnss_source_1_latitude/atprocessor_0",
+      "messages": {
+        "message": {
+          "payload": {
+            "$ref": "#/components/schemas/value"
+          },
+          "x-ttl": "30s"
+        }
+      }
+    },
+    "gnss_source_1_longitude": {
+      "address": "atpx/processed/gnss_source_1_longitude/atprocessor_0",
+      "messages": {
+        "message": {
+          "payload": {
+            "$ref": "#/components/schemas/value"
+          },
+          "x-ttl": "30s"
+        }
+      }
+    },
+    "gps_source_1_fix_time": {
+      "address": "atpx/processed/gps_source_1_fix_time/atprocessor_0",
+      "messages": {
+        "message": {
+          "payload": {
+            "$ref": "#/components/schemas/value"
+          },
+          "x-ttl": "30s"
+        }
+      }
+    },
+    "heading_degm": {
+      "address": "atpx/processed/heading_degm/atprocessor_0",
+      "messages": {
+        "message": {
+          "payload": {
+            "$ref": "#/components/schemas/value"
+          },
+          "x-ttl": "30s"
+        }
+      }
+    },
+    "heading_degt": {
+      "address": "atpx/processed/heading_degt/atprocessor_0",
+      "messages": {
+        "message": {
+          "payload": {
+            "$ref": "#/components/schemas/value"
+          },
+          "x-ttl": "30s"
+        }
+      }
+    },
+    "heading_source_1_m": {
+      "address": "atpx/processed/heading_source_1_m/atprocessor_0",
+      "messages": {
+        "message": {
+          "payload": {
+            "$ref": "#/components/schemas/value"
+          },
+          "x-ttl": "30s"
+        }
+      }
+    },
+    "heading_source_1_t": {
+      "address": "atpx/processed/heading_source_1_t/atprocessor_0",
+      "messages": {
+        "message": {
+          "payload": {
+            "$ref": "#/components/schemas/value"
+          },
+          "x-ttl": "30s"
+        }
+      }
+    },
+    "heading_twa_before_leeway": {
+      "address": "atpx/processed/heading_twa_before_leeway/atprocessor_0",
+      "messages": {
+        "message": {
+          "payload": {
+            "$ref": "#/components/schemas/value"
+          },
+          "x-ttl": "30s"
+        }
+      }
+    },
+    "heel_angle_deg": {
+      "address": "atpx/processed/heel_angle_deg/atprocessor_0",
+      "messages": {
+        "message": {
+          "payload": {
+            "$ref": "#/components/schemas/value"
+          },
+          "x-ttl": "30s"
+        }
+      }
+    },
+    "heel_angle_gyro_rate": {
+      "address": "atpx/processed/heel_angle_gyro_rate/atprocessor_0",
+      "messages": {
+        "message": {
+          "payload": {
+            "$ref": "#/components/schemas/value"
+          },
+          "x-ttl": "30s"
+        }
+      }
+    },
+    "heel_corr_ss_1": {
+      "address": "atpx/processed/heel_corr_ss_1/atprocessor_0",
+      "messages": {
+        "message": {
+          "payload": {
+            "$ref": "#/components/schemas/value"
+          },
+          "x-ttl": "30s"
+        }
+      }
+    },
+    "heel_corr_ss_2": {
+      "address": "atpx/processed/heel_corr_ss_2/atprocessor_0",
+      "messages": {
+        "message": {
+          "payload": {
+            "$ref": "#/components/schemas/value"
+          },
+          "x-ttl": "30s"
+        }
+      }
+    },
+    "heel_corr_ss_3": {
+      "address": "atpx/processed/heel_corr_ss_3/atprocessor_0",
+      "messages": {
+        "message": {
+          "payload": {
+            "$ref": "#/components/schemas/value"
+          },
+          "x-ttl": "30s"
+        }
+      }
+    },
+    "inst_true_wind_angle": {
+      "address": "atpx/processed/inst_true_wind_angle/atprocessor_0",
+      "messages": {
+        "message": {
+          "payload": {
+            "$ref": "#/components/schemas/value"
+          },
+          "x-ttl": "30s"
+        }
+      }
+    },
+    "inst_true_wind_dir_degm": {
+      "address": "atpx/processed/inst_true_wind_dir_degm/atprocessor_0",
+      "messages": {
+        "message": {
+          "payload": {
+            "$ref": "#/components/schemas/value"
+          },
+          "x-ttl": "30s"
+        }
+      }
+    },
+    "inst_true_wind_dir_degt": {
+      "address": "atpx/processed/inst_true_wind_dir_degt/atprocessor_0",
+      "messages": {
+        "message": {
+          "payload": {
+            "$ref": "#/components/schemas/value"
+          },
+          "x-ttl": "30s"
+        }
+      }
+    },
+    "inst_true_wind_speed_kts": {
+      "address": "atpx/processed/inst_true_wind_speed_kts/atprocessor_0",
+      "messages": {
+        "message": {
+          "payload": {
+            "$ref": "#/components/schemas/value"
+          },
+          "x-ttl": "30s"
+        }
+      }
+    },
+    "inter_calc_awa_deg": {
+      "address": "atpx/processed/inter_calc_awa_deg/atprocessor_0",
+      "messages": {
+        "message": {
+          "payload": {
+            "$ref": "#/components/schemas/value"
+          },
+          "x-ttl": "30s"
+        }
+      }
+    },
+    "inter_calc_aws_kts": {
+      "address": "atpx/processed/inter_calc_aws_kts/atprocessor_0",
+      "messages": {
+        "message": {
+          "payload": {
+            "$ref": "#/components/schemas/value"
+          },
+          "x-ttl": "30s"
+        }
+      }
+    },
+    "interface_1_rxd": {
+      "address": "atpx/processed/interface_1_rxd/atprocessor_0",
+      "messages": {
+        "message": {
+          "payload": {
+            "$ref": "#/components/schemas/value"
+          },
+          "x-ttl": "30s"
+        }
+      }
+    },
+    "interface_1_sent": {
+      "address": "atpx/processed/interface_1_sent/atprocessor_0",
+      "messages": {
+        "message": {
+          "payload": {
+            "$ref": "#/components/schemas/value"
+          },
+          "x-ttl": "30s"
+        }
+      }
+    },
+    "leeway": {
+      "address": "atpx/processed/leeway/atprocessor_0",
+      "messages": {
+        "message": {
+          "payload": {
+            "$ref": "#/components/schemas/value"
+          },
+          "x-ttl": "30s"
+        }
+      }
+    },
+    "local_date": {
+      "address": "atpx/processed/local_date/atprocessor_0",
+      "messages": {
+        "message": {
+          "payload": {
+            "$ref": "#/components/schemas/value"
+          },
+          "x-ttl": "30s"
+        }
+      }
+    },
+    "local_time": {
+      "address": "atpx/processed/local_time/atprocessor_0",
+      "messages": {
+        "message": {
+          "payload": {
+            "$ref": "#/components/schemas/value"
+          },
+          "x-ttl": "30s"
+        }
+      }
+    },
+    "local_time_offset": {
+      "address": "atpx/processed/local_time_offset/atprocessor_0",
+      "messages": {
+        "message": {
+          "payload": {
+            "$ref": "#/components/schemas/value"
+          },
+          "x-ttl": "30s"
+        }
+      }
+    },
+    "mawa_deg": {
+      "address": "atpx/processed/mawa_deg/atprocessor_0",
+      "messages": {
+        "message": {
+          "payload": {
+            "$ref": "#/components/schemas/value"
+          },
+          "x-ttl": "30s"
+        }
+      }
+    },
+    "maws_kts": {
+      "address": "atpx/processed/maws_kts/atprocessor_0",
+      "messages": {
+        "message": {
+          "payload": {
+            "$ref": "#/components/schemas/value"
+          },
+          "x-ttl": "30s"
+        }
+      }
+    },
+    "mob_status": {
+      "address": "atpx/processed/mob_status/atprocessor_0",
+      "messages": {
+        "message": {
+          "payload": {
+            "$ref": "#/components/schemas/value"
+          },
+          "x-ttl": "30s"
+        }
+      }
+    },
+    "opposite_tack": {
+      "address": "atpx/processed/opposite_tack/atprocessor_0",
+      "messages": {
+        "message": {
+          "payload": {
+            "$ref": "#/components/schemas/value"
+          },
+          "x-ttl": "30s"
+        }
+      }
+    },
+    "original_twa_deg": {
+      "address": "atpx/processed/original_twa_deg/atprocessor_0",
+      "messages": {
+        "message": {
+          "payload": {
+            "$ref": "#/components/schemas/value"
+          },
+          "x-ttl": "30s"
+        }
+      }
+    },
+    "original_tws_kts": {
+      "address": "atpx/processed/original_tws_kts/atprocessor_0",
+      "messages": {
+        "message": {
+          "payload": {
+            "$ref": "#/components/schemas/value"
+          },
+          "x-ttl": "30s"
+        }
+      }
+    },
+    "pitch_angle_gyro_rate": {
+      "address": "atpx/processed/pitch_angle_gyro_rate/atprocessor_0",
+      "messages": {
+        "message": {
+          "payload": {
+            "$ref": "#/components/schemas/value"
+          },
+          "x-ttl": "30s"
+        }
+      }
+    },
+    "raw_mawa_deg": {
+      "address": "atpx/processed/raw_mawa_deg/atprocessor_0",
+      "messages": {
+        "message": {
+          "payload": {
+            "$ref": "#/components/schemas/value"
+          },
+          "x-ttl": "30s"
+        }
+      }
+    },
+    "raw_maws_kts": {
+      "address": "atpx/processed/raw_maws_kts/atprocessor_0",
+      "messages": {
+        "message": {
+          "payload": {
+            "$ref": "#/components/schemas/value"
+          },
+          "x-ttl": "30s"
+        }
+      }
+    },
+    "rudder_angle_deg": {
+      "address": "atpx/processed/rudder_angle_deg/atprocessor_0",
+      "messages": {
+        "message": {
+          "payload": {
+            "$ref": "#/components/schemas/value"
+          },
+          "x-ttl": "30s"
+        }
+      }
+    },
+    "sailing_tack": {
+      "address": "atpx/processed/sailing_tack/atprocessor_0",
+      "messages": {
+        "message": {
+          "payload": {
+            "$ref": "#/components/schemas/value"
+          },
+          "x-ttl": "30s"
+        }
+      }
+    },
+    "signed_leeway": {
+      "address": "atpx/processed/signed_leeway/atprocessor_0",
+      "messages": {
+        "message": {
+          "payload": {
+            "$ref": "#/components/schemas/value"
+          },
+          "x-ttl": "30s"
+        }
+      }
+    },
+    "speed_source_1": {
+      "address": "atpx/processed/speed_source_1/atprocessor_0",
+      "messages": {
+        "message": {
+          "payload": {
+            "$ref": "#/components/schemas/value"
+          },
+          "x-ttl": "30s"
+        }
+      }
+    },
+    "speed_source_2": {
+      "address": "atpx/processed/speed_source_2/atprocessor_0",
+      "messages": {
+        "message": {
+          "payload": {
+            "$ref": "#/components/schemas/value"
+          },
+          "x-ttl": "30s"
+        }
+      }
+    },
+    "speed_source_3": {
+      "address": "atpx/processed/speed_source_3/atprocessor_0",
+      "messages": {
+        "message": {
+          "payload": {
+            "$ref": "#/components/schemas/value"
+          },
+          "x-ttl": "30s"
+        }
+      }
+    },
+    "st_to_ut_time_delta": {
+      "address": "atpx/processed/st_to_ut_time_delta/atprocessor_0",
+      "messages": {
+        "message": {
+          "payload": {
+            "$ref": "#/components/schemas/value"
+          },
+          "x-ttl": "30s"
+        }
+      }
+    },
+    "stored_log_m": {
+      "address": "atpx/processed/stored_log_m/atprocessor_0",
+      "messages": {
+        "message": {
+          "payload": {
+            "$ref": "#/components/schemas/value"
+          },
+          "x-ttl": "30s"
+        }
+      }
+    },
+    "stored_log_nm": {
+      "address": "atpx/processed/stored_log_nm/atprocessor_0",
+      "messages": {
+        "message": {
+          "payload": {
+            "$ref": "#/components/schemas/value"
+          },
+          "x-ttl": "30s"
+        }
+      }
+    },
+    "system_date": {
+      "address": "atpx/processed/system_date/atprocessor_0",
+      "messages": {
+        "message": {
+          "payload": {
+            "$ref": "#/components/schemas/value"
+          },
+          "x-ttl": "30s"
+        }
+      }
+    },
+    "system_time": {
+      "address": "atpx/processed/system_time/atprocessor_0",
+      "messages": {
+        "message": {
+          "payload": {
+            "$ref": "#/components/schemas/value"
+          },
+          "x-ttl": "30s"
+        }
+      }
+    },
+    "system_variation": {
+      "address": "atpx/processed/system_variation/atprocessor_0",
+      "messages": {
+        "message": {
+          "payload": {
+            "$ref": "#/components/schemas/value"
+          },
+          "x-ttl": "30s"
+        }
+      }
+    },
+    "transducer_datum_m": {
+      "address": "atpx/processed/transducer_datum_m/atprocessor_0",
+      "messages": {
+        "message": {
+          "payload": {
+            "$ref": "#/components/schemas/value"
+          },
+          "x-ttl": "30s"
+        }
+      }
+    },
+    "trim_angle": {
+      "address": "atpx/processed/trim_angle/atprocessor_0",
+      "messages": {
+        "message": {
+          "payload": {
+            "$ref": "#/components/schemas/value"
+          },
+          "x-ttl": "30s"
+        }
+      }
+    },
+    "trip_log_m": {
+      "address": "atpx/processed/trip_log_m/atprocessor_0",
+      "messages": {
+        "message": {
+          "payload": {
+            "$ref": "#/components/schemas/value"
+          },
+          "x-ttl": "30s"
+        }
+      }
+    },
+    "trip_log_nm": {
+      "address": "atpx/processed/trip_log_nm/atprocessor_0",
+      "messages": {
+        "message": {
+          "payload": {
+            "$ref": "#/components/schemas/value"
+          },
+          "x-ttl": "30s"
+        }
+      }
+    },
+    "true_wind_angle": {
+      "address": "atpx/processed/true_wind_angle/atprocessor_0",
+      "messages": {
+        "message": {
+          "payload": {
+            "$ref": "#/components/schemas/value"
+          },
+          "x-ttl": "30s"
+        }
+      }
+    },
+    "true_wind_dir_degm": {
+      "address": "atpx/processed/true_wind_dir_degm/atprocessor_0",
+      "messages": {
+        "message": {
+          "payload": {
+            "$ref": "#/components/schemas/value"
+          },
+          "x-ttl": "30s"
+        }
+      }
+    },
+    "true_wind_dir_degt": {
+      "address": "atpx/processed/true_wind_dir_degt/atprocessor_0",
+      "messages": {
+        "message": {
+          "payload": {
+            "$ref": "#/components/schemas/value"
+          },
+          "x-ttl": "30s"
+        }
+      }
+    },
+    "true_wind_speed_kts": {
+      "address": "atpx/processed/true_wind_speed_kts/atprocessor_0",
+      "messages": {
+        "message": {
+          "payload": {
+            "$ref": "#/components/schemas/value"
+          },
+          "x-ttl": "30s"
+        }
+      }
+    },
+    "twa_correction": {
+      "address": "atpx/processed/twa_correction/atprocessor_0",
+      "messages": {
+        "message": {
+          "payload": {
+            "$ref": "#/components/schemas/value"
+          },
+          "x-ttl": "30s"
+        }
+      }
+    },
+    "tws_correction": {
+      "address": "atpx/processed/tws_correction/atprocessor_0",
+      "messages": {
+        "message": {
+          "payload": {
+            "$ref": "#/components/schemas/value"
+          },
+          "x-ttl": "30s"
+        }
+      }
+    },
+    "ut_date": {
+      "address": "atpx/processed/ut_date/atprocessor_0",
+      "messages": {
+        "message": {
+          "payload": {
+            "$ref": "#/components/schemas/value"
+          },
+          "x-ttl": "30s"
+        }
+      }
+    },
+    "ut_time": {
+      "address": "atpx/processed/ut_time/atprocessor_0",
+      "messages": {
+        "message": {
+          "payload": {
+            "$ref": "#/components/schemas/value"
+          },
+          "x-ttl": "30s"
+        }
+      }
+    },
+    "vmg_kts": {
+      "address": "atpx/processed/vmg_kts/atprocessor_0",
+      "messages": {
+        "message": {
+          "payload": {
+            "$ref": "#/components/schemas/value"
+          },
+          "x-ttl": "30s"
+        }
+      }
+    },
+    "water_temp_degc": {
+      "address": "atpx/processed/water_temp_degc/atprocessor_0",
+      "messages": {
+        "message": {
+          "payload": {
+            "$ref": "#/components/schemas/value"
+          },
+          "x-ttl": "30s"
+        }
+      }
+    },
+    "water_temp_degf": {
+      "address": "atpx/processed/water_temp_degf/atprocessor_0",
+      "messages": {
+        "message": {
+          "payload": {
+            "$ref": "#/components/schemas/value"
+          },
+          "x-ttl": "30s"
+        }
+      }
+    },
+    "wind_source_1_awa": {
+      "address": "atpx/processed/wind_source_1_awa/atprocessor_0",
+      "messages": {
+        "message": {
+          "payload": {
+            "$ref": "#/components/schemas/value"
+          },
+          "x-ttl": "30s"
+        }
+      }
+    },
+    "wind_source_1_aws": {
+      "address": "atpx/processed/wind_source_1_aws/atprocessor_0",
+      "messages": {
+        "message": {
+          "payload": {
+            "$ref": "#/components/schemas/value"
+          },
+          "x-ttl": "30s"
+        }
+      }
+    },
+    "wind_source_1_twa": {
+      "address": "atpx/processed/wind_source_1_twa/atprocessor_0",
+      "messages": {
+        "message": {
+          "payload": {
+            "$ref": "#/components/schemas/value"
+          },
+          "x-ttl": "30s"
+        }
+      }
+    },
+    "wind_source_1_tws": {
+      "address": "atpx/processed/wind_source_1_tws/atprocessor_0",
+      "messages": {
+        "message": {
+          "payload": {
+            "$ref": "#/components/schemas/value"
+          },
+          "x-ttl": "30s"
+        }
+      }
+    },
+    "wind_source_2_awa": {
+      "address": "atpx/processed/wind_source_2_awa/atprocessor_0",
+      "messages": {
+        "message": {
+          "payload": {
+            "$ref": "#/components/schemas/value"
+          },
+          "x-ttl": "30s"
+        }
+      }
+    },
+    "wind_source_2_aws": {
+      "address": "atpx/processed/wind_source_2_aws/atprocessor_0",
+      "messages": {
+        "message": {
+          "payload": {
+            "$ref": "#/components/schemas/value"
+          },
+          "x-ttl": "30s"
+        }
+      }
+    },
+    "wind_source_2_twa": {
+      "address": "atpx/processed/wind_source_2_twa/atprocessor_0",
+      "messages": {
+        "message": {
+          "payload": {
+            "$ref": "#/components/schemas/value"
+          },
+          "x-ttl": "30s"
+        }
+      }
+    },
+    "wind_source_2_tws": {
+      "address": "atpx/processed/wind_source_2_tws/atprocessor_0",
+      "messages": {
+        "message": {
+          "payload": {
+            "$ref": "#/components/schemas/value"
+          },
+          "x-ttl": "30s"
+        }
+      }
+    },
+    "wind_source_3_awa": {
+      "address": "atpx/processed/wind_source_3_awa/atprocessor_0",
+      "messages": {
+        "message": {
+          "payload": {
+            "$ref": "#/components/schemas/value"
+          },
+          "x-ttl": "30s"
+        }
+      }
+    },
+    "wind_source_3_aws": {
+      "address": "atpx/processed/wind_source_3_aws/atprocessor_0",
+      "messages": {
+        "message": {
+          "payload": {
+            "$ref": "#/components/schemas/value"
+          },
+          "x-ttl": "30s"
+        }
+      }
+    },
+    "wind_source_3_twa": {
+      "address": "atpx/processed/wind_source_3_twa/atprocessor_0",
+      "messages": {
+        "message": {
+          "payload": {
+            "$ref": "#/components/schemas/value"
+          },
+          "x-ttl": "30s"
+        }
+      }
+    },
+    "wind_source_3_tws": {
+      "address": "atpx/processed/wind_source_3_tws/atprocessor_0",
+      "messages": {
+        "message": {
+          "payload": {
+            "$ref": "#/components/schemas/value"
+          },
+          "x-ttl": "30s"
+        }
+      }
+    },
+    "wind_source_4_awa": {
+      "address": "atpx/processed/wind_source_4_awa/atprocessor_0",
+      "messages": {
+        "message": {
+          "payload": {
+            "$ref": "#/components/schemas/value"
+          },
+          "x-ttl": "30s"
+        }
+      }
+    },
+    "wind_source_4_aws": {
+      "address": "atpx/processed/wind_source_4_aws/atprocessor_0",
+      "messages": {
+        "message": {
+          "payload": {
+            "$ref": "#/components/schemas/value"
+          },
+          "x-ttl": "30s"
+        }
+      }
+    },
+    "wind_source_4_twa": {
+      "address": "atpx/processed/wind_source_4_twa/atprocessor_0",
+      "messages": {
+        "message": {
+          "payload": {
+            "$ref": "#/components/schemas/value"
+          },
+          "x-ttl": "30s"
+        }
+      }
+    },
+    "wind_source_4_tws": {
+      "address": "atpx/processed/wind_source_4_tws/atprocessor_0",
+      "messages": {
+        "message": {
+          "payload": {
+            "$ref": "#/components/schemas/value"
+          },
+          "x-ttl": "30s"
+        }
+      }
+    },
+    "yaw_angle_gyro_rate": {
+      "address": "atpx/processed/yaw_angle_gyro_rate/atprocessor_0",
+      "messages": {
+        "message": {
+          "payload": {
+            "$ref": "#/components/schemas/value"
+          },
+          "x-ttl": "30s"
+        }
+      }
+    }
+  },
+  "operations": {
+    "subscribeAtprocessor": {
+      "action": "send",
+      "channel": {
+        "$ref": "#/channels/subscribeAtprocessor"
+      }
+    },
+    "air_temp_degc": {
+      "action": "send",
+      "channel": {
+        "$ref": "#/channels/air_temp_degc"
+      }
+    },
+    "air_temp_degf": {
+      "action": "send",
+      "channel": {
+        "$ref": "#/channels/air_temp_degf"
+      }
+    },
+    "app_wind_angle": {
+      "action": "send",
+      "channel": {
+        "$ref": "#/channels/app_wind_angle"
+      }
+    },
+    "app_wind_speed_kts": {
+      "action": "send",
+      "channel": {
+        "$ref": "#/channels/app_wind_speed_kts"
+      }
+    },
+    "app_wind_speed_m_s": {
+      "action": "send",
+      "channel": {
+        "$ref": "#/channels/app_wind_speed_m_s"
+      }
+    },
+    "atp_messages_rxd": {
+      "action": "send",
+      "channel": {
+        "$ref": "#/channels/atp_messages_rxd"
+      }
+    },
+    "atp_messages_sent": {
+      "action": "send",
+      "channel": {
+        "$ref": "#/channels/atp_messages_sent"
+      }
+    },
+    "awa_correction": {
+      "action": "send",
+      "channel": {
+        "$ref": "#/channels/awa_correction"
+      }
+    },
+    "aws_correction": {
+      "action": "send",
+      "channel": {
+        "$ref": "#/channels/aws_correction"
+      }
+    },
+    "baro_1hr_change_mbar": {
+      "action": "send",
+      "channel": {
+        "$ref": "#/channels/baro_1hr_change_mbar"
+      }
+    },
+    "barometer_mbar": {
+      "action": "send",
+      "channel": {
+        "$ref": "#/channels/barometer_mbar"
+      }
+    },
+    "base_speed_ss_1": {
+      "action": "send",
+      "channel": {
+        "$ref": "#/channels/base_speed_ss_1"
+      }
+    },
+    "base_speed_ss_2": {
+      "action": "send",
+      "channel": {
+        "$ref": "#/channels/base_speed_ss_2"
+      }
+    },
+    "base_speed_ss_3": {
+      "action": "send",
+      "channel": {
+        "$ref": "#/channels/base_speed_ss_3"
+      }
+    },
+    "bmi160_temperature": {
+      "action": "send",
+      "channel": {
+        "$ref": "#/channels/bmi160_temperature"
+      }
+    },
+    "boat_speed_before_calibration_kts": {
+      "action": "send",
+      "channel": {
+        "$ref": "#/channels/boat_speed_before_calibration_kts"
+      }
+    },
+    "boat_speed_kts": {
+      "action": "send",
+      "channel": {
+        "$ref": "#/channels/boat_speed_kts"
+      }
+    },
+    "boat_speed_m_s": {
+      "action": "send",
+      "channel": {
+        "$ref": "#/channels/boat_speed_m_s"
+      }
+    },
+    "calc_water_tws_m_s": {
+      "action": "send",
+      "channel": {
+        "$ref": "#/channels/calc_water_tws_m_s"
+      }
+    },
+    "calculated_latitude": {
+      "action": "send",
+      "channel": {
+        "$ref": "#/channels/calculated_latitude"
+      }
+    },
+    "calculated_longitude": {
+      "action": "send",
+      "channel": {
+        "$ref": "#/channels/calculated_longitude"
+      }
+    },
+    "corrected_calibration_value": {
+      "action": "send",
+      "channel": {
+        "$ref": "#/channels/corrected_calibration_value"
+      }
+    },
+    "course_degm": {
+      "action": "send",
+      "channel": {
+        "$ref": "#/channels/course_degm"
+      }
+    },
+    "course_degt": {
+      "action": "send",
+      "channel": {
+        "$ref": "#/channels/course_degt"
+      }
+    },
+    "cpu_temperature_degc": {
+      "action": "send",
+      "channel": {
+        "$ref": "#/channels/cpu_temperature_degc"
+      }
+    },
+    "current_depth_source": {
+      "action": "send",
+      "channel": {
+        "$ref": "#/channels/current_depth_source"
+      }
+    },
+    "current_speed_source": {
+      "action": "send",
+      "channel": {
+        "$ref": "#/channels/current_speed_source"
+      }
+    },
+    "current_wind_source": {
+      "action": "send",
+      "channel": {
+        "$ref": "#/channels/current_wind_source"
+      }
+    },
+    "depth_source_1_datum": {
+      "action": "send",
+      "channel": {
+        "$ref": "#/channels/depth_source_1_datum"
+      }
+    },
+    "depth_source_2": {
+      "action": "send",
+      "channel": {
+        "$ref": "#/channels/depth_source_2"
+      }
+    },
+    "depth_source_2_datum": {
+      "action": "send",
+      "channel": {
+        "$ref": "#/channels/depth_source_2_datum"
+      }
+    },
+    "depth_source_2_raw": {
+      "action": "send",
+      "channel": {
+        "$ref": "#/channels/depth_source_2_raw"
+      }
+    },
+    "field_20768": {
+      "action": "send",
+      "channel": {
+        "$ref": "#/channels/field_20768"
+      }
+    },
+    "gnss_cog_m": {
+      "action": "send",
+      "channel": {
+        "$ref": "#/channels/gnss_cog_m"
+      }
+    },
+    "gnss_cog_t": {
+      "action": "send",
+      "channel": {
+        "$ref": "#/channels/gnss_cog_t"
+      }
+    },
+    "gnss_fix_time": {
+      "action": "send",
+      "channel": {
+        "$ref": "#/channels/gnss_fix_time"
+      }
+    },
+    "gnss_sog_kts": {
+      "action": "send",
+      "channel": {
+        "$ref": "#/channels/gnss_sog_kts"
+      }
+    },
+    "gnss_source_1_latitude": {
+      "action": "send",
+      "channel": {
+        "$ref": "#/channels/gnss_source_1_latitude"
+      }
+    },
+    "gnss_source_1_longitude": {
+      "action": "send",
+      "channel": {
+        "$ref": "#/channels/gnss_source_1_longitude"
+      }
+    },
+    "gps_source_1_fix_time": {
+      "action": "send",
+      "channel": {
+        "$ref": "#/channels/gps_source_1_fix_time"
+      }
+    },
+    "heading_degm": {
+      "action": "send",
+      "channel": {
+        "$ref": "#/channels/heading_degm"
+      }
+    },
+    "heading_degt": {
+      "action": "send",
+      "channel": {
+        "$ref": "#/channels/heading_degt"
+      }
+    },
+    "heading_source_1_m": {
+      "action": "send",
+      "channel": {
+        "$ref": "#/channels/heading_source_1_m"
+      }
+    },
+    "heading_source_1_t": {
+      "action": "send",
+      "channel": {
+        "$ref": "#/channels/heading_source_1_t"
+      }
+    },
+    "heading_twa_before_leeway": {
+      "action": "send",
+      "channel": {
+        "$ref": "#/channels/heading_twa_before_leeway"
+      }
+    },
+    "heel_angle_deg": {
+      "action": "send",
+      "channel": {
+        "$ref": "#/channels/heel_angle_deg"
+      }
+    },
+    "heel_angle_gyro_rate": {
+      "action": "send",
+      "channel": {
+        "$ref": "#/channels/heel_angle_gyro_rate"
+      }
+    },
+    "heel_corr_ss_1": {
+      "action": "send",
+      "channel": {
+        "$ref": "#/channels/heel_corr_ss_1"
+      }
+    },
+    "heel_corr_ss_2": {
+      "action": "send",
+      "channel": {
+        "$ref": "#/channels/heel_corr_ss_2"
+      }
+    },
+    "heel_corr_ss_3": {
+      "action": "send",
+      "channel": {
+        "$ref": "#/channels/heel_corr_ss_3"
+      }
+    },
+    "inst_true_wind_angle": {
+      "action": "send",
+      "channel": {
+        "$ref": "#/channels/inst_true_wind_angle"
+      }
+    },
+    "inst_true_wind_dir_degm": {
+      "action": "send",
+      "channel": {
+        "$ref": "#/channels/inst_true_wind_dir_degm"
+      }
+    },
+    "inst_true_wind_dir_degt": {
+      "action": "send",
+      "channel": {
+        "$ref": "#/channels/inst_true_wind_dir_degt"
+      }
+    },
+    "inst_true_wind_speed_kts": {
+      "action": "send",
+      "channel": {
+        "$ref": "#/channels/inst_true_wind_speed_kts"
+      }
+    },
+    "inter_calc_awa_deg": {
+      "action": "send",
+      "channel": {
+        "$ref": "#/channels/inter_calc_awa_deg"
+      }
+    },
+    "inter_calc_aws_kts": {
+      "action": "send",
+      "channel": {
+        "$ref": "#/channels/inter_calc_aws_kts"
+      }
+    },
+    "interface_1_rxd": {
+      "action": "send",
+      "channel": {
+        "$ref": "#/channels/interface_1_rxd"
+      }
+    },
+    "interface_1_sent": {
+      "action": "send",
+      "channel": {
+        "$ref": "#/channels/interface_1_sent"
+      }
+    },
+    "leeway": {
+      "action": "send",
+      "channel": {
+        "$ref": "#/channels/leeway"
+      }
+    },
+    "local_date": {
+      "action": "send",
+      "channel": {
+        "$ref": "#/channels/local_date"
+      }
+    },
+    "local_time": {
+      "action": "send",
+      "channel": {
+        "$ref": "#/channels/local_time"
+      }
+    },
+    "local_time_offset": {
+      "action": "send",
+      "channel": {
+        "$ref": "#/channels/local_time_offset"
+      }
+    },
+    "mawa_deg": {
+      "action": "send",
+      "channel": {
+        "$ref": "#/channels/mawa_deg"
+      }
+    },
+    "maws_kts": {
+      "action": "send",
+      "channel": {
+        "$ref": "#/channels/maws_kts"
+      }
+    },
+    "mob_status": {
+      "action": "send",
+      "channel": {
+        "$ref": "#/channels/mob_status"
+      }
+    },
+    "opposite_tack": {
+      "action": "send",
+      "channel": {
+        "$ref": "#/channels/opposite_tack"
+      }
+    },
+    "original_twa_deg": {
+      "action": "send",
+      "channel": {
+        "$ref": "#/channels/original_twa_deg"
+      }
+    },
+    "original_tws_kts": {
+      "action": "send",
+      "channel": {
+        "$ref": "#/channels/original_tws_kts"
+      }
+    },
+    "pitch_angle_gyro_rate": {
+      "action": "send",
+      "channel": {
+        "$ref": "#/channels/pitch_angle_gyro_rate"
+      }
+    },
+    "raw_mawa_deg": {
+      "action": "send",
+      "channel": {
+        "$ref": "#/channels/raw_mawa_deg"
+      }
+    },
+    "raw_maws_kts": {
+      "action": "send",
+      "channel": {
+        "$ref": "#/channels/raw_maws_kts"
+      }
+    },
+    "rudder_angle_deg": {
+      "action": "send",
+      "channel": {
+        "$ref": "#/channels/rudder_angle_deg"
+      }
+    },
+    "sailing_tack": {
+      "action": "send",
+      "channel": {
+        "$ref": "#/channels/sailing_tack"
+      }
+    },
+    "signed_leeway": {
+      "action": "send",
+      "channel": {
+        "$ref": "#/channels/signed_leeway"
+      }
+    },
+    "speed_source_1": {
+      "action": "send",
+      "channel": {
+        "$ref": "#/channels/speed_source_1"
+      }
+    },
+    "speed_source_2": {
+      "action": "send",
+      "channel": {
+        "$ref": "#/channels/speed_source_2"
+      }
+    },
+    "speed_source_3": {
+      "action": "send",
+      "channel": {
+        "$ref": "#/channels/speed_source_3"
+      }
+    },
+    "st_to_ut_time_delta": {
+      "action": "send",
+      "channel": {
+        "$ref": "#/channels/st_to_ut_time_delta"
+      }
+    },
+    "stored_log_m": {
+      "action": "send",
+      "channel": {
+        "$ref": "#/channels/stored_log_m"
+      }
+    },
+    "stored_log_nm": {
+      "action": "send",
+      "channel": {
+        "$ref": "#/channels/stored_log_nm"
+      }
+    },
+    "system_date": {
+      "action": "send",
+      "channel": {
+        "$ref": "#/channels/system_date"
+      }
+    },
+    "system_time": {
+      "action": "send",
+      "channel": {
+        "$ref": "#/channels/system_time"
+      }
+    },
+    "system_variation": {
+      "action": "send",
+      "channel": {
+        "$ref": "#/channels/system_variation"
+      }
+    },
+    "transducer_datum_m": {
+      "action": "send",
+      "channel": {
+        "$ref": "#/channels/transducer_datum_m"
+      }
+    },
+    "trim_angle": {
+      "action": "send",
+      "channel": {
+        "$ref": "#/channels/trim_angle"
+      }
+    },
+    "trip_log_m": {
+      "action": "send",
+      "channel": {
+        "$ref": "#/channels/trip_log_m"
+      }
+    },
+    "trip_log_nm": {
+      "action": "send",
+      "channel": {
+        "$ref": "#/channels/trip_log_nm"
+      }
+    },
+    "true_wind_angle": {
+      "action": "send",
+      "channel": {
+        "$ref": "#/channels/true_wind_angle"
+      }
+    },
+    "true_wind_dir_degm": {
+      "action": "send",
+      "channel": {
+        "$ref": "#/channels/true_wind_dir_degm"
+      }
+    },
+    "true_wind_dir_degt": {
+      "action": "send",
+      "channel": {
+        "$ref": "#/channels/true_wind_dir_degt"
+      }
+    },
+    "true_wind_speed_kts": {
+      "action": "send",
+      "channel": {
+        "$ref": "#/channels/true_wind_speed_kts"
+      }
+    },
+    "twa_correction": {
+      "action": "send",
+      "channel": {
+        "$ref": "#/channels/twa_correction"
+      }
+    },
+    "tws_correction": {
+      "action": "send",
+      "channel": {
+        "$ref": "#/channels/tws_correction"
+      }
+    },
+    "ut_date": {
+      "action": "send",
+      "channel": {
+        "$ref": "#/channels/ut_date"
+      }
+    },
+    "ut_time": {
+      "action": "send",
+      "channel": {
+        "$ref": "#/channels/ut_time"
+      }
+    },
+    "vmg_kts": {
+      "action": "send",
+      "channel": {
+        "$ref": "#/channels/vmg_kts"
+      }
+    },
+    "water_temp_degc": {
+      "action": "send",
+      "channel": {
+        "$ref": "#/channels/water_temp_degc"
+      }
+    },
+    "water_temp_degf": {
+      "action": "send",
+      "channel": {
+        "$ref": "#/channels/water_temp_degf"
+      }
+    },
+    "wind_source_1_awa": {
+      "action": "send",
+      "channel": {
+        "$ref": "#/channels/wind_source_1_awa"
+      }
+    },
+    "wind_source_1_aws": {
+      "action": "send",
+      "channel": {
+        "$ref": "#/channels/wind_source_1_aws"
+      }
+    },
+    "wind_source_1_twa": {
+      "action": "send",
+      "channel": {
+        "$ref": "#/channels/wind_source_1_twa"
+      }
+    },
+    "wind_source_1_tws": {
+      "action": "send",
+      "channel": {
+        "$ref": "#/channels/wind_source_1_tws"
+      }
+    },
+    "wind_source_2_awa": {
+      "action": "send",
+      "channel": {
+        "$ref": "#/channels/wind_source_2_awa"
+      }
+    },
+    "wind_source_2_aws": {
+      "action": "send",
+      "channel": {
+        "$ref": "#/channels/wind_source_2_aws"
+      }
+    },
+    "wind_source_2_twa": {
+      "action": "send",
+      "channel": {
+        "$ref": "#/channels/wind_source_2_twa"
+      }
+    },
+    "wind_source_2_tws": {
+      "action": "send",
+      "channel": {
+        "$ref": "#/channels/wind_source_2_tws"
+      }
+    },
+    "wind_source_3_awa": {
+      "action": "send",
+      "channel": {
+        "$ref": "#/channels/wind_source_3_awa"
+      }
+    },
+    "wind_source_3_aws": {
+      "action": "send",
+      "channel": {
+        "$ref": "#/channels/wind_source_3_aws"
+      }
+    },
+    "wind_source_3_twa": {
+      "action": "send",
+      "channel": {
+        "$ref": "#/channels/wind_source_3_twa"
+      }
+    },
+    "wind_source_3_tws": {
+      "action": "send",
+      "channel": {
+        "$ref": "#/channels/wind_source_3_tws"
+      }
+    },
+    "wind_source_4_awa": {
+      "action": "send",
+      "channel": {
+        "$ref": "#/channels/wind_source_4_awa"
+      }
+    },
+    "wind_source_4_aws": {
+      "action": "send",
+      "channel": {
+        "$ref": "#/channels/wind_source_4_aws"
+      }
+    },
+    "wind_source_4_twa": {
+      "action": "send",
+      "channel": {
+        "$ref": "#/channels/wind_source_4_twa"
+      }
+    },
+    "wind_source_4_tws": {
+      "action": "send",
+      "channel": {
+        "$ref": "#/channels/wind_source_4_tws"
+      }
+    },
+    "yaw_angle_gyro_rate": {
+      "action": "send",
+      "channel": {
+        "$ref": "#/channels/yaw_angle_gyro_rate"
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "value": {
+        "title": "A+T value",
+        "type": "object",
+        "properties": {
+          "field": {
+            "type": "string"
+          },
+          "sender": {
+            "type": "string"
+          },
+          "topic": {
+            "type": "string"
+          },
+          "timestamp": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "value": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "field",
+          "sender",
+          "topic",
+          "timestamp",
+          "value"
+        ]
+      }
+    }
+  }
+}
