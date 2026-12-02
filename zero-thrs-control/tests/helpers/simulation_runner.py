@@ -14,8 +14,7 @@ from thrs.control.state import ControlMode
 from thrs.input_output.alarms import BaseAlarms
 from thrs.input_output.base import CombinedValues, ThrsValues
 from thrs.input_output.fmu_mapping import build_fmu_key_mapping
-from thrs.orchestration.comms import SimulationChannels
-from thrs.orchestration.simulation import Simulation, SimulationUnit
+from thrs.orchestration.simulation import Simulation
 from thrs.simulation.io_mapping import flatten_model_values
 
 # The collector also keeps what the FMU does not exchange.
@@ -170,9 +169,6 @@ class SimulationTestRunner[
 
         self._control_values, self._controller_state = self._control.initial()
         self._simulation_inputs = simulation_inputs
-        self._simulation_module = SimulationUnit(
-            simulation, cast(SimulationChannels, None)
-        )
         self._simulation = simulation
         self._modes: list[M] = [cast(M, self._control.mode)]
         self._simulation_outputs: O | None = None
@@ -198,7 +194,7 @@ class SimulationTestRunner[
             simulation_inputs = self._simulation_inputs
         self._simulation.update_simulation_inputs(simulation_inputs)
 
-        result = self._simulation_module.execute_simulation_tick(self._control_values)
+        result = self._simulation.tick(self._control_values)
         self._simulation_outputs = result.simulation_outputs
 
         self._alarms.check(

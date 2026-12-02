@@ -63,6 +63,7 @@ search-path = ["src", "."]
 [tool.pyrefly.errors]
 invalid-abstract-method = "error"
 implicit-abstract-class = "error"
+invalid-cast = "error"
 
 [tool.uv]
 default-groups = ["dev", "test"]

@@ -30,6 +30,7 @@ search-path = ["src"]
 [tool.pyrefly.errors]
 invalid-abstract-method = "error"
 implicit-abstract-class = "error"
+invalid-cast = "error"
 
 [tool.pytest.ini_options]
 asyncio_default_fixture_loop_scope = "function"
