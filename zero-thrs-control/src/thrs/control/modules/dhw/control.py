@@ -54,8 +54,8 @@ class Tank:
         self._boosting_supply_valve = boosting_supply_valve
         self._boosting_return_valve = boosting_return_valve
         self._enabled = enabled
-        self._temperature = None
-        self._level = None
+        self._temperature: Celsius | None = None
+        self._level: Liter | None = None
 
     @property
     def level(self) -> Liter | None:

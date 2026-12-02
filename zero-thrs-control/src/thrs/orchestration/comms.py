@@ -194,7 +194,7 @@ class DirectMqttMapping[M: ThrsValues](
         self._cls = cls
         self._adapter: TypeAdapter[M] = TypeAdapter(cls)
         self._topic = f"{topic}{f'/{topic_suffix}' if topic_suffix else ''}"
-        self._value = None
+        self._value: M | None = None
         self._hooks: list[Callable[[M], None]] = []
         self._autoclear = autoclear
 

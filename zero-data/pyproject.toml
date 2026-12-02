@@ -69,6 +69,7 @@ non-exhaustive-match-open-type = "error"
 unused-ignore = "error"
 method-assign = "error"
 missing-override-decorator = "error"
+implicit-any-attribute = "error"
 
 [tool.uv]
 default-groups = ["dev", "test"]

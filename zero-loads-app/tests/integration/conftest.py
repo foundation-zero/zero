@@ -169,8 +169,8 @@ class ReferenceValueFactory(DictFactory):
     load_case_id = LazyFunction(lambda: str(uuid4()))
     variable_id = "main-sheet-load"
     tack = "port"
-    alarm_low = None
-    warning_low = None
+    alarm_low: float | None = None
+    warning_low: float | None = None
     target = 9.6
     warning_high = 13.5
     alarm_high = 15.0
