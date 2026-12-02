@@ -4,7 +4,7 @@ Channels are recorded from the runtime's own channel wiring, so the document can
 """
 
 from logging import warning
-from typing import Any
+from typing import Any, override
 
 from asyncapi3 import AsyncAPI3
 from asyncapi3.models import (
@@ -46,6 +46,7 @@ class _NamedEnumsJsonSchema(GenerateJsonSchema):
     as `PumpControlMode` as a GraphQL enum rather than a plain `Int`.
     """
 
+    @override
     def enum_schema(self, schema: core_schema.EnumSchema) -> JsonSchemaValue:
         result = super().enum_schema(schema)
         values = result.pop("enum")

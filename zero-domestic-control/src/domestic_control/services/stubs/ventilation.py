@@ -4,6 +4,7 @@ from asyncio import (
     create_task,
     get_running_loop,
 )
+from typing import override
 
 from pyModbusTCP.server import DataBank, ModbusServer
 
@@ -13,6 +14,7 @@ from domestic_control.services.ventilation.constants import (
 
 
 class VentilationDataBank(DataBank):
+    @override
     def on_holding_registers_change(
         self, address, from_value, to_value, srv_info
     ) -> None:

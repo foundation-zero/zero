@@ -1,6 +1,7 @@
 import logging
 import time
 from collections.abc import Sequence
+from typing import override
 
 from pyModbusTCP.constants import EXP_NONE, EXP_SLAVE_DEVICE_FAILURE
 from pyModbusTCP.server import DataHandler, ModbusServer
@@ -113,6 +114,7 @@ class MultiUnitDataHandler(DataHandler):
         self.data[unit_id][address] = low
         self.data[unit_id][address + 1] = high
 
+    @override
     def read_h_regs(self, address: int, count: int, srv_info):
         unit_id = srv_info.recv_frame.mbap.unit_id
         if unit_id not in self.data:
@@ -141,6 +143,7 @@ class MultiUnitDataHandler(DataHandler):
         values = [unit_registers[register] for register in registers]
         return DataHandler.Return(EXP_NONE, data=values)
 
+    @override
     def write_h_regs(self, address: int, words_l: list[int], srv_info):
         """Store written registers of a known unit, also ones no topic reads.
 
@@ -160,6 +163,7 @@ class MultiUnitDataHandler(DataHandler):
                 pair[:] = [self.data[unit_id][start], self.data[unit_id][start + 1]]
         return DataHandler.Return(EXP_NONE)
 
+    @override
     def read_coils(self, address: int, count: int, srv_info):
         unit_id = srv_info.recv_frame.mbap.unit_id
         if unit_id not in self._coils:

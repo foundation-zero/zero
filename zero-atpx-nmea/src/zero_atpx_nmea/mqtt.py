@@ -11,7 +11,7 @@ import time
 from collections.abc import Callable
 from dataclasses import replace
 from pathlib import Path
-from typing import Any, NoReturn
+from typing import Any, NoReturn, override
 
 import zmqtt
 from faststream.mqtt import MQTTBroker
@@ -74,6 +74,7 @@ class RecoveringClient(zmqtt.MQTTClient):
         self._exit_process = exit_process
         self._refused_since: float | None = None
 
+    @override
     async def _connect(self) -> None:
         """One attempt; zmqtt calls it for the initial connect and every reconnect."""
         # Anything but another refusal restarts the grace period.
@@ -102,6 +103,7 @@ class RecoveringClient(zmqtt.MQTTClient):
             )
         return True
 
+    @override
     async def _run_loop(self) -> None:
         # zmqtt doesn't restart a run loop that fails on a live connection,
         # which would leave the app running without a client.
@@ -122,6 +124,7 @@ class RecoveringBroker(MQTTBroker):
         super().__init__(url, **kwargs)
         self._name = name
 
+    @override
     async def _connect(self) -> zmqtt.MQTTClient:
         # Same as MQTTBroker._connect, with our client class.
         client = RecoveringClient(name=self._name, **self._connection_kwargs)

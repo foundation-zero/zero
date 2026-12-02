@@ -1,6 +1,6 @@
 from collections.abc import Callable
 from datetime import UTC, datetime
-from typing import Annotated
+from typing import Annotated, override
 
 from thrs.classes.control import Control
 from thrs.control.state import ControlState
@@ -43,6 +43,7 @@ class SimpleSimulation(
     async def start(self):
         pass
 
+    @override
     def tick(
         self, control_values: SimpleInOut
     ) -> SimulationResult[
@@ -62,6 +63,7 @@ class SimpleSimulation(
     def start_time(self):
         return self._start_time
 
+    @override
     def time(self):
         return datetime.now(UTC)
 

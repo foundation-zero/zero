@@ -98,6 +98,7 @@ implicit-reexport = "error"
 non-exhaustive-match-open-type = "error"
 unused-ignore = "error"
 method-assign = "error"
+missing-override-decorator = "error"
 
 [tool.ruff]
 fix = true

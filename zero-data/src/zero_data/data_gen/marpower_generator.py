@@ -1,6 +1,6 @@
 import random
 from datetime import UTC, datetime
-from typing import Annotated, Any
+from typing import Annotated, Any, override
 
 from pydantic import BaseModel, ConfigDict, Field, TypeAdapter
 from pydantic.alias_generators import to_pascal
@@ -20,12 +20,15 @@ class MarpowerStruct[T](BaseModel):
 
 
 class MarpowerGenerator(Generator):
+    @override
     def get_topic(self, topic: IOTopic) -> str:
         return topic.topic
 
+    @override
     def serialize_message(self, message) -> bytes:
         return TypeAdapter(dict[str, dict[str, Any]]).dump_json(message, by_alias=True)
 
+    @override
     def generate_message(self, topic: IOTopic) -> dict[str, Any]:
         parts = extract_parts(topic)
         component = parts.component if isinstance(parts, ManagedTopic) else None

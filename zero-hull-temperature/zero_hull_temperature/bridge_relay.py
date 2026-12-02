@@ -2,6 +2,7 @@
 
 import json
 import logging
+from typing import override
 
 from faststream.mqtt import MQTTBroker, QoS
 from jsonpath_ng.parser import parse
@@ -51,6 +52,7 @@ class RelaySwitchingBridge(ModbusBridge):
         self._activate_topic = activate_topic
         self._activate_json_path = parse(activate_json_path)
 
+    @override
     @staticmethod
     def from_settings(  # pyrefly: ignore[bad-override]
         modbus_settings: ModbusSettings,
@@ -72,6 +74,7 @@ class RelaySwitchingBridge(ModbusBridge):
             ),
         )
 
+    @override
     async def run_once(self) -> None:
         await self._send_activate(True)
         await super().run_once()

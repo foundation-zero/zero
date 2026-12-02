@@ -35,6 +35,7 @@ implicit-reexport = "error"
 non-exhaustive-match-open-type = "error"
 unused-ignore = "error"
 method-assign = "error"
+missing-override-decorator = "error"
 
 [tool.pytest.ini_options]
 asyncio_default_fixture_loop_scope = "function"

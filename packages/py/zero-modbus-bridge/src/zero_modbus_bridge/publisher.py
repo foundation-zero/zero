@@ -4,7 +4,7 @@ import asyncio
 import logging
 import re
 from datetime import datetime
-from typing import TYPE_CHECKING, Any, Protocol, cast
+from typing import TYPE_CHECKING, Any, Protocol, cast, override
 
 from faststream._internal.broker.registrator import Registrator
 from faststream.mqtt import MQTTBroker, QoS
@@ -171,6 +171,7 @@ class ParametrizedPublisherSpecification(MQTTPublisherSpecification):
         )
         self._wildcard_topic = wildcard_topic
 
+    @override
     def get_schema(self) -> "dict[str, PublisherSpec]":
         schema = super().get_schema()
         for publisher_spec in schema.values():
@@ -297,6 +298,7 @@ class ParametrizedMQTTPublisher(MQTTPublisher):
                 return None
         return values
 
+    @override
     async def publish(  # pyrefly: ignore[bad-override]
         self, topic: str, payload: BaseModel, read_at: datetime
     ) -> None:

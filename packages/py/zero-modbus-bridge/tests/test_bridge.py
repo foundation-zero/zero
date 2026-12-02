@@ -1,7 +1,7 @@
 import asyncio
 import threading
 from datetime import UTC, datetime
-from typing import Annotated
+from typing import Annotated, override
 from unittest.mock import AsyncMock, MagicMock
 
 import pytest
@@ -245,6 +245,7 @@ async def test_failed_publish_is_buffered_and_replayed_in_order(error: Exception
 @pytest.mark.asyncio
 async def test_partial_flush_keeps_order_and_never_resends():
     class FailsAfterTwo(RecordingPublisher):
+        @override
         async def publish(
             self, topic: str, payload: BaseModel, read_at: datetime
         ) -> None:

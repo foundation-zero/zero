@@ -11,6 +11,7 @@ import logging
 from collections.abc import Generator
 from contextlib import contextmanager
 from contextvars import ContextVar
+from typing import override
 
 _broker_name: ContextVar[str | None] = ContextVar("broker_name", default=None)
 
@@ -26,6 +27,7 @@ def log_prefix(broker_name: str) -> Generator[None]:
 
 
 class _ZmqttFilter(logging.Filter):
+    @override
     def filter(self, record: logging.LogRecord) -> bool:
         message = record.getMessage()
         if record.exc_info and record.levelno < logging.ERROR:
