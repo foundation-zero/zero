@@ -45,6 +45,7 @@ invalid-abstract-method = "error"
 implicit-abstract-class = "error"
 invalid-cast = "error"
 implicit-reexport = "error"
+non-exhaustive-match-open-type = "error"
 
 [tool.pytest.ini_options]
 asyncio_default_fixture_loop_scope = "function"

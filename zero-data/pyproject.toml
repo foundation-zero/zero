@@ -65,6 +65,7 @@ invalid-abstract-method = "error"
 implicit-abstract-class = "error"
 invalid-cast = "error"
 implicit-reexport = "error"
+non-exhaustive-match-open-type = "error"
 
 [tool.uv]
 default-groups = ["dev", "test"]

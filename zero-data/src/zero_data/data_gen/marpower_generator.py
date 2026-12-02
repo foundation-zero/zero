@@ -66,7 +66,8 @@ class MarpowerGenerator(Generator):
                 return self._generate_marpower_struct(
                     "".join(random.choices("abcdefghijklmnopqrstuvwxyz", k=10))
                 )
-        raise KeyError(f"Unknown type: {data_type}")
+            case _:
+                raise KeyError(f"Unknown type: {data_type}")
 
     def _generate_marpower_struct[T](self, value: T) -> MarpowerStruct[T]:
         return MarpowerStruct(
