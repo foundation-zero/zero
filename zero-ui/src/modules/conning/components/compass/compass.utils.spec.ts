@@ -1,5 +1,6 @@
-import { describe, expect, test } from "vitest";
-import { getAngleBetween, getCompassPoint } from "./compass.utils";
+import { afterEach, describe, expect, test, vi } from "vitest";
+import { effectScope, nextTick, ref } from "vue";
+import { getAngleBetween, getCompassPoint, useAnimatedAngle } from "./compass.utils";
 
 describe("getCompassPoint", () => {
   test.each([
@@ -25,5 +26,34 @@ describe("getAngleBetween", () => {
     [0, 0, 0],
   ])("turns from %d° to %d° by %d°", (from, to, expected) => {
     expect(getAngleBetween(from, to)).toBe(expected);
+  });
+});
+
+describe("useAnimatedAngle", () => {
+  afterEach(() => vi.useRealTimers());
+
+  test("shows the first angle at once, then turns the short way round to the next", async () => {
+    vi.useFakeTimers({ toFake: ["requestAnimationFrame", "performance", "Date"] });
+    const angle = ref<number | undefined>(350);
+    const scope = effectScope();
+    const turned = scope.run(() => useAnimatedAngle(() => angle.value))!;
+
+    expect(turned.value).toBe(350);
+
+    angle.value = 10;
+    await nextTick();
+    await vi.advanceTimersByTimeAsync(1100);
+
+    // 20° on from 350°, not 340° back.
+    expect(turned.value).toBeCloseTo(370);
+    scope.stop();
+  });
+
+  test("is unknown while the angle is", () => {
+    const scope = effectScope();
+    const turned = scope.run(() => useAnimatedAngle(() => undefined))!;
+
+    expect(turned.value).toBeUndefined();
+    scope.stop();
   });
 });

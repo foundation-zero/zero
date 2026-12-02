@@ -2,7 +2,12 @@
 import { cn } from "@common/lib/utils";
 import { computed, useId, type HTMLAttributes } from "vue";
 import { COMPASS_POINTER_LENGTH as radius } from "./compass.consts";
-import { getAngleBetween, getCompassPoint, useCompassAngle } from "./compass.utils";
+import {
+  getAngleBetween,
+  getCompassPoint,
+  useAnimatedAngle,
+  useCompassAngle,
+} from "./compass.utils";
 
 /**
  * The sector between two compass angles, such as from the heading to a bearing: `from` to `angle`
@@ -19,14 +24,15 @@ const props = withDefaults(
 );
 
 const angle = useCompassAngle(() => props.angle);
+const from = useAnimatedAngle(() => (typeof props.from === "number" ? props.from : undefined));
 const fadeId = useId();
 
 const sector = computed(() => {
-  if (typeof props.from !== "number" || angle.value === undefined) return undefined;
+  if (from.value === undefined || angle.value === undefined) return undefined;
 
-  const start = getCompassPoint(props.from, radius);
+  const start = getCompassPoint(from.value, radius);
   const end = getCompassPoint(angle.value, radius);
-  const clockwise = getAngleBetween(props.from, angle.value) >= 0 ? 1 : 0;
+  const clockwise = getAngleBetween(from.value, angle.value) >= 0 ? 1 : 0;
   return {
     start,
     end,
