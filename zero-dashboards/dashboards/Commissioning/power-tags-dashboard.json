@@ -654,7 +654,7 @@
                     "lastNotNull"
                   ],
                   "displayMode": "list",
-                  "placement": "bottom",
+                  "placement": "right",
                   "showLegend": true
                 },
                 "tooltip": {
@@ -936,7 +936,7 @@
                     "lastNotNull"
                   ],
                   "displayMode": "list",
-                  "placement": "bottom",
+                  "placement": "right",
                   "showLegend": true
                 },
                 "tooltip": {
@@ -3739,7 +3739,7 @@
                         "x": 0,
                         "y": 0,
                         "width": 24,
-                        "height": 3,
+                        "height": 2,
                         "element": {
                           "kind": "ElementReference",
                           "name": "panel-1"
@@ -3801,8 +3801,8 @@
                                 "spec": {
                                   "x": 0,
                                   "y": 0,
-                                  "width": 12,
-                                  "height": 9,
+                                  "width": 24,
+                                  "height": 11,
                                   "element": {
                                     "kind": "ElementReference",
                                     "name": "panel-3"
@@ -3812,10 +3812,10 @@
                               {
                                 "kind": "GridLayoutItem",
                                 "spec": {
-                                  "x": 12,
-                                  "y": 0,
-                                  "width": 12,
-                                  "height": 9,
+                                  "x": 0,
+                                  "y": 11,
+                                  "width": 24,
+                                  "height": 11,
                                   "element": {
                                     "kind": "ElementReference",
                                     "name": "panel-5"
@@ -4279,9 +4279,9 @@
     ],
     "timeSettings": {
       "timezone": "browser",
-      "from": "now-24h",
+      "from": "now-6h",
       "to": "now",
-      "autoRefresh": "5s",
+      "autoRefresh": "30s",
       "autoRefreshIntervals": [
         "5s",
         "10s",
