@@ -41,5 +41,9 @@ dbt-deploy tier:
     cd dbt && DBT_PROFILES_DIR="$PWD" uv run --project .. dbt build --target greptime-{{ tier }}
     cd dbt && DBT_PROFILES_DIR="$PWD" uv run --project .. dbt run-operation drop_orphan_views --target greptime-{{ tier }}
 
+# Recreate the fire detection metadata table on a live Greptime tier (zero, singel or subzero) over Tailscale.
+firedetection-metadata tier:
+    psql -h greptime-{{ tier }}.tail0b4840.ts.net -p 4003 -d public -v ON_ERROR_STOP=1 -f metadata/firedetection_metadata.sql
+
 seed_greptime:
     uv run zero-data greptime load

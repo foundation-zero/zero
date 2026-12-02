@@ -150,4 +150,8 @@ The charts are deployed by their respective pipelines. Their versions are contro
 
 ## Firedetection metadata
 
-The `metadata` folder contains an SQL file for creating and filling a metadata table in Greptime DB used for firedetection data. This table is now created by hand until a method is found to automate this process.
+The `metadata` folder contains an SQL file that creates and fills the `marpower__firedetection_metadata` table in Greptime DB, which the fire detection dashboard joins on. dbt doesn't build it; after changing the file, recreate the table on a tier with:
+
+```bash
+just firedetection-metadata zero
+```
