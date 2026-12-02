@@ -60,6 +60,9 @@ type-ignore-unknown-tag-behavior = "no-effect"
 # tests import their helpers as `tests.greptime.conftest`.
 search-path = ["src", "."]
 
+[tool.pyrefly.errors]
+invalid-abstract-method = "error"
+
 [tool.uv]
 default-groups = ["dev", "test"]
 
