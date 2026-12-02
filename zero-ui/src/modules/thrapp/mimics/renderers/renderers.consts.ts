@@ -16,6 +16,7 @@ import HeatExchangerMode from "./HeatExchangerModeRenderer.vue";
 import HeatPumpMode from "./HeatPumpModeRenderer.vue";
 import Heat from "./HeatRenderer.vue";
 import Irradiance from "./IrradianceRenderer.vue";
+import Knots from "./KnotsRenderer.vue";
 import Level from "./LevelRenderer.vue";
 import Number from "./NumberRenderer.vue";
 import OnOff from "./OnOffRenderer.vue";
@@ -26,6 +27,7 @@ import Pressure from "./PressureRenderer.vue";
 import PvtModePill from "./PvtModePillRenderer.vue";
 import PvtMode from "./PvtModeRenderer.vue";
 import QuantityLiters from "./QuantityLitersRenderer.vue";
+import RelativeBearing from "./RelativeBearingRenderer.vue";
 import RotationalSpeed from "./RotationalSpeedRenderer.vue";
 import Source from "./SourceRenderer.vue";
 import Temperature from "./TemperatureRenderer.vue";
@@ -143,5 +145,11 @@ export const FieldRenderer = {
   },
   get Torque() {
     return Torque;
+  },
+  get Knots() {
+    return Knots;
+  },
+  get RelativeBearing() {
+    return RelativeBearing;
   },
 };

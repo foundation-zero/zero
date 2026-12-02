@@ -9,6 +9,7 @@ import {
   EnergyHeatRecovery,
   EnergyPower,
 } from "../components/energy";
+import { SpeedReadings, WindAndDirection } from "../components/navigation";
 import { PvtGroupModes } from "../components/pvt";
 import { SectionPlaceholder } from "../components/section-placeholder";
 import { THRUSTERS, ThrusterReadings } from "../components/thrusters";
@@ -56,11 +57,13 @@ const t = tScoped("conning.sections");
       <SectionPlaceholder :title="t('ship')" />
 
       <div class="flex flex-col gap-4">
-        <ConningCard class="h-73">
+        <ConningCard class="gap-6">
           <ConningCardTitle>{{ t("windAndDirection") }}</ConningCardTitle>
+          <WindAndDirection />
         </ConningCard>
-        <ConningCard class="h-19">
+        <ConningCard>
           <ConningCardTitle>{{ t("speed") }}</ConningCardTitle>
+          <SpeedReadings />
         </ConningCard>
         <ConningCard class="h-45.5">
           <ConningCardTitle>{{ t("rudderAngle") }}</ConningCardTitle>

@@ -59,6 +59,26 @@
         "aft": "AFT",
         "owners": "Owners"
       }
+    },
+    "compass": {
+      "points": {
+        "n": "N",
+        "e": "E",
+        "s": "S",
+        "w": "W"
+      }
+    },
+    "navigation": {
+      "compass": "Wind and direction on a compass",
+      "twd": "TWD",
+      "twa": "TWA",
+      "tws": "TWS",
+      "awa": "AWA",
+      "aws": "AWS",
+      "heading": "Heading",
+      "bearing": "Bearing",
+      "sog": "SOG",
+      "stw": "STW"
     }
   }
 }

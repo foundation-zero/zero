@@ -1,6 +1,6 @@
 /**
  * Each scale fills from its low to its high colour; a reserve runs from destructive into the low.
- * A legend shows the scale by its high colour.
+ * A legend swatch shows the scale by its high colour.
  */
 export const LEVEL_BAR_SCALES = {
   brand: {
