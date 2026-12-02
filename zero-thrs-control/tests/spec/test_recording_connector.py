@@ -312,7 +312,7 @@ def test_collect_topics_wires_channels(settings: Config):
     with patch.object(
         RecordingConnector,
         "_register_listener",
-        side_effect=lambda r: None,
+        return_value=None,
     ):
         topics = collect_topics(settings, mode)
 

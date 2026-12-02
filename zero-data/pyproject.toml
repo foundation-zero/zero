@@ -71,6 +71,7 @@ method-assign = "error"
 missing-override-decorator = "error"
 implicit-any-attribute = "error"
 implicit-any-empty-container = "error"
+implicit-any-lambda = "error"
 
 [tool.uv]
 default-groups = ["dev", "test"]

@@ -271,9 +271,10 @@ def _(classify, group_by, timeseries):
     group_power = (
         classify(timeseries, group_by.value)
         .groupby(["time", "group"], as_index=False)
-        .agg(power_kw=("avg_power_w", lambda power_w: power_w.sum() / 1000))
+        .agg(power_kw=("avg_power_w", "sum"))
         .sort_values("time")
     )
+    group_power["power_kw"] /= 1000
     return (group_power,)
 
 

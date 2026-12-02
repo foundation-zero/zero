@@ -145,13 +145,11 @@ async def test_tui_edit_rejects_invalid_value(monkeypatch: pytest.MonkeyPatch):
     tab = _ServerTab(title="stub", handler=handler, rows=build_rows([topic]))
     app = StubTui([tab])
     notifications: list[tuple[str, str]] = []
-    monkeypatch.setattr(
-        app,
-        "notify",
-        lambda message, severity="information", **_: notifications.append(
-            (message, severity)
-        ),
-    )
+
+    def notify(message: str, severity: str = "information", **_: object) -> None:
+        notifications.append((message, severity))
+
+    monkeypatch.setattr(app, "notify", notify)
 
     async with app.run_test() as pilot:
         app.query_one(DataTable).focus()

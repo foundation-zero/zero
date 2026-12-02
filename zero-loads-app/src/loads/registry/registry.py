@@ -1,5 +1,5 @@
 from dataclasses import dataclass
-from functools import partial
+from operator import attrgetter
 from typing import Callable, cast
 
 from pydantic.fields import FieldInfo
@@ -65,9 +65,7 @@ def _build_loads_model_variable_definitions(
             name=model.field_display_name(field, field_info.metadata),
             topic=model.TOPIC,
             payload_key=_payload_key(field_info),
-            get_actual=partial(
-                lambda field, model_instance: getattr(model_instance, field), field
-            ),
+            get_actual=attrgetter(field),
             unit=cast(str, meta.unit),
             scale_min=meta.scale_min,
             scale_max=meta.scale_max,
@@ -138,10 +136,7 @@ def _build_sail_system_alarm_definitions(
         if threshold_field is None:
             return lambda _model_instance: None
 
-        return partial(
-            lambda field, model_instance: getattr(model_instance, field),
-            threshold_field,
-        )
+        return attrgetter(threshold_field)
 
     def _lookup_value_meta(alarm_field: str, value_field: str) -> VariableMeta:
         value_field_info = model.model_fields.get(value_field)
@@ -166,13 +161,8 @@ def _build_sail_system_alarm_definitions(
             id=f"{function_id}-{hyphenize(f'{variable_meta.name}')}",
             name=model.field_display_name(field, field_info.metadata),
             topic=model.TOPIC,
-            get_active=partial(
-                lambda field, model_instance: getattr(model_instance, field), field
-            ),
-            get_actual=partial(
-                lambda field, model_instance: getattr(model_instance, field),
-                value_field,
-            )
+            get_active=attrgetter(field),
+            get_actual=attrgetter(value_field)
             if value_field
             else actual_definition.get_actual,
             get_threshold=_lookup_threshold_getter(field),

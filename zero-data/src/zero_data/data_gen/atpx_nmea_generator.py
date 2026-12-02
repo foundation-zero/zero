@@ -44,6 +44,10 @@ def _static(body: str) -> Callable[[], str]:
     return lambda: body
 
 
+def _depth_below_transducer(metres: float) -> str:
+    return f"SDDBT,{metres * 3.281:.1f},f,{metres:.1f},M,{metres * 0.547:.1f},F"
+
+
 # Real A+T captures (see zero-atpx-nmea/tests/test_parser.py). Simple scalar
 # sentences carry a fresh reading each cycle; interdependent position/time ones
 # are replayed verbatim to stay parseable.
@@ -53,9 +57,7 @@ _CORPUS: list[_NmeaSpec] = [
     _NmeaSpec(
         "3141",
         "DBT",
-        lambda: (lambda m: f"SDDBT,{m * 3.281:.1f},f,{m:.1f},M,{m * 0.547:.1f},F")(
-            random.uniform(2, 40)
-        ),
+        lambda: _depth_below_transducer(random.uniform(2, 40)),
     ),
     _NmeaSpec("3141", "DPT", lambda: f"SDDPT,{random.uniform(2, 40):.1f},0.0,21.1"),
     _NmeaSpec(

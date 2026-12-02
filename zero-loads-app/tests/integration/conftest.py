@@ -150,9 +150,13 @@ async def reset_mutable_tables(sessionmanager: SessionManager):
         await connection.execute(text("DELETE FROM loads.load_cases"))
 
 
+def _case_name(n: int) -> str:
+    return f"it-case-{n}"
+
+
 class LoadCaseFactory(DictFactory):
     id = LazyFunction(lambda: str(uuid4()))
-    name = Sequence(lambda n: f"it-case-{n}")
+    name = Sequence(_case_name)
     awa = 20.0
     aws = 22.0
     sail_set_id = 1

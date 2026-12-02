@@ -20,7 +20,7 @@ from zero_modbus_bridge.io import AnnotationModbusTopic, ModbusField, ModbusTopi
 from zero_modbus_bridge.publisher import MqttPublisher
 from zero_modbus_bridge.reader import ModbusReader
 from zero_modbus_bridge.settings import ModbusSettings
-from zero_modbus_bridge.writer import ModbusWriter
+from zero_modbus_bridge.writer import ModbusWriter, RegisterWrite
 
 
 @pytest.mark.asyncio
@@ -469,11 +469,15 @@ class _Switch(BaseModel):
     on: bool
 
 
+def _switch_writes(message: _Switch) -> list[RegisterWrite]:
+    return [(30, int(message.on))]
+
+
 _SWITCH = ModbusCommand(
     topic="test/switch/set",
     model=_Switch,
     unit_id=7,
-    to_writes=lambda message: [(30, int(message.on))],
+    to_writes=_switch_writes,
 )
 
 

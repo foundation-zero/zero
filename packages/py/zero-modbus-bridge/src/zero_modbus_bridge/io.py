@@ -112,8 +112,9 @@ class AnnotationModbusTopic[T: BaseModel](ModbusTopic[T]):
 class ConverterModbusTopic[T: BaseModel](ModbusTopic[T]):
     """Converter-driven topic: caller provides ``fields`` and ``converter``."""
 
-    def __init__(self, **data: Any) -> None:
-        converter = data.pop("converter", None)
+    def __init__(
+        self, *, converter: TopicConverter[T] | None = None, **data: Any
+    ) -> None:
         super().__init__(**data)
         if converter is None:
             raise ValueError("ConverterModbusTopic requires fields and converter")
