@@ -1,6 +1,6 @@
 import asyncio
 import threading
-from datetime import UTC, datetime
+from datetime import UTC, datetime, timedelta
 from typing import Annotated, Any, override
 from unittest.mock import AsyncMock, MagicMock
 
@@ -513,7 +513,80 @@ async def test_failed_write_is_logged_not_raised(caplog: pytest.LogCaptureFixtur
 
     await _command_bridge(modbus, ModbusWriter(modbus)).write(_SWITCH, _Switch(on=True))
 
-    assert "Command on test/switch/set not applied" in caplog.text
+    assert 'Command on test/switch/set not applied: {"on":true}' in caplog.text
+
+
+@pytest.mark.asyncio
+async def test_write_applied_recently_is_not_written_again():
+    modbus = MagicMock(is_open=True)
+    modbus.write_single_register.return_value = True
+    bridge = _command_bridge(modbus, ModbusWriter(modbus))
+
+    await bridge.write(_SWITCH, _Switch(on=True))
+    await bridge.write(_SWITCH, _Switch(on=True))
+    await bridge.write(_SWITCH, _Switch(on=False))
+
+    assert modbus.write_single_register.call_args_list == [((30, 1),), ((30, 0),)]
+
+
+@pytest.mark.asyncio
+async def test_write_applied_before_rewrite_after_is_written_again():
+    modbus = MagicMock(is_open=True)
+    modbus.write_single_register.return_value = True
+    bridge = _command_bridge(modbus, ModbusWriter(modbus))
+    command = _SWITCH.model_copy(update={"rewrite_after": timedelta(0)})
+
+    await bridge.write(command, _Switch(on=True))
+    await bridge.write(command, _Switch(on=True))
+
+    assert modbus.write_single_register.call_count == 2
+
+
+@pytest.mark.asyncio
+async def test_write_after_a_failed_one_is_written_again():
+    modbus = MagicMock(is_open=True)
+    modbus.write_single_register.side_effect = [True, None, True]
+    bridge = _command_bridge(modbus, ModbusWriter(modbus))
+
+    await bridge.write(_SWITCH, _Switch(on=True))
+    await bridge.write(_SWITCH, _Switch(on=False))
+    await bridge.write(_SWITCH, _Switch(on=True))
+
+    assert modbus.write_single_register.call_args_list == [
+        ((30, 1),),
+        ((30, 0),),
+        ((30, 1),),
+    ]
+
+
+@pytest.mark.asyncio
+async def test_write_after_an_interrupted_one_is_written_again():
+    modbus = MagicMock(is_open=True)
+    modbus.write_single_register.side_effect = [True, RuntimeError, True]
+    bridge = _command_bridge(modbus, ModbusWriter(modbus))
+
+    await bridge.write(_SWITCH, _Switch(on=True))
+    with pytest.raises(RuntimeError):
+        await bridge.write(_SWITCH, _Switch(on=False))
+    await bridge.write(_SWITCH, _Switch(on=True))
+
+    assert modbus.write_single_register.call_count == 3
+
+
+@pytest.mark.asyncio
+async def test_write_after_the_gateway_was_unreachable_is_written_again():
+    modbus = MagicMock(is_open=True)
+    modbus.write_single_register.return_value = True
+    bridge = _command_bridge(modbus, ModbusWriter(modbus))
+
+    await bridge.write(_SWITCH, _Switch(on=True))
+    modbus.is_open = False
+    modbus.open.return_value = False
+    await bridge.run_once()
+    modbus.is_open = True
+    await bridge.write(_SWITCH, _Switch(on=True))
+
+    assert modbus.write_single_register.call_count == 2
 
 
 @pytest.mark.asyncio
