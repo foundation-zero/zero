@@ -12,6 +12,27 @@ const mountGauge = (gauge: Component, value: number | undefined) =>
 const needleOf = (wrapper: ReturnType<typeof mountGauge>) =>
   wrapper.find("path.fill-brand").attributes("transform");
 
+const mountInField = (gauge: Component, angle: number | null) =>
+  mount(() => h(DerivedValue, { value: 20 }, () => h(gauge, { angle })), {
+    global: { plugins: [i18n] },
+  });
+
+describe.each([RudderGauge, HeelGauge])("%o with its own angle", (gauge) => {
+  test("reads out its own angle rather than the field around it", () => {
+    const wrapper = mountInField(gauge, -10);
+
+    expect(wrapper.text()).toContain("10°");
+    expect(wrapper.text()).not.toContain("20°");
+  });
+
+  test("shows neither a pointer nor a value for an explicit null", () => {
+    const wrapper = mountInField(gauge, null);
+
+    expect(wrapper.find("path.fill-brand").exists()).toBe(false);
+    expect(wrapper.text()).not.toContain("20°");
+  });
+});
+
 describe("RudderGauge", () => {
   test("turns the needle 3° per degree of rudder, to the left for port", () => {
     const wrapper = mountGauge(RudderGauge, -10);

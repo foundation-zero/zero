@@ -1,10 +1,11 @@
 <script setup lang="ts">
 import { cn } from "@common/lib/utils";
+import { DerivedValue } from "@/modules/thrapp/mimics/providers";
 import { FieldRenderer } from "@/modules/thrapp/mimics/renderers";
 import { computed, type HTMLAttributes } from "vue";
 import { getCompassPoint, useCompassAngle } from "../compass";
 import { GAUGE_BOTTOM, RUDDER } from "./gauge.consts";
-import { clampToScale } from "./gauge.utils";
+import { clampToScale, useGaugeValue } from "./gauge.utils";
 import GaugeBand from "./GaugeBand.vue";
 import GaugeLabel from "./GaugeLabel.vue";
 
@@ -18,7 +19,8 @@ const props = withDefaults(
   { angle: undefined, class: undefined },
 );
 
-const angle = useCompassAngle(() => props.angle);
+const reading = useGaugeValue(() => props.angle);
+const turned = useCompassAngle(() => reading.value ?? null);
 
 /** A rudder angle on the dial: port (negative) turns clockwise from the bottom, to the left. */
 const toDial = (rudder: number) => GAUGE_BOTTOM - rudder * RUDDER.scale;
@@ -26,9 +28,9 @@ const END = RUDDER.max * RUDDER.scale;
 
 /** The needle points down, so it turns by the dial angle's distance from the bottom. */
 const needle = computed(() =>
-  angle.value === undefined
+  turned.value === undefined
     ? undefined
-    : toDial(clampToScale(angle.value, RUDDER.max)) - GAUGE_BOTTOM,
+    : toDial(clampToScale(turned.value, RUDDER.max)) - GAUGE_BOTTOM,
 );
 
 const ticks = Array.from({ length: (RUDDER.max / RUDDER.ticks.step) * 2 + 1 }, (_, i) => {
@@ -108,7 +110,8 @@ const labels = RUDDER.labels.values.flatMap((value) =>
     <span
       class="text-foreground absolute inset-x-0 top-[38px] text-center text-sm leading-3.5 font-semibold"
     >
-      <FieldRenderer.RelativeBearing :value="props.angle ?? undefined" />
+      <!-- The readout shows the same value as the drawing, even when `angle` overrides the field. -->
+      <DerivedValue :value="reading"><FieldRenderer.RelativeBearing /></DerivedValue>
     </span>
   </div>
 </template>

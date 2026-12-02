@@ -1,3 +1,5 @@
+import { getFieldValue } from "@/modules/thrapp/mimics/providers";
+import { computed, type ComputedRef } from "vue";
 import { getCompassPoint } from "../compass";
 
 /**
@@ -21,4 +23,18 @@ export function getSectorPath(from: number, to: number, inner: number, outer: nu
 /** A value kept on a scale from `-max` to `max`, so a needle never runs off it. */
 export function clampToScale(value: number, max: number): number {
   return Math.min(max, Math.max(-max, value));
+}
+
+/**
+ * The value a gauge shows: its own `angle` prop, or else the value of the `SensorValue` around it,
+ * as the compass parts take theirs. An explicit `null` shows no value.
+ */
+export function useGaugeValue(
+  angle: () => number | null | undefined,
+): ComputedRef<number | undefined> {
+  const fieldValue = getFieldValue<number>();
+  return computed(() => {
+    const value = angle() !== undefined ? angle() : fieldValue.value;
+    return typeof value === "number" ? value : undefined;
+  });
 }

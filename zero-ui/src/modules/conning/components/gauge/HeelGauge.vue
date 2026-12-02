@@ -1,10 +1,11 @@
 <script setup lang="ts">
 import { cn } from "@common/lib/utils";
+import { DerivedValue } from "@/modules/thrapp/mimics/providers";
 import { FieldRenderer } from "@/modules/thrapp/mimics/renderers";
 import { computed, type HTMLAttributes } from "vue";
 import { useCompassAngle } from "../compass";
 import { GAUGE_BOTTOM, HEEL, HEEL_BOAT } from "./gauge.consts";
-import { clampToScale } from "./gauge.utils";
+import { clampToScale, useGaugeValue } from "./gauge.utils";
 import GaugeBand from "./GaugeBand.vue";
 import GaugeLabel from "./GaugeLabel.vue";
 import HeelBoat from "./HeelBoat.vue";
@@ -19,9 +20,10 @@ const props = withDefaults(
   { angle: undefined, class: undefined },
 );
 
-const angle = useCompassAngle(() => props.angle);
+const reading = useGaugeValue(() => props.angle);
+const turned = useCompassAngle(() => reading.value ?? null);
 const heel = computed(() =>
-  angle.value === undefined ? undefined : clampToScale(angle.value, HEEL.max),
+  turned.value === undefined ? undefined : clampToScale(turned.value, HEEL.max),
 );
 </script>
 
@@ -70,7 +72,8 @@ const heel = computed(() =>
     <span
       class="bg-dull text-foreground absolute top-[63.5px] left-1/2 -translate-x-1/2 px-1 py-0.5 text-sm leading-2.5 font-semibold"
     >
-      <FieldRenderer.Degree :value="props.angle ?? undefined" />
+      <!-- The readout shows the same value as the drawing, even when `angle` overrides the field. -->
+      <DerivedValue :value="reading"><FieldRenderer.Degree /></DerivedValue>
     </span>
   </div>
 </template>
