@@ -110,7 +110,7 @@ class SimulationValues(ThrsValues):
         return SelectedInputsModel(**values)
 
 
-_dataframed_dataclasses = {}
+_dataframed_dataclasses: dict[type[ThrsValues], type] = {}
 
 
 def _component_with_metadata(field, component):

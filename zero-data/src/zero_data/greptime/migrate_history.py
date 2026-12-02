@@ -457,7 +457,8 @@ def leftover(greptime: Greptime, spec: MigrationSpec, old_table: str) -> Leftove
     )
     topics: dict[str, int] = {}
     columns: dict[str, set[str]] = defaultdict(set)
-    for chunk in _chunks(value_columns) if value_columns else [[]]:
+    chunks: Iterable[list[str]] = _chunks(value_columns) if value_columns else [[]]
+    for chunk in chunks:
         counts = ", ".join(f"count({quote_ident(column)})" for column in chunk)
         found = greptime.rows(
             f"SELECT {quote_ident('topic')}, count(*){', ' if chunk else ''}{counts} "

@@ -1,3 +1,4 @@
+from collections.abc import Collection
 from functools import partial
 from typing import cast
 
@@ -8,7 +9,9 @@ from thrs.input_output.base import ThrsValues
 from thrs.input_output.fmu_mapping import included_in_fmu
 
 
-def simulator_input_field_setters(cls: type[ThrsValues], ignore=None):
+def simulator_input_field_setters(
+    cls: type[ThrsValues], ignore: Collection[str | tuple[str, str]] | None = None
+):
     if ignore is None:
         ignore = []
     for component_name, component in cls.model_fields.items():

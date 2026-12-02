@@ -5,6 +5,7 @@ from unittest.mock import AsyncMock, MagicMock
 
 import pytest
 from faststream.asgi import make_ping_asgi
+from faststream.asgi.types import Scope
 from faststream.mqtt import ReconnectConfig
 
 from zero_modbus_bridge import health
@@ -19,7 +20,7 @@ async def _probe(handler) -> int:
     async def send(message):
         sent.append(message)
 
-    scope = {"type": "http", "method": "GET", "path": "/health", "headers": []}
+    scope: Scope = {"type": "http", "method": "GET", "path": "/health", "headers": []}
     await handler(scope, AsyncMock(), send)
     return sent[0]["status"]
 

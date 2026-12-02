@@ -6,7 +6,7 @@ import pytest
 from tests.helpers.modules import make_async_channels
 from tests.orchestration.simples import SimpleParameters, simple_non_advisory_values
 from thrs.classes.control import Control
-from thrs.input_output.alarms import BaseAlarms
+from thrs.input_output.alarms import Alarm, BaseAlarms
 from thrs.input_output.base import Stamped
 from thrs.input_output.definitions.system import AmcsMode, AmcsModeStatus
 from thrs.orchestration.module import Module
@@ -23,7 +23,7 @@ def mock_control():
 @pytest.fixture
 def mock_alarms():
     alarms = mock.Mock(BaseAlarms)
-    alarms.check.return_value = []
+    alarms.check.return_value = list[Alarm]()
     return alarms
 
 

@@ -3,6 +3,7 @@ import json
 from asyncio import TaskGroup, create_task
 
 from aiomqtt import Client as MqttClient
+from aiomqtt import Message
 from pyModbusTCP.client import ModbusClient
 from pytest import fixture
 
@@ -115,7 +116,7 @@ async def test_setting_setpoints(
 
     await mqtt_client3.subscribe("thrs/#", qos=1)
     await mqtt_client3.subscribe("domestic/ac", qos=1)
-    received_messages = []
+    received_messages: list[Message] = []
 
     async def _receive():
         async for message in mqtt_client3.messages:
@@ -166,7 +167,7 @@ async def test_setting_setpoints(
         receive.cancel()
 
 
-def _pick_json(message: str, fields: list[str]) -> dict:
+def _pick_json(message: bytes, fields: list[str]) -> dict:
     """Pick specific fields from a JSON message."""
     data = json.loads(message)
     picked_data = {key: value for key, value in data.items() if key in fields}

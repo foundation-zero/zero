@@ -1,7 +1,7 @@
 import asyncio
 import threading
 from datetime import UTC, datetime
-from typing import Annotated, override
+from typing import Annotated, Any, override
 from unittest.mock import AsyncMock, MagicMock
 
 import pytest
@@ -201,7 +201,7 @@ def _bridge(
 ) -> tuple[ModbusBridge, MagicMock]:
     reader = MagicMock()
     reader.ensure_open.return_value = True
-    reader.read_all.return_value = []
+    reader.read_all.return_value = list[tuple[str, Any]]()
     return ModbusBridge(reader, publisher, [], buffer_size=buffer_size), reader
 
 
