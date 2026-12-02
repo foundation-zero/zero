@@ -17,8 +17,9 @@ const t = tScoped("conning.sailing");
 <template>
   <ConningCardSection class="gap-0">
     <ConningCardSectionTitle>{{ t("mastBaseLoads") }}</ConningCardSectionTitle>
+    <!-- The drawing is 312 wide as designed, 2 px more than the card's content; it runs into the padding. -->
     <div
-      class="relative overflow-hidden"
+      class="relative"
       :style="{ height: `${loads.height}px` }"
     >
       <svg
