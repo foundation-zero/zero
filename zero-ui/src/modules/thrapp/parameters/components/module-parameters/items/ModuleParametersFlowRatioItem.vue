@@ -9,7 +9,7 @@ import * as Parameters from "..";
 const quantities = tScoped("quantities");
 const units = tScoped("units");
 
-defineProps<{ source: ModuleField<ParametersType.Flow> }>();
+defineProps<{ source: ModuleField<ParametersType.FlowRatio> }>();
 </script>
 
 <template>

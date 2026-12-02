@@ -11,6 +11,7 @@ export default defineConfig(({ mode }) => {
   return {
     plugins: [vue(), tailwindcss()],
     test: {
+      include: ["**/*.spec.ts", "../scripts/**/*.spec.ts"],
       clearMocks: true,
       globals: true,
       environment: "jsdom",

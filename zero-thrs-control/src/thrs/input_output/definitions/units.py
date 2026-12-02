@@ -13,12 +13,27 @@ from typing import (
     get_origin,
 )
 
-from pydantic import AfterValidator, Field
+from pydantic import AfterValidator, Field, GetJsonSchemaHandler
+from pydantic.json_schema import JsonSchemaValue
+from pydantic_core import CoreSchema
+
+QUANTITY_KEYWORD = "x-quantity"
 
 
 @dataclass(eq=True, frozen=True)
 class UnitMeta:
+    """A unit's name in the FMUs, and the quantity it measures as the Spec states it."""
+
     modelica_name: str
+    quantity: str | None = None
+
+    def __get_pydantic_json_schema__(
+        self, schema: CoreSchema, handler: GetJsonSchemaHandler
+    ) -> JsonSchemaValue:
+        json_schema = handler(schema)
+        if self.quantity is None:
+            return json_schema
+        return {**json_schema, QUANTITY_KEYWORD: self.quantity}
 
 
 def _unit_for_single_annotation(annotation: Any) -> Any | None:
@@ -123,26 +138,47 @@ GLYCOL_20_HEAT_TRANSFER_CONVERSION = (  # W/((l/min)*K), ~5% below water
 )
 
 type OptionalCelsius = Annotated[
-    float | None, Field(ge=-273.15), UnitMeta(modelica_name="C")
+    float | None,
+    Field(ge=-273.15),
+    UnitMeta(modelica_name="C", quantity="temperature"),
 ]
-type Celsius = Annotated[float, Field(ge=-273.15), UnitMeta(modelica_name="C")]
-type DeltaT = Annotated[float, UnitMeta(modelica_name="K")]
-type LMin = Annotated[float, UnitMeta(modelica_name="l_min")]
+type Celsius = Annotated[
+    float, Field(ge=-273.15), UnitMeta(modelica_name="C", quantity="temperature")
+]
+type DeltaT = Annotated[
+    float, UnitMeta(modelica_name="K", quantity="temperature_difference")
+]
+type LMin = Annotated[float, UnitMeta(modelica_name="l_min", quantity="flow")]
 type Hz = Annotated[float, Field(ge=-0.1), UnitMeta(modelica_name="Hz")]
 type Ratio = Annotated[
     float,
     AfterValidator(validate_ratio_within_precision),
-    UnitMeta(modelica_name="ratio"),
+    UnitMeta(modelica_name="ratio", quantity="ratio"),
 ]
 type OptionalRatio = Annotated[
     float | None,
     AfterValidator(validate_optional_ratio_within_precision),
-    UnitMeta(modelica_name="ratio"),
+    UnitMeta(modelica_name="ratio", quantity="ratio"),
+]
+type Dutypoint = Annotated[
+    float,
+    AfterValidator(validate_ratio_within_precision),
+    UnitMeta(modelica_name="ratio", quantity="dutypoint"),
+]
+type ValvePosition = Annotated[
+    float,
+    AfterValidator(validate_ratio_within_precision),
+    UnitMeta(modelica_name="ratio", quantity="valve_position"),
+]
+type FlowRatio = Annotated[
+    float,
+    AfterValidator(validate_ratio_within_precision),
+    UnitMeta(modelica_name="ratio", quantity="flow_ratio"),
 ]
 type Bar = Annotated[float, Field(ge=-1), UnitMeta(modelica_name="Bar")]
-type Watt = Annotated[float, UnitMeta(modelica_name="Watt")]
+type Watt = Annotated[float, UnitMeta(modelica_name="Watt", quantity="power")]
 type WattMeter2 = Annotated[float, UnitMeta(modelica_name="W_m2")]
-type Seconds = Annotated[float, UnitMeta(modelica_name="s")]
+type Seconds = Annotated[float, UnitMeta(modelica_name="s", quantity="duration")]
 type Joule = Annotated[float, UnitMeta(modelica_name="Joule")]
 type OptionalJoule = Annotated[float | None, UnitMeta(modelica_name="Joule")]
 type OnOff = Annotated[bool, UnitMeta(modelica_name="bool")]
@@ -152,7 +188,9 @@ type Operating = Annotated[bool, UnitMeta(modelica_name="bool")]
 type Empty = Annotated[bool, UnitMeta(modelica_name="bool")]
 type Tuning = tuple[float, float, float]
 type Overpressure = Annotated[float, UnitMeta(modelica_name="Bar")]
-type Liter = Annotated[float, Field(ge=0), UnitMeta(modelica_name="Liter")]
+type Liter = Annotated[
+    float, Field(ge=0), UnitMeta(modelica_name="Liter", quantity="volume")
+]
 type Degree = Annotated[float, Field(ge=0, le=360), UnitMeta(modelica_name="Degree")]
 
 
