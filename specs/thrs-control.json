@@ -4305,7 +4305,7 @@
             "type": "boolean"
           },
           "DhwFlowRatioSetpoint": {
-            "$ref": "#/components/schemas/Ratio",
+            "$ref": "#/components/schemas/FlowRatio",
             "default": 0.3,
             "ge": 0.0,
             "le": 1.0
@@ -4316,7 +4316,7 @@
             "type": "boolean"
           },
           "AdsorptionFlowRatioSetpoint": {
-            "$ref": "#/components/schemas/Ratio",
+            "$ref": "#/components/schemas/FlowRatio",
             "default": 0.3,
             "ge": 0.0,
             "le": 1.0
@@ -4644,7 +4644,8 @@
         "type": "object"
       },
       "DeltaT": {
-        "type": "number"
+        "type": "number",
+        "x-quantity": "temperature_difference"
       },
       "DhwControlMode": {
         "properties": {
@@ -4908,17 +4909,17 @@
             "description": "Minimum heat transfer to the tank in Watt (~1 kW) below which boosting is considered stalled"
           },
           "DrivesFlowcontrolMinimumSetpoint": {
-            "$ref": "#/components/schemas/Ratio",
+            "$ref": "#/components/schemas/ValvePosition",
             "default": 0.1,
-            "description": "Minimum pump dutypoint to guarantee sufficient flow for a temperature measurement"
+            "description": "Minimum position of the drives flow-control valve while a tank fills, so enough water keeps flowing past the drives return temperature sensor for it to measure"
           },
           "DcFlowcontrolMinimumSetpoint": {
-            "$ref": "#/components/schemas/Ratio",
+            "$ref": "#/components/schemas/ValvePosition",
             "default": 0.1,
-            "description": "Minimum pump dutypoint to guarantee sufficient flow for a temperature measurement"
+            "description": "Minimum position of the DC flow-control valve while a tank fills, so enough water keeps flowing past the DC return temperature sensor for it to measure"
           },
           "MinimumPumpDutypoint": {
-            "$ref": "#/components/schemas/Ratio",
+            "$ref": "#/components/schemas/Dutypoint",
             "default": 0.3,
             "description": "Minimum output of the boosting pump controllers",
             "ge": 0.1,
@@ -5187,6 +5188,10 @@
         "title": "DrivesParameters",
         "type": "object"
       },
+      "Dutypoint": {
+        "type": "number",
+        "x-quantity": "dutypoint"
+      },
       "ExchangerBoundary": {
         "properties": {
           "Flow": {
@@ -5230,6 +5235,10 @@
         ],
         "title": "FlowOnlySensor",
         "type": "object"
+      },
+      "FlowRatio": {
+        "type": "number",
+        "x-quantity": "flow_ratio"
       },
       "FlowSensor": {
         "properties": {
@@ -5348,7 +5357,8 @@
         "type": "object"
       },
       "LMin": {
-        "type": "number"
+        "type": "number",
+        "x-quantity": "flow"
       },
       "OnOff": {
         "type": "boolean"
@@ -5362,7 +5372,8 @@
           {
             "type": "null"
           }
-        ]
+        ],
+        "x-quantity": "temperature"
       },
       "OptionalJoule": {
         "anyOf": [
@@ -5382,7 +5393,8 @@
           {
             "type": "null"
           }
-        ]
+        ],
+        "x-quantity": "ratio"
       },
       "Overpressure": {
         "type": "number"
@@ -6030,15 +6042,15 @@
             "default": 40
           },
           "MainFwdMinimumPumpDutypoint": {
-            "$ref": "#/components/schemas/Ratio",
+            "$ref": "#/components/schemas/Dutypoint",
             "default": 0.3
           },
           "MainAftMinimumPumpDutypoint": {
-            "$ref": "#/components/schemas/Ratio",
+            "$ref": "#/components/schemas/Dutypoint",
             "default": 0.3
           },
           "OwnersMinimumPumpDutypoint": {
-            "$ref": "#/components/schemas/Ratio",
+            "$ref": "#/components/schemas/Dutypoint",
             "default": 0.4
           },
           "HeatDumpTuning": {
@@ -6114,7 +6126,8 @@
         "type": "object"
       },
       "Ratio": {
-        "type": "number"
+        "type": "number",
+        "x-quantity": "ratio"
       },
       "ShorePowerConverter": {
         "properties": {
@@ -8054,6 +8067,10 @@
         "title": "Valve",
         "type": "object"
       },
+      "ValvePosition": {
+        "type": "number",
+        "x-quantity": "valve_position"
+      },
       "WattMeter2": {
         "type": "number"
       },
@@ -8148,40 +8165,49 @@
       },
       "thrs__input_output__definitions__units__Celsius__1": {
         "minimum": -273.15,
-        "type": "number"
+        "type": "number",
+        "x-quantity": "temperature"
       },
       "thrs__input_output__definitions__units__Celsius__2": {
         "maximum": 90,
         "minimum": -273.15,
-        "type": "number"
+        "type": "number",
+        "x-quantity": "temperature"
       },
       "thrs__input_output__definitions__units__Celsius__3": {
         "maximum": 80,
         "minimum": 65,
-        "type": "number"
+        "type": "number",
+        "x-quantity": "temperature"
       },
       "thrs__input_output__definitions__units__Liter__1": {
         "minimum": 0,
-        "type": "number"
+        "type": "number",
+        "x-quantity": "volume"
       },
       "thrs__input_output__definitions__units__Liter__2": {
         "maximum": 275,
         "minimum": 0,
-        "type": "number"
+        "type": "number",
+        "x-quantity": "volume"
       },
       "thrs__input_output__definitions__units__Seconds__1": {
-        "type": "number"
+        "type": "number",
+        "x-quantity": "duration"
       },
       "thrs__input_output__definitions__units__Seconds__2": {
         "minimum": 0,
-        "type": "number"
+        "type": "number",
+        "x-quantity": "duration"
       },
       "thrs__input_output__definitions__units__Watt__1": {
-        "type": "number"
+        "type": "number",
+        "x-quantity": "power"
       },
       "thrs__input_output__definitions__units__Watt__2": {
         "minimum": 0,
-        "type": "number"
+        "type": "number",
+        "x-quantity": "power"
       }
     },
     "messages": {
