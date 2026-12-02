@@ -1,9 +1,9 @@
 <script setup lang="ts">
+import { useDemoMode } from "@common/lib/demo";
 import { tScoped } from "@common/lib/utils";
 import { MockProvider } from "@/modules/thrapp/mimics/providers";
 import { RiFlashlightLine, RiSailboatLine } from "@remixicon/vue";
 import { computed } from "vue";
-import { useRoute } from "vue-router";
 import { ConningCard, ConningCardTitle } from "../components/conning-card";
 import { ConningDemoProvider } from "../components/demo-provider";
 import {
@@ -19,9 +19,9 @@ import { THRUSTERS, ThrusterReadings } from "../components/thrusters";
 
 const t = tScoped("conning.sections");
 
-/** `/conning?demo` fills the page with changing demo values instead of placeholders. */
-const route = useRoute();
-const DataProvider = computed(() => ("demo" in route.query ? ConningDemoProvider : MockProvider));
+/** In demo mode, or at `/conning?demo`, the page shows changing demo values instead of placeholders. */
+const isDemo = useDemoMode();
+const DataProvider = computed(() => (isDemo.value ? ConningDemoProvider : MockProvider));
 </script>
 
 <template>

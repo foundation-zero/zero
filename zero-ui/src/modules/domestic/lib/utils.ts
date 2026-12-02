@@ -1,3 +1,4 @@
+import { DEMO_MODE } from "@common/lib/demo";
 import { ArgumentsType, useIntervalFn } from "@vueuse/core";
 import { Maybe } from "graphql/jsutils/Maybe";
 import { computed, ComputedRef, ref, Ref, watch } from "vue";
@@ -9,7 +10,7 @@ import {
   TimeValueTuple,
   ValidationStatus,
 } from "../types";
-import { CO2_THRESHOLDS, DEMO_MODE, HUMIDITY_THRESHOLDS, TEMPERATURE_THRESHOLDS } from "./consts";
+import { CO2_THRESHOLDS, HUMIDITY_THRESHOLDS, TEMPERATURE_THRESHOLDS } from "./consts";
 
 export const validationStatusToNumber: Record<ValidationStatus, number> = {
   [ValidationStatus.OK]: 0,
