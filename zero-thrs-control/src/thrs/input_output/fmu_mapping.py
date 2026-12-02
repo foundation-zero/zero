@@ -2,8 +2,10 @@ import operator
 from collections.abc import Callable, Iterable
 from datetime import datetime
 from itertools import groupby as _groupby
-from typing import Any, cast, overload
+from types import NoneType, UnionType
+from typing import Any, cast, get_args, overload
 
+from more_itertools import one
 from pydantic.fields import ComputedFieldInfo, FieldInfo
 
 from thrs.input_output.base import (
@@ -32,6 +34,9 @@ def _field_type(field: FieldInfo | ComputedFieldInfo) -> type[ThrsValues]:
     annotation = (
         field.return_type if isinstance(field, ComputedFieldInfo) else field.annotation
     )
+    # An optional component, such as a device that may not be read yet
+    if isinstance(annotation, UnionType):
+        annotation = one(arg for arg in get_args(annotation) if arg is not NoneType)
     return cast(type[ThrsValues], annotation)
 
 

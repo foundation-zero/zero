@@ -704,6 +704,7 @@ class DhwControl(
         return (
             self._tanks_controller.boost_candidate("boosting_heatpump") is not None
             and self._parameters.heatpump_boosting_enabled
+            and sensor_values.dhw_heatpump is not None
             and not self._ht_boosting_available(sensor_values)
         )
 

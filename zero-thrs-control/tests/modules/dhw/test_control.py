@@ -11,6 +11,7 @@ from thrs.control.modules.dhw.io import (
 )
 from thrs.control.modules.dhw.state import DhwParameters
 from thrs.input_output.base import Stamped
+from thrs.input_output.definitions import sensor
 from thrs.input_output.definitions.units import TankState
 
 
@@ -497,6 +498,7 @@ def test_control_loop_aborts_stalled_heatpump_boost(parameters: DhwParameters):
     )
     control = DhwControl(fast, clock)
     sensor_values = DhwSensorValues.initial()
+    sensor_values.dhw_heatpump = sensor.Heatpump(on=Stamped.stamp(False))
     # tank1 hot+full (kept in use), tank2 full+cold (boosts), tank3 empty. The
     # boosting loop sensor valves stay shut, so heat transfer reads zero.
     sensor_values.dhw_temperature_tank1.temperature.value = 60
@@ -544,6 +546,7 @@ def _ht_stall_sensor_values(tank2_temperature: float) -> DhwSensorValues:
     # The HT primary side passes the start gate, but the boosting loop sensor
     # valves stay shut, so heat transfer to the tank reads zero.
     sensor_values = DhwSensorValues.initial()
+    sensor_values.dhw_heatpump = sensor.Heatpump(on=Stamped.stamp(False))
     sensor_values.consumers_temperature_dhw_supply.temperature.value = 70
     sensor_values.consumers_flow_dhw.flow.value = 10
     sensor_values.dhw_temperature_tank1.temperature.value = 60
@@ -618,6 +621,19 @@ def test_ht_stall_falls_back_to_heatpump_on_the_same_tank(parameters: DhwParamet
     assert _run_ticks(control, sensor_values, clock, 1) == [
         ("boosting_high_temperature", 1)
     ]
+
+
+def test_heatpump_boosting_waits_for_a_heat_pump_reading(parameters: DhwParameters):
+    clock = _Clock(datetime(2026, 1, 1))
+    control = _stalling_ht_control(parameters, clock, heatpump_boosting_enabled=True)
+    # As above, but zero-termodinamica's bridge has not read the heat pump.
+    sensor_values = _ht_stall_sensor_values(tank2_temperature=60)
+    sensor_values.dhw_heatpump = None
+
+    history = _run_ticks(control, sensor_values, clock, 10)
+
+    assert history[0] == ("boosting_high_temperature", 2)
+    assert all(mode != "boosting_heatpump" for mode, _ in history)
 
 
 def test_heatpump_gets_a_full_grace_after_taking_over_a_stalled_ht_tank(
