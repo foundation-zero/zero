@@ -18,6 +18,7 @@ from thrs.input_output.base import (
     CombinedValues,
     Stamped,
     ThrsValues,
+    TopicOverride,
     component_meta,
     computed_meta,
 )
@@ -46,10 +47,12 @@ from thrs.orchestration.module import ModuleDescription
 class ValuesWithTopics(ThrsValues):
     go_with_the: FlowSensor
     go_with_the_topic: Annotated[
-        FlowSensor, component_meta(topic_override="flow-topic")
+        FlowSensor, component_meta(topic_override=TopicOverride(path="flow-topic"))
     ]
 
-    @computed_field(json_schema_extra=computed_meta(topic_override="flow-delta"))
+    @computed_field(
+        json_schema_extra=computed_meta(topic_override=TopicOverride(path="flow-delta"))
+    )
     @property
     def flow_delta(self) -> TemperatureDelta:
         return TemperatureDelta.from_temperature_sensors(

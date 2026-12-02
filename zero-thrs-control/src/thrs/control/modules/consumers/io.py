@@ -7,6 +7,7 @@ from pydantic.alias_generators import to_snake
 from thrs.input_output.base import (
     Stamped,
     ThrsValues,
+    TopicOverride,
     component_meta,
     computed_meta,
     valve_meta,
@@ -34,7 +35,7 @@ class ConsumersSensorValues(AmcsModeSensorValues):
         AmcsModeStatus,
         component_meta(
             included_in_fmu=False,
-            topic_override="500000-thrs/pcm/mode",
+            topic_override=TopicOverride(path="500000-thrs/pcm/mode"),
         ),
     ]
 

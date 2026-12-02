@@ -222,11 +222,18 @@ type SpecialComponentType = Literal["valve"]
 type ComponentType = BaseComponentType | SpecialComponentType | None
 
 
+class TopicOverride(BaseModel):
+    """Where a component's topic differs from the module's; a part left None keeps
+    the module's."""
+
+    path: str | None = None
+
+
 class BaseMeta(BaseModel):
     component_type: BaseComponentType | None = None
     yard_tag: str = ""
     included_in_fmu: bool = True
-    topic_override: str | None = None
+    topic_override: TopicOverride | None = None
 
 
 class ValveMeta(BaseMeta):
@@ -253,11 +260,13 @@ def valve_meta(**kwargs: Any):
     return Field(json_schema_extra=computed_meta(**kwargs))
 
 
-def get_topic(field: FieldInfo | ComputedFieldInfo) -> str | None:
+def get_topic_override(field: FieldInfo | ComputedFieldInfo) -> TopicOverride:
     if not field.json_schema_extra or not isinstance(field.json_schema_extra, dict):
-        return None
+        return TopicOverride()
 
-    return field.json_schema_extra.get("topic_override")  # pyrefly: ignore[bad-return]
+    return TopicOverride.model_validate(
+        field.json_schema_extra.get("topic_override") or {}
+    )
 
 
 def get_component_type(
