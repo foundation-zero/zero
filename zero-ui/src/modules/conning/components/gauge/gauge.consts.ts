@@ -4,8 +4,8 @@ import { demoNumber, withDemo } from "../../lib/demo.utils";
 
 /**
  * The rudder angle and the heel aren't served yet (ZERO-2782), so each reads from its own
- * placeholder field. Both are in degrees: a negative rudder angle is to port, a positive heel is
- * starboard side down.
+ * placeholder field. Both are in degrees: a negative rudder angle is to port; a negative heel is
+ * starboard side down, as in the design.
  */
 const gaugePlaceholder = () =>
   getField(SensorComponentType.Temperature, "thrusters", "placeholder");
@@ -45,9 +45,9 @@ export const RUDDER = {
 } as const;
 
 /**
- * The heel scale: two arcs below the centre, a degree of heel per degree of arc, up to ±45°. Seen
- * from behind, a boat heeling to starboard swings its keel to the left, so the scale runs from 45°
- * on the left to -45° on the right. The drawing is 157 × 142 and clips the circle the arcs lie on.
+ * The heel scale: two arcs below the centre, a degree of heel per degree of arc, from -45° on the
+ * left to 45° on the right. Seen from behind, a boat heeling to starboard swings its keel to the
+ * left, so that heel is negative. The drawing is 157 × 142 and clips the circle the arcs lie on.
  */
 export const HEEL = {
   width: 157,
@@ -56,7 +56,7 @@ export const HEEL = {
   centre: 46.8,
   max: 45,
   band: { inner: 70.5, outer: 78.3 },
-  labels: { values: [45, 0, -45], radius: 87 },
+  labels: { values: [-45, 0, 45], radius: 87 },
   needle: {
     width: 12.1941,
     /** The keel starts this far below the centre, under the boat. */

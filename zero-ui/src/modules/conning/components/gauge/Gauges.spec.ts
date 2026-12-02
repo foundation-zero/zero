@@ -41,20 +41,20 @@ describe("RudderGauge", () => {
 });
 
 describe("HeelGauge", () => {
-  test("leans the boat and its keel clockwise when heeling to starboard", () => {
-    const wrapper = mountGauge(HeelGauge, 12);
+  test("leans the boat and its keel clockwise for a negative heel, to starboard", () => {
+    const wrapper = mountGauge(HeelGauge, -12);
 
     expect(wrapper.get("g[transform^='rotate']").attributes("transform")).toBe("rotate(12)");
     expect(wrapper.find("path.fill-brand").exists()).toBe(true);
-    expect(wrapper.text()).toContain("12°");
+    expect(wrapper.text()).toContain("-12°");
   });
 
-  test("labels the scale from 45° on the left to -45° on the right", () => {
+  test("labels the scale from -45° on the left to 45° on the right", () => {
     const labels = mountGauge(HeelGauge, 0)
       .findAll("text")
       .map((text) => text.text());
 
-    expect(labels).toEqual(["45", "0", "-45"]);
+    expect(labels).toEqual(["-45", "0", "45"]);
   });
 
   test("keeps the boat upright and leaves the keel out without a heel", () => {

@@ -10,10 +10,9 @@ import GaugeLabel from "./GaugeLabel.vue";
 import HeelBoat from "./HeelBoat.vue";
 
 /**
- * The heel: the boat seen from behind, leaning over, with its keel on a scale below. The keel
- * swings into the colour of the low side: green for starboard, orange for port. Reads the value of
- * the `SensorValue` around it, or its `angle` prop; without a value the boat sits upright and the
- * keel is left out.
+ * The heel: the boat seen from behind, leaning over, with its keel on a scale below, from -45°
+ * (orange) to 45° (green). Reads the value of the `SensorValue` around it, or its `angle` prop;
+ * without a value the boat sits upright and the keel is left out.
  */
 const props = withDefaults(
   defineProps<{ angle?: number | null; class?: HTMLAttributes["class"] }>(),
@@ -38,24 +37,25 @@ const heel = computed(() =>
         :to="GAUGE_BOTTOM + HEEL.max"
         v-bind="HEEL.band"
         fades="to"
-        class="text-constructive"
+        class="text-accent-a-500"
       />
       <GaugeBand
         :from="GAUGE_BOTTOM - HEEL.max"
         :to="GAUGE_BOTTOM"
         v-bind="HEEL.band"
         fades="from"
-        class="text-accent-a-500"
+        class="text-constructive"
       />
       <GaugeLabel
         v-for="value in HEEL.labels.values"
         :key="value"
-        :angle="GAUGE_BOTTOM + value"
+        :angle="GAUGE_BOTTOM - value"
         :radius="HEEL.labels.radius"
       >
         {{ value }}
       </GaugeLabel>
-      <g :transform="`rotate(${heel ?? 0})`">
+      <!-- A negative heel turns the boat clockwise, swinging its keel to the left. -->
+      <g :transform="`rotate(${-(heel ?? 0)})`">
         <path
           v-if="heel !== undefined"
           :d="HEEL.needle.path"
