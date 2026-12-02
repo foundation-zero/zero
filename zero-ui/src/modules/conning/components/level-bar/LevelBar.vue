@@ -56,14 +56,13 @@ const isMeasured = computed(() => typeof level.value === "number");
       )
     "
   >
+    <!-- Both segments stay mounted at zero width, so a bar leaving empty also moves over a second. -->
     <div
-      v-if="segments.reserve"
       class="absolute inset-y-0 left-0 rounded-full bg-linear-to-r transition-[width] duration-1000 ease-out motion-reduce:transition-none"
       :class="LEVEL_BAR_SCALES[props.scale].reserve"
       :style="{ width: `${segments.reserve}%` }"
     />
     <div
-      v-if="segments.fill"
       class="absolute inset-y-0 rounded-full bg-linear-to-r transition-[left,width] duration-1000 ease-out motion-reduce:transition-none"
       :class="LEVEL_BAR_SCALES[props.scale].fill"
       :style="{

@@ -16,4 +16,12 @@ describe("LevelBar", () => {
 
     expect(wrapper.attributes("role")).toBeUndefined();
   });
+
+  test("keeps its segments at zero width while empty, so filling up moves too", () => {
+    const wrapper = mount(LevelBar, { props: { level: null, reserve: 0.15 } });
+
+    const segments = wrapper.findAll(".bg-linear-to-r");
+    expect(segments).toHaveLength(2);
+    expect((segments[0].element as HTMLElement).style.width).toBe("0%");
+  });
 });
