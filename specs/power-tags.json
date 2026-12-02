@@ -385,7 +385,7 @@
           "slug": "locker-ventilation"
         },
         "power-tags/10P0-1/main-supply-helm-console-sb": {
-          "component": "",
+          "component": "143F01",
           "consumer": "MAIN SUPPLY HELM CONSOLE SB",
           "panel": "10P0-1",
           "slug": "main-supply-helm-console-sb"
@@ -451,7 +451,7 @@
           "slug": "underwater-lights-ps-group-2"
         },
         "power-tags/10P0-1/water-tight-door": {
-          "component": "",
+          "component": "116Q01",
           "consumer": "WATER TIGHT DOOR",
           "panel": "10P0-1",
           "slug": "water-tight-door"
