@@ -257,7 +257,10 @@ class DhwSensorValues(AmcsModeSensorValues):
     dhw_heatpump: Annotated[
         sensor.Heatpump,
         component_meta(
-            yard_tag="50001035", component_type="heatpump", included_in_fmu=False
+            yard_tag="50001035",
+            component_type="heatpump",
+            included_in_fmu=False,
+            topic_override=TopicOverride(prefix="termodinamica", path="heat-pump"),
         ),
     ] = sensor.Heatpump(
         on=Stamped(value=False, timestamp=datetime.fromtimestamp(0, UTC))
@@ -480,7 +483,14 @@ class DhwControlValues(AmcsHeartbeatControlValues):
         control.Pump, component_meta(yard_tag="50001022", component_type="pump")
     ]
     dhw_heatpump: Annotated[
-        control.HeatPump, component_meta(yard_tag="50001035", component_type="heatpump")
+        control.HeatPump,
+        component_meta(
+            yard_tag="50001035",
+            component_type="heatpump",
+            topic_override=TopicOverride(
+                prefix="termodinamica", path="heat-pump", command_suffix="set"
+            ),
+        ),
     ] = Field(
         default_factory=control.HeatPump.initial
     )  # TODO: Fix when heatpump is available on MQTT

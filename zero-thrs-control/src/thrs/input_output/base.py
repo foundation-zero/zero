@@ -224,9 +224,12 @@ type ComponentType = BaseComponentType | SpecialComponentType | None
 
 class TopicOverride(BaseModel):
     """Where a component's topic differs from the module's; a part left None keeps
-    the module's."""
+    the module's. `command_suffix` replaces the suffix of the topics that have one,
+    the Commands."""
 
+    prefix: str | None = None
     path: str | None = None
+    command_suffix: str | None = None
 
 
 class BaseMeta(BaseModel):

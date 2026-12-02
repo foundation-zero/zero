@@ -110,7 +110,7 @@ class PartialMqttMapping[M: ThrsValues](MqttMapping[M]):
         self._cls = message_type
         self._topic_prefix = topic_prefix
         self._module_prefix = module_name
-        self._topic_suffix_str = f"/{topic_suffix}" if topic_suffix else ""
+        self._topic_suffix = topic_suffix
         self._only_computed_fields = only_computed_fields
         self._context = context
         self._subscribe_topics = {
@@ -156,8 +156,13 @@ class PartialMqttMapping[M: ThrsValues](MqttMapping[M]):
 
     def _topic(self, key: str, field: FieldInfo | ComputedFieldInfo) -> str:
         override = get_topic_override(field)
+        prefix = override.prefix or self._topic_prefix
         path = override.path or f"{self._module_prefix}/{hyphenize(key)}"
-        return f"{self._topic_prefix}/{path}{self._topic_suffix_str}"
+        suffix = self._topic_suffix
+        if suffix and override.command_suffix:
+            suffix = override.command_suffix
+        topic = f"{prefix}/{path}"
+        return f"{topic}/{suffix}" if suffix else topic
 
     def subscribe_topics(self) -> set[str]:
         return set(self._subscribe_topics.keys())
