@@ -23,12 +23,16 @@ import Percentage from "./PercentageRenderer.vue";
 import Placeholder from "./PlaceholderRenderer.vue";
 import Power from "./PowerRenderer.vue";
 import Pressure from "./PressureRenderer.vue";
+import PvtModePill from "./PvtModePillRenderer.vue";
 import PvtMode from "./PvtModeRenderer.vue";
 import QuantityLiters from "./QuantityLitersRenderer.vue";
+import RotationalSpeed from "./RotationalSpeedRenderer.vue";
 import Source from "./SourceRenderer.vue";
 import Temperature from "./TemperatureRenderer.vue";
 import ThreeWayValveState from "./ThreeWayValveStateRenderer.vue";
+import ThrusterModePill from "./ThrusterModePillRenderer.vue";
 import TimeRemaining from "./TimeRemainingRenderer.vue";
+import Torque from "./TorqueRenderer.vue";
 import ValveState from "./ValveStateRenderer.vue";
 
 export const FieldRenderer = {
@@ -127,5 +131,17 @@ export const FieldRenderer = {
   },
   get ChargingMode() {
     return ChargingMode;
+  },
+  get PvtModePill() {
+    return PvtModePill;
+  },
+  get ThrusterModePill() {
+    return ThrusterModePill;
+  },
+  get RotationalSpeed() {
+    return RotationalSpeed;
+  },
+  get Torque() {
+    return Torque;
   },
 };
