@@ -373,7 +373,9 @@
                   }
                 }
               ],
-              "queryOptions": {}
+              "queryOptions": {
+                "interval": "1m"
+              }
             }
           },
           "vizConfig": {
@@ -452,7 +454,8 @@
                 "overrides": []
               }
             }
-          }
+          },
+          "description": "A break in a line: no value received in that interval."
         }
       },
       "panel-4": {
@@ -551,7 +554,9 @@
                   }
                 }
               ],
-              "queryOptions": {}
+              "queryOptions": {
+                "interval": "1m"
+              }
             }
           },
           "vizConfig": {
@@ -630,7 +635,8 @@
                 "overrides": []
               }
             }
-          }
+          },
+          "description": "A break in a line: no value received in that interval."
         }
       },
       "panel-5": {
@@ -733,7 +739,9 @@
                   }
                 }
               ],
-              "queryOptions": {}
+              "queryOptions": {
+                "interval": "1m"
+              }
             }
           },
           "vizConfig": {
@@ -812,7 +820,8 @@
                 "overrides": []
               }
             }
-          }
+          },
+          "description": "A break in a line: no value received in that interval."
         }
       },
       "panel-6": {
@@ -1184,7 +1193,9 @@
                   }
                 }
               ],
-              "queryOptions": {}
+              "queryOptions": {
+                "interval": "1m"
+              }
             }
           },
           "vizConfig": {
@@ -1263,7 +1274,8 @@
                 "overrides": []
               }
             }
-          }
+          },
+          "description": "A break in a line: no value received in that interval."
         }
       },
       "panel-8": {
@@ -1362,7 +1374,9 @@
                   }
                 }
               ],
-              "queryOptions": {}
+              "queryOptions": {
+                "interval": "1m"
+              }
             }
           },
           "vizConfig": {
@@ -1441,7 +1455,8 @@
                 "overrides": []
               }
             }
-          }
+          },
+          "description": "A break in a line: no value received in that interval."
         }
       },
       "panel-9": {
@@ -1542,7 +1557,9 @@
                   }
                 }
               ],
-              "queryOptions": {}
+              "queryOptions": {
+                "interval": "1m"
+              }
             }
           },
           "vizConfig": {
@@ -1621,7 +1638,8 @@
                 "overrides": []
               }
             }
-          }
+          },
+          "description": "A break in a line: no value received in that interval."
         }
       },
       "panel-10": {
@@ -1720,7 +1738,9 @@
                   }
                 }
               ],
-              "queryOptions": {}
+              "queryOptions": {
+                "interval": "1m"
+              }
             }
           },
           "vizConfig": {
@@ -1807,14 +1827,15 @@
                 ]
               }
             }
-          }
+          },
+          "description": "A break in a line: no value received in that interval."
         }
       },
       "panel-11": {
         "kind": "Panel",
         "spec": {
           "title": "PS helm console · AFT thruster, modes",
-          "description": "Per time bucket: true when the signal was true at any moment in that bucket.",
+          "description": "Per time bucket: true when the signal was true at any moment in that bucket. Grey: no value received in that interval.",
           "links": [],
           "data": {
             "kind": "QueryGroup",
@@ -1836,7 +1857,7 @@
                         "pluginVersion": "2.1.4",
                         "queryType": "table",
                         "rawQuery": true,
-                        "rawSql": "SELECT date_bin('$__interval', timestamp, TIMESTAMP '1970-01-01') AS time,\n  max(station_selected__value) AS \"PS helm station selected\",\n  max(reg_mode_selected_thruster__value) AS \"Regeneration mode selected\",\n  max(prop_mode_selected_thruster__value) AS \"Propulsion mode selected\",\n  max(man_mode_selected_thruster__value) AS \"Maneuvering mode selected\"\nFROM public.marpower__150000_propulsion__pcs_aft_pshelm\nWHERE $__timeFilter(timestamp) \nGROUP BY 1 ORDER BY 1"
+                        "rawSql": "WITH g AS (\n  SELECT unnest(generate_series(date_bin('$__interval', CAST($__fromTime AS TIMESTAMP), TIMESTAMP '1970-01-01'), CAST($__toTime AS TIMESTAMP), CAST(concat($__interval_ms, ' milliseconds') AS INTERVAL))) AS time\n),\nq AS (\nSELECT date_bin('$__interval', timestamp, TIMESTAMP '1970-01-01') AS time,\n  max(station_selected__value) AS \"PS helm station selected\",\n  max(reg_mode_selected_thruster__value) AS \"Regeneration mode selected\",\n  max(prop_mode_selected_thruster__value) AS \"Propulsion mode selected\",\n  max(man_mode_selected_thruster__value) AS \"Maneuvering mode selected\"\nFROM public.marpower__150000_propulsion__pcs_aft_pshelm\nWHERE $__timeFilter(timestamp) \nGROUP BY 1\n)\nSELECT g.time, CASE WHEN coalesce(q.\"PS helm station selected\", CASE WHEN g.time < CAST($__fromTime AS TIMESTAMP) THEN LEAD(q.\"PS helm station selected\") OVER (ORDER BY g.time) WHEN g.time > CAST($__toTime AS TIMESTAMP) - CAST(concat($__interval_ms, ' milliseconds') AS INTERVAL) THEN LAG(q.\"PS helm station selected\") OVER (ORDER BY g.time) END) IS NULL THEN 'No data' ELSE CAST(coalesce(q.\"PS helm station selected\", CASE WHEN g.time < CAST($__fromTime AS TIMESTAMP) THEN LEAD(q.\"PS helm station selected\") OVER (ORDER BY g.time) WHEN g.time > CAST($__toTime AS TIMESTAMP) - CAST(concat($__interval_ms, ' milliseconds') AS INTERVAL) THEN LAG(q.\"PS helm station selected\") OVER (ORDER BY g.time) END) AS VARCHAR) END AS \"PS helm station selected\", CASE WHEN coalesce(q.\"Regeneration mode selected\", CASE WHEN g.time < CAST($__fromTime AS TIMESTAMP) THEN LEAD(q.\"Regeneration mode selected\") OVER (ORDER BY g.time) WHEN g.time > CAST($__toTime AS TIMESTAMP) - CAST(concat($__interval_ms, ' milliseconds') AS INTERVAL) THEN LAG(q.\"Regeneration mode selected\") OVER (ORDER BY g.time) END) IS NULL THEN 'No data' ELSE CAST(coalesce(q.\"Regeneration mode selected\", CASE WHEN g.time < CAST($__fromTime AS TIMESTAMP) THEN LEAD(q.\"Regeneration mode selected\") OVER (ORDER BY g.time) WHEN g.time > CAST($__toTime AS TIMESTAMP) - CAST(concat($__interval_ms, ' milliseconds') AS INTERVAL) THEN LAG(q.\"Regeneration mode selected\") OVER (ORDER BY g.time) END) AS VARCHAR) END AS \"Regeneration mode selected\", CASE WHEN coalesce(q.\"Propulsion mode selected\", CASE WHEN g.time < CAST($__fromTime AS TIMESTAMP) THEN LEAD(q.\"Propulsion mode selected\") OVER (ORDER BY g.time) WHEN g.time > CAST($__toTime AS TIMESTAMP) - CAST(concat($__interval_ms, ' milliseconds') AS INTERVAL) THEN LAG(q.\"Propulsion mode selected\") OVER (ORDER BY g.time) END) IS NULL THEN 'No data' ELSE CAST(coalesce(q.\"Propulsion mode selected\", CASE WHEN g.time < CAST($__fromTime AS TIMESTAMP) THEN LEAD(q.\"Propulsion mode selected\") OVER (ORDER BY g.time) WHEN g.time > CAST($__toTime AS TIMESTAMP) - CAST(concat($__interval_ms, ' milliseconds') AS INTERVAL) THEN LAG(q.\"Propulsion mode selected\") OVER (ORDER BY g.time) END) AS VARCHAR) END AS \"Propulsion mode selected\", CASE WHEN coalesce(q.\"Maneuvering mode selected\", CASE WHEN g.time < CAST($__fromTime AS TIMESTAMP) THEN LEAD(q.\"Maneuvering mode selected\") OVER (ORDER BY g.time) WHEN g.time > CAST($__toTime AS TIMESTAMP) - CAST(concat($__interval_ms, ' milliseconds') AS INTERVAL) THEN LAG(q.\"Maneuvering mode selected\") OVER (ORDER BY g.time) END) IS NULL THEN 'No data' ELSE CAST(coalesce(q.\"Maneuvering mode selected\", CASE WHEN g.time < CAST($__fromTime AS TIMESTAMP) THEN LEAD(q.\"Maneuvering mode selected\") OVER (ORDER BY g.time) WHEN g.time > CAST($__toTime AS TIMESTAMP) - CAST(concat($__interval_ms, ' milliseconds') AS INTERVAL) THEN LAG(q.\"Maneuvering mode selected\") OVER (ORDER BY g.time) END) AS VARCHAR) END AS \"Maneuvering mode selected\"\nFROM g LEFT JOIN q ON q.time = g.time\nORDER BY 1"
                       }
                     },
                     "refId": "A",
@@ -1846,7 +1867,8 @@
               ],
               "transformations": [],
               "queryOptions": {
-                "maxDataPoints": 1000
+                "maxDataPoints": 1000,
+                "interval": "1m"
               }
             }
           },
@@ -1874,7 +1896,8 @@
               "fieldConfig": {
                 "defaults": {
                   "color": {
-                    "mode": "thresholds"
+                    "mode": "fixed",
+                    "fixedColor": "transparent"
                   },
                   "thresholds": {
                     "mode": "absolute",
@@ -1898,6 +1921,22 @@
                           "index": 1,
                           "text": "No",
                           "color": "transparent"
+                        },
+                        "No data": {
+                          "text": "No data",
+                          "color": "#646464",
+                          "index": 98
+                        }
+                      }
+                    },
+                    {
+                      "type": "special",
+                      "options": {
+                        "match": "null",
+                        "result": {
+                          "text": "No data",
+                          "color": "#646464",
+                          "index": 99
                         }
                       }
                     }
@@ -1923,7 +1962,7 @@
         "kind": "Panel",
         "spec": {
           "title": "PS helm console · AFT thruster",
-          "description": "The latest value within the live window ($live_window), independent of the selected time range; empty when nothing was published in that window. Updated: seconds since the latest message. Analog values are rounded to 2 decimals; units are in the signal name.",
+          "description": "The latest value within the live window ($live_window), independent of the selected time range; empty when nothing was published in that window. Updated: seconds since the latest message. Analog values are rounded to 2 decimals; units are in the signal name. A lever signal of 0 is no signal and is left out.",
           "links": [],
           "data": {
             "kind": "QueryGroup",
@@ -1945,7 +1984,7 @@
                         "pluginVersion": "2.1.4",
                         "queryType": "table",
                         "rawQuery": true,
-                        "rawSql": "WITH l AS (\n  SELECT * FROM public.marpower__150000_propulsion__pcs_aft_pshelm\n  WHERE timestamp > now() - INTERVAL '$live_window' \n  ORDER BY timestamp DESC LIMIT 1\n)\nSELECT s.signal AS \"Signal\",\n  CASE s.n\n    WHEN 1 THEN CASE l.station_selected__value WHEN true THEN 'Yes' WHEN false THEN 'No' END\n    WHEN 2 THEN CASE l.reg_mode_selected_thruster__value WHEN true THEN 'Yes' WHEN false THEN 'No' END\n    WHEN 3 THEN CASE l.prop_mode_selected_thruster__value WHEN true THEN 'Yes' WHEN false THEN 'No' END\n    WHEN 4 THEN CASE l.man_mode_selected_thruster__value WHEN true THEN 'Yes' WHEN false THEN 'No' END\n    WHEN 5 THEN arrow_cast(round((((l.thruster_lever_speed_signal__value / 327.0) - 50) * 2), 2), 'Utf8')\n  END AS \"State\",\n  to_unixtime(now()) - to_unixtime(l.timestamp) AS \"Updated\"\nFROM (VALUES\n  (1, 'PS helm station selected', arrow_cast(NULL, 'Utf8'), arrow_cast(NULL, 'Utf8')),\n  (2, 'Regeneration mode selected', arrow_cast(NULL, 'Utf8'), arrow_cast(NULL, 'Utf8')),\n  (3, 'Propulsion mode selected', arrow_cast(NULL, 'Utf8'), arrow_cast(NULL, 'Utf8')),\n  (4, 'Maneuvering mode selected', arrow_cast(NULL, 'Utf8'), arrow_cast(NULL, 'Utf8')),\n  (5, 'Lever speed setting [%]', arrow_cast(NULL, 'Utf8'), arrow_cast(NULL, 'Utf8'))\n) AS s(n, signal, path, tag)\nLEFT JOIN l ON true\nORDER BY s.n"
+                        "rawSql": "WITH l AS (\n  SELECT * FROM public.marpower__150000_propulsion__pcs_aft_pshelm\n  WHERE timestamp > now() - INTERVAL '$live_window' \n  ORDER BY timestamp DESC LIMIT 1\n)\nSELECT s.signal AS \"Signal\",\n  CASE s.n\n    WHEN 1 THEN CASE l.station_selected__value WHEN true THEN 'Yes' WHEN false THEN 'No' END\n    WHEN 2 THEN CASE l.reg_mode_selected_thruster__value WHEN true THEN 'Yes' WHEN false THEN 'No' END\n    WHEN 3 THEN CASE l.prop_mode_selected_thruster__value WHEN true THEN 'Yes' WHEN false THEN 'No' END\n    WHEN 4 THEN CASE l.man_mode_selected_thruster__value WHEN true THEN 'Yes' WHEN false THEN 'No' END\n    WHEN 5 THEN arrow_cast(round((((NULLIF(l.thruster_lever_speed_signal__value, 0) / 327.0) - 50) * 2), 2), 'Utf8')\n  END AS \"State\",\n  to_unixtime(now()) - to_unixtime(l.timestamp) AS \"Updated\"\nFROM (VALUES\n  (1, 'PS helm station selected', arrow_cast(NULL, 'Utf8'), arrow_cast(NULL, 'Utf8')),\n  (2, 'Regeneration mode selected', arrow_cast(NULL, 'Utf8'), arrow_cast(NULL, 'Utf8')),\n  (3, 'Propulsion mode selected', arrow_cast(NULL, 'Utf8'), arrow_cast(NULL, 'Utf8')),\n  (4, 'Maneuvering mode selected', arrow_cast(NULL, 'Utf8'), arrow_cast(NULL, 'Utf8')),\n  (5, 'Lever speed setting [%]', arrow_cast(NULL, 'Utf8'), arrow_cast(NULL, 'Utf8'))\n) AS s(n, signal, path, tag)\nLEFT JOIN l ON true\nORDER BY s.n"
                       }
                     },
                     "refId": "A",
@@ -2085,7 +2124,7 @@
         "kind": "Panel",
         "spec": {
           "title": "PS helm console · FWD thruster, modes",
-          "description": "Per time bucket: true when the signal was true at any moment in that bucket.",
+          "description": "Per time bucket: true when the signal was true at any moment in that bucket. Grey: no value received in that interval.",
           "links": [],
           "data": {
             "kind": "QueryGroup",
@@ -2107,7 +2146,7 @@
                         "pluginVersion": "2.1.4",
                         "queryType": "table",
                         "rawQuery": true,
-                        "rawSql": "SELECT date_bin('$__interval', timestamp, TIMESTAMP '1970-01-01') AS time,\n  max(station_selected__value) AS \"PS helm station selected\",\n  max(reg_mode_selected_thruster__value) AS \"Regeneration mode selected\",\n  max(prop_mode_selected_thruster__value) AS \"Propulsion mode selected\",\n  max(man_mode_selected_thruster__value) AS \"Maneuvering mode selected\"\nFROM public.marpower__150000_propulsion__pcs_fwd_pshelm\nWHERE $__timeFilter(timestamp) \nGROUP BY 1 ORDER BY 1"
+                        "rawSql": "WITH g AS (\n  SELECT unnest(generate_series(date_bin('$__interval', CAST($__fromTime AS TIMESTAMP), TIMESTAMP '1970-01-01'), CAST($__toTime AS TIMESTAMP), CAST(concat($__interval_ms, ' milliseconds') AS INTERVAL))) AS time\n),\nq AS (\nSELECT date_bin('$__interval', timestamp, TIMESTAMP '1970-01-01') AS time,\n  max(station_selected__value) AS \"PS helm station selected\",\n  max(reg_mode_selected_thruster__value) AS \"Regeneration mode selected\",\n  max(prop_mode_selected_thruster__value) AS \"Propulsion mode selected\",\n  max(man_mode_selected_thruster__value) AS \"Maneuvering mode selected\"\nFROM public.marpower__150000_propulsion__pcs_fwd_pshelm\nWHERE $__timeFilter(timestamp) \nGROUP BY 1\n)\nSELECT g.time, CASE WHEN coalesce(q.\"PS helm station selected\", CASE WHEN g.time < CAST($__fromTime AS TIMESTAMP) THEN LEAD(q.\"PS helm station selected\") OVER (ORDER BY g.time) WHEN g.time > CAST($__toTime AS TIMESTAMP) - CAST(concat($__interval_ms, ' milliseconds') AS INTERVAL) THEN LAG(q.\"PS helm station selected\") OVER (ORDER BY g.time) END) IS NULL THEN 'No data' ELSE CAST(coalesce(q.\"PS helm station selected\", CASE WHEN g.time < CAST($__fromTime AS TIMESTAMP) THEN LEAD(q.\"PS helm station selected\") OVER (ORDER BY g.time) WHEN g.time > CAST($__toTime AS TIMESTAMP) - CAST(concat($__interval_ms, ' milliseconds') AS INTERVAL) THEN LAG(q.\"PS helm station selected\") OVER (ORDER BY g.time) END) AS VARCHAR) END AS \"PS helm station selected\", CASE WHEN coalesce(q.\"Regeneration mode selected\", CASE WHEN g.time < CAST($__fromTime AS TIMESTAMP) THEN LEAD(q.\"Regeneration mode selected\") OVER (ORDER BY g.time) WHEN g.time > CAST($__toTime AS TIMESTAMP) - CAST(concat($__interval_ms, ' milliseconds') AS INTERVAL) THEN LAG(q.\"Regeneration mode selected\") OVER (ORDER BY g.time) END) IS NULL THEN 'No data' ELSE CAST(coalesce(q.\"Regeneration mode selected\", CASE WHEN g.time < CAST($__fromTime AS TIMESTAMP) THEN LEAD(q.\"Regeneration mode selected\") OVER (ORDER BY g.time) WHEN g.time > CAST($__toTime AS TIMESTAMP) - CAST(concat($__interval_ms, ' milliseconds') AS INTERVAL) THEN LAG(q.\"Regeneration mode selected\") OVER (ORDER BY g.time) END) AS VARCHAR) END AS \"Regeneration mode selected\", CASE WHEN coalesce(q.\"Propulsion mode selected\", CASE WHEN g.time < CAST($__fromTime AS TIMESTAMP) THEN LEAD(q.\"Propulsion mode selected\") OVER (ORDER BY g.time) WHEN g.time > CAST($__toTime AS TIMESTAMP) - CAST(concat($__interval_ms, ' milliseconds') AS INTERVAL) THEN LAG(q.\"Propulsion mode selected\") OVER (ORDER BY g.time) END) IS NULL THEN 'No data' ELSE CAST(coalesce(q.\"Propulsion mode selected\", CASE WHEN g.time < CAST($__fromTime AS TIMESTAMP) THEN LEAD(q.\"Propulsion mode selected\") OVER (ORDER BY g.time) WHEN g.time > CAST($__toTime AS TIMESTAMP) - CAST(concat($__interval_ms, ' milliseconds') AS INTERVAL) THEN LAG(q.\"Propulsion mode selected\") OVER (ORDER BY g.time) END) AS VARCHAR) END AS \"Propulsion mode selected\", CASE WHEN coalesce(q.\"Maneuvering mode selected\", CASE WHEN g.time < CAST($__fromTime AS TIMESTAMP) THEN LEAD(q.\"Maneuvering mode selected\") OVER (ORDER BY g.time) WHEN g.time > CAST($__toTime AS TIMESTAMP) - CAST(concat($__interval_ms, ' milliseconds') AS INTERVAL) THEN LAG(q.\"Maneuvering mode selected\") OVER (ORDER BY g.time) END) IS NULL THEN 'No data' ELSE CAST(coalesce(q.\"Maneuvering mode selected\", CASE WHEN g.time < CAST($__fromTime AS TIMESTAMP) THEN LEAD(q.\"Maneuvering mode selected\") OVER (ORDER BY g.time) WHEN g.time > CAST($__toTime AS TIMESTAMP) - CAST(concat($__interval_ms, ' milliseconds') AS INTERVAL) THEN LAG(q.\"Maneuvering mode selected\") OVER (ORDER BY g.time) END) AS VARCHAR) END AS \"Maneuvering mode selected\"\nFROM g LEFT JOIN q ON q.time = g.time\nORDER BY 1"
                       }
                     },
                     "refId": "A",
@@ -2117,7 +2156,8 @@
               ],
               "transformations": [],
               "queryOptions": {
-                "maxDataPoints": 1000
+                "maxDataPoints": 1000,
+                "interval": "1m"
               }
             }
           },
@@ -2145,7 +2185,8 @@
               "fieldConfig": {
                 "defaults": {
                   "color": {
-                    "mode": "thresholds"
+                    "mode": "fixed",
+                    "fixedColor": "transparent"
                   },
                   "thresholds": {
                     "mode": "absolute",
@@ -2169,6 +2210,22 @@
                           "index": 1,
                           "text": "No",
                           "color": "transparent"
+                        },
+                        "No data": {
+                          "text": "No data",
+                          "color": "#646464",
+                          "index": 98
+                        }
+                      }
+                    },
+                    {
+                      "type": "special",
+                      "options": {
+                        "match": "null",
+                        "result": {
+                          "text": "No data",
+                          "color": "#646464",
+                          "index": 99
                         }
                       }
                     }
@@ -2194,7 +2251,7 @@
         "kind": "Panel",
         "spec": {
           "title": "PS helm console · FWD thruster",
-          "description": "The latest value within the live window ($live_window), independent of the selected time range; empty when nothing was published in that window. Updated: seconds since the latest message. Analog values are rounded to 2 decimals; units are in the signal name.",
+          "description": "The latest value within the live window ($live_window), independent of the selected time range; empty when nothing was published in that window. Updated: seconds since the latest message. Analog values are rounded to 2 decimals; units are in the signal name. A lever signal of 0 is no signal and is left out.",
           "links": [],
           "data": {
             "kind": "QueryGroup",
@@ -2216,7 +2273,7 @@
                         "pluginVersion": "2.1.4",
                         "queryType": "table",
                         "rawQuery": true,
-                        "rawSql": "WITH l AS (\n  SELECT * FROM public.marpower__150000_propulsion__pcs_fwd_pshelm\n  WHERE timestamp > now() - INTERVAL '$live_window' \n  ORDER BY timestamp DESC LIMIT 1\n)\nSELECT s.signal AS \"Signal\",\n  CASE s.n\n    WHEN 1 THEN CASE l.station_selected__value WHEN true THEN 'Yes' WHEN false THEN 'No' END\n    WHEN 2 THEN CASE l.reg_mode_selected_thruster__value WHEN true THEN 'Yes' WHEN false THEN 'No' END\n    WHEN 3 THEN CASE l.prop_mode_selected_thruster__value WHEN true THEN 'Yes' WHEN false THEN 'No' END\n    WHEN 4 THEN CASE l.man_mode_selected_thruster__value WHEN true THEN 'Yes' WHEN false THEN 'No' END\n    WHEN 5 THEN arrow_cast(round((((l.thruster_lever_speed_signal__value / 327.0) - 50) * 2), 2), 'Utf8')\n  END AS \"State\",\n  to_unixtime(now()) - to_unixtime(l.timestamp) AS \"Updated\"\nFROM (VALUES\n  (1, 'PS helm station selected', arrow_cast(NULL, 'Utf8'), arrow_cast(NULL, 'Utf8')),\n  (2, 'Regeneration mode selected', arrow_cast(NULL, 'Utf8'), arrow_cast(NULL, 'Utf8')),\n  (3, 'Propulsion mode selected', arrow_cast(NULL, 'Utf8'), arrow_cast(NULL, 'Utf8')),\n  (4, 'Maneuvering mode selected', arrow_cast(NULL, 'Utf8'), arrow_cast(NULL, 'Utf8')),\n  (5, 'Lever speed setting [%]', arrow_cast(NULL, 'Utf8'), arrow_cast(NULL, 'Utf8'))\n) AS s(n, signal, path, tag)\nLEFT JOIN l ON true\nORDER BY s.n"
+                        "rawSql": "WITH l AS (\n  SELECT * FROM public.marpower__150000_propulsion__pcs_fwd_pshelm\n  WHERE timestamp > now() - INTERVAL '$live_window' \n  ORDER BY timestamp DESC LIMIT 1\n)\nSELECT s.signal AS \"Signal\",\n  CASE s.n\n    WHEN 1 THEN CASE l.station_selected__value WHEN true THEN 'Yes' WHEN false THEN 'No' END\n    WHEN 2 THEN CASE l.reg_mode_selected_thruster__value WHEN true THEN 'Yes' WHEN false THEN 'No' END\n    WHEN 3 THEN CASE l.prop_mode_selected_thruster__value WHEN true THEN 'Yes' WHEN false THEN 'No' END\n    WHEN 4 THEN CASE l.man_mode_selected_thruster__value WHEN true THEN 'Yes' WHEN false THEN 'No' END\n    WHEN 5 THEN arrow_cast(round((((NULLIF(l.thruster_lever_speed_signal__value, 0) / 327.0) - 50) * 2), 2), 'Utf8')\n  END AS \"State\",\n  to_unixtime(now()) - to_unixtime(l.timestamp) AS \"Updated\"\nFROM (VALUES\n  (1, 'PS helm station selected', arrow_cast(NULL, 'Utf8'), arrow_cast(NULL, 'Utf8')),\n  (2, 'Regeneration mode selected', arrow_cast(NULL, 'Utf8'), arrow_cast(NULL, 'Utf8')),\n  (3, 'Propulsion mode selected', arrow_cast(NULL, 'Utf8'), arrow_cast(NULL, 'Utf8')),\n  (4, 'Maneuvering mode selected', arrow_cast(NULL, 'Utf8'), arrow_cast(NULL, 'Utf8')),\n  (5, 'Lever speed setting [%]', arrow_cast(NULL, 'Utf8'), arrow_cast(NULL, 'Utf8'))\n) AS s(n, signal, path, tag)\nLEFT JOIN l ON true\nORDER BY s.n"
                       }
                     },
                     "refId": "A",
@@ -2356,7 +2413,7 @@
         "kind": "Panel",
         "spec": {
           "title": "SB helm console · AFT thruster, modes",
-          "description": "Per time bucket: true when the signal was true at any moment in that bucket.",
+          "description": "Per time bucket: true when the signal was true at any moment in that bucket. Grey: no value received in that interval.",
           "links": [],
           "data": {
             "kind": "QueryGroup",
@@ -2378,7 +2435,7 @@
                         "pluginVersion": "2.1.4",
                         "queryType": "table",
                         "rawQuery": true,
-                        "rawSql": "SELECT date_bin('$__interval', timestamp, TIMESTAMP '1970-01-01') AS time,\n  max(station_selected__value) AS \"SB helm station selected\",\n  max(reg_mode_selected_thruster__value) AS \"Regeneration mode selected\",\n  max(prop_mode_selected_thruster__value) AS \"Propulsion mode selected\",\n  max(man_mode_selected_thruster__value) AS \"Maneuvering mode selected\"\nFROM public.marpower__150000_propulsion__pcs_aft_sbhelm\nWHERE $__timeFilter(timestamp) \nGROUP BY 1 ORDER BY 1"
+                        "rawSql": "WITH g AS (\n  SELECT unnest(generate_series(date_bin('$__interval', CAST($__fromTime AS TIMESTAMP), TIMESTAMP '1970-01-01'), CAST($__toTime AS TIMESTAMP), CAST(concat($__interval_ms, ' milliseconds') AS INTERVAL))) AS time\n),\nq AS (\nSELECT date_bin('$__interval', timestamp, TIMESTAMP '1970-01-01') AS time,\n  max(station_selected__value) AS \"SB helm station selected\",\n  max(reg_mode_selected_thruster__value) AS \"Regeneration mode selected\",\n  max(prop_mode_selected_thruster__value) AS \"Propulsion mode selected\",\n  max(man_mode_selected_thruster__value) AS \"Maneuvering mode selected\"\nFROM public.marpower__150000_propulsion__pcs_aft_sbhelm\nWHERE $__timeFilter(timestamp) \nGROUP BY 1\n)\nSELECT g.time, CASE WHEN coalesce(q.\"SB helm station selected\", CASE WHEN g.time < CAST($__fromTime AS TIMESTAMP) THEN LEAD(q.\"SB helm station selected\") OVER (ORDER BY g.time) WHEN g.time > CAST($__toTime AS TIMESTAMP) - CAST(concat($__interval_ms, ' milliseconds') AS INTERVAL) THEN LAG(q.\"SB helm station selected\") OVER (ORDER BY g.time) END) IS NULL THEN 'No data' ELSE CAST(coalesce(q.\"SB helm station selected\", CASE WHEN g.time < CAST($__fromTime AS TIMESTAMP) THEN LEAD(q.\"SB helm station selected\") OVER (ORDER BY g.time) WHEN g.time > CAST($__toTime AS TIMESTAMP) - CAST(concat($__interval_ms, ' milliseconds') AS INTERVAL) THEN LAG(q.\"SB helm station selected\") OVER (ORDER BY g.time) END) AS VARCHAR) END AS \"SB helm station selected\", CASE WHEN coalesce(q.\"Regeneration mode selected\", CASE WHEN g.time < CAST($__fromTime AS TIMESTAMP) THEN LEAD(q.\"Regeneration mode selected\") OVER (ORDER BY g.time) WHEN g.time > CAST($__toTime AS TIMESTAMP) - CAST(concat($__interval_ms, ' milliseconds') AS INTERVAL) THEN LAG(q.\"Regeneration mode selected\") OVER (ORDER BY g.time) END) IS NULL THEN 'No data' ELSE CAST(coalesce(q.\"Regeneration mode selected\", CASE WHEN g.time < CAST($__fromTime AS TIMESTAMP) THEN LEAD(q.\"Regeneration mode selected\") OVER (ORDER BY g.time) WHEN g.time > CAST($__toTime AS TIMESTAMP) - CAST(concat($__interval_ms, ' milliseconds') AS INTERVAL) THEN LAG(q.\"Regeneration mode selected\") OVER (ORDER BY g.time) END) AS VARCHAR) END AS \"Regeneration mode selected\", CASE WHEN coalesce(q.\"Propulsion mode selected\", CASE WHEN g.time < CAST($__fromTime AS TIMESTAMP) THEN LEAD(q.\"Propulsion mode selected\") OVER (ORDER BY g.time) WHEN g.time > CAST($__toTime AS TIMESTAMP) - CAST(concat($__interval_ms, ' milliseconds') AS INTERVAL) THEN LAG(q.\"Propulsion mode selected\") OVER (ORDER BY g.time) END) IS NULL THEN 'No data' ELSE CAST(coalesce(q.\"Propulsion mode selected\", CASE WHEN g.time < CAST($__fromTime AS TIMESTAMP) THEN LEAD(q.\"Propulsion mode selected\") OVER (ORDER BY g.time) WHEN g.time > CAST($__toTime AS TIMESTAMP) - CAST(concat($__interval_ms, ' milliseconds') AS INTERVAL) THEN LAG(q.\"Propulsion mode selected\") OVER (ORDER BY g.time) END) AS VARCHAR) END AS \"Propulsion mode selected\", CASE WHEN coalesce(q.\"Maneuvering mode selected\", CASE WHEN g.time < CAST($__fromTime AS TIMESTAMP) THEN LEAD(q.\"Maneuvering mode selected\") OVER (ORDER BY g.time) WHEN g.time > CAST($__toTime AS TIMESTAMP) - CAST(concat($__interval_ms, ' milliseconds') AS INTERVAL) THEN LAG(q.\"Maneuvering mode selected\") OVER (ORDER BY g.time) END) IS NULL THEN 'No data' ELSE CAST(coalesce(q.\"Maneuvering mode selected\", CASE WHEN g.time < CAST($__fromTime AS TIMESTAMP) THEN LEAD(q.\"Maneuvering mode selected\") OVER (ORDER BY g.time) WHEN g.time > CAST($__toTime AS TIMESTAMP) - CAST(concat($__interval_ms, ' milliseconds') AS INTERVAL) THEN LAG(q.\"Maneuvering mode selected\") OVER (ORDER BY g.time) END) AS VARCHAR) END AS \"Maneuvering mode selected\"\nFROM g LEFT JOIN q ON q.time = g.time\nORDER BY 1"
                       }
                     },
                     "refId": "A",
@@ -2388,7 +2445,8 @@
               ],
               "transformations": [],
               "queryOptions": {
-                "maxDataPoints": 1000
+                "maxDataPoints": 1000,
+                "interval": "1m"
               }
             }
           },
@@ -2416,7 +2474,8 @@
               "fieldConfig": {
                 "defaults": {
                   "color": {
-                    "mode": "thresholds"
+                    "mode": "fixed",
+                    "fixedColor": "transparent"
                   },
                   "thresholds": {
                     "mode": "absolute",
@@ -2440,6 +2499,22 @@
                           "index": 1,
                           "text": "No",
                           "color": "transparent"
+                        },
+                        "No data": {
+                          "text": "No data",
+                          "color": "#646464",
+                          "index": 98
+                        }
+                      }
+                    },
+                    {
+                      "type": "special",
+                      "options": {
+                        "match": "null",
+                        "result": {
+                          "text": "No data",
+                          "color": "#646464",
+                          "index": 99
                         }
                       }
                     }
@@ -2465,7 +2540,7 @@
         "kind": "Panel",
         "spec": {
           "title": "SB helm console · AFT thruster",
-          "description": "The latest value within the live window ($live_window), independent of the selected time range; empty when nothing was published in that window. Updated: seconds since the latest message. Analog values are rounded to 2 decimals; units are in the signal name.",
+          "description": "The latest value within the live window ($live_window), independent of the selected time range; empty when nothing was published in that window. Updated: seconds since the latest message. Analog values are rounded to 2 decimals; units are in the signal name. A lever signal of 0 is no signal and is left out.",
           "links": [],
           "data": {
             "kind": "QueryGroup",
@@ -2487,7 +2562,7 @@
                         "pluginVersion": "2.1.4",
                         "queryType": "table",
                         "rawQuery": true,
-                        "rawSql": "WITH l AS (\n  SELECT * FROM public.marpower__150000_propulsion__pcs_aft_sbhelm\n  WHERE timestamp > now() - INTERVAL '$live_window' \n  ORDER BY timestamp DESC LIMIT 1\n)\nSELECT s.signal AS \"Signal\",\n  CASE s.n\n    WHEN 1 THEN CASE l.station_selected__value WHEN true THEN 'Yes' WHEN false THEN 'No' END\n    WHEN 2 THEN CASE l.reg_mode_selected_thruster__value WHEN true THEN 'Yes' WHEN false THEN 'No' END\n    WHEN 3 THEN CASE l.prop_mode_selected_thruster__value WHEN true THEN 'Yes' WHEN false THEN 'No' END\n    WHEN 4 THEN CASE l.man_mode_selected_thruster__value WHEN true THEN 'Yes' WHEN false THEN 'No' END\n    WHEN 5 THEN arrow_cast(round((((l.thruster_lever_speed_signal__value / 327.0) - 50) * 2), 2), 'Utf8')\n  END AS \"State\",\n  to_unixtime(now()) - to_unixtime(l.timestamp) AS \"Updated\"\nFROM (VALUES\n  (1, 'SB helm station selected', arrow_cast(NULL, 'Utf8'), arrow_cast(NULL, 'Utf8')),\n  (2, 'Regeneration mode selected', arrow_cast(NULL, 'Utf8'), arrow_cast(NULL, 'Utf8')),\n  (3, 'Propulsion mode selected', arrow_cast(NULL, 'Utf8'), arrow_cast(NULL, 'Utf8')),\n  (4, 'Maneuvering mode selected', arrow_cast(NULL, 'Utf8'), arrow_cast(NULL, 'Utf8')),\n  (5, 'Lever speed setting [%]', arrow_cast(NULL, 'Utf8'), arrow_cast(NULL, 'Utf8'))\n) AS s(n, signal, path, tag)\nLEFT JOIN l ON true\nORDER BY s.n"
+                        "rawSql": "WITH l AS (\n  SELECT * FROM public.marpower__150000_propulsion__pcs_aft_sbhelm\n  WHERE timestamp > now() - INTERVAL '$live_window' \n  ORDER BY timestamp DESC LIMIT 1\n)\nSELECT s.signal AS \"Signal\",\n  CASE s.n\n    WHEN 1 THEN CASE l.station_selected__value WHEN true THEN 'Yes' WHEN false THEN 'No' END\n    WHEN 2 THEN CASE l.reg_mode_selected_thruster__value WHEN true THEN 'Yes' WHEN false THEN 'No' END\n    WHEN 3 THEN CASE l.prop_mode_selected_thruster__value WHEN true THEN 'Yes' WHEN false THEN 'No' END\n    WHEN 4 THEN CASE l.man_mode_selected_thruster__value WHEN true THEN 'Yes' WHEN false THEN 'No' END\n    WHEN 5 THEN arrow_cast(round((((NULLIF(l.thruster_lever_speed_signal__value, 0) / 327.0) - 50) * 2), 2), 'Utf8')\n  END AS \"State\",\n  to_unixtime(now()) - to_unixtime(l.timestamp) AS \"Updated\"\nFROM (VALUES\n  (1, 'SB helm station selected', arrow_cast(NULL, 'Utf8'), arrow_cast(NULL, 'Utf8')),\n  (2, 'Regeneration mode selected', arrow_cast(NULL, 'Utf8'), arrow_cast(NULL, 'Utf8')),\n  (3, 'Propulsion mode selected', arrow_cast(NULL, 'Utf8'), arrow_cast(NULL, 'Utf8')),\n  (4, 'Maneuvering mode selected', arrow_cast(NULL, 'Utf8'), arrow_cast(NULL, 'Utf8')),\n  (5, 'Lever speed setting [%]', arrow_cast(NULL, 'Utf8'), arrow_cast(NULL, 'Utf8'))\n) AS s(n, signal, path, tag)\nLEFT JOIN l ON true\nORDER BY s.n"
                       }
                     },
                     "refId": "A",
@@ -2627,7 +2702,7 @@
         "kind": "Panel",
         "spec": {
           "title": "SB helm console · FWD thruster, modes",
-          "description": "Per time bucket: true when the signal was true at any moment in that bucket.",
+          "description": "Per time bucket: true when the signal was true at any moment in that bucket. Grey: no value received in that interval.",
           "links": [],
           "data": {
             "kind": "QueryGroup",
@@ -2649,7 +2724,7 @@
                         "pluginVersion": "2.1.4",
                         "queryType": "table",
                         "rawQuery": true,
-                        "rawSql": "SELECT date_bin('$__interval', timestamp, TIMESTAMP '1970-01-01') AS time,\n  max(station_selected__value) AS \"SB helm station selected\",\n  max(reg_mode_selected_thruster__value) AS \"Regeneration mode selected\",\n  max(prop_mode_selected_thruster__value) AS \"Propulsion mode selected\",\n  max(man_mode_selected_thruster__value) AS \"Maneuvering mode selected\"\nFROM public.marpower__150000_propulsion__pcs_fwd_sbhelm\nWHERE $__timeFilter(timestamp) \nGROUP BY 1 ORDER BY 1"
+                        "rawSql": "WITH g AS (\n  SELECT unnest(generate_series(date_bin('$__interval', CAST($__fromTime AS TIMESTAMP), TIMESTAMP '1970-01-01'), CAST($__toTime AS TIMESTAMP), CAST(concat($__interval_ms, ' milliseconds') AS INTERVAL))) AS time\n),\nq AS (\nSELECT date_bin('$__interval', timestamp, TIMESTAMP '1970-01-01') AS time,\n  max(station_selected__value) AS \"SB helm station selected\",\n  max(reg_mode_selected_thruster__value) AS \"Regeneration mode selected\",\n  max(prop_mode_selected_thruster__value) AS \"Propulsion mode selected\",\n  max(man_mode_selected_thruster__value) AS \"Maneuvering mode selected\"\nFROM public.marpower__150000_propulsion__pcs_fwd_sbhelm\nWHERE $__timeFilter(timestamp) \nGROUP BY 1\n)\nSELECT g.time, CASE WHEN coalesce(q.\"SB helm station selected\", CASE WHEN g.time < CAST($__fromTime AS TIMESTAMP) THEN LEAD(q.\"SB helm station selected\") OVER (ORDER BY g.time) WHEN g.time > CAST($__toTime AS TIMESTAMP) - CAST(concat($__interval_ms, ' milliseconds') AS INTERVAL) THEN LAG(q.\"SB helm station selected\") OVER (ORDER BY g.time) END) IS NULL THEN 'No data' ELSE CAST(coalesce(q.\"SB helm station selected\", CASE WHEN g.time < CAST($__fromTime AS TIMESTAMP) THEN LEAD(q.\"SB helm station selected\") OVER (ORDER BY g.time) WHEN g.time > CAST($__toTime AS TIMESTAMP) - CAST(concat($__interval_ms, ' milliseconds') AS INTERVAL) THEN LAG(q.\"SB helm station selected\") OVER (ORDER BY g.time) END) AS VARCHAR) END AS \"SB helm station selected\", CASE WHEN coalesce(q.\"Regeneration mode selected\", CASE WHEN g.time < CAST($__fromTime AS TIMESTAMP) THEN LEAD(q.\"Regeneration mode selected\") OVER (ORDER BY g.time) WHEN g.time > CAST($__toTime AS TIMESTAMP) - CAST(concat($__interval_ms, ' milliseconds') AS INTERVAL) THEN LAG(q.\"Regeneration mode selected\") OVER (ORDER BY g.time) END) IS NULL THEN 'No data' ELSE CAST(coalesce(q.\"Regeneration mode selected\", CASE WHEN g.time < CAST($__fromTime AS TIMESTAMP) THEN LEAD(q.\"Regeneration mode selected\") OVER (ORDER BY g.time) WHEN g.time > CAST($__toTime AS TIMESTAMP) - CAST(concat($__interval_ms, ' milliseconds') AS INTERVAL) THEN LAG(q.\"Regeneration mode selected\") OVER (ORDER BY g.time) END) AS VARCHAR) END AS \"Regeneration mode selected\", CASE WHEN coalesce(q.\"Propulsion mode selected\", CASE WHEN g.time < CAST($__fromTime AS TIMESTAMP) THEN LEAD(q.\"Propulsion mode selected\") OVER (ORDER BY g.time) WHEN g.time > CAST($__toTime AS TIMESTAMP) - CAST(concat($__interval_ms, ' milliseconds') AS INTERVAL) THEN LAG(q.\"Propulsion mode selected\") OVER (ORDER BY g.time) END) IS NULL THEN 'No data' ELSE CAST(coalesce(q.\"Propulsion mode selected\", CASE WHEN g.time < CAST($__fromTime AS TIMESTAMP) THEN LEAD(q.\"Propulsion mode selected\") OVER (ORDER BY g.time) WHEN g.time > CAST($__toTime AS TIMESTAMP) - CAST(concat($__interval_ms, ' milliseconds') AS INTERVAL) THEN LAG(q.\"Propulsion mode selected\") OVER (ORDER BY g.time) END) AS VARCHAR) END AS \"Propulsion mode selected\", CASE WHEN coalesce(q.\"Maneuvering mode selected\", CASE WHEN g.time < CAST($__fromTime AS TIMESTAMP) THEN LEAD(q.\"Maneuvering mode selected\") OVER (ORDER BY g.time) WHEN g.time > CAST($__toTime AS TIMESTAMP) - CAST(concat($__interval_ms, ' milliseconds') AS INTERVAL) THEN LAG(q.\"Maneuvering mode selected\") OVER (ORDER BY g.time) END) IS NULL THEN 'No data' ELSE CAST(coalesce(q.\"Maneuvering mode selected\", CASE WHEN g.time < CAST($__fromTime AS TIMESTAMP) THEN LEAD(q.\"Maneuvering mode selected\") OVER (ORDER BY g.time) WHEN g.time > CAST($__toTime AS TIMESTAMP) - CAST(concat($__interval_ms, ' milliseconds') AS INTERVAL) THEN LAG(q.\"Maneuvering mode selected\") OVER (ORDER BY g.time) END) AS VARCHAR) END AS \"Maneuvering mode selected\"\nFROM g LEFT JOIN q ON q.time = g.time\nORDER BY 1"
                       }
                     },
                     "refId": "A",
@@ -2659,7 +2734,8 @@
               ],
               "transformations": [],
               "queryOptions": {
-                "maxDataPoints": 1000
+                "maxDataPoints": 1000,
+                "interval": "1m"
               }
             }
           },
@@ -2687,7 +2763,8 @@
               "fieldConfig": {
                 "defaults": {
                   "color": {
-                    "mode": "thresholds"
+                    "mode": "fixed",
+                    "fixedColor": "transparent"
                   },
                   "thresholds": {
                     "mode": "absolute",
@@ -2711,6 +2788,22 @@
                           "index": 1,
                           "text": "No",
                           "color": "transparent"
+                        },
+                        "No data": {
+                          "text": "No data",
+                          "color": "#646464",
+                          "index": 98
+                        }
+                      }
+                    },
+                    {
+                      "type": "special",
+                      "options": {
+                        "match": "null",
+                        "result": {
+                          "text": "No data",
+                          "color": "#646464",
+                          "index": 99
                         }
                       }
                     }
@@ -2736,7 +2829,7 @@
         "kind": "Panel",
         "spec": {
           "title": "SB helm console · FWD thruster",
-          "description": "The latest value within the live window ($live_window), independent of the selected time range; empty when nothing was published in that window. Updated: seconds since the latest message. Analog values are rounded to 2 decimals; units are in the signal name.",
+          "description": "The latest value within the live window ($live_window), independent of the selected time range; empty when nothing was published in that window. Updated: seconds since the latest message. Analog values are rounded to 2 decimals; units are in the signal name. A lever signal of 0 is no signal and is left out.",
           "links": [],
           "data": {
             "kind": "QueryGroup",
@@ -2758,7 +2851,7 @@
                         "pluginVersion": "2.1.4",
                         "queryType": "table",
                         "rawQuery": true,
-                        "rawSql": "WITH l AS (\n  SELECT * FROM public.marpower__150000_propulsion__pcs_fwd_sbhelm\n  WHERE timestamp > now() - INTERVAL '$live_window' \n  ORDER BY timestamp DESC LIMIT 1\n)\nSELECT s.signal AS \"Signal\",\n  CASE s.n\n    WHEN 1 THEN CASE l.station_selected__value WHEN true THEN 'Yes' WHEN false THEN 'No' END\n    WHEN 2 THEN CASE l.reg_mode_selected_thruster__value WHEN true THEN 'Yes' WHEN false THEN 'No' END\n    WHEN 3 THEN CASE l.prop_mode_selected_thruster__value WHEN true THEN 'Yes' WHEN false THEN 'No' END\n    WHEN 4 THEN CASE l.man_mode_selected_thruster__value WHEN true THEN 'Yes' WHEN false THEN 'No' END\n    WHEN 5 THEN arrow_cast(round((((l.thruster_lever_speed_signal__value / 327.0) - 50) * 2), 2), 'Utf8')\n  END AS \"State\",\n  to_unixtime(now()) - to_unixtime(l.timestamp) AS \"Updated\"\nFROM (VALUES\n  (1, 'SB helm station selected', arrow_cast(NULL, 'Utf8'), arrow_cast(NULL, 'Utf8')),\n  (2, 'Regeneration mode selected', arrow_cast(NULL, 'Utf8'), arrow_cast(NULL, 'Utf8')),\n  (3, 'Propulsion mode selected', arrow_cast(NULL, 'Utf8'), arrow_cast(NULL, 'Utf8')),\n  (4, 'Maneuvering mode selected', arrow_cast(NULL, 'Utf8'), arrow_cast(NULL, 'Utf8')),\n  (5, 'Lever speed setting [%]', arrow_cast(NULL, 'Utf8'), arrow_cast(NULL, 'Utf8'))\n) AS s(n, signal, path, tag)\nLEFT JOIN l ON true\nORDER BY s.n"
+                        "rawSql": "WITH l AS (\n  SELECT * FROM public.marpower__150000_propulsion__pcs_fwd_sbhelm\n  WHERE timestamp > now() - INTERVAL '$live_window' \n  ORDER BY timestamp DESC LIMIT 1\n)\nSELECT s.signal AS \"Signal\",\n  CASE s.n\n    WHEN 1 THEN CASE l.station_selected__value WHEN true THEN 'Yes' WHEN false THEN 'No' END\n    WHEN 2 THEN CASE l.reg_mode_selected_thruster__value WHEN true THEN 'Yes' WHEN false THEN 'No' END\n    WHEN 3 THEN CASE l.prop_mode_selected_thruster__value WHEN true THEN 'Yes' WHEN false THEN 'No' END\n    WHEN 4 THEN CASE l.man_mode_selected_thruster__value WHEN true THEN 'Yes' WHEN false THEN 'No' END\n    WHEN 5 THEN arrow_cast(round((((NULLIF(l.thruster_lever_speed_signal__value, 0) / 327.0) - 50) * 2), 2), 'Utf8')\n  END AS \"State\",\n  to_unixtime(now()) - to_unixtime(l.timestamp) AS \"Updated\"\nFROM (VALUES\n  (1, 'SB helm station selected', arrow_cast(NULL, 'Utf8'), arrow_cast(NULL, 'Utf8')),\n  (2, 'Regeneration mode selected', arrow_cast(NULL, 'Utf8'), arrow_cast(NULL, 'Utf8')),\n  (3, 'Propulsion mode selected', arrow_cast(NULL, 'Utf8'), arrow_cast(NULL, 'Utf8')),\n  (4, 'Maneuvering mode selected', arrow_cast(NULL, 'Utf8'), arrow_cast(NULL, 'Utf8')),\n  (5, 'Lever speed setting [%]', arrow_cast(NULL, 'Utf8'), arrow_cast(NULL, 'Utf8'))\n) AS s(n, signal, path, tag)\nLEFT JOIN l ON true\nORDER BY s.n"
                       }
                     },
                     "refId": "A",
@@ -2898,7 +2991,7 @@
         "kind": "Panel",
         "spec": {
           "title": "PS helm console · AFT thruster, lever speed",
-          "description": "",
+          "description": "A lever signal of 0 is no signal and is left out. A break in a line: no value received in that interval.",
           "links": [],
           "data": {
             "kind": "QueryGroup",
@@ -2920,7 +3013,7 @@
                         "pluginVersion": "2.1.4",
                         "queryType": "table",
                         "rawQuery": true,
-                        "rawSql": "SELECT date_bin('$__interval', timestamp, TIMESTAMP '1970-01-01') AS time,\n  avg((((thruster_lever_speed_signal__value / 327.0) - 50) * 2)) AS \"Lever speed setting [%]\"\nFROM public.marpower__150000_propulsion__pcs_aft_pshelm\nWHERE $__timeFilter(timestamp) \nGROUP BY 1 ORDER BY 1"
+                        "rawSql": "WITH g AS (\n  SELECT unnest(generate_series(date_bin('$__interval', CAST($__fromTime AS TIMESTAMP), TIMESTAMP '1970-01-01'), CAST($__toTime AS TIMESTAMP), CAST(concat($__interval_ms, ' milliseconds') AS INTERVAL))) AS time\n),\nq AS (\nSELECT date_bin('$__interval', timestamp, TIMESTAMP '1970-01-01') AS time,\n  avg((((NULLIF(thruster_lever_speed_signal__value, 0) / 327.0) - 50) * 2)) AS \"Lever speed setting [%]\"\nFROM public.marpower__150000_propulsion__pcs_aft_pshelm\nWHERE $__timeFilter(timestamp) \nGROUP BY 1\n),\nj AS (\n  SELECT g.time, q.\"Lever speed setting [%]\" FROM g LEFT JOIN q ON q.time = g.time\n),\nk AS (\n  SELECT time,\n  CASE WHEN time > CAST($__toTime AS TIMESTAMP) - CAST(concat($__interval_ms, ' milliseconds') AS INTERVAL) THEN coalesce(\"Lever speed setting [%]\", LAG(\"Lever speed setting [%]\") OVER (ORDER BY time)) WHEN time < CAST($__fromTime AS TIMESTAMP) THEN coalesce(\"Lever speed setting [%]\", LEAD(\"Lever speed setting [%]\") OVER (ORDER BY time)) ELSE \"Lever speed setting [%]\" END AS \"Lever speed setting [%]\"\n  FROM j\n)\nSELECT time, \"Lever speed setting [%]\" FROM k\nUNION ALL\nSELECT CAST($__toTime AS TIMESTAMP) AS time, last_value(\"Lever speed setting [%]\" ORDER BY time) AS \"Lever speed setting [%]\" FROM k\nORDER BY 1"
                       }
                     },
                     "refId": "A",
@@ -2930,7 +3023,8 @@
               ],
               "transformations": [],
               "queryOptions": {
-                "maxDataPoints": 1000
+                "maxDataPoints": 1000,
+                "interval": "1m"
               }
             }
           },
@@ -2972,7 +3066,7 @@
                     "lineWidth": 1,
                     "fillOpacity": 0,
                     "showPoints": "auto",
-                    "spanNulls": 60000,
+                    "spanNulls": false,
                     "axisPlacement": "auto"
                   }
                 },
@@ -2987,7 +3081,7 @@
         "kind": "Panel",
         "spec": {
           "title": "PS helm console · FWD thruster, lever speed",
-          "description": "",
+          "description": "A lever signal of 0 is no signal and is left out. A break in a line: no value received in that interval.",
           "links": [],
           "data": {
             "kind": "QueryGroup",
@@ -3009,7 +3103,7 @@
                         "pluginVersion": "2.1.4",
                         "queryType": "table",
                         "rawQuery": true,
-                        "rawSql": "SELECT date_bin('$__interval', timestamp, TIMESTAMP '1970-01-01') AS time,\n  avg((((thruster_lever_speed_signal__value / 327.0) - 50) * 2)) AS \"Lever speed setting [%]\"\nFROM public.marpower__150000_propulsion__pcs_fwd_pshelm\nWHERE $__timeFilter(timestamp) \nGROUP BY 1 ORDER BY 1"
+                        "rawSql": "WITH g AS (\n  SELECT unnest(generate_series(date_bin('$__interval', CAST($__fromTime AS TIMESTAMP), TIMESTAMP '1970-01-01'), CAST($__toTime AS TIMESTAMP), CAST(concat($__interval_ms, ' milliseconds') AS INTERVAL))) AS time\n),\nq AS (\nSELECT date_bin('$__interval', timestamp, TIMESTAMP '1970-01-01') AS time,\n  avg((((NULLIF(thruster_lever_speed_signal__value, 0) / 327.0) - 50) * 2)) AS \"Lever speed setting [%]\"\nFROM public.marpower__150000_propulsion__pcs_fwd_pshelm\nWHERE $__timeFilter(timestamp) \nGROUP BY 1\n),\nj AS (\n  SELECT g.time, q.\"Lever speed setting [%]\" FROM g LEFT JOIN q ON q.time = g.time\n),\nk AS (\n  SELECT time,\n  CASE WHEN time > CAST($__toTime AS TIMESTAMP) - CAST(concat($__interval_ms, ' milliseconds') AS INTERVAL) THEN coalesce(\"Lever speed setting [%]\", LAG(\"Lever speed setting [%]\") OVER (ORDER BY time)) WHEN time < CAST($__fromTime AS TIMESTAMP) THEN coalesce(\"Lever speed setting [%]\", LEAD(\"Lever speed setting [%]\") OVER (ORDER BY time)) ELSE \"Lever speed setting [%]\" END AS \"Lever speed setting [%]\"\n  FROM j\n)\nSELECT time, \"Lever speed setting [%]\" FROM k\nUNION ALL\nSELECT CAST($__toTime AS TIMESTAMP) AS time, last_value(\"Lever speed setting [%]\" ORDER BY time) AS \"Lever speed setting [%]\" FROM k\nORDER BY 1"
                       }
                     },
                     "refId": "A",
@@ -3019,7 +3113,8 @@
               ],
               "transformations": [],
               "queryOptions": {
-                "maxDataPoints": 1000
+                "maxDataPoints": 1000,
+                "interval": "1m"
               }
             }
           },
@@ -3061,7 +3156,7 @@
                     "lineWidth": 1,
                     "fillOpacity": 0,
                     "showPoints": "auto",
-                    "spanNulls": 60000,
+                    "spanNulls": false,
                     "axisPlacement": "auto"
                   }
                 },
@@ -3076,7 +3171,7 @@
         "kind": "Panel",
         "spec": {
           "title": "SB helm console · AFT thruster, lever speed",
-          "description": "",
+          "description": "A lever signal of 0 is no signal and is left out. A break in a line: no value received in that interval.",
           "links": [],
           "data": {
             "kind": "QueryGroup",
@@ -3098,7 +3193,7 @@
                         "pluginVersion": "2.1.4",
                         "queryType": "table",
                         "rawQuery": true,
-                        "rawSql": "SELECT date_bin('$__interval', timestamp, TIMESTAMP '1970-01-01') AS time,\n  avg((((thruster_lever_speed_signal__value / 327.0) - 50) * 2)) AS \"Lever speed setting [%]\"\nFROM public.marpower__150000_propulsion__pcs_aft_sbhelm\nWHERE $__timeFilter(timestamp) \nGROUP BY 1 ORDER BY 1"
+                        "rawSql": "WITH g AS (\n  SELECT unnest(generate_series(date_bin('$__interval', CAST($__fromTime AS TIMESTAMP), TIMESTAMP '1970-01-01'), CAST($__toTime AS TIMESTAMP), CAST(concat($__interval_ms, ' milliseconds') AS INTERVAL))) AS time\n),\nq AS (\nSELECT date_bin('$__interval', timestamp, TIMESTAMP '1970-01-01') AS time,\n  avg((((NULLIF(thruster_lever_speed_signal__value, 0) / 327.0) - 50) * 2)) AS \"Lever speed setting [%]\"\nFROM public.marpower__150000_propulsion__pcs_aft_sbhelm\nWHERE $__timeFilter(timestamp) \nGROUP BY 1\n),\nj AS (\n  SELECT g.time, q.\"Lever speed setting [%]\" FROM g LEFT JOIN q ON q.time = g.time\n),\nk AS (\n  SELECT time,\n  CASE WHEN time > CAST($__toTime AS TIMESTAMP) - CAST(concat($__interval_ms, ' milliseconds') AS INTERVAL) THEN coalesce(\"Lever speed setting [%]\", LAG(\"Lever speed setting [%]\") OVER (ORDER BY time)) WHEN time < CAST($__fromTime AS TIMESTAMP) THEN coalesce(\"Lever speed setting [%]\", LEAD(\"Lever speed setting [%]\") OVER (ORDER BY time)) ELSE \"Lever speed setting [%]\" END AS \"Lever speed setting [%]\"\n  FROM j\n)\nSELECT time, \"Lever speed setting [%]\" FROM k\nUNION ALL\nSELECT CAST($__toTime AS TIMESTAMP) AS time, last_value(\"Lever speed setting [%]\" ORDER BY time) AS \"Lever speed setting [%]\" FROM k\nORDER BY 1"
                       }
                     },
                     "refId": "A",
@@ -3108,7 +3203,8 @@
               ],
               "transformations": [],
               "queryOptions": {
-                "maxDataPoints": 1000
+                "maxDataPoints": 1000,
+                "interval": "1m"
               }
             }
           },
@@ -3150,7 +3246,7 @@
                     "lineWidth": 1,
                     "fillOpacity": 0,
                     "showPoints": "auto",
-                    "spanNulls": 60000,
+                    "spanNulls": false,
                     "axisPlacement": "auto"
                   }
                 },
@@ -3165,7 +3261,7 @@
         "kind": "Panel",
         "spec": {
           "title": "SB helm console · FWD thruster, lever speed",
-          "description": "",
+          "description": "A lever signal of 0 is no signal and is left out. A break in a line: no value received in that interval.",
           "links": [],
           "data": {
             "kind": "QueryGroup",
@@ -3187,7 +3283,7 @@
                         "pluginVersion": "2.1.4",
                         "queryType": "table",
                         "rawQuery": true,
-                        "rawSql": "SELECT date_bin('$__interval', timestamp, TIMESTAMP '1970-01-01') AS time,\n  avg((((thruster_lever_speed_signal__value / 327.0) - 50) * 2)) AS \"Lever speed setting [%]\"\nFROM public.marpower__150000_propulsion__pcs_fwd_sbhelm\nWHERE $__timeFilter(timestamp) \nGROUP BY 1 ORDER BY 1"
+                        "rawSql": "WITH g AS (\n  SELECT unnest(generate_series(date_bin('$__interval', CAST($__fromTime AS TIMESTAMP), TIMESTAMP '1970-01-01'), CAST($__toTime AS TIMESTAMP), CAST(concat($__interval_ms, ' milliseconds') AS INTERVAL))) AS time\n),\nq AS (\nSELECT date_bin('$__interval', timestamp, TIMESTAMP '1970-01-01') AS time,\n  avg((((NULLIF(thruster_lever_speed_signal__value, 0) / 327.0) - 50) * 2)) AS \"Lever speed setting [%]\"\nFROM public.marpower__150000_propulsion__pcs_fwd_sbhelm\nWHERE $__timeFilter(timestamp) \nGROUP BY 1\n),\nj AS (\n  SELECT g.time, q.\"Lever speed setting [%]\" FROM g LEFT JOIN q ON q.time = g.time\n),\nk AS (\n  SELECT time,\n  CASE WHEN time > CAST($__toTime AS TIMESTAMP) - CAST(concat($__interval_ms, ' milliseconds') AS INTERVAL) THEN coalesce(\"Lever speed setting [%]\", LAG(\"Lever speed setting [%]\") OVER (ORDER BY time)) WHEN time < CAST($__fromTime AS TIMESTAMP) THEN coalesce(\"Lever speed setting [%]\", LEAD(\"Lever speed setting [%]\") OVER (ORDER BY time)) ELSE \"Lever speed setting [%]\" END AS \"Lever speed setting [%]\"\n  FROM j\n)\nSELECT time, \"Lever speed setting [%]\" FROM k\nUNION ALL\nSELECT CAST($__toTime AS TIMESTAMP) AS time, last_value(\"Lever speed setting [%]\" ORDER BY time) AS \"Lever speed setting [%]\" FROM k\nORDER BY 1"
                       }
                     },
                     "refId": "A",
@@ -3197,7 +3293,8 @@
               ],
               "transformations": [],
               "queryOptions": {
-                "maxDataPoints": 1000
+                "maxDataPoints": 1000,
+                "interval": "1m"
               }
             }
           },
@@ -3239,7 +3336,7 @@
                     "lineWidth": 1,
                     "fillOpacity": 0,
                     "showPoints": "auto",
-                    "spanNulls": 60000,
+                    "spanNulls": false,
                     "axisPlacement": "auto"
                   }
                 },
@@ -3253,7 +3350,7 @@
       "panel-23": {
         "kind": "Panel",
         "spec": {
-          "title": "",
+          "title": "Drives, latest",
           "links": [],
           "data": {
             "kind": "QueryGroup",
@@ -3264,48 +3361,18 @@
                   "spec": {
                     "query": {
                       "kind": "DataQuery",
-                      "group": "grafana-postgresql-datasource",
+                      "group": "info8fcc-greptimedb-datasource",
                       "version": "v0",
                       "datasource": {
                         "name": "${datasource}"
                       },
                       "spec": {
-                        "dataset": "dev",
-                        "editorMode": "code",
                         "editorType": "sql",
                         "format": 1,
-                        "meta": {
-                          "builderOptions": {
-                            "columns": [],
-                            "database": "",
-                            "limit": 1000,
-                            "meta": {},
-                            "mode": "list",
-                            "queryType": "table",
-                            "table": ""
-                          }
-                        },
                         "pluginVersion": "2.1.4",
                         "queryType": "table",
                         "rawQuery": true,
-                        "rawSql": "WITH aft1 AS (\r\n  SELECT\r\n    timestamp AS time,\r\n    speed__value AS speed,\r\n    torque__value AS torque,\r\n    speed_or_torque_setpoint__value as torque_setpoint,\r\n    power__value AS \"power\",\r\n    temp_igbt__value AS igbt_temp,\r\n    temp_power_stage__value AS power_stage_temp\r\n  FROM public.marpower__150000_propulsion__pcs_aft_ara1\r\n  WHERE '${aft_fwd}' = 'AFT' AND timestamp > now() - INTERVAL '$live_window'\r\n  ORDER BY timestamp DESC\r\n  LIMIT 1\r\n),\r\naft2 AS (\r\n  SELECT\r\n    timestamp AS time,\r\n    speed__value AS speed,\r\n    torque__value AS torque,\r\n    speed_or_torque_setpoint__value as torque_setpoint,\r\n    power__value AS \"power\",\r\n    temp_igbt__value AS igbt_temp,\r\n    temp_power_stage__value AS power_stage_temp\r\n  FROM public.marpower__150000_propulsion__pcs_aft_ara2\r\n  WHERE '${aft_fwd}' = 'AFT' AND timestamp > now() - INTERVAL '$live_window'\r\n  ORDER BY timestamp DESC\r\n  LIMIT 1\r\n),\r\naft_torque AS (\r\n  SELECT\r\n    shear_beam_calculated__value AS torque\r\n  FROM public.marpower__150000_propulsion__pcs_aft\r\n  WHERE '${aft_fwd}' = 'AFT' AND timestamp > now() - INTERVAL '$live_window'\r\n  ORDER BY timestamp DESC\r\n  LIMIT 1\r\n),\r\nfwd1 AS (\r\n  SELECT\r\n    timestamp AS time,\r\n    speed__value AS speed,\r\n    torque__value AS torque,\r\n    speed_or_torque_setpoint__value as torque_setpoint,\r\n    power__value AS \"power\",\r\n    temp_igbt__value AS igbt_temp,\r\n    temp_power_stage__value AS power_stage_temp\r\n  FROM public.marpower__150000_propulsion__pcs_fwd_ara1\r\n  WHERE '${aft_fwd}' = 'FWD' AND timestamp > now() - INTERVAL '$live_window'\r\n  ORDER BY timestamp DESC\r\n  LIMIT 1\r\n),\r\nfwd2 AS (\r\n  SELECT\r\n    timestamp AS time,\r\n    speed__value AS speed,\r\n    torque__value AS torque,\r\n    speed_or_torque_setpoint__value as torque_setpoint,\r\n    power__value AS \"power\",\r\n    temp_igbt__value AS igbt_temp,\r\n    temp_power_stage__value AS power_stage_temp\r\n  FROM public.marpower__150000_propulsion__pcs_fwd_ara2\r\n  WHERE '${aft_fwd}' = 'FWD' AND timestamp > now() - INTERVAL '$live_window'\r\n  ORDER BY timestamp DESC\r\n  LIMIT 1\r\n),\r\nfwd_torque AS (\r\n  SELECT\r\n    shear_beam_calculated__value AS torque\r\n  FROM public.marpower__150000_propulsion__pcs_fwd\r\n  WHERE '${aft_fwd}' = 'FWD' AND timestamp > now() - INTERVAL '$live_window'\r\n  ORDER BY timestamp DESC\r\n  LIMIT 1\r\n)\nSELECT q.*, to_unixtime(now()) - to_unixtime(q.time) AS \"Updated\" FROM (\nSELECT\r\n  aft1.time,\r\n  'Aradex 1' AS device,\r\n  aft1.speed,\r\n  aft1.torque AS aradex_torque,\r\n  aft_torque.torque AS measured_torque,\r\n  aft1.torque_setpoint,\r\n  aft1.power_stage_temp,\r\n  aft1.igbt_temp,\r\n  aft1.\"power\"\r\nFROM aft1, aft_torque\r\n\r\nUNION ALL\r\n\r\nSELECT\r\n  aft2.time,\r\n  'Aradex 2' AS device,\r\n  aft2.speed,\r\n  aft2.torque AS aradex_torque,\r\n  aft_torque.torque AS measured_torque,\r\n  aft2.torque_setpoint,\r\n  aft2.power_stage_temp,\r\n  aft2.igbt_temp,\r\n  aft2.\"power\"\r\nFROM aft2, aft_torque\r\n\r\nUNION ALL\r\n\r\nSELECT\r\n  fwd1.time,\r\n  'Aradex 1' AS device,\r\n  fwd1.speed,\r\n  fwd1.torque AS aradex_torque,\r\n  fwd_torque.torque AS measured_torque,\r\n  fwd1.torque_setpoint,\r\n  fwd1.power_stage_temp,\r\n  fwd1.igbt_temp,\r\n  fwd1.\"power\"\r\nFROM fwd1, fwd_torque\r\n\r\nUNION ALL\r\n\r\nSELECT\r\n  fwd2.time,\r\n  'Aradex 2' AS device,\r\n  fwd2.speed,\r\n  fwd2.torque AS aradex_torque,\r\n  fwd_torque.torque AS measured_torque,\r\n  fwd2.torque_setpoint,\r\n  fwd2.power_stage_temp,\r\n  fwd2.igbt_temp,\r\n  fwd2.\"power\"\r\nFROM fwd2, fwd_torque\r\n\r\nORDER BY device\n) q",
-                        "sql": {
-                          "columns": [
-                            {
-                              "parameters": [],
-                              "type": "function"
-                            }
-                          ],
-                          "groupBy": [
-                            {
-                              "property": {
-                                "type": "string"
-                              },
-                              "type": "groupBy"
-                            }
-                          ],
-                          "limit": 50
-                        }
+                        "rawSql": "WITH aft1 AS (\r\n  SELECT\r\n    timestamp AS time,\r\n    speed__value AS speed,\r\n    torque__value * 100 AS torque,\r\n    speed_or_torque_setpoint__value as torque_setpoint,\r\n    power__value AS \"power\",\r\n    NULLIF(NULLIF(temp_igbt__value, 199), 198) AS igbt_temp,\r\n    NULLIF(NULLIF(temp_power_stage__value, 199), 198) AS power_stage_temp\r\n  FROM public.marpower__150000_propulsion__pcs_aft_ara1\r\n  WHERE '${aft_fwd}' = 'AFT' AND timestamp > now() - INTERVAL '$live_window'\r\n  ORDER BY timestamp DESC\r\n  LIMIT 1\r\n),\r\naft2 AS (\r\n  SELECT\r\n    timestamp AS time,\r\n    speed__value AS speed,\r\n    torque__value * 100 AS torque,\r\n    speed_or_torque_setpoint__value as torque_setpoint,\r\n    power__value AS \"power\",\r\n    NULLIF(NULLIF(temp_igbt__value, 199), 198) AS igbt_temp,\r\n    NULLIF(NULLIF(temp_power_stage__value, 199), 198) AS power_stage_temp\r\n  FROM public.marpower__150000_propulsion__pcs_aft_ara2\r\n  WHERE '${aft_fwd}' = 'AFT' AND timestamp > now() - INTERVAL '$live_window'\r\n  ORDER BY timestamp DESC\r\n  LIMIT 1\r\n),\r\naft_torque AS (\r\n  SELECT\r\n    shear_beam_calculated__value AS torque\r\n  FROM public.marpower__150000_propulsion__pcs_aft\r\n  WHERE '${aft_fwd}' = 'AFT' AND timestamp > now() - INTERVAL '$live_window'\r\n  ORDER BY timestamp DESC\r\n  LIMIT 1\r\n),\r\nfwd1 AS (\r\n  SELECT\r\n    timestamp AS time,\r\n    speed__value AS speed,\r\n    torque__value * 100 AS torque,\r\n    speed_or_torque_setpoint__value as torque_setpoint,\r\n    power__value AS \"power\",\r\n    NULLIF(NULLIF(temp_igbt__value, 199), 198) AS igbt_temp,\r\n    NULLIF(NULLIF(temp_power_stage__value, 199), 198) AS power_stage_temp\r\n  FROM public.marpower__150000_propulsion__pcs_fwd_ara1\r\n  WHERE '${aft_fwd}' = 'FWD' AND timestamp > now() - INTERVAL '$live_window'\r\n  ORDER BY timestamp DESC\r\n  LIMIT 1\r\n),\r\nfwd2 AS (\r\n  SELECT\r\n    timestamp AS time,\r\n    speed__value AS speed,\r\n    torque__value * 100 AS torque,\r\n    speed_or_torque_setpoint__value as torque_setpoint,\r\n    power__value AS \"power\",\r\n    NULLIF(NULLIF(temp_igbt__value, 199), 198) AS igbt_temp,\r\n    NULLIF(NULLIF(temp_power_stage__value, 199), 198) AS power_stage_temp\r\n  FROM public.marpower__150000_propulsion__pcs_fwd_ara2\r\n  WHERE '${aft_fwd}' = 'FWD' AND timestamp > now() - INTERVAL '$live_window'\r\n  ORDER BY timestamp DESC\r\n  LIMIT 1\r\n),\r\nfwd_torque AS (\r\n  SELECT\r\n    shear_beam_calculated__value AS torque\r\n  FROM public.marpower__150000_propulsion__pcs_fwd\r\n  WHERE '${aft_fwd}' = 'FWD' AND timestamp > now() - INTERVAL '$live_window'\r\n  ORDER BY timestamp DESC\r\n  LIMIT 1\r\n)\nSELECT q.*, to_unixtime(now()) - to_unixtime(q.time) AS \"Updated\" FROM (\nSELECT\r\n  aft1.time,\r\n  'Aradex 1' AS device,\r\n  aft1.speed,\r\n  aft1.torque AS aradex_torque,\r\n  aft_torque.torque AS measured_torque,\r\n  aft1.torque_setpoint,\r\n  aft1.power_stage_temp,\r\n  aft1.igbt_temp,\r\n  aft1.\"power\"\r\nFROM aft1, aft_torque\r\n\r\nUNION ALL\r\n\r\nSELECT\r\n  aft2.time,\r\n  'Aradex 2' AS device,\r\n  aft2.speed,\r\n  aft2.torque AS aradex_torque,\r\n  aft_torque.torque AS measured_torque,\r\n  aft2.torque_setpoint,\r\n  aft2.power_stage_temp,\r\n  aft2.igbt_temp,\r\n  aft2.\"power\"\r\nFROM aft2, aft_torque\r\n\r\nUNION ALL\r\n\r\nSELECT\r\n  fwd1.time,\r\n  'Aradex 1' AS device,\r\n  fwd1.speed,\r\n  fwd1.torque AS aradex_torque,\r\n  fwd_torque.torque AS measured_torque,\r\n  fwd1.torque_setpoint,\r\n  fwd1.power_stage_temp,\r\n  fwd1.igbt_temp,\r\n  fwd1.\"power\"\r\nFROM fwd1, fwd_torque\r\n\r\nUNION ALL\r\n\r\nSELECT\r\n  fwd2.time,\r\n  'Aradex 2' AS device,\r\n  fwd2.speed,\r\n  fwd2.torque AS aradex_torque,\r\n  fwd_torque.torque AS measured_torque,\r\n  fwd2.torque_setpoint,\r\n  fwd2.power_stage_temp,\r\n  fwd2.igbt_temp,\r\n  fwd2.\"power\"\r\nFROM fwd2, fwd_torque\r\n\r\nORDER BY device\n) q"
                       }
                     },
                     "refId": "A",
@@ -3422,7 +3489,7 @@
                     "properties": [
                       {
                         "id": "unit",
-                        "value": "Q/rpm²"
+                        "value": "none"
                       }
                     ]
                   },
@@ -3532,7 +3599,7 @@
               }
             }
           },
-          "description": "The latest value within the live window ($live_window), independent of the selected time range; empty when nothing was published in that window. Updated: seconds since the latest message.",
+          "description": "The latest value within the live window ($live_window), independent of the selected time range; empty when nothing was published in that window. Updated: seconds since the latest message. Torque setpoint is the drive's speed-or-torque mode flag, not a torque. Aradex torque ×100 (suspected).",
           "id": 23
         }
       },
@@ -3572,7 +3639,7 @@
                         },
                         "pluginVersion": "2.1.4",
                         "queryType": "table",
-                        "rawSql": "SELECT\r\n  timestamp AS time,\r\n  speed__value AS aradex1_speed\r\nFROM public.marpower__150000_propulsion__pcs_aft_ara1\r\nWHERE '${aft_fwd}' = 'AFT' AND $__timeFilter(timestamp)\r\n\r\nUNION ALL\r\n\r\nSELECT\r\n  timestamp AS time,\r\n  speed__value AS aradex1_speed\r\nFROM public.marpower__150000_propulsion__pcs_fwd_ara1\r\nWHERE '${aft_fwd}' = 'FWD' AND $__timeFilter(timestamp);"
+                        "rawSql": "WITH g AS (\n  SELECT unnest(generate_series(date_bin('$__interval', CAST($__fromTime AS TIMESTAMP), TIMESTAMP '1970-01-01'), CAST($__toTime AS TIMESTAMP), CAST(concat($__interval_ms, ' milliseconds') AS INTERVAL))) AS time\n),\nq AS (\nSELECT time, avg(aradex1_speed) AS aradex1_speed\nFROM (\nSELECT\n  date_bin('$__interval', timestamp, TIMESTAMP '1970-01-01') AS time,\n  speed__value AS aradex1_speed\nFROM public.marpower__150000_propulsion__pcs_aft_ara1\nWHERE '${aft_fwd}' = 'AFT' AND $__timeFilter(timestamp)\n\nUNION ALL\n\nSELECT\n  date_bin('$__interval', timestamp, TIMESTAMP '1970-01-01') AS time,\n  speed__value AS aradex1_speed\nFROM public.marpower__150000_propulsion__pcs_fwd_ara1\nWHERE '${aft_fwd}' = 'FWD' AND $__timeFilter(timestamp)\n) u\nGROUP BY 1\n),\nj AS (\n  SELECT g.time, q.aradex1_speed FROM g LEFT JOIN q ON q.time = g.time\n),\nk AS (\n  SELECT time,\n  CASE WHEN time > CAST($__toTime AS TIMESTAMP) - CAST(concat($__interval_ms, ' milliseconds') AS INTERVAL) THEN coalesce(aradex1_speed, LAG(aradex1_speed) OVER (ORDER BY time)) WHEN time < CAST($__fromTime AS TIMESTAMP) THEN coalesce(aradex1_speed, LEAD(aradex1_speed) OVER (ORDER BY time)) ELSE aradex1_speed END AS aradex1_speed\n  FROM j\n)\nSELECT time, aradex1_speed FROM k\nUNION ALL\nSELECT CAST($__toTime AS TIMESTAMP) AS time, last_value(aradex1_speed ORDER BY time) AS aradex1_speed FROM k\nORDER BY 1"
                       }
                     },
                     "refId": "A",
@@ -3605,7 +3672,7 @@
                         },
                         "pluginVersion": "2.1.4",
                         "queryType": "table",
-                        "rawSql": "SELECT\r\n  timestamp AS time,\r\n  speed__value AS aradex2_speed\r\nFROM public.marpower__150000_propulsion__pcs_aft_ara2\r\nWHERE '${aft_fwd}' = 'AFT' AND $__timeFilter(timestamp)\r\n\r\nUNION ALL\r\n\r\nSELECT\r\n  timestamp AS time,\r\n  speed__value AS aradex2_speed\r\nFROM public.marpower__150000_propulsion__pcs_fwd_ara2\r\nWHERE '${aft_fwd}' = 'FWD' AND $__timeFilter(timestamp);"
+                        "rawSql": "WITH g AS (\n  SELECT unnest(generate_series(date_bin('$__interval', CAST($__fromTime AS TIMESTAMP), TIMESTAMP '1970-01-01'), CAST($__toTime AS TIMESTAMP), CAST(concat($__interval_ms, ' milliseconds') AS INTERVAL))) AS time\n),\nq AS (\nSELECT time, avg(aradex2_speed) AS aradex2_speed\nFROM (\nSELECT\n  date_bin('$__interval', timestamp, TIMESTAMP '1970-01-01') AS time,\n  speed__value AS aradex2_speed\nFROM public.marpower__150000_propulsion__pcs_aft_ara2\nWHERE '${aft_fwd}' = 'AFT' AND $__timeFilter(timestamp)\n\nUNION ALL\n\nSELECT\n  date_bin('$__interval', timestamp, TIMESTAMP '1970-01-01') AS time,\n  speed__value AS aradex2_speed\nFROM public.marpower__150000_propulsion__pcs_fwd_ara2\nWHERE '${aft_fwd}' = 'FWD' AND $__timeFilter(timestamp)\n) u\nGROUP BY 1\n),\nj AS (\n  SELECT g.time, q.aradex2_speed FROM g LEFT JOIN q ON q.time = g.time\n),\nk AS (\n  SELECT time,\n  CASE WHEN time > CAST($__toTime AS TIMESTAMP) - CAST(concat($__interval_ms, ' milliseconds') AS INTERVAL) THEN coalesce(aradex2_speed, LAG(aradex2_speed) OVER (ORDER BY time)) WHEN time < CAST($__fromTime AS TIMESTAMP) THEN coalesce(aradex2_speed, LEAD(aradex2_speed) OVER (ORDER BY time)) ELSE aradex2_speed END AS aradex2_speed\n  FROM j\n)\nSELECT time, aradex2_speed FROM k\nUNION ALL\nSELECT CAST($__toTime AS TIMESTAMP) AS time, last_value(aradex2_speed ORDER BY time) AS aradex2_speed FROM k\nORDER BY 1"
                       }
                     },
                     "refId": "B",
@@ -3632,7 +3699,9 @@
                   }
                 }
               ],
-              "queryOptions": {}
+              "queryOptions": {
+                "interval": "1m"
+              }
             }
           },
           "vizConfig": {
@@ -3710,7 +3779,8 @@
                 "overrides": []
               }
             }
-          }
+          },
+          "description": "A break in a line: no value received in that interval."
         }
       },
       "panel-25": {
@@ -3728,48 +3798,18 @@
                   "spec": {
                     "query": {
                       "kind": "DataQuery",
-                      "group": "grafana-postgresql-datasource",
+                      "group": "info8fcc-greptimedb-datasource",
                       "version": "v0",
                       "datasource": {
                         "name": "${datasource}"
                       },
                       "spec": {
-                        "dataset": "dev",
-                        "editorMode": "code",
                         "editorType": "sql",
                         "format": 1,
-                        "meta": {
-                          "builderOptions": {
-                            "columns": [],
-                            "database": "",
-                            "limit": 1000,
-                            "meta": {},
-                            "mode": "list",
-                            "queryType": "table",
-                            "table": ""
-                          }
-                        },
                         "pluginVersion": "2.1.4",
                         "queryType": "table",
                         "rawQuery": true,
-                        "rawSql": "SELECT\r\n  timestamp AS time,\r\n  torque__value AS aradex1_torque\r\nFROM public.marpower__150000_propulsion__pcs_aft_ara1\r\nWHERE '${aft_fwd}' = 'AFT' AND $__timeFilter(timestamp)\r\n\r\nUNION ALL\r\n\r\nSELECT\r\n  timestamp AS time,\r\n  torque__value AS aradex1_torque\r\nFROM public.marpower__150000_propulsion__pcs_fwd_ara1\r\nWHERE '${aft_fwd}' = 'FWD' AND $__timeFilter(timestamp);",
-                        "sql": {
-                          "columns": [
-                            {
-                              "parameters": [],
-                              "type": "function"
-                            }
-                          ],
-                          "groupBy": [
-                            {
-                              "property": {
-                                "type": "string"
-                              },
-                              "type": "groupBy"
-                            }
-                          ],
-                          "limit": 50
-                        }
+                        "rawSql": "WITH g AS (\n  SELECT unnest(generate_series(date_bin('$__interval', CAST($__fromTime AS TIMESTAMP), TIMESTAMP '1970-01-01'), CAST($__toTime AS TIMESTAMP), CAST(concat($__interval_ms, ' milliseconds') AS INTERVAL))) AS time\n),\nq AS (\nSELECT time, avg(aradex1_torque) AS aradex1_torque\nFROM (\nSELECT\n  date_bin('$__interval', timestamp, TIMESTAMP '1970-01-01') AS time,\n  torque__value * 100 AS aradex1_torque\nFROM public.marpower__150000_propulsion__pcs_aft_ara1\nWHERE '${aft_fwd}' = 'AFT' AND $__timeFilter(timestamp)\n\nUNION ALL\n\nSELECT\n  date_bin('$__interval', timestamp, TIMESTAMP '1970-01-01') AS time,\n  torque__value * 100 AS aradex1_torque\nFROM public.marpower__150000_propulsion__pcs_fwd_ara1\nWHERE '${aft_fwd}' = 'FWD' AND $__timeFilter(timestamp)\n) u\nGROUP BY 1\n),\nj AS (\n  SELECT g.time, q.aradex1_torque FROM g LEFT JOIN q ON q.time = g.time\n),\nk AS (\n  SELECT time,\n  CASE WHEN time > CAST($__toTime AS TIMESTAMP) - CAST(concat($__interval_ms, ' milliseconds') AS INTERVAL) THEN coalesce(aradex1_torque, LAG(aradex1_torque) OVER (ORDER BY time)) WHEN time < CAST($__fromTime AS TIMESTAMP) THEN coalesce(aradex1_torque, LEAD(aradex1_torque) OVER (ORDER BY time)) ELSE aradex1_torque END AS aradex1_torque\n  FROM j\n)\nSELECT time, aradex1_torque FROM k\nUNION ALL\nSELECT CAST($__toTime AS TIMESTAMP) AS time, last_value(aradex1_torque ORDER BY time) AS aradex1_torque FROM k\nORDER BY 1"
                       }
                     },
                     "refId": "A",
@@ -3802,7 +3842,7 @@
                         },
                         "pluginVersion": "2.1.4",
                         "queryType": "table",
-                        "rawSql": "SELECT\r\n  timestamp AS time,\r\n  torque__value AS aradex2_torque\r\nFROM public.marpower__150000_propulsion__pcs_aft_ara2\r\nWHERE '${aft_fwd}' = 'AFT' AND $__timeFilter(timestamp)\r\n\r\nUNION ALL\r\n\r\nSELECT\r\n  timestamp AS time,\r\n  torque__value AS aradex2_torque\r\nFROM public.marpower__150000_propulsion__pcs_fwd_ara2\r\nWHERE '${aft_fwd}' = 'FWD' AND $__timeFilter(timestamp);"
+                        "rawSql": "WITH g AS (\n  SELECT unnest(generate_series(date_bin('$__interval', CAST($__fromTime AS TIMESTAMP), TIMESTAMP '1970-01-01'), CAST($__toTime AS TIMESTAMP), CAST(concat($__interval_ms, ' milliseconds') AS INTERVAL))) AS time\n),\nq AS (\nSELECT time, avg(aradex2_torque) AS aradex2_torque\nFROM (\nSELECT\n  date_bin('$__interval', timestamp, TIMESTAMP '1970-01-01') AS time,\n  torque__value * 100 AS aradex2_torque\nFROM public.marpower__150000_propulsion__pcs_aft_ara2\nWHERE '${aft_fwd}' = 'AFT' AND $__timeFilter(timestamp)\n\nUNION ALL\n\nSELECT\n  date_bin('$__interval', timestamp, TIMESTAMP '1970-01-01') AS time,\n  torque__value * 100 AS aradex2_torque\nFROM public.marpower__150000_propulsion__pcs_fwd_ara2\nWHERE '${aft_fwd}' = 'FWD' AND $__timeFilter(timestamp)\n) u\nGROUP BY 1\n),\nj AS (\n  SELECT g.time, q.aradex2_torque FROM g LEFT JOIN q ON q.time = g.time\n),\nk AS (\n  SELECT time,\n  CASE WHEN time > CAST($__toTime AS TIMESTAMP) - CAST(concat($__interval_ms, ' milliseconds') AS INTERVAL) THEN coalesce(aradex2_torque, LAG(aradex2_torque) OVER (ORDER BY time)) WHEN time < CAST($__fromTime AS TIMESTAMP) THEN coalesce(aradex2_torque, LEAD(aradex2_torque) OVER (ORDER BY time)) ELSE aradex2_torque END AS aradex2_torque\n  FROM j\n)\nSELECT time, aradex2_torque FROM k\nUNION ALL\nSELECT CAST($__toTime AS TIMESTAMP) AS time, last_value(aradex2_torque ORDER BY time) AS aradex2_torque FROM k\nORDER BY 1"
                       }
                     },
                     "refId": "B",
@@ -3835,7 +3875,7 @@
                         },
                         "pluginVersion": "2.1.4",
                         "queryType": "table",
-                        "rawSql": "SELECT\r\n  timestamp AS time,\r\n  shear_beam_calculated__value AS measured_torque\r\nFROM public.marpower__150000_propulsion__pcs_aft\r\nWHERE '${aft_fwd}' = 'AFT' AND $__timeFilter(timestamp)\r\n\r\nUNION ALL\r\n\r\nSELECT\r\n  timestamp AS time,\r\n  shear_beam_calculated__value AS measured_torque\r\nFROM public.marpower__150000_propulsion__pcs_fwd\r\nWHERE '${aft_fwd}' = 'FWD' AND $__timeFilter(timestamp);"
+                        "rawSql": "WITH g AS (\n  SELECT unnest(generate_series(date_bin('$__interval', CAST($__fromTime AS TIMESTAMP), TIMESTAMP '1970-01-01'), CAST($__toTime AS TIMESTAMP), CAST(concat($__interval_ms, ' milliseconds') AS INTERVAL))) AS time\n),\nq AS (\nSELECT time, avg(measured_torque) AS measured_torque\nFROM (\nSELECT\n  date_bin('$__interval', timestamp, TIMESTAMP '1970-01-01') AS time,\n  shear_beam_calculated__value AS measured_torque\nFROM public.marpower__150000_propulsion__pcs_aft\nWHERE '${aft_fwd}' = 'AFT' AND $__timeFilter(timestamp)\n\nUNION ALL\n\nSELECT\n  date_bin('$__interval', timestamp, TIMESTAMP '1970-01-01') AS time,\n  shear_beam_calculated__value AS measured_torque\nFROM public.marpower__150000_propulsion__pcs_fwd\nWHERE '${aft_fwd}' = 'FWD' AND $__timeFilter(timestamp)\n) u\nGROUP BY 1\n),\nj AS (\n  SELECT g.time, q.measured_torque FROM g LEFT JOIN q ON q.time = g.time\n),\nk AS (\n  SELECT time,\n  CASE WHEN time > CAST($__toTime AS TIMESTAMP) - CAST(concat($__interval_ms, ' milliseconds') AS INTERVAL) THEN coalesce(measured_torque, LAG(measured_torque) OVER (ORDER BY time)) WHEN time < CAST($__fromTime AS TIMESTAMP) THEN coalesce(measured_torque, LEAD(measured_torque) OVER (ORDER BY time)) ELSE measured_torque END AS measured_torque\n  FROM j\n)\nSELECT time, measured_torque FROM k\nUNION ALL\nSELECT CAST($__toTime AS TIMESTAMP) AS time, last_value(measured_torque ORDER BY time) AS measured_torque FROM k\nORDER BY 1"
                       }
                     },
                     "refId": "C",
@@ -3863,7 +3903,9 @@
                   }
                 }
               ],
-              "queryOptions": {}
+              "queryOptions": {
+                "interval": "1m"
+              }
             }
           },
           "vizConfig": {
@@ -3941,7 +3983,8 @@
                 "overrides": []
               }
             }
-          }
+          },
+          "description": "Aradex torque ×100: the PCS Modbus RTU interface R1.6 gives Nm, but the register reads ~100× too low for the drive power (suspected). A break in a line: no value received in that interval."
         }
       },
       "panel-26": {
@@ -3959,48 +4002,18 @@
                   "spec": {
                     "query": {
                       "kind": "DataQuery",
-                      "group": "grafana-postgresql-datasource",
+                      "group": "info8fcc-greptimedb-datasource",
                       "version": "v0",
                       "datasource": {
                         "name": "${datasource}"
                       },
                       "spec": {
-                        "dataset": "dev",
-                        "editorMode": "code",
                         "editorType": "sql",
                         "format": 1,
-                        "meta": {
-                          "builderOptions": {
-                            "columns": [],
-                            "database": "",
-                            "limit": 1000,
-                            "meta": {},
-                            "mode": "list",
-                            "queryType": "table",
-                            "table": ""
-                          }
-                        },
                         "pluginVersion": "2.1.4",
                         "queryType": "table",
                         "rawQuery": true,
-                        "rawSql": "SELECT\r\n  timestamp AS time,\r\n  power__value AS aradex1_power\r\nFROM public.marpower__150000_propulsion__pcs_aft_ara1\r\nWHERE '${aft_fwd}' = 'AFT' AND $__timeFilter(timestamp)\r\n\r\nUNION ALL\r\n\r\nSELECT\r\n  timestamp AS time,\r\n  power__value AS aradex1_power\r\nFROM public.marpower__150000_propulsion__pcs_fwd_ara1\r\nWHERE '${aft_fwd}' = 'FWD' AND $__timeFilter(timestamp);",
-                        "sql": {
-                          "columns": [
-                            {
-                              "parameters": [],
-                              "type": "function"
-                            }
-                          ],
-                          "groupBy": [
-                            {
-                              "property": {
-                                "type": "string"
-                              },
-                              "type": "groupBy"
-                            }
-                          ],
-                          "limit": 50
-                        }
+                        "rawSql": "WITH g AS (\n  SELECT unnest(generate_series(date_bin('$__interval', CAST($__fromTime AS TIMESTAMP), TIMESTAMP '1970-01-01'), CAST($__toTime AS TIMESTAMP), CAST(concat($__interval_ms, ' milliseconds') AS INTERVAL))) AS time\n),\nq AS (\nSELECT time, avg(aradex1_power) AS aradex1_power\nFROM (\nSELECT\n  date_bin('$__interval', timestamp, TIMESTAMP '1970-01-01') AS time,\n  power__value AS aradex1_power\nFROM public.marpower__150000_propulsion__pcs_aft_ara1\nWHERE '${aft_fwd}' = 'AFT' AND $__timeFilter(timestamp)\n\nUNION ALL\n\nSELECT\n  date_bin('$__interval', timestamp, TIMESTAMP '1970-01-01') AS time,\n  power__value AS aradex1_power\nFROM public.marpower__150000_propulsion__pcs_fwd_ara1\nWHERE '${aft_fwd}' = 'FWD' AND $__timeFilter(timestamp)\n) u\nGROUP BY 1\n),\nj AS (\n  SELECT g.time, q.aradex1_power FROM g LEFT JOIN q ON q.time = g.time\n),\nk AS (\n  SELECT time,\n  CASE WHEN time > CAST($__toTime AS TIMESTAMP) - CAST(concat($__interval_ms, ' milliseconds') AS INTERVAL) THEN coalesce(aradex1_power, LAG(aradex1_power) OVER (ORDER BY time)) WHEN time < CAST($__fromTime AS TIMESTAMP) THEN coalesce(aradex1_power, LEAD(aradex1_power) OVER (ORDER BY time)) ELSE aradex1_power END AS aradex1_power\n  FROM j\n)\nSELECT time, aradex1_power FROM k\nUNION ALL\nSELECT CAST($__toTime AS TIMESTAMP) AS time, last_value(aradex1_power ORDER BY time) AS aradex1_power FROM k\nORDER BY 1"
                       }
                     },
                     "refId": "A",
@@ -4033,7 +4046,7 @@
                         },
                         "pluginVersion": "2.1.4",
                         "queryType": "table",
-                        "rawSql": "SELECT\r\n  timestamp AS time,\r\n  power__value AS aradex2_power\r\nFROM public.marpower__150000_propulsion__pcs_aft_ara2\r\nWHERE '${aft_fwd}' = 'AFT' AND $__timeFilter(timestamp)\r\n\r\nUNION ALL\r\n\r\nSELECT\r\n  timestamp AS time,\r\n  power__value AS aradex2_power\r\nFROM public.marpower__150000_propulsion__pcs_fwd_ara2\r\nWHERE '${aft_fwd}' = 'FWD' AND $__timeFilter(timestamp);"
+                        "rawSql": "WITH g AS (\n  SELECT unnest(generate_series(date_bin('$__interval', CAST($__fromTime AS TIMESTAMP), TIMESTAMP '1970-01-01'), CAST($__toTime AS TIMESTAMP), CAST(concat($__interval_ms, ' milliseconds') AS INTERVAL))) AS time\n),\nq AS (\nSELECT time, avg(aradex2_power) AS aradex2_power\nFROM (\nSELECT\n  date_bin('$__interval', timestamp, TIMESTAMP '1970-01-01') AS time,\n  power__value AS aradex2_power\nFROM public.marpower__150000_propulsion__pcs_aft_ara2\nWHERE '${aft_fwd}' = 'AFT' AND $__timeFilter(timestamp)\n\nUNION ALL\n\nSELECT\n  date_bin('$__interval', timestamp, TIMESTAMP '1970-01-01') AS time,\n  power__value AS aradex2_power\nFROM public.marpower__150000_propulsion__pcs_fwd_ara2\nWHERE '${aft_fwd}' = 'FWD' AND $__timeFilter(timestamp)\n) u\nGROUP BY 1\n),\nj AS (\n  SELECT g.time, q.aradex2_power FROM g LEFT JOIN q ON q.time = g.time\n),\nk AS (\n  SELECT time,\n  CASE WHEN time > CAST($__toTime AS TIMESTAMP) - CAST(concat($__interval_ms, ' milliseconds') AS INTERVAL) THEN coalesce(aradex2_power, LAG(aradex2_power) OVER (ORDER BY time)) WHEN time < CAST($__fromTime AS TIMESTAMP) THEN coalesce(aradex2_power, LEAD(aradex2_power) OVER (ORDER BY time)) ELSE aradex2_power END AS aradex2_power\n  FROM j\n)\nSELECT time, aradex2_power FROM k\nUNION ALL\nSELECT CAST($__toTime AS TIMESTAMP) AS time, last_value(aradex2_power ORDER BY time) AS aradex2_power FROM k\nORDER BY 1"
                       }
                     },
                     "refId": "B",
@@ -4072,7 +4085,9 @@
                   }
                 }
               ],
-              "queryOptions": {}
+              "queryOptions": {
+                "interval": "1m"
+              }
             }
           },
           "vizConfig": {
@@ -4151,14 +4166,15 @@
                 "overrides": []
               }
             }
-          }
+          },
+          "description": "A break in a line: no value received in that interval."
         }
       },
       "panel-27": {
         "kind": "Panel",
         "spec": {
           "title": "Oil cooling",
-          "description": "Thruster oil cooling water, from the heat system. For the selected thruster ($aft_fwd).",
+          "description": "Thruster oil cooling water, from the heat system. For the selected thruster ($aft_fwd). A break in a line: no value received in that interval.",
           "links": [],
           "data": {
             "kind": "QueryGroup",
@@ -4180,7 +4196,7 @@
                         "pluginVersion": "2.1.4",
                         "queryType": "table",
                         "rawQuery": true,
-                        "rawSql": "SELECT date_bin('$__interval', timestamp, TIMESTAMP '1970-01-01') AS time, avg(temperature__value) AS \"Supply\"\nFROM public.marpower__thrs__temperatures\nWHERE '${aft_fwd}' = 'AFT' AND $__timeFilter(timestamp) AND topic = 'marpower/500000-thrs/thrusters/thrusters-temperature-supply'\nGROUP BY 1\nUNION ALL\nSELECT date_bin('$__interval', timestamp, TIMESTAMP '1970-01-01') AS time, avg(temperature__value) AS \"Supply\"\nFROM public.marpower__thrs__temperatures\nWHERE '${aft_fwd}' = 'FWD' AND $__timeFilter(timestamp) AND topic = 'marpower/500000-thrs/thrusters/thrusters-temperature-supply'\nGROUP BY 1\nORDER BY 1"
+                        "rawSql": "WITH g AS (\n  SELECT unnest(generate_series(date_bin('$__interval', CAST($__fromTime AS TIMESTAMP), TIMESTAMP '1970-01-01'), CAST($__toTime AS TIMESTAMP), CAST(concat($__interval_ms, ' milliseconds') AS INTERVAL))) AS time\n),\nq AS (\nSELECT date_bin('$__interval', timestamp, TIMESTAMP '1970-01-01') AS time, avg(temperature__value) AS \"Supply\"\nFROM public.marpower__thrs__temperatures\nWHERE '${aft_fwd}' = 'AFT' AND $__timeFilter(timestamp) AND topic = 'marpower/500000-thrs/thrusters/thrusters-temperature-supply'\nGROUP BY 1\nUNION ALL\nSELECT date_bin('$__interval', timestamp, TIMESTAMP '1970-01-01') AS time, avg(temperature__value) AS \"Supply\"\nFROM public.marpower__thrs__temperatures\nWHERE '${aft_fwd}' = 'FWD' AND $__timeFilter(timestamp) AND topic = 'marpower/500000-thrs/thrusters/thrusters-temperature-supply'\nGROUP BY 1\n),\nj AS (\n  SELECT g.time, q.\"Supply\" FROM g LEFT JOIN q ON q.time = g.time\n),\nk AS (\n  SELECT time,\n  CASE WHEN time > CAST($__toTime AS TIMESTAMP) - CAST(concat($__interval_ms, ' milliseconds') AS INTERVAL) THEN coalesce(\"Supply\", LAG(\"Supply\") OVER (ORDER BY time)) WHEN time < CAST($__fromTime AS TIMESTAMP) THEN coalesce(\"Supply\", LEAD(\"Supply\") OVER (ORDER BY time)) ELSE \"Supply\" END AS \"Supply\"\n  FROM j\n)\nSELECT time, \"Supply\" FROM k\nUNION ALL\nSELECT CAST($__toTime AS TIMESTAMP) AS time, last_value(\"Supply\" ORDER BY time) AS \"Supply\" FROM k\nORDER BY 1"
                       }
                     },
                     "refId": "A",
@@ -4203,7 +4219,7 @@
                         "pluginVersion": "2.1.4",
                         "queryType": "table",
                         "rawQuery": true,
-                        "rawSql": "SELECT date_bin('$__interval', timestamp, TIMESTAMP '1970-01-01') AS time, avg(temperature__value) AS \"Return\"\nFROM public.marpower__thrs__temperatures\nWHERE '${aft_fwd}' = 'AFT' AND $__timeFilter(timestamp) AND topic = 'marpower/500000-thrs/thrusters/thrusters-temperature-aft'\nGROUP BY 1\nUNION ALL\nSELECT date_bin('$__interval', timestamp, TIMESTAMP '1970-01-01') AS time, avg(temperature__value) AS \"Return\"\nFROM public.marpower__thrs__temperatures\nWHERE '${aft_fwd}' = 'FWD' AND $__timeFilter(timestamp) AND topic = 'marpower/500000-thrs/thrusters/thrusters-temperature-fwd'\nGROUP BY 1\nORDER BY 1"
+                        "rawSql": "WITH g AS (\n  SELECT unnest(generate_series(date_bin('$__interval', CAST($__fromTime AS TIMESTAMP), TIMESTAMP '1970-01-01'), CAST($__toTime AS TIMESTAMP), CAST(concat($__interval_ms, ' milliseconds') AS INTERVAL))) AS time\n),\nq AS (\nSELECT date_bin('$__interval', timestamp, TIMESTAMP '1970-01-01') AS time, avg(temperature__value) AS \"Return\"\nFROM public.marpower__thrs__temperatures\nWHERE '${aft_fwd}' = 'AFT' AND $__timeFilter(timestamp) AND topic = 'marpower/500000-thrs/thrusters/thrusters-temperature-aft'\nGROUP BY 1\nUNION ALL\nSELECT date_bin('$__interval', timestamp, TIMESTAMP '1970-01-01') AS time, avg(temperature__value) AS \"Return\"\nFROM public.marpower__thrs__temperatures\nWHERE '${aft_fwd}' = 'FWD' AND $__timeFilter(timestamp) AND topic = 'marpower/500000-thrs/thrusters/thrusters-temperature-fwd'\nGROUP BY 1\n),\nj AS (\n  SELECT g.time, q.\"Return\" FROM g LEFT JOIN q ON q.time = g.time\n),\nk AS (\n  SELECT time,\n  CASE WHEN time > CAST($__toTime AS TIMESTAMP) - CAST(concat($__interval_ms, ' milliseconds') AS INTERVAL) THEN coalesce(\"Return\", LAG(\"Return\") OVER (ORDER BY time)) WHEN time < CAST($__fromTime AS TIMESTAMP) THEN coalesce(\"Return\", LEAD(\"Return\") OVER (ORDER BY time)) ELSE \"Return\" END AS \"Return\"\n  FROM j\n)\nSELECT time, \"Return\" FROM k\nUNION ALL\nSELECT CAST($__toTime AS TIMESTAMP) AS time, last_value(\"Return\" ORDER BY time) AS \"Return\" FROM k\nORDER BY 1"
                       }
                     },
                     "refId": "B",
@@ -4213,7 +4229,8 @@
               ],
               "transformations": [],
               "queryOptions": {
-                "maxDataPoints": 1000
+                "maxDataPoints": 1000,
+                "interval": "1m"
               }
             }
           },
@@ -4246,7 +4263,7 @@
                     "lineWidth": 1,
                     "fillOpacity": 0,
                     "showPoints": "auto",
-                    "spanNulls": 60000,
+                    "spanNulls": false,
                     "axisPlacement": "auto"
                   }
                 },
@@ -4261,7 +4278,7 @@
         "kind": "Panel",
         "spec": {
           "title": "Internal temperatures",
-          "description": "For the selected thruster ($aft_fwd).",
+          "description": "For the selected thruster ($aft_fwd). A break in a line: no value received in that interval.",
           "links": [],
           "data": {
             "kind": "QueryGroup",
@@ -4283,7 +4300,7 @@
                         "pluginVersion": "2.1.4",
                         "queryType": "table",
                         "rawQuery": true,
-                        "rawSql": "SELECT date_bin('$__interval', timestamp, TIMESTAMP '1970-01-01') AS time, avg(hydr_tank_temp__value) AS \"Gearbox oil tank\"\nFROM public.marpower__150000_propulsion__pcs_aft\nWHERE '${aft_fwd}' = 'AFT' AND $__timeFilter(timestamp)\nGROUP BY 1\nUNION ALL\nSELECT date_bin('$__interval', timestamp, TIMESTAMP '1970-01-01') AS time, avg(hydr_tank_temp__value) AS \"Gearbox oil tank\"\nFROM public.marpower__150000_propulsion__pcs_fwd\nWHERE '${aft_fwd}' = 'FWD' AND $__timeFilter(timestamp)\nGROUP BY 1\nORDER BY 1"
+                        "rawSql": "WITH g AS (\n  SELECT unnest(generate_series(date_bin('$__interval', CAST($__fromTime AS TIMESTAMP), TIMESTAMP '1970-01-01'), CAST($__toTime AS TIMESTAMP), CAST(concat($__interval_ms, ' milliseconds') AS INTERVAL))) AS time\n),\nq AS (\nSELECT date_bin('$__interval', timestamp, TIMESTAMP '1970-01-01') AS time, avg(hydr_tank_temp__value) AS \"Gearbox oil tank\"\nFROM public.marpower__150000_propulsion__pcs_aft\nWHERE '${aft_fwd}' = 'AFT' AND $__timeFilter(timestamp)\nGROUP BY 1\nUNION ALL\nSELECT date_bin('$__interval', timestamp, TIMESTAMP '1970-01-01') AS time, avg(hydr_tank_temp__value) AS \"Gearbox oil tank\"\nFROM public.marpower__150000_propulsion__pcs_fwd\nWHERE '${aft_fwd}' = 'FWD' AND $__timeFilter(timestamp)\nGROUP BY 1\n),\nj AS (\n  SELECT g.time, q.\"Gearbox oil tank\" FROM g LEFT JOIN q ON q.time = g.time\n),\nk AS (\n  SELECT time,\n  CASE WHEN time > CAST($__toTime AS TIMESTAMP) - CAST(concat($__interval_ms, ' milliseconds') AS INTERVAL) THEN coalesce(\"Gearbox oil tank\", LAG(\"Gearbox oil tank\") OVER (ORDER BY time)) WHEN time < CAST($__fromTime AS TIMESTAMP) THEN coalesce(\"Gearbox oil tank\", LEAD(\"Gearbox oil tank\") OVER (ORDER BY time)) ELSE \"Gearbox oil tank\" END AS \"Gearbox oil tank\"\n  FROM j\n)\nSELECT time, \"Gearbox oil tank\" FROM k\nUNION ALL\nSELECT CAST($__toTime AS TIMESTAMP) AS time, last_value(\"Gearbox oil tank\" ORDER BY time) AS \"Gearbox oil tank\" FROM k\nORDER BY 1"
                       }
                     },
                     "refId": "A",
@@ -4306,7 +4323,7 @@
                         "pluginVersion": "2.1.4",
                         "queryType": "table",
                         "rawQuery": true,
-                        "rawSql": "SELECT date_bin('$__interval', timestamp, TIMESTAMP '1970-01-01') AS time, avg(temp_power_stage__value) AS \"Aradex 1 power stage\"\nFROM public.marpower__150000_propulsion__pcs_aft_ara1\nWHERE '${aft_fwd}' = 'AFT' AND $__timeFilter(timestamp)\nGROUP BY 1\nUNION ALL\nSELECT date_bin('$__interval', timestamp, TIMESTAMP '1970-01-01') AS time, avg(temp_power_stage__value) AS \"Aradex 1 power stage\"\nFROM public.marpower__150000_propulsion__pcs_fwd_ara1\nWHERE '${aft_fwd}' = 'FWD' AND $__timeFilter(timestamp)\nGROUP BY 1\nORDER BY 1"
+                        "rawSql": "WITH g AS (\n  SELECT unnest(generate_series(date_bin('$__interval', CAST($__fromTime AS TIMESTAMP), TIMESTAMP '1970-01-01'), CAST($__toTime AS TIMESTAMP), CAST(concat($__interval_ms, ' milliseconds') AS INTERVAL))) AS time\n),\nq AS (\nSELECT date_bin('$__interval', timestamp, TIMESTAMP '1970-01-01') AS time, avg(temp_power_stage__value) AS \"Aradex 1 power stage\"\nFROM public.marpower__150000_propulsion__pcs_aft_ara1\nWHERE '${aft_fwd}' = 'AFT' AND $__timeFilter(timestamp)\nGROUP BY 1\nUNION ALL\nSELECT date_bin('$__interval', timestamp, TIMESTAMP '1970-01-01') AS time, avg(temp_power_stage__value) AS \"Aradex 1 power stage\"\nFROM public.marpower__150000_propulsion__pcs_fwd_ara1\nWHERE '${aft_fwd}' = 'FWD' AND $__timeFilter(timestamp)\nGROUP BY 1\n),\nj AS (\n  SELECT g.time, q.\"Aradex 1 power stage\" FROM g LEFT JOIN q ON q.time = g.time\n),\nk AS (\n  SELECT time,\n  CASE WHEN time > CAST($__toTime AS TIMESTAMP) - CAST(concat($__interval_ms, ' milliseconds') AS INTERVAL) THEN coalesce(\"Aradex 1 power stage\", LAG(\"Aradex 1 power stage\") OVER (ORDER BY time)) WHEN time < CAST($__fromTime AS TIMESTAMP) THEN coalesce(\"Aradex 1 power stage\", LEAD(\"Aradex 1 power stage\") OVER (ORDER BY time)) ELSE \"Aradex 1 power stage\" END AS \"Aradex 1 power stage\"\n  FROM j\n)\nSELECT time, \"Aradex 1 power stage\" FROM k\nUNION ALL\nSELECT CAST($__toTime AS TIMESTAMP) AS time, last_value(\"Aradex 1 power stage\" ORDER BY time) AS \"Aradex 1 power stage\" FROM k\nORDER BY 1"
                       }
                     },
                     "refId": "B",
@@ -4329,7 +4346,7 @@
                         "pluginVersion": "2.1.4",
                         "queryType": "table",
                         "rawQuery": true,
-                        "rawSql": "SELECT date_bin('$__interval', timestamp, TIMESTAMP '1970-01-01') AS time, avg(temp_igbt__value) AS \"Aradex 1 IGBT\"\nFROM public.marpower__150000_propulsion__pcs_aft_ara1\nWHERE '${aft_fwd}' = 'AFT' AND $__timeFilter(timestamp)\nGROUP BY 1\nUNION ALL\nSELECT date_bin('$__interval', timestamp, TIMESTAMP '1970-01-01') AS time, avg(temp_igbt__value) AS \"Aradex 1 IGBT\"\nFROM public.marpower__150000_propulsion__pcs_fwd_ara1\nWHERE '${aft_fwd}' = 'FWD' AND $__timeFilter(timestamp)\nGROUP BY 1\nORDER BY 1"
+                        "rawSql": "WITH g AS (\n  SELECT unnest(generate_series(date_bin('$__interval', CAST($__fromTime AS TIMESTAMP), TIMESTAMP '1970-01-01'), CAST($__toTime AS TIMESTAMP), CAST(concat($__interval_ms, ' milliseconds') AS INTERVAL))) AS time\n),\nq AS (\nSELECT date_bin('$__interval', timestamp, TIMESTAMP '1970-01-01') AS time, avg(temp_igbt__value) AS \"Aradex 1 IGBT\"\nFROM public.marpower__150000_propulsion__pcs_aft_ara1\nWHERE '${aft_fwd}' = 'AFT' AND $__timeFilter(timestamp)\nGROUP BY 1\nUNION ALL\nSELECT date_bin('$__interval', timestamp, TIMESTAMP '1970-01-01') AS time, avg(temp_igbt__value) AS \"Aradex 1 IGBT\"\nFROM public.marpower__150000_propulsion__pcs_fwd_ara1\nWHERE '${aft_fwd}' = 'FWD' AND $__timeFilter(timestamp)\nGROUP BY 1\n),\nj AS (\n  SELECT g.time, q.\"Aradex 1 IGBT\" FROM g LEFT JOIN q ON q.time = g.time\n),\nk AS (\n  SELECT time,\n  CASE WHEN time > CAST($__toTime AS TIMESTAMP) - CAST(concat($__interval_ms, ' milliseconds') AS INTERVAL) THEN coalesce(\"Aradex 1 IGBT\", LAG(\"Aradex 1 IGBT\") OVER (ORDER BY time)) WHEN time < CAST($__fromTime AS TIMESTAMP) THEN coalesce(\"Aradex 1 IGBT\", LEAD(\"Aradex 1 IGBT\") OVER (ORDER BY time)) ELSE \"Aradex 1 IGBT\" END AS \"Aradex 1 IGBT\"\n  FROM j\n)\nSELECT time, \"Aradex 1 IGBT\" FROM k\nUNION ALL\nSELECT CAST($__toTime AS TIMESTAMP) AS time, last_value(\"Aradex 1 IGBT\" ORDER BY time) AS \"Aradex 1 IGBT\" FROM k\nORDER BY 1"
                       }
                     },
                     "refId": "C",
@@ -4352,7 +4369,7 @@
                         "pluginVersion": "2.1.4",
                         "queryType": "table",
                         "rawQuery": true,
-                        "rawSql": "SELECT date_bin('$__interval', timestamp, TIMESTAMP '1970-01-01') AS time, avg(temp_power_stage__value) AS \"Aradex 2 power stage\"\nFROM public.marpower__150000_propulsion__pcs_aft_ara2\nWHERE '${aft_fwd}' = 'AFT' AND $__timeFilter(timestamp)\nGROUP BY 1\nUNION ALL\nSELECT date_bin('$__interval', timestamp, TIMESTAMP '1970-01-01') AS time, avg(temp_power_stage__value) AS \"Aradex 2 power stage\"\nFROM public.marpower__150000_propulsion__pcs_fwd_ara2\nWHERE '${aft_fwd}' = 'FWD' AND $__timeFilter(timestamp)\nGROUP BY 1\nORDER BY 1"
+                        "rawSql": "WITH g AS (\n  SELECT unnest(generate_series(date_bin('$__interval', CAST($__fromTime AS TIMESTAMP), TIMESTAMP '1970-01-01'), CAST($__toTime AS TIMESTAMP), CAST(concat($__interval_ms, ' milliseconds') AS INTERVAL))) AS time\n),\nq AS (\nSELECT date_bin('$__interval', timestamp, TIMESTAMP '1970-01-01') AS time, avg(temp_power_stage__value) AS \"Aradex 2 power stage\"\nFROM public.marpower__150000_propulsion__pcs_aft_ara2\nWHERE '${aft_fwd}' = 'AFT' AND $__timeFilter(timestamp)\nGROUP BY 1\nUNION ALL\nSELECT date_bin('$__interval', timestamp, TIMESTAMP '1970-01-01') AS time, avg(temp_power_stage__value) AS \"Aradex 2 power stage\"\nFROM public.marpower__150000_propulsion__pcs_fwd_ara2\nWHERE '${aft_fwd}' = 'FWD' AND $__timeFilter(timestamp)\nGROUP BY 1\n),\nj AS (\n  SELECT g.time, q.\"Aradex 2 power stage\" FROM g LEFT JOIN q ON q.time = g.time\n),\nk AS (\n  SELECT time,\n  CASE WHEN time > CAST($__toTime AS TIMESTAMP) - CAST(concat($__interval_ms, ' milliseconds') AS INTERVAL) THEN coalesce(\"Aradex 2 power stage\", LAG(\"Aradex 2 power stage\") OVER (ORDER BY time)) WHEN time < CAST($__fromTime AS TIMESTAMP) THEN coalesce(\"Aradex 2 power stage\", LEAD(\"Aradex 2 power stage\") OVER (ORDER BY time)) ELSE \"Aradex 2 power stage\" END AS \"Aradex 2 power stage\"\n  FROM j\n)\nSELECT time, \"Aradex 2 power stage\" FROM k\nUNION ALL\nSELECT CAST($__toTime AS TIMESTAMP) AS time, last_value(\"Aradex 2 power stage\" ORDER BY time) AS \"Aradex 2 power stage\" FROM k\nORDER BY 1"
                       }
                     },
                     "refId": "D",
@@ -4375,7 +4392,7 @@
                         "pluginVersion": "2.1.4",
                         "queryType": "table",
                         "rawQuery": true,
-                        "rawSql": "SELECT date_bin('$__interval', timestamp, TIMESTAMP '1970-01-01') AS time, avg(temp_igbt__value) AS \"Aradex 2 IGBT\"\nFROM public.marpower__150000_propulsion__pcs_aft_ara2\nWHERE '${aft_fwd}' = 'AFT' AND $__timeFilter(timestamp)\nGROUP BY 1\nUNION ALL\nSELECT date_bin('$__interval', timestamp, TIMESTAMP '1970-01-01') AS time, avg(temp_igbt__value) AS \"Aradex 2 IGBT\"\nFROM public.marpower__150000_propulsion__pcs_fwd_ara2\nWHERE '${aft_fwd}' = 'FWD' AND $__timeFilter(timestamp)\nGROUP BY 1\nORDER BY 1"
+                        "rawSql": "WITH g AS (\n  SELECT unnest(generate_series(date_bin('$__interval', CAST($__fromTime AS TIMESTAMP), TIMESTAMP '1970-01-01'), CAST($__toTime AS TIMESTAMP), CAST(concat($__interval_ms, ' milliseconds') AS INTERVAL))) AS time\n),\nq AS (\nSELECT date_bin('$__interval', timestamp, TIMESTAMP '1970-01-01') AS time, avg(temp_igbt__value) AS \"Aradex 2 IGBT\"\nFROM public.marpower__150000_propulsion__pcs_aft_ara2\nWHERE '${aft_fwd}' = 'AFT' AND $__timeFilter(timestamp)\nGROUP BY 1\nUNION ALL\nSELECT date_bin('$__interval', timestamp, TIMESTAMP '1970-01-01') AS time, avg(temp_igbt__value) AS \"Aradex 2 IGBT\"\nFROM public.marpower__150000_propulsion__pcs_fwd_ara2\nWHERE '${aft_fwd}' = 'FWD' AND $__timeFilter(timestamp)\nGROUP BY 1\n),\nj AS (\n  SELECT g.time, q.\"Aradex 2 IGBT\" FROM g LEFT JOIN q ON q.time = g.time\n),\nk AS (\n  SELECT time,\n  CASE WHEN time > CAST($__toTime AS TIMESTAMP) - CAST(concat($__interval_ms, ' milliseconds') AS INTERVAL) THEN coalesce(\"Aradex 2 IGBT\", LAG(\"Aradex 2 IGBT\") OVER (ORDER BY time)) WHEN time < CAST($__fromTime AS TIMESTAMP) THEN coalesce(\"Aradex 2 IGBT\", LEAD(\"Aradex 2 IGBT\") OVER (ORDER BY time)) ELSE \"Aradex 2 IGBT\" END AS \"Aradex 2 IGBT\"\n  FROM j\n)\nSELECT time, \"Aradex 2 IGBT\" FROM k\nUNION ALL\nSELECT CAST($__toTime AS TIMESTAMP) AS time, last_value(\"Aradex 2 IGBT\" ORDER BY time) AS \"Aradex 2 IGBT\" FROM k\nORDER BY 1"
                       }
                     },
                     "refId": "E",
@@ -4385,7 +4402,8 @@
               ],
               "transformations": [],
               "queryOptions": {
-                "maxDataPoints": 1000
+                "maxDataPoints": 1000,
+                "interval": "1m"
               }
             }
           },
@@ -4418,7 +4436,7 @@
                     "lineWidth": 1,
                     "fillOpacity": 0,
                     "showPoints": "auto",
-                    "spanNulls": 60000,
+                    "spanNulls": false,
                     "axisPlacement": "auto"
                   }
                 },
@@ -4433,7 +4451,7 @@
         "kind": "Panel",
         "spec": {
           "title": "Aradex cooling",
-          "description": "Aradex drive cooling water, from the heat system. For the selected thruster ($aft_fwd).",
+          "description": "Aradex drive cooling water, from the heat system. For the selected thruster ($aft_fwd). A break in a line: no value received in that interval.",
           "links": [],
           "data": {
             "kind": "QueryGroup",
@@ -4455,7 +4473,7 @@
                         "pluginVersion": "2.1.4",
                         "queryType": "table",
                         "rawQuery": true,
-                        "rawSql": "SELECT date_bin('$__interval', timestamp, TIMESTAMP '1970-01-01') AS time, avg(temperature__value) AS \"Supply\"\nFROM public.marpower__thrs__temperatures\nWHERE '${aft_fwd}' = 'AFT' AND $__timeFilter(timestamp) AND topic = 'marpower/500000-thrs/drives/drives-temperature-propdrives-aft-supply'\nGROUP BY 1\nUNION ALL\nSELECT date_bin('$__interval', timestamp, TIMESTAMP '1970-01-01') AS time, avg(temperature__value) AS \"Supply\"\nFROM public.marpower__thrs__temperatures\nWHERE '${aft_fwd}' = 'FWD' AND $__timeFilter(timestamp) AND topic = 'marpower/500000-thrs/drives/drives-temperature-propdrives-fwd-supply'\nGROUP BY 1\nORDER BY 1"
+                        "rawSql": "WITH g AS (\n  SELECT unnest(generate_series(date_bin('$__interval', CAST($__fromTime AS TIMESTAMP), TIMESTAMP '1970-01-01'), CAST($__toTime AS TIMESTAMP), CAST(concat($__interval_ms, ' milliseconds') AS INTERVAL))) AS time\n),\nq AS (\nSELECT date_bin('$__interval', timestamp, TIMESTAMP '1970-01-01') AS time, avg(temperature__value) AS \"Supply\"\nFROM public.marpower__thrs__temperatures\nWHERE '${aft_fwd}' = 'AFT' AND $__timeFilter(timestamp) AND topic = 'marpower/500000-thrs/drives/drives-temperature-propdrives-aft-supply'\nGROUP BY 1\nUNION ALL\nSELECT date_bin('$__interval', timestamp, TIMESTAMP '1970-01-01') AS time, avg(temperature__value) AS \"Supply\"\nFROM public.marpower__thrs__temperatures\nWHERE '${aft_fwd}' = 'FWD' AND $__timeFilter(timestamp) AND topic = 'marpower/500000-thrs/drives/drives-temperature-propdrives-fwd-supply'\nGROUP BY 1\n),\nj AS (\n  SELECT g.time, q.\"Supply\" FROM g LEFT JOIN q ON q.time = g.time\n),\nk AS (\n  SELECT time,\n  CASE WHEN time > CAST($__toTime AS TIMESTAMP) - CAST(concat($__interval_ms, ' milliseconds') AS INTERVAL) THEN coalesce(\"Supply\", LAG(\"Supply\") OVER (ORDER BY time)) WHEN time < CAST($__fromTime AS TIMESTAMP) THEN coalesce(\"Supply\", LEAD(\"Supply\") OVER (ORDER BY time)) ELSE \"Supply\" END AS \"Supply\"\n  FROM j\n)\nSELECT time, \"Supply\" FROM k\nUNION ALL\nSELECT CAST($__toTime AS TIMESTAMP) AS time, last_value(\"Supply\" ORDER BY time) AS \"Supply\" FROM k\nORDER BY 1"
                       }
                     },
                     "refId": "A",
@@ -4478,7 +4496,7 @@
                         "pluginVersion": "2.1.4",
                         "queryType": "table",
                         "rawQuery": true,
-                        "rawSql": "SELECT date_bin('$__interval', timestamp, TIMESTAMP '1970-01-01') AS time, avg(temperature__value) AS \"Aradex 1 return\"\nFROM public.marpower__thrs__temperatures\nWHERE '${aft_fwd}' = 'AFT' AND $__timeFilter(timestamp) AND topic = 'marpower/500000-thrs/drives/drives-temperature-propdrive-aft1-return'\nGROUP BY 1\nUNION ALL\nSELECT date_bin('$__interval', timestamp, TIMESTAMP '1970-01-01') AS time, avg(temperature__value) AS \"Aradex 1 return\"\nFROM public.marpower__thrs__temperatures\nWHERE '${aft_fwd}' = 'FWD' AND $__timeFilter(timestamp) AND topic = 'marpower/500000-thrs/drives/drives-temperature-propdrive-fwd1-return'\nGROUP BY 1\nORDER BY 1"
+                        "rawSql": "WITH g AS (\n  SELECT unnest(generate_series(date_bin('$__interval', CAST($__fromTime AS TIMESTAMP), TIMESTAMP '1970-01-01'), CAST($__toTime AS TIMESTAMP), CAST(concat($__interval_ms, ' milliseconds') AS INTERVAL))) AS time\n),\nq AS (\nSELECT date_bin('$__interval', timestamp, TIMESTAMP '1970-01-01') AS time, avg(temperature__value) AS \"Aradex 1 return\"\nFROM public.marpower__thrs__temperatures\nWHERE '${aft_fwd}' = 'AFT' AND $__timeFilter(timestamp) AND topic = 'marpower/500000-thrs/drives/drives-temperature-propdrive-aft1-return'\nGROUP BY 1\nUNION ALL\nSELECT date_bin('$__interval', timestamp, TIMESTAMP '1970-01-01') AS time, avg(temperature__value) AS \"Aradex 1 return\"\nFROM public.marpower__thrs__temperatures\nWHERE '${aft_fwd}' = 'FWD' AND $__timeFilter(timestamp) AND topic = 'marpower/500000-thrs/drives/drives-temperature-propdrive-fwd1-return'\nGROUP BY 1\n),\nj AS (\n  SELECT g.time, q.\"Aradex 1 return\" FROM g LEFT JOIN q ON q.time = g.time\n),\nk AS (\n  SELECT time,\n  CASE WHEN time > CAST($__toTime AS TIMESTAMP) - CAST(concat($__interval_ms, ' milliseconds') AS INTERVAL) THEN coalesce(\"Aradex 1 return\", LAG(\"Aradex 1 return\") OVER (ORDER BY time)) WHEN time < CAST($__fromTime AS TIMESTAMP) THEN coalesce(\"Aradex 1 return\", LEAD(\"Aradex 1 return\") OVER (ORDER BY time)) ELSE \"Aradex 1 return\" END AS \"Aradex 1 return\"\n  FROM j\n)\nSELECT time, \"Aradex 1 return\" FROM k\nUNION ALL\nSELECT CAST($__toTime AS TIMESTAMP) AS time, last_value(\"Aradex 1 return\" ORDER BY time) AS \"Aradex 1 return\" FROM k\nORDER BY 1"
                       }
                     },
                     "refId": "B",
@@ -4501,7 +4519,7 @@
                         "pluginVersion": "2.1.4",
                         "queryType": "table",
                         "rawQuery": true,
-                        "rawSql": "SELECT date_bin('$__interval', timestamp, TIMESTAMP '1970-01-01') AS time, avg(temperature__value) AS \"Aradex 2 return\"\nFROM public.marpower__thrs__temperatures\nWHERE '${aft_fwd}' = 'AFT' AND $__timeFilter(timestamp) AND topic = 'marpower/500000-thrs/drives/drives-temperature-propdrive-aft2-return'\nGROUP BY 1\nUNION ALL\nSELECT date_bin('$__interval', timestamp, TIMESTAMP '1970-01-01') AS time, avg(temperature__value) AS \"Aradex 2 return\"\nFROM public.marpower__thrs__temperatures\nWHERE '${aft_fwd}' = 'FWD' AND $__timeFilter(timestamp) AND topic = 'marpower/500000-thrs/drives/drives-temperature-propdrive-fwd2-return'\nGROUP BY 1\nORDER BY 1"
+                        "rawSql": "WITH g AS (\n  SELECT unnest(generate_series(date_bin('$__interval', CAST($__fromTime AS TIMESTAMP), TIMESTAMP '1970-01-01'), CAST($__toTime AS TIMESTAMP), CAST(concat($__interval_ms, ' milliseconds') AS INTERVAL))) AS time\n),\nq AS (\nSELECT date_bin('$__interval', timestamp, TIMESTAMP '1970-01-01') AS time, avg(temperature__value) AS \"Aradex 2 return\"\nFROM public.marpower__thrs__temperatures\nWHERE '${aft_fwd}' = 'AFT' AND $__timeFilter(timestamp) AND topic = 'marpower/500000-thrs/drives/drives-temperature-propdrive-aft2-return'\nGROUP BY 1\nUNION ALL\nSELECT date_bin('$__interval', timestamp, TIMESTAMP '1970-01-01') AS time, avg(temperature__value) AS \"Aradex 2 return\"\nFROM public.marpower__thrs__temperatures\nWHERE '${aft_fwd}' = 'FWD' AND $__timeFilter(timestamp) AND topic = 'marpower/500000-thrs/drives/drives-temperature-propdrive-fwd2-return'\nGROUP BY 1\n),\nj AS (\n  SELECT g.time, q.\"Aradex 2 return\" FROM g LEFT JOIN q ON q.time = g.time\n),\nk AS (\n  SELECT time,\n  CASE WHEN time > CAST($__toTime AS TIMESTAMP) - CAST(concat($__interval_ms, ' milliseconds') AS INTERVAL) THEN coalesce(\"Aradex 2 return\", LAG(\"Aradex 2 return\") OVER (ORDER BY time)) WHEN time < CAST($__fromTime AS TIMESTAMP) THEN coalesce(\"Aradex 2 return\", LEAD(\"Aradex 2 return\") OVER (ORDER BY time)) ELSE \"Aradex 2 return\" END AS \"Aradex 2 return\"\n  FROM j\n)\nSELECT time, \"Aradex 2 return\" FROM k\nUNION ALL\nSELECT CAST($__toTime AS TIMESTAMP) AS time, last_value(\"Aradex 2 return\" ORDER BY time) AS \"Aradex 2 return\" FROM k\nORDER BY 1"
                       }
                     },
                     "refId": "C",
@@ -4511,7 +4529,8 @@
               ],
               "transformations": [],
               "queryOptions": {
-                "maxDataPoints": 1000
+                "maxDataPoints": 1000,
+                "interval": "1m"
               }
             }
           },
@@ -4544,7 +4563,7 @@
                     "lineWidth": 1,
                     "fillOpacity": 0,
                     "showPoints": "auto",
-                    "spanNulls": 60000,
+                    "spanNulls": false,
                     "axisPlacement": "auto"
                   }
                 },
@@ -4559,7 +4578,7 @@
         "kind": "Panel",
         "spec": {
           "title": "Internal thruster temperatures",
-          "description": "For the selected thruster ($aft_fwd).",
+          "description": "For the selected thruster ($aft_fwd). A break in a line: no value received in that interval.",
           "links": [],
           "data": {
             "kind": "QueryGroup",
@@ -4581,7 +4600,7 @@
                         "pluginVersion": "2.1.4",
                         "queryType": "table",
                         "rawQuery": true,
-                        "rawSql": "SELECT date_bin('$__interval', timestamp, TIMESTAMP '1970-01-01') AS time, avg(windingtempu_1__value) AS \"Winding U1\"\nFROM public.marpower__150000_propulsion__pcs_aft\nWHERE '${aft_fwd}' = 'AFT' AND $__timeFilter(timestamp)\nGROUP BY 1\nUNION ALL\nSELECT date_bin('$__interval', timestamp, TIMESTAMP '1970-01-01') AS time, avg(windingtempu_1__value) AS \"Winding U1\"\nFROM public.marpower__150000_propulsion__pcs_fwd\nWHERE '${aft_fwd}' = 'FWD' AND $__timeFilter(timestamp)\nGROUP BY 1\nORDER BY 1"
+                        "rawSql": "WITH g AS (\n  SELECT unnest(generate_series(date_bin('$__interval', CAST($__fromTime AS TIMESTAMP), TIMESTAMP '1970-01-01'), CAST($__toTime AS TIMESTAMP), CAST(concat($__interval_ms, ' milliseconds') AS INTERVAL))) AS time\n),\nq AS (\nSELECT date_bin('$__interval', timestamp, TIMESTAMP '1970-01-01') AS time, avg(windingtempu_1__value) AS \"Winding U1\"\nFROM public.marpower__150000_propulsion__pcs_aft\nWHERE '${aft_fwd}' = 'AFT' AND $__timeFilter(timestamp)\nGROUP BY 1\nUNION ALL\nSELECT date_bin('$__interval', timestamp, TIMESTAMP '1970-01-01') AS time, avg(windingtempu_1__value) AS \"Winding U1\"\nFROM public.marpower__150000_propulsion__pcs_fwd\nWHERE '${aft_fwd}' = 'FWD' AND $__timeFilter(timestamp)\nGROUP BY 1\n),\nj AS (\n  SELECT g.time, q.\"Winding U1\" FROM g LEFT JOIN q ON q.time = g.time\n),\nk AS (\n  SELECT time,\n  CASE WHEN time > CAST($__toTime AS TIMESTAMP) - CAST(concat($__interval_ms, ' milliseconds') AS INTERVAL) THEN coalesce(\"Winding U1\", LAG(\"Winding U1\") OVER (ORDER BY time)) WHEN time < CAST($__fromTime AS TIMESTAMP) THEN coalesce(\"Winding U1\", LEAD(\"Winding U1\") OVER (ORDER BY time)) ELSE \"Winding U1\" END AS \"Winding U1\"\n  FROM j\n)\nSELECT time, \"Winding U1\" FROM k\nUNION ALL\nSELECT CAST($__toTime AS TIMESTAMP) AS time, last_value(\"Winding U1\" ORDER BY time) AS \"Winding U1\" FROM k\nORDER BY 1"
                       }
                     },
                     "refId": "A",
@@ -4604,7 +4623,7 @@
                         "pluginVersion": "2.1.4",
                         "queryType": "table",
                         "rawQuery": true,
-                        "rawSql": "SELECT date_bin('$__interval', timestamp, TIMESTAMP '1970-01-01') AS time, avg(windingtempv_1__value) AS \"Winding V1\"\nFROM public.marpower__150000_propulsion__pcs_aft\nWHERE '${aft_fwd}' = 'AFT' AND $__timeFilter(timestamp)\nGROUP BY 1\nUNION ALL\nSELECT date_bin('$__interval', timestamp, TIMESTAMP '1970-01-01') AS time, avg(windingtempv_1__value) AS \"Winding V1\"\nFROM public.marpower__150000_propulsion__pcs_fwd\nWHERE '${aft_fwd}' = 'FWD' AND $__timeFilter(timestamp)\nGROUP BY 1\nORDER BY 1"
+                        "rawSql": "WITH g AS (\n  SELECT unnest(generate_series(date_bin('$__interval', CAST($__fromTime AS TIMESTAMP), TIMESTAMP '1970-01-01'), CAST($__toTime AS TIMESTAMP), CAST(concat($__interval_ms, ' milliseconds') AS INTERVAL))) AS time\n),\nq AS (\nSELECT date_bin('$__interval', timestamp, TIMESTAMP '1970-01-01') AS time, avg(windingtempv_1__value) AS \"Winding V1\"\nFROM public.marpower__150000_propulsion__pcs_aft\nWHERE '${aft_fwd}' = 'AFT' AND $__timeFilter(timestamp)\nGROUP BY 1\nUNION ALL\nSELECT date_bin('$__interval', timestamp, TIMESTAMP '1970-01-01') AS time, avg(windingtempv_1__value) AS \"Winding V1\"\nFROM public.marpower__150000_propulsion__pcs_fwd\nWHERE '${aft_fwd}' = 'FWD' AND $__timeFilter(timestamp)\nGROUP BY 1\n),\nj AS (\n  SELECT g.time, q.\"Winding V1\" FROM g LEFT JOIN q ON q.time = g.time\n),\nk AS (\n  SELECT time,\n  CASE WHEN time > CAST($__toTime AS TIMESTAMP) - CAST(concat($__interval_ms, ' milliseconds') AS INTERVAL) THEN coalesce(\"Winding V1\", LAG(\"Winding V1\") OVER (ORDER BY time)) WHEN time < CAST($__fromTime AS TIMESTAMP) THEN coalesce(\"Winding V1\", LEAD(\"Winding V1\") OVER (ORDER BY time)) ELSE \"Winding V1\" END AS \"Winding V1\"\n  FROM j\n)\nSELECT time, \"Winding V1\" FROM k\nUNION ALL\nSELECT CAST($__toTime AS TIMESTAMP) AS time, last_value(\"Winding V1\" ORDER BY time) AS \"Winding V1\" FROM k\nORDER BY 1"
                       }
                     },
                     "refId": "B",
@@ -4627,7 +4646,7 @@
                         "pluginVersion": "2.1.4",
                         "queryType": "table",
                         "rawQuery": true,
-                        "rawSql": "SELECT date_bin('$__interval', timestamp, TIMESTAMP '1970-01-01') AS time, avg(windingtempw_1__value) AS \"Winding W1\"\nFROM public.marpower__150000_propulsion__pcs_aft\nWHERE '${aft_fwd}' = 'AFT' AND $__timeFilter(timestamp)\nGROUP BY 1\nUNION ALL\nSELECT date_bin('$__interval', timestamp, TIMESTAMP '1970-01-01') AS time, avg(winding_temp_w_1__value) AS \"Winding W1\"\nFROM public.marpower__150000_propulsion__pcs_fwd\nWHERE '${aft_fwd}' = 'FWD' AND $__timeFilter(timestamp)\nGROUP BY 1\nORDER BY 1"
+                        "rawSql": "WITH g AS (\n  SELECT unnest(generate_series(date_bin('$__interval', CAST($__fromTime AS TIMESTAMP), TIMESTAMP '1970-01-01'), CAST($__toTime AS TIMESTAMP), CAST(concat($__interval_ms, ' milliseconds') AS INTERVAL))) AS time\n),\nq AS (\nSELECT date_bin('$__interval', timestamp, TIMESTAMP '1970-01-01') AS time, avg(windingtempw_1__value) AS \"Winding W1\"\nFROM public.marpower__150000_propulsion__pcs_aft\nWHERE '${aft_fwd}' = 'AFT' AND $__timeFilter(timestamp)\nGROUP BY 1\nUNION ALL\nSELECT date_bin('$__interval', timestamp, TIMESTAMP '1970-01-01') AS time, avg(winding_temp_w_1__value) AS \"Winding W1\"\nFROM public.marpower__150000_propulsion__pcs_fwd\nWHERE '${aft_fwd}' = 'FWD' AND $__timeFilter(timestamp)\nGROUP BY 1\n),\nj AS (\n  SELECT g.time, q.\"Winding W1\" FROM g LEFT JOIN q ON q.time = g.time\n),\nk AS (\n  SELECT time,\n  CASE WHEN time > CAST($__toTime AS TIMESTAMP) - CAST(concat($__interval_ms, ' milliseconds') AS INTERVAL) THEN coalesce(\"Winding W1\", LAG(\"Winding W1\") OVER (ORDER BY time)) WHEN time < CAST($__fromTime AS TIMESTAMP) THEN coalesce(\"Winding W1\", LEAD(\"Winding W1\") OVER (ORDER BY time)) ELSE \"Winding W1\" END AS \"Winding W1\"\n  FROM j\n)\nSELECT time, \"Winding W1\" FROM k\nUNION ALL\nSELECT CAST($__toTime AS TIMESTAMP) AS time, last_value(\"Winding W1\" ORDER BY time) AS \"Winding W1\" FROM k\nORDER BY 1"
                       }
                     },
                     "refId": "C",
@@ -4650,7 +4669,7 @@
                         "pluginVersion": "2.1.4",
                         "queryType": "table",
                         "rawQuery": true,
-                        "rawSql": "SELECT date_bin('$__interval', timestamp, TIMESTAMP '1970-01-01') AS time, avg(windingtempu_2__value) AS \"Winding U2\"\nFROM public.marpower__150000_propulsion__pcs_aft\nWHERE '${aft_fwd}' = 'AFT' AND $__timeFilter(timestamp)\nGROUP BY 1\nUNION ALL\nSELECT date_bin('$__interval', timestamp, TIMESTAMP '1970-01-01') AS time, avg(windingtempu_2__value) AS \"Winding U2\"\nFROM public.marpower__150000_propulsion__pcs_fwd\nWHERE '${aft_fwd}' = 'FWD' AND $__timeFilter(timestamp)\nGROUP BY 1\nORDER BY 1"
+                        "rawSql": "WITH g AS (\n  SELECT unnest(generate_series(date_bin('$__interval', CAST($__fromTime AS TIMESTAMP), TIMESTAMP '1970-01-01'), CAST($__toTime AS TIMESTAMP), CAST(concat($__interval_ms, ' milliseconds') AS INTERVAL))) AS time\n),\nq AS (\nSELECT date_bin('$__interval', timestamp, TIMESTAMP '1970-01-01') AS time, avg(windingtempu_2__value) AS \"Winding U2\"\nFROM public.marpower__150000_propulsion__pcs_aft\nWHERE '${aft_fwd}' = 'AFT' AND $__timeFilter(timestamp)\nGROUP BY 1\nUNION ALL\nSELECT date_bin('$__interval', timestamp, TIMESTAMP '1970-01-01') AS time, avg(windingtempu_2__value) AS \"Winding U2\"\nFROM public.marpower__150000_propulsion__pcs_fwd\nWHERE '${aft_fwd}' = 'FWD' AND $__timeFilter(timestamp)\nGROUP BY 1\n),\nj AS (\n  SELECT g.time, q.\"Winding U2\" FROM g LEFT JOIN q ON q.time = g.time\n),\nk AS (\n  SELECT time,\n  CASE WHEN time > CAST($__toTime AS TIMESTAMP) - CAST(concat($__interval_ms, ' milliseconds') AS INTERVAL) THEN coalesce(\"Winding U2\", LAG(\"Winding U2\") OVER (ORDER BY time)) WHEN time < CAST($__fromTime AS TIMESTAMP) THEN coalesce(\"Winding U2\", LEAD(\"Winding U2\") OVER (ORDER BY time)) ELSE \"Winding U2\" END AS \"Winding U2\"\n  FROM j\n)\nSELECT time, \"Winding U2\" FROM k\nUNION ALL\nSELECT CAST($__toTime AS TIMESTAMP) AS time, last_value(\"Winding U2\" ORDER BY time) AS \"Winding U2\" FROM k\nORDER BY 1"
                       }
                     },
                     "refId": "D",
@@ -4673,7 +4692,7 @@
                         "pluginVersion": "2.1.4",
                         "queryType": "table",
                         "rawQuery": true,
-                        "rawSql": "SELECT date_bin('$__interval', timestamp, TIMESTAMP '1970-01-01') AS time, avg(windingtempv_2__value) AS \"Winding V2\"\nFROM public.marpower__150000_propulsion__pcs_aft\nWHERE '${aft_fwd}' = 'AFT' AND $__timeFilter(timestamp)\nGROUP BY 1\nUNION ALL\nSELECT date_bin('$__interval', timestamp, TIMESTAMP '1970-01-01') AS time, avg(windingtempv_2__value) AS \"Winding V2\"\nFROM public.marpower__150000_propulsion__pcs_fwd\nWHERE '${aft_fwd}' = 'FWD' AND $__timeFilter(timestamp)\nGROUP BY 1\nORDER BY 1"
+                        "rawSql": "WITH g AS (\n  SELECT unnest(generate_series(date_bin('$__interval', CAST($__fromTime AS TIMESTAMP), TIMESTAMP '1970-01-01'), CAST($__toTime AS TIMESTAMP), CAST(concat($__interval_ms, ' milliseconds') AS INTERVAL))) AS time\n),\nq AS (\nSELECT date_bin('$__interval', timestamp, TIMESTAMP '1970-01-01') AS time, avg(windingtempv_2__value) AS \"Winding V2\"\nFROM public.marpower__150000_propulsion__pcs_aft\nWHERE '${aft_fwd}' = 'AFT' AND $__timeFilter(timestamp)\nGROUP BY 1\nUNION ALL\nSELECT date_bin('$__interval', timestamp, TIMESTAMP '1970-01-01') AS time, avg(windingtempv_2__value) AS \"Winding V2\"\nFROM public.marpower__150000_propulsion__pcs_fwd\nWHERE '${aft_fwd}' = 'FWD' AND $__timeFilter(timestamp)\nGROUP BY 1\n),\nj AS (\n  SELECT g.time, q.\"Winding V2\" FROM g LEFT JOIN q ON q.time = g.time\n),\nk AS (\n  SELECT time,\n  CASE WHEN time > CAST($__toTime AS TIMESTAMP) - CAST(concat($__interval_ms, ' milliseconds') AS INTERVAL) THEN coalesce(\"Winding V2\", LAG(\"Winding V2\") OVER (ORDER BY time)) WHEN time < CAST($__fromTime AS TIMESTAMP) THEN coalesce(\"Winding V2\", LEAD(\"Winding V2\") OVER (ORDER BY time)) ELSE \"Winding V2\" END AS \"Winding V2\"\n  FROM j\n)\nSELECT time, \"Winding V2\" FROM k\nUNION ALL\nSELECT CAST($__toTime AS TIMESTAMP) AS time, last_value(\"Winding V2\" ORDER BY time) AS \"Winding V2\" FROM k\nORDER BY 1"
                       }
                     },
                     "refId": "E",
@@ -4696,7 +4715,7 @@
                         "pluginVersion": "2.1.4",
                         "queryType": "table",
                         "rawQuery": true,
-                        "rawSql": "SELECT date_bin('$__interval', timestamp, TIMESTAMP '1970-01-01') AS time, avg(windingtempw_2__value) AS \"Winding W2\"\nFROM public.marpower__150000_propulsion__pcs_aft\nWHERE '${aft_fwd}' = 'AFT' AND $__timeFilter(timestamp)\nGROUP BY 1\nUNION ALL\nSELECT date_bin('$__interval', timestamp, TIMESTAMP '1970-01-01') AS time, avg(windingtempw_2__value) AS \"Winding W2\"\nFROM public.marpower__150000_propulsion__pcs_fwd\nWHERE '${aft_fwd}' = 'FWD' AND $__timeFilter(timestamp)\nGROUP BY 1\nORDER BY 1"
+                        "rawSql": "WITH g AS (\n  SELECT unnest(generate_series(date_bin('$__interval', CAST($__fromTime AS TIMESTAMP), TIMESTAMP '1970-01-01'), CAST($__toTime AS TIMESTAMP), CAST(concat($__interval_ms, ' milliseconds') AS INTERVAL))) AS time\n),\nq AS (\nSELECT date_bin('$__interval', timestamp, TIMESTAMP '1970-01-01') AS time, avg(windingtempw_2__value) AS \"Winding W2\"\nFROM public.marpower__150000_propulsion__pcs_aft\nWHERE '${aft_fwd}' = 'AFT' AND $__timeFilter(timestamp)\nGROUP BY 1\nUNION ALL\nSELECT date_bin('$__interval', timestamp, TIMESTAMP '1970-01-01') AS time, avg(windingtempw_2__value) AS \"Winding W2\"\nFROM public.marpower__150000_propulsion__pcs_fwd\nWHERE '${aft_fwd}' = 'FWD' AND $__timeFilter(timestamp)\nGROUP BY 1\n),\nj AS (\n  SELECT g.time, q.\"Winding W2\" FROM g LEFT JOIN q ON q.time = g.time\n),\nk AS (\n  SELECT time,\n  CASE WHEN time > CAST($__toTime AS TIMESTAMP) - CAST(concat($__interval_ms, ' milliseconds') AS INTERVAL) THEN coalesce(\"Winding W2\", LAG(\"Winding W2\") OVER (ORDER BY time)) WHEN time < CAST($__fromTime AS TIMESTAMP) THEN coalesce(\"Winding W2\", LEAD(\"Winding W2\") OVER (ORDER BY time)) ELSE \"Winding W2\" END AS \"Winding W2\"\n  FROM j\n)\nSELECT time, \"Winding W2\" FROM k\nUNION ALL\nSELECT CAST($__toTime AS TIMESTAMP) AS time, last_value(\"Winding W2\" ORDER BY time) AS \"Winding W2\" FROM k\nORDER BY 1"
                       }
                     },
                     "refId": "F",
@@ -4719,7 +4738,7 @@
                         "pluginVersion": "2.1.4",
                         "queryType": "table",
                         "rawQuery": true,
-                        "rawSql": "SELECT date_bin('$__interval', timestamp, TIMESTAMP '1970-01-01') AS time, avg(bearing_de_temp__value) AS \"Bearing DE\"\nFROM public.marpower__150000_propulsion__pcs_aft\nWHERE '${aft_fwd}' = 'AFT' AND $__timeFilter(timestamp)\nGROUP BY 1\nUNION ALL\nSELECT date_bin('$__interval', timestamp, TIMESTAMP '1970-01-01') AS time, avg(bearing_de_temp__value) AS \"Bearing DE\"\nFROM public.marpower__150000_propulsion__pcs_fwd\nWHERE '${aft_fwd}' = 'FWD' AND $__timeFilter(timestamp)\nGROUP BY 1\nORDER BY 1"
+                        "rawSql": "WITH g AS (\n  SELECT unnest(generate_series(date_bin('$__interval', CAST($__fromTime AS TIMESTAMP), TIMESTAMP '1970-01-01'), CAST($__toTime AS TIMESTAMP), CAST(concat($__interval_ms, ' milliseconds') AS INTERVAL))) AS time\n),\nq AS (\nSELECT date_bin('$__interval', timestamp, TIMESTAMP '1970-01-01') AS time, avg(bearing_de_temp__value) AS \"Bearing DE\"\nFROM public.marpower__150000_propulsion__pcs_aft\nWHERE '${aft_fwd}' = 'AFT' AND $__timeFilter(timestamp)\nGROUP BY 1\nUNION ALL\nSELECT date_bin('$__interval', timestamp, TIMESTAMP '1970-01-01') AS time, avg(bearing_de_temp__value) AS \"Bearing DE\"\nFROM public.marpower__150000_propulsion__pcs_fwd\nWHERE '${aft_fwd}' = 'FWD' AND $__timeFilter(timestamp)\nGROUP BY 1\n),\nj AS (\n  SELECT g.time, q.\"Bearing DE\" FROM g LEFT JOIN q ON q.time = g.time\n),\nk AS (\n  SELECT time,\n  CASE WHEN time > CAST($__toTime AS TIMESTAMP) - CAST(concat($__interval_ms, ' milliseconds') AS INTERVAL) THEN coalesce(\"Bearing DE\", LAG(\"Bearing DE\") OVER (ORDER BY time)) WHEN time < CAST($__fromTime AS TIMESTAMP) THEN coalesce(\"Bearing DE\", LEAD(\"Bearing DE\") OVER (ORDER BY time)) ELSE \"Bearing DE\" END AS \"Bearing DE\"\n  FROM j\n)\nSELECT time, \"Bearing DE\" FROM k\nUNION ALL\nSELECT CAST($__toTime AS TIMESTAMP) AS time, last_value(\"Bearing DE\" ORDER BY time) AS \"Bearing DE\" FROM k\nORDER BY 1"
                       }
                     },
                     "refId": "G",
@@ -4742,7 +4761,7 @@
                         "pluginVersion": "2.1.4",
                         "queryType": "table",
                         "rawQuery": true,
-                        "rawSql": "SELECT date_bin('$__interval', timestamp, TIMESTAMP '1970-01-01') AS time, avg(bearing_nde_temp__value) AS \"Bearing NDE\"\nFROM public.marpower__150000_propulsion__pcs_aft\nWHERE '${aft_fwd}' = 'AFT' AND $__timeFilter(timestamp)\nGROUP BY 1\nUNION ALL\nSELECT date_bin('$__interval', timestamp, TIMESTAMP '1970-01-01') AS time, avg(bearing_nde_temp__value) AS \"Bearing NDE\"\nFROM public.marpower__150000_propulsion__pcs_fwd\nWHERE '${aft_fwd}' = 'FWD' AND $__timeFilter(timestamp)\nGROUP BY 1\nORDER BY 1"
+                        "rawSql": "WITH g AS (\n  SELECT unnest(generate_series(date_bin('$__interval', CAST($__fromTime AS TIMESTAMP), TIMESTAMP '1970-01-01'), CAST($__toTime AS TIMESTAMP), CAST(concat($__interval_ms, ' milliseconds') AS INTERVAL))) AS time\n),\nq AS (\nSELECT date_bin('$__interval', timestamp, TIMESTAMP '1970-01-01') AS time, avg(bearing_nde_temp__value) AS \"Bearing NDE\"\nFROM public.marpower__150000_propulsion__pcs_aft\nWHERE '${aft_fwd}' = 'AFT' AND $__timeFilter(timestamp)\nGROUP BY 1\nUNION ALL\nSELECT date_bin('$__interval', timestamp, TIMESTAMP '1970-01-01') AS time, avg(bearing_nde_temp__value) AS \"Bearing NDE\"\nFROM public.marpower__150000_propulsion__pcs_fwd\nWHERE '${aft_fwd}' = 'FWD' AND $__timeFilter(timestamp)\nGROUP BY 1\n),\nj AS (\n  SELECT g.time, q.\"Bearing NDE\" FROM g LEFT JOIN q ON q.time = g.time\n),\nk AS (\n  SELECT time,\n  CASE WHEN time > CAST($__toTime AS TIMESTAMP) - CAST(concat($__interval_ms, ' milliseconds') AS INTERVAL) THEN coalesce(\"Bearing NDE\", LAG(\"Bearing NDE\") OVER (ORDER BY time)) WHEN time < CAST($__fromTime AS TIMESTAMP) THEN coalesce(\"Bearing NDE\", LEAD(\"Bearing NDE\") OVER (ORDER BY time)) ELSE \"Bearing NDE\" END AS \"Bearing NDE\"\n  FROM j\n)\nSELECT time, \"Bearing NDE\" FROM k\nUNION ALL\nSELECT CAST($__toTime AS TIMESTAMP) AS time, last_value(\"Bearing NDE\" ORDER BY time) AS \"Bearing NDE\" FROM k\nORDER BY 1"
                       }
                     },
                     "refId": "H",
@@ -4752,7 +4771,8 @@
               ],
               "transformations": [],
               "queryOptions": {
-                "maxDataPoints": 1000
+                "maxDataPoints": 1000,
+                "interval": "1m"
               }
             }
           },
@@ -4785,7 +4805,7 @@
                     "lineWidth": 1,
                     "fillOpacity": 0,
                     "showPoints": "auto",
-                    "spanNulls": 60000,
+                    "spanNulls": false,
                     "axisPlacement": "auto"
                   }
                 },
@@ -4810,48 +4830,18 @@
                   "spec": {
                     "query": {
                       "kind": "DataQuery",
-                      "group": "grafana-postgresql-datasource",
+                      "group": "info8fcc-greptimedb-datasource",
                       "version": "v0",
                       "datasource": {
                         "name": "${datasource}"
                       },
                       "spec": {
-                        "dataset": "dev",
-                        "editorMode": "code",
                         "editorType": "sql",
                         "format": 1,
-                        "meta": {
-                          "builderOptions": {
-                            "columns": [],
-                            "database": "",
-                            "limit": 1000,
-                            "meta": {},
-                            "mode": "list",
-                            "queryType": "table",
-                            "table": ""
-                          }
-                        },
                         "pluginVersion": "2.1.4",
                         "queryType": "table",
                         "rawQuery": true,
-                        "rawSql": "WITH supply AS (\r\n  SELECT\r\n    timestamp          AS time,\r\n    temperature__value AS temperature\r\n  FROM public.marpower__thrs__temperatures\r\n  WHERE timestamp > now() - INTERVAL '$live_window'\r\n  AND topic = 'marpower/500000-thrs/thrusters/thrusters-temperature-supply'\r\n  ORDER BY timestamp DESC\r\n  LIMIT 1\r\n),\r\naft_return AS (\r\n  SELECT\r\n    timestamp          AS time,\r\n    temperature__value AS temperature\r\n  FROM public.marpower__thrs__temperatures\r\n  WHERE timestamp > now() - INTERVAL '$live_window'\r\n  AND topic = 'marpower/500000-thrs/thrusters/thrusters-temperature-aft'\r\n  AND '${aft_fwd}' = 'AFT'\r\n  ORDER BY timestamp DESC\r\n  LIMIT 1\r\n),\r\nfwd_return AS (\r\n  SELECT\r\n    timestamp          AS time,\r\n    temperature__value AS temperature\r\n  FROM public.marpower__thrs__temperatures\r\n  WHERE timestamp > now() - INTERVAL '$live_window'\r\n  AND topic = 'marpower/500000-thrs/thrusters/thrusters-temperature-fwd'\r\n  AND '${aft_fwd}' = 'FWD'\r\n  ORDER BY timestamp DESC\r\n  LIMIT 1\r\n)\nSELECT q.*, to_unixtime(now()) - to_unixtime(q.time) AS \"Updated\" FROM (\nSELECT\r\n  LEAST(supply.time, aft_return.time)         AS time,\r\n  supply.temperature                          AS supply_temp,\r\n  aft_return.temperature                      AS return_temp,\r\n  aft_return.temperature - supply.temperature AS delta_temp\r\nFROM supply, aft_return\r\n\r\nUNION ALL\r\n\r\nSELECT\r\n  LEAST(supply.time, fwd_return.time)         AS time,\r\n  supply.temperature                          AS supply_temp,\r\n  fwd_return.temperature                      AS return_temp,\r\n  fwd_return.temperature - supply.temperature AS delta_temp\r\nFROM supply, fwd_return\n) q",
-                        "sql": {
-                          "columns": [
-                            {
-                              "parameters": [],
-                              "type": "function"
-                            }
-                          ],
-                          "groupBy": [
-                            {
-                              "property": {
-                                "type": "string"
-                              },
-                              "type": "groupBy"
-                            }
-                          ],
-                          "limit": 50
-                        }
+                        "rawSql": "WITH supply AS (\r\n  SELECT\r\n    timestamp          AS time,\r\n    temperature__value AS temperature\r\n  FROM public.marpower__thrs__temperatures\r\n  WHERE timestamp > now() - INTERVAL '$live_window'\r\n  AND topic = 'marpower/500000-thrs/thrusters/thrusters-temperature-supply'\r\n  ORDER BY timestamp DESC\r\n  LIMIT 1\r\n),\r\naft_return AS (\r\n  SELECT\r\n    timestamp          AS time,\r\n    temperature__value AS temperature\r\n  FROM public.marpower__thrs__temperatures\r\n  WHERE timestamp > now() - INTERVAL '$live_window'\r\n  AND topic = 'marpower/500000-thrs/thrusters/thrusters-temperature-aft'\r\n  AND '${aft_fwd}' = 'AFT'\r\n  ORDER BY timestamp DESC\r\n  LIMIT 1\r\n),\r\nfwd_return AS (\r\n  SELECT\r\n    timestamp          AS time,\r\n    temperature__value AS temperature\r\n  FROM public.marpower__thrs__temperatures\r\n  WHERE timestamp > now() - INTERVAL '$live_window'\r\n  AND topic = 'marpower/500000-thrs/thrusters/thrusters-temperature-fwd'\r\n  AND '${aft_fwd}' = 'FWD'\r\n  ORDER BY timestamp DESC\r\n  LIMIT 1\r\n)\nSELECT q.*, to_unixtime(now()) - to_unixtime(q.time) AS \"Updated\" FROM (\nSELECT\r\n  LEAST(supply.time, aft_return.time)         AS time,\r\n  supply.temperature                          AS supply_temp,\r\n  aft_return.temperature                      AS return_temp,\r\n  aft_return.temperature - supply.temperature AS delta_temp\r\nFROM supply, aft_return\r\n\r\nUNION ALL\r\n\r\nSELECT\r\n  LEAST(supply.time, fwd_return.time)         AS time,\r\n  supply.temperature                          AS supply_temp,\r\n  fwd_return.temperature                      AS return_temp,\r\n  fwd_return.temperature - supply.temperature AS delta_temp\r\nFROM supply, fwd_return\n) q"
                       }
                     },
                     "refId": "A",
@@ -5125,48 +5115,18 @@
                   "spec": {
                     "query": {
                       "kind": "DataQuery",
-                      "group": "grafana-postgresql-datasource",
+                      "group": "info8fcc-greptimedb-datasource",
                       "version": "v0",
                       "datasource": {
                         "name": "${datasource}"
                       },
                       "spec": {
-                        "dataset": "dev",
-                        "editorMode": "code",
                         "editorType": "sql",
                         "format": 1,
-                        "meta": {
-                          "builderOptions": {
-                            "columns": [],
-                            "database": "",
-                            "limit": 1000,
-                            "meta": {},
-                            "mode": "list",
-                            "queryType": "table",
-                            "table": ""
-                          }
-                        },
                         "pluginVersion": "2.1.4",
                         "queryType": "table",
                         "rawQuery": true,
-                        "rawSql": "WITH aft_supply AS (\r\n  SELECT\r\n    timestamp AS time,\r\n    temperature__value AS temperature\r\n  FROM public.marpower__thrs__temperatures\r\n  WHERE timestamp > now() - INTERVAL '$live_window'\r\n  AND topic = 'marpower/500000-thrs/drives/drives-temperature-propdrives-aft-supply'\r\n  AND '${aft_fwd}' = 'AFT'\r\n  ORDER BY timestamp DESC\r\n  LIMIT 1\r\n),\r\naft_return1 AS (\r\n  SELECT\r\n    timestamp AS time,\r\n    temperature__value AS temperature\r\n  FROM public.marpower__thrs__temperatures\r\n  WHERE timestamp > now() - INTERVAL '$live_window'\r\n  AND topic = 'marpower/500000-thrs/drives/drives-temperature-propdrive-aft1-return'\r\n  AND '${aft_fwd}' = 'AFT'\r\n  ORDER BY timestamp DESC\r\n  LIMIT 1\r\n),\r\naft_return2 AS (\r\n  SELECT\r\n    timestamp AS time,\r\n    temperature__value AS temperature\r\n  FROM public.marpower__thrs__temperatures\r\n  WHERE timestamp > now() - INTERVAL '$live_window'\r\n  AND topic = 'marpower/500000-thrs/drives/drives-temperature-propdrive-aft2-return'\r\n  AND '${aft_fwd}' = 'AFT'\r\n  ORDER BY timestamp DESC\r\n  LIMIT 1\r\n),\r\nfwd_supply AS (\r\n  SELECT\r\n    timestamp AS time,\r\n    temperature__value AS temperature\r\n  FROM public.marpower__thrs__temperatures\r\n  WHERE timestamp > now() - INTERVAL '$live_window'\r\n  AND topic = 'marpower/500000-thrs/drives/drives-temperature-propdrives-fwd-supply'\r\n  AND '${aft_fwd}' = 'FWD'\r\n  ORDER BY timestamp DESC\r\n  LIMIT 1\r\n),\r\nfwd_return1 AS (\r\n  SELECT\r\n    timestamp AS time,\r\n    temperature__value AS temperature\r\n  FROM public.marpower__thrs__temperatures\r\n  WHERE timestamp > now() - INTERVAL '$live_window'\r\n  AND topic = 'marpower/500000-thrs/drives/drives-temperature-propdrive-fwd1-return'\r\n  AND '${aft_fwd}' = 'FWD'\r\n  ORDER BY timestamp DESC\r\n  LIMIT 1\r\n),\r\nfwd_return2 AS (\r\n  SELECT\r\n    timestamp AS time,\r\n    temperature__value AS temperature\r\n  FROM public.marpower__thrs__temperatures\r\n  WHERE timestamp > now() - INTERVAL '$live_window'\r\n  AND topic = 'marpower/500000-thrs/drives/drives-temperature-propdrive-fwd2-return'\r\n  AND '${aft_fwd}' = 'FWD'\r\n  ORDER BY timestamp DESC\r\n  LIMIT 1\r\n)\nSELECT q.*, to_unixtime(now()) - to_unixtime(q.time) AS \"Updated\" FROM (\nSELECT\r\n  LEAST(aft_supply.time, aft_return1.time, aft_return2.time) AS time,\r\n  aft_supply.temperature AS supply_temp,\r\n  aft_return1.temperature AS return1_temp,\r\n  aft_return2.temperature AS return2_temp,\r\n  aft_return1.temperature - aft_supply.temperature AS delta1_temp,\r\n  aft_return2.temperature - aft_supply.temperature AS delta2_temp\r\nFROM aft_supply, aft_return1, aft_return2\r\n\r\nUNION ALL\r\n\r\nSELECT\r\n  LEAST(fwd_supply.time, fwd_return1.time, fwd_return2.time) AS time,\r\n  fwd_supply.temperature AS supply_temp,\r\n  fwd_return1.temperature AS return1_temp,\r\n  fwd_return2.temperature AS return2_temp,\r\n  fwd_return1.temperature - fwd_supply.temperature AS delta1_temp,\r\n  fwd_return2.temperature - fwd_supply.temperature AS delta2_temp\r\nFROM fwd_supply, fwd_return1, fwd_return2\n) q",
-                        "sql": {
-                          "columns": [
-                            {
-                              "parameters": [],
-                              "type": "function"
-                            }
-                          ],
-                          "groupBy": [
-                            {
-                              "property": {
-                                "type": "string"
-                              },
-                              "type": "groupBy"
-                            }
-                          ],
-                          "limit": 50
-                        }
+                        "rawSql": "WITH aft_supply AS (\r\n  SELECT\r\n    timestamp AS time,\r\n    temperature__value AS temperature\r\n  FROM public.marpower__thrs__temperatures\r\n  WHERE timestamp > now() - INTERVAL '$live_window'\r\n  AND topic = 'marpower/500000-thrs/drives/drives-temperature-propdrives-aft-supply'\r\n  AND '${aft_fwd}' = 'AFT'\r\n  ORDER BY timestamp DESC\r\n  LIMIT 1\r\n),\r\naft_return1 AS (\r\n  SELECT\r\n    timestamp AS time,\r\n    temperature__value AS temperature\r\n  FROM public.marpower__thrs__temperatures\r\n  WHERE timestamp > now() - INTERVAL '$live_window'\r\n  AND topic = 'marpower/500000-thrs/drives/drives-temperature-propdrive-aft1-return'\r\n  AND '${aft_fwd}' = 'AFT'\r\n  ORDER BY timestamp DESC\r\n  LIMIT 1\r\n),\r\naft_return2 AS (\r\n  SELECT\r\n    timestamp AS time,\r\n    temperature__value AS temperature\r\n  FROM public.marpower__thrs__temperatures\r\n  WHERE timestamp > now() - INTERVAL '$live_window'\r\n  AND topic = 'marpower/500000-thrs/drives/drives-temperature-propdrive-aft2-return'\r\n  AND '${aft_fwd}' = 'AFT'\r\n  ORDER BY timestamp DESC\r\n  LIMIT 1\r\n),\r\nfwd_supply AS (\r\n  SELECT\r\n    timestamp AS time,\r\n    temperature__value AS temperature\r\n  FROM public.marpower__thrs__temperatures\r\n  WHERE timestamp > now() - INTERVAL '$live_window'\r\n  AND topic = 'marpower/500000-thrs/drives/drives-temperature-propdrives-fwd-supply'\r\n  AND '${aft_fwd}' = 'FWD'\r\n  ORDER BY timestamp DESC\r\n  LIMIT 1\r\n),\r\nfwd_return1 AS (\r\n  SELECT\r\n    timestamp AS time,\r\n    temperature__value AS temperature\r\n  FROM public.marpower__thrs__temperatures\r\n  WHERE timestamp > now() - INTERVAL '$live_window'\r\n  AND topic = 'marpower/500000-thrs/drives/drives-temperature-propdrive-fwd1-return'\r\n  AND '${aft_fwd}' = 'FWD'\r\n  ORDER BY timestamp DESC\r\n  LIMIT 1\r\n),\r\nfwd_return2 AS (\r\n  SELECT\r\n    timestamp AS time,\r\n    temperature__value AS temperature\r\n  FROM public.marpower__thrs__temperatures\r\n  WHERE timestamp > now() - INTERVAL '$live_window'\r\n  AND topic = 'marpower/500000-thrs/drives/drives-temperature-propdrive-fwd2-return'\r\n  AND '${aft_fwd}' = 'FWD'\r\n  ORDER BY timestamp DESC\r\n  LIMIT 1\r\n)\nSELECT q.*, to_unixtime(now()) - to_unixtime(q.time) AS \"Updated\" FROM (\nSELECT\r\n  LEAST(aft_supply.time, aft_return1.time, aft_return2.time) AS time,\r\n  aft_supply.temperature AS supply_temp,\r\n  aft_return1.temperature AS return1_temp,\r\n  aft_return2.temperature AS return2_temp,\r\n  aft_return1.temperature - aft_supply.temperature AS delta1_temp,\r\n  aft_return2.temperature - aft_supply.temperature AS delta2_temp\r\nFROM aft_supply, aft_return1, aft_return2\r\n\r\nUNION ALL\r\n\r\nSELECT\r\n  LEAST(fwd_supply.time, fwd_return1.time, fwd_return2.time) AS time,\r\n  fwd_supply.temperature AS supply_temp,\r\n  fwd_return1.temperature AS return1_temp,\r\n  fwd_return2.temperature AS return2_temp,\r\n  fwd_return1.temperature - fwd_supply.temperature AS delta1_temp,\r\n  fwd_return2.temperature - fwd_supply.temperature AS delta2_temp\r\nFROM fwd_supply, fwd_return1, fwd_return2\n) q"
                       }
                     },
                     "refId": "A",
@@ -5652,48 +5612,18 @@
                   "spec": {
                     "query": {
                       "kind": "DataQuery",
-                      "group": "grafana-postgresql-datasource",
+                      "group": "info8fcc-greptimedb-datasource",
                       "version": "v0",
                       "datasource": {
                         "name": "${datasource}"
                       },
                       "spec": {
-                        "dataset": "dev",
-                        "editorMode": "code",
                         "editorType": "sql",
                         "format": 1,
-                        "meta": {
-                          "builderOptions": {
-                            "columns": [],
-                            "database": "",
-                            "limit": 1000,
-                            "meta": {},
-                            "mode": "list",
-                            "queryType": "table",
-                            "table": ""
-                          }
-                        },
                         "pluginVersion": "2.1.4",
                         "queryType": "table",
                         "rawQuery": true,
-                        "rawSql": "WITH aft1 AS (\r\n  SELECT\r\n    date_trunc('second', timestamp) AS time,\r\n    AVG(power__value) AS \"power\"\r\n  FROM public.marpower__150000_propulsion__pcs_aft_ara1\r\n  WHERE '${aft_fwd}' = 'AFT' AND $__timeFilter(timestamp)\r\n  GROUP BY date_trunc('second', timestamp)\r\n),\r\naft2 AS (\r\n  SELECT\r\n    date_trunc('second', timestamp) AS time,\r\n    AVG(power__value) AS \"power\"\r\n  FROM public.marpower__150000_propulsion__pcs_aft_ara2\r\n  WHERE '${aft_fwd}' = 'AFT' AND $__timeFilter(timestamp)\r\n  GROUP BY date_trunc('second', timestamp)\r\n),\r\nfwd1 AS (\r\n  SELECT\r\n    date_trunc('second', timestamp) AS time,\r\n    AVG(power__value) AS \"power\"\r\n  FROM public.marpower__150000_propulsion__pcs_fwd_ara1\r\n  WHERE '${aft_fwd}' = 'FWD' AND $__timeFilter(timestamp)\r\n  GROUP BY date_trunc('second', timestamp)\r\n),\r\nfwd2 AS (\r\n  SELECT\r\n    date_trunc('second', timestamp) AS time,\r\n    AVG(power__value) AS \"power\"\r\n  FROM public.marpower__150000_propulsion__pcs_fwd_ara2\r\n  WHERE '${aft_fwd}' = 'FWD' AND $__timeFilter(timestamp)\r\n  GROUP BY date_trunc('second', timestamp)\r\n)\r\n\r\nSELECT\r\n  aft1.time AS time,\r\n  aft1.\"power\" + aft2.\"power\" AS aradex_power\r\nFROM aft1\r\nINNER JOIN aft2 ON aft1.time = aft2.time\r\n\r\nUNION ALL\r\n\r\nSELECT\r\n  fwd1.time AS time,\r\n  fwd1.\"power\" + fwd2.\"power\" AS aradex_power\r\nFROM fwd1\r\nINNER JOIN fwd2 ON fwd1.time = fwd2.time;",
-                        "sql": {
-                          "columns": [
-                            {
-                              "parameters": [],
-                              "type": "function"
-                            }
-                          ],
-                          "groupBy": [
-                            {
-                              "property": {
-                                "type": "string"
-                              },
-                              "type": "groupBy"
-                            }
-                          ],
-                          "limit": 50
-                        }
+                        "rawSql": "WITH g AS (\n  SELECT unnest(generate_series(date_bin('$__interval', CAST($__fromTime AS TIMESTAMP), TIMESTAMP '1970-01-01'), CAST($__toTime AS TIMESTAMP), CAST(concat($__interval_ms, ' milliseconds') AS INTERVAL))) AS time\n),\nq AS (\nSELECT time, sum(p) AS aradex_power\nFROM (\n  SELECT date_bin('$__interval', timestamp, TIMESTAMP '1970-01-01') AS time, 1 AS drive, avg(power__value) AS p FROM public.marpower__150000_propulsion__pcs_aft_ara1 WHERE '${aft_fwd}' = 'AFT' AND $__timeFilter(timestamp) GROUP BY 1\n  UNION ALL\n  SELECT date_bin('$__interval', timestamp, TIMESTAMP '1970-01-01'), 2, avg(power__value) FROM public.marpower__150000_propulsion__pcs_aft_ara2 WHERE '${aft_fwd}' = 'AFT' AND $__timeFilter(timestamp) GROUP BY 1\n  UNION ALL\n  SELECT date_bin('$__interval', timestamp, TIMESTAMP '1970-01-01'), 1, avg(power__value) FROM public.marpower__150000_propulsion__pcs_fwd_ara1 WHERE '${aft_fwd}' = 'FWD' AND $__timeFilter(timestamp) GROUP BY 1\n  UNION ALL\n  SELECT date_bin('$__interval', timestamp, TIMESTAMP '1970-01-01'), 2, avg(power__value) FROM public.marpower__150000_propulsion__pcs_fwd_ara2 WHERE '${aft_fwd}' = 'FWD' AND $__timeFilter(timestamp) GROUP BY 1\n) p\nGROUP BY 1\n),\nj AS (\n  SELECT g.time, q.aradex_power FROM g LEFT JOIN q ON q.time = g.time\n),\nk AS (\n  SELECT time,\n  CASE WHEN time > CAST($__toTime AS TIMESTAMP) - CAST(concat($__interval_ms, ' milliseconds') AS INTERVAL) THEN coalesce(aradex_power, LAG(aradex_power) OVER (ORDER BY time)) WHEN time < CAST($__fromTime AS TIMESTAMP) THEN coalesce(aradex_power, LEAD(aradex_power) OVER (ORDER BY time)) ELSE aradex_power END AS aradex_power\n  FROM j\n)\nSELECT time, aradex_power FROM k\nUNION ALL\nSELECT CAST($__toTime AS TIMESTAMP) AS time, last_value(aradex_power ORDER BY time) AS aradex_power FROM k\nORDER BY 1"
                       }
                     },
                     "refId": "A",
@@ -5766,7 +5696,9 @@
                   }
                 }
               ],
-              "queryOptions": {}
+              "queryOptions": {
+                "interval": "1m"
+              }
             }
           },
           "vizConfig": {
@@ -5845,7 +5777,8 @@
                 "overrides": []
               }
             }
-          }
+          },
+          "description": "A break in a line: no value received in that interval."
         }
       },
       "panel-37": {
