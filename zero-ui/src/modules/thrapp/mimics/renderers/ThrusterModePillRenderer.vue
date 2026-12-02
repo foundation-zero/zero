@@ -2,7 +2,7 @@
 import { StatusPill } from "@/modules/common/components/status-pill";
 import { tScoped } from "@/modules/common/lib/utils";
 import { ThrusterMode } from "@/modules/thrapp/types/thrs";
-import { toRef } from "vue";
+import { computed, toRef } from "vue";
 import { FieldRenderer, FieldRendererProps } from ".";
 import { THRUSTER_MODE_TONES } from "../components/thrusters";
 import { getFieldValue } from "../providers";
@@ -10,16 +10,18 @@ import { getFieldValue } from "../providers";
 const props = defineProps<FieldRendererProps<ThrusterMode>>();
 
 const value = getFieldValue(toRef(props, "value"));
+// A mode without a tone, such as one THRS adds later, is unknown here too.
+const tone = computed(() => (value.value ? THRUSTER_MODE_TONES[value.value] : undefined));
 
 const t = tScoped("thrapp.mimics.thrusters.assets.modes");
 </script>
 
 <template>
   <StatusPill
-    :tone="value ? THRUSTER_MODE_TONES[value] : 'idle'"
+    :tone="tone ?? 'idle'"
     :class="props.class"
   >
-    <template v-if="value">{{ t(value.toLowerCase()) }}</template>
+    <template v-if="value && tone">{{ t(value.toLowerCase()) }}</template>
     <FieldRenderer.Placeholder v-else />
   </StatusPill>
 </template>

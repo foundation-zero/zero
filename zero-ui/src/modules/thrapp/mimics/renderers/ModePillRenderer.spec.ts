@@ -25,6 +25,11 @@ describe("ThrusterModePill", () => {
 
   test("shows a placeholder while the mode is unknown", () => {
     expect(thrusterPill().find("[aria-label]").exists()).toBe(true);
+    expect(
+      thrusterPill("HI_THRUST" as ThrusterMode)
+        .find("[aria-label]")
+        .exists(),
+    ).toBe(true);
   });
 });
 
@@ -42,5 +47,10 @@ describe("PvtModePill", () => {
 
   test("shows a placeholder while the mode is unknown", () => {
     expect(pvtPill().find("[aria-label]").exists()).toBe(true);
+    expect(
+      pvtPill("cooling" as PvtMode)
+        .find("[aria-label]")
+        .exists(),
+    ).toBe(true);
   });
 });
