@@ -24,10 +24,10 @@ describe("Compass", () => {
   test("turns a pointer to its angle, and draws none without one", () => {
     const wrapper = mountCompass(() => [
       h(CompassArrow, { angle: 120 }),
-      h(CompassWedge, { angle: null }),
+      h(CompassWedge, { from: 340, angle: null }),
     ]);
 
-    const pointers = wrapper.findAll("g");
+    const pointers = wrapper.findAll("g[transform]");
     expect(pointers).toHaveLength(1);
     expect(pointers[0].attributes("transform")).toBe("rotate(120)");
   });
@@ -37,9 +37,16 @@ describe("Compass", () => {
       h(CompassBoat, { heading: 340 }, () => h(CompassArrow, { angle: 90 })),
     ]);
 
-    const [boat, pointer] = wrapper.findAll("g");
+    const [boat, pointer] = wrapper.findAll("g[transform]");
     expect(boat.attributes("transform")).toBe("rotate(340)");
     expect(pointer.attributes("transform")).toBe("rotate(90)");
+  });
+
+  test("fills the sector between two angles the short way round", () => {
+    const wrapper = mountCompass(() => [h(CompassWedge, { from: 340, angle: 330 })]);
+
+    // Anticlockwise from 340° to 330°: the arc's sweep flag is 0.
+    expect(wrapper.get("path").attributes("d")).toMatch(/A42 42 0 0 0 /);
   });
 
   test("leaves the boat and its pointers out without a heading", () => {
@@ -47,6 +54,6 @@ describe("Compass", () => {
       h(CompassBoat, { heading: null }, () => h(CompassLine, { angle: 90 })),
     ]);
 
-    expect(wrapper.find("g").exists()).toBe(false);
+    expect(wrapper.find("g[transform]").exists()).toBe(false);
   });
 });

@@ -13,7 +13,7 @@ describe("WindAndDirection", () => {
   test("draws no pointers while nothing is served, but lists every value", () => {
     const wrapper = mountInMock(() => h(WindAndDirection));
 
-    expect(wrapper.find("svg g").exists()).toBe(false);
+    expect(wrapper.find("svg g[transform]").exists()).toBe(false);
     expect(wrapper.findAll("li").map((li) => li.text())).toEqual([
       "TWD: -",
       "TWA: - TWS: -kts",

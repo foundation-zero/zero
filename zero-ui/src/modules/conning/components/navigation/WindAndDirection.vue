@@ -14,12 +14,6 @@ const t = tScoped("conning.navigation");
 <template>
   <div class="flex flex-col items-center gap-4">
     <Compass :aria-label="t('compass')">
-      <SensorValue :source="SOURCES.bearing">
-        <CompassWedge class="text-energy-netto-high" />
-      </SensorValue>
-      <SensorValue :source="SOURCES.trueWindDirection">
-        <CompassArrow class="text-brand" />
-      </SensorValue>
       <SensorValue :source="SOURCES.heading">
         <CompassBoat>
           <CompassLine
@@ -30,6 +24,21 @@ const t = tScoped("conning.navigation");
             <CompassArrow class="text-attention" />
           </SensorValue>
         </CompassBoat>
+      </SensorValue>
+      <SensorValue :source="SOURCES.trueWindDirection">
+        <CompassArrow class="text-brand" />
+      </SensorValue>
+      <SensorValue
+        v-slot="{ value: heading }"
+        :source="SOURCES.heading"
+      >
+        <SensorValue :source="SOURCES.bearing">
+          <CompassWedge
+            :from="heading"
+            class="text-energy-netto-high"
+          />
+          <CompassLine class="text-energy-netto-high" />
+        </SensorValue>
       </SensorValue>
     </Compass>
 

@@ -11,6 +11,15 @@ export function getCompassPoint(angle: number, radius: number): { x: number; y: 
 }
 
 /**
+ * The shortest turn from one compass angle to another, from -180° to 180°: negative is
+ * anticlockwise (to port, when `from` is the heading).
+ */
+export function getAngleBetween(from: number, to: number): number {
+  const turn = ((((to - from) % 360) + 540) % 360) - 180;
+  return turn === -180 ? 180 : turn;
+}
+
+/**
  * The compass angle a part shows: its own prop, or else, like the THRS field renderers, the value
  * of the `SensorValue` around it. A placeholder source, or no value, gives no angle.
  */

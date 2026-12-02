@@ -1,11 +1,12 @@
 <script setup lang="ts">
 import { cn } from "@common/lib/utils";
 import type { HTMLAttributes } from "vue";
-import { COMPASS_POINTER_LENGTH as length } from "./compass.consts";
+import { COMPASS_HEAD as head, COMPASS_POINTER_LENGTH as length } from "./compass.consts";
 import { useCompassAngle } from "./compass.utils";
 
 /**
- * A line through the dial at a compass angle, such as the heading. Colour it with a text class.
+ * A dashed needle from the centre to a compass angle, such as the heading or a bearing. Colour it
+ * with a text class.
  */
 const props = withDefaults(
   defineProps<{ angle?: number | null; class?: HTMLAttributes["class"] }>(),
@@ -19,11 +20,15 @@ const angle = useCompassAngle(() => props.angle);
   <g
     v-if="angle !== undefined"
     :transform="`rotate(${angle})`"
-    :class="cn('stroke-current', props.class)"
+    :class="cn('fill-current stroke-current', props.class)"
   >
     <line
-      :y1="-length"
-      :y2="length"
+      :y2="-(length - head.length)"
+      stroke-dasharray="1 1"
+    />
+    <polygon
+      :points="`0,${-length} ${-head.width / 2},${-length + head.length} ${head.width / 2},${-length + head.length}`"
+      class="stroke-none"
     />
   </g>
 </template>

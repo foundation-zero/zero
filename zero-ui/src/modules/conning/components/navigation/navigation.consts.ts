@@ -5,7 +5,8 @@ import { SensorComponentType } from "@/modules/thrapp/types/thrs";
  * Wind, heading and speed come from NMEA, which the THRS bridge doesn't serve (ZERO-2782), so each
  * value reads from its own placeholder field until a navigation source exists.
  */
-const navigationPlaceholder = () => getField(SensorComponentType.Pcs, "thrusters", "placeholder");
+const navigationPlaceholder = () =>
+  getField(SensorComponentType.Temperature, "thrusters", "placeholder");
 
 export const NAVIGATION_SOURCES = {
   trueWindDirection: navigationPlaceholder(),

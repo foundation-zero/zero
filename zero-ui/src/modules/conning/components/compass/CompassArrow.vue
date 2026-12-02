@@ -1,11 +1,12 @@
 <script setup lang="ts">
 import { cn } from "@common/lib/utils";
-import type { HTMLAttributes } from "vue";
-import { COMPASS_POINTER_LENGTH as length } from "./compass.consts";
+import { useId, type HTMLAttributes } from "vue";
+import { COMPASS_HEAD as head, COMPASS_POINTER_LENGTH as length } from "./compass.consts";
 import { useCompassAngle } from "./compass.utils";
 
 /**
- * A wind across the dial: it starts at the compass angle the wind comes from and points where it blows. Colour it with a text class.
+ * A wind across the dial: it starts at the compass angle the wind comes from and points where it
+ * blows, fading out towards where it comes from. Colour it with a text class.
  */
 const props = withDefaults(
   defineProps<{ angle?: number | null; class?: HTMLAttributes["class"] }>(),
@@ -13,22 +14,37 @@ const props = withDefaults(
 );
 
 const angle = useCompassAngle(() => props.angle);
+const fadeId = useId();
 </script>
 
 <template>
   <g
     v-if="angle !== undefined"
     :transform="`rotate(${angle})`"
-    :class="cn('stroke-current', props.class)"
+    :class="cn('fill-current', props.class)"
   >
+    <linearGradient
+      :id="fadeId"
+      gradientUnits="userSpaceOnUse"
+      x1="0"
+      x2="0"
+      :y1="length"
+      :y2="-length"
+    >
+      <stop stop-color="currentColor" />
+      <stop
+        offset="0.9"
+        stop-color="currentColor"
+        stop-opacity="0"
+      />
+    </linearGradient>
     <line
       :y1="-length"
-      :y2="length - 5"
-      stroke-width="1.5"
+      :y2="length - head.length"
+      :stroke="`url(#${fadeId})`"
     />
     <polygon
-      :points="`0,${length} -3.5,${length - 7} 3.5,${length - 7}`"
-      class="fill-current stroke-none"
+      :points="`0,${length} ${-head.width / 2},${length - head.length} ${head.width / 2},${length - head.length}`"
     />
   </g>
 </template>

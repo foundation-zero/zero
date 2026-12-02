@@ -1,5 +1,5 @@
 import { describe, expect, test } from "vitest";
-import { getCompassPoint } from "./compass.utils";
+import { getAngleBetween, getCompassPoint } from "./compass.utils";
 
 describe("getCompassPoint", () => {
   test.each([
@@ -12,5 +12,18 @@ describe("getCompassPoint", () => {
 
     expect(x).toBeCloseTo(expected.x);
     expect(y).toBeCloseTo(expected.y);
+  });
+});
+
+describe("getAngleBetween", () => {
+  test.each([
+    [340, 330, -10],
+    [340, 350, 10],
+    [350, 10, 20],
+    [10, 350, -20],
+    [340, 160, 180],
+    [0, 0, 0],
+  ])("turns from %d° to %d° by %d°", (from, to, expected) => {
+    expect(getAngleBetween(from, to)).toBe(expected);
   });
 });

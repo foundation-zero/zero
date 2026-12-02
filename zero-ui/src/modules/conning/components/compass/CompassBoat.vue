@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { COMPASS_HULL as hull } from "./compass.consts";
 import { useCompassAngle } from "./compass.utils";
 
 /**
@@ -16,10 +17,11 @@ const heading = useCompassAngle(() => props.heading);
     v-if="heading !== undefined"
     :transform="`rotate(${heading})`"
   >
-    <ellipse
-      rx="6"
-      ry="22"
-      class="stroke-foreground fill-none"
+    <path
+      :d="hull.path"
+      :transform="`rotate(-90) translate(${-hull.length / 2} ${-hull.beam / 2})`"
+      stroke-width="0.5"
+      class="fill-dull stroke-brand"
     />
     <slot />
   </g>

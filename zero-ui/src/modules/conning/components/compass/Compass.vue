@@ -3,6 +3,7 @@ import { cn, tScoped } from "@common/lib/utils";
 import { useId, type HTMLAttributes } from "vue";
 import {
   COMPASS_LETTER_RADIUS,
+  COMPASS_MINOR_TICKS,
   COMPASS_POINTS,
   COMPASS_RADIUS,
   COMPASS_TICKS,
@@ -16,6 +17,13 @@ import { getCompassPoint } from "./compass.utils";
 const props = defineProps<{ class?: HTMLAttributes["class"] }>();
 
 const gradientId = useId();
+
+const getTickEnds = (angle: number) => {
+  const outer = getCompassPoint(angle, COMPASS_RADIUS - 3);
+  const inner = getCompassPoint(angle, COMPASS_RADIUS - 5.5);
+  return { x1: outer.x, y1: outer.y, x2: inner.x, y2: inner.y };
+};
+const tickFadeId = useId();
 const t = tScoped("conning.compass.points");
 </script>
 
@@ -44,6 +52,26 @@ const t = tScoped("conning.compass.points");
           stop-opacity="0.3"
         />
       </linearGradient>
+      <!-- The short ticks fade out towards the bottom right, as in the design. -->
+      <linearGradient
+        :id="tickFadeId"
+        gradientUnits="userSpaceOnUse"
+        :x1="-COMPASS_RADIUS"
+        :y1="-COMPASS_RADIUS"
+        :x2="COMPASS_RADIUS"
+        :y2="COMPASS_RADIUS"
+      >
+        <stop
+          offset="0.2"
+          stop-color="var(--muted)"
+          stop-opacity="0.6"
+        />
+        <stop
+          offset="0.9"
+          stop-color="var(--muted)"
+          stop-opacity="0"
+        />
+      </linearGradient>
     </defs>
 
     <circle
@@ -54,13 +82,21 @@ const t = tScoped("conning.compass.points");
       :r="COMPASS_RADIUS"
       :fill="`url(#${gradientId})`"
     />
+    <g :stroke="`url(#${tickFadeId})`">
+      <!-- Not rotated, so the fade stays fixed on the dial rather than turning with each tick. -->
+      <line
+        v-for="angle in COMPASS_MINOR_TICKS"
+        :key="angle"
+        v-bind="getTickEnds(angle)"
+      />
+    </g>
     <line
       v-for="angle in COMPASS_TICKS"
       :key="angle"
-      :y1="-COMPASS_RADIUS + 2"
-      :y2="-COMPASS_RADIUS + 6"
+      :y1="-COMPASS_RADIUS + 3"
+      :y2="-COMPASS_RADIUS + 7"
       :transform="`rotate(${angle})`"
-      class="stroke-foreground/40"
+      class="stroke-foreground"
     />
     <text
       v-for="{ point, angle } in COMPASS_POINTS"
