@@ -1,0 +1,78 @@
+<script setup lang="ts">
+import { cn, tScoped } from "@common/lib/utils";
+import { useId, type HTMLAttributes } from "vue";
+import {
+  COMPASS_LETTER_RADIUS,
+  COMPASS_POINTS,
+  COMPASS_RADIUS,
+  COMPASS_TICKS,
+} from "./compass.consts";
+import { getCompassPoint } from "./compass.utils";
+
+/**
+ * A compass dial with north up. Draw pointers on it as children, at compass angles. Name it with an
+ * `aria-label`.
+ */
+const props = defineProps<{ class?: HTMLAttributes["class"] }>();
+
+const gradientId = useId();
+const t = tScoped("conning.compass.points");
+</script>
+
+<template>
+  <svg
+    role="img"
+    viewBox="-59 -59 118 118"
+    :class="cn('size-29.5 overflow-visible', props.class)"
+  >
+    <defs>
+      <linearGradient
+        :id="gradientId"
+        x1="0.3"
+        y1="0"
+        x2="0.7"
+        y2="1"
+      >
+        <stop
+          offset="0.12"
+          stop-color="var(--foreground)"
+          stop-opacity="0.3"
+        />
+        <stop
+          offset="0.88"
+          stop-color="var(--muted)"
+          stop-opacity="0.3"
+        />
+      </linearGradient>
+    </defs>
+
+    <circle
+      :r="COMPASS_RADIUS"
+      class="fill-dull"
+    />
+    <circle
+      :r="COMPASS_RADIUS"
+      :fill="`url(#${gradientId})`"
+    />
+    <line
+      v-for="angle in COMPASS_TICKS"
+      :key="angle"
+      :y1="-COMPASS_RADIUS + 2"
+      :y2="-COMPASS_RADIUS + 6"
+      :transform="`rotate(${angle})`"
+      class="stroke-foreground/40"
+    />
+    <text
+      v-for="{ point, angle } in COMPASS_POINTS"
+      :key="point"
+      v-bind="getCompassPoint(angle, COMPASS_LETTER_RADIUS)"
+      text-anchor="middle"
+      dominant-baseline="central"
+      class="fill-foreground text-[8px] font-medium"
+    >
+      {{ t(point) }}
+    </text>
+
+    <slot />
+  </svg>
+</template>

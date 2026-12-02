@@ -1,0 +1,77 @@
+<script setup lang="ts">
+import { tScoped } from "@common/lib/utils";
+import { SensorValue } from "@/modules/thrapp/mimics/providers";
+import { FieldRenderer } from "@/modules/thrapp/mimics/renderers";
+import { Compass, CompassArrow, CompassBoat, CompassLine, CompassWedge } from "../compass";
+import { Legend, LegendItem, LegendSwatch } from "../legend";
+import { NAVIGATION_SOURCES as SOURCES } from "./navigation.consts";
+
+/** The true and apparent wind, the heading and the bearing, on a compass and in its legend. */
+const t = tScoped("conning.navigation");
+</script>
+
+<template>
+  <div class="flex flex-col items-center gap-4">
+    <Compass :aria-label="t('compass')">
+      <SensorValue :source="SOURCES.bearing">
+        <CompassWedge class="text-energy-netto-high" />
+      </SensorValue>
+      <SensorValue :source="SOURCES.trueWindDirection">
+        <CompassArrow class="text-brand" />
+      </SensorValue>
+      <SensorValue :source="SOURCES.heading">
+        <CompassBoat>
+          <CompassLine
+            :angle="0"
+            class="text-energy-netto-low"
+          />
+          <SensorValue :source="SOURCES.apparentWindAngle">
+            <CompassArrow class="text-attention" />
+          </SensorValue>
+        </CompassBoat>
+      </SensorValue>
+    </Compass>
+
+    <Legend class="w-full flex-col pt-2 text-xs leading-3">
+      <LegendItem>
+        <LegendSwatch class="bg-brand" />
+        <span>
+          {{ t("twd") }}:
+          <SensorValue :source="SOURCES.trueWindDirection"><FieldRenderer.Degree /></SensorValue>
+        </span>
+      </LegendItem>
+      <LegendItem>
+        <LegendSwatch class="bg-brand" />
+        <span>
+          {{ t("twa") }}:
+          <SensorValue :source="SOURCES.trueWindAngle"><FieldRenderer.Degree /></SensorValue>
+          {{ t("tws") }}:
+          <SensorValue :source="SOURCES.trueWindSpeed"><FieldRenderer.Knots /></SensorValue>
+        </span>
+      </LegendItem>
+      <LegendItem>
+        <LegendSwatch class="bg-attention" />
+        <span>
+          {{ t("awa") }}:
+          <SensorValue :source="SOURCES.apparentWindAngle"><FieldRenderer.Degree /></SensorValue>
+          {{ t("aws") }}:
+          <SensorValue :source="SOURCES.apparentWindSpeed"><FieldRenderer.Knots /></SensorValue>
+        </span>
+      </LegendItem>
+      <LegendItem>
+        <LegendSwatch class="bg-energy-netto-low" />
+        <span>
+          {{ t("heading") }}:
+          <SensorValue :source="SOURCES.heading"><FieldRenderer.Degree /></SensorValue>
+        </span>
+      </LegendItem>
+      <LegendItem>
+        <LegendSwatch class="bg-energy-netto-high" />
+        <span>
+          {{ t("bearing") }}:
+          <SensorValue :source="SOURCES.bearing"><FieldRenderer.Degree /></SensorValue>
+        </span>
+      </LegendItem>
+    </Legend>
+  </div>
+</template>

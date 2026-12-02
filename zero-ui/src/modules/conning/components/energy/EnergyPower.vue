@@ -9,15 +9,15 @@ import {
   ConningCardSectionTitle,
 } from "../conning-card";
 import {
+  LEVEL_BAR_SCALES,
   LevelBar,
   LevelBarLabel,
   LevelBarLabels,
-  LevelBarLegend,
-  LevelBarLegendItem,
   LevelBarRow,
   LevelBarStack,
   LevelBarValues,
 } from "../level-bar";
+import { Legend, LegendItem, LegendSwatch } from "../legend";
 import { POWER_GROUPS, POWER_MAX, POWER_SOURCES } from "./energy.consts";
 
 const t = tScoped("conning.energy");
@@ -67,11 +67,20 @@ const t = tScoped("conning.energy");
               </i18n-t>
             </LevelBarLabel>
           </LevelBarLabels>
-          <LevelBarLegend>
-            <LevelBarLegendItem scale="netto">{{ t("net") }}</LevelBarLegendItem>
-            <LevelBarLegendItem scale="consumption">{{ t("consumption") }}</LevelBarLegendItem>
-            <LevelBarLegendItem scale="generation">{{ t("generation") }}</LevelBarLegendItem>
-          </LevelBarLegend>
+          <Legend class="text-sm leading-3.5 font-medium">
+            <LegendItem>
+              <LegendSwatch :class="LEVEL_BAR_SCALES.netto.swatch" />
+              {{ t("net") }}
+            </LegendItem>
+            <LegendItem>
+              <LegendSwatch :class="LEVEL_BAR_SCALES.consumption.swatch" />
+              {{ t("consumption") }}
+            </LegendItem>
+            <LegendItem>
+              <LegendSwatch :class="LEVEL_BAR_SCALES.generation.swatch" />
+              {{ t("generation") }}
+            </LegendItem>
+          </Legend>
         </LevelBarStack>
 
         <LevelBarValues class="w-16 items-start gap-1 self-start">

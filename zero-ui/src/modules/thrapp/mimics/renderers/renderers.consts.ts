@@ -16,6 +16,7 @@ import HeatExchangerMode from "./HeatExchangerModeRenderer.vue";
 import HeatPumpMode from "./HeatPumpModeRenderer.vue";
 import Heat from "./HeatRenderer.vue";
 import Irradiance from "./IrradianceRenderer.vue";
+import Knots from "./KnotsRenderer.vue";
 import Level from "./LevelRenderer.vue";
 import Number from "./NumberRenderer.vue";
 import OnOff from "./OnOffRenderer.vue";
@@ -143,5 +144,8 @@ export const FieldRenderer = {
   },
   get Torque() {
     return Torque;
+  },
+  get Knots() {
+    return Knots;
   },
 };
