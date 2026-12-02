@@ -21,8 +21,8 @@ vi.mock("@urql/vue", async (original) => ({
   useQuery: () => ({
     data: ref({
       sails: [
-        sail("blade", "fore-inner", "Blade"),
-        sail("A3", "fore-outer", "A3"),
+        sail("staysail", "fore-inner", "Staysail"),
+        sail("blade", "fore-outer", "Blade"),
         sail("full-main", "main", "Full"),
         sail("main-reef1", "main", "R1"),
         sail("full-mizzen", "mizzen", "Full"),
@@ -46,7 +46,7 @@ describe("SailSet", () => {
     ]);
     expect(wrapper.findAll("[data-slot=sail-selector-position]").map((row) => row.text())).toEqual([
       "Blade",
-      "A3",
+      "Staysail",
       "FullR1",
       "Full",
       "Mz Jib",

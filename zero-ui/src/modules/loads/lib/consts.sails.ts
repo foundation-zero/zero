@@ -29,8 +29,8 @@ export const POSITIONS_WITH_SAILS: Record<PositionId, SailId[]> = {
     SailId.UtilityMain,
     SailId.Trisail,
   ],
-  [PositionId.ForeInner]: [SailId.Blade, SailId.Staysail, SailId.StormJib],
-  [PositionId.ForeOuter]: [SailId.A2, SailId.A3, SailId.CodeZero],
+  [PositionId.ForeInner]: [SailId.Staysail, SailId.StormJib],
+  [PositionId.ForeOuter]: [SailId.Blade, SailId.A2, SailId.A3, SailId.CodeZero],
   [PositionId.Mizzen]: [SailId.FullMizzen, SailId.MizzenReef1, SailId.MizzenReef2],
   [PositionId.MizzenFore]: [SailId.MizzenStaysail, SailId.MizzenJib],
 };

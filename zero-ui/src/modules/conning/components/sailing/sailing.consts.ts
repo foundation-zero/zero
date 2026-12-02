@@ -13,7 +13,7 @@ const sailingPlaceholder = () =>
 
 /** The sail set by mast, as in the design: a row per position, at most one sail set on each. */
 export const SAIL_SET_GROUPS = [
-  { group: "headsail", positions: [PositionId.ForeInner, PositionId.ForeOuter] },
+  { group: "headsail", positions: [PositionId.ForeOuter, PositionId.ForeInner] },
   { group: "main", positions: [PositionId.Main] },
   { group: "mizzen", positions: [PositionId.Mizzen, PositionId.MizzenFore] },
 ] as const;
