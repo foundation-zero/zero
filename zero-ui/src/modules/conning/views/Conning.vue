@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { useDemoMode } from "@common/lib/demo";
 import { tScoped } from "@common/lib/utils";
-import { MockProvider } from "@/modules/thrapp/mimics/providers";
+import { MockProvider, SensorValue } from "@/modules/thrapp/mimics/providers";
 import { RiFlashlightLine, RiSailboatLine } from "@remixicon/vue";
 import { computed } from "vue";
 import { ConningCard, ConningCardTitle } from "../components/conning-card";
@@ -12,6 +12,7 @@ import {
   EnergyHeatRecovery,
   EnergyPower,
 } from "../components/energy";
+import { GAUGE_SOURCES, HeelGauge, RudderGauge } from "../components/gauge";
 import { SpeedReadings, WindAndDirection } from "../components/navigation";
 import { PvtGroupModes } from "../components/pvt";
 import { SectionPlaceholder } from "../components/section-placeholder";
@@ -72,11 +73,18 @@ const DataProvider = computed(() => (isDemo.value ? ConningDemoProvider : MockPr
           <ConningCardTitle>{{ t("speed") }}</ConningCardTitle>
           <SpeedReadings />
         </ConningCard>
-        <ConningCard class="h-45.5">
+        <ConningCard class="items-center gap-3.25">
           <ConningCardTitle>{{ t("rudderAngle") }}</ConningCardTitle>
+          <SensorValue :source="GAUGE_SOURCES.rudderAngle">
+            <RudderGauge />
+          </SensorValue>
         </ConningCard>
-        <ConningCard class="h-40.75">
+        <!-- The heel drawing is wider than the card's content; as in the design, it runs into the padding. -->
+        <ConningCard class="items-center gap-0 pb-0.5">
           <ConningCardTitle>{{ t("heel") }}</ConningCardTitle>
+          <SensorValue :source="GAUGE_SOURCES.heel">
+            <HeelGauge />
+          </SensorValue>
         </ConningCard>
       </div>
 

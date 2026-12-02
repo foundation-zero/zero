@@ -1,0 +1,76 @@
+<script setup lang="ts">
+import { cn } from "@common/lib/utils";
+import { FieldRenderer } from "@/modules/thrapp/mimics/renderers";
+import { computed, type HTMLAttributes } from "vue";
+import { useCompassAngle } from "../compass";
+import { GAUGE_BOTTOM, HEEL, HEEL_BOAT } from "./gauge.consts";
+import { clampToScale } from "./gauge.utils";
+import GaugeBand from "./GaugeBand.vue";
+import GaugeLabel from "./GaugeLabel.vue";
+import HeelBoat from "./HeelBoat.vue";
+
+/**
+ * The heel: the boat seen from behind, leaning over, with its keel on a scale below. The keel
+ * swings into the colour of the low side: green for starboard, orange for port. Reads the value of
+ * the `SensorValue` around it, or its `angle` prop; without a value the boat sits upright and the
+ * keel is left out.
+ */
+const props = withDefaults(
+  defineProps<{ angle?: number | null; class?: HTMLAttributes["class"] }>(),
+  { angle: undefined, class: undefined },
+);
+
+const angle = useCompassAngle(() => props.angle);
+const heel = computed(() =>
+  angle.value === undefined ? undefined : clampToScale(angle.value, HEEL.max),
+);
+</script>
+
+<template>
+  <div :class="cn('relative h-[142px] w-[157px]', props.class)">
+    <svg
+      :viewBox="`${-HEEL.width / 2} ${-HEEL.centre} ${HEEL.width} ${HEEL.height}`"
+      class="size-full"
+      aria-hidden="true"
+    >
+      <GaugeBand
+        :from="GAUGE_BOTTOM"
+        :to="GAUGE_BOTTOM + HEEL.max"
+        v-bind="HEEL.band"
+        fades="to"
+        class="text-constructive"
+      />
+      <GaugeBand
+        :from="GAUGE_BOTTOM - HEEL.max"
+        :to="GAUGE_BOTTOM"
+        v-bind="HEEL.band"
+        fades="from"
+        class="text-accent-a-500"
+      />
+      <GaugeLabel
+        v-for="value in HEEL.labels.values"
+        :key="value"
+        :angle="GAUGE_BOTTOM + value"
+        :radius="HEEL.labels.radius"
+      >
+        {{ value }}
+      </GaugeLabel>
+      <g :transform="`rotate(${heel ?? 0})`">
+        <path
+          v-if="heel !== undefined"
+          :d="HEEL.needle.path"
+          :transform="`translate(${-HEEL.needle.width / 2} ${HEEL.needle.offset})`"
+          class="fill-brand"
+        />
+        <g :transform="`translate(0 ${HEEL_BOAT.offset})`">
+          <HeelBoat />
+        </g>
+      </g>
+    </svg>
+    <span
+      class="bg-dull text-foreground absolute top-[63.5px] left-1/2 -translate-x-1/2 px-1 py-0.5 text-sm leading-2.5 font-semibold"
+    >
+      <FieldRenderer.Degree :value="props.angle ?? undefined" />
+    </span>
+  </div>
+</template>
