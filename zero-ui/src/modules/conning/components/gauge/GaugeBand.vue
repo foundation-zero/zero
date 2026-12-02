@@ -1,12 +1,12 @@
 <script setup lang="ts">
 import { cn } from "@common/lib/utils";
 import { computed, useId, type HTMLAttributes } from "vue";
-import { getCompassPoint } from "../compass";
+import type { GaugeFade } from "./gauge.types";
 import { getSectorPath } from "./gauge.utils";
 
 /**
- * A coloured band on a gauge's scale, clockwise from compass angle `from` to `to`, that fades out
- * towards the `fades` end. Colour it with a text class.
+ * A coloured band on a gauge's scale, clockwise from compass angle `from` to `to`, that fades from
+ * full colour to transparent along `fade`. Colour it with a text class.
  */
 const props = withDefaults(
   defineProps<{
@@ -14,7 +14,7 @@ const props = withDefaults(
     to: number;
     inner: number;
     outer: number;
-    fades: "from" | "to";
+    fade: GaugeFade;
     class?: HTMLAttributes["class"];
   }>(),
   { class: undefined },
@@ -23,13 +23,6 @@ const props = withDefaults(
 const fadeId = useId();
 
 const path = computed(() => getSectorPath(props.from, props.to, props.inner, props.outer));
-const fade = computed(() => {
-  const radius = (props.inner + props.outer) / 2;
-  const [faded, full] = props.fades === "from" ? [props.from, props.to] : [props.to, props.from];
-  const start = getCompassPoint(full, radius);
-  const end = getCompassPoint(faded, radius);
-  return { x1: start.x, y1: start.y, x2: end.x, y2: end.y };
-});
 </script>
 
 <template>

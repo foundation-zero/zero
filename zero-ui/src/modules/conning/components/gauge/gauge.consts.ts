@@ -1,6 +1,7 @@
 import { getField } from "@/modules/thrapp/mimics/providers";
 import { SensorComponentType } from "@/modules/thrapp/types/thrs";
 import { demoNumber, withDemo } from "../../lib/demo.utils";
+import type { GaugeFade } from "./gauge.types";
 
 /**
  * The rudder angle and the heel aren't served yet (ZERO-2782), so each reads from its own
@@ -28,6 +29,11 @@ export const RUDDER = {
   scale: 3,
   max: 45,
   band: { inner: 64.8, outer: 71.8 },
+  /** The design's fades: strongest at the bottom, gone near the ends, drawn at 80%. */
+  fades: {
+    port: { x1: 0.54, y1: 93.13, x2: -62.36, y2: -59.76 },
+    starboard: { x1: 3.44, y1: 75.71, x2: 64.4, y2: -61.69 },
+  } satisfies Record<string, GaugeFade>,
   ticks: {
     step: 5,
     majorStep: 10,
@@ -56,6 +62,11 @@ export const HEEL = {
   centre: 46.8,
   max: 45,
   band: { inner: 70.5, outer: 78.3 },
+  /** The design's fades, which run at an angle: about 73% at 0°, almost gone at ±45°. */
+  fades: {
+    port: { x1: 13.41, y1: 91.69, x2: -53.19, y2: 53.24 },
+    starboard: { x1: -15.85, y1: 91.42, x2: 55.94, y2: 49.98 },
+  } satisfies Record<string, GaugeFade>,
   labels: { values: [-45, 0, 45], radius: 87 },
   needle: {
     width: 12.1941,

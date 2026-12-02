@@ -36,14 +36,14 @@ const heel = computed(() =>
         :from="GAUGE_BOTTOM"
         :to="GAUGE_BOTTOM + HEEL.max"
         v-bind="HEEL.band"
-        fades="to"
+        :fade="HEEL.fades.port"
         class="text-accent-a-500"
       />
       <GaugeBand
         :from="GAUGE_BOTTOM - HEEL.max"
         :to="GAUGE_BOTTOM"
         v-bind="HEEL.band"
-        fades="from"
+        :fade="HEEL.fades.starboard"
         class="text-constructive"
       />
       <GaugeLabel

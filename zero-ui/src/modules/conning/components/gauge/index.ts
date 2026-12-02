@@ -1,4 +1,5 @@
 export * from "./gauge.consts";
+export * from "./gauge.types";
 export * from "./gauge.utils";
 export { default as GaugeBand } from "./GaugeBand.vue";
 export { default as GaugeLabel } from "./GaugeLabel.vue";
