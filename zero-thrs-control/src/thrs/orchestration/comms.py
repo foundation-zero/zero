@@ -355,7 +355,9 @@ class MergedModuleMqttMapping(MqttSendMapping[tuple[CombinedValues, CombinedValu
         mapping: ModuleMqttMapping[CombinedValues],
     ) -> None:
         for topic, payload in mapping.split_to_topics(values).items():
-            merged[topic].update(json.loads(payload))
+            # A `None` component, such as a device not read yet, has nothing to merge
+            if payload:
+                merged[topic].update(json.loads(payload))
 
 
 class ControlChannels[

@@ -78,7 +78,7 @@ class ValuesWithOptional(ThrsValues):
 
 
 class MergeSensorValues(ThrsValues):
-    pump: FlowSensor
+    pump: FlowSensor | None
     temperature: TemperatureSensor
 
 
@@ -707,3 +707,20 @@ class TestMergedModuleMqttMapping:
         # sensor-only components keep their plain payload
         temperature_payload = json.loads(topics["base/500000-thrs/module/temperature"])
         assert set(temperature_payload) == {"Temperature"}
+
+    def test_split_to_topics_leaves_out_a_sensor_component_not_read_yet(self):
+        sensor_values = CombinedValues(
+            {
+                "module": MergeSensorValues(
+                    pump=None,
+                    temperature=TemperatureSensor(temperature=Stamped.stamp(30.0)),
+                )
+            }
+        )
+
+        topics = merged_mapping().split_to_topics(
+            (sensor_values, merged_control_values())
+        )
+
+        pump_payload = json.loads(topics["base/500000-thrs/module/pump"])
+        assert set(pump_payload) == {"CC_DutyPoint", "CC_OnOff"}

@@ -1,7 +1,8 @@
 from collections.abc import Callable
 from dataclasses import dataclass
 from datetime import UTC, datetime
-from typing import Annotated, Any, Literal, Self, cast, override
+from types import NoneType, UnionType
+from typing import Annotated, Any, Literal, Self, cast, get_args, override
 
 from pydantic import BaseModel, ConfigDict, Field, ValidationInfo, model_validator
 from pydantic.alias_generators import to_pascal
@@ -161,6 +162,9 @@ def initial_component(component: Any, stamped_at: datetime) -> Any:
                     for field_name, field in component.model_fields.items()
                 }
             )
+    if isinstance(component, UnionType) and NoneType in get_args(component):
+        # An optional component, such as a device that may not be read yet
+        return None
     return zero_for_unit(unit_for_annotation(component))
 
 
