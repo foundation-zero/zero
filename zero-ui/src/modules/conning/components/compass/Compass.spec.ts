@@ -2,6 +2,7 @@ import i18n from "@/i18n";
 import { mount } from "@vue/test-utils";
 import { describe, expect, test } from "vitest";
 import { h } from "vue";
+import { COMPASS_MINOR_TICKS } from "./compass.consts";
 import Compass from "./Compass.vue";
 import CompassArrow from "./CompassArrow.vue";
 import CompassBoat from "./CompassBoat.vue";
@@ -19,6 +20,11 @@ describe("Compass", () => {
 
     expect(wrapper.findAll("text").map((text) => text.text())).toEqual(["N", "E", "S", "W"]);
     expect(wrapper.get("svg").attributes("aria-label")).toBe("Wind");
+  });
+
+  test("puts four short ticks evenly between each pair of long ones", () => {
+    expect(COMPASS_MINOR_TICKS).toHaveLength(32);
+    expect(COMPASS_MINOR_TICKS.slice(0, 4)).toEqual([9, 18, 27, 36]);
   });
 
   test("turns a pointer to its angle, and draws none without one", () => {

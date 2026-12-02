@@ -11,10 +11,10 @@ export const COMPASS_POINTS = [
   { point: "w", angle: 270 },
 ] as const;
 
-/** A long tick on the rim every 45°, and a short one every 10° in between. */
+/** A long tick on the rim every 45°, and four short ones evenly in between (every 9°). */
 export const COMPASS_TICKS = [0, 45, 90, 135, 180, 225, 270, 315] as const;
-export const COMPASS_MINOR_TICKS = Array.from({ length: 36 }, (_, i) => i * 10).filter(
-  (angle) => angle % 90 !== 0,
+export const COMPASS_MINOR_TICKS = Array.from({ length: 40 }, (_, i) => i * 9).filter(
+  (angle) => angle % 45 !== 0,
 );
 
 /** Where a pointer ends, inside the rim, as in the design. */

@@ -82,7 +82,10 @@ const t = tScoped("conning.compass.points");
       :r="COMPASS_RADIUS"
       :fill="`url(#${gradientId})`"
     />
-    <g :stroke="`url(#${tickFadeId})`">
+    <g
+      :stroke="`url(#${tickFadeId})`"
+      stroke-width="0.5"
+    >
       <!-- Not rotated, so the fade stays fixed on the dial rather than turning with each tick. -->
       <line
         v-for="angle in COMPASS_MINOR_TICKS"
