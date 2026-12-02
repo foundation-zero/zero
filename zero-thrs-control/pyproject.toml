@@ -94,6 +94,7 @@ search-path = ["src", ".", "docs/skills/thrs-module-manual/scripts"]
 invalid-abstract-method = "error"
 implicit-abstract-class = "error"
 invalid-cast = "error"
+implicit-reexport = "error"
 
 [tool.ruff]
 fix = true
