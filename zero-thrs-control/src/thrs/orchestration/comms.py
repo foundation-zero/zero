@@ -505,7 +505,7 @@ class SimulationChannels[
 
         control_values_mapping = ModuleMqttMapping[CombinedValues](
             control_values_clss,
-            PartialMqttMapping,
+            partial(PartialMqttMapping, context=AMCS_WRITE_CONTEXT),
             config.mqtt_devices_topic_prefix,
             config.mqtt_control_topic_suffix,
             initial=initial_control_values,
