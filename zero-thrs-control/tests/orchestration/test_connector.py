@@ -61,6 +61,17 @@ class ValuesWithTopics(ThrsValues):
         )
 
 
+class ValuesWithOwnDevice(ThrsValues):
+    flow: Annotated[
+        FlowSensor,
+        component_meta(
+            topic_override=TopicOverride(
+                prefix="device", path="flow", command_suffix="set"
+            )
+        ),
+    ]
+
+
 class ValuesWithOptional(ThrsValues):
     flow: FlowSensor
     mode: SimpleMode | None = None
@@ -174,6 +185,13 @@ class TestPartialMqttMapping:
             "base/module/go-with-the",
             "base/flow-topic",
         }
+
+    def test_override_prefix_and_command_suffix(self):
+        values = PartialMqttMapping(ValuesWithOwnDevice, "base", "module")
+        commands = PartialMqttMapping(ValuesWithOwnDevice, "base", "module", "Command")
+
+        assert values.receive_topics() == {"device/flow"}
+        assert commands.receive_topics() == {"device/flow/set"}
 
     def test_builder(self):
         mapping = PartialMqttMapping(SimpleInOut, "base", "module")
