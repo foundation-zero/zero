@@ -115,7 +115,7 @@ async def test_lockstep_runner_ticks_and_publishes_channels():
     sensor_values = Mock(mode=AmcsModeStatus(mode=Stamped.stamp(AmcsMode.EXTERNAL)))
 
     combined_sensor_values = CombinedValues(values={"module": sensor_values})
-    combined_control_values = CombinedValues(values={"module": control_values})  # pyrefly: ignore[bad-assignment]
+    combined_control_values = CombinedValues(values={"module": control_values})
 
     control = Mock()
     control.initial.return_value = (control_values, controller_state)

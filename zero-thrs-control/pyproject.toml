@@ -96,6 +96,7 @@ implicit-abstract-class = "error"
 invalid-cast = "error"
 implicit-reexport = "error"
 non-exhaustive-match-open-type = "error"
+unused-ignore = "error"
 
 [tool.ruff]
 fix = true
