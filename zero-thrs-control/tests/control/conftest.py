@@ -23,7 +23,7 @@ from thrs.control.modules.thrusters.io import (
 from thrs.control.modules.thrusters.state import ThrustersParameters
 from thrs.control.switching import Switching
 from thrs.orchestration.simulation import Simulation
-from thrs.runtime.descriptions.simulation import SIMULATION_INPUTS
+from thrs.runtime.descriptions.simulation import THRUSTERS_SIMULATION_INPUTS
 from thrs.simulation.fmu import Fmu
 from thrs.simulation.models.fmu_paths import thrusters_path
 
@@ -38,7 +38,7 @@ class MakeSwitching(Protocol):
 
 @fixture
 def simulation_inputs():
-    return SIMULATION_INPUTS["thrusters"]
+    return THRUSTERS_SIMULATION_INPUTS
 
 
 @fixture

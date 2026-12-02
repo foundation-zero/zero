@@ -29,7 +29,7 @@ from thrs.orchestration.module import Module
 from thrs.orchestration.simulation import Simulation, SimulationUnit
 from thrs.persistence.engine import NoopPersistentEngine
 from thrs.persistence.manager import PersistManager
-from thrs.runtime.descriptions.simulation import SIMULATION_INPUTS
+from thrs.runtime.descriptions.simulation import THRUSTERS_SIMULATION_INPUTS
 from thrs.runtime.runners.control import ControlRunner
 from thrs.runtime.runners.lockstep import LockstepRunner
 from thrs.runtime.runners.simulator import SimulationRunner
@@ -48,7 +48,7 @@ def _mock_description(control: Mock, alarms: Mock) -> Mock:
 
 
 def test_simulation_test_runner():
-    simulation_inputs = SIMULATION_INPUTS["thrusters"]
+    simulation_inputs = THRUSTERS_SIMULATION_INPUTS
 
     with Fmu(thrusters_path) as fmu:
         simulation = Simulation(
