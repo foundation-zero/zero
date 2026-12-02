@@ -1,8 +1,12 @@
-# MQTT GraphQL bridge
+# MQTT GraphQL API
 
 Exposes the data that services publish over MQTT as a GraphQL API, derived from the services' AsyncAPI specs.
 
 ## Language
+
+**MQTT GraphQL API**:
+This service. Other services, the UI and the deployments call it by this name, and `mqtt-graphql` or `mqtt-graphql-api` in file, constant and branch names.
+_Avoid_: Bridge
 
 **Spec**:
 One AsyncAPI document describing a single publishing service, written from that service's point of view.
