@@ -9,6 +9,17 @@ export const PROPERTY_LINE_VARIANTS = {
   filled: "h-7 px-2",
 } as const;
 
+/** Small lines for the instrument cards; large ones for the panels, such as the weather. */
+export const PROPERTY_LINE_SIZES = {
+  default: "text-xs leading-3",
+  lg: "h-8 rounded-lg px-2 py-0 text-base leading-7.5",
+} as const;
+
+export const PROPERTY_VALUE_SIZES = {
+  default: "",
+  lg: "font-semibold",
+} as const;
+
 export const PROPERTY_LABEL_VARIANTS = {
   outlined: "text-muted-foreground",
   filled: "text-foreground",

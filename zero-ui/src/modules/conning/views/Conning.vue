@@ -15,12 +15,14 @@ import {
 } from "../components/energy";
 import { GAUGE_SOURCES, HeelGauge, RudderGauge } from "../components/gauge";
 import { SpeedReadings, WindAndDirection } from "../components/navigation";
+import { SailSet, StationInCommand, WeatherConditions } from "../components/sailing";
 import { useAtpxGauges } from "../lib/atpx.utils";
 import { PvtGroupModes } from "../components/pvt";
 import { SectionPlaceholder } from "../components/section-placeholder";
 import { THRUSTERS, ThrusterReadings } from "../components/thrusters";
 
 const t = tScoped("conning.sections");
+const tSailing = tScoped("conning.sailing");
 
 /** In demo mode, or at `/conning?demo`, the page shows changing demo values instead of placeholders. */
 const isDemo = useDemoMode();
@@ -103,6 +105,13 @@ const DataProvider = computed(() => (isDemo.value ? ConningDemoProvider : MockPr
           <RiSailboatLine />
           {{ t("sailing") }}
         </ConningCardTitle>
+        <SailSet />
+        <SectionPlaceholder
+          :title="tSailing('mastBaseLoads')"
+          class="h-58.25 shrink-0"
+        />
+        <StationInCommand />
+        <WeatherConditions />
       </ConningCard>
     </div>
   </component>

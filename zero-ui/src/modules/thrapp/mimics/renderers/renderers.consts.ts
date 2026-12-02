@@ -1,3 +1,4 @@
+import AtmosphericPressure from "./AtmosphericPressureRenderer.vue";
 import Auto from "./AutoRenderer.vue";
 import BoilerTankControllerMode from "./BoilerTankControllerModeRenderer.vue";
 import BoilerTankMode from "./BoilerTankModeRenderer.vue";
@@ -97,6 +98,9 @@ export const FieldRenderer = {
   },
   get Pressure() {
     return Pressure;
+  },
+  get AtmosphericPressure() {
+    return AtmosphericPressure;
   },
   get Energy() {
     return Energy;
