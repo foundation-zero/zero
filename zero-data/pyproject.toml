@@ -67,6 +67,7 @@ invalid-cast = "error"
 implicit-reexport = "error"
 non-exhaustive-match-open-type = "error"
 unused-ignore = "error"
+method-assign = "error"
 
 [tool.uv]
 default-groups = ["dev", "test"]

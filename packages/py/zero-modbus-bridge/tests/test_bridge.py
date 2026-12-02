@@ -136,7 +136,7 @@ async def test_bridge_run_calls_run_once_before_sleep(monkeypatch):
         probe_interval=10,
         buffer_size=10,
     )
-    bridge.run_once = AsyncMock(side_effect=RuntimeError("stop"))
+    bridge.run_once = AsyncMock(side_effect=RuntimeError("stop"))  # pyrefly: ignore[method-assign]
     sleep_mock = AsyncMock()
     monkeypatch.setattr("zero_modbus_bridge.bridge.asyncio.sleep", sleep_mock)
 
@@ -157,7 +157,7 @@ async def test_bridge_run_compensates_for_run_once_duration(monkeypatch):
     bridge = ModbusBridge(
         mock_modbus, mock_broker, [topic], probe_interval=1.0, buffer_size=10
     )
-    bridge.run_once = AsyncMock(side_effect=[None, RuntimeError("stop")])
+    bridge.run_once = AsyncMock(side_effect=[None, RuntimeError("stop")])  # pyrefly: ignore[method-assign]
     sleep_mock = AsyncMock()
     loop_mock = MagicMock()
     loop_mock.time = MagicMock(side_effect=[100.0, 100.4])
