@@ -9,21 +9,33 @@ import { getLevelBarSegments } from "./level-bar.utils";
 /**
  * A horizontal level from 0 to 1; the part below `reserve` shows in the reserve colours. Like the
  * THRS field renderers, it shows `level` or else the value of the `SensorValue` around it, so a
- * placeholder source leaves it empty. Name it with an `aria-label`.
+ * placeholder source leaves it empty. `transform` turns a field's value into a level, such as watts
+ * into a share of the maximum. It moves to a new level over a second. Name it with an `aria-label`.
  */
 const props = withDefaults(
   defineProps<{
     level?: number | null;
+    transform?: (value: number) => number;
     scale?: LevelBarScale;
     size?: LevelBarSize;
     reserve?: number;
     class?: HTMLAttributes["class"];
   }>(),
-  { level: undefined, scale: "brand", size: "md", reserve: 0, class: undefined },
+  {
+    level: undefined,
+    transform: undefined,
+    scale: "brand",
+    size: "md",
+    reserve: 0,
+    class: undefined,
+  },
 );
 
 const fieldValue = getFieldValue<number>();
-const level = computed(() => (props.level !== undefined ? props.level : fieldValue.value));
+const level = computed(() => {
+  const value = props.level !== undefined ? props.level : fieldValue.value;
+  return typeof value === "number" && props.transform ? props.transform(value) : value;
+});
 const segments = computed(() => getLevelBarSegments(level.value, props.reserve));
 const gap = computed(() => (segments.value.reserve ? LEVEL_BAR_GAP : 0));
 const isMeasured = computed(() => typeof level.value === "number");
@@ -44,15 +56,14 @@ const isMeasured = computed(() => typeof level.value === "number");
       )
     "
   >
+    <!-- Both segments stay mounted at zero width, so a bar leaving empty also moves over a second. -->
     <div
-      v-if="segments.reserve"
-      class="absolute inset-y-0 left-0 rounded-full bg-linear-to-r"
+      class="absolute inset-y-0 left-0 rounded-full bg-linear-to-r transition-[width] duration-1000 ease-out motion-reduce:transition-none"
       :class="LEVEL_BAR_SCALES[props.scale].reserve"
       :style="{ width: `${segments.reserve}%` }"
     />
     <div
-      v-if="segments.fill"
-      class="absolute inset-y-0 rounded-full bg-linear-to-r"
+      class="absolute inset-y-0 rounded-full bg-linear-to-r transition-[left,width] duration-1000 ease-out motion-reduce:transition-none"
       :class="LEVEL_BAR_SCALES[props.scale].fill"
       :style="{
         left: `calc(${segments.reserve}% + ${gap}px)`,

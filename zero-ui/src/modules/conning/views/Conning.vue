@@ -1,8 +1,11 @@
 <script setup lang="ts">
+import { useDemoMode } from "@common/lib/demo";
 import { tScoped } from "@common/lib/utils";
 import { MockProvider } from "@/modules/thrapp/mimics/providers";
 import { RiFlashlightLine, RiSailboatLine } from "@remixicon/vue";
+import { computed } from "vue";
 import { ConningCard, ConningCardTitle } from "../components/conning-card";
+import { ConningDemoProvider } from "../components/demo-provider";
 import {
   EnergyBatteries,
   EnergyCircuitLoads,
@@ -15,11 +18,15 @@ import { SectionPlaceholder } from "../components/section-placeholder";
 import { THRUSTERS, ThrusterReadings } from "../components/thrusters";
 
 const t = tScoped("conning.sections");
+
+/** In demo mode, or at `/conning?demo`, the page shows changing demo values instead of placeholders. */
+const isDemo = useDemoMode();
+const DataProvider = computed(() => (isDemo.value ? ConningDemoProvider : MockProvider));
 </script>
 
 <template>
   <!-- Nothing the page shows is served yet, so its placeholder sources read from the mock. -->
-  <MockProvider>
+  <component :is="DataProvider">
     <!--
       Designed for the 1920 × 1080 kiosk: the side columns keep their size, the ship takes the rest.
       A card never gets shorter than its content; on a lower screen the page scrolls instead.
@@ -80,5 +87,5 @@ const t = tScoped("conning.sections");
         </ConningCardTitle>
       </ConningCard>
     </div>
-  </MockProvider>
+  </component>
 </template>

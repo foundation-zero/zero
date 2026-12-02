@@ -12,12 +12,15 @@ import {
   LevelBarValues,
 } from "../level-bar";
 import {
+  HEAT_RECOVERY_POWER_MAX,
   HEAT_RECOVERY_SOURCES,
   HEAT_STORAGE_CAPACITY,
   HEAT_STORAGE_RESERVE,
 } from "./energy.consts";
 
 const t = tScoped("conning.energy");
+
+const toHeatLevel = (watts: number) => watts / HEAT_RECOVERY_POWER_MAX;
 </script>
 
 <template>
@@ -75,6 +78,7 @@ const t = tScoped("conning.energy");
         <SensorValue :source="HEAT_RECOVERY_SOURCES.power">
           <LevelBar
             :aria-label="t('heatPower')"
+            :transform="toHeatLevel"
             scale="heating"
           />
         </SensorValue>

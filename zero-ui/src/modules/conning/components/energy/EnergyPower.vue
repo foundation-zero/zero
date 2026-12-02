@@ -20,6 +20,9 @@ import {
 import { Legend, LegendItem, LegendSwatch } from "../legend";
 import { POWER_GROUPS, POWER_MAX, POWER_SOURCES } from "./energy.consts";
 
+/** A power bar fills with its magnitude, whether it is consumed or generated. */
+const toPowerLevel = (watts: number) => Math.abs(watts) / POWER_MAX;
+
 const t = tScoped("conning.energy");
 </script>
 
@@ -33,12 +36,14 @@ const t = tScoped("conning.energy");
           <SensorValue :source="POWER_SOURCES.net">
             <LevelBar
               :aria-label="t('net')"
+              :transform="toPowerLevel"
               scale="netto"
             />
           </SensorValue>
           <SensorValue :source="POWER_SOURCES.consumption">
             <LevelBar
               :aria-label="t('consumption')"
+              :transform="toPowerLevel"
               scale="consumption"
               size="sm"
             />
@@ -46,6 +51,7 @@ const t = tScoped("conning.energy");
           <SensorValue :source="POWER_SOURCES.generation">
             <LevelBar
               :aria-label="t('generation')"
+              :transform="toPowerLevel"
               scale="generation"
               size="sm"
             />
@@ -113,6 +119,7 @@ const t = tScoped("conning.energy");
             <SensorValue :source="power">
               <LevelBar
                 :aria-label="t(`powerGroups.${group}`)"
+                :transform="toPowerLevel"
                 :scale="scale"
                 size="sm"
               />
