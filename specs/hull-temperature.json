@@ -1,0 +1,652 @@
+{
+  "info": {
+    "title": "Hull Temperature",
+    "version": "1.0.0"
+  },
+  "asyncapi": "3.0.0",
+  "defaultContentType": "application/json",
+  "servers": {
+    "development": {
+      "host": "localhost:1883",
+      "pathname": "",
+      "protocol": "mqtt",
+      "protocolVersion": "5.0"
+    }
+  },
+  "channels": {
+    "hull-temperature.temperatures:Publisher": {
+      "address": "hull-temperature/temperatures",
+      "description": "Modbus data for hull-temperature/temperatures",
+      "servers": [
+        {
+          "$ref": "#/servers/development"
+        }
+      ],
+      "messages": {
+        "Message": {
+          "$ref": "#/components/messages/hull-temperature.temperatures:Publisher:Message"
+        }
+      },
+      "bindings": {
+        "mqtt": {
+          "topic": "hull-temperature/temperatures",
+          "qos": 1,
+          "retain": false,
+          "bindingVersion": "0.2.0"
+        }
+      }
+    }
+  },
+  "operations": {
+    "hull-temperature.temperatures:Publisher": {
+      "action": "send",
+      "channel": {
+        "$ref": "#/channels/hull-temperature.temperatures:Publisher"
+      },
+      "bindings": {
+        "mqtt": {
+          "qos": 1,
+          "retain": false,
+          "bindingVersion": "0.2.0"
+        }
+      },
+      "messages": [
+        {
+          "$ref": "#/channels/hull-temperature.temperatures:Publisher/messages/Message"
+        }
+      ]
+    }
+  },
+  "components": {
+    "messages": {
+      "hull-temperature.temperatures:Publisher:Message": {
+        "title": "hull-temperature/temperatures:Publisher:Message",
+        "correlationId": {
+          "location": "$message.header#/correlation_id"
+        },
+        "payload": {
+          "$ref": "#/components/schemas/HullTemperature"
+        }
+      }
+    },
+    "schemas": {
+      "HullTemperaturesModel": {
+        "description": "Flat sensor readings with Modbus metadata and serial-number aliases.\n\nEach field is one physical probe. Python name is ``s_<serial with _>``\n(valid identifier), wire name is the original ``94455001-26`` serial via\n``alias``.",
+        "properties": {
+          "94455001-26": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "94455001-26"
+          },
+          "94455001-27": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "94455001-27"
+          },
+          "94455001-28": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "94455001-28"
+          },
+          "94455001-29": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "94455001-29"
+          },
+          "94455001-34": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "94455001-34"
+          },
+          "94455001-35": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "94455001-35"
+          },
+          "94455001-30": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "94455001-30"
+          },
+          "94455001-31": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "94455001-31"
+          },
+          "94455001-32": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "94455001-32"
+          },
+          "94455001-33": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "94455001-33"
+          },
+          "94455001-24": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "94455001-24"
+          },
+          "94455001-25": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "94455001-25"
+          },
+          "94455001-36": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "94455001-36"
+          },
+          "94455001-37": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "94455001-37"
+          },
+          "94455001-6": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "94455001-6"
+          },
+          "94455001-7": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "94455001-7"
+          },
+          "94455001-8": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "94455001-8"
+          },
+          "94455001-9": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "94455001-9"
+          },
+          "94455001-10": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "94455001-10"
+          },
+          "94455001-11": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "94455001-11"
+          },
+          "94455001-16": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "94455001-16"
+          },
+          "94455001-17": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "94455001-17"
+          },
+          "94455001-18": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "94455001-18"
+          },
+          "94455001-19": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "94455001-19"
+          },
+          "94455001-20": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "94455001-20"
+          },
+          "94455001-21": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "94455001-21"
+          },
+          "94455001-22": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "94455001-22"
+          },
+          "94455001-23": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "94455001-23"
+          },
+          "94455001-12": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "94455001-12"
+          },
+          "94455001-13": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "94455001-13"
+          },
+          "94455001-14": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "94455001-14"
+          },
+          "94455001-15": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "94455001-15"
+          },
+          "94455001-2": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "94455001-2"
+          },
+          "94455001-3": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "94455001-3"
+          },
+          "94455001-1": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "94455001-1"
+          },
+          "94455001-4": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "94455001-4"
+          },
+          "94455001-5": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "94455001-5"
+          },
+          "94455001-38": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "94455001-38"
+          },
+          "94455001-39": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "94455001-39"
+          },
+          "94455001-40": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "94455001-40"
+          },
+          "94455001-41": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "94455001-41"
+          },
+          "94455001-42": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "94455001-42"
+          },
+          "94455001-43": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "94455001-43"
+          },
+          "94455001-44": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "94455001-44"
+          },
+          "94455001-45": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "94455001-45"
+          },
+          "94455001-46": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "94455001-46"
+          }
+        },
+        "title": "HullTemperaturesModel",
+        "type": "object"
+      },
+      "HullTemperature": {
+        "properties": {
+          "temperatures": {
+            "$ref": "#/components/schemas/HullTemperaturesModel"
+          },
+          "TimeStamp": {
+            "description": "Time of the Modbus read, ISO 8601 UTC.",
+            "format": "date-time",
+            "title": "Timestamp",
+            "type": "string"
+          }
+        },
+        "required": [
+          "TimeStamp"
+        ],
+        "title": "HullTemperature",
+        "type": "object"
+      }
+    }
+  }
+}

@@ -14,7 +14,7 @@
  * definition carries that path, so thrapp finds its components in the response. Aliases rename
  * raw AMCS leaves and `timeStamp` to what thrapp calls them.
  *
- * It first regenerates the Specs (uncommitted) unless `--skip-specs` is given.
+ * It first regenerates the Specs (commit them too) unless `--skip-specs` is given.
  *
  * Usage: pnpm generate-mqtt-graphql-queries [--skip-specs]
  */
@@ -568,89 +568,33 @@ const addControlValues = (context: ModuleContext): void => {
 
 type ParameterKind = keyof typeof Thrs.ParametersType;
 
-// TODO: placeholder until the thrs-control Spec carries the parameters' kinds or units; copied
-// from thrs-api's definitions. Only the numbers: a boolean is Enabled and an array Tuning.
-const PARAMETER_KINDS: Record<string, Record<string, ParameterKind>> = {
-  adsorption: {
-    adsorptionColdMinimum: "Temperature",
-    adsorptionColdTrigger: "Temperature",
-    adsorptionCoolingSetpoint: "Temperature",
-    adsorptionHotMinimum: "Temperature",
-    adsorptionHotTrigger: "Temperature",
-    hotSupplyTemperatureSetpoint: "Temperature",
-    wasteCoolingTemperatureSetpoint: "Temperature",
-    wasteRecoveryTemperatureSetpoint: "Temperature",
-  },
-  consumers: {
-    adsorptionFlowRatioSetpoint: "Flow",
-    dhwFlowRatioSetpoint: "Flow",
-  },
-  dc: {
-    brightloopFlowSetpoint: "Flow",
-    brightloopReturnTemperature: "Temperature",
-    maximumSupplyTemperature: "Temperature",
-    recoveryTemperature: "Temperature",
-    ugridFlowSetpoint: "Flow",
-    ugridReturnTemperature: "Temperature",
-  },
-  dhw: {
-    boostingMinimumHeat: "Power",
-    boostingStallLockout: "Duration",
-    boostingStallWindow: "Duration",
-    boostingStartupGrace: "Duration",
-    dcFlowcontrolMinimumSetpoint: "FlowControl",
-    drivesFlowcontrolMinimumSetpoint: "FlowControl",
-    fillingTemperatureSetpoint: "Temperature",
-    fullLevelLowerBand: "Level",
-    heatpumpFlowSetpoint: "Flow",
-    heatpumpTemperatureSetpoint: "Temperature",
-    htBoostingFlowSetpoint: "Flow",
-    htBoostingMinimumDelta: "dT",
-    maximumTankLevel: "Level",
-    maximumTankTemperature: "Temperature",
-    minimumPumpDutypoint: "Dutypoint",
-    minimumTankLevel: "Level",
-    minimumTankTemperature: "Temperature",
-  },
-  drives: {
-    propulsionDrivesFlowSetpoint: "Flow",
-    propulsionMaximumSupplyTemperature: "Temperature",
-    recoveryTemperature: "Temperature",
-    shorepowerFlowSetpoint: "Flow",
-    shorepowerMaximumSupplyTemperature: "Temperature",
-  },
-  pcm: {
-    gracePeriod: "Duration",
-    minimumChargingTemperature: "Temperature",
-    pcmChargeFlow: "Flow",
-    pcmDischargeFlow: "Flow",
-    retryDelay: "Duration",
-    stallDuration: "Duration",
-  },
-  pvt: {
-    mainAftMinimumPumpDutypoint: "Dutypoint",
-    mainFwdMinimumPumpDutypoint: "Dutypoint",
-    maximumSupplyTemperature: "Temperature",
-    minimumReturnTemperature: "Temperature",
-    ownersMinimumPumpDutypoint: "Dutypoint",
-    recoveryActivationStringTemperature: "Temperature",
-    recoveryTemperature: "Temperature",
-    warmupTemperature: "Temperature",
-  },
-  thrusters: {
-    coolingFlow: "Flow",
-    coolingTemperature: "Temperature",
-    maximumSupplyTemperature: "Temperature",
-    recoveryTemperature: "Temperature",
-    thrustersMaximumFlow: "Flow",
-    thrustersMinimumFlow: "Flow",
-    warmupTemperature: "Temperature",
-  },
+/** thrapp's kind for the quantity thrs-control's Spec states for a number (`x-quantity`). */
+const PARAMETER_KINDS: Record<string, ParameterKind> = {
+  temperature: "Temperature",
+  temperature_difference: "dT",
+  flow: "Flow",
+  flow_ratio: "FlowRatio",
+  duration: "Duration",
+  power: "Power",
+  volume: "Level",
+  ratio: "Ratio",
+  dutypoint: "Dutypoint",
+  valve_position: "FlowControl",
 };
 
-const parameterKind = (module: string, key: string, schema: Schema): ParameterKind =>
-  PARAMETER_KINDS[module]?.[key] ??
-  (schema.type === "boolean" ? "Enabled" : schema.type === "array" ? "Tuning" : "Ratio");
+/** A boolean is Enabled and an array Tuning; any other parameter needs a known quantity. */
+export const parameterKind = (module: string, key: string, schema: Schema): ParameterKind => {
+  if (schema.type === "boolean") return "Enabled";
+  if (schema.type === "array") return "Tuning";
+  const quantity = schema["x-quantity"];
+  const kind = typeof quantity === "string" ? PARAMETER_KINDS[quantity] : undefined;
+  if (!kind) {
+    throw new Error(
+      `Parameter ${module}.${key} has no kind: its x-quantity in the thrs-control Spec is ${JSON.stringify(quantity)}`,
+    );
+  }
+  return kind;
+};
 
 /** The parameters thrs-control takes for the module, each a field of its parameters topic. */
 const addParameters = (context: ModuleContext): void => {

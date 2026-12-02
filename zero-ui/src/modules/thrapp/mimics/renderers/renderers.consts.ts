@@ -16,6 +16,7 @@ import HeatExchangerMode from "./HeatExchangerModeRenderer.vue";
 import HeatPumpMode from "./HeatPumpModeRenderer.vue";
 import Heat from "./HeatRenderer.vue";
 import Irradiance from "./IrradianceRenderer.vue";
+import Knots from "./KnotsRenderer.vue";
 import Level from "./LevelRenderer.vue";
 import Number from "./NumberRenderer.vue";
 import OnOff from "./OnOffRenderer.vue";
@@ -23,12 +24,17 @@ import Percentage from "./PercentageRenderer.vue";
 import Placeholder from "./PlaceholderRenderer.vue";
 import Power from "./PowerRenderer.vue";
 import Pressure from "./PressureRenderer.vue";
+import PvtModePill from "./PvtModePillRenderer.vue";
 import PvtMode from "./PvtModeRenderer.vue";
 import QuantityLiters from "./QuantityLitersRenderer.vue";
+import RelativeBearing from "./RelativeBearingRenderer.vue";
+import RotationalSpeed from "./RotationalSpeedRenderer.vue";
 import Source from "./SourceRenderer.vue";
 import Temperature from "./TemperatureRenderer.vue";
 import ThreeWayValveState from "./ThreeWayValveStateRenderer.vue";
+import ThrusterModePill from "./ThrusterModePillRenderer.vue";
 import TimeRemaining from "./TimeRemainingRenderer.vue";
+import Torque from "./TorqueRenderer.vue";
 import ValveState from "./ValveStateRenderer.vue";
 
 export const FieldRenderer = {
@@ -127,5 +133,23 @@ export const FieldRenderer = {
   },
   get ChargingMode() {
     return ChargingMode;
+  },
+  get PvtModePill() {
+    return PvtModePill;
+  },
+  get ThrusterModePill() {
+    return ThrusterModePill;
+  },
+  get RotationalSpeed() {
+    return RotationalSpeed;
+  },
+  get Torque() {
+    return Torque;
+  },
+  get Knots() {
+    return Knots;
+  },
+  get RelativeBearing() {
+    return RelativeBearing;
   },
 };

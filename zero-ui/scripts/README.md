@@ -57,10 +57,10 @@ just generate_mqtt_graphql_queries
 pnpm generate-mqtt-graphql-queries --skip-specs
 ```
 
-Components are identified by their technical name and grouped by zero-data's modules. What the
-Specs don't say yet is a placeholder in the script: a valve's type, from its technical name,
-and the parameters' kinds. `MQTT_GRAPHQL_LEFT_OUT` lists what the Specs have that thrapp can't
-show.
+Components are identified by their technical name and grouped by zero-data's modules. A
+parameter's kind comes from the quantity the thrs-control Spec states for it (`x-quantity`); the
+script fails on a number without a quantity it knows. `MQTT_GRAPHQL_LEFT_OUT` lists what the Specs
+have that thrapp can't show.
 
 ### `convert-direction-arrows.ts`
 

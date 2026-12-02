@@ -307,7 +307,7 @@ export const CONSUMERS_PARAMETERS_DEFINITION = {
     path: ["thrs", "controller", "consumers", "parameters", "adsorptionFlowBalanceTuning"],
   },
   adsorptionFlowRatioSetpoint: {
-    componentType: ParametersType.Flow,
+    componentType: ParametersType.FlowRatio,
     default: 0.3,
     path: ["thrs", "controller", "consumers", "parameters", "adsorptionFlowRatioSetpoint"],
   },
@@ -327,7 +327,7 @@ export const CONSUMERS_PARAMETERS_DEFINITION = {
     path: ["thrs", "controller", "consumers", "parameters", "dhwFlowBalanceTuning"],
   },
   dhwFlowRatioSetpoint: {
-    componentType: ParametersType.Flow,
+    componentType: ParametersType.FlowRatio,
     default: 0.3,
     path: ["thrs", "controller", "consumers", "parameters", "dhwFlowRatioSetpoint"],
   },
@@ -1388,7 +1388,7 @@ export const DHW_PARAMETERS_DEFINITION = {
   dcFlowcontrolMinimumSetpoint: {
     componentType: ParametersType.FlowControl,
     description:
-      "Minimum pump dutypoint to guarantee sufficient flow for a temperature measurement",
+      "Minimum position of the DC flow-control valve while a tank fills, so enough water keeps flowing past the DC return temperature sensor for it to measure",
     default: 0.1,
     path: ["thrs", "controller", "dhw", "parameters", "dcFlowcontrolMinimumSetpoint"],
   },
@@ -1400,7 +1400,7 @@ export const DHW_PARAMETERS_DEFINITION = {
   drivesFlowcontrolMinimumSetpoint: {
     componentType: ParametersType.FlowControl,
     description:
-      "Minimum pump dutypoint to guarantee sufficient flow for a temperature measurement",
+      "Minimum position of the drives flow-control valve while a tank fills, so enough water keeps flowing past the drives return temperature sensor for it to measure",
     default: 0.1,
     path: ["thrs", "controller", "dhw", "parameters", "drivesFlowcontrolMinimumSetpoint"],
   },

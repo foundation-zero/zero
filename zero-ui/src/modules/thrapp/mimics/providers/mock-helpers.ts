@@ -401,6 +401,7 @@ export const PARAMETER_VALUES_FACTORY: ValueFactory<ParameterDefinitionMap> = {
   [ParametersType.Enabled]: () => useRandomizedBoolean(),
   [ParametersType.Flow]: () => useRandomizedNumber(0, 10),
   [ParametersType.FlowControl]: () => useRandomizedRatio(),
+  [ParametersType.FlowRatio]: () => useRandomizedRatio(),
   [ParametersType.Level]: () => useRandomizedNumber(0, 100),
   [ParametersType.Ratio]: () => useRandomizedRatio(),
   [ParametersType.Temperature]: () => useRandomizedNumber(20, 100),

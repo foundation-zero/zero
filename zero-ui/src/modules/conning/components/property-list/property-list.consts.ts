@@ -5,7 +5,7 @@ export const PROPERTY_LIST_VARIANTS = {
 } as const;
 
 export const PROPERTY_LINE_VARIANTS = {
-  outlined: "border-border-subtle rounded-md border py-0.5 pr-0.5 pl-2",
+  outlined: "border-border-subtle rounded-md border py-px pr-0.5 pl-2",
   filled: "h-7 px-2",
 } as const;
 

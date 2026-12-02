@@ -3,6 +3,7 @@ on:
   pull_request:
     paths:
       - zero-alert-forwarder/**
+      - specs/alert-forwarder.json
       - .github/workflows/ci_alert_forwarder.yaml
       - .github/actions/coverage-report/**
   release:
@@ -12,6 +13,7 @@ on:
       - main
     paths:
       - zero-alert-forwarder/**
+      - specs/alert-forwarder.json
       - .github/workflows/ci_alert_forwarder.yaml
       - .github/actions/coverage-report/**
 
@@ -30,11 +32,14 @@ jobs:
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7
         with:
           python-version: 3.15
-      - uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d # v10.4.0
+      - uses: astral-sh/setup-uv@2a39bcff78b189a5800d31cfcf0205c7a3e8381e # v10.4.1
       - uses: extractions/setup-just@53165ef7e734c5c07cb06b3c8e7b647c5aa16db3 # v4
       - run: uv sync --locked
         working-directory: zero-alert-forwarder
       - run: just check_static
+        working-directory: zero-alert-forwarder
+      - name: Check that specs/alert-forwarder.json is up to date
+        run: just check_spec
         working-directory: zero-alert-forwarder
       - name: Unit Test
         run: just test --cov-report=xml

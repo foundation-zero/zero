@@ -1,28 +1,42 @@
 <script setup lang="ts">
+import { useDemoMode } from "@common/lib/demo";
 import { tScoped } from "@common/lib/utils";
 import { MockProvider } from "@/modules/thrapp/mimics/providers";
 import { RiFlashlightLine, RiSailboatLine } from "@remixicon/vue";
+import { computed } from "vue";
 import { ConningCard, ConningCardTitle } from "../components/conning-card";
+import { ConningDemoProvider } from "../components/demo-provider";
 import {
   EnergyBatteries,
   EnergyCircuitLoads,
   EnergyHeatRecovery,
   EnergyPower,
 } from "../components/energy";
+import { SpeedReadings, WindAndDirection } from "../components/navigation";
+import { PvtGroupModes } from "../components/pvt";
 import { SectionPlaceholder } from "../components/section-placeholder";
+import { THRUSTERS, ThrusterReadings } from "../components/thrusters";
 
 const t = tScoped("conning.sections");
+
+/** In demo mode, or at `/conning?demo`, the page shows changing demo values instead of placeholders. */
+const isDemo = useDemoMode();
+const DataProvider = computed(() => (isDemo.value ? ConningDemoProvider : MockProvider));
 </script>
 
 <template>
   <!-- Nothing the page shows is served yet, so its placeholder sources read from the mock. -->
-  <MockProvider>
+  <component :is="DataProvider">
     <!--
       Designed for the 1920 × 1080 kiosk: the side columns keep their size, the ship takes the rest.
       A card never gets shorter than its content; on a lower screen the page scrolls instead.
     -->
     <div class="grid flex-1 grid-cols-[360px_160px_minmax(0,1fr)_160px_360px] gap-4 p-6">
-      <ConningCard size="lg">
+      <!-- The design's content runs into the bottom padding; trimming 2 px keeps the kiosk unscrolled. -->
+      <ConningCard
+        size="lg"
+        class="pb-5.5"
+      >
         <ConningCardTitle>
           <RiFlashlightLine />
           {{ t("energy") }}
@@ -34,25 +48,29 @@ const t = tScoped("conning.sections");
       </ConningCard>
 
       <div class="flex flex-col justify-center gap-[100px]">
-        <ConningCard class="h-44">
-          <ConningCardTitle>{{ t("thrusterFwd") }}</ConningCardTitle>
+        <ConningCard
+          v-for="{ thruster, sources } in THRUSTERS"
+          :key="thruster"
+        >
+          <ConningCardTitle>{{ t(thruster) }}</ConningCardTitle>
+          <ThrusterReadings :sources="sources" />
         </ConningCard>
-        <ConningCard class="h-44">
-          <ConningCardTitle>{{ t("thrusterAft") }}</ConningCardTitle>
-        </ConningCard>
-        <ConningCard class="h-23">
+        <ConningCard>
           <ConningCardTitle>{{ t("pvt") }}</ConningCardTitle>
+          <PvtGroupModes />
         </ConningCard>
       </div>
 
       <SectionPlaceholder :title="t('ship')" />
 
       <div class="flex flex-col gap-4">
-        <ConningCard class="h-73">
+        <ConningCard class="gap-6">
           <ConningCardTitle>{{ t("windAndDirection") }}</ConningCardTitle>
+          <WindAndDirection />
         </ConningCard>
-        <ConningCard class="h-19">
+        <ConningCard>
           <ConningCardTitle>{{ t("speed") }}</ConningCardTitle>
+          <SpeedReadings />
         </ConningCard>
         <ConningCard class="h-45.5">
           <ConningCardTitle>{{ t("rudderAngle") }}</ConningCardTitle>
@@ -69,5 +87,5 @@ const t = tScoped("conning.sections");
         </ConningCardTitle>
       </ConningCard>
     </div>
-  </MockProvider>
+  </component>
 </template>

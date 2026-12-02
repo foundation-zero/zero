@@ -99,8 +99,12 @@ compile_fmus:
 
 compile_fmus_all: compile_fmus compile_fmus_for_linux
 
-generate_asyncapi output="../specs/thrs-control.json":
-    uv run python -m thrs.cli generate-asyncapi {{ output }}
+generate-asyncapi file="../specs/thrs-control.json":
+    uv run python -m thrs.cli generate-asyncapi {{ file }}
+
+# Fail when the committed spec differs from what this service generates (as in CI)
+check_spec: generate-asyncapi
+    git diff --exit-code -- ../specs/thrs-control.json
 
 test_spec *args:
     uv run pytest {{ cov }} tests/spec {{ args }}

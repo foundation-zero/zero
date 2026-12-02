@@ -3,6 +3,7 @@ on:
   pull_request:
     paths:
       - zero-thrs-control/**
+      - specs/thrs-control.json
       - zero-ui/src/modules/thrapp/documentation/**
       - docker-compose.yml
       - .github/workflows/ci_thrs_control.yaml
@@ -14,6 +15,7 @@ on:
       - main
     paths:
       - zero-thrs-control/**
+      - specs/thrs-control.json
       - zero-ui/src/modules/thrapp/documentation/**
       - docker-compose.yml
       - .github/workflows/ci_thrs_control.yaml
@@ -35,7 +37,7 @@ jobs:
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7
         with:
           python-version: 3.15
-      - uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d # v10.4.0
+      - uses: astral-sh/setup-uv@2a39bcff78b189a5800d31cfcf0205c7a3e8381e # v10.4.1
 
       - uses: extractions/setup-just@53165ef7e734c5c07cb06b3c8e7b647c5aa16db3 # v4
 
@@ -52,6 +54,9 @@ jobs:
         working-directory: zero-thrs-control
 
       - run: just check_static
+        working-directory: zero-thrs-control
+      - name: Check that specs/thrs-control.json is up to date
+        run: just check_spec
         working-directory: zero-thrs-control
 
       - run: docker compose --profile thrs up -d --quiet-pull --wait vernemq

@@ -157,7 +157,8 @@ class PrintAsyncApiCmd(BaseModel):
     """Prints the AsyncAPI spec of the alarm list, for zero-mqtt-graphql."""
 
     def cli_cmd(self) -> None:
-        print(json.dumps(build_asyncapi(), indent=2))
+        # FastStream keeps its publishers in a WeakSet; sorted, the committed spec is stable.
+        print(json.dumps(build_asyncapi(), indent=2, sort_keys=True))
 
 
 class ZeroAlertForwarder(BaseSettings, cli_kebab_case=True):

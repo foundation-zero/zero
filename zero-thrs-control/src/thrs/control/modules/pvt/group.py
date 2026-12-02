@@ -12,7 +12,7 @@ from thrs.control.state import ControlMode
 from thrs.input_output.base import Stamped, ThrsValues, component_meta
 from thrs.input_output.definitions import control, sensor
 from thrs.input_output.definitions.controllers import PidControllerValues
-from thrs.input_output.definitions.units import Celsius, Ratio, Tuning
+from thrs.input_output.definitions.units import Celsius, Dutypoint, Ratio, Tuning
 
 RECOVERY_MIX_UPPER_BOUND: Ratio = 0.2
 RECOVERY_MIX_LOWER_BOUND: Ratio = 0.05
@@ -37,7 +37,7 @@ class PvtGroupParameters(ThrsValues):
     recovery_temperature: Celsius
     warmup_mix_tuning: Tuning
     pump_tuning: Tuning
-    minimum_pump_dutypoint: Ratio
+    minimum_pump_dutypoint: Dutypoint
     recovery_activation_string_temperature: Celsius
     minimum_return_temperature: Celsius
 

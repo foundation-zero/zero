@@ -12,10 +12,11 @@ import {
 import { MimicTooltipProvider } from "@/modules/thrapp/components/tooltip";
 import NoopTooltipProvider from "@/modules/thrapp/components/tooltip/NoopTooltipProvider.vue";
 import GridPattern from "@/modules/thrapp/mimics/modules/GridPattern.vue";
+import { useDemoMode } from "@common/lib/demo";
 import { GraphQLProvider, MockProvider } from "@/modules/thrapp/mimics/providers";
 import { useThrsHistory } from "@/modules/thrapp/stores/history";
 import { storeToRefs } from "pinia";
-import { computed, ref, watchEffect } from "vue";
+import { computed, watchEffect } from "vue";
 import { useRouter } from "vue-router";
 import { MIMICS, MimicKey } from "../router/mimics";
 import {
@@ -26,7 +27,8 @@ import {
   provideLayerFilterContext,
 } from "../mimics/components/layer-filter";
 
-const demoMode = ref(false);
+// In demo mode, or with `?demo`, the mimics show mock data instead of the THRS data.
+const demoMode = useDemoMode();
 const provider = computed(() => (demoMode.value ? MockProvider : GraphQLProvider));
 
 const { currentRoute } = useRouter();

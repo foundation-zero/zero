@@ -54,6 +54,8 @@ class AsyncApiCmd(BaseModel):
                 build_spec(include_input_channel=not self.output_only),
                 result_file,
                 indent=2,
+                # FastStream keeps its publishers in a WeakSet; sorted, the committed spec is stable.
+                sort_keys=True,
             )
 
 

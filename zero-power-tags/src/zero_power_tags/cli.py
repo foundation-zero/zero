@@ -261,6 +261,8 @@ class AsyncApiCmd(BaseSettings):
                 result_file,
                 indent=2,
                 ensure_ascii=False,
+                # FastStream keeps its publishers in a WeakSet; sorted, the committed spec is stable.
+                sort_keys=True,
             )
 
 

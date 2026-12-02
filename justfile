@@ -1,12 +1,31 @@
 set shell := ["bash", "-euo", "pipefail", "-c"]
 
-# Generate the AsyncAPI specs of all services into ./specs
+# Generate the AsyncAPI specs of all services into ./specs, continuing past a failing service
 generate_specs:
-    bash scripts/aggregate-specs.sh
+    #!/usr/bin/env bash
+    set -uo pipefail
+    specs="{{ justfile_directory() }}/specs"
+    failed=()
+    just zero-termodinamica/generate-asyncapi "$specs/termodinamica.json" || failed+=(termodinamica)
+    just zero-power-tags/generate-asyncapi "$specs/power-tags.json" || failed+=(power-tags)
+    just zero-hull-temperature/generate-asyncapi "$specs/hull-temperature.json" || failed+=(hull-temperature)
+    # TODO: atpx-nmea's spec stays out until the API lets two specs share the `atpx` root field
+    just zero-data/generate-asyncapi "$specs" || failed+=(data)
+    just zero-thrs-control/generate-asyncapi "$specs/thrs-control.json" || failed+=(thrs-control)
+    just zero-alert-forwarder/generate-asyncapi "$specs/alert-forwarder.json" || failed+=(alert-forwarder)
+    if [ ${#failed[@]} -gt 0 ]; then echo "WARNING: no spec generated for: ${failed[*]}" >&2; fi
 
-# Same, but a failing service fails the recipe (as in CI)
-generate_specs_strict:
-    AGGREGATE_STRICT=1 bash scripts/aggregate-specs.sh
+# Generate HTML docs of each committed spec into specs/docs/<spec>/ (git-ignored).
+# The AsyncAPI CLI and html-template versions match zero-atpx-nmea's docs recipe and CI.
+generate_spec_docs:
+    #!/usr/bin/env bash
+    set -euo pipefail
+    rm -rf specs/docs
+    for spec in specs/*.json; do
+        name=$(basename "$spec" .json)
+        SUPPRESS_NO_CONFIG_WARNING=true npx --yes -p @asyncapi/cli@6.0.2 \
+            asyncapi generate fromTemplate "$spec" @asyncapi/html-template@3.5.6 -o "specs/docs/$name" --force-write
+    done
 
 # Run a recipe across all subprojects, continuing on errors and reporting failures
 run-all recipe:

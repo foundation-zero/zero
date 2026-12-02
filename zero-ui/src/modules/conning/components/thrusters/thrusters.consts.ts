@@ -1,0 +1,35 @@
+import { getField } from "@/modules/thrapp/mimics/providers";
+import { SensorComponentType, ThrusterMode } from "@/modules/thrapp/types/thrs";
+import { demoNumber, demoState, withDemo } from "../../lib/demo.utils";
+
+/**
+ * The thrusters' PCS readings are not in the specs yet (ZERO-2782), so each value reads from its
+ * own THRS placeholder field, like the thruster mode in the THRS mimic. Wiring a value means giving
+ * it a real source and passing the field it shows to its `SensorValue`. The PCS mode has no demo
+ * value: its values are unknown yet.
+ */
+const modePlaceholder = () => getField(SensorComponentType.Pcs, "thrusters", "placeholder");
+const drivePlaceholder = () =>
+  getField(SensorComponentType.PropulsionDrive, "propulsionDrive", "placeholder");
+
+const THRUSTER_MODES = [
+  ThrusterMode.Off,
+  ThrusterMode.Propulsion,
+  ThrusterMode.Maneuvering,
+  ThrusterMode.Regeneration,
+];
+
+const thrusterSources = () => ({
+  mode: withDemo(modePlaceholder(), demoState(THRUSTER_MODES)),
+  pcsMode: modePlaceholder(),
+  pitch: withDemo(drivePlaceholder(), demoNumber(0, 90)), // °
+  speed: withDemo(drivePlaceholder(), demoNumber(0, 300)), // rpm
+  power: withDemo(drivePlaceholder(), demoNumber(0, 250e3)), // W
+  torque: withDemo(drivePlaceholder(), demoNumber(0, 5000)), // Nm
+  oilTemperature: withDemo(drivePlaceholder(), demoNumber(10, 60)), // °C
+});
+
+export const THRUSTERS = [
+  { thruster: "thrusterFwd", sources: thrusterSources() },
+  { thruster: "thrusterAft", sources: thrusterSources() },
+] as const;

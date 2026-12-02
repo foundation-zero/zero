@@ -1,0 +1,7 @@
+# Files that a recipe writes from other files. GitHub collapses them in pull request diffs;
+# review the source they come from instead.
+*.generated.ts linguist-generated=true
+specs/*.json linguist-generated=true
+zero-ui/src/modules/thrapp/mimics/data/tooltips.json linguist-generated=true
+vector/processing/*_consts.vrl linguist-generated=true
+zero-data/dbt/macros/load_marpower_device_metadata.sql linguist-generated=true
