@@ -331,7 +331,7 @@ MODES: list[Mode] = [
         control_modules={"thrusters": THRUSTERS_MODULE_DESCRIPTION},
         simulation_description=SimulationDescription(
             ThrustersSimulationOutputs,
-            Fmu(thrusters_path),
+            lambda: Fmu(thrusters_path),
             SIMULATION_INPUTS["thrusters"],
         ),
     ),
@@ -340,7 +340,7 @@ MODES: list[Mode] = [
         control_modules={"pvt": PVT_MODULE_DESCRIPTION},
         simulation_description=SimulationDescription(
             PvtSimulationOutputs,
-            Fmu(pvt_path),
+            lambda: Fmu(pvt_path),
             SIMULATION_INPUTS["pvt"],
         ),
     ),
@@ -349,7 +349,7 @@ MODES: list[Mode] = [
         control_modules={"pcm": PCM_MODULE_DESCRIPTION},
         simulation_description=SimulationDescription(
             PcmSimulationOutputs,
-            Fmu(pcm_path),
+            lambda: Fmu(pcm_path),
             SIMULATION_INPUTS["pcm"],
         ),
     ),
@@ -358,7 +358,7 @@ MODES: list[Mode] = [
         control_modules={"consumers": CONSUMERS_MODULE_DESCRIPTION},
         simulation_description=SimulationDescription(
             ConsumersSimulationOutputs,
-            Fmu(consumers_path),
+            lambda: Fmu(consumers_path),
             SIMULATION_INPUTS["consumers"],
         ),
     ),
@@ -367,7 +367,7 @@ MODES: list[Mode] = [
         control_modules={"adsorption": ADSORPTION_MODULE_DESCRIPTION},
         simulation_description=SimulationDescription(
             AdsorptionSimulationOutputs,
-            Fmu(adsorption_path),
+            lambda: Fmu(adsorption_path),
             SIMULATION_INPUTS["adsorption"],
         ),
     ),
@@ -376,7 +376,7 @@ MODES: list[Mode] = [
         control_modules={"drives": DRIVES_MODULE_DESCRIPTION},
         simulation_description=SimulationDescription(
             DrivesSimulationOutputs,
-            Fmu(drives_path),
+            lambda: Fmu(drives_path),
             SIMULATION_INPUTS["drives"],
         ),
     ),
@@ -385,7 +385,7 @@ MODES: list[Mode] = [
         control_modules={"dc": DC_MODULE_DESCRIPTION},
         simulation_description=SimulationDescription(
             DcSimulationOutputs,
-            Fmu(dc_path),
+            lambda: Fmu(dc_path),
             SIMULATION_INPUTS["dc"],
         ),
     ),
@@ -394,7 +394,7 @@ MODES: list[Mode] = [
         control_modules={"dhw": DHW_MODULE_DESCRIPTION},
         simulation_description=SimulationDescription(
             DhwSimulationOutputs,
-            Fmu(dhw_path),
+            lambda: Fmu(dhw_path),
             SIMULATION_INPUTS["dhw"],
         ),
     ),
@@ -408,7 +408,7 @@ MODES: list[Mode] = [
         },
         simulation_description=SimulationDescription(
             HighTemperatureSimulationOutputs,
-            Fmu(high_temperature_path),
+            lambda: Fmu(high_temperature_path),
             SIMULATION_INPUTS["high_temperature"],
         ),
     ),
@@ -426,7 +426,7 @@ MODES: list[Mode] = [
         },
         simulation_description=SimulationDescription(
             ThrsSimulationOutputs,
-            thrs_cosimulation,
+            lambda: thrs_cosimulation,
             SIMULATION_INPUTS["thrs"],
         ),
     ),

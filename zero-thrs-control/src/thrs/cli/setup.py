@@ -58,7 +58,7 @@ def setup_simulation_module(
     simulation = Simulation(
         sensor_values_cls,
         simulation_description.simulation_outputs_cls,
-        simulation_description.fmu,
+        simulation_description.fmu_getter(),
         simulation_description.simulation_inputs,
         start_time,
         timedelta(seconds=1),
