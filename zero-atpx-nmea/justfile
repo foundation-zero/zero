@@ -21,8 +21,15 @@ test *args:
 format:
     uv run ruff format --check src tests
 
+# --output-only drops the raw NMEA input channel (a bare-string payload on A+T's
+# broker) that the bridge can't build a schema from; only the JSON output
+# channels reach the specs dir.
 generate-asyncapi file="../specs/atpx-nmea.json":
     uv run python -m zero_atpx_nmea generate-asyncapi --output-only {{ file }}
+
+# Fail when the committed spec differs from what this service generates (as in CI)
+check_spec: generate-asyncapi
+    git diff --exit-code -- ../specs/atpx-nmea.json
 
 regenerate-spec:
     uv run python -m zero_atpx_nmea generate-asyncapi ./asyncapi.json

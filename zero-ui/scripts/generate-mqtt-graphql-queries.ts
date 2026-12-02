@@ -14,7 +14,7 @@
  * definition carries that path, so thrapp finds its components in the response. Aliases rename
  * raw AMCS leaves and `timeStamp` to what thrapp calls them.
  *
- * It first regenerates the Specs (uncommitted) unless `--skip-specs` is given.
+ * It first regenerates the Specs (commit them too) unless `--skip-specs` is given.
  *
  * Usage: pnpm generate-mqtt-graphql-queries [--skip-specs]
  */

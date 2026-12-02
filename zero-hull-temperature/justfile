@@ -20,3 +20,10 @@ test *args:
 
 format:
     uv run ruff format --check zero_hull_temperature tests
+
+generate-asyncapi file="../specs/hull-temperature.json":
+    uv run python -m zero_hull_temperature print-asyncapi > {{ file }}
+
+# Fail when the committed spec differs from what this service generates (as in CI)
+check_spec: generate-asyncapi
+    git diff --exit-code -- ../specs/hull-temperature.json

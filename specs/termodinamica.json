@@ -1,0 +1,3594 @@
+{
+  "asyncapi": "3.0.0",
+  "channels": {
+    "termodinamica.ac-misc:Publisher": {
+      "address": "termodinamica/ac-misc",
+      "bindings": {
+        "mqtt": {
+          "bindingVersion": "0.2.0",
+          "qos": 1,
+          "retain": false,
+          "topic": "termodinamica/ac-misc"
+        }
+      },
+      "description": "Modbus data for termodinamica/ac-misc",
+      "messages": {
+        "Message": {
+          "$ref": "#/components/messages/termodinamica.ac-misc:Publisher:Message"
+        }
+      },
+      "servers": [
+        {
+          "$ref": "#/servers/development"
+        }
+      ]
+    },
+    "termodinamica.ac.aft-area-air-handler:Publisher": {
+      "address": "termodinamica/ac/aft-area-air-handler",
+      "bindings": {
+        "mqtt": {
+          "bindingVersion": "0.2.0",
+          "qos": 1,
+          "retain": false,
+          "topic": "termodinamica/ac/aft-area-air-handler"
+        }
+      },
+      "description": "Modbus data for termodinamica/ac/aft-area-air-handler",
+      "messages": {
+        "Message": {
+          "$ref": "#/components/messages/termodinamica.ac.aft-area-air-handler:Publisher:Message"
+        }
+      },
+      "servers": [
+        {
+          "$ref": "#/servers/development"
+        }
+      ]
+    },
+    "termodinamica.ac.aft-area-extraction:Publisher": {
+      "address": "termodinamica/ac/aft-area-extraction",
+      "bindings": {
+        "mqtt": {
+          "bindingVersion": "0.2.0",
+          "qos": 1,
+          "retain": false,
+          "topic": "termodinamica/ac/aft-area-extraction"
+        }
+      },
+      "description": "Modbus data for termodinamica/ac/aft-area-extraction",
+      "messages": {
+        "Message": {
+          "$ref": "#/components/messages/termodinamica.ac.aft-area-extraction:Publisher:Message"
+        }
+      },
+      "servers": [
+        {
+          "$ref": "#/servers/development"
+        }
+      ]
+    },
+    "termodinamica.ac.aft-galley:Publisher": {
+      "address": "termodinamica/ac/aft-galley",
+      "bindings": {
+        "mqtt": {
+          "bindingVersion": "0.2.0",
+          "qos": 1,
+          "retain": false,
+          "topic": "termodinamica/ac/aft-galley"
+        }
+      },
+      "description": "Modbus data for termodinamica/ac/aft-galley",
+      "messages": {
+        "Message": {
+          "$ref": "#/components/messages/termodinamica.ac.aft-galley:Publisher:Message"
+        }
+      },
+      "servers": [
+        {
+          "$ref": "#/servers/development"
+        }
+      ]
+    },
+    "termodinamica.ac.aft-port-guest-cabin:Publisher": {
+      "address": "termodinamica/ac/aft-port-guest-cabin",
+      "bindings": {
+        "mqtt": {
+          "bindingVersion": "0.2.0",
+          "qos": 1,
+          "retain": false,
+          "topic": "termodinamica/ac/aft-port-guest-cabin"
+        }
+      },
+      "description": "Modbus data for termodinamica/ac/aft-port-guest-cabin",
+      "messages": {
+        "Message": {
+          "$ref": "#/components/messages/termodinamica.ac.aft-port-guest-cabin:Publisher:Message"
+        }
+      },
+      "servers": [
+        {
+          "$ref": "#/servers/development"
+        }
+      ]
+    },
+    "termodinamica.ac.aft-stbd-crew-cabin:Publisher": {
+      "address": "termodinamica/ac/aft-stbd-crew-cabin",
+      "bindings": {
+        "mqtt": {
+          "bindingVersion": "0.2.0",
+          "qos": 1,
+          "retain": false,
+          "topic": "termodinamica/ac/aft-stbd-crew-cabin"
+        }
+      },
+      "description": "Modbus data for termodinamica/ac/aft-stbd-crew-cabin",
+      "messages": {
+        "Message": {
+          "$ref": "#/components/messages/termodinamica.ac.aft-stbd-crew-cabin:Publisher:Message"
+        }
+      },
+      "servers": [
+        {
+          "$ref": "#/servers/development"
+        }
+      ]
+    },
+    "termodinamica.ac.aft-stbd-guest-cabin:Publisher": {
+      "address": "termodinamica/ac/aft-stbd-guest-cabin",
+      "bindings": {
+        "mqtt": {
+          "bindingVersion": "0.2.0",
+          "qos": 1,
+          "retain": false,
+          "topic": "termodinamica/ac/aft-stbd-guest-cabin"
+        }
+      },
+      "description": "Modbus data for termodinamica/ac/aft-stbd-guest-cabin",
+      "messages": {
+        "Message": {
+          "$ref": "#/components/messages/termodinamica.ac.aft-stbd-guest-cabin:Publisher:Message"
+        }
+      },
+      "servers": [
+        {
+          "$ref": "#/servers/development"
+        }
+      ]
+    },
+    "termodinamica.ac.captain-cabin:Publisher": {
+      "address": "termodinamica/ac/captain-cabin",
+      "bindings": {
+        "mqtt": {
+          "bindingVersion": "0.2.0",
+          "qos": 1,
+          "retain": false,
+          "topic": "termodinamica/ac/captain-cabin"
+        }
+      },
+      "description": "Modbus data for termodinamica/ac/captain-cabin",
+      "messages": {
+        "Message": {
+          "$ref": "#/components/messages/termodinamica.ac.captain-cabin:Publisher:Message"
+        }
+      },
+      "servers": [
+        {
+          "$ref": "#/servers/development"
+        }
+      ]
+    },
+    "termodinamica.ac.crew-mess:Publisher": {
+      "address": "termodinamica/ac/crew-mess",
+      "bindings": {
+        "mqtt": {
+          "bindingVersion": "0.2.0",
+          "qos": 1,
+          "retain": false,
+          "topic": "termodinamica/ac/crew-mess"
+        }
+      },
+      "description": "Modbus data for termodinamica/ac/crew-mess",
+      "messages": {
+        "Message": {
+          "$ref": "#/components/messages/termodinamica.ac.crew-mess:Publisher:Message"
+        }
+      },
+      "servers": [
+        {
+          "$ref": "#/servers/development"
+        }
+      ]
+    },
+    "termodinamica.ac.fwd-area-air-handler:Publisher": {
+      "address": "termodinamica/ac/fwd-area-air-handler",
+      "bindings": {
+        "mqtt": {
+          "bindingVersion": "0.2.0",
+          "qos": 1,
+          "retain": false,
+          "topic": "termodinamica/ac/fwd-area-air-handler"
+        }
+      },
+      "description": "Modbus data for termodinamica/ac/fwd-area-air-handler",
+      "messages": {
+        "Message": {
+          "$ref": "#/components/messages/termodinamica.ac.fwd-area-air-handler:Publisher:Message"
+        }
+      },
+      "servers": [
+        {
+          "$ref": "#/servers/development"
+        }
+      ]
+    },
+    "termodinamica.ac.fwd-area-extraction:Publisher": {
+      "address": "termodinamica/ac/fwd-area-extraction",
+      "bindings": {
+        "mqtt": {
+          "bindingVersion": "0.2.0",
+          "qos": 1,
+          "retain": false,
+          "topic": "termodinamica/ac/fwd-area-extraction"
+        }
+      },
+      "description": "Modbus data for termodinamica/ac/fwd-area-extraction",
+      "messages": {
+        "Message": {
+          "$ref": "#/components/messages/termodinamica.ac.fwd-area-extraction:Publisher:Message"
+        }
+      },
+      "servers": [
+        {
+          "$ref": "#/servers/development"
+        }
+      ]
+    },
+    "termodinamica.ac.fwd-port-crew-cabin:Publisher": {
+      "address": "termodinamica/ac/fwd-port-crew-cabin",
+      "bindings": {
+        "mqtt": {
+          "bindingVersion": "0.2.0",
+          "qos": 1,
+          "retain": false,
+          "topic": "termodinamica/ac/fwd-port-crew-cabin"
+        }
+      },
+      "description": "Modbus data for termodinamica/ac/fwd-port-crew-cabin",
+      "messages": {
+        "Message": {
+          "$ref": "#/components/messages/termodinamica.ac.fwd-port-crew-cabin:Publisher:Message"
+        }
+      },
+      "servers": [
+        {
+          "$ref": "#/servers/development"
+        }
+      ]
+    },
+    "termodinamica.ac.fwd-port-guest-cabin-fr-55:Publisher": {
+      "address": "termodinamica/ac/fwd-port-guest-cabin-fr-55",
+      "bindings": {
+        "mqtt": {
+          "bindingVersion": "0.2.0",
+          "qos": 1,
+          "retain": false,
+          "topic": "termodinamica/ac/fwd-port-guest-cabin-fr-55"
+        }
+      },
+      "description": "Modbus data for termodinamica/ac/fwd-port-guest-cabin-fr-55",
+      "messages": {
+        "Message": {
+          "$ref": "#/components/messages/termodinamica.ac.fwd-port-guest-cabin-fr-55:Publisher:Message"
+        }
+      },
+      "servers": [
+        {
+          "$ref": "#/servers/development"
+        }
+      ]
+    },
+    "termodinamica.ac.fwd-stbd-crew-cabin:Publisher": {
+      "address": "termodinamica/ac/fwd-stbd-crew-cabin",
+      "bindings": {
+        "mqtt": {
+          "bindingVersion": "0.2.0",
+          "qos": 1,
+          "retain": false,
+          "topic": "termodinamica/ac/fwd-stbd-crew-cabin"
+        }
+      },
+      "description": "Modbus data for termodinamica/ac/fwd-stbd-crew-cabin",
+      "messages": {
+        "Message": {
+          "$ref": "#/components/messages/termodinamica.ac.fwd-stbd-crew-cabin:Publisher:Message"
+        }
+      },
+      "servers": [
+        {
+          "$ref": "#/servers/development"
+        }
+      ]
+    },
+    "termodinamica.ac.hm10-backup-cooling-panels:Publisher": {
+      "address": "termodinamica/ac/hm10-backup-cooling-panels",
+      "bindings": {
+        "mqtt": {
+          "bindingVersion": "0.2.0",
+          "qos": 1,
+          "retain": false,
+          "topic": "termodinamica/ac/hm10-backup-cooling-panels"
+        }
+      },
+      "description": "Modbus data for termodinamica/ac/hm10-backup-cooling-panels",
+      "messages": {
+        "Message": {
+          "$ref": "#/components/messages/termodinamica.ac.hm10-backup-cooling-panels:Publisher:Message"
+        }
+      },
+      "servers": [
+        {
+          "$ref": "#/servers/development"
+        }
+      ]
+    },
+    "termodinamica.ac.laundry:Publisher": {
+      "address": "termodinamica/ac/laundry",
+      "bindings": {
+        "mqtt": {
+          "bindingVersion": "0.2.0",
+          "qos": 1,
+          "retain": false,
+          "topic": "termodinamica/ac/laundry"
+        }
+      },
+      "description": "Modbus data for termodinamica/ac/laundry",
+      "messages": {
+        "Message": {
+          "$ref": "#/components/messages/termodinamica.ac.laundry:Publisher:Message"
+        }
+      },
+      "servers": [
+        {
+          "$ref": "#/servers/development"
+        }
+      ]
+    },
+    "termodinamica.ac.lounge:Publisher": {
+      "address": "termodinamica/ac/lounge",
+      "bindings": {
+        "mqtt": {
+          "bindingVersion": "0.2.0",
+          "qos": 1,
+          "retain": false,
+          "topic": "termodinamica/ac/lounge"
+        }
+      },
+      "description": "Modbus data for termodinamica/ac/lounge",
+      "messages": {
+        "Message": {
+          "$ref": "#/components/messages/termodinamica.ac.lounge:Publisher:Message"
+        }
+      },
+      "servers": [
+        {
+          "$ref": "#/servers/development"
+        }
+      ]
+    },
+    "termodinamica.ac.main-deckhouse-fwd-stbd:Publisher": {
+      "address": "termodinamica/ac/main-deckhouse-fwd-stbd",
+      "bindings": {
+        "mqtt": {
+          "bindingVersion": "0.2.0",
+          "qos": 1,
+          "retain": false,
+          "topic": "termodinamica/ac/main-deckhouse-fwd-stbd"
+        }
+      },
+      "description": "Modbus data for termodinamica/ac/main-deckhouse-fwd-stbd",
+      "messages": {
+        "Message": {
+          "$ref": "#/components/messages/termodinamica.ac.main-deckhouse-fwd-stbd:Publisher:Message"
+        }
+      },
+      "servers": [
+        {
+          "$ref": "#/servers/development"
+        }
+      ]
+    },
+    "termodinamica.ac.master-bathroom-port:Publisher": {
+      "address": "termodinamica/ac/master-bathroom-port",
+      "bindings": {
+        "mqtt": {
+          "bindingVersion": "0.2.0",
+          "qos": 1,
+          "retain": false,
+          "topic": "termodinamica/ac/master-bathroom-port"
+        }
+      },
+      "description": "Modbus data for termodinamica/ac/master-bathroom-port",
+      "messages": {
+        "Message": {
+          "$ref": "#/components/messages/termodinamica.ac.master-bathroom-port:Publisher:Message"
+        }
+      },
+      "servers": [
+        {
+          "$ref": "#/servers/development"
+        }
+      ]
+    },
+    "termodinamica.ac.master-bathroom-stbd:Publisher": {
+      "address": "termodinamica/ac/master-bathroom-stbd",
+      "bindings": {
+        "mqtt": {
+          "bindingVersion": "0.2.0",
+          "qos": 1,
+          "retain": false,
+          "topic": "termodinamica/ac/master-bathroom-stbd"
+        }
+      },
+      "description": "Modbus data for termodinamica/ac/master-bathroom-stbd",
+      "messages": {
+        "Message": {
+          "$ref": "#/components/messages/termodinamica.ac.master-bathroom-stbd:Publisher:Message"
+        }
+      },
+      "servers": [
+        {
+          "$ref": "#/servers/development"
+        }
+      ]
+    },
+    "termodinamica.ac.master-cabin-port:Publisher": {
+      "address": "termodinamica/ac/master-cabin-port",
+      "bindings": {
+        "mqtt": {
+          "bindingVersion": "0.2.0",
+          "qos": 1,
+          "retain": false,
+          "topic": "termodinamica/ac/master-cabin-port"
+        }
+      },
+      "description": "Modbus data for termodinamica/ac/master-cabin-port",
+      "messages": {
+        "Message": {
+          "$ref": "#/components/messages/termodinamica.ac.master-cabin-port:Publisher:Message"
+        }
+      },
+      "servers": [
+        {
+          "$ref": "#/servers/development"
+        }
+      ]
+    },
+    "termodinamica.ac.master-deckhouse:Publisher": {
+      "address": "termodinamica/ac/master-deckhouse",
+      "bindings": {
+        "mqtt": {
+          "bindingVersion": "0.2.0",
+          "qos": 1,
+          "retain": false,
+          "topic": "termodinamica/ac/master-deckhouse"
+        }
+      },
+      "description": "Modbus data for termodinamica/ac/master-deckhouse",
+      "messages": {
+        "Message": {
+          "$ref": "#/components/messages/termodinamica.ac.master-deckhouse:Publisher:Message"
+        }
+      },
+      "servers": [
+        {
+          "$ref": "#/servers/development"
+        }
+      ]
+    },
+    "termodinamica.ac.mid-port-crew-cabin:Publisher": {
+      "address": "termodinamica/ac/mid-port-crew-cabin",
+      "bindings": {
+        "mqtt": {
+          "bindingVersion": "0.2.0",
+          "qos": 1,
+          "retain": false,
+          "topic": "termodinamica/ac/mid-port-crew-cabin"
+        }
+      },
+      "description": "Modbus data for termodinamica/ac/mid-port-crew-cabin",
+      "messages": {
+        "Message": {
+          "$ref": "#/components/messages/termodinamica.ac.mid-port-crew-cabin:Publisher:Message"
+        }
+      },
+      "servers": [
+        {
+          "$ref": "#/servers/development"
+        }
+      ]
+    },
+    "termodinamica.ac.mid-ship-stbd-crew-cabin:Publisher": {
+      "address": "termodinamica/ac/mid-ship-stbd-crew-cabin",
+      "bindings": {
+        "mqtt": {
+          "bindingVersion": "0.2.0",
+          "qos": 1,
+          "retain": false,
+          "topic": "termodinamica/ac/mid-ship-stbd-crew-cabin"
+        }
+      },
+      "description": "Modbus data for termodinamica/ac/mid-ship-stbd-crew-cabin",
+      "messages": {
+        "Message": {
+          "$ref": "#/components/messages/termodinamica.ac.mid-ship-stbd-crew-cabin:Publisher:Message"
+        }
+      },
+      "servers": [
+        {
+          "$ref": "#/servers/development"
+        }
+      ]
+    },
+    "termodinamica.ac.mission-room:Publisher": {
+      "address": "termodinamica/ac/mission-room",
+      "bindings": {
+        "mqtt": {
+          "bindingVersion": "0.2.0",
+          "qos": 1,
+          "retain": false,
+          "topic": "termodinamica/ac/mission-room"
+        }
+      },
+      "description": "Modbus data for termodinamica/ac/mission-room",
+      "messages": {
+        "Message": {
+          "$ref": "#/components/messages/termodinamica.ac.mission-room:Publisher:Message"
+        }
+      },
+      "servers": [
+        {
+          "$ref": "#/servers/development"
+        }
+      ]
+    },
+    "termodinamica.ac.navcom:Publisher": {
+      "address": "termodinamica/ac/navcom",
+      "bindings": {
+        "mqtt": {
+          "bindingVersion": "0.2.0",
+          "qos": 1,
+          "retain": false,
+          "topic": "termodinamica/ac/navcom"
+        }
+      },
+      "description": "Modbus data for termodinamica/ac/navcom",
+      "messages": {
+        "Message": {
+          "$ref": "#/components/messages/termodinamica.ac.navcom:Publisher:Message"
+        }
+      },
+      "servers": [
+        {
+          "$ref": "#/servers/development"
+        }
+      ]
+    },
+    "termodinamica.ac.office:Publisher": {
+      "address": "termodinamica/ac/office",
+      "bindings": {
+        "mqtt": {
+          "bindingVersion": "0.2.0",
+          "qos": 1,
+          "retain": false,
+          "topic": "termodinamica/ac/office"
+        }
+      },
+      "description": "Modbus data for termodinamica/ac/office",
+      "messages": {
+        "Message": {
+          "$ref": "#/components/messages/termodinamica.ac.office:Publisher:Message"
+        }
+      },
+      "servers": [
+        {
+          "$ref": "#/servers/development"
+        }
+      ]
+    },
+    "termodinamica.ac.port-guest-cabin-fr-42:Publisher": {
+      "address": "termodinamica/ac/port-guest-cabin-fr-42",
+      "bindings": {
+        "mqtt": {
+          "bindingVersion": "0.2.0",
+          "qos": 1,
+          "retain": false,
+          "topic": "termodinamica/ac/port-guest-cabin-fr-42"
+        }
+      },
+      "description": "Modbus data for termodinamica/ac/port-guest-cabin-fr-42",
+      "messages": {
+        "Message": {
+          "$ref": "#/components/messages/termodinamica.ac.port-guest-cabin-fr-42:Publisher:Message"
+        }
+      },
+      "servers": [
+        {
+          "$ref": "#/servers/development"
+        }
+      ]
+    },
+    "termodinamica.ac.rack:Publisher": {
+      "address": "termodinamica/ac/rack",
+      "bindings": {
+        "mqtt": {
+          "bindingVersion": "0.2.0",
+          "qos": 1,
+          "retain": false,
+          "topic": "termodinamica/ac/rack"
+        }
+      },
+      "description": "Modbus data for termodinamica/ac/rack",
+      "messages": {
+        "Message": {
+          "$ref": "#/components/messages/termodinamica.ac.rack:Publisher:Message"
+        }
+      },
+      "servers": [
+        {
+          "$ref": "#/servers/development"
+        }
+      ]
+    },
+    "termodinamica.ac.tech-room:Publisher": {
+      "address": "termodinamica/ac/tech-room",
+      "bindings": {
+        "mqtt": {
+          "bindingVersion": "0.2.0",
+          "qos": 1,
+          "retain": false,
+          "topic": "termodinamica/ac/tech-room"
+        }
+      },
+      "description": "Modbus data for termodinamica/ac/tech-room",
+      "messages": {
+        "Message": {
+          "$ref": "#/components/messages/termodinamica.ac.tech-room:Publisher:Message"
+        }
+      },
+      "servers": [
+        {
+          "$ref": "#/servers/development"
+        }
+      ]
+    },
+    "termodinamica.ac.watersport-storage:Publisher": {
+      "address": "termodinamica/ac/watersport-storage",
+      "bindings": {
+        "mqtt": {
+          "bindingVersion": "0.2.0",
+          "qos": 1,
+          "retain": false,
+          "topic": "termodinamica/ac/watersport-storage"
+        }
+      },
+      "description": "Modbus data for termodinamica/ac/watersport-storage",
+      "messages": {
+        "Message": {
+          "$ref": "#/components/messages/termodinamica.ac.watersport-storage:Publisher:Message"
+        }
+      },
+      "servers": [
+        {
+          "$ref": "#/servers/development"
+        }
+      ]
+    },
+    "termodinamica.freezer:Publisher": {
+      "address": "termodinamica/freezer",
+      "bindings": {
+        "mqtt": {
+          "bindingVersion": "0.2.0",
+          "qos": 1,
+          "retain": false,
+          "topic": "termodinamica/freezer"
+        }
+      },
+      "description": "Modbus data for termodinamica/freezer",
+      "messages": {
+        "Message": {
+          "$ref": "#/components/messages/termodinamica.freezer:Publisher:Message"
+        }
+      },
+      "servers": [
+        {
+          "$ref": "#/servers/development"
+        }
+      ]
+    },
+    "termodinamica.fridge:Publisher": {
+      "address": "termodinamica/fridge",
+      "bindings": {
+        "mqtt": {
+          "bindingVersion": "0.2.0",
+          "qos": 1,
+          "retain": false,
+          "topic": "termodinamica/fridge"
+        }
+      },
+      "description": "Modbus data for termodinamica/fridge",
+      "messages": {
+        "Message": {
+          "$ref": "#/components/messages/termodinamica.fridge:Publisher:Message"
+        }
+      },
+      "servers": [
+        {
+          "$ref": "#/servers/development"
+        }
+      ]
+    },
+    "termodinamica.heat-pump.set:Handle": {
+      "address": "termodinamica/heat-pump/set",
+      "bindings": {
+        "mqtt": {
+          "bindingVersion": "0.2.0",
+          "qos": 1,
+          "retain": false,
+          "topic": "termodinamica/heat-pump/set"
+        }
+      },
+      "description": "Switch the heat pump and set its water temperature; termodinamica/heat-pump reads the result back",
+      "messages": {
+        "SubscribeMessage": {
+          "$ref": "#/components/messages/termodinamica.heat-pump.set:Handle:SubscribeMessage"
+        }
+      },
+      "servers": [
+        {
+          "$ref": "#/servers/development"
+        }
+      ]
+    },
+    "termodinamica.heat-pump:Publisher": {
+      "address": "termodinamica/heat-pump",
+      "bindings": {
+        "mqtt": {
+          "bindingVersion": "0.2.0",
+          "qos": 1,
+          "retain": false,
+          "topic": "termodinamica/heat-pump"
+        }
+      },
+      "description": "Modbus data for termodinamica/heat-pump",
+      "messages": {
+        "Message": {
+          "$ref": "#/components/messages/termodinamica.heat-pump:Publisher:Message"
+        }
+      },
+      "servers": [
+        {
+          "$ref": "#/servers/development"
+        }
+      ]
+    },
+    "termodinamica.ventilation.captain-cabin:Publisher": {
+      "address": "termodinamica/ventilation/captain-cabin",
+      "bindings": {
+        "mqtt": {
+          "bindingVersion": "0.2.0",
+          "qos": 1,
+          "retain": false,
+          "topic": "termodinamica/ventilation/captain-cabin"
+        }
+      },
+      "description": "Modbus data for termodinamica/ventilation/captain-cabin",
+      "messages": {
+        "Message": {
+          "$ref": "#/components/messages/termodinamica.ventilation.captain-cabin:Publisher:Message"
+        }
+      },
+      "servers": [
+        {
+          "$ref": "#/servers/development"
+        }
+      ]
+    },
+    "termodinamica.ventilation.crew-cabin-1:Publisher": {
+      "address": "termodinamica/ventilation/crew-cabin-1",
+      "bindings": {
+        "mqtt": {
+          "bindingVersion": "0.2.0",
+          "qos": 1,
+          "retain": false,
+          "topic": "termodinamica/ventilation/crew-cabin-1"
+        }
+      },
+      "description": "Modbus data for termodinamica/ventilation/crew-cabin-1",
+      "messages": {
+        "Message": {
+          "$ref": "#/components/messages/termodinamica.ventilation.crew-cabin-1:Publisher:Message"
+        }
+      },
+      "servers": [
+        {
+          "$ref": "#/servers/development"
+        }
+      ]
+    },
+    "termodinamica.ventilation.crew-cabin-2:Publisher": {
+      "address": "termodinamica/ventilation/crew-cabin-2",
+      "bindings": {
+        "mqtt": {
+          "bindingVersion": "0.2.0",
+          "qos": 1,
+          "retain": false,
+          "topic": "termodinamica/ventilation/crew-cabin-2"
+        }
+      },
+      "description": "Modbus data for termodinamica/ventilation/crew-cabin-2",
+      "messages": {
+        "Message": {
+          "$ref": "#/components/messages/termodinamica.ventilation.crew-cabin-2:Publisher:Message"
+        }
+      },
+      "servers": [
+        {
+          "$ref": "#/servers/development"
+        }
+      ]
+    },
+    "termodinamica.ventilation.crew-cabin-3:Publisher": {
+      "address": "termodinamica/ventilation/crew-cabin-3",
+      "bindings": {
+        "mqtt": {
+          "bindingVersion": "0.2.0",
+          "qos": 1,
+          "retain": false,
+          "topic": "termodinamica/ventilation/crew-cabin-3"
+        }
+      },
+      "description": "Modbus data for termodinamica/ventilation/crew-cabin-3",
+      "messages": {
+        "Message": {
+          "$ref": "#/components/messages/termodinamica.ventilation.crew-cabin-3:Publisher:Message"
+        }
+      },
+      "servers": [
+        {
+          "$ref": "#/servers/development"
+        }
+      ]
+    },
+    "termodinamica.ventilation.crew-cabin-4:Publisher": {
+      "address": "termodinamica/ventilation/crew-cabin-4",
+      "bindings": {
+        "mqtt": {
+          "bindingVersion": "0.2.0",
+          "qos": 1,
+          "retain": false,
+          "topic": "termodinamica/ventilation/crew-cabin-4"
+        }
+      },
+      "description": "Modbus data for termodinamica/ventilation/crew-cabin-4",
+      "messages": {
+        "Message": {
+          "$ref": "#/components/messages/termodinamica.ventilation.crew-cabin-4:Publisher:Message"
+        }
+      },
+      "servers": [
+        {
+          "$ref": "#/servers/development"
+        }
+      ]
+    },
+    "termodinamica.ventilation.crew-cabin-5:Publisher": {
+      "address": "termodinamica/ventilation/crew-cabin-5",
+      "bindings": {
+        "mqtt": {
+          "bindingVersion": "0.2.0",
+          "qos": 1,
+          "retain": false,
+          "topic": "termodinamica/ventilation/crew-cabin-5"
+        }
+      },
+      "description": "Modbus data for termodinamica/ventilation/crew-cabin-5",
+      "messages": {
+        "Message": {
+          "$ref": "#/components/messages/termodinamica.ventilation.crew-cabin-5:Publisher:Message"
+        }
+      },
+      "servers": [
+        {
+          "$ref": "#/servers/development"
+        }
+      ]
+    },
+    "termodinamica.ventilation.crew-mess:Publisher": {
+      "address": "termodinamica/ventilation/crew-mess",
+      "bindings": {
+        "mqtt": {
+          "bindingVersion": "0.2.0",
+          "qos": 1,
+          "retain": false,
+          "topic": "termodinamica/ventilation/crew-mess"
+        }
+      },
+      "description": "Modbus data for termodinamica/ventilation/crew-mess",
+      "messages": {
+        "Message": {
+          "$ref": "#/components/messages/termodinamica.ventilation.crew-mess:Publisher:Message"
+        }
+      },
+      "servers": [
+        {
+          "$ref": "#/servers/development"
+        }
+      ]
+    },
+    "termodinamica.ventilation.day-head:Publisher": {
+      "address": "termodinamica/ventilation/day-head",
+      "bindings": {
+        "mqtt": {
+          "bindingVersion": "0.2.0",
+          "qos": 1,
+          "retain": false,
+          "topic": "termodinamica/ventilation/day-head"
+        }
+      },
+      "description": "Modbus data for termodinamica/ventilation/day-head",
+      "messages": {
+        "Message": {
+          "$ref": "#/components/messages/termodinamica.ventilation.day-head:Publisher:Message"
+        }
+      },
+      "servers": [
+        {
+          "$ref": "#/servers/development"
+        }
+      ]
+    },
+    "termodinamica.ventilation.galley:Publisher": {
+      "address": "termodinamica/ventilation/galley",
+      "bindings": {
+        "mqtt": {
+          "bindingVersion": "0.2.0",
+          "qos": 1,
+          "retain": false,
+          "topic": "termodinamica/ventilation/galley"
+        }
+      },
+      "description": "Modbus data for termodinamica/ventilation/galley",
+      "messages": {
+        "Message": {
+          "$ref": "#/components/messages/termodinamica.ventilation.galley:Publisher:Message"
+        }
+      },
+      "servers": [
+        {
+          "$ref": "#/servers/development"
+        }
+      ]
+    },
+    "termodinamica.ventilation.guest-aft-port:Publisher": {
+      "address": "termodinamica/ventilation/guest-aft-port",
+      "bindings": {
+        "mqtt": {
+          "bindingVersion": "0.2.0",
+          "qos": 1,
+          "retain": false,
+          "topic": "termodinamica/ventilation/guest-aft-port"
+        }
+      },
+      "description": "Modbus data for termodinamica/ventilation/guest-aft-port",
+      "messages": {
+        "Message": {
+          "$ref": "#/components/messages/termodinamica.ventilation.guest-aft-port:Publisher:Message"
+        }
+      },
+      "servers": [
+        {
+          "$ref": "#/servers/development"
+        }
+      ]
+    },
+    "termodinamica.ventilation.guest-aft-stbd:Publisher": {
+      "address": "termodinamica/ventilation/guest-aft-stbd",
+      "bindings": {
+        "mqtt": {
+          "bindingVersion": "0.2.0",
+          "qos": 1,
+          "retain": false,
+          "topic": "termodinamica/ventilation/guest-aft-stbd"
+        }
+      },
+      "description": "Modbus data for termodinamica/ventilation/guest-aft-stbd",
+      "messages": {
+        "Message": {
+          "$ref": "#/components/messages/termodinamica.ventilation.guest-aft-stbd:Publisher:Message"
+        }
+      },
+      "servers": [
+        {
+          "$ref": "#/servers/development"
+        }
+      ]
+    },
+    "termodinamica.ventilation.guest-fr-38-port:Publisher": {
+      "address": "termodinamica/ventilation/guest-fr-38-port",
+      "bindings": {
+        "mqtt": {
+          "bindingVersion": "0.2.0",
+          "qos": 1,
+          "retain": false,
+          "topic": "termodinamica/ventilation/guest-fr-38-port"
+        }
+      },
+      "description": "Modbus data for termodinamica/ventilation/guest-fr-38-port",
+      "messages": {
+        "Message": {
+          "$ref": "#/components/messages/termodinamica.ventilation.guest-fr-38-port:Publisher:Message"
+        }
+      },
+      "servers": [
+        {
+          "$ref": "#/servers/development"
+        }
+      ]
+    },
+    "termodinamica.ventilation.guest-fr-42-port:Publisher": {
+      "address": "termodinamica/ventilation/guest-fr-42-port",
+      "bindings": {
+        "mqtt": {
+          "bindingVersion": "0.2.0",
+          "qos": 1,
+          "retain": false,
+          "topic": "termodinamica/ventilation/guest-fr-42-port"
+        }
+      },
+      "description": "Modbus data for termodinamica/ventilation/guest-fr-42-port",
+      "messages": {
+        "Message": {
+          "$ref": "#/components/messages/termodinamica.ventilation.guest-fr-42-port:Publisher:Message"
+        }
+      },
+      "servers": [
+        {
+          "$ref": "#/servers/development"
+        }
+      ]
+    },
+    "termodinamica.ventilation.guest-fr-55-port:Publisher": {
+      "address": "termodinamica/ventilation/guest-fr-55-port",
+      "bindings": {
+        "mqtt": {
+          "bindingVersion": "0.2.0",
+          "qos": 1,
+          "retain": false,
+          "topic": "termodinamica/ventilation/guest-fr-55-port"
+        }
+      },
+      "description": "Modbus data for termodinamica/ventilation/guest-fr-55-port",
+      "messages": {
+        "Message": {
+          "$ref": "#/components/messages/termodinamica.ventilation.guest-fr-55-port:Publisher:Message"
+        }
+      },
+      "servers": [
+        {
+          "$ref": "#/servers/development"
+        }
+      ]
+    },
+    "termodinamica.ventilation.laundry:Publisher": {
+      "address": "termodinamica/ventilation/laundry",
+      "bindings": {
+        "mqtt": {
+          "bindingVersion": "0.2.0",
+          "qos": 1,
+          "retain": false,
+          "topic": "termodinamica/ventilation/laundry"
+        }
+      },
+      "description": "Modbus data for termodinamica/ventilation/laundry",
+      "messages": {
+        "Message": {
+          "$ref": "#/components/messages/termodinamica.ventilation.laundry:Publisher:Message"
+        }
+      },
+      "servers": [
+        {
+          "$ref": "#/servers/development"
+        }
+      ]
+    },
+    "termodinamica.ventilation.lower-salon:Publisher": {
+      "address": "termodinamica/ventilation/lower-salon",
+      "bindings": {
+        "mqtt": {
+          "bindingVersion": "0.2.0",
+          "qos": 1,
+          "retain": false,
+          "topic": "termodinamica/ventilation/lower-salon"
+        }
+      },
+      "description": "Modbus data for termodinamica/ventilation/lower-salon",
+      "messages": {
+        "Message": {
+          "$ref": "#/components/messages/termodinamica.ventilation.lower-salon:Publisher:Message"
+        }
+      },
+      "servers": [
+        {
+          "$ref": "#/servers/development"
+        }
+      ]
+    },
+    "termodinamica.ventilation.main-deckhouse:Publisher": {
+      "address": "termodinamica/ventilation/main-deckhouse",
+      "bindings": {
+        "mqtt": {
+          "bindingVersion": "0.2.0",
+          "qos": 1,
+          "retain": false,
+          "topic": "termodinamica/ventilation/main-deckhouse"
+        }
+      },
+      "description": "Modbus data for termodinamica/ventilation/main-deckhouse",
+      "messages": {
+        "Message": {
+          "$ref": "#/components/messages/termodinamica.ventilation.main-deckhouse:Publisher:Message"
+        }
+      },
+      "servers": [
+        {
+          "$ref": "#/servers/development"
+        }
+      ]
+    },
+    "termodinamica.ventilation.master-cabin-1:Publisher": {
+      "address": "termodinamica/ventilation/master-cabin-1",
+      "bindings": {
+        "mqtt": {
+          "bindingVersion": "0.2.0",
+          "qos": 1,
+          "retain": false,
+          "topic": "termodinamica/ventilation/master-cabin-1"
+        }
+      },
+      "description": "Modbus data for termodinamica/ventilation/master-cabin-1",
+      "messages": {
+        "Message": {
+          "$ref": "#/components/messages/termodinamica.ventilation.master-cabin-1:Publisher:Message"
+        }
+      },
+      "servers": [
+        {
+          "$ref": "#/servers/development"
+        }
+      ]
+    },
+    "termodinamica.ventilation.master-deckhouse:Publisher": {
+      "address": "termodinamica/ventilation/master-deckhouse",
+      "bindings": {
+        "mqtt": {
+          "bindingVersion": "0.2.0",
+          "qos": 1,
+          "retain": false,
+          "topic": "termodinamica/ventilation/master-deckhouse"
+        }
+      },
+      "description": "Modbus data for termodinamica/ventilation/master-deckhouse",
+      "messages": {
+        "Message": {
+          "$ref": "#/components/messages/termodinamica.ventilation.master-deckhouse:Publisher:Message"
+        }
+      },
+      "servers": [
+        {
+          "$ref": "#/servers/development"
+        }
+      ]
+    },
+    "termodinamica.ventilation.office:Publisher": {
+      "address": "termodinamica/ventilation/office",
+      "bindings": {
+        "mqtt": {
+          "bindingVersion": "0.2.0",
+          "qos": 1,
+          "retain": false,
+          "topic": "termodinamica/ventilation/office"
+        }
+      },
+      "description": "Modbus data for termodinamica/ventilation/office",
+      "messages": {
+        "Message": {
+          "$ref": "#/components/messages/termodinamica.ventilation.office:Publisher:Message"
+        }
+      },
+      "servers": [
+        {
+          "$ref": "#/servers/development"
+        }
+      ]
+    },
+    "termodinamica.ventilation.watersport-storage:Publisher": {
+      "address": "termodinamica/ventilation/watersport-storage",
+      "bindings": {
+        "mqtt": {
+          "bindingVersion": "0.2.0",
+          "qos": 1,
+          "retain": false,
+          "topic": "termodinamica/ventilation/watersport-storage"
+        }
+      },
+      "description": "Modbus data for termodinamica/ventilation/watersport-storage",
+      "messages": {
+        "Message": {
+          "$ref": "#/components/messages/termodinamica.ventilation.watersport-storage:Publisher:Message"
+        }
+      },
+      "servers": [
+        {
+          "$ref": "#/servers/development"
+        }
+      ]
+    }
+  },
+  "components": {
+    "messages": {
+      "termodinamica.ac-misc:Publisher:Message": {
+        "correlationId": {
+          "location": "$message.header#/correlation_id"
+        },
+        "payload": {
+          "$ref": "#/components/schemas/ACMisc"
+        },
+        "title": "termodinamica/ac-misc:Publisher:Message"
+      },
+      "termodinamica.ac.aft-area-air-handler:Publisher:Message": {
+        "correlationId": {
+          "location": "$message.header#/correlation_id"
+        },
+        "payload": {
+          "$ref": "#/components/schemas/AirConditioningRoom"
+        },
+        "title": "termodinamica/ac/aft-area-air-handler:Publisher:Message"
+      },
+      "termodinamica.ac.aft-area-extraction:Publisher:Message": {
+        "correlationId": {
+          "location": "$message.header#/correlation_id"
+        },
+        "payload": {
+          "$ref": "#/components/schemas/AirConditioningRoom"
+        },
+        "title": "termodinamica/ac/aft-area-extraction:Publisher:Message"
+      },
+      "termodinamica.ac.aft-galley:Publisher:Message": {
+        "correlationId": {
+          "location": "$message.header#/correlation_id"
+        },
+        "payload": {
+          "$ref": "#/components/schemas/AirConditioningRoom"
+        },
+        "title": "termodinamica/ac/aft-galley:Publisher:Message"
+      },
+      "termodinamica.ac.aft-port-guest-cabin:Publisher:Message": {
+        "correlationId": {
+          "location": "$message.header#/correlation_id"
+        },
+        "payload": {
+          "$ref": "#/components/schemas/AirConditioningRoom"
+        },
+        "title": "termodinamica/ac/aft-port-guest-cabin:Publisher:Message"
+      },
+      "termodinamica.ac.aft-stbd-crew-cabin:Publisher:Message": {
+        "correlationId": {
+          "location": "$message.header#/correlation_id"
+        },
+        "payload": {
+          "$ref": "#/components/schemas/AirConditioningRoom"
+        },
+        "title": "termodinamica/ac/aft-stbd-crew-cabin:Publisher:Message"
+      },
+      "termodinamica.ac.aft-stbd-guest-cabin:Publisher:Message": {
+        "correlationId": {
+          "location": "$message.header#/correlation_id"
+        },
+        "payload": {
+          "$ref": "#/components/schemas/AirConditioningRoom"
+        },
+        "title": "termodinamica/ac/aft-stbd-guest-cabin:Publisher:Message"
+      },
+      "termodinamica.ac.captain-cabin:Publisher:Message": {
+        "correlationId": {
+          "location": "$message.header#/correlation_id"
+        },
+        "payload": {
+          "$ref": "#/components/schemas/AirConditioningRoom"
+        },
+        "title": "termodinamica/ac/captain-cabin:Publisher:Message"
+      },
+      "termodinamica.ac.crew-mess:Publisher:Message": {
+        "correlationId": {
+          "location": "$message.header#/correlation_id"
+        },
+        "payload": {
+          "$ref": "#/components/schemas/AirConditioningRoom"
+        },
+        "title": "termodinamica/ac/crew-mess:Publisher:Message"
+      },
+      "termodinamica.ac.fwd-area-air-handler:Publisher:Message": {
+        "correlationId": {
+          "location": "$message.header#/correlation_id"
+        },
+        "payload": {
+          "$ref": "#/components/schemas/AirConditioningRoom"
+        },
+        "title": "termodinamica/ac/fwd-area-air-handler:Publisher:Message"
+      },
+      "termodinamica.ac.fwd-area-extraction:Publisher:Message": {
+        "correlationId": {
+          "location": "$message.header#/correlation_id"
+        },
+        "payload": {
+          "$ref": "#/components/schemas/AirConditioningRoom"
+        },
+        "title": "termodinamica/ac/fwd-area-extraction:Publisher:Message"
+      },
+      "termodinamica.ac.fwd-port-crew-cabin:Publisher:Message": {
+        "correlationId": {
+          "location": "$message.header#/correlation_id"
+        },
+        "payload": {
+          "$ref": "#/components/schemas/AirConditioningRoom"
+        },
+        "title": "termodinamica/ac/fwd-port-crew-cabin:Publisher:Message"
+      },
+      "termodinamica.ac.fwd-port-guest-cabin-fr-55:Publisher:Message": {
+        "correlationId": {
+          "location": "$message.header#/correlation_id"
+        },
+        "payload": {
+          "$ref": "#/components/schemas/AirConditioningRoom"
+        },
+        "title": "termodinamica/ac/fwd-port-guest-cabin-fr-55:Publisher:Message"
+      },
+      "termodinamica.ac.fwd-stbd-crew-cabin:Publisher:Message": {
+        "correlationId": {
+          "location": "$message.header#/correlation_id"
+        },
+        "payload": {
+          "$ref": "#/components/schemas/AirConditioningRoom"
+        },
+        "title": "termodinamica/ac/fwd-stbd-crew-cabin:Publisher:Message"
+      },
+      "termodinamica.ac.hm10-backup-cooling-panels:Publisher:Message": {
+        "correlationId": {
+          "location": "$message.header#/correlation_id"
+        },
+        "payload": {
+          "$ref": "#/components/schemas/AirConditioningRoom"
+        },
+        "title": "termodinamica/ac/hm10-backup-cooling-panels:Publisher:Message"
+      },
+      "termodinamica.ac.laundry:Publisher:Message": {
+        "correlationId": {
+          "location": "$message.header#/correlation_id"
+        },
+        "payload": {
+          "$ref": "#/components/schemas/AirConditioningRoom"
+        },
+        "title": "termodinamica/ac/laundry:Publisher:Message"
+      },
+      "termodinamica.ac.lounge:Publisher:Message": {
+        "correlationId": {
+          "location": "$message.header#/correlation_id"
+        },
+        "payload": {
+          "$ref": "#/components/schemas/AirConditioningRoom"
+        },
+        "title": "termodinamica/ac/lounge:Publisher:Message"
+      },
+      "termodinamica.ac.main-deckhouse-fwd-stbd:Publisher:Message": {
+        "correlationId": {
+          "location": "$message.header#/correlation_id"
+        },
+        "payload": {
+          "$ref": "#/components/schemas/AirConditioningRoom"
+        },
+        "title": "termodinamica/ac/main-deckhouse-fwd-stbd:Publisher:Message"
+      },
+      "termodinamica.ac.master-bathroom-port:Publisher:Message": {
+        "correlationId": {
+          "location": "$message.header#/correlation_id"
+        },
+        "payload": {
+          "$ref": "#/components/schemas/AirConditioningRoom"
+        },
+        "title": "termodinamica/ac/master-bathroom-port:Publisher:Message"
+      },
+      "termodinamica.ac.master-bathroom-stbd:Publisher:Message": {
+        "correlationId": {
+          "location": "$message.header#/correlation_id"
+        },
+        "payload": {
+          "$ref": "#/components/schemas/AirConditioningRoom"
+        },
+        "title": "termodinamica/ac/master-bathroom-stbd:Publisher:Message"
+      },
+      "termodinamica.ac.master-cabin-port:Publisher:Message": {
+        "correlationId": {
+          "location": "$message.header#/correlation_id"
+        },
+        "payload": {
+          "$ref": "#/components/schemas/AirConditioningRoom"
+        },
+        "title": "termodinamica/ac/master-cabin-port:Publisher:Message"
+      },
+      "termodinamica.ac.master-deckhouse:Publisher:Message": {
+        "correlationId": {
+          "location": "$message.header#/correlation_id"
+        },
+        "payload": {
+          "$ref": "#/components/schemas/AirConditioningRoom"
+        },
+        "title": "termodinamica/ac/master-deckhouse:Publisher:Message"
+      },
+      "termodinamica.ac.mid-port-crew-cabin:Publisher:Message": {
+        "correlationId": {
+          "location": "$message.header#/correlation_id"
+        },
+        "payload": {
+          "$ref": "#/components/schemas/AirConditioningRoom"
+        },
+        "title": "termodinamica/ac/mid-port-crew-cabin:Publisher:Message"
+      },
+      "termodinamica.ac.mid-ship-stbd-crew-cabin:Publisher:Message": {
+        "correlationId": {
+          "location": "$message.header#/correlation_id"
+        },
+        "payload": {
+          "$ref": "#/components/schemas/AirConditioningRoom"
+        },
+        "title": "termodinamica/ac/mid-ship-stbd-crew-cabin:Publisher:Message"
+      },
+      "termodinamica.ac.mission-room:Publisher:Message": {
+        "correlationId": {
+          "location": "$message.header#/correlation_id"
+        },
+        "payload": {
+          "$ref": "#/components/schemas/AirConditioningRoom"
+        },
+        "title": "termodinamica/ac/mission-room:Publisher:Message"
+      },
+      "termodinamica.ac.navcom:Publisher:Message": {
+        "correlationId": {
+          "location": "$message.header#/correlation_id"
+        },
+        "payload": {
+          "$ref": "#/components/schemas/AirConditioningRoom"
+        },
+        "title": "termodinamica/ac/navcom:Publisher:Message"
+      },
+      "termodinamica.ac.office:Publisher:Message": {
+        "correlationId": {
+          "location": "$message.header#/correlation_id"
+        },
+        "payload": {
+          "$ref": "#/components/schemas/AirConditioningRoom"
+        },
+        "title": "termodinamica/ac/office:Publisher:Message"
+      },
+      "termodinamica.ac.port-guest-cabin-fr-42:Publisher:Message": {
+        "correlationId": {
+          "location": "$message.header#/correlation_id"
+        },
+        "payload": {
+          "$ref": "#/components/schemas/AirConditioningRoom"
+        },
+        "title": "termodinamica/ac/port-guest-cabin-fr-42:Publisher:Message"
+      },
+      "termodinamica.ac.rack:Publisher:Message": {
+        "correlationId": {
+          "location": "$message.header#/correlation_id"
+        },
+        "payload": {
+          "$ref": "#/components/schemas/AirConditioningRoom"
+        },
+        "title": "termodinamica/ac/rack:Publisher:Message"
+      },
+      "termodinamica.ac.tech-room:Publisher:Message": {
+        "correlationId": {
+          "location": "$message.header#/correlation_id"
+        },
+        "payload": {
+          "$ref": "#/components/schemas/AirConditioningRoom"
+        },
+        "title": "termodinamica/ac/tech-room:Publisher:Message"
+      },
+      "termodinamica.ac.watersport-storage:Publisher:Message": {
+        "correlationId": {
+          "location": "$message.header#/correlation_id"
+        },
+        "payload": {
+          "$ref": "#/components/schemas/AirConditioningRoom"
+        },
+        "title": "termodinamica/ac/watersport-storage:Publisher:Message"
+      },
+      "termodinamica.freezer:Publisher:Message": {
+        "correlationId": {
+          "location": "$message.header#/correlation_id"
+        },
+        "payload": {
+          "$ref": "#/components/schemas/ColdRoom"
+        },
+        "title": "termodinamica/freezer:Publisher:Message"
+      },
+      "termodinamica.fridge:Publisher:Message": {
+        "correlationId": {
+          "location": "$message.header#/correlation_id"
+        },
+        "payload": {
+          "$ref": "#/components/schemas/ColdRoom"
+        },
+        "title": "termodinamica/fridge:Publisher:Message"
+      },
+      "termodinamica.heat-pump.set:Handle:SubscribeMessage": {
+        "correlationId": {
+          "location": "$message.header#/correlation_id"
+        },
+        "payload": {
+          "$ref": "#/components/schemas/HeatPumpSet"
+        },
+        "title": "termodinamica/heat-pump/set:Handle:SubscribeMessage"
+      },
+      "termodinamica.heat-pump:Publisher:Message": {
+        "correlationId": {
+          "location": "$message.header#/correlation_id"
+        },
+        "payload": {
+          "$ref": "#/components/schemas/HeatPump"
+        },
+        "title": "termodinamica/heat-pump:Publisher:Message"
+      },
+      "termodinamica.ventilation.captain-cabin:Publisher:Message": {
+        "correlationId": {
+          "location": "$message.header#/correlation_id"
+        },
+        "payload": {
+          "$ref": "#/components/schemas/VentilationUnit"
+        },
+        "title": "termodinamica/ventilation/captain-cabin:Publisher:Message"
+      },
+      "termodinamica.ventilation.crew-cabin-1:Publisher:Message": {
+        "correlationId": {
+          "location": "$message.header#/correlation_id"
+        },
+        "payload": {
+          "$ref": "#/components/schemas/VentilationUnit"
+        },
+        "title": "termodinamica/ventilation/crew-cabin-1:Publisher:Message"
+      },
+      "termodinamica.ventilation.crew-cabin-2:Publisher:Message": {
+        "correlationId": {
+          "location": "$message.header#/correlation_id"
+        },
+        "payload": {
+          "$ref": "#/components/schemas/VentilationUnit"
+        },
+        "title": "termodinamica/ventilation/crew-cabin-2:Publisher:Message"
+      },
+      "termodinamica.ventilation.crew-cabin-3:Publisher:Message": {
+        "correlationId": {
+          "location": "$message.header#/correlation_id"
+        },
+        "payload": {
+          "$ref": "#/components/schemas/VentilationUnit"
+        },
+        "title": "termodinamica/ventilation/crew-cabin-3:Publisher:Message"
+      },
+      "termodinamica.ventilation.crew-cabin-4:Publisher:Message": {
+        "correlationId": {
+          "location": "$message.header#/correlation_id"
+        },
+        "payload": {
+          "$ref": "#/components/schemas/VentilationUnit"
+        },
+        "title": "termodinamica/ventilation/crew-cabin-4:Publisher:Message"
+      },
+      "termodinamica.ventilation.crew-cabin-5:Publisher:Message": {
+        "correlationId": {
+          "location": "$message.header#/correlation_id"
+        },
+        "payload": {
+          "$ref": "#/components/schemas/VentilationUnit"
+        },
+        "title": "termodinamica/ventilation/crew-cabin-5:Publisher:Message"
+      },
+      "termodinamica.ventilation.crew-mess:Publisher:Message": {
+        "correlationId": {
+          "location": "$message.header#/correlation_id"
+        },
+        "payload": {
+          "$ref": "#/components/schemas/VentilationUnit"
+        },
+        "title": "termodinamica/ventilation/crew-mess:Publisher:Message"
+      },
+      "termodinamica.ventilation.day-head:Publisher:Message": {
+        "correlationId": {
+          "location": "$message.header#/correlation_id"
+        },
+        "payload": {
+          "$ref": "#/components/schemas/VentilationUnit"
+        },
+        "title": "termodinamica/ventilation/day-head:Publisher:Message"
+      },
+      "termodinamica.ventilation.galley:Publisher:Message": {
+        "correlationId": {
+          "location": "$message.header#/correlation_id"
+        },
+        "payload": {
+          "$ref": "#/components/schemas/VentilationUnit"
+        },
+        "title": "termodinamica/ventilation/galley:Publisher:Message"
+      },
+      "termodinamica.ventilation.guest-aft-port:Publisher:Message": {
+        "correlationId": {
+          "location": "$message.header#/correlation_id"
+        },
+        "payload": {
+          "$ref": "#/components/schemas/VentilationUnit"
+        },
+        "title": "termodinamica/ventilation/guest-aft-port:Publisher:Message"
+      },
+      "termodinamica.ventilation.guest-aft-stbd:Publisher:Message": {
+        "correlationId": {
+          "location": "$message.header#/correlation_id"
+        },
+        "payload": {
+          "$ref": "#/components/schemas/VentilationUnit"
+        },
+        "title": "termodinamica/ventilation/guest-aft-stbd:Publisher:Message"
+      },
+      "termodinamica.ventilation.guest-fr-38-port:Publisher:Message": {
+        "correlationId": {
+          "location": "$message.header#/correlation_id"
+        },
+        "payload": {
+          "$ref": "#/components/schemas/VentilationUnit"
+        },
+        "title": "termodinamica/ventilation/guest-fr-38-port:Publisher:Message"
+      },
+      "termodinamica.ventilation.guest-fr-42-port:Publisher:Message": {
+        "correlationId": {
+          "location": "$message.header#/correlation_id"
+        },
+        "payload": {
+          "$ref": "#/components/schemas/VentilationUnit"
+        },
+        "title": "termodinamica/ventilation/guest-fr-42-port:Publisher:Message"
+      },
+      "termodinamica.ventilation.guest-fr-55-port:Publisher:Message": {
+        "correlationId": {
+          "location": "$message.header#/correlation_id"
+        },
+        "payload": {
+          "$ref": "#/components/schemas/VentilationUnit"
+        },
+        "title": "termodinamica/ventilation/guest-fr-55-port:Publisher:Message"
+      },
+      "termodinamica.ventilation.laundry:Publisher:Message": {
+        "correlationId": {
+          "location": "$message.header#/correlation_id"
+        },
+        "payload": {
+          "$ref": "#/components/schemas/VentilationUnit"
+        },
+        "title": "termodinamica/ventilation/laundry:Publisher:Message"
+      },
+      "termodinamica.ventilation.lower-salon:Publisher:Message": {
+        "correlationId": {
+          "location": "$message.header#/correlation_id"
+        },
+        "payload": {
+          "$ref": "#/components/schemas/VentilationUnit"
+        },
+        "title": "termodinamica/ventilation/lower-salon:Publisher:Message"
+      },
+      "termodinamica.ventilation.main-deckhouse:Publisher:Message": {
+        "correlationId": {
+          "location": "$message.header#/correlation_id"
+        },
+        "payload": {
+          "$ref": "#/components/schemas/VentilationUnit"
+        },
+        "title": "termodinamica/ventilation/main-deckhouse:Publisher:Message"
+      },
+      "termodinamica.ventilation.master-cabin-1:Publisher:Message": {
+        "correlationId": {
+          "location": "$message.header#/correlation_id"
+        },
+        "payload": {
+          "$ref": "#/components/schemas/VentilationUnit"
+        },
+        "title": "termodinamica/ventilation/master-cabin-1:Publisher:Message"
+      },
+      "termodinamica.ventilation.master-deckhouse:Publisher:Message": {
+        "correlationId": {
+          "location": "$message.header#/correlation_id"
+        },
+        "payload": {
+          "$ref": "#/components/schemas/VentilationUnit"
+        },
+        "title": "termodinamica/ventilation/master-deckhouse:Publisher:Message"
+      },
+      "termodinamica.ventilation.office:Publisher:Message": {
+        "correlationId": {
+          "location": "$message.header#/correlation_id"
+        },
+        "payload": {
+          "$ref": "#/components/schemas/VentilationUnit"
+        },
+        "title": "termodinamica/ventilation/office:Publisher:Message"
+      },
+      "termodinamica.ventilation.watersport-storage:Publisher:Message": {
+        "correlationId": {
+          "location": "$message.header#/correlation_id"
+        },
+        "payload": {
+          "$ref": "#/components/schemas/VentilationUnit"
+        },
+        "title": "termodinamica/ventilation/watersport-storage:Publisher:Message"
+      }
+    },
+    "schemas": {
+      "ACMisc": {
+        "properties": {
+          "TimeStamp": {
+            "description": "Time of the Modbus read, ISO 8601 UTC.",
+            "format": "date-time",
+            "title": "Timestamp",
+            "type": "string"
+          },
+          "ac_compressor_1": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ac Compressor 1"
+          },
+          "ac_compressor_2": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ac Compressor 2"
+          },
+          "current_req_pressure": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Current Req Pressure"
+          },
+          "engine_box_compressor2_speed": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Engine Box Compressor2 Speed"
+          },
+          "engine_box_compressor_speed": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Engine Box Compressor Speed"
+          },
+          "engine_box_p_condenser": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Engine Box P Condenser"
+          },
+          "engine_box_p_gas": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Engine Box P Gas"
+          },
+          "engine_box_p_liquid": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Engine Box P Liquid"
+          },
+          "engine_box_t_sea_water": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Engine Box T Sea Water"
+          },
+          "engine_box_water_pump_speed": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Engine Box Water Pump Speed"
+          },
+          "sea_water_pump": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Sea Water Pump"
+          },
+          "watt_ac_compressor_1": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Watt Ac Compressor 1"
+          },
+          "watt_ac_compressor_2": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Watt Ac Compressor 2"
+          },
+          "watt_sea_water_pump": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Watt Sea Water Pump"
+          }
+        },
+        "required": [
+          "engine_box_compressor_speed",
+          "engine_box_water_pump_speed",
+          "current_req_pressure",
+          "engine_box_t_sea_water",
+          "engine_box_p_gas",
+          "engine_box_p_liquid",
+          "engine_box_p_condenser",
+          "engine_box_compressor2_speed",
+          "watt_ac_compressor_1",
+          "watt_ac_compressor_2",
+          "watt_sea_water_pump",
+          "ac_compressor_1",
+          "ac_compressor_2",
+          "sea_water_pump",
+          "TimeStamp"
+        ],
+        "title": "ACMisc",
+        "type": "object"
+      },
+      "AirConditioningRoom": {
+        "properties": {
+          "TimeStamp": {
+            "description": "Time of the Modbus read, ISO 8601 UTC.",
+            "format": "date-time",
+            "title": "Timestamp",
+            "type": "string"
+          },
+          "ahu_mode": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ahu Mode"
+          },
+          "air_temperature_in": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Air Temperature In"
+          },
+          "fan_speed": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Fan Speed"
+          },
+          "heater_power": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Heater Power"
+          },
+          "humidity": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Humidity"
+          },
+          "power": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Power"
+          },
+          "reg_split": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Reg Split"
+          },
+          "room": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Room"
+          },
+          "setpoint_room_temperature": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Setpoint Room Temperature"
+          },
+          "status": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Status"
+          }
+        },
+        "required": [
+          "power",
+          "setpoint_room_temperature",
+          "fan_speed",
+          "air_temperature_in",
+          "status",
+          "ahu_mode",
+          "heater_power",
+          "humidity",
+          "TimeStamp"
+        ],
+        "title": "AirConditioningRoom",
+        "type": "object"
+      },
+      "ColdRoom": {
+        "properties": {
+          "TimeStamp": {
+            "description": "Time of the Modbus read, ISO 8601 UTC.",
+            "format": "date-time",
+            "title": "Timestamp",
+            "type": "string"
+          },
+          "active_error": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "General active error bit field",
+            "title": "Active Error"
+          },
+          "compressor_current": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Compressor current (A)",
+            "title": "Compressor Current"
+          },
+          "compressor_power": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Compressor power (W)",
+            "title": "Compressor Power"
+          },
+          "compressor_speed": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Inverter compressor speed (%)",
+            "title": "Compressor Speed"
+          },
+          "power": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Unit on/off: 0=off, 1=on",
+            "title": "Power"
+          },
+          "setpoint_temperature": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Set point (\u00b0C)",
+            "title": "Setpoint Temperature"
+          },
+          "slave": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Slave"
+          },
+          "status": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Communication status bit field",
+            "title": "Status"
+          },
+          "system_disabled": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Global on/off: 1=off, 0=on",
+            "title": "System Disabled"
+          },
+          "temperature": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Cold room temperature (\u00b0C)",
+            "title": "Temperature"
+          }
+        },
+        "required": [
+          "system_disabled",
+          "compressor_speed",
+          "compressor_power",
+          "compressor_current",
+          "active_error",
+          "power",
+          "status",
+          "setpoint_temperature",
+          "temperature",
+          "TimeStamp"
+        ],
+        "title": "ColdRoom",
+        "type": "object"
+      },
+      "HeatPump": {
+        "properties": {
+          "TimeStamp": {
+            "description": "Time of the Modbus read, ISO 8601 UTC.",
+            "format": "date-time",
+            "title": "Timestamp",
+            "type": "string"
+          },
+          "active_error": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "General active error bit field",
+            "title": "Active Error"
+          },
+          "compressor_current": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Compressor current (A)",
+            "title": "Compressor Current"
+          },
+          "compressor_power": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Compressor power (W)",
+            "title": "Compressor Power"
+          },
+          "compressor_speed": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Inverter compressor speed (%)",
+            "title": "Compressor Speed"
+          },
+          "power": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Unit on/off: 0=off, 1=on",
+            "title": "Power"
+          },
+          "setpoint_temperature": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Water set point (\u00b0C), 6..70",
+            "title": "Setpoint Temperature"
+          },
+          "slave": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Slave"
+          },
+          "status": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Communication status bit field",
+            "title": "Status"
+          },
+          "system_disabled": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Global on/off: 1=off, 0=on",
+            "title": "System Disabled"
+          },
+          "temperature": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Water temperature (\u00b0C)",
+            "title": "Temperature"
+          },
+          "water_pump_speed": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Inverter water pump speed (%)",
+            "title": "Water Pump Speed"
+          }
+        },
+        "required": [
+          "system_disabled",
+          "compressor_speed",
+          "compressor_power",
+          "compressor_current",
+          "active_error",
+          "power",
+          "status",
+          "water_pump_speed",
+          "setpoint_temperature",
+          "temperature",
+          "TimeStamp"
+        ],
+        "title": "HeatPump",
+        "type": "object"
+      },
+      "HeatPumpSet": {
+        "description": "Switch the heat pump and set its water temperature.\n\nWhoever sends this runs the external water pump: it may only stop once\n``compressor_speed`` on ``termodinamica/heat-pump`` reads zero.",
+        "properties": {
+          "power": {
+            "title": "Power",
+            "type": "boolean"
+          },
+          "setpoint_temperature": {
+            "description": "\u00b0C. The heat pump takes whole degrees: rounded half up.",
+            "maximum": 70,
+            "minimum": 6,
+            "title": "Setpoint Temperature",
+            "type": "number"
+          }
+        },
+        "required": [
+          "power",
+          "setpoint_temperature"
+        ],
+        "title": "HeatPumpSet",
+        "type": "object"
+      },
+      "VentilationUnit": {
+        "properties": {
+          "TimeStamp": {
+            "description": "Time of the Modbus read, ISO 8601 UTC.",
+            "format": "date-time",
+            "title": "Timestamp",
+            "type": "string"
+          },
+          "air_flow": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Air Flow"
+          },
+          "bridge": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Bridge"
+          },
+          "co2_level": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Co2 Level"
+          },
+          "co2_level_2": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Co2 Level 2"
+          },
+          "errors": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Errors"
+          },
+          "humidity": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Humidity"
+          },
+          "humidity_2": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Humidity 2"
+          },
+          "room": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Room"
+          },
+          "setpoint_air_flow": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Setpoint Air Flow"
+          },
+          "setpoint_co2": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Setpoint Co2"
+          },
+          "setpoint_co2_2": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Setpoint Co2 2"
+          },
+          "setpoint_humidity": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Setpoint Humidity"
+          },
+          "setpoint_humidity_2": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Setpoint Humidity 2"
+          },
+          "unit": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Unit"
+          }
+        },
+        "required": [
+          "air_flow",
+          "setpoint_air_flow",
+          "co2_level",
+          "setpoint_co2",
+          "humidity",
+          "setpoint_humidity",
+          "co2_level_2",
+          "setpoint_co2_2",
+          "humidity_2",
+          "setpoint_humidity_2",
+          "errors",
+          "TimeStamp"
+        ],
+        "title": "VentilationUnit",
+        "type": "object"
+      }
+    }
+  },
+  "defaultContentType": "application/json",
+  "info": {
+    "title": "Termodinamica",
+    "version": "1.0.0"
+  },
+  "operations": {
+    "termodinamica.ac-misc:Publisher": {
+      "action": "send",
+      "bindings": {
+        "mqtt": {
+          "bindingVersion": "0.2.0",
+          "qos": 1,
+          "retain": false
+        }
+      },
+      "channel": {
+        "$ref": "#/channels/termodinamica.ac-misc:Publisher"
+      },
+      "messages": [
+        {
+          "$ref": "#/channels/termodinamica.ac-misc:Publisher/messages/Message"
+        }
+      ]
+    },
+    "termodinamica.ac.aft-area-air-handler:Publisher": {
+      "action": "send",
+      "bindings": {
+        "mqtt": {
+          "bindingVersion": "0.2.0",
+          "qos": 1,
+          "retain": false
+        }
+      },
+      "channel": {
+        "$ref": "#/channels/termodinamica.ac.aft-area-air-handler:Publisher"
+      },
+      "messages": [
+        {
+          "$ref": "#/channels/termodinamica.ac.aft-area-air-handler:Publisher/messages/Message"
+        }
+      ]
+    },
+    "termodinamica.ac.aft-area-extraction:Publisher": {
+      "action": "send",
+      "bindings": {
+        "mqtt": {
+          "bindingVersion": "0.2.0",
+          "qos": 1,
+          "retain": false
+        }
+      },
+      "channel": {
+        "$ref": "#/channels/termodinamica.ac.aft-area-extraction:Publisher"
+      },
+      "messages": [
+        {
+          "$ref": "#/channels/termodinamica.ac.aft-area-extraction:Publisher/messages/Message"
+        }
+      ]
+    },
+    "termodinamica.ac.aft-galley:Publisher": {
+      "action": "send",
+      "bindings": {
+        "mqtt": {
+          "bindingVersion": "0.2.0",
+          "qos": 1,
+          "retain": false
+        }
+      },
+      "channel": {
+        "$ref": "#/channels/termodinamica.ac.aft-galley:Publisher"
+      },
+      "messages": [
+        {
+          "$ref": "#/channels/termodinamica.ac.aft-galley:Publisher/messages/Message"
+        }
+      ]
+    },
+    "termodinamica.ac.aft-port-guest-cabin:Publisher": {
+      "action": "send",
+      "bindings": {
+        "mqtt": {
+          "bindingVersion": "0.2.0",
+          "qos": 1,
+          "retain": false
+        }
+      },
+      "channel": {
+        "$ref": "#/channels/termodinamica.ac.aft-port-guest-cabin:Publisher"
+      },
+      "messages": [
+        {
+          "$ref": "#/channels/termodinamica.ac.aft-port-guest-cabin:Publisher/messages/Message"
+        }
+      ]
+    },
+    "termodinamica.ac.aft-stbd-crew-cabin:Publisher": {
+      "action": "send",
+      "bindings": {
+        "mqtt": {
+          "bindingVersion": "0.2.0",
+          "qos": 1,
+          "retain": false
+        }
+      },
+      "channel": {
+        "$ref": "#/channels/termodinamica.ac.aft-stbd-crew-cabin:Publisher"
+      },
+      "messages": [
+        {
+          "$ref": "#/channels/termodinamica.ac.aft-stbd-crew-cabin:Publisher/messages/Message"
+        }
+      ]
+    },
+    "termodinamica.ac.aft-stbd-guest-cabin:Publisher": {
+      "action": "send",
+      "bindings": {
+        "mqtt": {
+          "bindingVersion": "0.2.0",
+          "qos": 1,
+          "retain": false
+        }
+      },
+      "channel": {
+        "$ref": "#/channels/termodinamica.ac.aft-stbd-guest-cabin:Publisher"
+      },
+      "messages": [
+        {
+          "$ref": "#/channels/termodinamica.ac.aft-stbd-guest-cabin:Publisher/messages/Message"
+        }
+      ]
+    },
+    "termodinamica.ac.captain-cabin:Publisher": {
+      "action": "send",
+      "bindings": {
+        "mqtt": {
+          "bindingVersion": "0.2.0",
+          "qos": 1,
+          "retain": false
+        }
+      },
+      "channel": {
+        "$ref": "#/channels/termodinamica.ac.captain-cabin:Publisher"
+      },
+      "messages": [
+        {
+          "$ref": "#/channels/termodinamica.ac.captain-cabin:Publisher/messages/Message"
+        }
+      ]
+    },
+    "termodinamica.ac.crew-mess:Publisher": {
+      "action": "send",
+      "bindings": {
+        "mqtt": {
+          "bindingVersion": "0.2.0",
+          "qos": 1,
+          "retain": false
+        }
+      },
+      "channel": {
+        "$ref": "#/channels/termodinamica.ac.crew-mess:Publisher"
+      },
+      "messages": [
+        {
+          "$ref": "#/channels/termodinamica.ac.crew-mess:Publisher/messages/Message"
+        }
+      ]
+    },
+    "termodinamica.ac.fwd-area-air-handler:Publisher": {
+      "action": "send",
+      "bindings": {
+        "mqtt": {
+          "bindingVersion": "0.2.0",
+          "qos": 1,
+          "retain": false
+        }
+      },
+      "channel": {
+        "$ref": "#/channels/termodinamica.ac.fwd-area-air-handler:Publisher"
+      },
+      "messages": [
+        {
+          "$ref": "#/channels/termodinamica.ac.fwd-area-air-handler:Publisher/messages/Message"
+        }
+      ]
+    },
+    "termodinamica.ac.fwd-area-extraction:Publisher": {
+      "action": "send",
+      "bindings": {
+        "mqtt": {
+          "bindingVersion": "0.2.0",
+          "qos": 1,
+          "retain": false
+        }
+      },
+      "channel": {
+        "$ref": "#/channels/termodinamica.ac.fwd-area-extraction:Publisher"
+      },
+      "messages": [
+        {
+          "$ref": "#/channels/termodinamica.ac.fwd-area-extraction:Publisher/messages/Message"
+        }
+      ]
+    },
+    "termodinamica.ac.fwd-port-crew-cabin:Publisher": {
+      "action": "send",
+      "bindings": {
+        "mqtt": {
+          "bindingVersion": "0.2.0",
+          "qos": 1,
+          "retain": false
+        }
+      },
+      "channel": {
+        "$ref": "#/channels/termodinamica.ac.fwd-port-crew-cabin:Publisher"
+      },
+      "messages": [
+        {
+          "$ref": "#/channels/termodinamica.ac.fwd-port-crew-cabin:Publisher/messages/Message"
+        }
+      ]
+    },
+    "termodinamica.ac.fwd-port-guest-cabin-fr-55:Publisher": {
+      "action": "send",
+      "bindings": {
+        "mqtt": {
+          "bindingVersion": "0.2.0",
+          "qos": 1,
+          "retain": false
+        }
+      },
+      "channel": {
+        "$ref": "#/channels/termodinamica.ac.fwd-port-guest-cabin-fr-55:Publisher"
+      },
+      "messages": [
+        {
+          "$ref": "#/channels/termodinamica.ac.fwd-port-guest-cabin-fr-55:Publisher/messages/Message"
+        }
+      ]
+    },
+    "termodinamica.ac.fwd-stbd-crew-cabin:Publisher": {
+      "action": "send",
+      "bindings": {
+        "mqtt": {
+          "bindingVersion": "0.2.0",
+          "qos": 1,
+          "retain": false
+        }
+      },
+      "channel": {
+        "$ref": "#/channels/termodinamica.ac.fwd-stbd-crew-cabin:Publisher"
+      },
+      "messages": [
+        {
+          "$ref": "#/channels/termodinamica.ac.fwd-stbd-crew-cabin:Publisher/messages/Message"
+        }
+      ]
+    },
+    "termodinamica.ac.hm10-backup-cooling-panels:Publisher": {
+      "action": "send",
+      "bindings": {
+        "mqtt": {
+          "bindingVersion": "0.2.0",
+          "qos": 1,
+          "retain": false
+        }
+      },
+      "channel": {
+        "$ref": "#/channels/termodinamica.ac.hm10-backup-cooling-panels:Publisher"
+      },
+      "messages": [
+        {
+          "$ref": "#/channels/termodinamica.ac.hm10-backup-cooling-panels:Publisher/messages/Message"
+        }
+      ]
+    },
+    "termodinamica.ac.laundry:Publisher": {
+      "action": "send",
+      "bindings": {
+        "mqtt": {
+          "bindingVersion": "0.2.0",
+          "qos": 1,
+          "retain": false
+        }
+      },
+      "channel": {
+        "$ref": "#/channels/termodinamica.ac.laundry:Publisher"
+      },
+      "messages": [
+        {
+          "$ref": "#/channels/termodinamica.ac.laundry:Publisher/messages/Message"
+        }
+      ]
+    },
+    "termodinamica.ac.lounge:Publisher": {
+      "action": "send",
+      "bindings": {
+        "mqtt": {
+          "bindingVersion": "0.2.0",
+          "qos": 1,
+          "retain": false
+        }
+      },
+      "channel": {
+        "$ref": "#/channels/termodinamica.ac.lounge:Publisher"
+      },
+      "messages": [
+        {
+          "$ref": "#/channels/termodinamica.ac.lounge:Publisher/messages/Message"
+        }
+      ]
+    },
+    "termodinamica.ac.main-deckhouse-fwd-stbd:Publisher": {
+      "action": "send",
+      "bindings": {
+        "mqtt": {
+          "bindingVersion": "0.2.0",
+          "qos": 1,
+          "retain": false
+        }
+      },
+      "channel": {
+        "$ref": "#/channels/termodinamica.ac.main-deckhouse-fwd-stbd:Publisher"
+      },
+      "messages": [
+        {
+          "$ref": "#/channels/termodinamica.ac.main-deckhouse-fwd-stbd:Publisher/messages/Message"
+        }
+      ]
+    },
+    "termodinamica.ac.master-bathroom-port:Publisher": {
+      "action": "send",
+      "bindings": {
+        "mqtt": {
+          "bindingVersion": "0.2.0",
+          "qos": 1,
+          "retain": false
+        }
+      },
+      "channel": {
+        "$ref": "#/channels/termodinamica.ac.master-bathroom-port:Publisher"
+      },
+      "messages": [
+        {
+          "$ref": "#/channels/termodinamica.ac.master-bathroom-port:Publisher/messages/Message"
+        }
+      ]
+    },
+    "termodinamica.ac.master-bathroom-stbd:Publisher": {
+      "action": "send",
+      "bindings": {
+        "mqtt": {
+          "bindingVersion": "0.2.0",
+          "qos": 1,
+          "retain": false
+        }
+      },
+      "channel": {
+        "$ref": "#/channels/termodinamica.ac.master-bathroom-stbd:Publisher"
+      },
+      "messages": [
+        {
+          "$ref": "#/channels/termodinamica.ac.master-bathroom-stbd:Publisher/messages/Message"
+        }
+      ]
+    },
+    "termodinamica.ac.master-cabin-port:Publisher": {
+      "action": "send",
+      "bindings": {
+        "mqtt": {
+          "bindingVersion": "0.2.0",
+          "qos": 1,
+          "retain": false
+        }
+      },
+      "channel": {
+        "$ref": "#/channels/termodinamica.ac.master-cabin-port:Publisher"
+      },
+      "messages": [
+        {
+          "$ref": "#/channels/termodinamica.ac.master-cabin-port:Publisher/messages/Message"
+        }
+      ]
+    },
+    "termodinamica.ac.master-deckhouse:Publisher": {
+      "action": "send",
+      "bindings": {
+        "mqtt": {
+          "bindingVersion": "0.2.0",
+          "qos": 1,
+          "retain": false
+        }
+      },
+      "channel": {
+        "$ref": "#/channels/termodinamica.ac.master-deckhouse:Publisher"
+      },
+      "messages": [
+        {
+          "$ref": "#/channels/termodinamica.ac.master-deckhouse:Publisher/messages/Message"
+        }
+      ]
+    },
+    "termodinamica.ac.mid-port-crew-cabin:Publisher": {
+      "action": "send",
+      "bindings": {
+        "mqtt": {
+          "bindingVersion": "0.2.0",
+          "qos": 1,
+          "retain": false
+        }
+      },
+      "channel": {
+        "$ref": "#/channels/termodinamica.ac.mid-port-crew-cabin:Publisher"
+      },
+      "messages": [
+        {
+          "$ref": "#/channels/termodinamica.ac.mid-port-crew-cabin:Publisher/messages/Message"
+        }
+      ]
+    },
+    "termodinamica.ac.mid-ship-stbd-crew-cabin:Publisher": {
+      "action": "send",
+      "bindings": {
+        "mqtt": {
+          "bindingVersion": "0.2.0",
+          "qos": 1,
+          "retain": false
+        }
+      },
+      "channel": {
+        "$ref": "#/channels/termodinamica.ac.mid-ship-stbd-crew-cabin:Publisher"
+      },
+      "messages": [
+        {
+          "$ref": "#/channels/termodinamica.ac.mid-ship-stbd-crew-cabin:Publisher/messages/Message"
+        }
+      ]
+    },
+    "termodinamica.ac.mission-room:Publisher": {
+      "action": "send",
+      "bindings": {
+        "mqtt": {
+          "bindingVersion": "0.2.0",
+          "qos": 1,
+          "retain": false
+        }
+      },
+      "channel": {
+        "$ref": "#/channels/termodinamica.ac.mission-room:Publisher"
+      },
+      "messages": [
+        {
+          "$ref": "#/channels/termodinamica.ac.mission-room:Publisher/messages/Message"
+        }
+      ]
+    },
+    "termodinamica.ac.navcom:Publisher": {
+      "action": "send",
+      "bindings": {
+        "mqtt": {
+          "bindingVersion": "0.2.0",
+          "qos": 1,
+          "retain": false
+        }
+      },
+      "channel": {
+        "$ref": "#/channels/termodinamica.ac.navcom:Publisher"
+      },
+      "messages": [
+        {
+          "$ref": "#/channels/termodinamica.ac.navcom:Publisher/messages/Message"
+        }
+      ]
+    },
+    "termodinamica.ac.office:Publisher": {
+      "action": "send",
+      "bindings": {
+        "mqtt": {
+          "bindingVersion": "0.2.0",
+          "qos": 1,
+          "retain": false
+        }
+      },
+      "channel": {
+        "$ref": "#/channels/termodinamica.ac.office:Publisher"
+      },
+      "messages": [
+        {
+          "$ref": "#/channels/termodinamica.ac.office:Publisher/messages/Message"
+        }
+      ]
+    },
+    "termodinamica.ac.port-guest-cabin-fr-42:Publisher": {
+      "action": "send",
+      "bindings": {
+        "mqtt": {
+          "bindingVersion": "0.2.0",
+          "qos": 1,
+          "retain": false
+        }
+      },
+      "channel": {
+        "$ref": "#/channels/termodinamica.ac.port-guest-cabin-fr-42:Publisher"
+      },
+      "messages": [
+        {
+          "$ref": "#/channels/termodinamica.ac.port-guest-cabin-fr-42:Publisher/messages/Message"
+        }
+      ]
+    },
+    "termodinamica.ac.rack:Publisher": {
+      "action": "send",
+      "bindings": {
+        "mqtt": {
+          "bindingVersion": "0.2.0",
+          "qos": 1,
+          "retain": false
+        }
+      },
+      "channel": {
+        "$ref": "#/channels/termodinamica.ac.rack:Publisher"
+      },
+      "messages": [
+        {
+          "$ref": "#/channels/termodinamica.ac.rack:Publisher/messages/Message"
+        }
+      ]
+    },
+    "termodinamica.ac.tech-room:Publisher": {
+      "action": "send",
+      "bindings": {
+        "mqtt": {
+          "bindingVersion": "0.2.0",
+          "qos": 1,
+          "retain": false
+        }
+      },
+      "channel": {
+        "$ref": "#/channels/termodinamica.ac.tech-room:Publisher"
+      },
+      "messages": [
+        {
+          "$ref": "#/channels/termodinamica.ac.tech-room:Publisher/messages/Message"
+        }
+      ]
+    },
+    "termodinamica.ac.watersport-storage:Publisher": {
+      "action": "send",
+      "bindings": {
+        "mqtt": {
+          "bindingVersion": "0.2.0",
+          "qos": 1,
+          "retain": false
+        }
+      },
+      "channel": {
+        "$ref": "#/channels/termodinamica.ac.watersport-storage:Publisher"
+      },
+      "messages": [
+        {
+          "$ref": "#/channels/termodinamica.ac.watersport-storage:Publisher/messages/Message"
+        }
+      ]
+    },
+    "termodinamica.freezer:Publisher": {
+      "action": "send",
+      "bindings": {
+        "mqtt": {
+          "bindingVersion": "0.2.0",
+          "qos": 1,
+          "retain": false
+        }
+      },
+      "channel": {
+        "$ref": "#/channels/termodinamica.freezer:Publisher"
+      },
+      "messages": [
+        {
+          "$ref": "#/channels/termodinamica.freezer:Publisher/messages/Message"
+        }
+      ]
+    },
+    "termodinamica.fridge:Publisher": {
+      "action": "send",
+      "bindings": {
+        "mqtt": {
+          "bindingVersion": "0.2.0",
+          "qos": 1,
+          "retain": false
+        }
+      },
+      "channel": {
+        "$ref": "#/channels/termodinamica.fridge:Publisher"
+      },
+      "messages": [
+        {
+          "$ref": "#/channels/termodinamica.fridge:Publisher/messages/Message"
+        }
+      ]
+    },
+    "termodinamica.heat-pump.set:HandleSubscribe": {
+      "action": "receive",
+      "bindings": {
+        "mqtt": {
+          "bindingVersion": "0.2.0",
+          "qos": 1,
+          "retain": false
+        }
+      },
+      "channel": {
+        "$ref": "#/channels/termodinamica.heat-pump.set:Handle"
+      },
+      "messages": [
+        {
+          "$ref": "#/channels/termodinamica.heat-pump.set:Handle/messages/SubscribeMessage"
+        }
+      ]
+    },
+    "termodinamica.heat-pump:Publisher": {
+      "action": "send",
+      "bindings": {
+        "mqtt": {
+          "bindingVersion": "0.2.0",
+          "qos": 1,
+          "retain": false
+        }
+      },
+      "channel": {
+        "$ref": "#/channels/termodinamica.heat-pump:Publisher"
+      },
+      "messages": [
+        {
+          "$ref": "#/channels/termodinamica.heat-pump:Publisher/messages/Message"
+        }
+      ]
+    },
+    "termodinamica.ventilation.captain-cabin:Publisher": {
+      "action": "send",
+      "bindings": {
+        "mqtt": {
+          "bindingVersion": "0.2.0",
+          "qos": 1,
+          "retain": false
+        }
+      },
+      "channel": {
+        "$ref": "#/channels/termodinamica.ventilation.captain-cabin:Publisher"
+      },
+      "messages": [
+        {
+          "$ref": "#/channels/termodinamica.ventilation.captain-cabin:Publisher/messages/Message"
+        }
+      ]
+    },
+    "termodinamica.ventilation.crew-cabin-1:Publisher": {
+      "action": "send",
+      "bindings": {
+        "mqtt": {
+          "bindingVersion": "0.2.0",
+          "qos": 1,
+          "retain": false
+        }
+      },
+      "channel": {
+        "$ref": "#/channels/termodinamica.ventilation.crew-cabin-1:Publisher"
+      },
+      "messages": [
+        {
+          "$ref": "#/channels/termodinamica.ventilation.crew-cabin-1:Publisher/messages/Message"
+        }
+      ]
+    },
+    "termodinamica.ventilation.crew-cabin-2:Publisher": {
+      "action": "send",
+      "bindings": {
+        "mqtt": {
+          "bindingVersion": "0.2.0",
+          "qos": 1,
+          "retain": false
+        }
+      },
+      "channel": {
+        "$ref": "#/channels/termodinamica.ventilation.crew-cabin-2:Publisher"
+      },
+      "messages": [
+        {
+          "$ref": "#/channels/termodinamica.ventilation.crew-cabin-2:Publisher/messages/Message"
+        }
+      ]
+    },
+    "termodinamica.ventilation.crew-cabin-3:Publisher": {
+      "action": "send",
+      "bindings": {
+        "mqtt": {
+          "bindingVersion": "0.2.0",
+          "qos": 1,
+          "retain": false
+        }
+      },
+      "channel": {
+        "$ref": "#/channels/termodinamica.ventilation.crew-cabin-3:Publisher"
+      },
+      "messages": [
+        {
+          "$ref": "#/channels/termodinamica.ventilation.crew-cabin-3:Publisher/messages/Message"
+        }
+      ]
+    },
+    "termodinamica.ventilation.crew-cabin-4:Publisher": {
+      "action": "send",
+      "bindings": {
+        "mqtt": {
+          "bindingVersion": "0.2.0",
+          "qos": 1,
+          "retain": false
+        }
+      },
+      "channel": {
+        "$ref": "#/channels/termodinamica.ventilation.crew-cabin-4:Publisher"
+      },
+      "messages": [
+        {
+          "$ref": "#/channels/termodinamica.ventilation.crew-cabin-4:Publisher/messages/Message"
+        }
+      ]
+    },
+    "termodinamica.ventilation.crew-cabin-5:Publisher": {
+      "action": "send",
+      "bindings": {
+        "mqtt": {
+          "bindingVersion": "0.2.0",
+          "qos": 1,
+          "retain": false
+        }
+      },
+      "channel": {
+        "$ref": "#/channels/termodinamica.ventilation.crew-cabin-5:Publisher"
+      },
+      "messages": [
+        {
+          "$ref": "#/channels/termodinamica.ventilation.crew-cabin-5:Publisher/messages/Message"
+        }
+      ]
+    },
+    "termodinamica.ventilation.crew-mess:Publisher": {
+      "action": "send",
+      "bindings": {
+        "mqtt": {
+          "bindingVersion": "0.2.0",
+          "qos": 1,
+          "retain": false
+        }
+      },
+      "channel": {
+        "$ref": "#/channels/termodinamica.ventilation.crew-mess:Publisher"
+      },
+      "messages": [
+        {
+          "$ref": "#/channels/termodinamica.ventilation.crew-mess:Publisher/messages/Message"
+        }
+      ]
+    },
+    "termodinamica.ventilation.day-head:Publisher": {
+      "action": "send",
+      "bindings": {
+        "mqtt": {
+          "bindingVersion": "0.2.0",
+          "qos": 1,
+          "retain": false
+        }
+      },
+      "channel": {
+        "$ref": "#/channels/termodinamica.ventilation.day-head:Publisher"
+      },
+      "messages": [
+        {
+          "$ref": "#/channels/termodinamica.ventilation.day-head:Publisher/messages/Message"
+        }
+      ]
+    },
+    "termodinamica.ventilation.galley:Publisher": {
+      "action": "send",
+      "bindings": {
+        "mqtt": {
+          "bindingVersion": "0.2.0",
+          "qos": 1,
+          "retain": false
+        }
+      },
+      "channel": {
+        "$ref": "#/channels/termodinamica.ventilation.galley:Publisher"
+      },
+      "messages": [
+        {
+          "$ref": "#/channels/termodinamica.ventilation.galley:Publisher/messages/Message"
+        }
+      ]
+    },
+    "termodinamica.ventilation.guest-aft-port:Publisher": {
+      "action": "send",
+      "bindings": {
+        "mqtt": {
+          "bindingVersion": "0.2.0",
+          "qos": 1,
+          "retain": false
+        }
+      },
+      "channel": {
+        "$ref": "#/channels/termodinamica.ventilation.guest-aft-port:Publisher"
+      },
+      "messages": [
+        {
+          "$ref": "#/channels/termodinamica.ventilation.guest-aft-port:Publisher/messages/Message"
+        }
+      ]
+    },
+    "termodinamica.ventilation.guest-aft-stbd:Publisher": {
+      "action": "send",
+      "bindings": {
+        "mqtt": {
+          "bindingVersion": "0.2.0",
+          "qos": 1,
+          "retain": false
+        }
+      },
+      "channel": {
+        "$ref": "#/channels/termodinamica.ventilation.guest-aft-stbd:Publisher"
+      },
+      "messages": [
+        {
+          "$ref": "#/channels/termodinamica.ventilation.guest-aft-stbd:Publisher/messages/Message"
+        }
+      ]
+    },
+    "termodinamica.ventilation.guest-fr-38-port:Publisher": {
+      "action": "send",
+      "bindings": {
+        "mqtt": {
+          "bindingVersion": "0.2.0",
+          "qos": 1,
+          "retain": false
+        }
+      },
+      "channel": {
+        "$ref": "#/channels/termodinamica.ventilation.guest-fr-38-port:Publisher"
+      },
+      "messages": [
+        {
+          "$ref": "#/channels/termodinamica.ventilation.guest-fr-38-port:Publisher/messages/Message"
+        }
+      ]
+    },
+    "termodinamica.ventilation.guest-fr-42-port:Publisher": {
+      "action": "send",
+      "bindings": {
+        "mqtt": {
+          "bindingVersion": "0.2.0",
+          "qos": 1,
+          "retain": false
+        }
+      },
+      "channel": {
+        "$ref": "#/channels/termodinamica.ventilation.guest-fr-42-port:Publisher"
+      },
+      "messages": [
+        {
+          "$ref": "#/channels/termodinamica.ventilation.guest-fr-42-port:Publisher/messages/Message"
+        }
+      ]
+    },
+    "termodinamica.ventilation.guest-fr-55-port:Publisher": {
+      "action": "send",
+      "bindings": {
+        "mqtt": {
+          "bindingVersion": "0.2.0",
+          "qos": 1,
+          "retain": false
+        }
+      },
+      "channel": {
+        "$ref": "#/channels/termodinamica.ventilation.guest-fr-55-port:Publisher"
+      },
+      "messages": [
+        {
+          "$ref": "#/channels/termodinamica.ventilation.guest-fr-55-port:Publisher/messages/Message"
+        }
+      ]
+    },
+    "termodinamica.ventilation.laundry:Publisher": {
+      "action": "send",
+      "bindings": {
+        "mqtt": {
+          "bindingVersion": "0.2.0",
+          "qos": 1,
+          "retain": false
+        }
+      },
+      "channel": {
+        "$ref": "#/channels/termodinamica.ventilation.laundry:Publisher"
+      },
+      "messages": [
+        {
+          "$ref": "#/channels/termodinamica.ventilation.laundry:Publisher/messages/Message"
+        }
+      ]
+    },
+    "termodinamica.ventilation.lower-salon:Publisher": {
+      "action": "send",
+      "bindings": {
+        "mqtt": {
+          "bindingVersion": "0.2.0",
+          "qos": 1,
+          "retain": false
+        }
+      },
+      "channel": {
+        "$ref": "#/channels/termodinamica.ventilation.lower-salon:Publisher"
+      },
+      "messages": [
+        {
+          "$ref": "#/channels/termodinamica.ventilation.lower-salon:Publisher/messages/Message"
+        }
+      ]
+    },
+    "termodinamica.ventilation.main-deckhouse:Publisher": {
+      "action": "send",
+      "bindings": {
+        "mqtt": {
+          "bindingVersion": "0.2.0",
+          "qos": 1,
+          "retain": false
+        }
+      },
+      "channel": {
+        "$ref": "#/channels/termodinamica.ventilation.main-deckhouse:Publisher"
+      },
+      "messages": [
+        {
+          "$ref": "#/channels/termodinamica.ventilation.main-deckhouse:Publisher/messages/Message"
+        }
+      ]
+    },
+    "termodinamica.ventilation.master-cabin-1:Publisher": {
+      "action": "send",
+      "bindings": {
+        "mqtt": {
+          "bindingVersion": "0.2.0",
+          "qos": 1,
+          "retain": false
+        }
+      },
+      "channel": {
+        "$ref": "#/channels/termodinamica.ventilation.master-cabin-1:Publisher"
+      },
+      "messages": [
+        {
+          "$ref": "#/channels/termodinamica.ventilation.master-cabin-1:Publisher/messages/Message"
+        }
+      ]
+    },
+    "termodinamica.ventilation.master-deckhouse:Publisher": {
+      "action": "send",
+      "bindings": {
+        "mqtt": {
+          "bindingVersion": "0.2.0",
+          "qos": 1,
+          "retain": false
+        }
+      },
+      "channel": {
+        "$ref": "#/channels/termodinamica.ventilation.master-deckhouse:Publisher"
+      },
+      "messages": [
+        {
+          "$ref": "#/channels/termodinamica.ventilation.master-deckhouse:Publisher/messages/Message"
+        }
+      ]
+    },
+    "termodinamica.ventilation.office:Publisher": {
+      "action": "send",
+      "bindings": {
+        "mqtt": {
+          "bindingVersion": "0.2.0",
+          "qos": 1,
+          "retain": false
+        }
+      },
+      "channel": {
+        "$ref": "#/channels/termodinamica.ventilation.office:Publisher"
+      },
+      "messages": [
+        {
+          "$ref": "#/channels/termodinamica.ventilation.office:Publisher/messages/Message"
+        }
+      ]
+    },
+    "termodinamica.ventilation.watersport-storage:Publisher": {
+      "action": "send",
+      "bindings": {
+        "mqtt": {
+          "bindingVersion": "0.2.0",
+          "qos": 1,
+          "retain": false
+        }
+      },
+      "channel": {
+        "$ref": "#/channels/termodinamica.ventilation.watersport-storage:Publisher"
+      },
+      "messages": [
+        {
+          "$ref": "#/channels/termodinamica.ventilation.watersport-storage:Publisher/messages/Message"
+        }
+      ]
+    }
+  },
+  "servers": {
+    "development": {
+      "host": "localhost:1883",
+      "pathname": "",
+      "protocol": "mqtt",
+      "protocolVersion": "5.0"
+    }
+  }
+}

@@ -67,7 +67,12 @@ class AsyncApiCmd(BaseSettings):
         topics = read_modbus_topics()
         MqttPublisher.register_publishers(broker, topics)
         register_commands(broker, modbus_commands(topics), _spec_only)
-        print(json.dumps(app.schema.to_specification().to_jsonable(), indent=2))
+        # FastStream keeps its publishers in a WeakSet; sorted, the committed spec is stable.
+        print(
+            json.dumps(
+                app.schema.to_specification().to_jsonable(), indent=2, sort_keys=True
+            )
+        )
 
 
 async def _spec_only(command: ModbusCommand, message: BaseModel) -> None:

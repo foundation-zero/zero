@@ -10,6 +10,8 @@ on:
       - zero-thrs-control/**
       - zero-data/**
       - zero-mqtt-graphql/**
+      - specs/marpower.json
+      - specs/thrs-control.json
       - docker-compose.yml
       - hasura/**
   release:
@@ -26,6 +28,8 @@ on:
       - zero-thrs-control/**
       - zero-data/**
       - zero-mqtt-graphql/**
+      - specs/marpower.json
+      - specs/thrs-control.json
       - docker-compose.yml
       - hasura/**
 
@@ -54,6 +58,12 @@ jobs:
         working-directory: zero-ui
         run: pnpm lint --max-warnings 0
 
+      - uses: extractions/setup-just@53165ef7e734c5c07cb06b3c8e7b647c5aa16db3 # v4
+
+      - name: Check thrapp's generated files are up to date
+        working-directory: zero-ui
+        run: just check_generated
+
       - name: Run unit tests
         working-directory: zero-ui
         run: pnpm test:unit --coverage.reporter=text-summary --coverage.reporter=cobertura
@@ -72,24 +82,7 @@ jobs:
           echo "${{ secrets.ENV_THRS }}" > .env
         working-directory: zero-thrs-control
 
-      # The MQTT GraphQL API serves the Specs thrapp's queries are generated from: marpower and
-      # thrs-control, in ./specs and in the API's Docker build context.
-      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7
-        with:
-          python-version: 3.15
-      - uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d # v10.4.0
-
-      - name: Create the specs folder
-        run: mkdir -p specs
-
-      - name: Generate the marpower Spec
-        working-directory: zero-data
-        run: uv run --locked python -m zero_data generate-asyncapi ../specs/marpower.json
-
-      - name: Generate the thrs-control Spec
-        working-directory: zero-thrs-control
-        run: uv run --locked python -m thrs.cli generate-asyncapi ../specs/thrs-control.json
-
+      # The MQTT GraphQL API serves the committed Specs, from ./specs and its Docker build context.
       - name: Copy the Specs into the MQTT GraphQL API's build context
         run: cp -r specs zero-mqtt-graphql/specs
 
