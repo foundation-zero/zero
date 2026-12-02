@@ -19,7 +19,7 @@ describe("WindAndDirection", () => {
       "TWA: - TWS: -kts",
       "AWA: - AWS: -kts",
       "Heading: -",
-      "Bearing: -",
+      "Bearing: - / -",
     ]);
   });
 });

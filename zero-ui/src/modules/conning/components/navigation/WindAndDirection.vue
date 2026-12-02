@@ -1,10 +1,11 @@
 <script setup lang="ts">
 import { tScoped } from "@common/lib/utils";
-import { SensorValue } from "@/modules/thrapp/mimics/providers";
+import { DerivedValue, SensorValue } from "@/modules/thrapp/mimics/providers";
 import { FieldRenderer } from "@/modules/thrapp/mimics/renderers";
 import { Compass, CompassArrow, CompassBoat, CompassLine, CompassWedge } from "../compass";
 import { Legend, LegendItem, LegendSwatch } from "../legend";
 import { NAVIGATION_SOURCES as SOURCES } from "./navigation.consts";
+import { getRelativeBearing } from "./navigation.utils";
 
 /** The true and apparent wind, the heading and the bearing, on a compass and in its legend. */
 const t = tScoped("conning.navigation");
@@ -69,7 +70,21 @@ const t = tScoped("conning.navigation");
         <LegendSwatch class="bg-energy-netto-high" />
         <span>
           {{ t("bearing") }}:
-          <SensorValue :source="SOURCES.bearing"><FieldRenderer.Degree /></SensorValue>
+          <SensorValue
+            v-slot="{ value: bearing }"
+            :source="SOURCES.bearing"
+          >
+            <FieldRenderer.Degree />
+            /
+            <SensorValue
+              v-slot="{ value: heading }"
+              :source="SOURCES.heading"
+            >
+              <DerivedValue :value="getRelativeBearing(bearing, heading)">
+                <FieldRenderer.RelativeBearing />
+              </DerivedValue>
+            </SensorValue>
+          </SensorValue>
         </span>
       </LegendItem>
     </Legend>

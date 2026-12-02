@@ -27,6 +27,7 @@ import Pressure from "./PressureRenderer.vue";
 import PvtModePill from "./PvtModePillRenderer.vue";
 import PvtMode from "./PvtModeRenderer.vue";
 import QuantityLiters from "./QuantityLitersRenderer.vue";
+import RelativeBearing from "./RelativeBearingRenderer.vue";
 import RotationalSpeed from "./RotationalSpeedRenderer.vue";
 import Source from "./SourceRenderer.vue";
 import Temperature from "./TemperatureRenderer.vue";
@@ -147,5 +148,8 @@ export const FieldRenderer = {
   },
   get Knots() {
     return Knots;
+  },
+  get RelativeBearing() {
+    return RelativeBearing;
   },
 };

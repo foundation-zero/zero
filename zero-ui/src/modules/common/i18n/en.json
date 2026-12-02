@@ -40,6 +40,8 @@
     "estimatedTime": "Est. time",
     "degrees": "°",
     "hertz": "Hz",
+    "port": "P",
+    "starboard": "S",
     "knots": "kts",
     "rpm": "rpm",
     "newtonmetre": "Nm",

@@ -1,15 +1,19 @@
 <script setup lang="ts">
-import { formatUnit } from "@/modules/common/lib/utils";
 import { FieldRenderer, FieldRendererProps } from ".";
 
-const props = withDefaults(defineProps<FieldRendererProps<number>>(), {
-  format: formatUnit("degree"),
-});
+/** An angle in whole degrees, such as "120°"; `formatOptions` add to that, e.g. for decimals. */
+const props = defineProps<FieldRendererProps<number>>();
 </script>
 
 <template>
   <FieldRenderer.Number
     v-bind="props"
+    :format-options="{
+      style: 'unit',
+      unit: 'degree',
+      unitDisplay: 'narrow',
+      ...props.formatOptions,
+    }"
     dense
   />
 </template>
