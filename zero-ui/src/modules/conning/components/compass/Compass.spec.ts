@@ -1,4 +1,5 @@
 import i18n from "@/i18n";
+import { DerivedValue } from "@/modules/thrapp/mimics/providers";
 import { mount } from "@vue/test-utils";
 import { describe, expect, test } from "vitest";
 import { h } from "vue";
@@ -58,6 +59,31 @@ describe("Compass", () => {
   test("leaves the boat and its pointers out without a heading", () => {
     const wrapper = mountCompass(() => [
       h(CompassBoat, { heading: null }, () => h(CompassLine, { angle: 90 })),
+    ]);
+
+    expect(wrapper.find("g[transform]").exists()).toBe(false);
+  });
+
+  test("reads the angles from the field values around the parts", () => {
+    const wrapper = mountCompass(() => [
+      h(DerivedValue, { value: 340 }, () =>
+        h(CompassBoat, null, () => h(DerivedValue, { value: 90 }, () => h(CompassArrow))),
+      ),
+      h(DerivedValue, { value: 120 }, () => h(CompassArrow)),
+    ]);
+
+    expect(wrapper.findAll("g[transform]").map((g) => g.attributes("transform"))).toEqual([
+      "rotate(340)",
+      "rotate(90)",
+      "rotate(120)",
+    ]);
+  });
+
+  test("draws no boat, and nothing relative to it, while the heading field is unknown", () => {
+    const wrapper = mountCompass(() => [
+      h(DerivedValue, { value: undefined }, () =>
+        h(CompassBoat, null, () => h(DerivedValue, { value: 90 }, () => h(CompassArrow))),
+      ),
     ]);
 
     expect(wrapper.find("g[transform]").exists()).toBe(false);
