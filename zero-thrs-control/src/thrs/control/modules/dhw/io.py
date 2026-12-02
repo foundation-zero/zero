@@ -7,6 +7,7 @@ from pydantic.alias_generators import to_snake
 from thrs.input_output.base import (
     Stamped,
     ThrsValues,
+    TopicOverride,
     component_meta,
     computed_meta,
     valve_meta,
@@ -188,7 +189,9 @@ class DhwSensorValues(AmcsModeSensorValues):
             yard_tag="50001058-03",
             component_type="flow_sensor",
             included_in_fmu=False,
-            topic_override="500000-thrs/drives/drives-flow-recovery",
+            topic_override=TopicOverride(
+                path="500000-thrs/drives/drives-flow-recovery"
+            ),
         ),
     ]
 
@@ -198,7 +201,9 @@ class DhwSensorValues(AmcsModeSensorValues):
             yard_tag="50001058-07",
             component_type="flow_sensor",
             included_in_fmu=False,
-            topic_override="500000-thrs/consumers/consumers-flow-dhw",
+            topic_override=TopicOverride(
+                path="500000-thrs/consumers/consumers-flow-dhw"
+            ),
         ),
     ]
     consumers_temperature_dhw_supply: Annotated[
@@ -207,7 +212,9 @@ class DhwSensorValues(AmcsModeSensorValues):
             yard_tag="50001038-53",
             component_type="temperature_sensor",
             included_in_fmu=False,
-            topic_override="500000-thrs/consumers/consumers-temperature-dhw-supply",
+            topic_override=TopicOverride(
+                path="500000-thrs/consumers/consumers-temperature-dhw-supply"
+            ),
         ),
     ]
 

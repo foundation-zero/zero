@@ -7,6 +7,7 @@ from pydantic.alias_generators import to_snake
 from thrs.input_output.base import (
     Stamped,
     ThrsValues,
+    TopicOverride,
     component_meta,
     computed_meta,
     valve_meta,
@@ -227,7 +228,7 @@ class DcSensorValues(AmcsModeSensorValues):
             yard_tag="45002076",
             component_type="brightloop_converter",
             included_in_fmu=False,
-            topic_override="45-battery/pack/05-44-1",
+            topic_override=TopicOverride(path="45-battery/pack/05-44-1"),
         ),
     ]
     dc_brightloop_aft1_converter2: Annotated[
@@ -236,7 +237,7 @@ class DcSensorValues(AmcsModeSensorValues):
             yard_tag="45002076",
             component_type="brightloop_converter",
             included_in_fmu=False,
-            topic_override="45-battery/pack/05-44-2",
+            topic_override=TopicOverride(path="45-battery/pack/05-44-2"),
         ),
     ]
     dc_brightloop_aft1_converter3: Annotated[
@@ -245,7 +246,7 @@ class DcSensorValues(AmcsModeSensorValues):
             yard_tag="45002076",
             component_type="brightloop_converter",
             included_in_fmu=False,
-            topic_override="45-battery/pack/05-44-3",
+            topic_override=TopicOverride(path="45-battery/pack/05-44-3"),
         ),
     ]
     dc_brightloop_aft1_converter4: Annotated[
@@ -254,7 +255,7 @@ class DcSensorValues(AmcsModeSensorValues):
             yard_tag="45002076",
             component_type="brightloop_converter",
             included_in_fmu=False,
-            topic_override="45-battery/pack/05-44-4",
+            topic_override=TopicOverride(path="45-battery/pack/05-44-4"),
         ),
     ]
     dc_brightloop_aft2_converter1: Annotated[
@@ -263,7 +264,7 @@ class DcSensorValues(AmcsModeSensorValues):
             yard_tag="45002075",
             component_type="brightloop_converter",
             included_in_fmu=False,
-            topic_override="45-battery/pack/05-43-1",
+            topic_override=TopicOverride(path="45-battery/pack/05-43-1"),
         ),
     ]
     dc_brightloop_aft2_converter2: Annotated[
@@ -272,7 +273,7 @@ class DcSensorValues(AmcsModeSensorValues):
             yard_tag="45002075",
             component_type="brightloop_converter",
             included_in_fmu=False,
-            topic_override="45-battery/pack/05-43-2",
+            topic_override=TopicOverride(path="45-battery/pack/05-43-2"),
         ),
     ]
     dc_brightloop_aft2_converter3: Annotated[
@@ -281,7 +282,7 @@ class DcSensorValues(AmcsModeSensorValues):
             yard_tag="45002075",
             component_type="brightloop_converter",
             included_in_fmu=False,
-            topic_override="45-battery/pack/05-43-3",
+            topic_override=TopicOverride(path="45-battery/pack/05-43-3"),
         ),
     ]
     dc_brightloop_aft3_converter1: Annotated[
@@ -290,7 +291,7 @@ class DcSensorValues(AmcsModeSensorValues):
             yard_tag="45002074",
             component_type="brightloop_converter",
             included_in_fmu=False,
-            topic_override="45-battery/pack/05-42-1",
+            topic_override=TopicOverride(path="45-battery/pack/05-42-1"),
         ),
     ]
     dc_brightloop_aft3_converter2: Annotated[
@@ -299,7 +300,7 @@ class DcSensorValues(AmcsModeSensorValues):
             yard_tag="45002074",
             component_type="brightloop_converter",
             included_in_fmu=False,
-            topic_override="45-battery/pack/05-42-2",
+            topic_override=TopicOverride(path="45-battery/pack/05-42-2"),
         ),
     ]
     dc_brightloop_aft3_converter3: Annotated[
@@ -308,7 +309,7 @@ class DcSensorValues(AmcsModeSensorValues):
             yard_tag="45002074",
             component_type="brightloop_converter",
             included_in_fmu=False,
-            topic_override="45-battery/pack/05-42-3",
+            topic_override=TopicOverride(path="45-battery/pack/05-42-3"),
         ),
     ]
     dc_brightloop_aft4_converter1: Annotated[
@@ -317,7 +318,7 @@ class DcSensorValues(AmcsModeSensorValues):
             yard_tag="45002073",
             component_type="brightloop_converter",
             included_in_fmu=False,
-            topic_override="45-battery/pack/05-41-1",
+            topic_override=TopicOverride(path="45-battery/pack/05-41-1"),
         ),
     ]
     dc_brightloop_aft4_converter2: Annotated[
@@ -326,7 +327,7 @@ class DcSensorValues(AmcsModeSensorValues):
             yard_tag="45002073",
             component_type="brightloop_converter",
             included_in_fmu=False,
-            topic_override="45-battery/pack/05-41-2",
+            topic_override=TopicOverride(path="45-battery/pack/05-41-2"),
         ),
     ]
     dc_brightloop_aft4_converter3: Annotated[
@@ -335,7 +336,7 @@ class DcSensorValues(AmcsModeSensorValues):
             yard_tag="45002073",
             component_type="brightloop_converter",
             included_in_fmu=False,
-            topic_override="45-battery/pack/05-41-3",
+            topic_override=TopicOverride(path="45-battery/pack/05-41-3"),
         ),
     ]
     dc_brightloop_aft4_converter4: Annotated[
@@ -344,7 +345,7 @@ class DcSensorValues(AmcsModeSensorValues):
             yard_tag="45002073",
             component_type="brightloop_converter",
             included_in_fmu=False,
-            topic_override="45-battery/pack/05-41-4",
+            topic_override=TopicOverride(path="45-battery/pack/05-41-4"),
         ),
     ]
     dc_brightloop_fwd1_converter1: Annotated[
@@ -353,7 +354,7 @@ class DcSensorValues(AmcsModeSensorValues):
             yard_tag="45002078",
             component_type="brightloop_converter",
             included_in_fmu=False,
-            topic_override="45-battery/pack/05-46-1",
+            topic_override=TopicOverride(path="45-battery/pack/05-46-1"),
         ),
     ]
     dc_brightloop_fwd1_converter2: Annotated[
@@ -362,7 +363,7 @@ class DcSensorValues(AmcsModeSensorValues):
             yard_tag="45002078",
             component_type="brightloop_converter",
             included_in_fmu=False,
-            topic_override="45-battery/pack/05-46-2",
+            topic_override=TopicOverride(path="45-battery/pack/05-46-2"),
         ),
     ]
     dc_brightloop_fwd1_converter3: Annotated[
@@ -371,7 +372,7 @@ class DcSensorValues(AmcsModeSensorValues):
             yard_tag="45002078",
             component_type="brightloop_converter",
             included_in_fmu=False,
-            topic_override="45-battery/pack/05-46-3",
+            topic_override=TopicOverride(path="45-battery/pack/05-46-3"),
         ),
     ]
     dc_brightloop_fwd1_converter4: Annotated[
@@ -380,7 +381,7 @@ class DcSensorValues(AmcsModeSensorValues):
             yard_tag="45002078",
             component_type="brightloop_converter",
             included_in_fmu=False,
-            topic_override="45-battery/pack/05-46-4",
+            topic_override=TopicOverride(path="45-battery/pack/05-46-4"),
         ),
     ]
     dc_brightloop_fwd2_converter1: Annotated[
@@ -389,7 +390,7 @@ class DcSensorValues(AmcsModeSensorValues):
             yard_tag="45002077",
             component_type="brightloop_converter",
             included_in_fmu=False,
-            topic_override="45-battery/pack/05-45-1",
+            topic_override=TopicOverride(path="45-battery/pack/05-45-1"),
         ),
     ]
     dc_brightloop_fwd2_converter2: Annotated[
@@ -398,7 +399,7 @@ class DcSensorValues(AmcsModeSensorValues):
             yard_tag="45002077",
             component_type="brightloop_converter",
             included_in_fmu=False,
-            topic_override="45-battery/pack/05-45-2",
+            topic_override=TopicOverride(path="45-battery/pack/05-45-2"),
         ),
     ]
     dc_brightloop_fwd2_converter3: Annotated[
@@ -407,7 +408,7 @@ class DcSensorValues(AmcsModeSensorValues):
             yard_tag="45002077",
             component_type="brightloop_converter",
             included_in_fmu=False,
-            topic_override="45-battery/pack/05-45-3",
+            topic_override=TopicOverride(path="45-battery/pack/05-45-3"),
         ),
     ]
     dc_brightloop_fwd2_converter4: Annotated[
@@ -416,7 +417,7 @@ class DcSensorValues(AmcsModeSensorValues):
             yard_tag="45002077",
             component_type="brightloop_converter",
             included_in_fmu=False,
-            topic_override="45-battery/pack/05-45-4",
+            topic_override=TopicOverride(path="45-battery/pack/05-45-4"),
         ),
     ]
 
@@ -532,7 +533,7 @@ class DcSensorValues(AmcsModeSensorValues):
             yard_tag="45002081",
             component_type="ugrid",
             included_in_fmu=False,
-            topic_override="45-dc-ac/inverter/05-11-u101",
+            topic_override=TopicOverride(path="45-dc-ac/inverter/05-11-u101"),
         ),
     ]
     dc_ugrid2: Annotated[
@@ -541,7 +542,7 @@ class DcSensorValues(AmcsModeSensorValues):
             yard_tag="45002082",
             component_type="ugrid",
             included_in_fmu=False,
-            topic_override="45-dc-ac/inverter/05-12-u101",
+            topic_override=TopicOverride(path="45-dc-ac/inverter/05-12-u101"),
         ),
     ]
 
