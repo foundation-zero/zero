@@ -58,7 +58,7 @@
                   "showLineNumbers": false,
                   "showMiniMap": false
                 },
-                "content": "<center><h2>Hydrogeneration &amp; propulsion</h2></center>\n\n**Version of 2026-10-15** on the PMS IO list R2.63 data. The tags were renamed on 8 Oct 2026; queries spanning that day read both names.\n**DC power** in kW, positive when consuming. **Shaft power** and **propeller speed** come from the PLC, raw / 10, in kW (negative when propelling) and rpm (without sign). **PMS power limits** in kW per drive, from the PMS's power object.\n**Speed** = motor rpm (100 Hz scale), propeller rpm = motor rpm / 1.478. **Torque** = published % × 100 Nm (10 000 Nm scale in all four drives), at the motor shaft, in steps of 100 Nm. **Load pins** and **shear beams** in N.\n**Pitch and azimuth** are whole degrees; P/D = tan(pitch) × 2.2 where shown. **Lever** % = (raw / 327 − 50) × 2, from the selected station, or from the other one when the selected one reads 0 (to be fixed). **BSP** from the speed log (NMEA VHW).\nThe info icon of each panel states its scaling and corrections.",
+                "content": "<center><h2>Hydrogeneration &amp; propulsion</h2></center>\n\n**Version of 2026-10-15** on the PMS IO list R2.63 data. The tags were renamed on 8 Oct 2026; queries spanning that day read both names.\n**DC power** in kW, positive when consuming. **Shaft power** and **propeller speed** come from the PLC, raw / 10, in kW (published negative when propelling; shown with the sign flipped, so propelling is positive) and rpm (without sign). **PMS power limits** in kW per drive, from the PMS's power object.\n**Speed** = motor rpm (100 Hz scale), propeller rpm = motor rpm / 1.478. **Torque** = published % × 100 Nm (10 000 Nm scale in all four drives), at the motor shaft, in steps of 100 Nm. **Load pins** and **shear beams** in N.\n**Pitch and azimuth** are whole degrees; P/D = tan(pitch) × 2.2 where shown. **Lever** % = (raw / 327 − 50) × 2, from the selected station, or from the other one when the selected one reads 0 (to be fixed). **BSP** from the speed log (NMEA VHW).\nThe info icon of each panel states its scaling and corrections.",
                 "mode": "markdown"
               },
               "fieldConfig": {
@@ -14686,7 +14686,7 @@
                       "spec": {
                         "x": 0,
                         "y": 0,
-                        "width": 12,
+                        "width": 24,
                         "height": 5,
                         "element": {
                           "kind": "ElementReference",
@@ -14697,10 +14697,10 @@
                     {
                       "kind": "GridLayoutItem",
                       "spec": {
-                        "x": 12,
-                        "y": 0,
-                        "width": 8,
-                        "height": 5,
+                        "x": 0,
+                        "y": 5,
+                        "width": 16,
+                        "height": 4,
                         "element": {
                           "kind": "ElementReference",
                           "name": "panel-1005"
@@ -14710,10 +14710,10 @@
                     {
                       "kind": "GridLayoutItem",
                       "spec": {
-                        "x": 20,
-                        "y": 0,
+                        "x": 16,
+                        "y": 5,
                         "width": 4,
-                        "height": 3,
+                        "height": 4,
                         "element": {
                           "kind": "ElementReference",
                           "name": "panel-1006"
@@ -14724,9 +14724,9 @@
                       "kind": "GridLayoutItem",
                       "spec": {
                         "x": 20,
-                        "y": 3,
+                        "y": 5,
                         "width": 4,
-                        "height": 2,
+                        "height": 4,
                         "element": {
                           "kind": "ElementReference",
                           "name": "panel-1007"
@@ -14737,7 +14737,7 @@
                       "kind": "GridLayoutItem",
                       "spec": {
                         "x": 0,
-                        "y": 5,
+                        "y": 9,
                         "width": 12,
                         "height": 7,
                         "element": {
@@ -14750,7 +14750,7 @@
                       "kind": "GridLayoutItem",
                       "spec": {
                         "x": 12,
-                        "y": 5,
+                        "y": 9,
                         "width": 12,
                         "height": 7,
                         "element": {
@@ -14763,7 +14763,7 @@
                       "kind": "GridLayoutItem",
                       "spec": {
                         "x": 0,
-                        "y": 12,
+                        "y": 16,
                         "width": 24,
                         "height": 7,
                         "element": {
