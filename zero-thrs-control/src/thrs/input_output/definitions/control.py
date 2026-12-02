@@ -182,5 +182,57 @@ class HeatPump(ThrsValues):
     on: Stamped[OnOff]
     temperature_setpoint: Annotated[Stamped[Celsius], field_meta(initial_value=50.0)]
 
+    @model_validator(mode="wrap")
+    @classmethod
+    def _read_termodinamica(
+        cls,
+        values: Any,
+        handler: ModelWrapValidatorHandler[Self],
+        info: ValidationInfo,
+    ):
+        """To and from the AMCS means to and from zero-termodinamica's bridge, in
+        its shape: a Command holds plain values, the actuated values come with its
+        readings, stamped once for the whole message. A missing or null value
+        fails validation."""
+        if not isinstance(values, dict):
+            return handler(values)
+
+        if is_actuated(info.context):
+            timestamp = values.get("TimeStamp")
+        elif is_commanded(info.context):
+            # A Command carries no TimeStamp, so it is stamped when it arrives
+            timestamp = datetime.now(UTC)
+        else:
+            return handler(values)
+
+        return handler(
+            {
+                "on": {"Value": values.get("power"), "TimeStamp": timestamp},
+                "temperature_setpoint": {
+                    "Value": values.get("setpoint_temperature"),
+                    "TimeStamp": timestamp,
+                },
+            }
+        )
+
+    @model_serializer(mode="wrap")
+    def _write_termodinamica(
+        self, handler: SerializerFunctionWrapHandler, info: SerializationInfo
+    ):
+        if is_actuated(info.context):
+            return {
+                "power": int(self.on.value),
+                "setpoint_temperature": self.temperature_setpoint.value,
+                "TimeStamp": min(
+                    self.on.timestamp, self.temperature_setpoint.timestamp
+                ),
+            }
+        if is_commanded(info.context):
+            return {
+                "power": self.on.value,
+                "setpoint_temperature": self.temperature_setpoint.value,
+            }
+        return handler(self)
+
 
 __all__ = ["AdsorptionChiller", "HeatPump", "Pcm", "Pump", "Valve"]

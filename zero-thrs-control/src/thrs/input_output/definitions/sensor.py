@@ -1,8 +1,15 @@
 from collections.abc import Sequence
 from datetime import UTC, datetime
-from typing import Annotated, Self, cast
+from typing import Annotated, Any, Self, cast
 
-from pydantic import AfterValidator, Field, field_validator
+from pydantic import (
+    AfterValidator,
+    Field,
+    ModelWrapValidatorHandler,
+    field_validator,
+    model_serializer,
+    model_validator,
+)
 
 from thrs.input_output.base import Stamped, StampedWithSource, ThrsValues, field_meta
 from thrs.input_output.definitions import control
@@ -580,6 +587,23 @@ class UgridGroup(ThrsValues):
 
 class Heatpump(ThrsValues):
     on: Stamped[OnOff]
+
+    @model_validator(mode="wrap")
+    @classmethod
+    def _read_termodinamica(cls, values: Any, handler: ModelWrapValidatorHandler[Self]):
+        """Read from zero-termodinamica's bridge, in its shape: plain values,
+        stamped once for the whole message. A missing or null value fails
+        validation."""
+        if not isinstance(values, dict) or "TimeStamp" not in values:
+            return handler(values)
+
+        return handler(
+            {"on": {"Value": values.get("power"), "TimeStamp": values["TimeStamp"]}}
+        )
+
+    @model_serializer(mode="plain")
+    def _write_termodinamica(self):
+        return {"power": int(self.on.value), "TimeStamp": self.on.timestamp}
 
 
 class Pvt(ThrsValues):
