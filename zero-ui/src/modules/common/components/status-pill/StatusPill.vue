@@ -4,7 +4,7 @@ import type { HTMLAttributes } from "vue";
 import { STATUS_PILL_TONES } from "./status-pill.consts";
 import type { StatusPillTone } from "./status-pill.types";
 
-/** The state of a system, such as a thruster's mode or a PVT circuit's. */
+/** The state of a system, such as a thruster's mode or a PVT group's. */
 const props = defineProps<{ tone: StatusPillTone; class?: HTMLAttributes["class"] }>();
 </script>
 

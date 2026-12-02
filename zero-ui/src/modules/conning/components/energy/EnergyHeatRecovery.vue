@@ -57,7 +57,7 @@ const t = tScoped("conning.energy");
         </LevelBarLabels>
       </LevelBarStack>
 
-      <LevelBarValues class="w-18.25 gap-3">
+      <LevelBarValues class="w-18.25 gap-1.5">
         <span class="text-base leading-4 font-bold">
           <SensorValue :source="HEAT_RECOVERY_SOURCES.stateOfCharge">
             <FieldRenderer.Percentage />

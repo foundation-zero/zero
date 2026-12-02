@@ -45,6 +45,20 @@
       "heatRecovery": "Heat recovery",
       "heatStateOfCharge": "Heat storage state of charge",
       "heatPower": "Heat recovery power"
+    },
+    "thrusters": {
+      "pitch": "Pitch",
+      "speed": "Speed",
+      "power": "Power",
+      "torque": "Torque",
+      "oilTemperature": "Oil temp"
+    },
+    "pvt": {
+      "groups": {
+        "fwd": "FWD",
+        "aft": "AFT",
+        "owners": "Owners"
+      }
     }
   }
 }

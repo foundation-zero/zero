@@ -1080,115 +1080,115 @@ body,
     background-color: var(--sidebar-ring);
   }
 
-  /* Typography classes for documentation - force inclusion */
+  /* Typography classes for documentation - force inclusion. Like Tailwind's own, a leading-* wins over the size's line height. */
   .text-5xs {
     font-size: var(--text-5xs);
-    line-height: var(--text-5xs--line-height);
+    line-height: var(--tw-leading, var(--text-5xs--line-height));
   }
   .text-4xs {
     font-size: var(--text-4xs);
-    line-height: var(--text-4xs--line-height);
+    line-height: var(--tw-leading, var(--text-4xs--line-height));
   }
   .text-3xs {
     font-size: var(--text-3xs);
-    line-height: var(--text-3xs--line-height);
+    line-height: var(--tw-leading, var(--text-3xs--line-height));
   }
   .text-2xs {
     font-size: var(--text-2xs);
-    line-height: var(--text-2xs--line-height);
+    line-height: var(--tw-leading, var(--text-2xs--line-height));
   }
   .text-xs {
     font-size: var(--text-xs);
-    line-height: var(--text-xs--line-height);
+    line-height: var(--tw-leading, var(--text-xs--line-height));
   }
   .text-sm {
     font-size: var(--text-sm);
-    line-height: var(--text-sm--line-height);
+    line-height: var(--tw-leading, var(--text-sm--line-height));
   }
   .text-base {
     font-size: var(--text-base);
-    line-height: var(--text-base--line-height);
+    line-height: var(--tw-leading, var(--text-base--line-height));
   }
   .text-lg {
     font-size: var(--text-lg);
-    line-height: var(--text-lg--line-height);
+    line-height: var(--tw-leading, var(--text-lg--line-height));
   }
   .text-xl {
     font-size: var(--text-xl);
-    line-height: var(--text-xl--line-height);
+    line-height: var(--tw-leading, var(--text-xl--line-height));
   }
   .text-2xl {
     font-size: var(--text-2xl);
-    line-height: var(--text-2xl--line-height);
+    line-height: var(--tw-leading, var(--text-2xl--line-height));
   }
   .text-3xl {
     font-size: var(--text-3xl);
-    line-height: var(--text-3xl--line-height);
+    line-height: var(--tw-leading, var(--text-3xl--line-height));
   }
   .text-4xl {
     font-size: var(--text-4xl);
-    line-height: var(--text-4xl--line-height);
+    line-height: var(--tw-leading, var(--text-4xl--line-height));
   }
   .text-5xl {
     font-size: var(--text-5xl);
-    line-height: var(--text-5xl--line-height);
+    line-height: var(--tw-leading, var(--text-5xl--line-height));
   }
   .text-6xl {
     font-size: var(--text-6xl);
-    line-height: var(--text-6xl--line-height);
+    line-height: var(--tw-leading, var(--text-6xl--line-height));
   }
 
   .text-r4xs {
     font-size: var(--text-r4xs);
-    line-height: var(--text-r4xs--line-height);
+    line-height: var(--tw-leading, var(--text-r4xs--line-height));
   }
   .text-r3xs {
     font-size: var(--text-r3xs);
-    line-height: var(--text-r3xs--line-height);
+    line-height: var(--tw-leading, var(--text-r3xs--line-height));
   }
   .text-r2xs {
     font-size: var(--text-r2xs);
-    line-height: var(--text-r2xs--line-height);
+    line-height: var(--tw-leading, var(--text-r2xs--line-height));
   }
   .text-rxs {
     font-size: var(--text-rxs);
-    line-height: var(--text-rxs--line-height);
+    line-height: var(--tw-leading, var(--text-rxs--line-height));
   }
   .text-rsm {
     font-size: var(--text-rsm);
-    line-height: var(--text-rsm--line-height);
+    line-height: var(--tw-leading, var(--text-rsm--line-height));
   }
   .text-rbase {
     font-size: var(--text-rbase);
-    line-height: var(--text-rbase--line-height);
+    line-height: var(--tw-leading, var(--text-rbase--line-height));
   }
   .text-rlg {
     font-size: var(--text-rlg);
-    line-height: var(--text-rlg--line-height);
+    line-height: var(--tw-leading, var(--text-rlg--line-height));
   }
   .text-rxl {
     font-size: var(--text-rxl);
-    line-height: var(--text-rxl--line-height);
+    line-height: var(--tw-leading, var(--text-rxl--line-height));
   }
   .text-r2xl {
     font-size: var(--text-r2xl);
-    line-height: var(--text-r2xl--line-height);
+    line-height: var(--tw-leading, var(--text-r2xl--line-height));
   }
   .text-r3xl {
     font-size: var(--text-r3xl);
-    line-height: var(--text-r3xl--line-height);
+    line-height: var(--tw-leading, var(--text-r3xl--line-height));
   }
   .text-r4xl {
     font-size: var(--text-r4xl);
-    line-height: var(--text-r4xl--line-height);
+    line-height: var(--tw-leading, var(--text-r4xl--line-height));
   }
   .text-r5xl {
     font-size: var(--text-r5xl);
-    line-height: var(--text-r5xl--line-height);
+    line-height: var(--tw-leading, var(--text-r5xl--line-height));
   }
   .text-r6xl {
     font-size: var(--text-r6xl);
-    line-height: var(--text-r6xl--line-height);
+    line-height: var(--tw-leading, var(--text-r6xl--line-height));
   }
 
   /* Select component utilities - force inclusion */

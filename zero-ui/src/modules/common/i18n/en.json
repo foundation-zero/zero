@@ -40,6 +40,8 @@
     "estimatedTime": "Est. time",
     "degrees": "°",
     "hertz": "Hz",
+    "rpm": "rpm",
+    "newtonmetre": "Nm",
     "irradiance": "W/m²",
     "heatCapacity": "kJ/(kg⋅C)",
     "temp": "T"
