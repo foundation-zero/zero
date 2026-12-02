@@ -11,17 +11,19 @@ import { TooltipList, TooltipListHeader, TooltipListItem } from "../../component
 import TooltipListItemActionButton from "../../components/tooltip-list/TooltipListItemActionButton.vue";
 import { MimicComponentType } from "../../types";
 import { SensorGraph } from "../components/sensor-graph";
+import { YardTag } from "../components/yard-tag";
 import { ShorePowerConverterInstance } from "../instances";
 import { SensorValue } from "../providers";
 import { FieldRenderer } from "../renderers";
 import * as Partials from "./partials";
-import Circuit from "./partials/ExchangeCircuitPartial.vue";
 
 const props = defineProps<TooltipComponentContext<MimicComponentType.ShorePowerConverter>>();
 
 const { actions, labels, items } = useTranslations();
 
 const { currentRoute } = useRouter();
+
+const converters = props.custom.converters;
 </script>
 
 <template>
@@ -30,6 +32,7 @@ const { currentRoute } = useRouter();
       <NoopTooltipProvider>
         <ShorePowerConverterInstance v-bind="props" />
       </NoopTooltipProvider>
+      <YardTag class="text-sm">{{ tooltip?.yardTag }}</YardTag>
     </div>
 
     <TooltipList class="border-b-0">
@@ -56,52 +59,67 @@ const { currentRoute } = useRouter();
         </RouterLink>
       </TooltipListItem>
 
-      <TooltipListHeader>
-        {{ labels("heatGeneration") }}
-      </TooltipListHeader>
-      <Circuit
+      <TooltipListHeader>{{ labels("output") }}</TooltipListHeader>
+      <!-- The converters share one yard tag, so their technical names tell them apart. -->
+      <Partials.ConverterStates
+        :converters="converters"
+        label="technicalName"
+      />
+
+      <Partials.ExchangeCircuit
         :source="sensors.heatTransfer"
         heat-label="heatGeneration"
       />
-    </TooltipList>
 
-    <TooltipList>
-      <TooltipListHeader>{{ labels("output") }}</TooltipListHeader>
       <SensorValue
-        v-if="source"
         :source="source"
-        field="anyActive"
+        field="maxEsiIgbtMaxTemperature"
       >
         <Partials.ListItem no-source>
-          {{ items("state") }}
+          {{ items("internalTemperatureMax") }}
           <template #value>
-            <FieldRenderer.HeatPumpMode />
+            <FieldRenderer.Temperature />
           </template>
         </Partials.ListItem>
       </SensorValue>
+      <Partials.ConverterRows
+        :converters="converters"
+        label="technicalName"
+      >
+        <template #renderer="{ source: converter }">
+          <SensorValue
+            :source="converter as (typeof converters)[number]"
+            field="esiIgbtMaxTemperature"
+          >
+            <FieldRenderer.Temperature />
+          </SensorValue>
+        </template>
+      </Partials.ConverterRows>
 
       <SensorValue
         :source="source"
         field="totalPower"
       >
         <Partials.ListItem no-source>
-          {{ items("power") }}
+          {{ items("powerSum") }}
           <template #value>
             <FieldRenderer.Power />
           </template>
         </Partials.ListItem>
       </SensorValue>
-      <SensorValue
-        :source="source"
-        field="maxEsiIgbtMaxTemperature"
+      <Partials.ConverterRows
+        :converters="converters"
+        label="technicalName"
       >
-        <Partials.ListItem no-source>
-          {{ items("internalTemperature") }}
-          <template #value>
-            <FieldRenderer.Temperature />
-          </template>
-        </Partials.ListItem>
-      </SensorValue>
+        <template #renderer="{ source: converter }">
+          <SensorValue
+            :source="converter as (typeof converters)[number]"
+            field="power"
+          >
+            <FieldRenderer.Power />
+          </SensorValue>
+        </template>
+      </Partials.ConverterRows>
     </TooltipList>
   </MimicTooltip>
 </template>
