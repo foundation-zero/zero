@@ -61,7 +61,7 @@ class MqttSendMapping[M](Protocol):
     def split_to_topics(self, model: M) -> dict[str, str]: ...
 
 
-class MqttMapping[M](MqttReceiveMapping[M], MqttSendMapping[M]):
+class MqttMapping[M](MqttReceiveMapping[M], MqttSendMapping[M], Protocol):
     """Mapping between a model and MQTT topics to send and receive messages"""
 
 

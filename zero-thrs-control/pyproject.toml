@@ -92,6 +92,7 @@ search-path = ["src", ".", "docs/skills/thrs-module-manual/scripts"]
 
 [tool.pyrefly.errors]
 invalid-abstract-method = "error"
+implicit-abstract-class = "error"
 
 [tool.ruff]
 fix = true

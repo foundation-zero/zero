@@ -38,7 +38,7 @@ class BaseGenerator(ABC):
     async def send_messages(self, client: Client) -> None: ...
 
 
-class Generator(BaseGenerator):
+class Generator(BaseGenerator, ABC):
     def __init__(
         self,
         interval: int | float,
