@@ -1,6 +1,8 @@
 export { default as BoilerTankController } from "./BoilerTankController.vue";
 export { default as BoilerTankOperator } from "./BoilerTankOperator.vue";
 export { default as ComponentInfo } from "./ComponentInfo.vue";
+export { default as ConverterRows } from "./ConverterRows.vue";
+export { default as ConverterStates } from "./ConverterStates.vue";
 export { default as EditableListItem } from "./EditableListItem.vue";
 export { default as ExchangeCircuit } from "./ExchangeCircuitPartial.vue";
 export { default as ListItem } from "./ListItem.vue";

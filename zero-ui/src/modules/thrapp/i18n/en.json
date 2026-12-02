@@ -562,7 +562,8 @@
         "power": "Power",
         "acBusActivePower": "AC bus active power 3 phase power",
         "powerSum": "Power (sum)",
-        "converter": "Converter {number}"
+        "converter": "Converter {number}",
+        "activeCount": "Active {active}/{total}"
       }
     },
     "mimics": {
@@ -686,14 +687,6 @@
             "highTemperature": "High Temp circuit",
             "mediumTemperature": "Medium Temp circuit",
             "lowTemperature": "Low Temp circuit"
-          }
-        }
-      },
-      "dc": {
-        "assets": {
-          "modes": {
-            "recovery": "Recovery",
-            "idle": "Idle"
           }
         }
       },
