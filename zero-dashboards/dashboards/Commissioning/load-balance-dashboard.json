@@ -69,7 +69,7 @@
         "spec": {
           "id": 2,
           "title": "Power per group",
-          "description": "Total power per group, each the sum of its topics: shore power converters (`esi_ac_bus_active_power_3_phase` × 1000), uGrid PS and SB (`PvPower` × 1000), brightloops (`PvPower` × 1000, without sign), the Weidmuller converters of the 24 V service and emergency supply (`Power`, W), and the power tags of the main switchboard 10P0-1 and 10P0-3 (`active_power_total`, W). 10P1 and 10P2 are left out of the total, as their feeders 135Q01 and 335Q01 are power tags on 10P0.",
+          "description": "Total power per group, each the sum of its topics: shore power converters (`esi_ac_bus_active_power_3_phase` × 1000), uGrid PS and SB (`PvPower` × 1000), brightloops (`PvPower` × 1000, without sign), the Weidmuller converters of the 24 V service and emergency supply (`Power`, W), and the power tags of the main switchboard 10P0-1 and 10P0-3 (`active_power_total`, W). 10P1 and 10P2 are left out of the total, as their feeders 135Q01 and 335Q01 are power tags on 10P0. Solar is the production of the solar converters, the 350 V converters the power they take from the 700 V bus (W, suspected: not in the documents). A break in a line: no value received in that interval.",
           "links": [],
           "data": {
             "kind": "QueryGroup",
@@ -91,7 +91,7 @@
                         "pluginVersion": "2.1.4",
                         "queryType": "table",
                         "rawQuery": true,
-                        "rawSql": "WITH parts AS (\n  SELECT 'Shore power' AS grp, time, sum(p) AS p FROM (\n    SELECT date_bin('$__interval', timestamp, TIMESTAMP '1970-01-01') AS time, topic, avg(esi_ac_bus_active_power_3_phase__value) * 1000 AS p\n    FROM public.marpower__dc_700v__shore_converter WHERE $__timeFilter(timestamp) GROUP BY 1, 2) t GROUP BY 2\n  UNION ALL\n  SELECT 'uGrid PS', date_bin('$__interval', timestamp, TIMESTAMP '1970-01-01'), avg(pv_power__value) * 1000\n    FROM public.marpower__dc_ac__inverter WHERE technical_name IN ('05-11-u101') AND $__timeFilter(timestamp) GROUP BY 2\n  UNION ALL\n  SELECT 'uGrid SB', date_bin('$__interval', timestamp, TIMESTAMP '1970-01-01'), avg(pv_power__value) * 1000\n    FROM public.marpower__dc_ac__inverter WHERE $__timeFilter(timestamp) AND technical_name = '05-12-u101' GROUP BY 2\n  UNION ALL\n  SELECT 'Brightloops', time, sum(p) FROM (\n    SELECT date_bin('$__interval', timestamp, TIMESTAMP '1970-01-01') AS time, topic, avg(pv_power__value) * 1000 AS p\n    FROM public.marpower__battery__pack WHERE $__timeFilter(timestamp) GROUP BY 1, 2) t GROUP BY 2\n  UNION ALL\n  SELECT CASE WHEN technical_name LIKE '14e1-%' THEN '24 V service' ELSE '24 V emergency' END, time, sum(p) FROM (\n    SELECT date_bin('$__interval', timestamp, TIMESTAMP '1970-01-01') AS time, technical_name, avg(power__value) AS p\n    FROM public.marpower__dc_24v__power_supply WHERE $__timeFilter(timestamp) AND topic LIKE 'marpower/45-dc-24v/power-supply/%' GROUP BY 1, 2) t GROUP BY 1, 2\n  UNION ALL\n  SELECT 'Power tags 10P0', time, sum(p) FROM (\n    SELECT date_bin('$__interval', timestamp, TIMESTAMP '1970-01-01') AS time, topic, avg(active_power_total) AS p\n    FROM public.power_tags WHERE $__timeFilter(timestamp) AND panel IN ('10P0-1', '10P0-3') GROUP BY 1, 2) t GROUP BY 2)\nSELECT time, grp AS \"Group\", p AS \"Power\" FROM parts ORDER BY 2, 1"
+                        "rawSql": "WITH g AS (\n  SELECT unnest(generate_series(date_bin('$__interval', CAST($__fromTime AS TIMESTAMP), TIMESTAMP '1970-01-01'), CAST($__toTime AS TIMESTAMP), CAST(concat($__interval_ms, ' milliseconds') AS INTERVAL))) AS time\n),\nq AS (\nWITH parts AS (\n  SELECT 'Shore power' AS grp, time, sum(p) AS p FROM (\n    SELECT date_bin('$__interval', timestamp, TIMESTAMP '1970-01-01') AS time, topic, avg(esi_ac_bus_active_power_3_phase__value) * 1000 AS p\n    FROM public.marpower__dc_700v__shore_converter WHERE $__timeFilter(timestamp) GROUP BY 1, 2) t GROUP BY 2\n  UNION ALL\n  SELECT 'uGrid AFT', date_bin('$__interval', timestamp, TIMESTAMP '1970-01-01'), avg(pv_power__value) * 1000\n    FROM public.marpower__dc_ac__inverter WHERE technical_name IN ('05-11-u101') AND $__timeFilter(timestamp) GROUP BY 2\n  UNION ALL\n  SELECT 'uGrid FWD', date_bin('$__interval', timestamp, TIMESTAMP '1970-01-01'), avg(pv_power__value) * 1000\n    FROM public.marpower__dc_ac__inverter WHERE $__timeFilter(timestamp) AND technical_name = '05-12-u101' GROUP BY 2\n  UNION ALL\n  SELECT 'Brightloops', time, sum(p) FROM (\n    SELECT date_bin('$__interval', timestamp, TIMESTAMP '1970-01-01') AS time, topic, avg(pv_power__value) * 1000 AS p\n    FROM public.marpower__battery__pack WHERE $__timeFilter(timestamp) GROUP BY 1, 2) t GROUP BY 2\n  UNION ALL\n  SELECT CASE WHEN technical_name LIKE '14e1-%' THEN '24 V service' ELSE '24 V emergency' END, time, sum(p) FROM (\n    SELECT date_bin('$__interval', timestamp, TIMESTAMP '1970-01-01') AS time, technical_name, avg(power__value) AS p\n    FROM public.marpower__dc_24v__power_supply WHERE $__timeFilter(timestamp) AND topic LIKE 'marpower/45-dc-24v/power-supply/%' GROUP BY 1, 2) t GROUP BY 1, 2\n  UNION ALL\n  SELECT 'Solar', time, sum(p) FROM (\n    SELECT date_bin('$__interval', timestamp, TIMESTAMP '1970-01-01') AS time, topic, avg(-hvdc_power__value) AS p\n    FROM public.marpower__solar__dc_dc_converter WHERE $__timeFilter(timestamp) GROUP BY 1, 2) t GROUP BY 2\n  UNION ALL\n  SELECT '350 V converters', time, sum(p) FROM (\n    SELECT date_bin('$__interval', timestamp, TIMESTAMP '1970-01-01') AS time, topic, avg(hvdc_power__value) AS p\n    FROM public.marpower__dc_350v__dc_dc_converter WHERE $__timeFilter(timestamp) GROUP BY 1, 2) t GROUP BY 2\n  UNION ALL\n  SELECT 'Power tags 10P0', time, sum(p) FROM (\n    SELECT date_bin('$__interval', timestamp, TIMESTAMP '1970-01-01') AS time, topic, avg(active_power_total) AS p\n    FROM public.power_tags WHERE $__timeFilter(timestamp) AND panel IN ('10P0-1', '10P0-3') GROUP BY 1, 2) t GROUP BY 2)\nSELECT time, grp AS \"Group\", p AS \"Power\" FROM parts\n),\ns AS (\n  SELECT DISTINCT \"Group\" FROM q\n),\nj AS (\n  SELECT g.time, s.\"Group\", q.\"Power\" FROM g CROSS JOIN s\n  LEFT JOIN q ON q.time = g.time AND q.\"Group\" = s.\"Group\"\n),\nk AS (\n  SELECT time, \"Group\",\n  CASE WHEN time > CAST($__toTime AS TIMESTAMP) - CAST(concat($__interval_ms, ' milliseconds') AS INTERVAL) THEN coalesce(\"Power\", LAG(\"Power\") OVER (PARTITION BY \"Group\" ORDER BY time)) WHEN time < CAST($__fromTime AS TIMESTAMP) THEN coalesce(\"Power\", LEAD(\"Power\") OVER (PARTITION BY \"Group\" ORDER BY time)) ELSE \"Power\" END AS \"Power\"\n  FROM j\n)\nSELECT time, \"Group\", \"Power\" FROM k\nUNION ALL\nSELECT CAST($__toTime AS TIMESTAMP) AS time, \"Group\", last_value(\"Power\" ORDER BY time) AS \"Power\" FROM k GROUP BY \"Group\"\nORDER BY 2, 1"
                       }
                     },
                     "refId": "A",
@@ -118,7 +118,7 @@
               ],
               "queryOptions": {
                 "maxDataPoints": 600,
-                "interval": "1s"
+                "interval": "1m"
               }
             }
           },
@@ -171,7 +171,7 @@
                       "type": "linear"
                     },
                     "showPoints": "auto",
-                    "spanNulls": 60000,
+                    "spanNulls": false,
                     "stacking": {
                       "group": "A",
                       "mode": "none"
@@ -179,7 +179,8 @@
                     "thresholdsStyle": {
                       "mode": "off"
                     }
-                  }
+                  },
+                  "displayName": "${__field.labels.Group}"
                 },
                 "overrides": []
               }
@@ -191,7 +192,7 @@
         "kind": "Panel",
         "spec": {
           "title": "Power per group",
-          "description": "The latest value per source within the live window ($live_window), independent of the selected time range, combined like the trend; empty when nothing was published in that window. Updated: seconds since the latest message of the panel's stalest source.",
+          "description": "The latest value per source within the live window ($live_window), independent of the selected time range, combined like the trend; empty when nothing was published in that window. Updated: seconds since the latest message of the panel's stalest source. Solar is the production of the solar converters, the 350 V converters the power they take from the 700 V bus (W, suspected: not in the documents).",
           "links": [],
           "data": {
             "kind": "QueryGroup",
@@ -213,7 +214,7 @@
                         "pluginVersion": "2.1.4",
                         "queryType": "table",
                         "rawQuery": true,
-                        "rawSql": "WITH parts AS (\n  SELECT 'Shore power' AS grp, time, sum(p) AS p FROM (\n    SELECT TIMESTAMP '1970-01-01' AS time, topic, last_value(esi_ac_bus_active_power_3_phase__value ORDER BY timestamp) * 1000 AS p\n    FROM public.marpower__dc_700v__shore_converter WHERE timestamp > now() - INTERVAL '$live_window' GROUP BY 1, 2) t GROUP BY 2\n  UNION ALL\n  SELECT 'uGrid PS', TIMESTAMP '1970-01-01', last_value(pv_power__value ORDER BY timestamp) * 1000\n    FROM public.marpower__dc_ac__inverter WHERE technical_name IN ('05-11-u101') AND timestamp > now() - INTERVAL '$live_window' GROUP BY 2\n  UNION ALL\n  SELECT 'uGrid SB', TIMESTAMP '1970-01-01', last_value(pv_power__value ORDER BY timestamp) * 1000\n    FROM public.marpower__dc_ac__inverter WHERE timestamp > now() - INTERVAL '$live_window' AND technical_name = '05-12-u101' GROUP BY 2\n  UNION ALL\n  SELECT 'Brightloops', time, sum(p) FROM (\n    SELECT TIMESTAMP '1970-01-01' AS time, topic, last_value(pv_power__value ORDER BY timestamp) * 1000 AS p\n    FROM public.marpower__battery__pack WHERE timestamp > now() - INTERVAL '$live_window' GROUP BY 1, 2) t GROUP BY 2\n  UNION ALL\n  SELECT CASE WHEN technical_name LIKE '14e1-%' THEN '24 V service' ELSE '24 V emergency' END, time, sum(p) FROM (\n    SELECT TIMESTAMP '1970-01-01' AS time, technical_name, last_value(power__value ORDER BY timestamp) AS p\n    FROM public.marpower__dc_24v__power_supply WHERE timestamp > now() - INTERVAL '$live_window' AND topic LIKE 'marpower/45-dc-24v/power-supply/%' GROUP BY 1, 2) t GROUP BY 1, 2\n  UNION ALL\n  SELECT 'Power tags 10P0', time, sum(p) FROM (\n    SELECT TIMESTAMP '1970-01-01' AS time, topic, last_value(active_power_total ORDER BY timestamp) AS p\n    FROM public.power_tags WHERE timestamp > now() - INTERVAL '$live_window' AND panel IN ('10P0-1', '10P0-3') GROUP BY 1, 2) t GROUP BY 2),\nupd AS (SELECT to_unixtime(now()) - to_unixtime(min(ts)) AS updated FROM (\n  SELECT topic, max(timestamp) AS ts FROM public.marpower__dc_700v__shore_converter WHERE timestamp > now() - INTERVAL '$live_window' GROUP BY topic\n  UNION ALL\n  SELECT topic, max(timestamp) AS ts FROM public.marpower__dc_ac__inverter WHERE technical_name IN ('05-11-u101') AND timestamp > now() - INTERVAL '$live_window' GROUP BY topic\n  UNION ALL\n  SELECT topic, max(timestamp) AS ts FROM public.marpower__dc_ac__inverter WHERE timestamp > now() - INTERVAL '$live_window'AND technical_name = '05-12-u101' GROUP BY topic\n  UNION ALL\n  SELECT topic, max(timestamp) AS ts FROM public.marpower__battery__pack WHERE timestamp > now() - INTERVAL '$live_window' GROUP BY topic\n  UNION ALL\n  SELECT topic, max(timestamp) AS ts FROM public.marpower__dc_24v__power_supply WHERE timestamp > now() - INTERVAL '$live_window'AND topic LIKE 'marpower/45-dc-24v/power-supply/%' GROUP BY topic\n  UNION ALL\n  SELECT topic, max(timestamp) AS ts FROM public.power_tags WHERE timestamp > now() - INTERVAL '$live_window'AND panel IN ('10P0-1', '10P0-3') GROUP BY topic\n) s)\nSELECT q.*, upd.updated AS \"Updated\" FROM (\nSELECT time, grp AS \"Group\", p AS \"Power\" FROM parts ORDER BY 2, 1\n) q CROSS JOIN upd\nORDER BY 2"
+                        "rawSql": "WITH parts AS (\n  SELECT 'Shore power' AS grp, time, sum(p) AS p FROM (\n    SELECT TIMESTAMP '1970-01-01' AS time, topic, last_value(esi_ac_bus_active_power_3_phase__value ORDER BY timestamp) * 1000 AS p\n    FROM public.marpower__dc_700v__shore_converter WHERE timestamp > now() - INTERVAL '$live_window' GROUP BY 1, 2) t GROUP BY 2\n  UNION ALL\n  SELECT 'uGrid AFT', TIMESTAMP '1970-01-01', last_value(pv_power__value ORDER BY timestamp) * 1000\n    FROM public.marpower__dc_ac__inverter WHERE technical_name IN ('05-11-u101') AND timestamp > now() - INTERVAL '$live_window' GROUP BY 2\n  UNION ALL\n  SELECT 'uGrid FWD', TIMESTAMP '1970-01-01', last_value(pv_power__value ORDER BY timestamp) * 1000\n    FROM public.marpower__dc_ac__inverter WHERE timestamp > now() - INTERVAL '$live_window' AND technical_name = '05-12-u101' GROUP BY 2\n  UNION ALL\n  SELECT 'Brightloops', time, sum(p) FROM (\n    SELECT TIMESTAMP '1970-01-01' AS time, topic, last_value(pv_power__value ORDER BY timestamp) * 1000 AS p\n    FROM public.marpower__battery__pack WHERE timestamp > now() - INTERVAL '$live_window' GROUP BY 1, 2) t GROUP BY 2\n  UNION ALL\n  SELECT CASE WHEN technical_name LIKE '14e1-%' THEN '24 V service' ELSE '24 V emergency' END, time, sum(p) FROM (\n    SELECT TIMESTAMP '1970-01-01' AS time, technical_name, last_value(power__value ORDER BY timestamp) AS p\n    FROM public.marpower__dc_24v__power_supply WHERE timestamp > now() - INTERVAL '$live_window' AND topic LIKE 'marpower/45-dc-24v/power-supply/%' GROUP BY 1, 2) t GROUP BY 1, 2\n  UNION ALL\n  SELECT 'Solar', time, sum(p) FROM (\n    SELECT TIMESTAMP '1970-01-01' AS time, topic, last_value(-hvdc_power__value ORDER BY timestamp) AS p\n    FROM public.marpower__solar__dc_dc_converter WHERE timestamp > now() - INTERVAL '$live_window' GROUP BY 1, 2) t GROUP BY 2\n  UNION ALL\n  SELECT '350 V converters', time, sum(p) FROM (\n    SELECT TIMESTAMP '1970-01-01' AS time, topic, last_value(hvdc_power__value ORDER BY timestamp) AS p\n    FROM public.marpower__dc_350v__dc_dc_converter WHERE timestamp > now() - INTERVAL '$live_window' GROUP BY 1, 2) t GROUP BY 2\n  UNION ALL\n  SELECT 'Power tags 10P0', time, sum(p) FROM (\n    SELECT TIMESTAMP '1970-01-01' AS time, topic, last_value(active_power_total ORDER BY timestamp) AS p\n    FROM public.power_tags WHERE timestamp > now() - INTERVAL '$live_window' AND panel IN ('10P0-1', '10P0-3') GROUP BY 1, 2) t GROUP BY 2),\nupd AS (SELECT to_unixtime(now()) - to_unixtime(min(ts)) AS updated FROM (\n  SELECT topic, max(timestamp) AS ts FROM public.marpower__dc_700v__shore_converter WHERE timestamp > now() - INTERVAL '$live_window' GROUP BY topic\n  UNION ALL\n  SELECT topic, max(timestamp) AS ts FROM public.marpower__dc_ac__inverter WHERE technical_name IN ('05-11-u101') AND timestamp > now() - INTERVAL '$live_window' GROUP BY topic\n  UNION ALL\n  SELECT topic, max(timestamp) AS ts FROM public.marpower__dc_ac__inverter WHERE timestamp > now() - INTERVAL '$live_window'AND technical_name = '05-12-u101' GROUP BY topic\n  UNION ALL\n  SELECT topic, max(timestamp) AS ts FROM public.marpower__battery__pack WHERE timestamp > now() - INTERVAL '$live_window' GROUP BY topic\n  UNION ALL\n  SELECT topic, max(timestamp) AS ts FROM public.marpower__dc_24v__power_supply WHERE timestamp > now() - INTERVAL '$live_window'AND topic LIKE 'marpower/45-dc-24v/power-supply/%' GROUP BY topic\n  UNION ALL\n  SELECT topic, max(timestamp) AS ts FROM public.power_tags WHERE timestamp > now() - INTERVAL '$live_window'AND panel IN ('10P0-1', '10P0-3') GROUP BY topic\n) s)\nSELECT q.*, upd.updated AS \"Updated\" FROM (\nSELECT time, grp AS \"Group\", p AS \"Power\" FROM parts ORDER BY 2, 1\n) q CROSS JOIN upd\nORDER BY 2"
                       }
                     },
                     "refId": "A",
@@ -329,7 +330,7 @@
         "spec": {
           "id": 4,
           "title": "Shore power converters",
-          "description": "AC active power of the four shore power converters, `esi_ac_bus_active_power_3_phase` × 1000 W (sent in kW). Topic `marpower/45-dc-700v/shore-converter/07-1x-tbc1{a,b}`, table `marpower__dc_700v__shore_converter`.",
+          "description": "AC active power of the four shore power converters, `esi_ac_bus_active_power_3_phase` × 1000 W (sent in kW). Topic `marpower/45-dc-700v/shore-converter/07-1x-tbc1{a,b}`, table `marpower__dc_700v__shore_converter`. A break in a line: no value received in that interval.",
           "links": [],
           "data": {
             "kind": "QueryGroup",
@@ -351,7 +352,7 @@
                         "pluginVersion": "2.1.4",
                         "queryType": "table",
                         "rawQuery": true,
-                        "rawSql": "SELECT a.time,\n  coalesce(m.name || ' · ', '') || a.technical_name AS \"Converter\",\n  a.\"Power\"\nFROM (SELECT date_bin('$__interval', t.timestamp, TIMESTAMP '1970-01-01') AS time,\n    avg(esi_ac_bus_active_power_3_phase__value * 1000) AS \"Power\",\n    t.topic,\n    t.technical_name\n  FROM public.marpower__dc_700v__shore_converter t\n  WHERE $__timeFilter(timestamp)\n  GROUP BY 1, t.topic, t.technical_name) a\nLEFT JOIN public.marpower__device_metadata m ON m.topic = a.topic\nORDER BY 2, 1"
+                        "rawSql": "WITH g AS (\n  SELECT unnest(generate_series(date_bin('$__interval', CAST($__fromTime AS TIMESTAMP), TIMESTAMP '1970-01-01'), CAST($__toTime AS TIMESTAMP), CAST(concat($__interval_ms, ' milliseconds') AS INTERVAL))) AS time\n),\nq AS (\nSELECT a.time,\n  coalesce(m.name || ' · ', '') || a.technical_name AS \"Converter\",\n  a.\"Power\"\nFROM (SELECT date_bin('$__interval', t.timestamp, TIMESTAMP '1970-01-01') AS time,\n    avg(esi_ac_bus_active_power_3_phase__value * 1000) AS \"Power\",\n    t.topic,\n    t.technical_name\n  FROM public.marpower__dc_700v__shore_converter t\n  WHERE $__timeFilter(timestamp)\n  GROUP BY 1, t.topic, t.technical_name) a\nLEFT JOIN public.marpower__device_metadata m ON m.topic = a.topic\n),\ns AS (\n  SELECT DISTINCT \"Converter\" FROM q\n),\nj AS (\n  SELECT g.time, s.\"Converter\", q.\"Power\" FROM g CROSS JOIN s\n  LEFT JOIN q ON q.time = g.time AND q.\"Converter\" = s.\"Converter\"\n),\nk AS (\n  SELECT time, \"Converter\",\n  CASE WHEN time > CAST($__toTime AS TIMESTAMP) - CAST(concat($__interval_ms, ' milliseconds') AS INTERVAL) THEN coalesce(\"Power\", LAG(\"Power\") OVER (PARTITION BY \"Converter\" ORDER BY time)) WHEN time < CAST($__fromTime AS TIMESTAMP) THEN coalesce(\"Power\", LEAD(\"Power\") OVER (PARTITION BY \"Converter\" ORDER BY time)) ELSE \"Power\" END AS \"Power\"\n  FROM j\n)\nSELECT time, \"Converter\", \"Power\" FROM k\nUNION ALL\nSELECT CAST($__toTime AS TIMESTAMP) AS time, \"Converter\", last_value(\"Power\" ORDER BY time) AS \"Power\" FROM k GROUP BY \"Converter\"\nORDER BY 2, 1"
                       }
                     },
                     "refId": "A",
@@ -378,7 +379,7 @@
               ],
               "queryOptions": {
                 "maxDataPoints": 600,
-                "interval": "1s"
+                "interval": "1m"
               }
             }
           },
@@ -431,7 +432,7 @@
                       "type": "linear"
                     },
                     "showPoints": "auto",
-                    "spanNulls": 60000,
+                    "spanNulls": false,
                     "stacking": {
                       "group": "A",
                       "mode": "none"
@@ -590,7 +591,7 @@
         "spec": {
           "id": 6,
           "title": "uGrid converters",
-          "description": "DC power of the uGrid converters, `PvPower` × 1000 W (sent in kW): aft 05.11-U101 on `marpower/45-dc-ac/inverter/05-11-u101`, fwd 05.12-U101 on `marpower/45-dc-ac/inverter/05-12-u101`.",
+          "description": "DC power of the uGrid converters, `PvPower` × 1000 W (sent in kW): aft 05.11-U101 on `marpower/45-dc-ac/inverter/05-11-u101`, fwd 05.12-U101 on `marpower/45-dc-ac/inverter/05-12-u101`. A break in a line: no value received in that interval.",
           "links": [],
           "data": {
             "kind": "QueryGroup",
@@ -612,7 +613,7 @@
                         "pluginVersion": "2.1.4",
                         "queryType": "table",
                         "rawQuery": true,
-                        "rawSql": "SELECT a.time,\n  coalesce(m.name || ' · ', '') || a.technical_name AS \"Converter\",\n  a.\"Power\"\nFROM (SELECT date_bin('$__interval', t.timestamp, TIMESTAMP '1970-01-01') AS time,\n    avg(pv_power__value * 1000) AS \"Power\",\n    t.topic,\n    t.technical_name\n  FROM public.marpower__dc_ac__inverter t\n  WHERE $__timeFilter(timestamp)\n  GROUP BY 1, t.topic, t.technical_name) a\nLEFT JOIN public.marpower__device_metadata m ON m.topic = a.topic\nORDER BY 2, 1"
+                        "rawSql": "WITH g AS (\n  SELECT unnest(generate_series(date_bin('$__interval', CAST($__fromTime AS TIMESTAMP), TIMESTAMP '1970-01-01'), CAST($__toTime AS TIMESTAMP), CAST(concat($__interval_ms, ' milliseconds') AS INTERVAL))) AS time\n),\nq AS (\nSELECT a.time,\n  coalesce(m.name || ' · ', '') || a.technical_name AS \"Converter\",\n  a.\"Power\"\nFROM (SELECT date_bin('$__interval', t.timestamp, TIMESTAMP '1970-01-01') AS time,\n    avg(pv_power__value * 1000) AS \"Power\",\n    t.topic,\n    t.technical_name\n  FROM public.marpower__dc_ac__inverter t\n  WHERE $__timeFilter(timestamp)\n  GROUP BY 1, t.topic, t.technical_name) a\nLEFT JOIN public.marpower__device_metadata m ON m.topic = a.topic\n),\ns AS (\n  SELECT DISTINCT \"Converter\" FROM q\n),\nj AS (\n  SELECT g.time, s.\"Converter\", q.\"Power\" FROM g CROSS JOIN s\n  LEFT JOIN q ON q.time = g.time AND q.\"Converter\" = s.\"Converter\"\n),\nk AS (\n  SELECT time, \"Converter\",\n  CASE WHEN time > CAST($__toTime AS TIMESTAMP) - CAST(concat($__interval_ms, ' milliseconds') AS INTERVAL) THEN coalesce(\"Power\", LAG(\"Power\") OVER (PARTITION BY \"Converter\" ORDER BY time)) WHEN time < CAST($__fromTime AS TIMESTAMP) THEN coalesce(\"Power\", LEAD(\"Power\") OVER (PARTITION BY \"Converter\" ORDER BY time)) ELSE \"Power\" END AS \"Power\"\n  FROM j\n)\nSELECT time, \"Converter\", \"Power\" FROM k\nUNION ALL\nSELECT CAST($__toTime AS TIMESTAMP) AS time, \"Converter\", last_value(\"Power\" ORDER BY time) AS \"Power\" FROM k GROUP BY \"Converter\"\nORDER BY 2, 1"
                       }
                     },
                     "refId": "A",
@@ -639,7 +640,7 @@
               ],
               "queryOptions": {
                 "maxDataPoints": 600,
-                "interval": "1s"
+                "interval": "1m"
               }
             }
           },
@@ -692,7 +693,7 @@
                       "type": "linear"
                     },
                     "showPoints": "auto",
-                    "spanNulls": 60000,
+                    "spanNulls": false,
                     "stacking": {
                       "group": "A",
                       "mode": "none"
@@ -700,7 +701,8 @@
                     "thresholdsStyle": {
                       "mode": "off"
                     }
-                  }
+                  },
+                  "displayName": "${__field.labels.Converter}"
                 },
                 "overrides": []
               }
@@ -713,7 +715,7 @@
         "spec": {
           "id": 7,
           "title": "AC grid meters 10P0.1",
-          "description": "Total active power of the 10P0.1 meters, aft and fwd, in W as sent (`ActivePower` on `marpower/45-ac-400v/breaker/10p0-1-100q01` and `10p0-3-300q01`). The AC side of the uGrid converters, for comparison.",
+          "description": "Total active power of the 10P0.1 meters, aft and fwd, in W as sent (`ActivePower` on `marpower/45-ac-400v/breaker/10p0-1-100q01` and `10p0-3-300q01`). The AC side of the uGrid converters, for comparison. A break in a line: no value received in that interval.",
           "links": [],
           "data": {
             "kind": "QueryGroup",
@@ -735,7 +737,7 @@
                         "pluginVersion": "2.1.4",
                         "queryType": "table",
                         "rawQuery": true,
-                        "rawSql": "SELECT a.time,\n  coalesce(m.name || ' · ', '') || a.technical_name AS \"Meter\",\n  a.\"Power\"\nFROM (SELECT date_bin('$__interval', t.timestamp, TIMESTAMP '1970-01-01') AS time,\n    avg(active_power__value) AS \"Power\",\n    t.topic,\n    t.technical_name\n  FROM public.marpower__ac_400v__breaker t\n  WHERE $__timeFilter(timestamp)\n  GROUP BY 1, t.topic, t.technical_name) a\nLEFT JOIN public.marpower__device_metadata m ON m.topic = a.topic\nORDER BY 2, 1"
+                        "rawSql": "WITH g AS (\n  SELECT unnest(generate_series(date_bin('$__interval', CAST($__fromTime AS TIMESTAMP), TIMESTAMP '1970-01-01'), CAST($__toTime AS TIMESTAMP), CAST(concat($__interval_ms, ' milliseconds') AS INTERVAL))) AS time\n),\nq AS (\nSELECT a.time,\n  coalesce(m.name || ' · ', '') || a.technical_name AS \"Meter\",\n  a.\"Power\"\nFROM (SELECT date_bin('$__interval', t.timestamp, TIMESTAMP '1970-01-01') AS time,\n    avg(active_power__value) AS \"Power\",\n    t.topic,\n    t.technical_name\n  FROM public.marpower__ac_400v__breaker t\n  WHERE $__timeFilter(timestamp)\n  GROUP BY 1, t.topic, t.technical_name) a\nLEFT JOIN public.marpower__device_metadata m ON m.topic = a.topic\n),\ns AS (\n  SELECT DISTINCT \"Meter\" FROM q\n),\nj AS (\n  SELECT g.time, s.\"Meter\", q.\"Power\" FROM g CROSS JOIN s\n  LEFT JOIN q ON q.time = g.time AND q.\"Meter\" = s.\"Meter\"\n),\nk AS (\n  SELECT time, \"Meter\",\n  CASE WHEN time > CAST($__toTime AS TIMESTAMP) - CAST(concat($__interval_ms, ' milliseconds') AS INTERVAL) THEN coalesce(\"Power\", LAG(\"Power\") OVER (PARTITION BY \"Meter\" ORDER BY time)) WHEN time < CAST($__fromTime AS TIMESTAMP) THEN coalesce(\"Power\", LEAD(\"Power\") OVER (PARTITION BY \"Meter\" ORDER BY time)) ELSE \"Power\" END AS \"Power\"\n  FROM j\n)\nSELECT time, \"Meter\", \"Power\" FROM k\nUNION ALL\nSELECT CAST($__toTime AS TIMESTAMP) AS time, \"Meter\", last_value(\"Power\" ORDER BY time) AS \"Power\" FROM k GROUP BY \"Meter\"\nORDER BY 2, 1"
                       }
                     },
                     "refId": "A",
@@ -762,7 +764,7 @@
               ],
               "queryOptions": {
                 "maxDataPoints": 600,
-                "interval": "1s"
+                "interval": "1m"
               }
             }
           },
@@ -815,7 +817,7 @@
                       "type": "linear"
                     },
                     "showPoints": "auto",
-                    "spanNulls": 60000,
+                    "spanNulls": false,
                     "stacking": {
                       "group": "A",
                       "mode": "none"
@@ -823,7 +825,8 @@
                     "thresholdsStyle": {
                       "mode": "off"
                     }
-                  }
+                  },
+                  "displayName": "${__field.labels.Meter}"
                 },
                 "overrides": []
               }
@@ -1110,7 +1113,7 @@
         "spec": {
           "id": 10,
           "title": "Solar converters",
-          "description": "`hvdc_power` of the solar converters, inverted: the converters report it negative while the panels feed the DC bus, so production shows positive; the unit is not confirmed. Source: the table `marpower__solar__dc_dc_converter` (04-31-t101, 04-32-t101, 04-32-t102); history before 5 Nov 2026 06:07 UTC, when they published on `marpower/busbar/epc-*`, arrives with the Greptime migration.",
+          "description": "`hvdc_power` of the solar converters, inverted: the converters report it negative while the panels feed the DC bus, so production shows positive; shown in W, as the energy model reads it (suspected; the unit is not in the documents). Source: the table `marpower__solar__dc_dc_converter` (04-31-t101, 04-32-t101, 04-32-t102); history before 5 Nov 2026 06:07 UTC, when they published on `marpower/busbar/epc-*`, arrives with the Greptime migration. A break in a line: no value received in that interval.",
           "links": [],
           "data": {
             "kind": "QueryGroup",
@@ -1132,7 +1135,7 @@
                         "pluginVersion": "2.1.4",
                         "queryType": "table",
                         "rawQuery": true,
-                        "rawSql": "SELECT a.time,\n  coalesce(m.name || ' · ', '') || a.technical_name AS \"Converter\",\n  a.\"Power\"\nFROM (SELECT date_bin('$__interval', t.timestamp, TIMESTAMP '1970-01-01') AS time,\n    avg(-hvdc_power__value) AS \"Power\",\n    t.topic,\n    t.technical_name\n  FROM public.marpower__solar__dc_dc_converter t\n  WHERE $__timeFilter(timestamp)\n  GROUP BY 1, t.topic, t.technical_name) a\nLEFT JOIN public.marpower__device_metadata m ON m.topic = a.topic\nORDER BY 2, 1"
+                        "rawSql": "WITH g AS (\n  SELECT unnest(generate_series(date_bin('$__interval', CAST($__fromTime AS TIMESTAMP), TIMESTAMP '1970-01-01'), CAST($__toTime AS TIMESTAMP), CAST(concat($__interval_ms, ' milliseconds') AS INTERVAL))) AS time\n),\nq AS (\nSELECT a.time,\n  coalesce(m.name || ' · ', '') || a.technical_name AS \"Converter\",\n  a.\"Power\"\nFROM (SELECT date_bin('$__interval', t.timestamp, TIMESTAMP '1970-01-01') AS time,\n    avg(-hvdc_power__value) AS \"Power\",\n    t.topic,\n    t.technical_name\n  FROM public.marpower__solar__dc_dc_converter t\n  WHERE $__timeFilter(timestamp)\n  GROUP BY 1, t.topic, t.technical_name) a\nLEFT JOIN public.marpower__device_metadata m ON m.topic = a.topic\n),\ns AS (\n  SELECT DISTINCT \"Converter\" FROM q\n),\nj AS (\n  SELECT g.time, s.\"Converter\", q.\"Power\" FROM g CROSS JOIN s\n  LEFT JOIN q ON q.time = g.time AND q.\"Converter\" = s.\"Converter\"\n),\nk AS (\n  SELECT time, \"Converter\",\n  CASE WHEN time > CAST($__toTime AS TIMESTAMP) - CAST(concat($__interval_ms, ' milliseconds') AS INTERVAL) THEN coalesce(\"Power\", LAG(\"Power\") OVER (PARTITION BY \"Converter\" ORDER BY time)) WHEN time < CAST($__fromTime AS TIMESTAMP) THEN coalesce(\"Power\", LEAD(\"Power\") OVER (PARTITION BY \"Converter\" ORDER BY time)) ELSE \"Power\" END AS \"Power\"\n  FROM j\n)\nSELECT time, \"Converter\", \"Power\" FROM k\nUNION ALL\nSELECT CAST($__toTime AS TIMESTAMP) AS time, \"Converter\", last_value(\"Power\" ORDER BY time) AS \"Power\" FROM k GROUP BY \"Converter\"\nORDER BY 2, 1"
                       }
                     },
                     "refId": "A",
@@ -1159,7 +1162,7 @@
               ],
               "queryOptions": {
                 "maxDataPoints": 600,
-                "interval": "1s"
+                "interval": "1m"
               }
             }
           },
@@ -1186,7 +1189,7 @@
               },
               "fieldConfig": {
                 "defaults": {
-                  "unit": "none",
+                  "unit": "watt",
                   "thresholds": {
                     "mode": "absolute",
                     "steps": [
@@ -1212,7 +1215,7 @@
                       "type": "linear"
                     },
                     "showPoints": "auto",
-                    "spanNulls": 60000,
+                    "spanNulls": false,
                     "stacking": {
                       "group": "A",
                       "mode": "none"
@@ -1302,7 +1305,7 @@
                     },
                     "wrapHeaderText": true
                   },
-                  "unit": "none"
+                  "unit": "watt"
                 },
                 "overrides": [
                   {
@@ -1371,7 +1374,7 @@
         "spec": {
           "id": 12,
           "title": "Brightloop PvPower",
-          "description": "`PvPower` × 1000 W (sent in kW, without sign), summed over the packs of each brightloop (05_41 … 05_46). Topic `marpower/45-battery/pack/05-4x-y`.",
+          "description": "`PvPower` × 1000 W (sent in kW, without sign), summed over the packs of each brightloop (05_41 … 05_46). Topic `marpower/45-battery/pack/05-4x-y`. A pack that reads exactly 0 W is not connected and is left out; a group without any connected pack shows no value. A break in a line: no value received in that interval.",
           "links": [],
           "data": {
             "kind": "QueryGroup",
@@ -1393,7 +1396,7 @@
                         "pluginVersion": "2.1.4",
                         "queryType": "table",
                         "rawQuery": true,
-                        "rawSql": "SELECT time,\n  sum(CASE WHEN technical_name IN ('05-41-1', '05-41-2', '05-41-3', '05-41-4') THEN p END) AS \"05_41\",\n  sum(CASE WHEN technical_name IN ('05-42-1', '05-42-2', '05-42-3') THEN p END) AS \"05_42\",\n  sum(CASE WHEN technical_name IN ('05-43-1', '05-43-2', '05-43-3') THEN p END) AS \"05_43\",\n  sum(CASE WHEN technical_name IN ('05-44-1', '05-44-2', '05-44-3', '05-44-4') THEN p END) AS \"05_44\",\n  sum(CASE WHEN technical_name IN ('05-45-1', '05-45-2', '05-45-3', '05-45-4') THEN p END) AS \"05_45\",\n  sum(CASE WHEN technical_name IN ('05-46-1', '05-46-2', '05-46-3', '05-46-4') THEN p END) AS \"05_46\"\nFROM (SELECT date_bin('$__interval', timestamp, TIMESTAMP '1970-01-01') AS time, technical_name, avg(pv_power__value * 1000) AS p\n  FROM public.marpower__battery__pack\n  WHERE $__timeFilter(timestamp) AND technical_name IN ('05-41-1', '05-41-2', '05-41-3', '05-41-4', '05-42-1', '05-42-2', '05-42-3', '05-43-1', '05-43-2', '05-43-3', '05-44-1', '05-44-2', '05-44-3', '05-44-4', '05-45-1', '05-45-2', '05-45-3', '05-45-4', '05-46-1', '05-46-2', '05-46-3', '05-46-4')\n  GROUP BY 1, 2) t\nGROUP BY 1 ORDER BY 1"
+                        "rawSql": "WITH g AS (\n  SELECT unnest(generate_series(date_bin('$__interval', CAST($__fromTime AS TIMESTAMP), TIMESTAMP '1970-01-01'), CAST($__toTime AS TIMESTAMP), CAST(concat($__interval_ms, ' milliseconds') AS INTERVAL))) AS time\n),\nq AS (\nSELECT time,\n  sum(CASE WHEN technical_name IN ('05-41-1', '05-41-2', '05-41-3', '05-41-4') THEN p END) AS \"05_41\",\n  sum(CASE WHEN technical_name IN ('05-42-1', '05-42-2', '05-42-3') THEN p END) AS \"05_42\",\n  sum(CASE WHEN technical_name IN ('05-43-1', '05-43-2', '05-43-3') THEN p END) AS \"05_43\",\n  sum(CASE WHEN technical_name IN ('05-44-1', '05-44-2', '05-44-3', '05-44-4') THEN p END) AS \"05_44\",\n  sum(CASE WHEN technical_name IN ('05-45-1', '05-45-2', '05-45-3', '05-45-4') THEN p END) AS \"05_45\",\n  sum(CASE WHEN technical_name IN ('05-46-1', '05-46-2', '05-46-3', '05-46-4') THEN p END) AS \"05_46\"\nFROM (SELECT date_bin('$__interval', timestamp, TIMESTAMP '1970-01-01') AS time, technical_name, avg(pv_power__value * 1000) AS p\n  FROM public.marpower__battery__pack\n  WHERE $__timeFilter(timestamp) AND technical_name IN ('05-41-1', '05-41-2', '05-41-3', '05-41-4', '05-42-1', '05-42-2', '05-42-3', '05-43-1', '05-43-2', '05-43-3', '05-44-1', '05-44-2', '05-44-3', '05-44-4', '05-45-1', '05-45-2', '05-45-3', '05-45-4', '05-46-1', '05-46-2', '05-46-3', '05-46-4')\n  GROUP BY 1, 2) t\nGROUP BY 1\n),\nj AS (\n  SELECT g.time, q.\"05_41\", q.\"05_42\", q.\"05_43\", q.\"05_44\", q.\"05_45\", q.\"05_46\" FROM g LEFT JOIN q ON q.time = g.time\n),\nk AS (\n  SELECT time,\n  CASE WHEN time > CAST($__toTime AS TIMESTAMP) - CAST(concat($__interval_ms, ' milliseconds') AS INTERVAL) THEN coalesce(\"05_41\", LAG(\"05_41\") OVER (ORDER BY time)) WHEN time < CAST($__fromTime AS TIMESTAMP) THEN coalesce(\"05_41\", LEAD(\"05_41\") OVER (ORDER BY time)) ELSE \"05_41\" END AS \"05_41\",\n  CASE WHEN time > CAST($__toTime AS TIMESTAMP) - CAST(concat($__interval_ms, ' milliseconds') AS INTERVAL) THEN coalesce(\"05_42\", LAG(\"05_42\") OVER (ORDER BY time)) WHEN time < CAST($__fromTime AS TIMESTAMP) THEN coalesce(\"05_42\", LEAD(\"05_42\") OVER (ORDER BY time)) ELSE \"05_42\" END AS \"05_42\",\n  CASE WHEN time > CAST($__toTime AS TIMESTAMP) - CAST(concat($__interval_ms, ' milliseconds') AS INTERVAL) THEN coalesce(\"05_43\", LAG(\"05_43\") OVER (ORDER BY time)) WHEN time < CAST($__fromTime AS TIMESTAMP) THEN coalesce(\"05_43\", LEAD(\"05_43\") OVER (ORDER BY time)) ELSE \"05_43\" END AS \"05_43\",\n  CASE WHEN time > CAST($__toTime AS TIMESTAMP) - CAST(concat($__interval_ms, ' milliseconds') AS INTERVAL) THEN coalesce(\"05_44\", LAG(\"05_44\") OVER (ORDER BY time)) WHEN time < CAST($__fromTime AS TIMESTAMP) THEN coalesce(\"05_44\", LEAD(\"05_44\") OVER (ORDER BY time)) ELSE \"05_44\" END AS \"05_44\",\n  CASE WHEN time > CAST($__toTime AS TIMESTAMP) - CAST(concat($__interval_ms, ' milliseconds') AS INTERVAL) THEN coalesce(\"05_45\", LAG(\"05_45\") OVER (ORDER BY time)) WHEN time < CAST($__fromTime AS TIMESTAMP) THEN coalesce(\"05_45\", LEAD(\"05_45\") OVER (ORDER BY time)) ELSE \"05_45\" END AS \"05_45\",\n  CASE WHEN time > CAST($__toTime AS TIMESTAMP) - CAST(concat($__interval_ms, ' milliseconds') AS INTERVAL) THEN coalesce(\"05_46\", LAG(\"05_46\") OVER (ORDER BY time)) WHEN time < CAST($__fromTime AS TIMESTAMP) THEN coalesce(\"05_46\", LEAD(\"05_46\") OVER (ORDER BY time)) ELSE \"05_46\" END AS \"05_46\"\n  FROM j\n)\nSELECT time, \"05_41\", \"05_42\", \"05_43\", \"05_44\", \"05_45\", \"05_46\" FROM k\nUNION ALL\nSELECT CAST($__toTime AS TIMESTAMP) AS time, last_value(\"05_41\" ORDER BY time) AS \"05_41\", last_value(\"05_42\" ORDER BY time) AS \"05_42\", last_value(\"05_43\" ORDER BY time) AS \"05_43\", last_value(\"05_44\" ORDER BY time) AS \"05_44\", last_value(\"05_45\" ORDER BY time) AS \"05_45\", last_value(\"05_46\" ORDER BY time) AS \"05_46\" FROM k\nORDER BY 1"
                       }
                     },
                     "refId": "A",
@@ -1415,7 +1418,7 @@
               ],
               "queryOptions": {
                 "maxDataPoints": 600,
-                "interval": "1s"
+                "interval": "1m"
               }
             }
           },
@@ -1468,7 +1471,7 @@
                       "type": "linear"
                     },
                     "showPoints": "auto",
-                    "spanNulls": 60000,
+                    "spanNulls": false,
                     "stacking": {
                       "group": "A",
                       "mode": "none"
@@ -1489,7 +1492,7 @@
         "spec": {
           "id": 13,
           "title": "Brightloop battery power (BMS)",
-          "description": "BMS `BatteryPower` × 1000 W (sent in kW, signed), summed over the packs of each brightloop.",
+          "description": "BMS `BatteryPower` × 1000 W (sent in kW, signed), summed over the packs of each brightloop. A pack that reads exactly 0 W is not connected and is left out; a group without any connected pack shows no value. A break in a line: no value received in that interval.",
           "links": [],
           "data": {
             "kind": "QueryGroup",
@@ -1511,7 +1514,7 @@
                         "pluginVersion": "2.1.4",
                         "queryType": "table",
                         "rawQuery": true,
-                        "rawSql": "SELECT time,\n  sum(CASE WHEN technical_name IN ('05-41-1', '05-41-2', '05-41-3', '05-41-4') THEN p END) AS \"05_41\",\n  sum(CASE WHEN technical_name IN ('05-42-1', '05-42-2', '05-42-3') THEN p END) AS \"05_42\",\n  sum(CASE WHEN technical_name IN ('05-43-1', '05-43-2', '05-43-3') THEN p END) AS \"05_43\",\n  sum(CASE WHEN technical_name IN ('05-44-1', '05-44-2', '05-44-3', '05-44-4') THEN p END) AS \"05_44\",\n  sum(CASE WHEN technical_name IN ('05-45-1', '05-45-2', '05-45-3', '05-45-4') THEN p END) AS \"05_45\",\n  sum(CASE WHEN technical_name IN ('05-46-1', '05-46-2', '05-46-3', '05-46-4') THEN p END) AS \"05_46\"\nFROM (SELECT date_bin('$__interval', timestamp, TIMESTAMP '1970-01-01') AS time, technical_name, avg(battery_power__value * 1000) AS p\n  FROM public.marpower__battery__pack\n  WHERE $__timeFilter(timestamp) AND technical_name IN ('05-41-1', '05-41-2', '05-41-3', '05-41-4', '05-42-1', '05-42-2', '05-42-3', '05-43-1', '05-43-2', '05-43-3', '05-44-1', '05-44-2', '05-44-3', '05-44-4', '05-45-1', '05-45-2', '05-45-3', '05-45-4', '05-46-1', '05-46-2', '05-46-3', '05-46-4')\n  GROUP BY 1, 2) t\nGROUP BY 1 ORDER BY 1"
+                        "rawSql": "WITH g AS (\n  SELECT unnest(generate_series(date_bin('$__interval', CAST($__fromTime AS TIMESTAMP), TIMESTAMP '1970-01-01'), CAST($__toTime AS TIMESTAMP), CAST(concat($__interval_ms, ' milliseconds') AS INTERVAL))) AS time\n),\nq AS (\nSELECT time,\n  sum(CASE WHEN technical_name IN ('05-41-1', '05-41-2', '05-41-3', '05-41-4') THEN p END) AS \"05_41\",\n  sum(CASE WHEN technical_name IN ('05-42-1', '05-42-2', '05-42-3') THEN p END) AS \"05_42\",\n  sum(CASE WHEN technical_name IN ('05-43-1', '05-43-2', '05-43-3') THEN p END) AS \"05_43\",\n  sum(CASE WHEN technical_name IN ('05-44-1', '05-44-2', '05-44-3', '05-44-4') THEN p END) AS \"05_44\",\n  sum(CASE WHEN technical_name IN ('05-45-1', '05-45-2', '05-45-3', '05-45-4') THEN p END) AS \"05_45\",\n  sum(CASE WHEN technical_name IN ('05-46-1', '05-46-2', '05-46-3', '05-46-4') THEN p END) AS \"05_46\"\nFROM (SELECT date_bin('$__interval', timestamp, TIMESTAMP '1970-01-01') AS time, technical_name, avg(battery_power__value * 1000) AS p\n  FROM public.marpower__battery__pack\n  WHERE $__timeFilter(timestamp) AND technical_name IN ('05-41-1', '05-41-2', '05-41-3', '05-41-4', '05-42-1', '05-42-2', '05-42-3', '05-43-1', '05-43-2', '05-43-3', '05-44-1', '05-44-2', '05-44-3', '05-44-4', '05-45-1', '05-45-2', '05-45-3', '05-45-4', '05-46-1', '05-46-2', '05-46-3', '05-46-4')\n  GROUP BY 1, 2) t\nGROUP BY 1\n),\nj AS (\n  SELECT g.time, q.\"05_41\", q.\"05_42\", q.\"05_43\", q.\"05_44\", q.\"05_45\", q.\"05_46\" FROM g LEFT JOIN q ON q.time = g.time\n),\nk AS (\n  SELECT time,\n  CASE WHEN time > CAST($__toTime AS TIMESTAMP) - CAST(concat($__interval_ms, ' milliseconds') AS INTERVAL) THEN coalesce(\"05_41\", LAG(\"05_41\") OVER (ORDER BY time)) WHEN time < CAST($__fromTime AS TIMESTAMP) THEN coalesce(\"05_41\", LEAD(\"05_41\") OVER (ORDER BY time)) ELSE \"05_41\" END AS \"05_41\",\n  CASE WHEN time > CAST($__toTime AS TIMESTAMP) - CAST(concat($__interval_ms, ' milliseconds') AS INTERVAL) THEN coalesce(\"05_42\", LAG(\"05_42\") OVER (ORDER BY time)) WHEN time < CAST($__fromTime AS TIMESTAMP) THEN coalesce(\"05_42\", LEAD(\"05_42\") OVER (ORDER BY time)) ELSE \"05_42\" END AS \"05_42\",\n  CASE WHEN time > CAST($__toTime AS TIMESTAMP) - CAST(concat($__interval_ms, ' milliseconds') AS INTERVAL) THEN coalesce(\"05_43\", LAG(\"05_43\") OVER (ORDER BY time)) WHEN time < CAST($__fromTime AS TIMESTAMP) THEN coalesce(\"05_43\", LEAD(\"05_43\") OVER (ORDER BY time)) ELSE \"05_43\" END AS \"05_43\",\n  CASE WHEN time > CAST($__toTime AS TIMESTAMP) - CAST(concat($__interval_ms, ' milliseconds') AS INTERVAL) THEN coalesce(\"05_44\", LAG(\"05_44\") OVER (ORDER BY time)) WHEN time < CAST($__fromTime AS TIMESTAMP) THEN coalesce(\"05_44\", LEAD(\"05_44\") OVER (ORDER BY time)) ELSE \"05_44\" END AS \"05_44\",\n  CASE WHEN time > CAST($__toTime AS TIMESTAMP) - CAST(concat($__interval_ms, ' milliseconds') AS INTERVAL) THEN coalesce(\"05_45\", LAG(\"05_45\") OVER (ORDER BY time)) WHEN time < CAST($__fromTime AS TIMESTAMP) THEN coalesce(\"05_45\", LEAD(\"05_45\") OVER (ORDER BY time)) ELSE \"05_45\" END AS \"05_45\",\n  CASE WHEN time > CAST($__toTime AS TIMESTAMP) - CAST(concat($__interval_ms, ' milliseconds') AS INTERVAL) THEN coalesce(\"05_46\", LAG(\"05_46\") OVER (ORDER BY time)) WHEN time < CAST($__fromTime AS TIMESTAMP) THEN coalesce(\"05_46\", LEAD(\"05_46\") OVER (ORDER BY time)) ELSE \"05_46\" END AS \"05_46\"\n  FROM j\n)\nSELECT time, \"05_41\", \"05_42\", \"05_43\", \"05_44\", \"05_45\", \"05_46\" FROM k\nUNION ALL\nSELECT CAST($__toTime AS TIMESTAMP) AS time, last_value(\"05_41\" ORDER BY time) AS \"05_41\", last_value(\"05_42\" ORDER BY time) AS \"05_42\", last_value(\"05_43\" ORDER BY time) AS \"05_43\", last_value(\"05_44\" ORDER BY time) AS \"05_44\", last_value(\"05_45\" ORDER BY time) AS \"05_45\", last_value(\"05_46\" ORDER BY time) AS \"05_46\" FROM k\nORDER BY 1"
                       }
                     },
                     "refId": "A",
@@ -1533,7 +1536,7 @@
               ],
               "queryOptions": {
                 "maxDataPoints": 600,
-                "interval": "1s"
+                "interval": "1m"
               }
             }
           },
@@ -1586,7 +1589,7 @@
                       "type": "linear"
                     },
                     "showPoints": "auto",
-                    "spanNulls": 60000,
+                    "spanNulls": false,
                     "stacking": {
                       "group": "A",
                       "mode": "none"
@@ -1606,7 +1609,7 @@
         "kind": "Panel",
         "spec": {
           "title": "Brightloop PvPower",
-          "description": "The latest value per source within the live window ($live_window), independent of the selected time range, combined like the trend; empty when nothing was published in that window. Updated: seconds since the latest message of the panel's stalest source.",
+          "description": "The latest value per source within the live window ($live_window), independent of the selected time range, combined like the trend; empty when nothing was published in that window. Updated: seconds since the latest message of the panel's stalest source. A pack that reads exactly 0 W is not connected and is left out; a group without any connected pack shows no value.",
           "links": [],
           "data": {
             "kind": "QueryGroup",
@@ -1753,7 +1756,7 @@
         "kind": "Panel",
         "spec": {
           "title": "Brightloop battery power (BMS)",
-          "description": "The latest value per source within the live window ($live_window), independent of the selected time range, combined like the trend; empty when nothing was published in that window. Updated: seconds since the latest message of the panel's stalest source.",
+          "description": "The latest value per source within the live window ($live_window), independent of the selected time range, combined like the trend; empty when nothing was published in that window. Updated: seconds since the latest message of the panel's stalest source. A pack that reads exactly 0 W is not connected and is left out; a group without any connected pack shows no value.",
           "links": [],
           "data": {
             "kind": "QueryGroup",
@@ -1901,7 +1904,7 @@
         "spec": {
           "id": 16,
           "title": "Epic power converters 700/350 V",
-          "description": "`hvdc_power` of the Epic power converters 700/350 V, as sent; the unit is not confirmed. Source: the table `marpower__dc_350v__dc_dc_converter` (02-71-t101, 02-71-t102, 02-72-t101, 02-72-t102); history before 5 Nov 2026 06:07 UTC, when they published on `marpower/busbar/epc-*`, arrives with the Greptime migration.",
+          "description": "`hvdc_power` of the Epic power converters 700/350 V, as sent; shown in W, as the energy model reads it (suspected; the unit is not in the documents). Source: the table `marpower__dc_350v__dc_dc_converter` (02-71-t101, 02-71-t102, 02-72-t101, 02-72-t102); history before 5 Nov 2026 06:07 UTC, when they published on `marpower/busbar/epc-*`, arrives with the Greptime migration. A break in a line: no value received in that interval.",
           "links": [],
           "data": {
             "kind": "QueryGroup",
@@ -1923,7 +1926,7 @@
                         "pluginVersion": "2.1.4",
                         "queryType": "table",
                         "rawQuery": true,
-                        "rawSql": "SELECT a.time,\n  coalesce(m.name || ' · ', '') || a.technical_name AS \"Converter\",\n  a.\"Power\"\nFROM (SELECT date_bin('$__interval', t.timestamp, TIMESTAMP '1970-01-01') AS time,\n    avg(hvdc_power__value) AS \"Power\",\n    t.topic,\n    t.technical_name\n  FROM public.marpower__dc_350v__dc_dc_converter t\n  WHERE $__timeFilter(timestamp)\n  GROUP BY 1, t.topic, t.technical_name) a\nLEFT JOIN public.marpower__device_metadata m ON m.topic = a.topic\nORDER BY 2, 1"
+                        "rawSql": "WITH g AS (\n  SELECT unnest(generate_series(date_bin('$__interval', CAST($__fromTime AS TIMESTAMP), TIMESTAMP '1970-01-01'), CAST($__toTime AS TIMESTAMP), CAST(concat($__interval_ms, ' milliseconds') AS INTERVAL))) AS time\n),\nq AS (\nSELECT a.time,\n  coalesce(m.name || ' · ', '') || a.technical_name AS \"Converter\",\n  a.\"Power\"\nFROM (SELECT date_bin('$__interval', t.timestamp, TIMESTAMP '1970-01-01') AS time,\n    avg(hvdc_power__value) AS \"Power\",\n    t.topic,\n    t.technical_name\n  FROM public.marpower__dc_350v__dc_dc_converter t\n  WHERE $__timeFilter(timestamp)\n  GROUP BY 1, t.topic, t.technical_name) a\nLEFT JOIN public.marpower__device_metadata m ON m.topic = a.topic\n),\ns AS (\n  SELECT DISTINCT \"Converter\" FROM q\n),\nj AS (\n  SELECT g.time, s.\"Converter\", q.\"Power\" FROM g CROSS JOIN s\n  LEFT JOIN q ON q.time = g.time AND q.\"Converter\" = s.\"Converter\"\n),\nk AS (\n  SELECT time, \"Converter\",\n  CASE WHEN time > CAST($__toTime AS TIMESTAMP) - CAST(concat($__interval_ms, ' milliseconds') AS INTERVAL) THEN coalesce(\"Power\", LAG(\"Power\") OVER (PARTITION BY \"Converter\" ORDER BY time)) WHEN time < CAST($__fromTime AS TIMESTAMP) THEN coalesce(\"Power\", LEAD(\"Power\") OVER (PARTITION BY \"Converter\" ORDER BY time)) ELSE \"Power\" END AS \"Power\"\n  FROM j\n)\nSELECT time, \"Converter\", \"Power\" FROM k\nUNION ALL\nSELECT CAST($__toTime AS TIMESTAMP) AS time, \"Converter\", last_value(\"Power\" ORDER BY time) AS \"Power\" FROM k GROUP BY \"Converter\"\nORDER BY 2, 1"
                       }
                     },
                     "refId": "A",
@@ -1950,7 +1953,7 @@
               ],
               "queryOptions": {
                 "maxDataPoints": 600,
-                "interval": "1s"
+                "interval": "1m"
               }
             }
           },
@@ -1977,7 +1980,7 @@
               },
               "fieldConfig": {
                 "defaults": {
-                  "unit": "none",
+                  "unit": "watt",
                   "thresholds": {
                     "mode": "absolute",
                     "steps": [
@@ -2003,7 +2006,7 @@
                       "type": "linear"
                     },
                     "showPoints": "auto",
-                    "spanNulls": 60000,
+                    "spanNulls": false,
                     "stacking": {
                       "group": "A",
                       "mode": "none"
@@ -2025,7 +2028,7 @@
         "spec": {
           "id": 17,
           "title": "350 V DCOPP line power",
-          "description": "Positive and negative line power of the 350 V DCOPP modules, × 1000 W (kW according to the IO list). Topic `marpower/45-dc-350v/breaker/02-7x-u10y`.",
+          "description": "Positive and negative line power of the 350 V DCOPP modules, × 1000 W (kW according to the IO list). Topic `marpower/45-dc-350v/breaker/02-7x-u10y`. A break in a line: no value received in that interval.",
           "links": [],
           "data": {
             "kind": "QueryGroup",
@@ -2047,7 +2050,7 @@
                         "pluginVersion": "2.1.4",
                         "queryType": "table",
                         "rawQuery": true,
-                        "rawSql": "SELECT date_bin('$__interval', timestamp, TIMESTAMP '1970-01-01') AS time, upper(split_part(topic, '-', 4)) || ' ' || upper(split_part(topic, '-', 5)) AS \"Module\",\n  avg(pos_line_power__value) * 1000 AS \"positive line\", avg(neg_line_power__value) * 1000 AS \"negative line\"\nFROM public.marpower__dc_350v__breaker\nWHERE $__timeFilter(timestamp) AND technical_name IN ('02-71-u101', '02-71-u102', '02-71-u104', '02-72-u101', '02-72-u102', '02-72-u104')\nGROUP BY 1, 2 ORDER BY 2, 1"
+                        "rawSql": "WITH g AS (\n  SELECT unnest(generate_series(date_bin('$__interval', CAST($__fromTime AS TIMESTAMP), TIMESTAMP '1970-01-01'), CAST($__toTime AS TIMESTAMP), CAST(concat($__interval_ms, ' milliseconds') AS INTERVAL))) AS time\n),\nq AS (\nSELECT date_bin('$__interval', timestamp, TIMESTAMP '1970-01-01') AS time, upper(split_part(topic, '-', 4)) || ' ' || upper(split_part(topic, '-', 5)) AS \"Module\",\n  avg(pos_line_power__value) * 1000 AS \"positive line\", avg(neg_line_power__value) * 1000 AS \"negative line\"\nFROM public.marpower__dc_350v__breaker\nWHERE $__timeFilter(timestamp) AND technical_name IN ('02-71-u101', '02-71-u102', '02-71-u104', '02-72-u101', '02-72-u102', '02-72-u104')\nGROUP BY 1, 2\n),\ns AS (\n  SELECT DISTINCT \"Module\" FROM q\n),\nj AS (\n  SELECT g.time, s.\"Module\", q.\"positive line\", q.\"negative line\" FROM g CROSS JOIN s\n  LEFT JOIN q ON q.time = g.time AND q.\"Module\" = s.\"Module\"\n),\nk AS (\n  SELECT time, \"Module\",\n  CASE WHEN time > CAST($__toTime AS TIMESTAMP) - CAST(concat($__interval_ms, ' milliseconds') AS INTERVAL) THEN coalesce(\"positive line\", LAG(\"positive line\") OVER (PARTITION BY \"Module\" ORDER BY time)) WHEN time < CAST($__fromTime AS TIMESTAMP) THEN coalesce(\"positive line\", LEAD(\"positive line\") OVER (PARTITION BY \"Module\" ORDER BY time)) ELSE \"positive line\" END AS \"positive line\",\n  CASE WHEN time > CAST($__toTime AS TIMESTAMP) - CAST(concat($__interval_ms, ' milliseconds') AS INTERVAL) THEN coalesce(\"negative line\", LAG(\"negative line\") OVER (PARTITION BY \"Module\" ORDER BY time)) WHEN time < CAST($__fromTime AS TIMESTAMP) THEN coalesce(\"negative line\", LEAD(\"negative line\") OVER (PARTITION BY \"Module\" ORDER BY time)) ELSE \"negative line\" END AS \"negative line\"\n  FROM j\n)\nSELECT time, \"Module\", \"positive line\", \"negative line\" FROM k\nUNION ALL\nSELECT CAST($__toTime AS TIMESTAMP) AS time, \"Module\", last_value(\"positive line\" ORDER BY time) AS \"positive line\", last_value(\"negative line\" ORDER BY time) AS \"negative line\" FROM k GROUP BY \"Module\"\nORDER BY 2, 1"
                       }
                     },
                     "refId": "A",
@@ -2074,7 +2077,7 @@
               ],
               "queryOptions": {
                 "maxDataPoints": 600,
-                "interval": "1s"
+                "interval": "1m"
               }
             }
           },
@@ -2127,7 +2130,7 @@
                       "type": "linear"
                     },
                     "showPoints": "auto",
-                    "spanNulls": 60000,
+                    "spanNulls": false,
                     "stacking": {
                       "group": "A",
                       "mode": "none"
@@ -2216,7 +2219,7 @@
                     },
                     "wrapHeaderText": true
                   },
-                  "unit": "none"
+                  "unit": "watt"
                 },
                 "overrides": [
                   {
@@ -2422,7 +2425,7 @@
         "spec": {
           "id": 20,
           "title": "Weidmuller service (14E1)",
-          "description": "Output power per Weidmuller converter of the service supply, `Power` in W as sent. Topic `marpower/45-dc-24v/power-supply/14e1-0xv0y`. 03V01 and 03V02 publish zeros.",
+          "description": "Output power per Weidmuller converter of the service supply, `Power` in W as sent. Topic `marpower/45-dc-24v/power-supply/14e1-0xv0y`. 03V01 and 03V02 publish zeros. A break in a line: no value received in that interval.",
           "links": [],
           "data": {
             "kind": "QueryGroup",
@@ -2444,7 +2447,7 @@
                         "pluginVersion": "2.1.4",
                         "queryType": "table",
                         "rawQuery": true,
-                        "rawSql": "SELECT time,\n  sum(CASE WHEN technical_name IN ('14e1-01v01') THEN p END) AS \"W14E1-01V01\",\n  sum(CASE WHEN technical_name IN ('14e1-01v02') THEN p END) AS \"W14E1-01V02\",\n  sum(CASE WHEN technical_name IN ('14e1-02v01') THEN p END) AS \"W14E1-02V01\",\n  sum(CASE WHEN technical_name IN ('14e1-02v02') THEN p END) AS \"W14E1-02V02\",\n  sum(CASE WHEN technical_name IN ('14e1-01v03') THEN p END) AS \"W14E1-01V03\",\n  sum(CASE WHEN technical_name IN ('14e1-02v03') THEN p END) AS \"W14E1-02V03\"\nFROM (SELECT date_bin('$__interval', timestamp, TIMESTAMP '1970-01-01') AS time, technical_name, avg(power__value) AS p\n  FROM public.marpower__dc_24v__power_supply\n  WHERE $__timeFilter(timestamp) AND technical_name IN ('14e1-01v01', '14e1-01v02', '14e1-02v01', '14e1-02v02', '14e1-01v03', '14e1-02v03')\n  GROUP BY 1, 2) t\nGROUP BY 1 ORDER BY 1"
+                        "rawSql": "WITH g AS (\n  SELECT unnest(generate_series(date_bin('$__interval', CAST($__fromTime AS TIMESTAMP), TIMESTAMP '1970-01-01'), CAST($__toTime AS TIMESTAMP), CAST(concat($__interval_ms, ' milliseconds') AS INTERVAL))) AS time\n),\nq AS (\nSELECT time,\n  sum(CASE WHEN technical_name IN ('14e1-01v01') THEN p END) AS \"W14E1-01V01\",\n  sum(CASE WHEN technical_name IN ('14e1-01v02') THEN p END) AS \"W14E1-01V02\",\n  sum(CASE WHEN technical_name IN ('14e1-02v01') THEN p END) AS \"W14E1-02V01\",\n  sum(CASE WHEN technical_name IN ('14e1-02v02') THEN p END) AS \"W14E1-02V02\",\n  sum(CASE WHEN technical_name IN ('14e1-01v03') THEN p END) AS \"W14E1-01V03\",\n  sum(CASE WHEN technical_name IN ('14e1-02v03') THEN p END) AS \"W14E1-02V03\"\nFROM (SELECT date_bin('$__interval', timestamp, TIMESTAMP '1970-01-01') AS time, technical_name, avg(power__value) AS p\n  FROM public.marpower__dc_24v__power_supply\n  WHERE $__timeFilter(timestamp) AND technical_name IN ('14e1-01v01', '14e1-01v02', '14e1-02v01', '14e1-02v02', '14e1-01v03', '14e1-02v03')\n  GROUP BY 1, 2) t\nGROUP BY 1\n),\nj AS (\n  SELECT g.time, q.\"W14E1-01V01\", q.\"W14E1-01V02\", q.\"W14E1-02V01\", q.\"W14E1-02V02\", q.\"W14E1-01V03\", q.\"W14E1-02V03\" FROM g LEFT JOIN q ON q.time = g.time\n),\nk AS (\n  SELECT time,\n  CASE WHEN time > CAST($__toTime AS TIMESTAMP) - CAST(concat($__interval_ms, ' milliseconds') AS INTERVAL) THEN coalesce(\"W14E1-01V01\", LAG(\"W14E1-01V01\") OVER (ORDER BY time)) WHEN time < CAST($__fromTime AS TIMESTAMP) THEN coalesce(\"W14E1-01V01\", LEAD(\"W14E1-01V01\") OVER (ORDER BY time)) ELSE \"W14E1-01V01\" END AS \"W14E1-01V01\",\n  CASE WHEN time > CAST($__toTime AS TIMESTAMP) - CAST(concat($__interval_ms, ' milliseconds') AS INTERVAL) THEN coalesce(\"W14E1-01V02\", LAG(\"W14E1-01V02\") OVER (ORDER BY time)) WHEN time < CAST($__fromTime AS TIMESTAMP) THEN coalesce(\"W14E1-01V02\", LEAD(\"W14E1-01V02\") OVER (ORDER BY time)) ELSE \"W14E1-01V02\" END AS \"W14E1-01V02\",\n  CASE WHEN time > CAST($__toTime AS TIMESTAMP) - CAST(concat($__interval_ms, ' milliseconds') AS INTERVAL) THEN coalesce(\"W14E1-02V01\", LAG(\"W14E1-02V01\") OVER (ORDER BY time)) WHEN time < CAST($__fromTime AS TIMESTAMP) THEN coalesce(\"W14E1-02V01\", LEAD(\"W14E1-02V01\") OVER (ORDER BY time)) ELSE \"W14E1-02V01\" END AS \"W14E1-02V01\",\n  CASE WHEN time > CAST($__toTime AS TIMESTAMP) - CAST(concat($__interval_ms, ' milliseconds') AS INTERVAL) THEN coalesce(\"W14E1-02V02\", LAG(\"W14E1-02V02\") OVER (ORDER BY time)) WHEN time < CAST($__fromTime AS TIMESTAMP) THEN coalesce(\"W14E1-02V02\", LEAD(\"W14E1-02V02\") OVER (ORDER BY time)) ELSE \"W14E1-02V02\" END AS \"W14E1-02V02\",\n  CASE WHEN time > CAST($__toTime AS TIMESTAMP) - CAST(concat($__interval_ms, ' milliseconds') AS INTERVAL) THEN coalesce(\"W14E1-01V03\", LAG(\"W14E1-01V03\") OVER (ORDER BY time)) WHEN time < CAST($__fromTime AS TIMESTAMP) THEN coalesce(\"W14E1-01V03\", LEAD(\"W14E1-01V03\") OVER (ORDER BY time)) ELSE \"W14E1-01V03\" END AS \"W14E1-01V03\",\n  CASE WHEN time > CAST($__toTime AS TIMESTAMP) - CAST(concat($__interval_ms, ' milliseconds') AS INTERVAL) THEN coalesce(\"W14E1-02V03\", LAG(\"W14E1-02V03\") OVER (ORDER BY time)) WHEN time < CAST($__fromTime AS TIMESTAMP) THEN coalesce(\"W14E1-02V03\", LEAD(\"W14E1-02V03\") OVER (ORDER BY time)) ELSE \"W14E1-02V03\" END AS \"W14E1-02V03\"\n  FROM j\n)\nSELECT time, \"W14E1-01V01\", \"W14E1-01V02\", \"W14E1-02V01\", \"W14E1-02V02\", \"W14E1-01V03\", \"W14E1-02V03\" FROM k\nUNION ALL\nSELECT CAST($__toTime AS TIMESTAMP) AS time, last_value(\"W14E1-01V01\" ORDER BY time) AS \"W14E1-01V01\", last_value(\"W14E1-01V02\" ORDER BY time) AS \"W14E1-01V02\", last_value(\"W14E1-02V01\" ORDER BY time) AS \"W14E1-02V01\", last_value(\"W14E1-02V02\" ORDER BY time) AS \"W14E1-02V02\", last_value(\"W14E1-01V03\" ORDER BY time) AS \"W14E1-01V03\", last_value(\"W14E1-02V03\" ORDER BY time) AS \"W14E1-02V03\" FROM k\nORDER BY 1"
                       }
                     },
                     "refId": "A",
@@ -2466,7 +2469,7 @@
               ],
               "queryOptions": {
                 "maxDataPoints": 600,
-                "interval": "1s"
+                "interval": "1m"
               }
             }
           },
@@ -2519,7 +2522,7 @@
                       "type": "linear"
                     },
                     "showPoints": "auto",
-                    "spanNulls": 60000,
+                    "spanNulls": false,
                     "stacking": {
                       "group": "A",
                       "mode": "normal"
@@ -2540,7 +2543,7 @@
         "spec": {
           "id": 21,
           "title": "Weidmuller emergency (14E2)",
-          "description": "Output power per Weidmuller converter of the emergency supply, `Power` in W as sent. Topic `marpower/45-dc-24v/power-supply/14e2-0xv0y`.",
+          "description": "Output power per Weidmuller converter of the emergency supply, `Power` in W as sent. Topic `marpower/45-dc-24v/power-supply/14e2-0xv0y`. A break in a line: no value received in that interval.",
           "links": [],
           "data": {
             "kind": "QueryGroup",
@@ -2562,7 +2565,7 @@
                         "pluginVersion": "2.1.4",
                         "queryType": "table",
                         "rawQuery": true,
-                        "rawSql": "SELECT time,\n  sum(CASE WHEN technical_name IN ('14e2-01v01') THEN p END) AS \"W14E2-01V01\",\n  sum(CASE WHEN technical_name IN ('14e2-01v02') THEN p END) AS \"W14E2-01V02\",\n  sum(CASE WHEN technical_name IN ('14e2-01v03') THEN p END) AS \"W14E2-01V03\",\n  sum(CASE WHEN technical_name IN ('14e2-02v01') THEN p END) AS \"W14E2-02V01\",\n  sum(CASE WHEN technical_name IN ('14e2-02v02') THEN p END) AS \"W14E2-02V02\"\nFROM (SELECT date_bin('$__interval', timestamp, TIMESTAMP '1970-01-01') AS time, technical_name, avg(power__value) AS p\n  FROM public.marpower__dc_24v__power_supply\n  WHERE $__timeFilter(timestamp) AND technical_name IN ('14e2-01v01', '14e2-01v02', '14e2-01v03', '14e2-02v01', '14e2-02v02')\n  GROUP BY 1, 2) t\nGROUP BY 1 ORDER BY 1"
+                        "rawSql": "WITH g AS (\n  SELECT unnest(generate_series(date_bin('$__interval', CAST($__fromTime AS TIMESTAMP), TIMESTAMP '1970-01-01'), CAST($__toTime AS TIMESTAMP), CAST(concat($__interval_ms, ' milliseconds') AS INTERVAL))) AS time\n),\nq AS (\nSELECT time,\n  sum(CASE WHEN technical_name IN ('14e2-01v01') THEN p END) AS \"W14E2-01V01\",\n  sum(CASE WHEN technical_name IN ('14e2-01v02') THEN p END) AS \"W14E2-01V02\",\n  sum(CASE WHEN technical_name IN ('14e2-01v03') THEN p END) AS \"W14E2-01V03\",\n  sum(CASE WHEN technical_name IN ('14e2-02v01') THEN p END) AS \"W14E2-02V01\",\n  sum(CASE WHEN technical_name IN ('14e2-02v02') THEN p END) AS \"W14E2-02V02\"\nFROM (SELECT date_bin('$__interval', timestamp, TIMESTAMP '1970-01-01') AS time, technical_name, avg(power__value) AS p\n  FROM public.marpower__dc_24v__power_supply\n  WHERE $__timeFilter(timestamp) AND technical_name IN ('14e2-01v01', '14e2-01v02', '14e2-01v03', '14e2-02v01', '14e2-02v02')\n  GROUP BY 1, 2) t\nGROUP BY 1\n),\nj AS (\n  SELECT g.time, q.\"W14E2-01V01\", q.\"W14E2-01V02\", q.\"W14E2-01V03\", q.\"W14E2-02V01\", q.\"W14E2-02V02\" FROM g LEFT JOIN q ON q.time = g.time\n),\nk AS (\n  SELECT time,\n  CASE WHEN time > CAST($__toTime AS TIMESTAMP) - CAST(concat($__interval_ms, ' milliseconds') AS INTERVAL) THEN coalesce(\"W14E2-01V01\", LAG(\"W14E2-01V01\") OVER (ORDER BY time)) WHEN time < CAST($__fromTime AS TIMESTAMP) THEN coalesce(\"W14E2-01V01\", LEAD(\"W14E2-01V01\") OVER (ORDER BY time)) ELSE \"W14E2-01V01\" END AS \"W14E2-01V01\",\n  CASE WHEN time > CAST($__toTime AS TIMESTAMP) - CAST(concat($__interval_ms, ' milliseconds') AS INTERVAL) THEN coalesce(\"W14E2-01V02\", LAG(\"W14E2-01V02\") OVER (ORDER BY time)) WHEN time < CAST($__fromTime AS TIMESTAMP) THEN coalesce(\"W14E2-01V02\", LEAD(\"W14E2-01V02\") OVER (ORDER BY time)) ELSE \"W14E2-01V02\" END AS \"W14E2-01V02\",\n  CASE WHEN time > CAST($__toTime AS TIMESTAMP) - CAST(concat($__interval_ms, ' milliseconds') AS INTERVAL) THEN coalesce(\"W14E2-01V03\", LAG(\"W14E2-01V03\") OVER (ORDER BY time)) WHEN time < CAST($__fromTime AS TIMESTAMP) THEN coalesce(\"W14E2-01V03\", LEAD(\"W14E2-01V03\") OVER (ORDER BY time)) ELSE \"W14E2-01V03\" END AS \"W14E2-01V03\",\n  CASE WHEN time > CAST($__toTime AS TIMESTAMP) - CAST(concat($__interval_ms, ' milliseconds') AS INTERVAL) THEN coalesce(\"W14E2-02V01\", LAG(\"W14E2-02V01\") OVER (ORDER BY time)) WHEN time < CAST($__fromTime AS TIMESTAMP) THEN coalesce(\"W14E2-02V01\", LEAD(\"W14E2-02V01\") OVER (ORDER BY time)) ELSE \"W14E2-02V01\" END AS \"W14E2-02V01\",\n  CASE WHEN time > CAST($__toTime AS TIMESTAMP) - CAST(concat($__interval_ms, ' milliseconds') AS INTERVAL) THEN coalesce(\"W14E2-02V02\", LAG(\"W14E2-02V02\") OVER (ORDER BY time)) WHEN time < CAST($__fromTime AS TIMESTAMP) THEN coalesce(\"W14E2-02V02\", LEAD(\"W14E2-02V02\") OVER (ORDER BY time)) ELSE \"W14E2-02V02\" END AS \"W14E2-02V02\"\n  FROM j\n)\nSELECT time, \"W14E2-01V01\", \"W14E2-01V02\", \"W14E2-01V03\", \"W14E2-02V01\", \"W14E2-02V02\" FROM k\nUNION ALL\nSELECT CAST($__toTime AS TIMESTAMP) AS time, last_value(\"W14E2-01V01\" ORDER BY time) AS \"W14E2-01V01\", last_value(\"W14E2-01V02\" ORDER BY time) AS \"W14E2-01V02\", last_value(\"W14E2-01V03\" ORDER BY time) AS \"W14E2-01V03\", last_value(\"W14E2-02V01\" ORDER BY time) AS \"W14E2-02V01\", last_value(\"W14E2-02V02\" ORDER BY time) AS \"W14E2-02V02\" FROM k\nORDER BY 1"
                       }
                     },
                     "refId": "A",
@@ -2584,7 +2587,7 @@
               ],
               "queryOptions": {
                 "maxDataPoints": 600,
-                "interval": "1s"
+                "interval": "1m"
               }
             }
           },
@@ -2637,7 +2640,7 @@
                       "type": "linear"
                     },
                     "showPoints": "auto",
-                    "spanNulls": 60000,
+                    "spanNulls": false,
                     "stacking": {
                       "group": "A",
                       "mode": "normal"
@@ -3028,7 +3031,7 @@
         "spec": {
           "id": 25,
           "title": "Leuze 14E1 (service)",
-          "description": "Power per Leuze module of DB 14E1, stacked: `OutputCurrent` (mA) / 1000 × the voltage of the Weidmuller pair that feeds it, or the service bus average for modules without a known converter. Computed here until the dbt views are deployed. Topic `marpower/45-dc-24v/breaker/14e1-yyf01`.",
+          "description": "Power per Leuze module of DB 14E1, stacked: `OutputCurrent` (mA) / 1000 × the voltage of the Weidmuller pair that feeds it, or the service bus average for modules without a known converter. Computed here until the dbt views are deployed. Topic `marpower/45-dc-24v/breaker/14e1-yyf01`. A break in a line: no value received in that interval.",
           "links": [],
           "data": {
             "kind": "QueryGroup",
@@ -3050,7 +3053,7 @@
                         "pluginVersion": "2.1.4",
                         "queryType": "table",
                         "rawQuery": true,
-                        "rawSql": "WITH modules AS (\n  SELECT topic, coalesce(name || ' · ', '') || technical_name AS label, upper(substr(technical_name, 1, 4)) AS db,\n    CASE WHEN converter LIKE 'W%' THEN replace(converter, '_', '-') END AS converter, -- 14E3 is fed by the converters of 14E2\n    CASE WHEN technical_name LIKE '14e3-%' THEN 'W14E2' ELSE 'W' || upper(substr(technical_name, 1, 4)) END AS bus\n  FROM (\n    SELECT d.topic, d.converter, m.name, coalesce(m.technical_name, split_part(d.topic, '/', 4)) AS technical_name\n    FROM public.dc_24v_metadata d\n    LEFT JOIN public.marpower__device_metadata m ON m.topic = d.topic\n    WHERE d.topic LIKE 'marpower/45-dc-24v/breaker/%') AS t\n  WHERE technical_name LIKE '14e1-%'),\nvoltages AS (\n  SELECT date_bin('$__interval', timestamp, TIMESTAMP '1970-01-01') AS time, 'W' || upper(substr(technical_name, 1, 7)) AS converter, avg(voltage__value) AS voltage\n  FROM (SELECT timestamp, topic, technical_name, output_current__value, NULL AS voltage__value FROM public.marpower__dc_24v__breaker UNION ALL SELECT timestamp, topic, technical_name, NULL AS output_current__value, voltage__value FROM public.marpower__dc_24v__power_supply) AS src\n  WHERE $__timeFilter(timestamp) AND topic LIKE 'marpower/45-dc-24v/power-supply/%' AND voltage__value > 0\n  GROUP BY 1, 2),\nbus_voltages AS (SELECT time, substr(converter, 1, 5) AS bus, avg(voltage) AS voltage FROM voltages GROUP BY 1, 2),\ncurrents AS (\n  SELECT date_bin('$__interval', timestamp, TIMESTAMP '1970-01-01') AS time, topic, avg(output_current__value) / 1000.0 AS current\n  FROM (SELECT timestamp, topic, technical_name, output_current__value, NULL AS voltage__value FROM public.marpower__dc_24v__breaker UNION ALL SELECT timestamp, topic, technical_name, NULL AS output_current__value, voltage__value FROM public.marpower__dc_24v__power_supply) AS src\n  WHERE $__timeFilter(timestamp) AND topic IN (SELECT topic FROM modules)\n  GROUP BY 1, 2)\nSELECT c.time, m.label AS \"Module\", c.current * coalesce(v.voltage, b.voltage) AS \"Power\"\nFROM currents c\nJOIN modules m ON m.topic = c.topic\nLEFT JOIN voltages v ON v.time = c.time AND v.converter = m.converter\nLEFT JOIN bus_voltages b ON b.time = c.time AND b.bus = m.bus\nORDER BY 2, 1"
+                        "rawSql": "WITH g AS (\n  SELECT unnest(generate_series(date_bin('$__interval', CAST($__fromTime AS TIMESTAMP), TIMESTAMP '1970-01-01'), CAST($__toTime AS TIMESTAMP), CAST(concat($__interval_ms, ' milliseconds') AS INTERVAL))) AS time\n),\nq AS (\nWITH modules AS (\n  SELECT topic, coalesce(name || ' · ', '') || technical_name AS label, upper(substr(technical_name, 1, 4)) AS db,\n    CASE WHEN converter LIKE 'W%' THEN replace(converter, '_', '-') END AS converter, -- 14E3 is fed by the converters of 14E2\n    CASE WHEN technical_name LIKE '14e3-%' THEN 'W14E2' ELSE 'W' || upper(substr(technical_name, 1, 4)) END AS bus\n  FROM (\n    SELECT d.topic, d.converter, m.name, coalesce(m.technical_name, split_part(d.topic, '/', 4)) AS technical_name\n    FROM public.dc_24v_metadata d\n    LEFT JOIN public.marpower__device_metadata m ON m.topic = d.topic\n    WHERE d.topic LIKE 'marpower/45-dc-24v/breaker/%') AS t\n  WHERE technical_name LIKE '14e1-%'),\nvoltages AS (\n  SELECT date_bin('$__interval', timestamp, TIMESTAMP '1970-01-01') AS time, 'W' || upper(substr(technical_name, 1, 7)) AS converter, avg(voltage__value) AS voltage\n  FROM (SELECT timestamp, topic, technical_name, output_current__value, NULL AS voltage__value FROM public.marpower__dc_24v__breaker UNION ALL SELECT timestamp, topic, technical_name, NULL AS output_current__value, voltage__value FROM public.marpower__dc_24v__power_supply) AS src\n  WHERE $__timeFilter(timestamp) AND topic LIKE 'marpower/45-dc-24v/power-supply/%' AND voltage__value > 0\n  GROUP BY 1, 2),\nbus_voltages AS (SELECT time, substr(converter, 1, 5) AS bus, avg(voltage) AS voltage FROM voltages GROUP BY 1, 2),\ncurrents AS (\n  SELECT date_bin('$__interval', timestamp, TIMESTAMP '1970-01-01') AS time, topic, avg(output_current__value) / 1000.0 AS current\n  FROM (SELECT timestamp, topic, technical_name, output_current__value, NULL AS voltage__value FROM public.marpower__dc_24v__breaker UNION ALL SELECT timestamp, topic, technical_name, NULL AS output_current__value, voltage__value FROM public.marpower__dc_24v__power_supply) AS src\n  WHERE $__timeFilter(timestamp) AND topic IN (SELECT topic FROM modules)\n  GROUP BY 1, 2)\nSELECT c.time, m.label AS \"Module\", c.current * coalesce(v.voltage, b.voltage) AS \"Power\"\nFROM currents c\nJOIN modules m ON m.topic = c.topic\nLEFT JOIN voltages v ON v.time = c.time AND v.converter = m.converter\nLEFT JOIN bus_voltages b ON b.time = c.time AND b.bus = m.bus\n),\ns AS (\n  SELECT DISTINCT \"Module\" FROM q\n),\nj AS (\n  SELECT g.time, s.\"Module\", q.\"Power\" FROM g CROSS JOIN s\n  LEFT JOIN q ON q.time = g.time AND q.\"Module\" = s.\"Module\"\n),\nk AS (\n  SELECT time, \"Module\",\n  CASE WHEN time > CAST($__toTime AS TIMESTAMP) - CAST(concat($__interval_ms, ' milliseconds') AS INTERVAL) THEN coalesce(\"Power\", LAG(\"Power\") OVER (PARTITION BY \"Module\" ORDER BY time)) WHEN time < CAST($__fromTime AS TIMESTAMP) THEN coalesce(\"Power\", LEAD(\"Power\") OVER (PARTITION BY \"Module\" ORDER BY time)) ELSE \"Power\" END AS \"Power\"\n  FROM j\n)\nSELECT time, \"Module\", \"Power\" FROM k\nUNION ALL\nSELECT CAST($__toTime AS TIMESTAMP) AS time, \"Module\", last_value(\"Power\" ORDER BY time) AS \"Power\" FROM k GROUP BY \"Module\"\nORDER BY 2, 1"
                       }
                     },
                     "refId": "A",
@@ -3077,7 +3080,7 @@
               ],
               "queryOptions": {
                 "maxDataPoints": 600,
-                "interval": "1s"
+                "interval": "1m"
               }
             }
           },
@@ -3130,7 +3133,7 @@
                       "type": "linear"
                     },
                     "showPoints": "auto",
-                    "spanNulls": 60000,
+                    "spanNulls": false,
                     "stacking": {
                       "group": "A",
                       "mode": "normal"
@@ -3138,7 +3141,8 @@
                     "thresholdsStyle": {
                       "mode": "off"
                     }
-                  }
+                  },
+                  "displayName": "${__field.labels.Module}"
                 },
                 "overrides": []
               }
@@ -3151,7 +3155,7 @@
         "spec": {
           "id": 26,
           "title": "Leuze 14E2 (emergency)",
-          "description": "Power per Leuze module of DB 14E2, stacked: `OutputCurrent` (mA) / 1000 × the voltage of the Weidmuller pair that feeds it, or the emergency bus average for modules without a known converter. Computed here until the dbt views are deployed. Topic `marpower/45-dc-24v/breaker/14e2-yyf01`.",
+          "description": "Power per Leuze module of DB 14E2, stacked: `OutputCurrent` (mA) / 1000 × the voltage of the Weidmuller pair that feeds it, or the emergency bus average for modules without a known converter. Computed here until the dbt views are deployed. Topic `marpower/45-dc-24v/breaker/14e2-yyf01`. A break in a line: no value received in that interval.",
           "links": [],
           "data": {
             "kind": "QueryGroup",
@@ -3173,7 +3177,7 @@
                         "pluginVersion": "2.1.4",
                         "queryType": "table",
                         "rawQuery": true,
-                        "rawSql": "WITH modules AS (\n  SELECT topic, coalesce(name || ' · ', '') || technical_name AS label, upper(substr(technical_name, 1, 4)) AS db,\n    CASE WHEN converter LIKE 'W%' THEN replace(converter, '_', '-') END AS converter, -- 14E3 is fed by the converters of 14E2\n    CASE WHEN technical_name LIKE '14e3-%' THEN 'W14E2' ELSE 'W' || upper(substr(technical_name, 1, 4)) END AS bus\n  FROM (\n    SELECT d.topic, d.converter, m.name, coalesce(m.technical_name, split_part(d.topic, '/', 4)) AS technical_name\n    FROM public.dc_24v_metadata d\n    LEFT JOIN public.marpower__device_metadata m ON m.topic = d.topic\n    WHERE d.topic LIKE 'marpower/45-dc-24v/breaker/%') AS t\n  WHERE technical_name LIKE '14e2-%'),\nvoltages AS (\n  SELECT date_bin('$__interval', timestamp, TIMESTAMP '1970-01-01') AS time, 'W' || upper(substr(technical_name, 1, 7)) AS converter, avg(voltage__value) AS voltage\n  FROM (SELECT timestamp, topic, technical_name, output_current__value, NULL AS voltage__value FROM public.marpower__dc_24v__breaker UNION ALL SELECT timestamp, topic, technical_name, NULL AS output_current__value, voltage__value FROM public.marpower__dc_24v__power_supply) AS src\n  WHERE $__timeFilter(timestamp) AND topic LIKE 'marpower/45-dc-24v/power-supply/%' AND voltage__value > 0\n  GROUP BY 1, 2),\nbus_voltages AS (SELECT time, substr(converter, 1, 5) AS bus, avg(voltage) AS voltage FROM voltages GROUP BY 1, 2),\ncurrents AS (\n  SELECT date_bin('$__interval', timestamp, TIMESTAMP '1970-01-01') AS time, topic, avg(output_current__value) / 1000.0 AS current\n  FROM (SELECT timestamp, topic, technical_name, output_current__value, NULL AS voltage__value FROM public.marpower__dc_24v__breaker UNION ALL SELECT timestamp, topic, technical_name, NULL AS output_current__value, voltage__value FROM public.marpower__dc_24v__power_supply) AS src\n  WHERE $__timeFilter(timestamp) AND topic IN (SELECT topic FROM modules)\n  GROUP BY 1, 2)\nSELECT c.time, m.label AS \"Module\", c.current * coalesce(v.voltage, b.voltage) AS \"Power\"\nFROM currents c\nJOIN modules m ON m.topic = c.topic\nLEFT JOIN voltages v ON v.time = c.time AND v.converter = m.converter\nLEFT JOIN bus_voltages b ON b.time = c.time AND b.bus = m.bus\nORDER BY 2, 1"
+                        "rawSql": "WITH g AS (\n  SELECT unnest(generate_series(date_bin('$__interval', CAST($__fromTime AS TIMESTAMP), TIMESTAMP '1970-01-01'), CAST($__toTime AS TIMESTAMP), CAST(concat($__interval_ms, ' milliseconds') AS INTERVAL))) AS time\n),\nq AS (\nWITH modules AS (\n  SELECT topic, coalesce(name || ' · ', '') || technical_name AS label, upper(substr(technical_name, 1, 4)) AS db,\n    CASE WHEN converter LIKE 'W%' THEN replace(converter, '_', '-') END AS converter, -- 14E3 is fed by the converters of 14E2\n    CASE WHEN technical_name LIKE '14e3-%' THEN 'W14E2' ELSE 'W' || upper(substr(technical_name, 1, 4)) END AS bus\n  FROM (\n    SELECT d.topic, d.converter, m.name, coalesce(m.technical_name, split_part(d.topic, '/', 4)) AS technical_name\n    FROM public.dc_24v_metadata d\n    LEFT JOIN public.marpower__device_metadata m ON m.topic = d.topic\n    WHERE d.topic LIKE 'marpower/45-dc-24v/breaker/%') AS t\n  WHERE technical_name LIKE '14e2-%'),\nvoltages AS (\n  SELECT date_bin('$__interval', timestamp, TIMESTAMP '1970-01-01') AS time, 'W' || upper(substr(technical_name, 1, 7)) AS converter, avg(voltage__value) AS voltage\n  FROM (SELECT timestamp, topic, technical_name, output_current__value, NULL AS voltage__value FROM public.marpower__dc_24v__breaker UNION ALL SELECT timestamp, topic, technical_name, NULL AS output_current__value, voltage__value FROM public.marpower__dc_24v__power_supply) AS src\n  WHERE $__timeFilter(timestamp) AND topic LIKE 'marpower/45-dc-24v/power-supply/%' AND voltage__value > 0\n  GROUP BY 1, 2),\nbus_voltages AS (SELECT time, substr(converter, 1, 5) AS bus, avg(voltage) AS voltage FROM voltages GROUP BY 1, 2),\ncurrents AS (\n  SELECT date_bin('$__interval', timestamp, TIMESTAMP '1970-01-01') AS time, topic, avg(output_current__value) / 1000.0 AS current\n  FROM (SELECT timestamp, topic, technical_name, output_current__value, NULL AS voltage__value FROM public.marpower__dc_24v__breaker UNION ALL SELECT timestamp, topic, technical_name, NULL AS output_current__value, voltage__value FROM public.marpower__dc_24v__power_supply) AS src\n  WHERE $__timeFilter(timestamp) AND topic IN (SELECT topic FROM modules)\n  GROUP BY 1, 2)\nSELECT c.time, m.label AS \"Module\", c.current * coalesce(v.voltage, b.voltage) AS \"Power\"\nFROM currents c\nJOIN modules m ON m.topic = c.topic\nLEFT JOIN voltages v ON v.time = c.time AND v.converter = m.converter\nLEFT JOIN bus_voltages b ON b.time = c.time AND b.bus = m.bus\n),\ns AS (\n  SELECT DISTINCT \"Module\" FROM q\n),\nj AS (\n  SELECT g.time, s.\"Module\", q.\"Power\" FROM g CROSS JOIN s\n  LEFT JOIN q ON q.time = g.time AND q.\"Module\" = s.\"Module\"\n),\nk AS (\n  SELECT time, \"Module\",\n  CASE WHEN time > CAST($__toTime AS TIMESTAMP) - CAST(concat($__interval_ms, ' milliseconds') AS INTERVAL) THEN coalesce(\"Power\", LAG(\"Power\") OVER (PARTITION BY \"Module\" ORDER BY time)) WHEN time < CAST($__fromTime AS TIMESTAMP) THEN coalesce(\"Power\", LEAD(\"Power\") OVER (PARTITION BY \"Module\" ORDER BY time)) ELSE \"Power\" END AS \"Power\"\n  FROM j\n)\nSELECT time, \"Module\", \"Power\" FROM k\nUNION ALL\nSELECT CAST($__toTime AS TIMESTAMP) AS time, \"Module\", last_value(\"Power\" ORDER BY time) AS \"Power\" FROM k GROUP BY \"Module\"\nORDER BY 2, 1"
                       }
                     },
                     "refId": "A",
@@ -3200,7 +3204,7 @@
               ],
               "queryOptions": {
                 "maxDataPoints": 600,
-                "interval": "1s"
+                "interval": "1m"
               }
             }
           },
@@ -3253,7 +3257,7 @@
                       "type": "linear"
                     },
                     "showPoints": "auto",
-                    "spanNulls": 60000,
+                    "spanNulls": false,
                     "stacking": {
                       "group": "A",
                       "mode": "normal"
@@ -3261,7 +3265,8 @@
                     "thresholdsStyle": {
                       "mode": "off"
                     }
-                  }
+                  },
+                  "displayName": "${__field.labels.Module}"
                 },
                 "overrides": []
               }
@@ -3274,7 +3279,7 @@
         "spec": {
           "id": 27,
           "title": "Leuze 14E3 (emergency)",
-          "description": "Power per Leuze module of DB 14E3, stacked: `OutputCurrent` (mA) / 1000 × the voltage of the Weidmuller pair that feeds it, or the emergency bus average for modules without a known converter. Computed here until the dbt views are deployed. Topic `marpower/45-dc-24v/breaker/14e3-yyf01`.",
+          "description": "Power per Leuze module of DB 14E3, stacked: `OutputCurrent` (mA) / 1000 × the voltage of the Weidmuller pair that feeds it, or the emergency bus average for modules without a known converter. Computed here until the dbt views are deployed. Topic `marpower/45-dc-24v/breaker/14e3-yyf01`. A break in a line: no value received in that interval.",
           "links": [],
           "data": {
             "kind": "QueryGroup",
@@ -3296,7 +3301,7 @@
                         "pluginVersion": "2.1.4",
                         "queryType": "table",
                         "rawQuery": true,
-                        "rawSql": "WITH modules AS (\n  SELECT topic, coalesce(name || ' · ', '') || technical_name AS label, upper(substr(technical_name, 1, 4)) AS db,\n    CASE WHEN converter LIKE 'W%' THEN replace(converter, '_', '-') END AS converter, -- 14E3 is fed by the converters of 14E2\n    CASE WHEN technical_name LIKE '14e3-%' THEN 'W14E2' ELSE 'W' || upper(substr(technical_name, 1, 4)) END AS bus\n  FROM (\n    SELECT d.topic, d.converter, m.name, coalesce(m.technical_name, split_part(d.topic, '/', 4)) AS technical_name\n    FROM public.dc_24v_metadata d\n    LEFT JOIN public.marpower__device_metadata m ON m.topic = d.topic\n    WHERE d.topic LIKE 'marpower/45-dc-24v/breaker/%') AS t\n  WHERE technical_name LIKE '14e3-%'),\nvoltages AS (\n  SELECT date_bin('$__interval', timestamp, TIMESTAMP '1970-01-01') AS time, 'W' || upper(substr(technical_name, 1, 7)) AS converter, avg(voltage__value) AS voltage\n  FROM (SELECT timestamp, topic, technical_name, output_current__value, NULL AS voltage__value FROM public.marpower__dc_24v__breaker UNION ALL SELECT timestamp, topic, technical_name, NULL AS output_current__value, voltage__value FROM public.marpower__dc_24v__power_supply) AS src\n  WHERE $__timeFilter(timestamp) AND topic LIKE 'marpower/45-dc-24v/power-supply/%' AND voltage__value > 0\n  GROUP BY 1, 2),\nbus_voltages AS (SELECT time, substr(converter, 1, 5) AS bus, avg(voltage) AS voltage FROM voltages GROUP BY 1, 2),\ncurrents AS (\n  SELECT date_bin('$__interval', timestamp, TIMESTAMP '1970-01-01') AS time, topic, avg(output_current__value) / 1000.0 AS current\n  FROM (SELECT timestamp, topic, technical_name, output_current__value, NULL AS voltage__value FROM public.marpower__dc_24v__breaker UNION ALL SELECT timestamp, topic, technical_name, NULL AS output_current__value, voltage__value FROM public.marpower__dc_24v__power_supply) AS src\n  WHERE $__timeFilter(timestamp) AND topic IN (SELECT topic FROM modules)\n  GROUP BY 1, 2)\nSELECT c.time, m.label AS \"Module\", c.current * coalesce(v.voltage, b.voltage) AS \"Power\"\nFROM currents c\nJOIN modules m ON m.topic = c.topic\nLEFT JOIN voltages v ON v.time = c.time AND v.converter = m.converter\nLEFT JOIN bus_voltages b ON b.time = c.time AND b.bus = m.bus\nORDER BY 2, 1"
+                        "rawSql": "WITH g AS (\n  SELECT unnest(generate_series(date_bin('$__interval', CAST($__fromTime AS TIMESTAMP), TIMESTAMP '1970-01-01'), CAST($__toTime AS TIMESTAMP), CAST(concat($__interval_ms, ' milliseconds') AS INTERVAL))) AS time\n),\nq AS (\nWITH modules AS (\n  SELECT topic, coalesce(name || ' · ', '') || technical_name AS label, upper(substr(technical_name, 1, 4)) AS db,\n    CASE WHEN converter LIKE 'W%' THEN replace(converter, '_', '-') END AS converter, -- 14E3 is fed by the converters of 14E2\n    CASE WHEN technical_name LIKE '14e3-%' THEN 'W14E2' ELSE 'W' || upper(substr(technical_name, 1, 4)) END AS bus\n  FROM (\n    SELECT d.topic, d.converter, m.name, coalesce(m.technical_name, split_part(d.topic, '/', 4)) AS technical_name\n    FROM public.dc_24v_metadata d\n    LEFT JOIN public.marpower__device_metadata m ON m.topic = d.topic\n    WHERE d.topic LIKE 'marpower/45-dc-24v/breaker/%') AS t\n  WHERE technical_name LIKE '14e3-%'),\nvoltages AS (\n  SELECT date_bin('$__interval', timestamp, TIMESTAMP '1970-01-01') AS time, 'W' || upper(substr(technical_name, 1, 7)) AS converter, avg(voltage__value) AS voltage\n  FROM (SELECT timestamp, topic, technical_name, output_current__value, NULL AS voltage__value FROM public.marpower__dc_24v__breaker UNION ALL SELECT timestamp, topic, technical_name, NULL AS output_current__value, voltage__value FROM public.marpower__dc_24v__power_supply) AS src\n  WHERE $__timeFilter(timestamp) AND topic LIKE 'marpower/45-dc-24v/power-supply/%' AND voltage__value > 0\n  GROUP BY 1, 2),\nbus_voltages AS (SELECT time, substr(converter, 1, 5) AS bus, avg(voltage) AS voltage FROM voltages GROUP BY 1, 2),\ncurrents AS (\n  SELECT date_bin('$__interval', timestamp, TIMESTAMP '1970-01-01') AS time, topic, avg(output_current__value) / 1000.0 AS current\n  FROM (SELECT timestamp, topic, technical_name, output_current__value, NULL AS voltage__value FROM public.marpower__dc_24v__breaker UNION ALL SELECT timestamp, topic, technical_name, NULL AS output_current__value, voltage__value FROM public.marpower__dc_24v__power_supply) AS src\n  WHERE $__timeFilter(timestamp) AND topic IN (SELECT topic FROM modules)\n  GROUP BY 1, 2)\nSELECT c.time, m.label AS \"Module\", c.current * coalesce(v.voltage, b.voltage) AS \"Power\"\nFROM currents c\nJOIN modules m ON m.topic = c.topic\nLEFT JOIN voltages v ON v.time = c.time AND v.converter = m.converter\nLEFT JOIN bus_voltages b ON b.time = c.time AND b.bus = m.bus\n),\ns AS (\n  SELECT DISTINCT \"Module\" FROM q\n),\nj AS (\n  SELECT g.time, s.\"Module\", q.\"Power\" FROM g CROSS JOIN s\n  LEFT JOIN q ON q.time = g.time AND q.\"Module\" = s.\"Module\"\n),\nk AS (\n  SELECT time, \"Module\",\n  CASE WHEN time > CAST($__toTime AS TIMESTAMP) - CAST(concat($__interval_ms, ' milliseconds') AS INTERVAL) THEN coalesce(\"Power\", LAG(\"Power\") OVER (PARTITION BY \"Module\" ORDER BY time)) WHEN time < CAST($__fromTime AS TIMESTAMP) THEN coalesce(\"Power\", LEAD(\"Power\") OVER (PARTITION BY \"Module\" ORDER BY time)) ELSE \"Power\" END AS \"Power\"\n  FROM j\n)\nSELECT time, \"Module\", \"Power\" FROM k\nUNION ALL\nSELECT CAST($__toTime AS TIMESTAMP) AS time, \"Module\", last_value(\"Power\" ORDER BY time) AS \"Power\" FROM k GROUP BY \"Module\"\nORDER BY 2, 1"
                       }
                     },
                     "refId": "A",
@@ -3323,7 +3328,7 @@
               ],
               "queryOptions": {
                 "maxDataPoints": 600,
-                "interval": "1s"
+                "interval": "1m"
               }
             }
           },
@@ -3376,7 +3381,7 @@
                       "type": "linear"
                     },
                     "showPoints": "auto",
-                    "spanNulls": 60000,
+                    "spanNulls": false,
                     "stacking": {
                       "group": "A",
                       "mode": "normal"
@@ -3384,7 +3389,8 @@
                     "thresholdsStyle": {
                       "mode": "off"
                     }
-                  }
+                  },
+                  "displayName": "${__field.labels.Module}"
                 },
                 "overrides": []
               }
@@ -3884,7 +3890,7 @@
         "spec": {
           "id": 32,
           "title": "Power tags 10P0-1",
-          "description": "Total active power per consumer on panel 10P0-1, stacked, in W as sent. Table `power_tags`. The feeders 135Q01 (to 10P1), 335Q01 (to 10P2) and 336Q01 (to 10P3) are consumers here too.",
+          "description": "Total active power per consumer on panel 10P0-1, stacked, in W as sent. Table `power_tags`. The feeders 135Q01 (to 10P1), 335Q01 (to 10P2) and 336Q01 (to 10P3) are consumers here too. A break in a line: no value received in that interval.",
           "links": [],
           "data": {
             "kind": "QueryGroup",
@@ -3906,7 +3912,7 @@
                         "pluginVersion": "2.1.4",
                         "queryType": "table",
                         "rawQuery": true,
-                        "rawSql": "SELECT date_bin('$__interval', timestamp, TIMESTAMP '1970-01-01') AS time,\n  CASE WHEN coalesce(component, '') <> '' AND coalesce(consumer, '') <> '' THEN component || ' · ' || consumer WHEN coalesce(consumer, '') <> '' THEN consumer WHEN coalesce(component, '') <> '' THEN component ELSE topic END AS \"Consumer\",\n  avg(active_power_total) AS \"Power\"\nFROM public.power_tags\nWHERE $__timeFilter(timestamp) AND panel = '10P0-1' AND active_power_total IS NOT NULL\nGROUP BY 1, topic, component, consumer\nORDER BY 2, 1"
+                        "rawSql": "WITH g AS (\n  SELECT unnest(generate_series(date_bin('$__interval', CAST($__fromTime AS TIMESTAMP), TIMESTAMP '1970-01-01'), CAST($__toTime AS TIMESTAMP), CAST(concat($__interval_ms, ' milliseconds') AS INTERVAL))) AS time\n),\nq AS (\nSELECT date_bin('$__interval', timestamp, TIMESTAMP '1970-01-01') AS time,\n  CASE WHEN coalesce(component, '') <> '' AND coalesce(consumer, '') <> '' THEN component || ' · ' || consumer WHEN coalesce(consumer, '') <> '' THEN consumer WHEN coalesce(component, '') <> '' THEN component ELSE topic END AS \"Consumer\",\n  avg(active_power_total) AS \"Power\"\nFROM public.power_tags\nWHERE $__timeFilter(timestamp) AND panel = '10P0-1' AND active_power_total IS NOT NULL\nGROUP BY 1, topic, component, consumer\n),\ns AS (\n  SELECT DISTINCT \"Consumer\" FROM q\n),\nj AS (\n  SELECT g.time, s.\"Consumer\", q.\"Power\" FROM g CROSS JOIN s\n  LEFT JOIN q ON q.time = g.time AND q.\"Consumer\" = s.\"Consumer\"\n),\nk AS (\n  SELECT time, \"Consumer\",\n  CASE WHEN time > CAST($__toTime AS TIMESTAMP) - CAST(concat($__interval_ms, ' milliseconds') AS INTERVAL) THEN coalesce(\"Power\", LAG(\"Power\") OVER (PARTITION BY \"Consumer\" ORDER BY time)) WHEN time < CAST($__fromTime AS TIMESTAMP) THEN coalesce(\"Power\", LEAD(\"Power\") OVER (PARTITION BY \"Consumer\" ORDER BY time)) ELSE \"Power\" END AS \"Power\"\n  FROM j\n)\nSELECT time, \"Consumer\", \"Power\" FROM k\nUNION ALL\nSELECT CAST($__toTime AS TIMESTAMP) AS time, \"Consumer\", last_value(\"Power\" ORDER BY time) AS \"Power\" FROM k GROUP BY \"Consumer\"\nORDER BY 2, 1"
                       }
                     },
                     "refId": "A",
@@ -3933,7 +3939,7 @@
               ],
               "queryOptions": {
                 "maxDataPoints": 600,
-                "interval": "1s"
+                "interval": "1m"
               }
             }
           },
@@ -3986,7 +3992,7 @@
                       "type": "linear"
                     },
                     "showPoints": "auto",
-                    "spanNulls": 60000,
+                    "spanNulls": false,
                     "stacking": {
                       "group": "A",
                       "mode": "normal"
@@ -3994,7 +4000,8 @@
                     "thresholdsStyle": {
                       "mode": "off"
                     }
-                  }
+                  },
+                  "displayName": "${__field.labels.Consumer}"
                 },
                 "overrides": []
               }
@@ -4007,7 +4014,7 @@
         "spec": {
           "id": 33,
           "title": "Power tags 10P0-3",
-          "description": "Total active power per consumer on panel 10P0-3, stacked, in W as sent. Table `power_tags`. The feeders 135Q01 (to 10P1), 335Q01 (to 10P2) and 336Q01 (to 10P3) are consumers here too.",
+          "description": "Total active power per consumer on panel 10P0-3, stacked, in W as sent. Table `power_tags`. The feeders 135Q01 (to 10P1), 335Q01 (to 10P2) and 336Q01 (to 10P3) are consumers here too. A break in a line: no value received in that interval.",
           "links": [],
           "data": {
             "kind": "QueryGroup",
@@ -4029,7 +4036,7 @@
                         "pluginVersion": "2.1.4",
                         "queryType": "table",
                         "rawQuery": true,
-                        "rawSql": "SELECT date_bin('$__interval', timestamp, TIMESTAMP '1970-01-01') AS time,\n  CASE WHEN coalesce(component, '') <> '' AND coalesce(consumer, '') <> '' THEN component || ' · ' || consumer WHEN coalesce(consumer, '') <> '' THEN consumer WHEN coalesce(component, '') <> '' THEN component ELSE topic END AS \"Consumer\",\n  avg(active_power_total) AS \"Power\"\nFROM public.power_tags\nWHERE $__timeFilter(timestamp) AND panel = '10P0-3' AND active_power_total IS NOT NULL\nGROUP BY 1, topic, component, consumer\nORDER BY 2, 1"
+                        "rawSql": "WITH g AS (\n  SELECT unnest(generate_series(date_bin('$__interval', CAST($__fromTime AS TIMESTAMP), TIMESTAMP '1970-01-01'), CAST($__toTime AS TIMESTAMP), CAST(concat($__interval_ms, ' milliseconds') AS INTERVAL))) AS time\n),\nq AS (\nSELECT date_bin('$__interval', timestamp, TIMESTAMP '1970-01-01') AS time,\n  CASE WHEN coalesce(component, '') <> '' AND coalesce(consumer, '') <> '' THEN component || ' · ' || consumer WHEN coalesce(consumer, '') <> '' THEN consumer WHEN coalesce(component, '') <> '' THEN component ELSE topic END AS \"Consumer\",\n  avg(active_power_total) AS \"Power\"\nFROM public.power_tags\nWHERE $__timeFilter(timestamp) AND panel = '10P0-3' AND active_power_total IS NOT NULL\nGROUP BY 1, topic, component, consumer\n),\ns AS (\n  SELECT DISTINCT \"Consumer\" FROM q\n),\nj AS (\n  SELECT g.time, s.\"Consumer\", q.\"Power\" FROM g CROSS JOIN s\n  LEFT JOIN q ON q.time = g.time AND q.\"Consumer\" = s.\"Consumer\"\n),\nk AS (\n  SELECT time, \"Consumer\",\n  CASE WHEN time > CAST($__toTime AS TIMESTAMP) - CAST(concat($__interval_ms, ' milliseconds') AS INTERVAL) THEN coalesce(\"Power\", LAG(\"Power\") OVER (PARTITION BY \"Consumer\" ORDER BY time)) WHEN time < CAST($__fromTime AS TIMESTAMP) THEN coalesce(\"Power\", LEAD(\"Power\") OVER (PARTITION BY \"Consumer\" ORDER BY time)) ELSE \"Power\" END AS \"Power\"\n  FROM j\n)\nSELECT time, \"Consumer\", \"Power\" FROM k\nUNION ALL\nSELECT CAST($__toTime AS TIMESTAMP) AS time, \"Consumer\", last_value(\"Power\" ORDER BY time) AS \"Power\" FROM k GROUP BY \"Consumer\"\nORDER BY 2, 1"
                       }
                     },
                     "refId": "A",
@@ -4056,7 +4063,7 @@
               ],
               "queryOptions": {
                 "maxDataPoints": 600,
-                "interval": "1s"
+                "interval": "1m"
               }
             }
           },
@@ -4109,7 +4116,7 @@
                       "type": "linear"
                     },
                     "showPoints": "auto",
-                    "spanNulls": 60000,
+                    "spanNulls": false,
                     "stacking": {
                       "group": "A",
                       "mode": "normal"
@@ -4117,7 +4124,8 @@
                     "thresholdsStyle": {
                       "mode": "off"
                     }
-                  }
+                  },
+                  "displayName": "${__field.labels.Consumer}"
                 },
                 "overrides": []
               }
@@ -4130,7 +4138,7 @@
         "spec": {
           "id": 34,
           "title": "Power tags 10P1",
-          "description": "Total active power per consumer on panel 10P1, stacked, in W as sent. Table `power_tags`.",
+          "description": "Total active power per consumer on panel 10P1, stacked, in W as sent. Table `power_tags`. A break in a line: no value received in that interval.",
           "links": [],
           "data": {
             "kind": "QueryGroup",
@@ -4152,7 +4160,7 @@
                         "pluginVersion": "2.1.4",
                         "queryType": "table",
                         "rawQuery": true,
-                        "rawSql": "SELECT date_bin('$__interval', timestamp, TIMESTAMP '1970-01-01') AS time,\n  CASE WHEN coalesce(component, '') <> '' AND coalesce(consumer, '') <> '' THEN component || ' · ' || consumer WHEN coalesce(consumer, '') <> '' THEN consumer WHEN coalesce(component, '') <> '' THEN component ELSE topic END AS \"Consumer\",\n  avg(active_power_total) AS \"Power\"\nFROM public.power_tags\nWHERE $__timeFilter(timestamp) AND panel = '10P1' AND active_power_total IS NOT NULL\nGROUP BY 1, topic, component, consumer\nORDER BY 2, 1"
+                        "rawSql": "WITH g AS (\n  SELECT unnest(generate_series(date_bin('$__interval', CAST($__fromTime AS TIMESTAMP), TIMESTAMP '1970-01-01'), CAST($__toTime AS TIMESTAMP), CAST(concat($__interval_ms, ' milliseconds') AS INTERVAL))) AS time\n),\nq AS (\nSELECT date_bin('$__interval', timestamp, TIMESTAMP '1970-01-01') AS time,\n  CASE WHEN coalesce(component, '') <> '' AND coalesce(consumer, '') <> '' THEN component || ' · ' || consumer WHEN coalesce(consumer, '') <> '' THEN consumer WHEN coalesce(component, '') <> '' THEN component ELSE topic END AS \"Consumer\",\n  avg(active_power_total) AS \"Power\"\nFROM public.power_tags\nWHERE $__timeFilter(timestamp) AND panel = '10P1' AND active_power_total IS NOT NULL\nGROUP BY 1, topic, component, consumer\n),\ns AS (\n  SELECT DISTINCT \"Consumer\" FROM q\n),\nj AS (\n  SELECT g.time, s.\"Consumer\", q.\"Power\" FROM g CROSS JOIN s\n  LEFT JOIN q ON q.time = g.time AND q.\"Consumer\" = s.\"Consumer\"\n),\nk AS (\n  SELECT time, \"Consumer\",\n  CASE WHEN time > CAST($__toTime AS TIMESTAMP) - CAST(concat($__interval_ms, ' milliseconds') AS INTERVAL) THEN coalesce(\"Power\", LAG(\"Power\") OVER (PARTITION BY \"Consumer\" ORDER BY time)) WHEN time < CAST($__fromTime AS TIMESTAMP) THEN coalesce(\"Power\", LEAD(\"Power\") OVER (PARTITION BY \"Consumer\" ORDER BY time)) ELSE \"Power\" END AS \"Power\"\n  FROM j\n)\nSELECT time, \"Consumer\", \"Power\" FROM k\nUNION ALL\nSELECT CAST($__toTime AS TIMESTAMP) AS time, \"Consumer\", last_value(\"Power\" ORDER BY time) AS \"Power\" FROM k GROUP BY \"Consumer\"\nORDER BY 2, 1"
                       }
                     },
                     "refId": "A",
@@ -4179,7 +4187,7 @@
               ],
               "queryOptions": {
                 "maxDataPoints": 600,
-                "interval": "1s"
+                "interval": "1m"
               }
             }
           },
@@ -4232,7 +4240,7 @@
                       "type": "linear"
                     },
                     "showPoints": "auto",
-                    "spanNulls": 60000,
+                    "spanNulls": false,
                     "stacking": {
                       "group": "A",
                       "mode": "normal"
@@ -4240,7 +4248,8 @@
                     "thresholdsStyle": {
                       "mode": "off"
                     }
-                  }
+                  },
+                  "displayName": "${__field.labels.Consumer}"
                 },
                 "overrides": []
               }
@@ -4253,7 +4262,7 @@
         "spec": {
           "id": 35,
           "title": "Power tags 10P2",
-          "description": "Total active power per consumer on panel 10P2, stacked, in W as sent. Table `power_tags`.",
+          "description": "Total active power per consumer on panel 10P2, stacked, in W as sent. Table `power_tags`. A break in a line: no value received in that interval.",
           "links": [],
           "data": {
             "kind": "QueryGroup",
@@ -4275,7 +4284,7 @@
                         "pluginVersion": "2.1.4",
                         "queryType": "table",
                         "rawQuery": true,
-                        "rawSql": "SELECT date_bin('$__interval', timestamp, TIMESTAMP '1970-01-01') AS time,\n  CASE WHEN coalesce(component, '') <> '' AND coalesce(consumer, '') <> '' THEN component || ' · ' || consumer WHEN coalesce(consumer, '') <> '' THEN consumer WHEN coalesce(component, '') <> '' THEN component ELSE topic END AS \"Consumer\",\n  avg(active_power_total) AS \"Power\"\nFROM public.power_tags\nWHERE $__timeFilter(timestamp) AND panel = '10P2' AND active_power_total IS NOT NULL\nGROUP BY 1, topic, component, consumer\nORDER BY 2, 1"
+                        "rawSql": "WITH g AS (\n  SELECT unnest(generate_series(date_bin('$__interval', CAST($__fromTime AS TIMESTAMP), TIMESTAMP '1970-01-01'), CAST($__toTime AS TIMESTAMP), CAST(concat($__interval_ms, ' milliseconds') AS INTERVAL))) AS time\n),\nq AS (\nSELECT date_bin('$__interval', timestamp, TIMESTAMP '1970-01-01') AS time,\n  CASE WHEN coalesce(component, '') <> '' AND coalesce(consumer, '') <> '' THEN component || ' · ' || consumer WHEN coalesce(consumer, '') <> '' THEN consumer WHEN coalesce(component, '') <> '' THEN component ELSE topic END AS \"Consumer\",\n  avg(active_power_total) AS \"Power\"\nFROM public.power_tags\nWHERE $__timeFilter(timestamp) AND panel = '10P2' AND active_power_total IS NOT NULL\nGROUP BY 1, topic, component, consumer\n),\ns AS (\n  SELECT DISTINCT \"Consumer\" FROM q\n),\nj AS (\n  SELECT g.time, s.\"Consumer\", q.\"Power\" FROM g CROSS JOIN s\n  LEFT JOIN q ON q.time = g.time AND q.\"Consumer\" = s.\"Consumer\"\n),\nk AS (\n  SELECT time, \"Consumer\",\n  CASE WHEN time > CAST($__toTime AS TIMESTAMP) - CAST(concat($__interval_ms, ' milliseconds') AS INTERVAL) THEN coalesce(\"Power\", LAG(\"Power\") OVER (PARTITION BY \"Consumer\" ORDER BY time)) WHEN time < CAST($__fromTime AS TIMESTAMP) THEN coalesce(\"Power\", LEAD(\"Power\") OVER (PARTITION BY \"Consumer\" ORDER BY time)) ELSE \"Power\" END AS \"Power\"\n  FROM j\n)\nSELECT time, \"Consumer\", \"Power\" FROM k\nUNION ALL\nSELECT CAST($__toTime AS TIMESTAMP) AS time, \"Consumer\", last_value(\"Power\" ORDER BY time) AS \"Power\" FROM k GROUP BY \"Consumer\"\nORDER BY 2, 1"
                       }
                     },
                     "refId": "A",
@@ -4302,7 +4311,7 @@
               ],
               "queryOptions": {
                 "maxDataPoints": 600,
-                "interval": "1s"
+                "interval": "1m"
               }
             }
           },
@@ -4355,7 +4364,7 @@
                       "type": "linear"
                     },
                     "showPoints": "auto",
-                    "spanNulls": 60000,
+                    "spanNulls": false,
                     "stacking": {
                       "group": "A",
                       "mode": "normal"
@@ -4363,7 +4372,8 @@
                     "thresholdsStyle": {
                       "mode": "off"
                     }
-                  }
+                  },
+                  "displayName": "${__field.labels.Consumer}"
                 },
                 "overrides": []
               }
