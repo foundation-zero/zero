@@ -2,6 +2,7 @@
 import { useDemoMode } from "@common/lib/demo";
 import { tScoped } from "@common/lib/utils";
 import { MockProvider, SensorValue } from "@/modules/thrapp/mimics/providers";
+import { FieldRenderer } from "@/modules/thrapp/mimics/renderers";
 import { RiFlashlightLine, RiSailboatLine } from "@remixicon/vue";
 import { computed } from "vue";
 import { ConningCard, ConningCardTitle } from "../components/conning-card";
@@ -20,6 +21,13 @@ import { SailSet, StationInCommand, WeatherConditions } from "../components/sail
 import { useAtpxGauges } from "../lib/atpx.utils";
 import { PvtGroupModes } from "../components/pvt";
 import {
+  BATTERY_BANKS,
+  BatteryBank,
+  BatteryBankCharge,
+  BatteryBankGauge,
+  BatteryBankName,
+  BatteryBankStrings,
+  BatteryConnection,
   PowerRing,
   RING_COUPLINGS,
   RING_SEGMENT_LABELS,
@@ -92,6 +100,16 @@ const DataProvider = computed(() => (isDemo.value ? ConningDemoProvider : MockPr
             <RingCoupling v-bind="place" />
           </SensorValue>
           <PowerRing />
+          <SensorValue
+            v-for="{ bank, chargingState, connection, side } in BATTERY_BANKS"
+            :key="bank"
+            :source="chargingState"
+          >
+            <BatteryConnection
+              v-bind="connection"
+              :side="side"
+            />
+          </SensorValue>
           <ShipHull />
         </ShipPowerDrawing>
         <ul
@@ -106,6 +124,21 @@ const DataProvider = computed(() => (isDemo.value ? ConningDemoProvider : MockPr
             <RingCouplingStatus :coupling="coupling" />
           </SensorValue>
         </ul>
+        <BatteryBank
+          v-for="{ bank, strings, x, y, stateOfCharge, chargingState } in BATTERY_BANKS"
+          :key="bank"
+          :x="x"
+          :y="y"
+        >
+          <BatteryBankName>{{ bank }}</BatteryBankName>
+          <BatteryBankStrings :strings="strings" />
+          <SensorValue :source="chargingState">
+            <BatteryBankGauge :state-of-charge="stateOfCharge" />
+          </SensorValue>
+          <SensorValue :source="stateOfCharge">
+            <BatteryBankCharge><FieldRenderer.Percentage /></BatteryBankCharge>
+          </SensorValue>
+        </BatteryBank>
         <ShipPowerLabel
           v-for="{ label, x, y } in RING_SEGMENT_LABELS"
           :key="label"

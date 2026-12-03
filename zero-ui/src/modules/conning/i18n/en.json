@@ -99,6 +99,8 @@
       "outsideAirTemperature": "Outside air temp."
     },
     "shipPower": {
+      "strings": "{count}x",
+      "stateOfCharge": "State of charge",
       "couplingsLabel": "Ring couplings",
       "couplings": {
         "bow": "Bow",
