@@ -99,7 +99,7 @@ class VentilationControl:
                 room_id, property = read()
                 old_value = property.get(self._rooms[room_id])
                 if old_value != property.value:
-                    logging.debug(
+                    logger.debug(
                         f"Update for {room_id} {property}. Old value: {old_value}"
                     )
                     await self._control_messages.put(
@@ -118,7 +118,7 @@ class VentilationControl:
             if isinstance(message, RoomCo2Setpoint):
                 self._rooms[message.id].co2_setpoint = message.co2
                 msg_co2: RoomCo2Setpoint = message
-                logging.info(f"CO2 setpoint changed: {message.id}: {message.co2}")
+                logger.info(f"CO2 setpoint changed: {message.id}: {message.co2}")
                 await self._write_ops.put(
                     partial(
                         self._ventilation.write_room_co2_setpoint,
@@ -128,7 +128,7 @@ class VentilationControl:
                 )
                 await self._data_collection.send(self._rooms[message.id])
             elif isinstance(message, VentilationUpdate):
-                logging.info(
+                logger.info(
                     f"Ventilation update received: {message.room}: {message.value}"
                 )
                 await self._data_collection.send(self._rooms[message.room])

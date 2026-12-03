@@ -111,7 +111,7 @@ class AcControl:
                 room_id, property = read()
                 old_value = property.get(self._rooms[room_id])
                 if old_value != property.value:
-                    logging.debug(
+                    logger.debug(
                         f"Update for {room_id} {property}. Old value: {old_value}"
                     )
                     await self._control_messages.put(
@@ -130,7 +130,7 @@ class AcControl:
             if isinstance(message, RoomTemperatureSetpoint):
                 self._rooms[message.id].temperature_setpoint = message.temperature
                 # storing message to ensure type in lambda
-                logging.info(
+                logger.info(
                     f"Temperature setpoint changed: {message.id}: {message.temperature}"
                 )
                 msg_temp: RoomTemperatureSetpoint = message
@@ -148,7 +148,7 @@ class AcControl:
             elif isinstance(message, RoomHumiditySetpoint):
                 self._rooms[message.id].humidity_setpoint = message.humidity
                 msg_hum: RoomHumiditySetpoint = message
-                logging.info(
+                logger.info(
                     f"Humidity setpoint changed: {message.id}: {message.humidity}"
                 )
                 await self._write_ops.put(
@@ -163,7 +163,7 @@ class AcControl:
                 )
                 await self._data_collection.send(self._rooms[message.id])
             elif isinstance(message, AcUpdate):
-                logging.info(f"Ac update received: {message.room}: {message.value}")
+                logger.info(f"Ac update received: {message.room}: {message.value}")
                 if isinstance(message.value, TemperatureSetpoint):
                     await self._thrs.set_room_temperature_setpoint(
                         message.room, message.value.value

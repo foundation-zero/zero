@@ -10,6 +10,8 @@ from aiomqtt import Message
 
 from domestic_control.services.av import AFT_PDU, FWD_PDU, PortState, Telemetry
 
+logger = logging.getLogger(__name__)
+
 MQTT_CMD_REGEX = re.compile(r"de/gudesystems/epc/([^/]+)/cmdres/port/(\d+)")
 AV_STUB_TELEMETRY_INTERVAL = 0.5
 
@@ -59,7 +61,7 @@ class AvPduStub:
 
     async def send_telemetry(self):
         telemetry = self._create_telemetry(self._ports)
-        logging.debug(f"Sent telemetry for {self._pdu}")
+        logger.debug(f"Sent telemetry for {self._pdu}")
         await self._mqtt_client.publish(
             f"de/gudesystems/epc/{self._pdu}/device/telemetry",
             telemetry.model_dump_json(),
@@ -103,7 +105,7 @@ class AvStub:
         await self._mqtt_client.subscribe("de/gudesystems/epc/+/cmdres/port/+", qos=1)
 
         async def _run():
-            logging.info("Starting Av stub")
+            logger.info("Starting Av stub")
             async with TaskGroup() as tg:
                 for pdu in self._pdus:
                     tg.create_task(pdu.run_telemetry())

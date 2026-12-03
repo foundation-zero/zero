@@ -79,7 +79,7 @@ class Control:
         return model.model_validate_json(message.payload)
 
     async def _send_mqtt_message(self, message: Message):
-        logging.info(f"Publishing messages to topic {message.TOPIC}")
+        logger.info(f"Publishing messages to topic {message.TOPIC}")
         await self._mqtt_client.publish(
             message.TOPIC,
             message.model_dump_json(exclude_none=True),
