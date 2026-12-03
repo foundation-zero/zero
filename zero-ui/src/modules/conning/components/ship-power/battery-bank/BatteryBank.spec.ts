@@ -7,7 +7,10 @@ import { h } from "vue";
 import { demoNumber, withDemo } from "../../../lib/demo.utils";
 import ConningDemoProvider from "../../demo-provider/ConningDemoProvider.vue";
 import { toChargingState } from "../../energy";
+import BatteryBank from "./BatteryBank.vue";
+import BatteryBankChargingState from "./BatteryBankChargingState.vue";
 import BatteryBankGauge from "./BatteryBankGauge.vue";
+import BatteryBankName from "./BatteryBankName.vue";
 import BatteryBankStrings from "./BatteryBankStrings.vue";
 import BatteryConnection from "./BatteryConnection.vue";
 
@@ -36,6 +39,35 @@ const mountConnection = (chargingState: string | undefined, side: "port" | "star
       h(DerivedValue, { value: chargingState }, () => h(BatteryConnection, { x: 10, y: 20, side })),
     ]),
   ).get("g");
+
+describe("BatteryBank", () => {
+  test("is named by its bank's number, so screen readers tell the banks' meters apart", () => {
+    const wrapper = mount(
+      () => h(BatteryBank, { x: 0, y: 0 }, () => h(BatteryBankName, () => "41")),
+      { global: { plugins: [i18n] } },
+    );
+    const name = wrapper.get("h4");
+
+    expect(wrapper.get("section").attributes("aria-labelledby")).toBe(name.attributes("id"));
+    expect(name.text()).toMatch(/^Bank\s41$/);
+  });
+});
+
+describe("BatteryBankChargingState", () => {
+  test.each([
+    ["charging", "Charging"],
+    ["discharging", "Discharging"],
+    ["idle", "Idle"],
+    [undefined, "Unknown"],
+  ] as const)("tells screen readers a bank is %s", (chargingState, text) => {
+    const wrapper = mount(
+      () => h(DerivedValue, { value: chargingState }, () => h(BatteryBankChargingState)),
+      { global: { plugins: [i18n] } },
+    );
+
+    expect(wrapper.get(".sr-only").text()).toBe(text);
+  });
+});
 
 describe("BatteryBankGauge", () => {
   test("shows the bank's state of charge as an upright meter", () => {

@@ -20,7 +20,8 @@
       "chargingStates": {
         "charging": "Charging",
         "discharging": "Discharging",
-        "idle": "Idle"
+        "idle": "Idle",
+        "unknown": "Unknown"
       },
       "circuitLoads": "Circuit loads",
       "circuits": {
@@ -99,6 +100,7 @@
       "outsideAirTemperature": "Outside air temp."
     },
     "shipPower": {
+      "bank": "Bank",
       "strings": "{count}x",
       "stateOfCharge": "State of charge",
       "couplingsLabel": "Ring couplings",

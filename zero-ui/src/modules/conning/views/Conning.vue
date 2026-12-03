@@ -24,6 +24,7 @@ import {
   BATTERY_BANKS,
   BatteryBank,
   BatteryBankCharge,
+  BatteryBankChargingState,
   BatteryBankGauge,
   BatteryBankName,
   BatteryBankStrings,
@@ -137,6 +138,9 @@ const DataProvider = computed(() => (isDemo.value ? ConningDemoProvider : MockPr
           </SensorValue>
           <SensorValue :source="stateOfCharge">
             <BatteryBankCharge><FieldRenderer.Percentage /></BatteryBankCharge>
+          </SensorValue>
+          <SensorValue :source="chargingState">
+            <BatteryBankChargingState />
           </SensorValue>
         </BatteryBank>
         <ShipPowerLabel
