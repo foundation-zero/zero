@@ -45,14 +45,9 @@ const needleId = useId();
           />
         </linearGradient>
       </defs>
-      <line
-        :x1="dial.centre"
-        :y1="dial.needle.from"
-        :x2="dial.centre"
-        :y2="dial.needle.to"
-        :stroke="`url(#${needleId})`"
-        :stroke-width="dial.needle.width"
-        stroke-linecap="square"
+      <path
+        :d="dial.needle.path"
+        :fill="`url(#${needleId})`"
       />
       <path
         :d="dial.pod.path"
