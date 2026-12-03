@@ -12,6 +12,7 @@
     "test:api": "vitest api.integration.spec.ts --coverage --coverage.reportsDirectory=../coverage/api",
     "lint": "eslint",
     "lint:fix": "eslint --fix",
+    "lint:design": "eslint --config eslint.design.config.mjs src",
     "codegen": "graphql-codegen --require dotenv/config --config codegen.ts dotenv_config_path=.env.local",
     "codegen:schema": "graphql-codegen --require dotenv/config --config codegen.ts --schema-only dotenv_config_path=.env.local",
     "generate-mqtt-graphql-queries": "tsx scripts/generate-mqtt-graphql-queries.ts",
