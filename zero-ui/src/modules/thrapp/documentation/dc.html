@@ -1,0 +1,236 @@
+<h1>DC converter cooling (DC)</h1>
+<p class="lede">
+  Cools the Brightloop DC/DC converters and the µGrid DC/AC converters with water, and recovers
+  their heat into the domestic hot water heat exchanger, cooling with seawater when the water gets
+  too hot.
+</p>
+
+<h2>What it does</h2>
+<p>
+  The converters sit in three groups: <strong>brightloops aft</strong> (four converters),
+  <strong>brightloops fwd</strong> (two) and <strong>µGrids</strong> (two). Each group has a pump, a
+  mix valve and one switch valve per converter. The group pumps drive the water round the DC ring:
+  the groups' combined return runs to the DHW heat exchanger and back to the groups.
+</p>
+<p>
+  A converter counts as cooled while it runs and for <code>converter_run_on</code> after it stops.
+  Its switch valve is open while it is cooled and closed otherwise. A group runs while any of its
+  converters is cooled: the pump holds the group flow at the flow setpoint times the square of each
+  switch valve's opening, so the flow follows the valves as they travel. The mix valve holds the
+  hottest return of the branches with flow at the group's warmup temperature, sending part of the
+  group's own return back into the group until the converters are warm; once the returns run above
+  it, the valve is fully open to the ring. With no converter cooled the group pump stops and the mix
+  valve stands at <code>idle_mix_position</code>.
+</p>
+<p>
+  Two mix valves on the ring run at all times, whatever the groups do. The recovery mix valve holds
+  the water arriving at the DHW heat exchanger at <code>recovery_temperature</code>: above it, more
+  water passes through the exchanger; below it, more bypasses it. The heat dump valve holds the
+  supply to the groups at or below <code>maximum_supply_temperature</code> by sending ring water
+  through the seawater dump cooler.
+</p>
+
+<h2>Modes</h2>
+<p>The panel reports one mode per group, independently:</p>
+<dl class="modes">
+  <dt>Brightloops aft</dt>
+  <dd><span data-mode="Idle">Idle</span><span data-mode="Using">Recovery</span></dd>
+  <dt>Brightloops fwd</dt>
+  <dd><span data-mode="Idle">Idle</span><span data-mode="Using">Recovery</span></dd>
+  <dt>µGrids</dt>
+  <dd><span data-mode="Idle">Idle</span><span data-mode="Using">Recovery</span></dd>
+</dl>
+
+<h2>Operating states</h2>
+<figure class="diagram">
+  <pre class="mermaid">
+stateDiagram-v2
+  direction LR
+
+  state "Idle" as idle
+  idle : • hold the mix valve at idle_mix_position
+
+  state "Recovery" as recovery
+  recovery : <b>On entry</b>
+  recovery : • start the pump
+  recovery : • hold the group flow with the pump
+  recovery : • hold the hottest return at the warmup temperature with the mix valve
+  recovery : <b>On exit</b>
+  recovery : • stop the pump
+  recovery : • stop flow and mix control
+
+  [*] --> idle
+  idle --> recovery : a converter runs
+  recovery --> idle : no converter has run<br/>for converter_run_on
+</pre>
+  <figcaption>
+    Each of the three groups runs this machine independently. Each converter's switch valve is open
+    while it runs and for <code>converter_run_on</code> after it stops.
+  </figcaption>
+</figure>
+
+<h2 id="tuning">Tuning</h2>
+<h3>Ring</h3>
+<table class="parameters">
+  <colgroup>
+    <col class="name" />
+    <col class="default" />
+    <col />
+  </colgroup>
+  <thead>
+    <tr>
+      <th>Parameter</th>
+      <th>Default</th>
+      <th>Meaning and tuning</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>maximum_supply_temperature</code></td>
+      <td>63 °C</td>
+      <td>
+        Highest temperature of the water supplied to the groups; above it, the heat dump valve sends
+        ring water through the seawater dump cooler. The yard's setpoint, below the converters' 65
+        °C limit (Brightloop outlet, µGrid inlet).
+      </td>
+    </tr>
+    <tr>
+      <td><code>recovery_temperature</code></td>
+      <td>60 °C</td>
+      <td>
+        Temperature the recovery mix valve holds at the DHW heat exchanger inlet. A starting point:
+        a higher value recovers heat at a temperature more useful to DHW, up to what the converters
+        allow; a lower value, such as 45 °C, still pre-heats the DHW filling flow. Lower the warmup
+        temperatures with it (see the rules below the gains).
+      </td>
+    </tr>
+  </tbody>
+</table>
+
+<h3>Converter groups</h3>
+<table class="parameters">
+  <colgroup>
+    <col class="name" />
+    <col class="default" />
+    <col />
+  </colgroup>
+  <thead>
+    <tr>
+      <th>Parameter</th>
+      <th>Default</th>
+      <th>Meaning and tuning</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>warmup_temperature</code></td>
+      <td>55 °C</td>
+      <td>
+        The temperature at which a group releases its water to recovery. It is the setpoint of the
+        group mix valve, on the hottest return of the converters with flow: below it, the valve
+        sends more of the group's own return back to the converters; above it, the valve is fully
+        open to the ring. Raise it to release only hotter water to recovery; lower it to release
+        water sooner, at a lower temperature.
+      </td>
+    </tr>
+    <tr>
+      <td><code>brightloop_flow_setpoint</code></td>
+      <td>5 l/min</td>
+      <td>Flow per open Brightloop branch, the converter's rated cooling flow.</td>
+    </tr>
+    <tr>
+      <td><code>ugrid_flow_setpoint</code></td>
+      <td>15 l/min</td>
+      <td>Flow per open µGrid branch, the converter's rated cooling flow.</td>
+    </tr>
+    <tr>
+      <td><code>idle_mix_position</code></td>
+      <td>0.2</td>
+      <td>
+        Mix valve position while the group is idle: 0 keeps the group's water in the group, 1 opens
+        it fully to the ring. Leaves the group open to the ring so its pressure equalises while it
+        cools down. A starting point.
+      </td>
+    </tr>
+    <tr>
+      <td><code>converter_run_on</code></td>
+      <td>60 s</td>
+      <td>
+        How long a converter keeps its flow after it stops: its switch valve stays open and the
+        group pump keeps running. On board, both converter kinds are within about 1 K of the supply
+        a minute after stopping.
+      </td>
+    </tr>
+  </tbody>
+</table>
+
+<h3>Controller gains</h3>
+<table class="parameters">
+  <colgroup>
+    <col class="name" />
+    <col class="default" />
+    <col />
+  </colgroup>
+  <thead>
+    <tr>
+      <th>Parameter</th>
+      <th>Default</th>
+      <th>Meaning and tuning</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>heat_dump_tuning</code></td>
+      <td>0.01, 0.001, 0.001</td>
+      <td rowspan="8">
+        Proportional, integral and derivative gains for the PID controllers, tuned during
+        commissioning.
+      </td>
+    </tr>
+    <tr>
+      <td><code>recovery_mix_tuning</code></td>
+      <td>−0.01, −0.001, −0.01</td>
+    </tr>
+    <tr>
+      <td><code>brightloops_aft_mix_tuning</code></td>
+      <td>−0.01, −0.001, −0.01</td>
+    </tr>
+    <tr>
+      <td><code>brightloops_fwd_mix_tuning</code></td>
+      <td>−0.01, −0.001, −0.01</td>
+    </tr>
+    <tr>
+      <td><code>ugrids_mix_tuning</code></td>
+      <td>−0.01, −0.001, −0.01</td>
+    </tr>
+    <tr>
+      <td><code>brightloops_aft_pump_tuning</code></td>
+      <td>0.01, 0.001, 0</td>
+    </tr>
+    <tr>
+      <td><code>brightloops_fwd_pump_tuning</code></td>
+      <td>0.01, 0.001, 0</td>
+    </tr>
+    <tr>
+      <td><code>ugrids_pump_tuning</code></td>
+      <td>0.01, 0.001, 0</td>
+    </tr>
+  </tbody>
+</table>
+<p class="constraints">
+  <code>recovery_temperature</code> must stay below <code>maximum_supply_temperature</code>, and
+  <code>warmup_temperature</code> at least 1 K below <code>recovery_temperature</code>; closer, the
+  group mix valve and the recovery mix valve hold the same temperature and work against each other.
+  The module refuses any other settings.
+</p>
+
+<h2>Alarms</h2>
+<p>This module raises no alarms.</p>
+
+<p
+  class="version"
+  data-module="dc"
+  data-facts="b22194e"
+>
+  Control version b22194e · 2026-12-03
+</p>
