@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import type { HullShape } from "./ship-power.types";
+import type { HullShape } from "./hull.types";
 /** A deckhouse or cockpit seen from above, its top left corner at `x`, `y`. */
 const props = defineProps<HullShape>();
 </script>

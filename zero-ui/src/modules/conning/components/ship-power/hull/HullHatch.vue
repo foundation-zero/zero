@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import type { HullShape } from "./ship-power.types";
+import type { HullShape } from "./hull.types";
 import { useId } from "vue";
 
 /** A hatch seen from above, hatched across, its top left corner at `x`, `y`. */

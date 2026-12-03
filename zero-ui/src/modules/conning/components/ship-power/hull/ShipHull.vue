@@ -2,8 +2,8 @@
 import { useId } from "vue";
 import HullDeckhouse from "./HullDeckhouse.vue";
 import HullHatch from "./HullHatch.vue";
-import { SHIP_HULL as hull } from "./ship-power.consts";
-import { getStripeRows } from "./ship-power.utils";
+import { SHIP_HULL as hull } from "./hull.consts";
+import { getStripeRows } from "./hull.utils";
 
 /** The boat seen from above, without the parts that show data. Draw it in a `ShipPowerDrawing`. */
 const stripesId = useId();

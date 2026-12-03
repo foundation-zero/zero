@@ -1,11 +1,9 @@
 import { mount } from "@vue/test-utils";
 import { describe, expect, test, vi } from "vitest";
 import { h, ref } from "vue";
-import { SHIP_HULL, SHIP_POWER } from "./ship-power.consts";
-import { getShipPowerScale, getStripeRows } from "./ship-power.utils";
-import ShipHull from "./ShipHull.vue";
+import { SHIP_POWER } from "./ship-power.consts";
+import { getShipPowerScale } from "./ship-power.utils";
 import ShipPower from "./ShipPower.vue";
-import ShipPowerDrawing from "./ShipPowerDrawing.vue";
 
 const space = { width: ref(0), height: ref(0) };
 
@@ -56,49 +54,5 @@ describe("getShipPowerScale", () => {
 
   test("draws nothing in a space without size", () => {
     expect(getShipPowerScale(0, 976)).toBe(0);
-  });
-});
-
-describe("getStripeRows", () => {
-  test("runs a stripe every gap, starting a unit in", () => {
-    expect(getStripeRows(16, 4)).toEqual([1, 5, 9, 13]);
-  });
-});
-
-describe("ShipHull", () => {
-  const drawnPaths = () =>
-    mount(() => h(ShipPowerDrawing, () => h(ShipHull)))
-      .findAll("path")
-      .map((path) => path.attributes("d"));
-
-  test("draws the hull, its deck, the deck's edge, the stern and the helm", () => {
-    const { body, deck, deckEdge, stern, helm } = SHIP_HULL;
-
-    expect(drawnPaths()).toEqual(
-      expect.arrayContaining([
-        body.path,
-        deck.path,
-        deckEdge.path,
-        stern.path,
-        helm.console,
-        helm.seat,
-        helm.seatLines,
-      ]),
-    );
-  });
-
-  test("draws every deckhouse and hatch, those under the deck before the deck", () => {
-    const { underDeck, onDeck, deck } = SHIP_HULL;
-    const paths = drawnPaths();
-    const deckAt = paths.indexOf(deck.path);
-    const at = (shape: { path: string }) => paths.indexOf(shape.path);
-
-    for (const shape of [...underDeck.deckhouses, ...underDeck.hatches]) {
-      expect(at(shape)).toBeGreaterThanOrEqual(0);
-      expect(at(shape)).toBeLessThan(deckAt);
-    }
-    for (const shape of [...onDeck.deckhouses, ...onDeck.hatches]) {
-      expect(at(shape)).toBeGreaterThan(deckAt);
-    }
   });
 });
