@@ -54,6 +54,15 @@ describe("ThrusterDial", () => {
     expect(pod(ThrusterMode.Propulsion).attributes("transform")).toBe("rotate(180 29.69 29.69)");
   });
 
+  test("turns its pod anticlockwise for a negative azimuth", () => {
+    const dial = mountDial(ThrusterMode.Maneuvering, withDemo(placeholder(), demoNumber(-90, -90)));
+
+    expect(dial.text()).toBe("-90");
+    expect(dial.get("g[transform^=rotate]").attributes("transform")).toBe(
+      "rotate(-90 29.69 29.69)",
+    );
+  });
+
   test.each([
     [ThrusterMode.Propulsion, "fill-energy-consumption-high", "from-energy-consumption-low"],
     [ThrusterMode.Maneuvering, "fill-energy-consumption-high", "from-energy-consumption-low"],

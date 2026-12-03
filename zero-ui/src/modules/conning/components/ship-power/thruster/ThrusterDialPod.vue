@@ -6,7 +6,8 @@ import { injectThrusterDialContext } from "./thruster.utils";
 
 /**
  * The needle and pod of a thruster's dial, turned to the azimuth of the `SensorValue` around it:
- * at 0° the pod points aft, at 180° forward, coloured by the dial's thruster mode. Nothing shows
+ * at 0° the pod points aft, positive turns it clockwise and ±180° points it forward; from 180° to
+ * -179° it turns the one degree, not round. Coloured by the dial's thruster mode. Nothing shows
  * while the azimuth is unknown.
  */
 const { tone } = injectThrusterDialContext();

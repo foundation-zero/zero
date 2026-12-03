@@ -21,19 +21,20 @@ const THRUSTER_MODES = [
 ];
 
 /**
- * In the demo a thruster turns round (180°) while it regenerates, turns anywhere while it
- * manoeuvres and steers a little either side of aft (0°) otherwise.
+ * A thruster's azimuth runs from -180° to 180°: 0° points aft, positive turns clockwise, negative
+ * anticlockwise, and ±180° both point forward. In the demo it is 180° while the thruster
+ * regenerates, any angle while it manoeuvres, and within 15° of 0° otherwise.
  */
 const demoAzimuth =
   (mode: ReturnType<typeof modePlaceholder>): DemoValue =>
   (demoValueOf) => {
-    const anywhere = demoNumber(0, 360)(demoValueOf);
+    const anywhere = demoNumber(-180, 180)(demoValueOf);
     const steering = demoNumber(-15, 15)(demoValueOf);
     return computed(() => {
       const value = demoValueOf(mode)?.value;
       if (value === ThrusterMode.Regeneration) return 180;
       if (value === ThrusterMode.Maneuvering) return anywhere.value;
-      return ((steering.value as number) + 360) % 360;
+      return steering.value;
     });
   };
 
@@ -42,7 +43,7 @@ const thrusterSources = () => {
   return {
     mode,
     pcsMode: modePlaceholder(),
-    azimuth: withDemo(drivePlaceholder(), demoAzimuth(mode)), // °
+    azimuth: withDemo(drivePlaceholder(), demoAzimuth(mode)), // °, -180 to 180
     pitch: withDemo(drivePlaceholder(), demoNumber(0, 90)), // °
     speed: withDemo(drivePlaceholder(), demoNumber(0, 300)), // rpm
     power: withDemo(drivePlaceholder(), demoNumber(0, 250e3)), // W
