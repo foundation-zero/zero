@@ -47,6 +47,7 @@ import {
   ThrusterDialFill,
   ThrusterDialPod,
   ThrusterInverter,
+  ThrusterInverterStatus,
 } from "../components/ship-power";
 import { THRUSTERS, ThrusterReadings } from "../components/thrusters";
 
@@ -139,6 +140,18 @@ const DataProvider = computed(() => (isDemo.value ? ConningDemoProvider : MockPr
             :source="source"
           >
             <RingCouplingStatus :coupling="coupling" />
+          </SensorValue>
+        </ul>
+        <ul
+          class="sr-only"
+          :aria-label="tShipPower('invertersLabel')"
+        >
+          <SensorValue
+            v-for="{ inverter, active } in THRUSTER_INVERTERS"
+            :key="inverter"
+            :source="active"
+          >
+            <ThrusterInverterStatus :inverter="inverter" />
           </SensorValue>
         </ul>
         <BatteryBank

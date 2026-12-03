@@ -16,6 +16,9 @@ export interface ShipThrusterPlace {
 export type ThrusterModeSource = ThrusterSources["mode"];
 
 /** Where one of a thruster's two DC/AC inverters sits, and whether it runs. */
+/** Whether an inverter runs: unknown while it isn't read. */
+export type ThrusterInverterState = "active" | "idle" | "unknown";
+
 export interface ThrusterInverterPlace {
   inverter: string;
   x: number;

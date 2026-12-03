@@ -3,7 +3,7 @@ import type { ThrusterMode } from "@/modules/thrapp/types/thrs";
 import { createContext } from "reka-ui";
 import { computed, type ComputedRef, type Ref } from "vue";
 import { PROPELLER_HALF_TURNS, THRUSTER_DIAL, THRUSTER_DIAL_TONES } from "./thruster.consts";
-import type { ThrusterDialTone } from "./thruster.types";
+import type { ThrusterDialTone, ThrusterInverterState } from "./thruster.types";
 
 /** A field value as a thruster mode, or undefined when it isn't one. */
 export function toThrusterMode(value: unknown): ThrusterMode | undefined {
@@ -55,3 +55,12 @@ type ThrusterDialContext = { tone: ComputedRef<ThrusterDialTone>; maxPower: Ref<
  */
 export const [injectThrusterDialContext, provideThrusterDialContext] =
   createContext<ThrusterDialContext>("ThrusterDial");
+
+/** Whether the inverter whose `SensorValue` is around the caller runs. */
+export function useThrusterInverterState(): ComputedRef<ThrusterInverterState> {
+  const active = getFieldValue<unknown>();
+  return computed(() => {
+    if (typeof active.value !== "boolean") return "unknown";
+    return active.value ? "active" : "idle";
+  });
+}

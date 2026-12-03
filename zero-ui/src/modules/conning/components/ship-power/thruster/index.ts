@@ -7,3 +7,4 @@ export { default as ThrusterDialDisc } from "./ThrusterDialDisc.vue";
 export { default as ThrusterDialFill } from "./ThrusterDialFill.vue";
 export { default as ThrusterDialPod } from "./ThrusterDialPod.vue";
 export { default as ThrusterInverter } from "./ThrusterInverter.vue";
+export { default as ThrusterInverterStatus } from "./ThrusterInverterStatus.vue";

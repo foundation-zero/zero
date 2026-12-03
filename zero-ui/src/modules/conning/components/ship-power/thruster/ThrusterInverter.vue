@@ -1,8 +1,8 @@
 <script setup lang="ts">
-import { getFieldValue } from "@/modules/thrapp/mimics/providers";
 import { computed } from "vue";
 import { THRUSTER_INVERTER as symbol } from "./thruster.consts";
 import type { ThrusterInverterPlace } from "./thruster.types";
+import { useThrusterInverterState } from "./thruster.utils";
 
 /**
  * A thruster's DC/AC inverter on the ring, its top left corner at `x`, `y`, outlined in lime while
@@ -10,8 +10,7 @@ import type { ThrusterInverterPlace } from "./thruster.types";
  */
 const props = defineProps<Pick<ThrusterInverterPlace, "x" | "y" | "side">>();
 
-const active = getFieldValue<boolean>();
-const state = computed(() => (active.value === true ? "active" : "idle"));
+const state = useThrusterInverterState();
 
 const scale = { x: symbol.width / symbol.viewBox, y: symbol.height / symbol.viewBox };
 const transform = computed(() =>
