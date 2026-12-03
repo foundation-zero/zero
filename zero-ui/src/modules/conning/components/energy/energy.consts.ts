@@ -25,7 +25,7 @@ export const HEAT_STORAGE_RESERVE = 0.12;
 const drivePlaceholder = () =>
   getField(SensorComponentType.PropulsionDrive, "propulsionDrive", "placeholder");
 const electricalPlaceholder = () =>
-  getField(SensorComponentType.Ugrid, "dcAcConverter", "placeholder");
+  getField(SensorComponentType.Ugrid, "dcAcInverter", "placeholder");
 const heatPlaceholder = () =>
   getField(SensorComponentType.HeatTransferDevice, "pcm", "placeholder");
 

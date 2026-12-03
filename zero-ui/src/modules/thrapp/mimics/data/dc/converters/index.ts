@@ -71,8 +71,8 @@ export const DC_CONVERTER_DATA = toFieldsMap({
     ugrid: dcConverter(
       getField(SensorComponentType.UgridGroup, "dc", "dcUgrids"),
       [
-        getField(SensorComponentType.Ugrid, "dcAcConverter", "_05_11U101"),
-        getField(SensorComponentType.Ugrid, "dcAcConverter", "_05_12U101"),
+        getField(SensorComponentType.Ugrid, "dcAcInverter", "_05_11U101"),
+        getField(SensorComponentType.Ugrid, "dcAcInverter", "_05_12U101"),
       ],
       getField(SensorComponentType.HeatTransferDevice, "dc", "dcUgridHeat"),
       "ugrids",
@@ -109,11 +109,11 @@ export const DC_CONVERTER_DATA = toFieldsMap({
       "Brightloop AFT 4",
     ),
     "ugrid-1": powerConverter(
-      getField(SensorComponentType.Ugrid, "dcAcConverter", "_05_11U101"),
+      getField(SensorComponentType.Ugrid, "dcAcInverter", "_05_11U101"),
       "U-Grid 1",
     ),
     "ugrid-2": powerConverter(
-      getField(SensorComponentType.Ugrid, "dcAcConverter", "_05_12U101"),
+      getField(SensorComponentType.Ugrid, "dcAcInverter", "_05_12U101"),
       "U-Grid 2",
     ),
     "fwd-1": powerConverter(

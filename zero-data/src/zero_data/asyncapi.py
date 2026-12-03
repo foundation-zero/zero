@@ -8,7 +8,8 @@ from typing import Any
 
 import stringcase
 
-from zero_data.io_list.enums import ENUMS
+from zero_data.device_metadata import read_devices
+from zero_data.io_list.enums import field_enum
 from zero_data.io_list.extra_topics import EXTRA_TOPICS
 from zero_data.io_list.managed_topics import (
     SYSTEMS,
@@ -39,9 +40,9 @@ JSON_TYPES = {
 SCHEMA_REF_PREFIX = "#/components/schemas/"
 
 
-def value_type(field: str, data_type: str) -> str:
+def value_type(component: str, field: str, data_type: str) -> str:
     """What a field's value is: its enum when it has one, else its JSON type."""
-    enum = ENUMS.get(field)
+    enum = field_enum(component, field)
     return enum.__name__ if enum is not None else JSON_TYPES[data_type]
 
 
@@ -77,7 +78,8 @@ def enum_schema(enum: type[IntEnum]) -> dict[str, Any]:
 
 
 def component_name(component: str) -> str:
-    return stringcase.pascalcase(component)
+    # Not stringcase.pascalcase, which keeps the underscore before a digit (`Dc_700vBreaker`).
+    return "".join(word.capitalize() for word in component.split("_"))
 
 
 def component_schema(name: str, fields: dict[str, str]) -> dict[str, Any]:
@@ -87,7 +89,7 @@ def component_schema(name: str, fields: dict[str, str]) -> dict[str, Any]:
         "properties": {
             field: {
                 "$ref": SCHEMA_REF_PREFIX
-                + stamped_schema_name(value_type(field, data_type))
+                + stamped_schema_name(value_type(name, field, data_type))
             }
             for field, data_type in fields.items()
         },
@@ -201,7 +203,12 @@ def extract_schemas(
         for field, data_type in fields.items()
     ]
     enums = sorted(
-        {enum for field, _ in all_fields if (enum := ENUMS.get(field))},
+        {
+            enum
+            for component, fields in component_fields.items()
+            for field in fields
+            if (enum := field_enum(component, field))
+        },
         key=lambda enum: enum.__name__,
     )
     values = {
@@ -225,12 +232,11 @@ def extract_schemas(
     )
 
 
-def channel(topic: ManagedTopic) -> dict[str, Any]:
+def channel(topic: ManagedTopic, device_yard_tag: str | None = None) -> dict[str, Any]:
+    yard_tag = topic.topic.yard_tag or device_yard_tag
     return {
         "address": address(topic.topic.topic),
-        "x-zero-yard-tag": topic.topic.yard_tag.replace("_", "-")
-        if topic.topic.yard_tag
-        else None,
+        "x-zero-yard-tag": yard_tag.replace("_", "-") if yard_tag else None,
         "x-zero-component-type": topic.component,
         **({"x-zero-valve-type": topic.valve_type} if topic.valve_type else {}),
         "messages": {
@@ -256,7 +262,17 @@ def build_asyncapi(io_result: IOResult) -> dict[str, Any]:
         }
         for system in SYSTEMS
     }
-    channels = {key(topic): channel(topic) for topic in topics}
+    # TODO: the IO-list export gives a yard tag per wired IO point, so system 45's devices, whose
+    # values come from the PMS and the PLCs, have none there. Until Marpower puts a yard tag per
+    # device in the export, the Spec falls back to the hand-kept device metadata CSV, which has
+    # them for only a few devices (the uGrid inverters and shore converters from thrs-control).
+    device_yard_tags = {
+        device.topic: device.yard_tag for device in read_devices() if device.yard_tag
+    }
+    channels = {
+        key(topic): channel(topic, device_yard_tags.get(topic.topic.topic))
+        for topic in topics
+    }
 
     subscribe_operations = {
         f"subscribe{system}": {

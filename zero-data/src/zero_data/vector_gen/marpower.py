@@ -73,6 +73,7 @@ class MarpowerVectorGenerator:
                 technical_name=managed_topic.technical_name,
             )
             for managed_topic in sorted(managed_topics, key=lambda t: t.topic.topic)
+            if not CONVENTION_TOPIC.match(managed_topic.topic.topic)
         }
         mapping_adapter = TypeAdapter(dict[str, ManagedTopicMapping])
 

@@ -51,7 +51,7 @@ const SHOWN: Record<string, true | string[]> = {
   sea_water: ["cold"],
   propulsion: ["drive"],
   dc_700v: ["shore-converter"],
-  dc_ac: ["converter"],
+  dc_ac: ["inverter"],
 };
 
 const isShown = (channelKey: string): boolean => {

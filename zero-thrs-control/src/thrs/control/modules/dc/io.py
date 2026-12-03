@@ -529,7 +529,7 @@ class DcSensorValues(AmcsModeSensorValues):
     dc_ugrid1: Annotated[
         sensor.Ugrid,
         component_meta(
-            yard_tag="45002082",
+            yard_tag="45002081",
             component_type="ugrid",
             included_in_fmu=False,
             topic_override="45-dc-ac/inverter/05-11-u101",
@@ -538,7 +538,7 @@ class DcSensorValues(AmcsModeSensorValues):
     dc_ugrid2: Annotated[
         sensor.Ugrid,
         component_meta(
-            yard_tag="45002081",
+            yard_tag="45002082",
             component_type="ugrid",
             included_in_fmu=False,
             topic_override="45-dc-ac/inverter/05-12-u101",
