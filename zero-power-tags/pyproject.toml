@@ -39,23 +39,17 @@ select = ["E4", "E7", "E9", "F", "W", "I"]
 [tool.pyrefly]
 project-includes = ["**/*.py*", "**/*.ipynb"]
 type-ignore-unknown-tag-behavior = "no-effect"
+preset = "strict"
 # The import root, so modules are named as they are imported.
 search-path = ["src"]
 
+# On top of the strict preset.
 [tool.pyrefly.errors]
 invalid-abstract-method = "error"
 implicit-abstract-class = "error"
 invalid-cast = "error"
 implicit-reexport = "error"
 non-exhaustive-match-open-type = "error"
-unused-ignore = "error"
-method-assign = "error"
-missing-override-decorator = "error"
-implicit-any-attribute = "error"
-implicit-any-empty-container = "error"
-implicit-any-lambda = "error"
-implicit-any-type-argument = "error"
-implicit-any-parameter = "error"
 
 [tool.pytest.ini_options]
 asyncio_default_fixture_loop_scope = "function"

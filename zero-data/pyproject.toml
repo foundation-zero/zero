@@ -56,24 +56,18 @@ test = [
 [tool.pyrefly]
 project-includes = ["**/*.py*", "**/*.ipynb"]
 type-ignore-unknown-tag-behavior = "no-effect"
+preset = "strict"
 # The import root first, so modules are named as they are imported; the greptime
 # tests import their helpers as `tests.greptime.conftest`.
 search-path = ["src", "."]
 
+# On top of the strict preset.
 [tool.pyrefly.errors]
 invalid-abstract-method = "error"
 implicit-abstract-class = "error"
 invalid-cast = "error"
 implicit-reexport = "error"
 non-exhaustive-match-open-type = "error"
-unused-ignore = "error"
-method-assign = "error"
-missing-override-decorator = "error"
-implicit-any-attribute = "error"
-implicit-any-empty-container = "error"
-implicit-any-lambda = "error"
-implicit-any-type-argument = "error"
-implicit-any-parameter = "error"
 
 # marimo writes the notebook's cell signatures itself on every save.
 [[tool.pyrefly.sub-config]]
