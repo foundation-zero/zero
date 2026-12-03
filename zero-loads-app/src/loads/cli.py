@@ -50,7 +50,8 @@ class GenerateJWT(Settings):
     jwt_secret: str
 
     async def cli_cmd(self) -> None:
-        await generate_jwt(self, roles=self.roles, jwt_secret=self.jwt_secret)
+        token = await generate_jwt(self, roles=self.roles, jwt_secret=self.jwt_secret)
+        print(f"JWT for roles ({self.roles}): {token}")
 
 
 class ConditionsStubCmd(Settings):
