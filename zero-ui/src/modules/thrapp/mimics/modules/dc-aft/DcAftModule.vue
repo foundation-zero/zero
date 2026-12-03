@@ -16,7 +16,7 @@ import Pipes from "./layers/Pipes.vue";
 import SwitchValves from "./layers/SwitchValves.vue";
 import TemperatureSensors from "./layers/TemperatureSensors.vue";
 
-// DC/DC group 1: Brightloops AFT 4 and 3 are drawn as a converter pair, the same as the other
+// Brightloops AFT: Brightloops AFT 4 and 3 are drawn as a converter pair, the same as the other
 // groups, so switching between them keeps the top half in place. The layers of this module add
 // Brightloops AFT 2 and 1 below it, joined to the pair's supply and return.
 const UPPER_PAIR: DcConverterPairFields = {

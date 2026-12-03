@@ -692,6 +692,94 @@ class DcSensorValues(AmcsModeSensorValues):
 
     @computed_field(
         json_schema_extra=computed_meta(
+            component_type="heat_transfer",
+            included_in_fmu=False,
+        )
+    )
+    @property
+    def dc_brightloop_aft1_heat(self) -> sensor.HeatTransferDevice:
+        return sensor.HeatTransferDevice.from_sensors(
+            temperature_supply=self.dc_temperature_aft_supply.temperature,
+            temperature_return=self.dc_temperature_aft1_return.temperature,
+            flow=self.dc_flow_aft1.flow,
+            heat_transfer_conversion=GLYCOL_20_HEAT_TRANSFER_CONVERSION,
+            temperature_supply_source=sensor.extract_source_yardtag(
+                self, "dc_temperature_aft_supply"
+            ),
+            temperature_return_source=sensor.extract_source_yardtag(
+                self, "dc_temperature_aft1_return"
+            ),
+            flow_source=sensor.extract_source_yardtag(self, "dc_flow_aft1"),
+        )
+
+    @computed_field(
+        json_schema_extra=computed_meta(
+            component_type="heat_transfer",
+            included_in_fmu=False,
+        )
+    )
+    @property
+    def dc_brightloop_aft2_heat(self) -> sensor.HeatTransferDevice:
+        return sensor.HeatTransferDevice.from_sensors(
+            temperature_supply=self.dc_temperature_aft_supply.temperature,
+            temperature_return=self.dc_temperature_aft2_return.temperature,
+            flow=self.dc_flow_aft2.flow,
+            heat_transfer_conversion=GLYCOL_20_HEAT_TRANSFER_CONVERSION,
+            temperature_supply_source=sensor.extract_source_yardtag(
+                self, "dc_temperature_aft_supply"
+            ),
+            temperature_return_source=sensor.extract_source_yardtag(
+                self, "dc_temperature_aft2_return"
+            ),
+            flow_source=sensor.extract_source_yardtag(self, "dc_flow_aft2"),
+        )
+
+    @computed_field(
+        json_schema_extra=computed_meta(
+            component_type="heat_transfer",
+            included_in_fmu=False,
+        )
+    )
+    @property
+    def dc_brightloop_aft3_heat(self) -> sensor.HeatTransferDevice:
+        return sensor.HeatTransferDevice.from_sensors(
+            temperature_supply=self.dc_temperature_aft_supply.temperature,
+            temperature_return=self.dc_temperature_aft3_return.temperature,
+            flow=self.dc_flow_aft3.flow,
+            heat_transfer_conversion=GLYCOL_20_HEAT_TRANSFER_CONVERSION,
+            temperature_supply_source=sensor.extract_source_yardtag(
+                self, "dc_temperature_aft_supply"
+            ),
+            temperature_return_source=sensor.extract_source_yardtag(
+                self, "dc_temperature_aft3_return"
+            ),
+            flow_source=sensor.extract_source_yardtag(self, "dc_flow_aft3"),
+        )
+
+    @computed_field(
+        json_schema_extra=computed_meta(
+            component_type="heat_transfer",
+            included_in_fmu=False,
+        )
+    )
+    @property
+    def dc_brightloop_aft4_heat(self) -> sensor.HeatTransferDevice:
+        return sensor.HeatTransferDevice.from_sensors(
+            temperature_supply=self.dc_temperature_aft_supply.temperature,
+            temperature_return=self.dc_temperature_aft4_return.temperature,
+            flow=self.dc_flow_aft4.flow,
+            heat_transfer_conversion=GLYCOL_20_HEAT_TRANSFER_CONVERSION,
+            temperature_supply_source=sensor.extract_source_yardtag(
+                self, "dc_temperature_aft_supply"
+            ),
+            temperature_return_source=sensor.extract_source_yardtag(
+                self, "dc_temperature_aft4_return"
+            ),
+            flow_source=sensor.extract_source_yardtag(self, "dc_flow_aft4"),
+        )
+
+    @computed_field(
+        json_schema_extra=computed_meta(
             component_type="calculated_flow", included_in_fmu=False
         )
     )
@@ -729,6 +817,50 @@ class DcSensorValues(AmcsModeSensorValues):
 
     @computed_field(
         json_schema_extra=computed_meta(
+            component_type="heat_transfer",
+            included_in_fmu=False,
+        )
+    )
+    @property
+    def dc_ugrid1_heat(self) -> sensor.HeatTransferDevice:
+        return sensor.HeatTransferDevice.from_sensors(
+            temperature_supply=self.dc_temperature_ugrid_supply.temperature,
+            temperature_return=self.dc_temperature_ugrid1_return.temperature,
+            flow=self.dc_flow_ugrid1.flow,
+            heat_transfer_conversion=GLYCOL_20_HEAT_TRANSFER_CONVERSION,
+            temperature_supply_source=sensor.extract_source_yardtag(
+                self, "dc_temperature_ugrid_supply"
+            ),
+            temperature_return_source=sensor.extract_source_yardtag(
+                self, "dc_temperature_ugrid1_return"
+            ),
+            flow_source=sensor.extract_source_yardtag(self, "dc_flow_ugrid1"),
+        )
+
+    @computed_field(
+        json_schema_extra=computed_meta(
+            component_type="heat_transfer",
+            included_in_fmu=False,
+        )
+    )
+    @property
+    def dc_ugrid2_heat(self) -> sensor.HeatTransferDevice:
+        return sensor.HeatTransferDevice.from_sensors(
+            temperature_supply=self.dc_temperature_ugrid_supply.temperature,
+            temperature_return=self.dc_temperature_ugrid2_return.temperature,
+            flow=self.dc_flow_ugrid2.flow,
+            heat_transfer_conversion=GLYCOL_20_HEAT_TRANSFER_CONVERSION,
+            temperature_supply_source=sensor.extract_source_yardtag(
+                self, "dc_temperature_ugrid_supply"
+            ),
+            temperature_return_source=sensor.extract_source_yardtag(
+                self, "dc_temperature_ugrid2_return"
+            ),
+            flow_source=sensor.extract_source_yardtag(self, "dc_flow_ugrid2"),
+        )
+
+    @computed_field(
+        json_schema_extra=computed_meta(
             component_type="calculated_flow", included_in_fmu=False
         )
     )
@@ -762,6 +894,50 @@ class DcSensorValues(AmcsModeSensorValues):
                 self, "dc_temperature_fwd_return"
             ),
             flow_source=sensor.extract_source_yardtag(self, "dc_fwd_flow"),
+        )
+
+    @computed_field(
+        json_schema_extra=computed_meta(
+            component_type="heat_transfer",
+            included_in_fmu=False,
+        )
+    )
+    @property
+    def dc_brightloop_fwd1_heat(self) -> sensor.HeatTransferDevice:
+        return sensor.HeatTransferDevice.from_sensors(
+            temperature_supply=self.dc_temperature_fwd_supply.temperature,
+            temperature_return=self.dc_temperature_fwd1_return.temperature,
+            flow=self.dc_flow_fwd1.flow,
+            heat_transfer_conversion=GLYCOL_20_HEAT_TRANSFER_CONVERSION,
+            temperature_supply_source=sensor.extract_source_yardtag(
+                self, "dc_temperature_fwd_supply"
+            ),
+            temperature_return_source=sensor.extract_source_yardtag(
+                self, "dc_temperature_fwd1_return"
+            ),
+            flow_source=sensor.extract_source_yardtag(self, "dc_flow_fwd1"),
+        )
+
+    @computed_field(
+        json_schema_extra=computed_meta(
+            component_type="heat_transfer",
+            included_in_fmu=False,
+        )
+    )
+    @property
+    def dc_brightloop_fwd2_heat(self) -> sensor.HeatTransferDevice:
+        return sensor.HeatTransferDevice.from_sensors(
+            temperature_supply=self.dc_temperature_fwd_supply.temperature,
+            temperature_return=self.dc_temperature_fwd2_return.temperature,
+            flow=self.dc_flow_fwd2.flow,
+            heat_transfer_conversion=GLYCOL_20_HEAT_TRANSFER_CONVERSION,
+            temperature_supply_source=sensor.extract_source_yardtag(
+                self, "dc_temperature_fwd_supply"
+            ),
+            temperature_return_source=sensor.extract_source_yardtag(
+                self, "dc_temperature_fwd2_return"
+            ),
+            flow_source=sensor.extract_source_yardtag(self, "dc_flow_fwd2"),
         )
 
 

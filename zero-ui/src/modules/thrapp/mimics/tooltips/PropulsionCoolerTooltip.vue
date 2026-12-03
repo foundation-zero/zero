@@ -36,9 +36,12 @@ const { labels } = useTranslations();
 
     <TooltipList>
       <TooltipListHeader>
-        {{ labels("heatExchange") }}
+        {{ labels("heatGeneration") }}
       </TooltipListHeader>
-      <Circuit :source="source" />
+      <Circuit
+        :source="source"
+        heat-label="heatGeneration"
+      />
     </TooltipList>
   </MimicTooltip>
 </template>

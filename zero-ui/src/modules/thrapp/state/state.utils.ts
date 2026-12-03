@@ -1,22 +1,14 @@
 import { DEFINITIONS } from "@/modules/thrapp/lib/consts";
 import { useAutomationStore } from "@/modules/thrapp/stores/automation";
-import { AmcsMode, DcMode, PvtMode } from "@/modules/thrapp/types/thrs";
+import { AmcsMode, PvtMode } from "@/modules/thrapp/types/thrs";
 import { computed, inject, Ref, toRefs } from "vue";
-import { DcConverterGroup, PvtGroup } from "./state.types";
+import { PvtGroup } from "./state.types";
 
 export const usePvtMode = (group: PvtGroup) => {
   const { control } = toRefs(useAutomationStore());
 
   return computed(
     () => control.value?.modules?.pvt.controlMode?.automaticMode?.[group].mode ?? PvtMode.Idle,
-  );
-};
-
-export const useDcMode = (group: DcConverterGroup) => {
-  const { control } = toRefs(useAutomationStore());
-
-  return computed(
-    () => control.value?.modules?.dc.controlMode?.automaticMode?.[group]?.mode ?? DcMode.Idle,
   );
 };
 

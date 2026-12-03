@@ -474,6 +474,16 @@
       "x-zero-component-type": "brightloop",
       "x-zero-yard-tag": "45002076"
     },
+    "thrs_controller_dc_dc-brightloop-aft1-heat": {
+      "address": "thrs/controller/dc/dc-brightloop-aft1-heat",
+      "messages": {
+        "message": {
+          "$ref": "#/components/messages/HeatTransferDevice"
+        }
+      },
+      "x-ttl": "1h",
+      "x-zero-component-type": "heat_transfer"
+    },
     "thrs_controller_dc_dc-brightloop-aft2": {
       "address": "thrs/controller/dc/dc-brightloop-aft2",
       "messages": {
@@ -484,6 +494,16 @@
       "x-ttl": "1h",
       "x-zero-component-type": "brightloop",
       "x-zero-yard-tag": "45002075"
+    },
+    "thrs_controller_dc_dc-brightloop-aft2-heat": {
+      "address": "thrs/controller/dc/dc-brightloop-aft2-heat",
+      "messages": {
+        "message": {
+          "$ref": "#/components/messages/HeatTransferDevice"
+        }
+      },
+      "x-ttl": "1h",
+      "x-zero-component-type": "heat_transfer"
     },
     "thrs_controller_dc_dc-brightloop-aft3": {
       "address": "thrs/controller/dc/dc-brightloop-aft3",
@@ -496,6 +516,16 @@
       "x-zero-component-type": "brightloop",
       "x-zero-yard-tag": "45002074"
     },
+    "thrs_controller_dc_dc-brightloop-aft3-heat": {
+      "address": "thrs/controller/dc/dc-brightloop-aft3-heat",
+      "messages": {
+        "message": {
+          "$ref": "#/components/messages/HeatTransferDevice"
+        }
+      },
+      "x-ttl": "1h",
+      "x-zero-component-type": "heat_transfer"
+    },
     "thrs_controller_dc_dc-brightloop-aft4": {
       "address": "thrs/controller/dc/dc-brightloop-aft4",
       "messages": {
@@ -506,6 +536,16 @@
       "x-ttl": "1h",
       "x-zero-component-type": "brightloop",
       "x-zero-yard-tag": "45002073"
+    },
+    "thrs_controller_dc_dc-brightloop-aft4-heat": {
+      "address": "thrs/controller/dc/dc-brightloop-aft4-heat",
+      "messages": {
+        "message": {
+          "$ref": "#/components/messages/HeatTransferDevice"
+        }
+      },
+      "x-ttl": "1h",
+      "x-zero-component-type": "heat_transfer"
     },
     "thrs_controller_dc_dc-brightloop-fwd1": {
       "address": "thrs/controller/dc/dc-brightloop-fwd1",
@@ -518,6 +558,16 @@
       "x-zero-component-type": "brightloop",
       "x-zero-yard-tag": "45002078"
     },
+    "thrs_controller_dc_dc-brightloop-fwd1-heat": {
+      "address": "thrs/controller/dc/dc-brightloop-fwd1-heat",
+      "messages": {
+        "message": {
+          "$ref": "#/components/messages/HeatTransferDevice"
+        }
+      },
+      "x-ttl": "1h",
+      "x-zero-component-type": "heat_transfer"
+    },
     "thrs_controller_dc_dc-brightloop-fwd2": {
       "address": "thrs/controller/dc/dc-brightloop-fwd2",
       "messages": {
@@ -528,6 +578,16 @@
       "x-ttl": "1h",
       "x-zero-component-type": "brightloop",
       "x-zero-yard-tag": "45002077"
+    },
+    "thrs_controller_dc_dc-brightloop-fwd2-heat": {
+      "address": "thrs/controller/dc/dc-brightloop-fwd2-heat",
+      "messages": {
+        "message": {
+          "$ref": "#/components/messages/HeatTransferDevice"
+        }
+      },
+      "x-ttl": "1h",
+      "x-zero-component-type": "heat_transfer"
     },
     "thrs_controller_dc_dc-brightloops-aft-pump-controller": {
       "address": "thrs/controller/dc/dc-brightloops-aft-pump-controller",
@@ -663,6 +723,26 @@
     },
     "thrs_controller_dc_dc-ugrid-heat": {
       "address": "thrs/controller/dc/dc-ugrid-heat",
+      "messages": {
+        "message": {
+          "$ref": "#/components/messages/HeatTransferDevice"
+        }
+      },
+      "x-ttl": "1h",
+      "x-zero-component-type": "heat_transfer"
+    },
+    "thrs_controller_dc_dc-ugrid1-heat": {
+      "address": "thrs/controller/dc/dc-ugrid1-heat",
+      "messages": {
+        "message": {
+          "$ref": "#/components/messages/HeatTransferDevice"
+        }
+      },
+      "x-ttl": "1h",
+      "x-zero-component-type": "heat_transfer"
+    },
+    "thrs_controller_dc_dc-ugrid2-heat": {
+      "address": "thrs/controller/dc/dc-ugrid2-heat",
       "messages": {
         "message": {
           "$ref": "#/components/messages/HeatTransferDevice"
@@ -2732,10 +2812,22 @@
         "$ref": "#/channels/thrs_controller_dc_dc-brightloop-aft1"
       }
     },
+    "thrs_controller_dc_dc-brightloop-aft1-heat": {
+      "action": "send",
+      "channel": {
+        "$ref": "#/channels/thrs_controller_dc_dc-brightloop-aft1-heat"
+      }
+    },
     "thrs_controller_dc_dc-brightloop-aft2": {
       "action": "send",
       "channel": {
         "$ref": "#/channels/thrs_controller_dc_dc-brightloop-aft2"
+      }
+    },
+    "thrs_controller_dc_dc-brightloop-aft2-heat": {
+      "action": "send",
+      "channel": {
+        "$ref": "#/channels/thrs_controller_dc_dc-brightloop-aft2-heat"
       }
     },
     "thrs_controller_dc_dc-brightloop-aft3": {
@@ -2744,10 +2836,22 @@
         "$ref": "#/channels/thrs_controller_dc_dc-brightloop-aft3"
       }
     },
+    "thrs_controller_dc_dc-brightloop-aft3-heat": {
+      "action": "send",
+      "channel": {
+        "$ref": "#/channels/thrs_controller_dc_dc-brightloop-aft3-heat"
+      }
+    },
     "thrs_controller_dc_dc-brightloop-aft4": {
       "action": "send",
       "channel": {
         "$ref": "#/channels/thrs_controller_dc_dc-brightloop-aft4"
+      }
+    },
+    "thrs_controller_dc_dc-brightloop-aft4-heat": {
+      "action": "send",
+      "channel": {
+        "$ref": "#/channels/thrs_controller_dc_dc-brightloop-aft4-heat"
       }
     },
     "thrs_controller_dc_dc-brightloop-fwd1": {
@@ -2756,10 +2860,22 @@
         "$ref": "#/channels/thrs_controller_dc_dc-brightloop-fwd1"
       }
     },
+    "thrs_controller_dc_dc-brightloop-fwd1-heat": {
+      "action": "send",
+      "channel": {
+        "$ref": "#/channels/thrs_controller_dc_dc-brightloop-fwd1-heat"
+      }
+    },
     "thrs_controller_dc_dc-brightloop-fwd2": {
       "action": "send",
       "channel": {
         "$ref": "#/channels/thrs_controller_dc_dc-brightloop-fwd2"
+      }
+    },
+    "thrs_controller_dc_dc-brightloop-fwd2-heat": {
+      "action": "send",
+      "channel": {
+        "$ref": "#/channels/thrs_controller_dc_dc-brightloop-fwd2-heat"
       }
     },
     "thrs_controller_dc_dc-brightloops-aft-pump-controller": {
@@ -2844,6 +2960,18 @@
       "action": "send",
       "channel": {
         "$ref": "#/channels/thrs_controller_dc_dc-ugrid-heat"
+      }
+    },
+    "thrs_controller_dc_dc-ugrid1-heat": {
+      "action": "send",
+      "channel": {
+        "$ref": "#/channels/thrs_controller_dc_dc-ugrid1-heat"
+      }
+    },
+    "thrs_controller_dc_dc-ugrid2-heat": {
+      "action": "send",
+      "channel": {
+        "$ref": "#/channels/thrs_controller_dc_dc-ugrid2-heat"
       }
     },
     "thrs_controller_dc_dc-ugrids": {

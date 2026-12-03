@@ -67,7 +67,7 @@ describe("getModuleModes", () => {
       ugrids: { mode: DcMode.Idle },
     });
 
-    expect(labels("dc", control)).toEqual(["AFT - Idle", "FWD - Recovery", "Ugrids - Idle"]);
+    expect(labels("dc", control)).toEqual(["AFT - Idle", "FWD - Recovery", "µGrids - Idle"]);
   });
 
   it("shows the modes of a single-target module without a prefix", () => {

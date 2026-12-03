@@ -113,7 +113,8 @@ export type SensorFieldDefinitions = SensorFields<{
     heatTransfer: SensorComponentType.HeatTransferDevice;
   };
   [MimicComponentType.PowerConverter]: {
-    heatTransfer: SensorComponentType.HeatTransferDevice;
+    /** Absent where only the converters' group has its heat measured, as for shore power. */
+    heatTransfer?: SensorComponentType.HeatTransferDevice;
   };
   [MimicComponentType.PvtString]: EmptyObject;
   [MimicComponentType.Thruster]: {
@@ -378,7 +379,10 @@ export type CustomFieldDefinitions = CustomFields<{
     group: PvtGroup;
     mimic?: MimicKey;
   };
-  [MimicComponentType.PowerConverter]: EmptyObject;
+  [MimicComponentType.PowerConverter]: {
+    /** A Brightloop's converters: its battery packs. */
+    converters?: ModuleField<SensorComponentType.BrightloopConverter>[];
+  };
   [MimicComponentType.PvtString]: EmptyObject;
   [MimicComponentType.Thruster]: {
     titleKey: "fwdTitle" | "aftTitle";

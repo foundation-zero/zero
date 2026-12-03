@@ -1,6 +1,6 @@
 # DC Converter
 
-The DC converter asset card displays a converter group identifier, title, active status, and live status squares for its Brightloop or Ugrid channels.
+The DC converter asset card displays a converter group identifier, title, active status, and live status squares for its Brightloop or µGrid channels.
 
 ## Usage
 
@@ -15,5 +15,5 @@ DC converter cards are rendered by the DC mimic `Assets` layer through `DcConver
 ## Groups
 
 - `2073-2076`: Aft Brightloop channels.
-- `2081-2082`: Ugrid channels.
+- `2081-2082`: µGrid channels.
 - `2077-2078`: Forward Brightloop channels.

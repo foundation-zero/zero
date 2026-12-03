@@ -1,7 +1,6 @@
 <script setup lang="ts">
 import { ZiAradexPropDrive } from "@/modules/common/components/icons";
 import { reactiveOmit } from "@vueuse/core";
-import { useI18n } from "vue-i18n";
 import { MimicComponentInstanceProps } from ".";
 import { MimicTooltipTrigger, TooltipComponentContext } from "../../components/tooltip";
 import { MimicComponentType } from "../../types";
@@ -35,8 +34,6 @@ const props = withDefaults(
   },
 );
 
-const { t } = useI18n();
-
 const { getComponentState } = getMimicDataProvider();
 
 const state = getComponentState();
@@ -53,7 +50,7 @@ const forwardedProps = reactiveOmit(props, ["registerField", "type"]);
 
       <AssetBoxTitle class="gap-2 py-1 text-xs">
         <ZiAradexPropDrive />
-        {{ t(`thrapp.mimics.drives.assets.propulsionDrive`) }}
+        {{ tooltip?.title }}
       </AssetBoxTitle>
 
       <SensorValue

@@ -230,6 +230,193 @@ fragment AdsorptionSensorValues on Query {
 }
 `;
 
+export const BATTERY_PACK_SENSOR_VALUES_FRAGMENT = `
+fragment BatteryPackSensorValues on Query {
+  marpower {
+    _45Battery {
+      pack {
+        _05_41_1 {
+          active: running { value timestamp: timeStamp }
+          cell01Temperature1 { value timestamp: timeStamp }
+          cell01Temperature2 { value timestamp: timeStamp }
+          cell02Temperature1 { value timestamp: timeStamp }
+          cell02Temperature2 { value timestamp: timeStamp }
+          power: pvPower { value timestamp: timeStamp }
+        }
+        _05_41_2 {
+          active: running { value timestamp: timeStamp }
+          cell01Temperature1 { value timestamp: timeStamp }
+          cell01Temperature2 { value timestamp: timeStamp }
+          cell02Temperature1 { value timestamp: timeStamp }
+          cell02Temperature2 { value timestamp: timeStamp }
+          power: pvPower { value timestamp: timeStamp }
+        }
+        _05_41_3 {
+          active: running { value timestamp: timeStamp }
+          cell01Temperature1 { value timestamp: timeStamp }
+          cell01Temperature2 { value timestamp: timeStamp }
+          cell02Temperature1 { value timestamp: timeStamp }
+          cell02Temperature2 { value timestamp: timeStamp }
+          power: pvPower { value timestamp: timeStamp }
+        }
+        _05_41_4 {
+          active: running { value timestamp: timeStamp }
+          cell01Temperature1 { value timestamp: timeStamp }
+          cell01Temperature2 { value timestamp: timeStamp }
+          cell02Temperature1 { value timestamp: timeStamp }
+          cell02Temperature2 { value timestamp: timeStamp }
+          power: pvPower { value timestamp: timeStamp }
+        }
+        _05_42_1 {
+          active: running { value timestamp: timeStamp }
+          cell01Temperature1 { value timestamp: timeStamp }
+          cell01Temperature2 { value timestamp: timeStamp }
+          cell02Temperature1 { value timestamp: timeStamp }
+          cell02Temperature2 { value timestamp: timeStamp }
+          power: pvPower { value timestamp: timeStamp }
+        }
+        _05_42_2 {
+          active: running { value timestamp: timeStamp }
+          cell01Temperature1 { value timestamp: timeStamp }
+          cell01Temperature2 { value timestamp: timeStamp }
+          cell02Temperature1 { value timestamp: timeStamp }
+          cell02Temperature2 { value timestamp: timeStamp }
+          power: pvPower { value timestamp: timeStamp }
+        }
+        _05_42_3 {
+          active: running { value timestamp: timeStamp }
+          cell01Temperature1 { value timestamp: timeStamp }
+          cell01Temperature2 { value timestamp: timeStamp }
+          cell02Temperature1 { value timestamp: timeStamp }
+          cell02Temperature2 { value timestamp: timeStamp }
+          power: pvPower { value timestamp: timeStamp }
+        }
+        _05_43_1 {
+          active: running { value timestamp: timeStamp }
+          cell01Temperature1 { value timestamp: timeStamp }
+          cell01Temperature2 { value timestamp: timeStamp }
+          cell02Temperature1 { value timestamp: timeStamp }
+          cell02Temperature2 { value timestamp: timeStamp }
+          power: pvPower { value timestamp: timeStamp }
+        }
+        _05_43_2 {
+          active: running { value timestamp: timeStamp }
+          cell01Temperature1 { value timestamp: timeStamp }
+          cell01Temperature2 { value timestamp: timeStamp }
+          cell02Temperature1 { value timestamp: timeStamp }
+          cell02Temperature2 { value timestamp: timeStamp }
+          power: pvPower { value timestamp: timeStamp }
+        }
+        _05_43_3 {
+          active: running { value timestamp: timeStamp }
+          cell01Temperature1 { value timestamp: timeStamp }
+          cell01Temperature2 { value timestamp: timeStamp }
+          cell02Temperature1 { value timestamp: timeStamp }
+          cell02Temperature2 { value timestamp: timeStamp }
+          power: pvPower { value timestamp: timeStamp }
+        }
+        _05_44_1 {
+          active: running { value timestamp: timeStamp }
+          cell01Temperature1 { value timestamp: timeStamp }
+          cell01Temperature2 { value timestamp: timeStamp }
+          cell02Temperature1 { value timestamp: timeStamp }
+          cell02Temperature2 { value timestamp: timeStamp }
+          power: pvPower { value timestamp: timeStamp }
+        }
+        _05_44_2 {
+          active: running { value timestamp: timeStamp }
+          cell01Temperature1 { value timestamp: timeStamp }
+          cell01Temperature2 { value timestamp: timeStamp }
+          cell02Temperature1 { value timestamp: timeStamp }
+          cell02Temperature2 { value timestamp: timeStamp }
+          power: pvPower { value timestamp: timeStamp }
+        }
+        _05_44_3 {
+          active: running { value timestamp: timeStamp }
+          cell01Temperature1 { value timestamp: timeStamp }
+          cell01Temperature2 { value timestamp: timeStamp }
+          cell02Temperature1 { value timestamp: timeStamp }
+          cell02Temperature2 { value timestamp: timeStamp }
+          power: pvPower { value timestamp: timeStamp }
+        }
+        _05_44_4 {
+          active: running { value timestamp: timeStamp }
+          cell01Temperature1 { value timestamp: timeStamp }
+          cell01Temperature2 { value timestamp: timeStamp }
+          cell02Temperature1 { value timestamp: timeStamp }
+          cell02Temperature2 { value timestamp: timeStamp }
+          power: pvPower { value timestamp: timeStamp }
+        }
+        _05_45_1 {
+          active: running { value timestamp: timeStamp }
+          cell01Temperature1 { value timestamp: timeStamp }
+          cell01Temperature2 { value timestamp: timeStamp }
+          cell02Temperature1 { value timestamp: timeStamp }
+          cell02Temperature2 { value timestamp: timeStamp }
+          power: pvPower { value timestamp: timeStamp }
+        }
+        _05_45_2 {
+          active: running { value timestamp: timeStamp }
+          cell01Temperature1 { value timestamp: timeStamp }
+          cell01Temperature2 { value timestamp: timeStamp }
+          cell02Temperature1 { value timestamp: timeStamp }
+          cell02Temperature2 { value timestamp: timeStamp }
+          power: pvPower { value timestamp: timeStamp }
+        }
+        _05_45_3 {
+          active: running { value timestamp: timeStamp }
+          cell01Temperature1 { value timestamp: timeStamp }
+          cell01Temperature2 { value timestamp: timeStamp }
+          cell02Temperature1 { value timestamp: timeStamp }
+          cell02Temperature2 { value timestamp: timeStamp }
+          power: pvPower { value timestamp: timeStamp }
+        }
+        _05_45_4 {
+          active: running { value timestamp: timeStamp }
+          cell01Temperature1 { value timestamp: timeStamp }
+          cell01Temperature2 { value timestamp: timeStamp }
+          cell02Temperature1 { value timestamp: timeStamp }
+          cell02Temperature2 { value timestamp: timeStamp }
+          power: pvPower { value timestamp: timeStamp }
+        }
+        _05_46_1 {
+          active: running { value timestamp: timeStamp }
+          cell01Temperature1 { value timestamp: timeStamp }
+          cell01Temperature2 { value timestamp: timeStamp }
+          cell02Temperature1 { value timestamp: timeStamp }
+          cell02Temperature2 { value timestamp: timeStamp }
+          power: pvPower { value timestamp: timeStamp }
+        }
+        _05_46_2 {
+          active: running { value timestamp: timeStamp }
+          cell01Temperature1 { value timestamp: timeStamp }
+          cell01Temperature2 { value timestamp: timeStamp }
+          cell02Temperature1 { value timestamp: timeStamp }
+          cell02Temperature2 { value timestamp: timeStamp }
+          power: pvPower { value timestamp: timeStamp }
+        }
+        _05_46_3 {
+          active: running { value timestamp: timeStamp }
+          cell01Temperature1 { value timestamp: timeStamp }
+          cell01Temperature2 { value timestamp: timeStamp }
+          cell02Temperature1 { value timestamp: timeStamp }
+          cell02Temperature2 { value timestamp: timeStamp }
+          power: pvPower { value timestamp: timeStamp }
+        }
+        _05_46_4 {
+          active: running { value timestamp: timeStamp }
+          cell01Temperature1 { value timestamp: timeStamp }
+          cell01Temperature2 { value timestamp: timeStamp }
+          cell02Temperature1 { value timestamp: timeStamp }
+          cell02Temperature2 { value timestamp: timeStamp }
+          power: pvPower { value timestamp: timeStamp }
+        }
+      }
+    }
+  }
+}
+`;
+
 export const CONSUMERS_CONTROLLER_STATE_FRAGMENT = `
 fragment ConsumersControllerState on Query {
   thrs {
@@ -1249,30 +1436,72 @@ fragment DcSensorValues on Query {
           maxChannelTemperature { value timestamp: timeStamp }
           power { value timestamp: timeStamp }
         }
+        dcBrightloopAft1Heat {
+          temperatureSupply { value timestamp: timeStamp source }
+          temperatureReturn { value timestamp: timeStamp source }
+          flow { value timestamp: timeStamp source }
+          heat { value timestamp: timeStamp }
+          deltaT { value timestamp: timeStamp }
+        }
         dcBrightloopAft2 {
           active { value timestamp: timeStamp }
           maxChannelTemperature { value timestamp: timeStamp }
           power { value timestamp: timeStamp }
+        }
+        dcBrightloopAft2Heat {
+          temperatureSupply { value timestamp: timeStamp source }
+          temperatureReturn { value timestamp: timeStamp source }
+          flow { value timestamp: timeStamp source }
+          heat { value timestamp: timeStamp }
+          deltaT { value timestamp: timeStamp }
         }
         dcBrightloopAft3 {
           active { value timestamp: timeStamp }
           maxChannelTemperature { value timestamp: timeStamp }
           power { value timestamp: timeStamp }
         }
+        dcBrightloopAft3Heat {
+          temperatureSupply { value timestamp: timeStamp source }
+          temperatureReturn { value timestamp: timeStamp source }
+          flow { value timestamp: timeStamp source }
+          heat { value timestamp: timeStamp }
+          deltaT { value timestamp: timeStamp }
+        }
         dcBrightloopAft4 {
           active { value timestamp: timeStamp }
           maxChannelTemperature { value timestamp: timeStamp }
           power { value timestamp: timeStamp }
+        }
+        dcBrightloopAft4Heat {
+          temperatureSupply { value timestamp: timeStamp source }
+          temperatureReturn { value timestamp: timeStamp source }
+          flow { value timestamp: timeStamp source }
+          heat { value timestamp: timeStamp }
+          deltaT { value timestamp: timeStamp }
         }
         dcBrightloopFwd1 {
           active { value timestamp: timeStamp }
           maxChannelTemperature { value timestamp: timeStamp }
           power { value timestamp: timeStamp }
         }
+        dcBrightloopFwd1Heat {
+          temperatureSupply { value timestamp: timeStamp source }
+          temperatureReturn { value timestamp: timeStamp source }
+          flow { value timestamp: timeStamp source }
+          heat { value timestamp: timeStamp }
+          deltaT { value timestamp: timeStamp }
+        }
         dcBrightloopFwd2 {
           active { value timestamp: timeStamp }
           maxChannelTemperature { value timestamp: timeStamp }
           power { value timestamp: timeStamp }
+        }
+        dcBrightloopFwd2Heat {
+          temperatureSupply { value timestamp: timeStamp source }
+          temperatureReturn { value timestamp: timeStamp source }
+          flow { value timestamp: timeStamp source }
+          heat { value timestamp: timeStamp }
+          deltaT { value timestamp: timeStamp }
         }
         dcDhwExchanger {
           temperatureSupply { value timestamp: timeStamp source }
@@ -1305,6 +1534,20 @@ fragment DcSensorValues on Query {
         }
         dcTotalFlow {
           flow { value timestamp: timeStamp }
+        }
+        dcUgrid1Heat {
+          temperatureSupply { value timestamp: timeStamp source }
+          temperatureReturn { value timestamp: timeStamp source }
+          flow { value timestamp: timeStamp source }
+          heat { value timestamp: timeStamp }
+          deltaT { value timestamp: timeStamp }
+        }
+        dcUgrid2Heat {
+          temperatureSupply { value timestamp: timeStamp source }
+          temperatureReturn { value timestamp: timeStamp source }
+          flow { value timestamp: timeStamp source }
+          heat { value timestamp: timeStamp }
+          deltaT { value timestamp: timeStamp }
         }
         dcUgridFlow {
           flow { value timestamp: timeStamp }

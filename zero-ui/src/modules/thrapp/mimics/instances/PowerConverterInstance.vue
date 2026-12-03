@@ -1,15 +1,13 @@
 <script setup lang="ts">
-import { SensorComponentType } from "@/modules/thrapp/types/thrs";
 import { reactiveOmit } from "@vueuse/core";
-import { useI18n } from "vue-i18n";
 import { MimicComponentInstanceProps } from ".";
 import { MimicTooltipTrigger, TooltipComponentContext } from "../../components/tooltip";
 import { MimicComponentType } from "../../types";
-import { AssetBox, AssetBoxTitle } from "../components/asset-box";
+import { AssetBox, AssetBoxTitle, AssetBoxTitleText } from "../components/asset-box";
 import {
   POWER_CONVERTER_HEIGHT,
   POWER_CONVERTER_ICONS,
-  POWER_CONVERTER_TITLES,
+  POWER_CONVERTER_TEMPERATURE_FIELDS,
   POWER_CONVERTER_WIDTH,
 } from "../components/power-converter";
 import {
@@ -21,7 +19,7 @@ import {
   ValueListTemperatureItem,
 } from "../components/value-list";
 import { YardTag } from "../components/yard-tag";
-import { getMimicDataProvider, ModuleField, SensorValue } from "../providers";
+import { getMimicDataProvider, SensorValue } from "../providers";
 import { FieldRenderer } from "../renderers";
 
 const props = withDefaults(
@@ -40,7 +38,6 @@ const props = withDefaults(
   },
 );
 
-const { t } = useI18n();
 const { getComponentState } = getMimicDataProvider();
 const state = getComponentState();
 const forwardedProps = reactiveOmit(props, ["registerField", "type"]);
@@ -58,7 +55,7 @@ const forwardedProps = reactiveOmit(props, ["registerField", "type"]);
           :is="POWER_CONVERTER_ICONS[source[0]]"
           class="size-6"
         />
-        {{ t(POWER_CONVERTER_TITLES[source[0]]) }}
+        <AssetBoxTitleText :text="tooltip?.title" />
       </AssetBoxTitle>
 
       <SensorValue
@@ -73,27 +70,15 @@ const forwardedProps = reactiveOmit(props, ["registerField", "type"]);
         class="pt-1"
       >
         <ValueListSeparator />
-        <ValueListHeatPowerItem :source="sensors.heatTransfer" />
-        <ValueListDeltaTItem :source="sensors.heatTransfer" />
+        <template v-if="sensors.heatTransfer">
+          <ValueListHeatPowerItem :source="sensors.heatTransfer" />
+          <ValueListDeltaTItem :source="sensors.heatTransfer" />
+        </template>
+        <!-- The field fits its source's kind; the item's type can't follow a union of kinds. -->
         <ValueListTemperatureItem
-          v-if="source[0] === SensorComponentType.Brightloop"
           class="text-brand"
-          :source="source as ModuleField<SensorComponentType.Brightloop>"
-          field="maxChannelTemperature"
-          temperature-label="internal"
-        />
-        <ValueListTemperatureItem
-          v-if="source[0] === SensorComponentType.Ugrid"
-          class="text-brand"
-          :source="source as ModuleField<SensorComponentType.Ugrid>"
-          field="tempPowerStage"
-          temperature-label="internal"
-        />
-        <ValueListTemperatureItem
-          v-if="source[0] === SensorComponentType.ShorePowerConverter"
-          class="text-brand"
-          :source="source as ModuleField<SensorComponentType.ShorePowerConverter>"
-          field="esiIgbtMaxTemperature"
+          :source="source"
+          :field="POWER_CONVERTER_TEMPERATURE_FIELDS[source[0]] as never"
           temperature-label="internal"
         />
         <ValueListPowerItem
