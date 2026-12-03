@@ -69,7 +69,7 @@ pnpm exec playwright test --debug
 pnpm exec playwright codegen
 ```
 
-### Lint with [ESLint](https://eslint.org/)
+### Lint with [oxlint](https://oxc.rs/docs/guide/usage/linter) and [ESLint](https://eslint.org/)
 
 ```sh
 pnpm run lint

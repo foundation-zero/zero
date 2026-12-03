@@ -846,7 +846,8 @@ const main = (): void => {
   }
   write(generate(readSpec("marpower.json"), readSpec("thrs-control.json")));
   // Format like the rest of the code, so a regeneration only differs where the Specs do.
-  execSync(`pnpm eslint --fix ${DEFINITIONS_OUTPUT} ${QUERIES_OUTPUT}`, {
+  const outputs = `${DEFINITIONS_OUTPUT} ${QUERIES_OUTPUT}`;
+  execSync(`pnpm oxlint --fix ${outputs} && pnpm eslint --fix ${outputs}`, {
     cwd: ZERO_UI,
     stdio: "inherit",
   });

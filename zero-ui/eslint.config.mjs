@@ -1,9 +1,11 @@
 import pluginJs from "@eslint/js";
 import vueConfigPrettier from "@vue/eslint-config-prettier";
 import vueConfigTypescript from "@vue/eslint-config-typescript";
+import oxlint from "eslint-plugin-oxlint";
 import prettier from "eslint-plugin-prettier/recommended";
 import pluginVue from "eslint-plugin-vue";
 import globals from "globals";
+import path from "node:path";
 import tseslint from "typescript-eslint";
 
 /** @type {import('eslint').Linter.Config[]} */
@@ -16,31 +18,10 @@ export default [
   pluginJs.configs.recommended,
   {
     rules: {
-      "no-unused-vars": [
-        "warn",
-        {
-          argsIgnorePattern: "^_",
-          varsIgnorePattern: "^_",
-          caughtErrorsIgnorePattern: "^_",
-        },
-      ],
       "no-undef": "off",
     },
   },
   ...tseslint.configs.recommended,
-  {
-    rules: {
-      "@typescript-eslint/no-unused-vars": [
-        "warn",
-        {
-          argsIgnorePattern: "^_",
-          varsIgnorePattern: "^_",
-          caughtErrorsIgnorePattern: "^_",
-        },
-      ],
-      "@typescript-eslint/no-explicit-any": "warn",
-    },
-  },
   ...pluginVue.configs["flat/recommended"],
   {
     files: ["**/*.{js,mjs,cjs,ts,vue}"],
@@ -55,18 +36,6 @@ export default [
       "vue/multi-word-component-names": "off",
       "vue/require-default-prop": "off",
       "@typescript-eslint/no-require-imports": "off",
-      // Folders resolve to their index file, so import the folder itself.
-      "no-restricted-imports": [
-        "error",
-        {
-          patterns: [
-            {
-              regex: "/index\\.(ts|js)$",
-              message: "Import the folder instead of its index file.",
-            },
-          ],
-        },
-      ],
     },
   },
   {
@@ -94,4 +63,20 @@ export default [
   },
   // prettier
   prettier,
+  // oxlint runs the rules in .oxlintrc.json; this turns them off in ESLint.
+  ...(await oxlint.buildFromConfigFile(path.join(import.meta.dirname, ".oxlintrc.json"))),
+  {
+    // oxlint cannot see what a .vue template uses, so ESLint keeps this rule for .vue files.
+    files: ["**/*.vue"],
+    rules: {
+      "@typescript-eslint/no-unused-vars": [
+        "warn",
+        {
+          argsIgnorePattern: "^_",
+          varsIgnorePattern: "^_",
+          caughtErrorsIgnorePattern: "^_",
+        },
+      ],
+    },
+  },
 ];
