@@ -97,6 +97,24 @@
       "seaWaterTemperature": "S.W. Temp.",
       "barometricPressure": "Barometric pressure",
       "outsideAirTemperature": "Outside air temp."
+    },
+    "shipPower": {
+      "couplingsLabel": "Ring couplings",
+      "couplings": {
+        "bow": "Bow",
+        "portFwd": "Port forward",
+        "portMid": "Port amidships",
+        "portAft": "Port aft",
+        "stern": "Stern",
+        "starboardAft": "Starboard aft",
+        "starboardMid": "Starboard amidships",
+        "starboardFwd": "Starboard forward"
+      },
+      "couplingStates": {
+        "closed": "closed",
+        "open": "open",
+        "unknown": "unknown"
+      }
     }
   }
 }

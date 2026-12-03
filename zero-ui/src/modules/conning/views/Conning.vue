@@ -24,6 +24,7 @@ import {
   RING_COUPLINGS,
   RING_SEGMENT_LABELS,
   RingCoupling,
+  RingCouplingStatus,
   ShipHull,
   ShipPower,
   ShipPowerDrawing,
@@ -32,6 +33,7 @@ import {
 import { THRUSTERS, ThrusterReadings } from "../components/thrusters";
 
 const t = tScoped("conning.sections");
+const tShipPower = tScoped("conning.shipPower");
 
 /** In demo mode, or at `/conning?demo`, the page shows changing demo values instead of placeholders. */
 const isDemo = useDemoMode();
@@ -92,6 +94,18 @@ const DataProvider = computed(() => (isDemo.value ? ConningDemoProvider : MockPr
           <PowerRing />
           <ShipHull />
         </ShipPowerDrawing>
+        <ul
+          class="sr-only"
+          :aria-label="tShipPower('couplingsLabel')"
+        >
+          <SensorValue
+            v-for="{ coupling, source } in RING_COUPLINGS"
+            :key="coupling"
+            :source="source"
+          >
+            <RingCouplingStatus :coupling="coupling" />
+          </SensorValue>
+        </ul>
         <ShipPowerLabel
           v-for="{ label, x, y } in RING_SEGMENT_LABELS"
           :key="label"

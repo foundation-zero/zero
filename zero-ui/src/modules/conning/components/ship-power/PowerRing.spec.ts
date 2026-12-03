@@ -1,9 +1,11 @@
+import i18n from "@/i18n";
 import { DerivedValue } from "@/modules/thrapp/mimics/providers";
 import { mount } from "@vue/test-utils";
 import { describe, expect, test } from "vitest";
 import { h } from "vue";
 import PowerRing from "./PowerRing.vue";
 import RingCoupling from "./RingCoupling.vue";
+import RingCouplingStatus from "./RingCouplingStatus.vue";
 import { POWER_RING } from "./ship-power.consts";
 
 const mountCoupling = (closed: boolean | undefined, orientation: "vertical" | "horizontal") =>
@@ -50,5 +52,23 @@ describe("RingCoupling", () => {
     expect(mountCoupling(true, "horizontal").get("g").attributes("transform")).toMatch(
       /rotate\(90\)/,
     );
+  });
+});
+
+describe("RingCouplingStatus", () => {
+  test.each([
+    [true, "Port amidships: closed"],
+    [false, "Port amidships: open"],
+    [undefined, "Port amidships: unknown"],
+  ])("tells screen readers a coupling whose value is %s as %s", (closed, text) => {
+    const wrapper = mount(
+      () =>
+        h("ul", [
+          h(DerivedValue, { value: closed }, () => h(RingCouplingStatus, { coupling: "portMid" })),
+        ]),
+      { global: { plugins: [i18n] } },
+    );
+
+    expect(wrapper.get("li").text()).toBe(text);
   });
 });

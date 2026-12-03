@@ -1,6 +1,7 @@
 export * from "./hull";
 export { default as PowerRing } from "./PowerRing.vue";
 export { default as RingCoupling } from "./RingCoupling.vue";
+export { default as RingCouplingStatus } from "./RingCouplingStatus.vue";
 export * from "./ship-power.consts";
 export * from "./ship-power.types";
 export * from "./ship-power.utils";

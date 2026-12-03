@@ -1,8 +1,8 @@
 <script setup lang="ts">
-import { getFieldValue } from "@/modules/thrapp/mimics/providers";
 import { computed } from "vue";
 import { RING_COUPLING as shape } from "./ship-power.consts";
-import type { RingCouplingPlace, RingCouplingState } from "./ship-power.types";
+import type { RingCouplingPlace } from "./ship-power.types";
+import { useRingCouplingState } from "./ship-power.utils";
 
 /**
  * A coupling in the ring, its top left corner at `x`, `y`: lit with its blade across its contacts
@@ -11,12 +11,7 @@ import type { RingCouplingPlace, RingCouplingState } from "./ship-power.types";
  */
 const props = defineProps<Pick<RingCouplingPlace, "x" | "y" | "orientation">>();
 
-const closed = getFieldValue<boolean>();
-const state = computed<RingCouplingState>(() => {
-  if (closed.value === true) return "closed";
-  if (closed.value === false) return "open";
-  return "unknown";
-});
+const state = useRingCouplingState();
 const bladeX = computed(() => (state.value === "closed" ? shape.centre : shape.openBlade));
 
 /** Couplings across the bow and the stern are the upright drawing turned on its side. */
