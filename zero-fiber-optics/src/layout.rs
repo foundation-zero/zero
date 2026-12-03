@@ -54,7 +54,7 @@ pub fn packet_payload(
             let value = match &var.value {
                 VariableValue::Number(v) => {
                     let n = Number::from_f64(*v).ok_or_else(|| {
-                        anyhow::anyhow!("non-finite numeric value for '{}': {}", key, v)
+                        anyhow::anyhow!("non-finite numeric value for '{key}': {v}")
                     })?;
                     Value::Number(n)
                 }
@@ -94,7 +94,7 @@ impl Layout {
     pub fn key<'a>(&'a self, name: &str) -> &'a str {
         self.keys
             .get(name)
-            .unwrap_or_else(|| panic!("missing key '{}' in layout", name))
+            .unwrap_or_else(|| panic!("missing key '{name}' in layout"))
             .as_str()
     }
 }

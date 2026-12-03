@@ -31,6 +31,10 @@ pub struct Var {
     #[serde(rename = "@num")]
     pub num: Option<u32>,
     #[serde(rename = "@type")]
+    #[expect(
+        clippy::struct_field_names,
+        reason = "`type` is a keyword and var_type names the XML attribute"
+    )]
     pub var_type: String,
     #[serde(rename = "@units")]
     pub units: Option<String>,

@@ -6,3 +6,6 @@ publish = false
 
 [dependencies]
 log = "0.4"
+
+[lints.clippy]
+pedantic = { level = "warn", priority = -1 }

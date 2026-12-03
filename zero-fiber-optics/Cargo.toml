@@ -23,3 +23,7 @@ zero-readiness = { path = "../packages/rust/zero-readiness" }
 
 [dev-dependencies]
 tokio = { version = "=1.54.1", features = ["full", "test-util"] }
+
+[lints.clippy]
+pedantic = { level = "warn", priority = -1 }
+doc_markdown = "allow"
