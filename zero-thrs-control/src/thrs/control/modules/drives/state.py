@@ -1,6 +1,6 @@
 from typing import Annotated, Self
 
-from pydantic import model_validator
+from pydantic import Field, model_validator
 
 from thrs.control.modules.drives.io import DrivesControlValues
 from thrs.control.state import ControlMode, ControlState
@@ -47,14 +47,57 @@ class DrivesControlMode(ControlMode):
 
 
 class DrivesParameters(ThrsValues):
-    shorepower_maximum_supply_temperature: Celsius = 35
-    propulsion_maximum_supply_temperature: Celsius = 60
-    shorepower_recovery_temperature: Celsius = 30
-    propulsion_recovery_temperature: Celsius = 50
-    shorepower_flow_setpoint: LMin = 20
-    shorepower_minimum_flow: LMin = 1
-    propulsion_drives_flow_setpoint: LMin = 30
-    cooldown_temperature_difference: DeltaT = 1
+    shorepower_maximum_supply_temperature: Annotated[
+        Celsius,
+        Field(
+            description="Highest supply temperature while shore power is on, also while a pod runs. Above it, the water is cooled with seawater. The shore power converters need their supply below 35 °C.",
+            le=35,
+        ),
+    ] = 35
+    propulsion_maximum_supply_temperature: Annotated[
+        Celsius,
+        Field(
+            description="Highest supply temperature with only the pods on. Above it, the water is cooled with seawater. The drives need their supply below 65 °C.",
+            le=65,
+        ),
+    ] = 60
+    shorepower_recovery_temperature: Annotated[
+        Celsius,
+        Field(
+            description="While shore power is on, the PID setpoint for the water going to the DHW exchanger. Must be below the shore power maximum supply temperature.",
+        ),
+    ] = 30
+    propulsion_recovery_temperature: Annotated[
+        Celsius,
+        Field(
+            description="With only the pods on, the PID setpoint for the water going to the DHW exchanger. Must be below the propulsion maximum supply temperature.",
+        ),
+    ] = 50
+    shorepower_flow_setpoint: Annotated[
+        LMin,
+        Field(
+            description="Total flow the pump aims for through the shore power converters when only shore power is active.",
+            ge=0,
+        ),
+    ] = 20
+    shorepower_minimum_flow: Annotated[
+        LMin,
+        Field(
+            description="Flow below which the pump will run at minimum speed, since the converters will have closed their valves.",
+            ge=0,
+        ),
+    ] = 1
+    propulsion_drives_flow_setpoint: Annotated[
+        LMin,
+        Field(description="Flow through the two drives of each pod.", ge=0),
+    ] = 30
+    cooldown_temperature_difference: Annotated[
+        DeltaT,
+        Field(
+            description="Difference between a drive's return and its supply below which cooldown stops.",
+            gt=0,
+        ),
+    ] = 1
     pump_tuning: Tuning = (0.01, 0.001, 0)
     recovery_mix_tuning: Tuning = (-0.1, -0.0005, 0)
     heat_dump_tuning: Tuning = (0.05, 0.01, 0)

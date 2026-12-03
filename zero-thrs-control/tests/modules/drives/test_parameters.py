@@ -28,3 +28,19 @@ def test_the_propulsion_recovery_temperature_must_be_below_its_maximum_supply(
             propulsion_maximum_supply_temperature=60,
             propulsion_recovery_temperature=recovery_temperature,
         )
+
+
+@pytest.mark.parametrize(
+    ("parameter", "value"),
+    [
+        ("shorepower_maximum_supply_temperature", 35.5),
+        ("propulsion_maximum_supply_temperature", 65.5),
+        ("shorepower_flow_setpoint", -1),
+        ("shorepower_minimum_flow", -1),
+        ("propulsion_drives_flow_setpoint", -1),
+        ("cooldown_temperature_difference", 0),
+    ],
+)
+def test_a_parameter_outside_its_bounds_is_rejected(parameter: str, value: float):
+    with pytest.raises(ValidationError, match=parameter):
+        DrivesParameters.model_validate({parameter: value})
