@@ -91,6 +91,10 @@ impl Layout {
 
     /// Return the key borrowed from this layout.
     /// Panics if the name does not exist in the layout.
+    #[expect(
+        clippy::panic,
+        reason = "the layout is built from the port whose names are looked up"
+    )]
     pub fn key<'a>(&'a self, name: &str) -> &'a str {
         self.keys
             .get(name)

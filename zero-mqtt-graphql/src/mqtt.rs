@@ -306,7 +306,10 @@ fn is_permanent(error: &ConnectionError) -> bool {
 /// Generate a unique suffix for the MQTT client ID from full-precision
 /// wall-clock nanoseconds, so concurrent instances and rapid restarts do not
 /// collide (brokers disconnect clients sharing an ID).
-#[allow(clippy::cast_possible_truncation)]
+#[expect(
+    clippy::cast_possible_truncation,
+    reason = "the low 64 bits of the nanoseconds are the ones that differ"
+)]
 fn rand_u64() -> u64 {
     use std::time::{SystemTime, UNIX_EPOCH};
     let nanos = SystemTime::now()
