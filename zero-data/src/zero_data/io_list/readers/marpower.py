@@ -38,11 +38,10 @@ class MarpowerReader(ReaderBase):
                 last_main_header = col[0].value
 
             headers = [
-                header
+                MarpowerReader.convert_value(header)
                 for header in [last_main_header, col[1].value]
-                if header is not None
             ]
-            yield " ".join(headers)
+            yield " ".join(header for header in headers if header is not None)
 
     @staticmethod
     def _normalize_marpower_io_list(df: pl.DataFrame):
