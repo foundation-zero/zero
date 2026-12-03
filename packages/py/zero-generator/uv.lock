@@ -105,7 +105,7 @@ requires-dist = [
 [package.metadata.requires-dev]
 dev = [
     { name = "pyrefly", specifier = "~=1.5" },
-    { name = "ruff", specifier = ">=0.9.5,<1.0.0" },
+    { name = "ruff", specifier = "~=0.17.6" },
 ]
 test = [
     { name = "pytest", specifier = ">=9.2.0,<9.3.0" },

@@ -554,7 +554,7 @@ provides-extras = ["tui"]
 [package.metadata.requires-dev]
 dev = [
     { name = "pyrefly", specifier = "~=1.5" },
-    { name = "ruff", specifier = ">=0.17.2,<0.18" },
+    { name = "ruff", specifier = "~=0.17.6" },
 ]
 test = [
     { name = "pytest", specifier = "~=9.2.0" },
@@ -600,7 +600,7 @@ dev = [
     { name = "fastexcel", specifier = ">=0.22,<0.23" },
     { name = "polars", specifier = ">=2.0.0,<3" },
     { name = "pyrefly", specifier = "~=1.5" },
-    { name = "ruff", specifier = ">=0.17.2,<0.18" },
+    { name = "ruff", specifier = "~=0.17.6" },
     { name = "zero-modbus-bridge", extras = ["tui"], editable = "../packages/py/zero-modbus-bridge" },
 ]
 test = [

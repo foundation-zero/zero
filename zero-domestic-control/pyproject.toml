@@ -28,7 +28,7 @@ dynamic = ["version"]
 domestic_control = "domestic_control.__main__:run"
 
 [dependency-groups]
-dev = ["ruff>=0.17.2,<0.18", "python-dotenv>=1.1.0,<2", "pyrefly~=1.5"]
+dev = ["ruff~=0.17.6", "python-dotenv>=1.1.0,<2", "pyrefly~=1.5"]
 test = [
     "httpx>=0.29,<0.30",
     "pytest~=9.2.0",
@@ -96,6 +96,8 @@ exclude_also = [
 
 [tool.ruff]
 fix = true
+# Generated pyModbusTCP stubs, not edited by hand
+extend-exclude = ["typings"]
 
 [tool.ruff.lint]
 select = ["E4", "E7", "E9", "F", "W", "I"]
