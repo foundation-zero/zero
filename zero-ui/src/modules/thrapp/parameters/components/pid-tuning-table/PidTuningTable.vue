@@ -8,12 +8,11 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import { tScoped } from "@/modules/common/lib/utils";
-import type { TupleIndices } from "@/modules/common/types";
+import type { PID, TupleIndices } from "@/modules/common/types";
 import { FieldEditor } from "@/modules/thrapp/mimics/editors";
 import { ControllerStateValue, ParameterValueForm } from "@/modules/thrapp/mimics/providers";
 import { FieldRenderer } from "@/modules/thrapp/mimics/renderers";
 import type { PidControllerTuning } from "@/modules/thrapp/parameters";
-import type { PID } from "@/modules/common/types";
 import { computed } from "vue";
 
 const t = tScoped("thrapp.parameters.pid");

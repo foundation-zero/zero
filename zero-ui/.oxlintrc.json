@@ -3,7 +3,10 @@
   "plugins": [
     "typescript",
     "vue",
-    "unicorn"
+    "unicorn",
+    "oxc",
+    "vitest",
+    "import"
   ],
   "categories": {
     "correctness": "error"
@@ -174,7 +177,11 @@
       }
     ],
     "typescript/no-redundant-type-constituents": "off",
-    "typescript/unbound-method": "off"
+    "typescript/unbound-method": "off",
+    "import/no-duplicates": "error",
+    "vitest/no-disabled-tests": "off",
+    "vitest/warn-todo": "off",
+    "vitest/require-mock-type-parameters": "off"
   },
   "overrides": [
     {
