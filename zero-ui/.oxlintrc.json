@@ -131,7 +131,7 @@
       {
         "patterns": [
           {
-            "regex": "/index\\.(ts|js)$",
+            "regex": "/index(\\.(ts|js))?$",
             "message": "Import the folder instead of its index file."
           }
         ]

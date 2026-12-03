@@ -1,11 +1,7 @@
 <script setup lang="ts">
 import { MimicComponentBaseProps } from "..";
 import MimicComponent from "../MimicComponent.vue";
-import {
-  AIR_TRAP_VESSEL_BASE_ORIENTATION,
-  AIR_TRAP_VESSEL_HEIGHT,
-  AIR_TRAP_VESSEL_WIDTH,
-} from "./index";
+import { AIR_TRAP_VESSEL_BASE_ORIENTATION, AIR_TRAP_VESSEL_HEIGHT, AIR_TRAP_VESSEL_WIDTH } from ".";
 
 withDefaults(defineProps<MimicComponentBaseProps>(), {
   orientation: () => AIR_TRAP_VESSEL_BASE_ORIENTATION,
