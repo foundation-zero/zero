@@ -21,7 +21,6 @@ import { useAtpxGauges } from "../lib/atpx.utils";
 import { PvtGroupModes } from "../components/pvt";
 import {
   PowerRing,
-  RING_COUPLING_SOURCES,
   RING_COUPLINGS,
   RING_SEGMENT_LABELS,
   RingCoupling,
@@ -83,15 +82,15 @@ const DataProvider = computed(() => (isDemo.value ? ConningDemoProvider : MockPr
         :aria-label="t('ship')"
       >
         <ShipPowerDrawing>
-          <PowerRing />
-          <ShipHull />
           <SensorValue
-            v-for="place in RING_COUPLINGS"
-            :key="place.coupling"
-            :source="RING_COUPLING_SOURCES[place.coupling]"
+            v-for="{ coupling, source, ...place } in RING_COUPLINGS"
+            :key="coupling"
+            :source="source"
           >
             <RingCoupling v-bind="place" />
           </SensorValue>
+          <PowerRing />
+          <ShipHull />
         </ShipPowerDrawing>
         <ShipPowerLabel
           v-for="{ label, x, y } in RING_SEGMENT_LABELS"

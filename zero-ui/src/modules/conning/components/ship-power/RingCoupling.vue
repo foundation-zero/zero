@@ -2,17 +2,17 @@
 import { getFieldValue } from "@/modules/thrapp/mimics/providers";
 import { computed } from "vue";
 import { RING_COUPLING as shape } from "./ship-power.consts";
-import type { RingCouplingPlace } from "./ship-power.types";
+import type { RingCouplingPlace, RingCouplingState } from "./ship-power.types";
 
 /**
  * A coupling in the ring, its top left corner at `x`, `y`: lit with its blade across its contacts
  * when closed, plain with its blade swung aside when open, and dimmed without its blade when its
  * state isn't known. Reads the value of the `SensorValue` around it: true when closed.
  */
-const props = defineProps<RingCouplingPlace>();
+const props = defineProps<Pick<RingCouplingPlace, "x" | "y" | "orientation">>();
 
 const closed = getFieldValue<boolean>();
-const state = computed(() => {
+const state = computed<RingCouplingState>(() => {
   if (closed.value === true) return "closed";
   if (closed.value === false) return "open";
   return "unknown";
@@ -30,7 +30,6 @@ const transform = computed(() =>
 <template>
   <g
     :transform="transform"
-    :data-coupling="props.coupling"
     :data-state="state"
     class="group"
   >

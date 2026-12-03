@@ -9,9 +9,7 @@ import { POWER_RING } from "./ship-power.consts";
 const mountCoupling = (closed: boolean | undefined, orientation: "vertical" | "horizontal") =>
   mount(() =>
     h("svg", [
-      h(DerivedValue, { value: closed }, () =>
-        h(RingCoupling, { coupling: "bow", x: 10, y: 20, orientation }),
-      ),
+      h(DerivedValue, { value: closed }, () => h(RingCoupling, { x: 10, y: 20, orientation })),
     ]),
   );
 

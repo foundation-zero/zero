@@ -1,7 +1,7 @@
 import { getField } from "@/modules/thrapp/mimics/providers";
 import { SensorComponentType } from "@/modules/thrapp/types/thrs";
 import { demoState, withDemo } from "../../lib/demo.utils";
-import type { RingCouplingName, RingCouplingPlace } from "./ship-power.types";
+import type { RingCouplingPlace } from "./ship-power.types";
 
 /**
  * The Ship Power widget as designed: 591 × 996, the boat seen from above in the middle, the power
@@ -47,19 +47,34 @@ export const POWER_RING = {
 } as const;
 
 /**
+ * Whether a coupling is closed (true) or open (false). Not served yet (ZERO-2782): each coupling has
+ * its own placeholder source. Like the Conning's other placeholders it borrows a THRS sensor field
+ * type, which nothing reads; only its demo value is shown.
+ */
+const couplingSource = (states: boolean[]) =>
+  withDemo(
+    getField(SensorComponentType.Temperature, "thrusters", "placeholder"),
+    demoState(states),
+  );
+
+/** The demo keeps most couplings closed, and opens and closes the two amidships. */
+const alwaysClosed = () => couplingSource([true]);
+const sometimesOpen = () => couplingSource([true, false]);
+
+/**
  * The ring's eight couplings (MDC CPL 01–08 on the single line), named by where they sit, with the
- * top left corner of each at `x`, `y`. Those in the sides stand upright; the two across the bow and
- * the stern lie on their side.
+ * top left corner of each at `x`, `y` and its state's `source`. Those in the sides stand upright;
+ * the two across the bow and the stern lie on their side.
  */
 export const RING_COUPLINGS = [
-  { coupling: "bow", x: 258, y: 0, orientation: "horizontal" },
-  { coupling: "portFwd", x: 62, y: 260.1, orientation: "vertical" },
-  { coupling: "portMid", x: 62, y: 477.72, orientation: "vertical" },
-  { coupling: "portAft", x: 62, y: 645.26, orientation: "vertical" },
-  { coupling: "stern", x: 258, y: 860.89, orientation: "horizontal" },
-  { coupling: "starboardAft", x: 488, y: 645.26, orientation: "vertical" },
-  { coupling: "starboardMid", x: 488, y: 478.37, orientation: "vertical" },
-  { coupling: "starboardFwd", x: 488, y: 258.11, orientation: "vertical" },
+  { coupling: "bow", x: 258, y: 0, orientation: "horizontal", source: alwaysClosed() },
+  { coupling: "portFwd", x: 62, y: 260.1, orientation: "vertical", source: alwaysClosed() },
+  { coupling: "portMid", x: 62, y: 477.72, orientation: "vertical", source: sometimesOpen() },
+  { coupling: "portAft", x: 62, y: 645.26, orientation: "vertical", source: alwaysClosed() },
+  { coupling: "stern", x: 258, y: 860.89, orientation: "horizontal", source: alwaysClosed() },
+  { coupling: "starboardAft", x: 488, y: 645.26, orientation: "vertical", source: alwaysClosed() },
+  { coupling: "starboardMid", x: 488, y: 478.37, orientation: "vertical", source: sometimesOpen() },
+  { coupling: "starboardFwd", x: 488, y: 258.11, orientation: "vertical", source: alwaysClosed() },
 ] as const satisfies readonly RingCouplingPlace[];
 
 /** A coupling drawn upright: 40.78 × 79.65, its contacts on the vertical centre line. */
@@ -82,27 +97,3 @@ export const RING_SEGMENT_LABELS = [
   { label: "PO2", x: 99.55, y: 864.63 },
   { label: "PO3", x: 463.04, y: 865.87 },
 ] as const;
-
-/**
- * Whether each coupling is closed (true) or open (false). Not served yet (ZERO-2782): each has its
- * own placeholder source, with a demo value that closes most of them.
- */
-const couplingPlaceholder = () =>
-  withDemo(
-    getField(SensorComponentType.Temperature, "thrusters", "placeholder"),
-    demoState([true, true, true, false]),
-  );
-
-export const RING_COUPLING_SOURCES: Record<
-  RingCouplingName,
-  ReturnType<typeof couplingPlaceholder>
-> = {
-  bow: couplingPlaceholder(),
-  portFwd: couplingPlaceholder(),
-  portMid: couplingPlaceholder(),
-  portAft: couplingPlaceholder(),
-  stern: couplingPlaceholder(),
-  starboardAft: couplingPlaceholder(),
-  starboardMid: couplingPlaceholder(),
-  starboardFwd: couplingPlaceholder(),
-};
