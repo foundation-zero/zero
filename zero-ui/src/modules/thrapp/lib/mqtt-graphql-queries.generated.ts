@@ -1119,19 +1119,20 @@ fragment DcParameters on Query {
       dc {
         parameters {
           brightloopFlowSetpoint
-          brightloopReturnTemperature
           brightloopsAftMixTuning
           brightloopsAftPumpTuning
           brightloopsFwdMixTuning
           brightloopsFwdPumpTuning
+          converterRunOn
           heatDumpTuning
+          idleMixPosition
           maximumSupplyTemperature
           recoveryMixTuning
           recoveryTemperature
           ugridFlowSetpoint
-          ugridReturnTemperature
           ugridsMixTuning
           ugridsPumpTuning
+          warmupTemperature
         }
       }
     }
