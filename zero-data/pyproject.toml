@@ -148,7 +148,6 @@ ignore = [
   "BLE001",  # Fixed in a follow-up PR
   "DTZ005",  # Fixed in a follow-up PR
   "EXE002",  # Fixed in a follow-up PR
-  "LOG015",  # Fixed in a follow-up PR
   "N803",    # Fixed in a follow-up PR
   "N806",    # Fixed in a follow-up PR
   "N818",    # Fixed in a follow-up PR

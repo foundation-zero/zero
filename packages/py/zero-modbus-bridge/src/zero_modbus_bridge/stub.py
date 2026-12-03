@@ -11,6 +11,8 @@ from zero_modbus_bridge.bit_ops import float_to_lsw_registers, lsw_registers_to_
 from zero_modbus_bridge.io import ModbusField, ModbusTopic, extract_modbus_fields
 from zero_modbus_bridge.settings import ModbusSettings
 
+logger = logging.getLogger(__name__)
+
 
 def _resolve_register(field: ModbusField, start: int) -> int:
     if field.offset is not None:
@@ -123,7 +125,7 @@ class MultiUnitDataHandler(DataHandler):
     ) -> DataHandler.Return:
         unit_id = srv_info.recv_frame.mbap.unit_id
         if unit_id not in self.data:
-            logging.warning("Unit ID %s not found", unit_id)
+            logger.warning("Unit ID %s not found", unit_id)
             return DataHandler.Return(exp_code=EXP_SLAVE_DEVICE_FAILURE)
         if count == 2 and unit_id in self._float_registers:
             float_regs = self._float_registers[unit_id]
@@ -131,7 +133,7 @@ class MultiUnitDataHandler(DataHandler):
                 return DataHandler.Return(EXP_NONE, data=float_regs[address])
         unit_registers = self.data[unit_id]
         if address not in unit_registers:
-            logging.warning("Address %s not found for unit %s", address, unit_id)
+            logger.warning("Address %s not found for unit %s", address, unit_id)
             return DataHandler.Return(exp_code=EXP_SLAVE_DEVICE_FAILURE)
 
         registers = range(address, address + count)
@@ -140,7 +142,7 @@ class MultiUnitDataHandler(DataHandler):
             None,
         )
         if missing_register is not None:
-            logging.warning(
+            logger.warning(
                 "Address %s not found for unit %s", missing_register, unit_id
             )
             return DataHandler.Return(exp_code=EXP_SLAVE_DEVICE_FAILURE)
@@ -159,10 +161,10 @@ class MultiUnitDataHandler(DataHandler):
         """
         unit_id = srv_info.recv_frame.mbap.unit_id
         if unit_id not in self.data:
-            logging.warning("Unit ID %s not found", unit_id)
+            logger.warning("Unit ID %s not found", unit_id)
             return DataHandler.Return(exp_code=EXP_SLAVE_DEVICE_FAILURE)
         for register, value in enumerate(words_l, start=address):
-            logging.info("Unit %s: register %s set to %s", unit_id, register, value)
+            logger.info("Unit %s: register %s set to %s", unit_id, register, value)
             self.data[unit_id][register] = value
         written = range(address, address + len(words_l))
         for start, pair in self._float_registers[unit_id].items():
@@ -176,11 +178,11 @@ class MultiUnitDataHandler(DataHandler):
     ) -> DataHandler.Return:
         unit_id = srv_info.recv_frame.mbap.unit_id
         if unit_id not in self._coils:
-            logging.warning("Unit ID %s not found for coils", unit_id)
+            logger.warning("Unit ID %s not found for coils", unit_id)
             return DataHandler.Return(exp_code=EXP_SLAVE_DEVICE_FAILURE)
         coil_map = self._coils[unit_id]
         if address not in coil_map:
-            logging.warning("Coil address %s not found for unit %s", address, unit_id)
+            logger.warning("Coil address %s not found for unit %s", address, unit_id)
             return DataHandler.Return(exp_code=EXP_SLAVE_DEVICE_FAILURE)
 
         registers = range(address, address + count)
@@ -189,7 +191,7 @@ class MultiUnitDataHandler(DataHandler):
             None,
         )
         if missing_register is not None:
-            logging.warning(
+            logger.warning(
                 "Coil address %s not found for unit %s", missing_register, unit_id
             )
             return DataHandler.Return(exp_code=EXP_SLAVE_DEVICE_FAILURE)

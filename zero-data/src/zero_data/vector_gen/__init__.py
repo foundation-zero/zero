@@ -32,4 +32,4 @@ def generate_vector(cache_dir: Path | None = None) -> None:
         generator = vector_generator_class(vector_path)
         generator.generate(io_result)
 
-    logging.info("Vector generation complete")
+    logger.info("Vector generation complete")
