@@ -24,14 +24,12 @@ const getPosition = (val: number) =>
     ((delegatedProps.value.max ?? 1) - (delegatedProps.value.min ?? 0))) *
   100;
 
-const stepPositions = computed(() =>
-  !delegatedProps.value.steps
-    ? []
-    : new Array(delegatedProps.value.steps - 1)
-        .fill(100 / delegatedProps.value.steps)
-        .map((offset, i) => offset + offset * i)
-        .map(getPosition),
-);
+const stepPositions = computed(() => {
+  const { steps } = delegatedProps.value;
+  if (!steps) return [];
+  const offset = 100 / steps;
+  return Array.from({ length: steps - 1 }, (_, i) => offset + offset * i).map(getPosition);
+});
 </script>
 
 <template>
