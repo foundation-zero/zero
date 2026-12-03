@@ -1,8 +1,8 @@
 import { getFieldValue } from "@/modules/thrapp/mimics/providers";
 import type { ThrusterMode } from "@/modules/thrapp/types/thrs";
 import { createContext } from "reka-ui";
-import { computed, type ComputedRef } from "vue";
-import { THRUSTER_DIAL, THRUSTER_DIAL_TONES } from "./thruster.consts";
+import { computed, type ComputedRef, type Ref } from "vue";
+import { PROPELLER_HALF_TURNS, THRUSTER_DIAL, THRUSTER_DIAL_TONES } from "./thruster.consts";
 import type { ThrusterDialTone } from "./thruster.types";
 
 /** A field value as a thruster mode, or undefined when it isn't one. */
@@ -33,8 +33,25 @@ export function toDialPercent(units: number): string {
   return `${(units / THRUSTER_DIAL.box) * 100}%`;
 }
 
-type ThrusterDialContext = { tone: ComputedRef<ThrusterDialTone> };
+/**
+ * How long a thruster's propeller takes for half a turn at a `level` of its power, in seconds: the
+ * more power, the faster, in steps so a running animation only changes speed now and then. None
+ * while the thruster has no power.
+ */
+export function getPropellerHalfTurn(level: number): number | undefined {
+  if (level <= 0) return undefined;
+  const step = Math.min(
+    Math.floor(level * PROPELLER_HALF_TURNS.length),
+    PROPELLER_HALF_TURNS.length - 1,
+  );
+  return PROPELLER_HALF_TURNS[step];
+}
 
-/** A dial tells its fill and pod the colours of its thruster's mode, so the mode is read once. */
+type ThrusterDialContext = { tone: ComputedRef<ThrusterDialTone>; maxPower: Ref<number> };
+
+/**
+ * A dial tells its fill and pod the colours of its thruster's mode and the most power it can
+ * reach, so both are set once, on the dial.
+ */
 export const [injectThrusterDialContext, provideThrusterDialContext] =
   createContext<ThrusterDialContext>("ThrusterDial");

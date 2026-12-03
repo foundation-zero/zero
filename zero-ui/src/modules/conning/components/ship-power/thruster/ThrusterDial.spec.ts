@@ -7,7 +7,7 @@ import { describe, expect, test } from "vitest";
 import { h } from "vue";
 import { demoNumber, withDemo } from "../../../lib/demo.utils";
 import ConningDemoProvider from "../../demo-provider/ConningDemoProvider.vue";
-import { getThrusterLevel, toThrusterMode } from "./thruster.utils";
+import { getPropellerHalfTurn, getThrusterLevel, toThrusterMode } from "./thruster.utils";
 import ThrusterDial from "./ThrusterDial.vue";
 import ThrusterDialAzimuth from "./ThrusterDialAzimuth.vue";
 import ThrusterDialDisc from "./ThrusterDialDisc.vue";
@@ -26,16 +26,16 @@ const mountDial = (mode?: ThrusterMode, azimuthSource = azimuth) =>
     () =>
       h(ConningDemoProvider, () =>
         h(DerivedValue, { value: mode }, () =>
-          h(ThrusterDial, { x: 10, y: 20 }, () => [
+          h(ThrusterDial, { x: 10, y: 20, maxPower: 400e3 }, () => [
             h(ThrusterDialDisc, () => [
-              h(SensorValue, { source: power }, () => h(ThrusterDialFill, { maxPower: 400e3 })),
+              h(SensorValue, { source: power }, () => h(ThrusterDialFill)),
               h(SensorValue, { source: azimuthSource }, () =>
                 h(ThrusterDialAzimuth, () =>
                   h(FieldRenderer.Number, { formatOptions: { maximumFractionDigits: 0 } }),
                 ),
               ),
             ]),
-            h(SensorValue, { source: azimuthSource }, () => h(ThrusterDialPod)),
+            h(SensorValue, { source: azimuthSource }, () => h(ThrusterDialPod, { power: 100e3 })),
           ]),
         ),
       ),
@@ -98,6 +98,16 @@ describe("ThrusterDial", () => {
     expect((fill(ThrusterMode.Propulsion).element as HTMLElement).style.height).toBe("25%");
   });
 
+  test("turns its propeller faster the more power the thruster has", () => {
+    const propeller = mountDial(ThrusterMode.Propulsion).get(".thruster-dial-pod--spinning");
+
+    expect((propeller.element as HTMLElement).style.animationDuration).toBe("0.85s");
+  });
+
+  test("keeps the propeller still while the thruster is off", () => {
+    expect(mountDial(ThrusterMode.Off).find(".thruster-dial-pod--spinning").exists()).toBe(false);
+  });
+
   test("shows no pod or degree ring while the azimuth is unknown", () => {
     const dial = mountDial(ThrusterMode.Propulsion, placeholder());
 
@@ -112,6 +122,16 @@ describe("getThrusterLevel", () => {
     expect(getThrusterLevel(-100e3, 400e3)).toBe(0.25);
     expect(getThrusterLevel(500e3, 400e3)).toBe(1);
     expect(getThrusterLevel(undefined, 400e3)).toBe(0);
+  });
+});
+
+describe("getPropellerHalfTurn", () => {
+  test("is shorter the more power, in five steps, and none without power", () => {
+    expect(getPropellerHalfTurn(0)).toBeUndefined();
+    expect(getPropellerHalfTurn(0.1)).toBe(1.2);
+    expect(getPropellerHalfTurn(0.25)).toBe(0.85);
+    expect(getPropellerHalfTurn(0.5)).toBe(0.6);
+    expect(getPropellerHalfTurn(1)).toBe(0.3);
   });
 });
 

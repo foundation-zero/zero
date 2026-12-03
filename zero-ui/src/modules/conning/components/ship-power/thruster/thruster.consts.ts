@@ -156,3 +156,9 @@ export const THRUSTER_DIAL_TONES: Record<ThrusterMode, ThrusterDialTone> = {
   },
   [ThrusterMode.Regeneration]: { pod: "fill-attention", scale: "generation", flow: "charging" },
 };
+
+/**
+ * How long a propeller takes for half a turn, in seconds, from the least power to the most: five
+ * steps, so it speeds up with the power without changing speed at every reading.
+ */
+export const PROPELLER_HALF_TURNS = [1.2, 0.85, 0.6, 0.42, 0.3] as const;

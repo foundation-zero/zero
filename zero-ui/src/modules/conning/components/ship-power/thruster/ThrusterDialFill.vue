@@ -7,15 +7,13 @@ import { getThrusterLevel, injectThrusterDialContext } from "./thruster.utils";
 
 /**
  * The fill of a thruster's disc, rising from the bottom with the power of the `SensorValue` around
- * it, used or regenerated, as a share of `maxPower`, inside the disc's edges, with a sheen sliding
+ * it, used or regenerated, as a share of the dial's `maxPower`, inside the disc's edges, with a sheen sliding
  * up while the thruster regenerates and down while it uses power. Put it in a
  * `ThrusterDialDisc`.
  */
-const props = defineProps<{ maxPower: number }>();
-
-const { tone } = injectThrusterDialContext();
+const { tone, maxPower } = injectThrusterDialContext();
 const power = getFieldValue<number>();
-const level = computed(() => getThrusterLevel(power.value, props.maxPower));
+const level = computed(() => getThrusterLevel(power.value, maxPower.value));
 
 /** How far the edges reach into the disc, as a share of it. */
 const inset = `${((dial.disc.radius - dial.disc.inner) / (dial.disc.radius * 2)) * 100}%`;

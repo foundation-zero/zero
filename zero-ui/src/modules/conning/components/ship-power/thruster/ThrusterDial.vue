@@ -1,19 +1,20 @@
 <script setup lang="ts">
 import { ThrusterMode } from "@/modules/thrapp/types/thrs";
-import { computed } from "vue";
+import { computed, toRef } from "vue";
 import { THRUSTER_DIAL as dial, THRUSTER_DIAL_TONES } from "./thruster.consts";
 import { provideThrusterDialContext, useThrusterMode } from "./thruster.utils";
 
 /**
  * A thruster's dial, its top left corner at `x`, `y`: a rim and ticks round its disc and pod. Reads the
- * thruster's mode from the `SensorValue` around it and colours its fill and pod by it. Name it
- * with an `aria-label`.
+ * thruster's mode from the `SensorValue` around it and colours its fill and pod by it; its fill
+ * and pod show the power as a share of `maxPower`. Name it with an `aria-label`.
  */
-const props = defineProps<{ x: number; y: number }>();
+const props = defineProps<{ x: number; y: number; maxPower: number }>();
 
 const mode = useThrusterMode();
 provideThrusterDialContext({
   tone: computed(() => THRUSTER_DIAL_TONES[mode.value ?? ThrusterMode.Off]),
+  maxPower: toRef(props, "maxPower"),
 });
 </script>
 

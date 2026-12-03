@@ -166,11 +166,12 @@ const DataProvider = computed(() => (isDemo.value ? ConningDemoProvider : MockPr
         >
           <ThrusterDial
             v-bind="dial"
+            :max-power="maxPower"
             :aria-label="t(thruster)"
           >
             <ThrusterDialDisc>
               <SensorValue :source="sources.power">
-                <ThrusterDialFill :max-power="maxPower" />
+                <ThrusterDialFill />
               </SensorValue>
               <SensorValue :source="sources.azimuth">
                 <ThrusterDialAzimuth>
@@ -178,7 +179,14 @@ const DataProvider = computed(() => (isDemo.value ? ConningDemoProvider : MockPr
                 </ThrusterDialAzimuth>
               </SensorValue>
             </ThrusterDialDisc>
-            <SensorValue :source="sources.azimuth"><ThrusterDialPod /></SensorValue>
+            <SensorValue
+              v-slot="{ value: power }"
+              :source="sources.power"
+            >
+              <SensorValue :source="sources.azimuth">
+                <ThrusterDialPod :power="power" />
+              </SensorValue>
+            </SensorValue>
           </ThrusterDial>
         </SensorValue>
         <ShipPowerChip
