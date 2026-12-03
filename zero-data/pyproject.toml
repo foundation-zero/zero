@@ -134,9 +134,6 @@ ignore = [
   "BLE001",  # Fixed in a follow-up PR
   "DTZ005",  # Fixed in a follow-up PR
   "EXE002",  # Fixed in a follow-up PR
-  "N803",    # Fixed in a follow-up PR
-  "N806",    # Fixed in a follow-up PR
-  "N818",    # Fixed in a follow-up PR
   "PLC3002", # Fixed in a follow-up PR
   "PLW1510", # Fixed in a follow-up PR
   "PTH123",  # Fixed in a follow-up PR
@@ -170,6 +167,8 @@ ignore = [
 "notebooks/energy_report.py" = [
   "PLC0415", # marimo cells import inside their function
   "PLR1711", # marimo writes each cell's closing return
+  "N803",    # marimo passes the notebook's constants between cells
+  "N806",    # marimo cells define the notebook's constants
 ]
 
 [tool.dotenv]

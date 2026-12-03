@@ -24,7 +24,7 @@ VectorEvent = dict[str, object]
 VectorRunner = Callable[[list[dict[str, str]]], list[VectorEvent]]
 
 
-class SpecRefused(Exception):
+class SpecRefusedError(Exception):
     pass
 
 
@@ -79,7 +79,7 @@ def read_mapping(path: Path) -> list[MappingRow]:
     with path.open(newline="") as mapping_file:
         reader = csv.DictReader(mapping_file)
         if tuple(reader.fieldnames or ()) != MAPPING_FIELDS:
-            raise SpecRefused(f"{path} must have the columns {MAPPING_FIELDS}")
+            raise SpecRefusedError(f"{path} must have the columns {MAPPING_FIELDS}")
         return [MappingRow.model_validate(row) for row in reader]
 
 
@@ -157,7 +157,7 @@ def build_spec(
         if json.loads(case["message"])["ZzCase"] not in events
     )
     if dropped:
-        raise SpecRefused(f"Vector dropped {len(dropped)} messages: {dropped[:5]}")
+        raise SpecRefusedError(f"Vector dropped {len(dropped)} messages: {dropped[:5]}")
 
     columns: dict[tuple[str, str], dict[str, str]] = {}
     tables: dict[tuple[str, str], tuple[str, str, str]] = {}
@@ -165,7 +165,7 @@ def build_spec(
         old, new = events[f"old{index}"], events[f"new{index}"]
         key = (row.old_topic, row.new_topic)
         if "technical_name" not in new:
-            raise SpecRefused(f"Vector gives {row.new_topic} no technical_name")
+            raise SpecRefusedError(f"Vector gives {row.new_topic} no technical_name")
         tables[key] = (
             str(old["table"]),
             str(new["table"]),
@@ -173,7 +173,7 @@ def build_spec(
         )
         mapped = columns.setdefault(key, {})
         if mapped.setdefault(_column(old), _column(new)) != _column(new):
-            raise SpecRefused(
+            raise SpecRefusedError(
                 f"{row.old_topic} {row.old_key} maps to two columns of {row.new_topic}"
             )
 
@@ -182,7 +182,7 @@ def build_spec(
         {new_table for _, new_table, _ in tables.values()} & old_tables
     )
     if overwritten:
-        raise SpecRefused(f"New tables that are also old tables: {overwritten}")
+        raise SpecRefusedError(f"New tables that are also old tables: {overwritten}")
     return MigrationSpec(
         units=[
             Unit(
