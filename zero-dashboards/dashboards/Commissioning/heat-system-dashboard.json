@@ -6754,7 +6754,7 @@
             "kind": "RowsLayoutRow",
             "spec": {
               "title": "Section alarms",
-              "collapse": true,
+              "collapse": false,
               "layout": {
                 "kind": "TabsLayout",
                 "spec": {
