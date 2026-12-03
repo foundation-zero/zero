@@ -80,7 +80,7 @@
     },
     "fresh_water.cold.cold-flow-captains-cabin": {
       "address": "marpower/250000-fresh-water/cold/cold-flow-captains-cabin",
-      "x-zero-yard-tag": "25001007-12",
+      "x-zero-yard-tag": "25001037-12",
       "x-zero-component-type": "flow_only",
       "messages": {
         "message": {
@@ -106,7 +106,7 @@
     },
     "fresh_water.cold.cold-flow-crew-cabin-ps-mid": {
       "address": "marpower/250000-fresh-water/cold/cold-flow-crew-cabin-ps-mid",
-      "x-zero-yard-tag": "25001007-6",
+      "x-zero-yard-tag": "25001037-6",
       "x-zero-component-type": "flow_only",
       "messages": {
         "message": {
@@ -132,7 +132,7 @@
     },
     "fresh_water.cold.cold-flow-crew-cabin-sb-fwd": {
       "address": "marpower/250000-fresh-water/cold/cold-flow-crew-cabin-sb-fwd",
-      "x-zero-yard-tag": "25001007-4",
+      "x-zero-yard-tag": "25001037-4",
       "x-zero-component-type": "flow_only",
       "messages": {
         "message": {
@@ -470,7 +470,7 @@
     },
     "fresh_water.hot.hot-flow-crew-cabin-sb-aft": {
       "address": "marpower/250000-fresh-water/hot/hot-flow-crew-cabin-sb-aft",
-      "x-zero-yard-tag": "25001007-11",
+      "x-zero-yard-tag": "25001037-11",
       "x-zero-component-type": "flow_only",
       "messages": {
         "message": {
@@ -496,7 +496,7 @@
     },
     "fresh_water.hot.hot-flow-crew-cabin-sb-mid": {
       "address": "marpower/250000-fresh-water/hot/hot-flow-crew-cabin-sb-mid",
-      "x-zero-yard-tag": "25001007-9",
+      "x-zero-yard-tag": "25001037-9",
       "x-zero-component-type": "flow_only",
       "messages": {
         "message": {
@@ -952,7 +952,7 @@
     },
     "sewage.grey.grey-level-fwd": {
       "address": "marpower/340000-sewage/grey/grey-level-fwd",
-      "x-zero-yard-tag": "34001025-03",
+      "x-zero-yard-tag": "34001025-04",
       "x-zero-component-type": "level_sensor",
       "messages": {
         "message": {
