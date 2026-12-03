@@ -231,10 +231,11 @@
         "items": {
           "recoveryTemperature": "Recovery temperature",
           "maximumSupplyTemperature": "Maximum supply temperature",
-          "brightloopReturnTemperature": "Brightloop return temperature",
-          "ugridReturnTemperature": "µGrid return temperature",
+          "warmupTemperature": "Warmup temperature",
           "brightloopFlowSetpoint": "Brightloop flow",
-          "ugridFlowSetpoint": "µGrid flow"
+          "ugridFlowSetpoint": "µGrid flow",
+          "converterRunOn": "Converter run-on",
+          "idleMixPosition": "Idle mix position"
         },
         "temperatureSettings": {
           "title": "Temperature settings",
