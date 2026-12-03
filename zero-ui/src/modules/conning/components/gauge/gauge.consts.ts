@@ -4,8 +4,8 @@ import { demoNumber, withDemo } from "../../lib/demo.utils";
 import type { GaugeFade } from "./gauge.types";
 
 /**
- * The rudder angle and the heel aren't served yet (ZERO-2782), so each reads from its own
- * placeholder field. Both are in degrees: a negative rudder angle is to port; a negative heel is
+ * The rudder angle and the heel in demo mode; live, they come from the A+T processor (see
+ * `useAtpxGauges`). Both are in degrees: a negative rudder angle is to port; a negative heel is
  * starboard side down, as in the design.
  */
 const gaugePlaceholder = () =>

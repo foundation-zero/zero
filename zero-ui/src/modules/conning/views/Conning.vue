@@ -1,10 +1,11 @@
 <script setup lang="ts">
 import { useDemoMode } from "@common/lib/demo";
 import { tScoped } from "@common/lib/utils";
-import { MockProvider, SensorValue } from "@/modules/thrapp/mimics/providers";
+import { MockProvider } from "@/modules/thrapp/mimics/providers";
 import { RiFlashlightLine, RiSailboatLine } from "@remixicon/vue";
 import { computed } from "vue";
 import { ConningCard, ConningCardTitle } from "../components/conning-card";
+import { ConningValue } from "../components/conning-value";
 import { ConningDemoProvider } from "../components/demo-provider";
 import {
   EnergyBatteries,
@@ -14,6 +15,7 @@ import {
 } from "../components/energy";
 import { GAUGE_SOURCES, HeelGauge, RudderGauge } from "../components/gauge";
 import { SpeedReadings, WindAndDirection } from "../components/navigation";
+import { useAtpxGauges } from "../lib/atpx.utils";
 import { PvtGroupModes } from "../components/pvt";
 import { SectionPlaceholder } from "../components/section-placeholder";
 import { THRUSTERS, ThrusterReadings } from "../components/thrusters";
@@ -22,6 +24,8 @@ const t = tScoped("conning.sections");
 
 /** In demo mode, or at `/conning?demo`, the page shows changing demo values instead of placeholders. */
 const isDemo = useDemoMode();
+/** The rudder angle and the heel are live from the A+T processor; the rest is not served yet. */
+const gauges = useAtpxGauges();
 const DataProvider = computed(() => (isDemo.value ? ConningDemoProvider : MockProvider));
 </script>
 
@@ -75,16 +79,22 @@ const DataProvider = computed(() => (isDemo.value ? ConningDemoProvider : MockPr
         </ConningCard>
         <ConningCard class="items-center gap-3.25">
           <ConningCardTitle>{{ t("rudderAngle") }}</ConningCardTitle>
-          <SensorValue :source="GAUGE_SOURCES.rudderAngle">
+          <ConningValue
+            :value="gauges.rudderAngle.value"
+            :demo="GAUGE_SOURCES.rudderAngle"
+          >
             <RudderGauge />
-          </SensorValue>
+          </ConningValue>
         </ConningCard>
         <!-- The heel drawing is wider than the card's content; as in the design, it runs into the padding. -->
         <ConningCard class="items-center gap-0 pb-0.5">
           <ConningCardTitle>{{ t("heel") }}</ConningCardTitle>
-          <SensorValue :source="GAUGE_SOURCES.heel">
+          <ConningValue
+            :value="gauges.heel.value"
+            :demo="GAUGE_SOURCES.heel"
+          >
             <HeelGauge />
-          </SensorValue>
+          </ConningValue>
         </ConningCard>
       </div>
 
