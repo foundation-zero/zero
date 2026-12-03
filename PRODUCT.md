@@ -42,9 +42,12 @@ Light and dark mode are both in daily use; engine rooms are bright, the bridge a
 2. **The plant's state is never ambiguous**: live vs stale, automatic vs manual, setpoint vs actual.
 3. **One system.** Every app looks and behaves alike; a crew member who knows one knows them all.
 4. **Users see "Heat", never "THRS".**
-5. **Measure everything** Data is knowledge. All sensors and actuators report data so that the performance of the system can be analyzed
-6. **No consessions on comfort** This is a high end super yacht with no consessions on comfort
+5. **Measure everything.** Data is knowledge. All sensors and actuators report data, so that the
+   performance of the system can be analysed.
+6. **No concessions on comfort.** This is a high-end superyacht with no concessions on comfort.
 
-## Energy efficieny
-1. **Optimized performance**. The performance of the boat should be catered so that the best possible energy efficiency is reached
-2. **Energy insights** Visualizations clarify energy performance. 
+## Energy efficiency
+
+1. **Optimised performance.** The performance of the boat should be tuned for the best possible
+   energy efficiency.
+2. **Energy insights.** Visualisations clarify energy performance.
