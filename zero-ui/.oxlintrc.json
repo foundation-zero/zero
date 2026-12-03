@@ -12,7 +12,9 @@
     "correctness": "error"
   },
   "options": {
-    "typeAware": true
+    "typeAware": true,
+    "reportUnusedDisableDirectives": "error",
+    "respectEslintDisableDirectives": false
   },
   "env": {
     "builtin": true,
@@ -112,6 +114,14 @@
         "prefer-const": "error",
         "prefer-rest-params": "error",
         "prefer-spread": "error"
+      }
+    },
+    {
+      "files": [
+        "src/modules/domestic/gql/**"
+      ],
+      "rules": {
+        "typescript/no-explicit-any": "off"
       }
     }
   ]
