@@ -1,6 +1,7 @@
 from datetime import UTC, datetime, timedelta
 
 import pytest
+from pydantic import ValidationError
 from pytest import fixture
 
 from tests.helpers.simulation_inputs import simulator_input_field_setters
@@ -33,8 +34,7 @@ def test_adsorption_simulation_inputs(incorrect_simulation_inputs, control):
             timedelta(seconds=1),
         )
 
-        with pytest.raises(Exception):
+        # The FMU runs away to temperatures below absolute zero.
+        with pytest.raises(ValidationError, match=r"greater than or equal to -273\.15"):
             for _i in range(100):
-                simulation.tick(
-                    control.initial(datetime.now(UTC)),
-                )
+                simulation.tick(control.initial()[0])
