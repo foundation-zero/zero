@@ -80,6 +80,18 @@ describe("ThrusterDial", () => {
     expect(parseFloat(edges.style.inset)).toBeCloseTo(3.72);
   });
 
+  test.each([
+    [ThrusterMode.Regeneration, "level-bar-sheen--charging"],
+    [ThrusterMode.Propulsion, "level-bar-sheen--discharging"],
+    [ThrusterMode.Maneuvering, "level-bar-sheen--discharging"],
+  ])("slides a sheen over the fill of a thruster in %s: %s", (mode, direction) => {
+    expect(mountDial(mode).get(".level-bar-sheen").classes()).toContain(direction);
+  });
+
+  test("slides no sheen over the fill of a thruster that is off", () => {
+    expect(mountDial(ThrusterMode.Off).find(".level-bar-sheen").exists()).toBe(false);
+  });
+
   test("fills from the bottom with the power as a share of the most it can reach", () => {
     expect((fill(ThrusterMode.Propulsion).element as HTMLElement).style.height).toBe("25%");
   });

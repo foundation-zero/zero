@@ -1,13 +1,14 @@
 <script setup lang="ts">
 import { getFieldValue } from "@/modules/thrapp/mimics/providers";
 import { computed } from "vue";
-import { LEVEL_BAR_SCALES } from "../../level-bar";
+import { LEVEL_BAR_SCALES, LevelBarSheen } from "../../level-bar";
 import { THRUSTER_DIAL as dial } from "./thruster.consts";
 import { getThrusterLevel, injectThrusterDialContext } from "./thruster.utils";
 
 /**
  * The fill of a thruster's disc, rising from the bottom with the power of the `SensorValue` around
- * it, used or regenerated, as a share of `maxPower`, inside the disc's edges. Put it in a
+ * it, used or regenerated, as a share of `maxPower`, inside the disc's edges, with a sheen sliding
+ * up while the thruster regenerates and down while it uses power. Put it in a
  * `ThrusterDialDisc`.
  */
 const props = defineProps<{ maxPower: number }>();
@@ -26,9 +27,14 @@ const inset = `${((dial.disc.radius - dial.disc.inner) / (dial.disc.radius * 2))
     :style="{ inset }"
   >
     <div
-      class="absolute inset-x-0 bottom-0 bg-linear-to-t transition-[height] duration-1000 ease-out motion-reduce:transition-none"
+      class="absolute inset-x-0 bottom-0 overflow-hidden bg-linear-to-t transition-[height] duration-1000 ease-out motion-reduce:transition-none"
       :class="LEVEL_BAR_SCALES[tone.scale].fill"
       :style="{ height: `${level * 100}%` }"
-    />
+    >
+      <LevelBarSheen
+        orientation="vertical"
+        :flow="tone.flow"
+      />
+    </div>
   </div>
 </template>

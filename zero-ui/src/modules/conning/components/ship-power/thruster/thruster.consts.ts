@@ -139,12 +139,20 @@ export const THRUSTER_DIAL = {
 } as const;
 
 /**
- * A thruster's dial by its mode: purple while it uses power, lime with a green fill while it
- * regenerates, and its pod in the brand colour while it is off or its mode is unknown.
+ * A thruster's dial by its mode: purple with a sheen sliding down while it uses power, lime with a
+ * green fill and a sheen sliding up while it regenerates, and its pod in the brand colour while it is off or its mode is unknown.
  */
 export const THRUSTER_DIAL_TONES: Record<ThrusterMode, ThrusterDialTone> = {
-  [ThrusterMode.Off]: { pod: "fill-brand", scale: "consumption" },
-  [ThrusterMode.Propulsion]: { pod: "fill-energy-consumption-high", scale: "consumption" },
-  [ThrusterMode.Maneuvering]: { pod: "fill-energy-consumption-high", scale: "consumption" },
-  [ThrusterMode.Regeneration]: { pod: "fill-attention", scale: "generation" },
+  [ThrusterMode.Off]: { pod: "fill-brand", scale: "consumption", flow: "idle" },
+  [ThrusterMode.Propulsion]: {
+    pod: "fill-energy-consumption-high",
+    scale: "consumption",
+    flow: "discharging",
+  },
+  [ThrusterMode.Maneuvering]: {
+    pod: "fill-energy-consumption-high",
+    scale: "consumption",
+    flow: "discharging",
+  },
+  [ThrusterMode.Regeneration]: { pod: "fill-attention", scale: "generation", flow: "charging" },
 };
