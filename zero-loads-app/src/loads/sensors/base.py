@@ -56,19 +56,19 @@ class LoadsModel(BaseModel):
         maximum = cls.extract_maximum(meta)
 
         if inverse_conversion := cls._extract_inverse_scaling_conversion(meta):
-            type = gen.validate_type(
+            generator_type = gen.validate_type(
                 cls._type_name(get_type_hints(inverse_conversion).get("return"))
             )
             lt = inverse_conversion(minimum) if minimum else 0
             gt = inverse_conversion(maximum) if maximum else 100
         else:
-            type = gen.validate_type(cls._type_name(base_type))
+            generator_type = gen.validate_type(cls._type_name(base_type))
             lt = minimum or 0
             gt = maximum or 100
 
-        if type in ("int", "float"):
-            return create_generator(type, lt=lt, gt=gt)
-        return create_generator(type)
+        if generator_type in ("int", "float"):
+            return create_generator(generator_type, lt=lt, gt=gt)
+        return create_generator(generator_type)
 
     @staticmethod
     def extract_minimum(meta: list[Any]) -> float | None:

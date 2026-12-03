@@ -138,8 +138,6 @@ ignore = [
   "S608",    # TODO: fix me: SQL built with f-strings, move to bound parameters
   "PLR09",   # TODO: fix me: long signatures and functions, need parameter objects or splitting
   "C90",     # TODO: fix me: complex functions, need splitting
-  "A001",    # Fixed in a follow-up PR
-  "A002",    # Fixed in a follow-up PR
   "ARG001",  # Fixed in a follow-up PR
   "DTZ011",  # Fixed in a follow-up PR
   "FBT001",  # Fixed in a follow-up PR

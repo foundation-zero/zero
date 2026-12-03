@@ -11,8 +11,8 @@ T = TypeVar("T")
 type GeneratorType = Literal["bool", "int", "float", "str", "timestamp", "choice"]
 
 
-def validate_type(type: str) -> GeneratorType:
-    return cast(GeneratorType, type)
+def validate_type(type_name: str) -> GeneratorType:
+    return cast(GeneratorType, type_name)
 
 
 class FnGenerator[T](Generator[T]):
@@ -56,8 +56,8 @@ def timestamp() -> Generator[datetime]:
     return FnGenerator(lambda: datetime.now(tz=UTC))
 
 
-def _lookup(type: GeneratorType) -> Callable[..., Generator[object]]:
-    match type:
+def _lookup(generator_type: GeneratorType) -> Callable[..., Generator[object]]:
+    match generator_type:
         case "bool":
             return bool_
         case "int":
@@ -71,10 +71,10 @@ def _lookup(type: GeneratorType) -> Callable[..., Generator[object]]:
         case "choice":
             return choice
         case _:
-            assert_never(type)
+            assert_never(generator_type)
 
 
 def create_generator(
-    type: GeneratorType, *args: Any, **kwargs: Any
+    generator_type: GeneratorType, *args: Any, **kwargs: Any
 ) -> Generator[object]:
-    return _lookup(type)(*args, **kwargs)
+    return _lookup(generator_type)(*args, **kwargs)

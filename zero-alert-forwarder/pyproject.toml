@@ -46,7 +46,6 @@ ignore = [
   "TRY003",  # Exception messages are written in the raise
   "S608",    # TODO: fix me: SQL built with f-strings, move to bound parameters
   "PLR09",   # TODO: fix me: long signatures and functions, need parameter objects or splitting
-  "A002",    # Fixed in a follow-up PR
   "ARG002",  # Fixed in a follow-up PR
   "ARG003",  # Fixed in a follow-up PR
   "B008",    # Fixed in a follow-up PR

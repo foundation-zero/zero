@@ -41,8 +41,8 @@ def test_float_to_lsw_registers_zero():
 
 def test_is_finite_float_rejects_nan_sentinel():
     # 0xFFC00000 decodes to NaN - the invalid-value sentinel
-    sentinel = lsw_registers_to_float([0xFFC0, 0x0000])
-    assert is_finite_float(sentinel) is False
+    nan_reading = lsw_registers_to_float([0xFFC0, 0x0000])
+    assert is_finite_float(nan_reading) is False
 
 
 def test_is_finite_float_accepts_normal():

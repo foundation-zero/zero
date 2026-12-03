@@ -51,12 +51,12 @@ class VentilationControl:
             asyncio.Queue()
         )
         self._rooms = {
-            id: Ventilation(
-                id=id,
+            room_id: Ventilation(
+                id=room_id,
                 actual_co2=None,
                 co2_setpoint=None,
             )
-            for id in ROOM_INDICES
+            for room_id in ROOM_INDICES
         }
         self._data_collection = data_collection
         self._ventilation = ventilation
@@ -65,14 +65,14 @@ class VentilationControl:
     def read_ops(self) -> Generator[Callable[[], tuple[str, VentilationProperty]]]:
         def _read_data(
             op: Callable[[str], float],
-            id: str,
+            room_id: str,
             prop: Callable[[float], VentilationProperty],
         ) -> tuple[str, VentilationProperty]:
-            result = op(id)
-            return id, prop(result)
+            result = op(room_id)
+            return room_id, prop(result)
 
         while True:
-            for op, property in [
+            for op, prop in [
                 (
                     self._ventilation.read_room_co2_setpoint,
                     Co2Setpoint,
@@ -80,7 +80,7 @@ class VentilationControl:
                 (self._ventilation.read_room_co2, ActualCo2),
             ]:
                 for room_id in ROOM_INDICES:
-                    yield partial(_read_data, op, room_id, property)
+                    yield partial(_read_data, op, room_id, prop)
 
     async def _receive_control_messages(self) -> None:
         async for message in self._receiver.messages:
@@ -96,16 +96,14 @@ class VentilationControl:
                 write()
             else:
                 read = next(reads)
-                room_id, property = read()
-                old_value = property.get(self._rooms[room_id])
-                if old_value != property.value:
-                    logger.debug(
-                        f"Update for {room_id} {property}. Old value: {old_value}"
-                    )
+                room_id, prop = read()
+                old_value = prop.get(self._rooms[room_id])
+                if old_value != prop.value:
+                    logger.debug(f"Update for {room_id} {prop}. Old value: {old_value}")
                     await self._control_messages.put(
-                        VentilationUpdate(room=room_id, value=property)
+                        VentilationUpdate(room=room_id, value=prop)
                     )
-                    property.set(self._rooms[room_id])
+                    prop.set(self._rooms[room_id])
 
         while True:
             async with TaskGroup() as tg:

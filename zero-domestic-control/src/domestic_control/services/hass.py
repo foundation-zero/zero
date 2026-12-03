@@ -21,12 +21,12 @@ logger = logging.getLogger(__name__)
 _id_replacer = re.compile(r"[-/]")
 
 
-def id_to_hass_id(id: str) -> str:
-    return _id_replacer.sub("_", id)
+def id_to_hass_id(item_id: str) -> str:
+    return _id_replacer.sub("_", item_id)
 
 
-def hass_id_to_id(hass_id: str, type: Literal["light_group", "blinds"]) -> str | None:
-    match type:
+def hass_id_to_id(hass_id: str, kind: Literal["light_group", "blinds"]) -> str | None:
+    match kind:
         case "light_group":
             return _LIGHT_GROUP_IDS_INV.get(hass_id.removeprefix("input_number."))
         case "blinds":
@@ -127,8 +127,8 @@ _LIGHT_GROUP_IDS_INV = invert_dict(_LIGHT_GROUP_IDS)
 _BLIND_IDS_INV = invert_dict(_BLIND_IDS)
 
 
-def id_to_room_id(id: str) -> str:
-    return id.split("/", maxsplit=1)[0]
+def id_to_room_id(item_id: str) -> str:
+    return item_id.split("/", maxsplit=1)[0]
 
 
 class Hass:

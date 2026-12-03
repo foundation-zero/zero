@@ -117,8 +117,6 @@ ignore = [
   "S104",    # Binds all interfaces inside its container
   "PLR09",   # TODO: fix me: long signatures and functions, need parameter objects or splitting
   "FBT",     # TODO: fix me: boolean positional arguments, keyword-only changes every call site
-  "A001",    # Fixed in a follow-up PR
-  "A002",    # Fixed in a follow-up PR
   "ARG001",  # Fixed in a follow-up PR
   "ASYNC109", # Fixed in a follow-up PR
   "PERF401", # Fixed in a follow-up PR

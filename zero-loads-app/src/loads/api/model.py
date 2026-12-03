@@ -321,7 +321,7 @@ async def set_loads_reference_values(
 
 
 def resolve_variable_definitions(ids: Sequence[str]) -> list[VariableDefinition]:
-    return [VARIABLES[id] for id in ids if id in VARIABLES]
+    return [VARIABLES[variable_id] for variable_id in ids if variable_id in VARIABLES]
 
 
 def get_variables(ids: Sequence[str]) -> list[VariableType]:
@@ -366,7 +366,9 @@ async def get_sails(ids: Sequence[str] | None, session: AsyncSession) -> list[Sa
 
 
 def get_alarms(ids: Sequence[str]) -> list[AlarmType]:
-    alarms: list[AlarmDefinition] = [ALARMS[id] for id in ids if id in ALARMS]
+    alarms: list[AlarmDefinition] = [
+        ALARMS[alarm_id] for alarm_id in ids if alarm_id in ALARMS
+    ]
 
     if alarms:
         return [
