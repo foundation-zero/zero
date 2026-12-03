@@ -1,3 +1,4 @@
+import asyncio
 import contextlib
 from collections.abc import Sequence
 from datetime import datetime
@@ -121,8 +122,6 @@ async def test_run_once_with_extra_fields():
 
 @pytest.mark.asyncio
 async def test_run_multiple_cycles():
-    import asyncio
-
     mock_modbus = MagicMock(host="127.0.0.1", port=502, is_open=True)
     mock_modbus.read_holding_registers.return_value = [1]
 

@@ -9,11 +9,13 @@ from pydantic_settings import CliApp
 from zero_modbus_bridge.bridge import ModbusBridge
 
 from zero_hull_temperature import cli
+from zero_hull_temperature.bridge_relay import buffer_size_for
 from zero_hull_temperature.cli import (
     ReadWithMqttCmd,
     RunCmd,
     StubCmd,
     ZeroHullTemperature,
+    build_asyncapi,
 )
 
 
@@ -54,15 +56,11 @@ def test_read_mqtt_skip():
 
 
 def test_asyncapi_payload_declares_timestamp():
-    from zero_hull_temperature.cli import build_asyncapi
-
     schemas = build_asyncapi()["components"]["schemas"]
     assert "TimeStamp" in schemas["HullTemperature"]["properties"]
 
 
 def test_buffer_size_covers_five_minutes():
-    from zero_hull_temperature.bridge_relay import buffer_size_for
-
     assert buffer_size_for(probe_interval=10, topic_count=1) == 30
 
 

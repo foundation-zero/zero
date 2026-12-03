@@ -236,9 +236,8 @@ class TuiCmd(BaseSettings):
     default_register_value: float = 0.0
 
     def cli_cmd(self) -> None:
-        from zero_modbus_bridge.tui import (
-            run_tui,
-        )  # heavy TUI-only dep, import on demand
+        # textual comes with zero-modbus-bridge's optional `tui` extra
+        from zero_modbus_bridge.tui import run_tui  # noqa: PLC0415
 
         specs = read_modbus_bridge_specs()
         run_tui(

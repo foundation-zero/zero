@@ -4,6 +4,7 @@ The old table holds a sounder that was renamed on day 2 (an earlier name of the 
 and a catch-all topic whose keys belong to two devices in two new tables.
 """
 
+import json
 import re
 import socket
 from collections.abc import Iterator
@@ -771,8 +772,6 @@ MAPPING = [
 
 
 def fake_vector(cases: list[dict[str, str]]) -> list[VectorEvent]:
-    import json
-
     events: list[VectorEvent] = []
     for case in cases:
         message = json.loads(case["message"])
