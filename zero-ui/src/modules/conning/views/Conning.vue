@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { useDemoMode } from "@common/lib/demo";
 import { tScoped } from "@common/lib/utils";
-import { MockProvider } from "@/modules/thrapp/mimics/providers";
+import { MockProvider, SensorValue } from "@/modules/thrapp/mimics/providers";
 import { RiFlashlightLine, RiSailboatLine } from "@remixicon/vue";
 import { computed } from "vue";
 import { ConningCard, ConningCardTitle } from "../components/conning-card";
@@ -19,7 +19,17 @@ import { MastBaseLoads } from "../components/mast-base-loads";
 import { SailSet, StationInCommand, WeatherConditions } from "../components/sailing";
 import { useAtpxGauges } from "../lib/atpx.utils";
 import { PvtGroupModes } from "../components/pvt";
-import { ShipHull, ShipPower, ShipPowerDrawing } from "../components/ship-power";
+import {
+  PowerRing,
+  RING_COUPLING_SOURCES,
+  RING_COUPLINGS,
+  RING_SEGMENT_LABELS,
+  RingCoupling,
+  ShipHull,
+  ShipPower,
+  ShipPowerDrawing,
+  ShipPowerLabel,
+} from "../components/ship-power";
 import { THRUSTERS, ThrusterReadings } from "../components/thrusters";
 
 const t = tScoped("conning.sections");
@@ -73,8 +83,25 @@ const DataProvider = computed(() => (isDemo.value ? ConningDemoProvider : MockPr
         :aria-label="t('ship')"
       >
         <ShipPowerDrawing>
+          <PowerRing />
           <ShipHull />
+          <SensorValue
+            v-for="place in RING_COUPLINGS"
+            :key="place.coupling"
+            :source="RING_COUPLING_SOURCES[place.coupling]"
+          >
+            <RingCoupling v-bind="place" />
+          </SensorValue>
         </ShipPowerDrawing>
+        <ShipPowerLabel
+          v-for="{ label, x, y } in RING_SEGMENT_LABELS"
+          :key="label"
+          :x="x"
+          :y="y"
+          class="text-foreground text-sm leading-2.5 font-medium"
+        >
+          {{ label }}
+        </ShipPowerLabel>
       </ShipPower>
 
       <div class="flex flex-col gap-4">

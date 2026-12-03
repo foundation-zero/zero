@@ -1,0 +1,21 @@
+<script setup lang="ts">
+import { POWER_RING as ring } from "./ship-power.consts";
+
+/** The 700 VDC ring round the boat, without its couplings. Draw it under the hull. */
+</script>
+
+<template>
+  <g
+    :transform="`translate(${ring.x} ${ring.y})`"
+    stroke-linecap="square"
+    stroke-linejoin="round"
+    class="stroke-muted-foreground fill-none"
+  >
+    <path
+      v-for="(line, index) in ring.lines"
+      :key="index"
+      :d="line.path"
+      :stroke-width="line.width"
+    />
+  </g>
+</template>
