@@ -418,8 +418,8 @@
     "dc700VShoreConverter:_07_11Tbc1B": "PowerConverter/drives:shorepower-1b",
     "dc700VShoreConverter:_07_12Tbc1A": "PowerConverter/drives:shorepower-2a",
     "dc700VShoreConverter:_07_12Tbc1B": "PowerConverter/drives:shorepower-2b",
-    "dcAcInverter:_05_11U101": "PowerConverter/dc:ugrid-1",
-    "dcAcInverter:_05_12U101": "PowerConverter/dc:ugrid-2",
+    "dcAcInverter:_05_11U101": "PowerConverter/dc:ugrid-2",
+    "dcAcInverter:_05_12U101": "PowerConverter/dc:ugrid-1",
     "dcConverters": "ExchangeCircuit/dhw:dcConverters",
     "dhw": "ExchangeCircuit/pcm:dhw",
     "dhw:dhwAdsorptionExchanger": "HeatExchanger/1004",
@@ -1566,13 +1566,13 @@
             [
               "sensor:ugrid",
               "dcAcInverter",
-              "_05_11U101",
+              "_05_12U101",
               null
             ],
             [
               "sensor:ugrid",
               "dcAcInverter",
-              "_05_12U101",
+              "_05_11U101",
               null
             ]
           ],
@@ -6246,14 +6246,14 @@
         "source": [
           "sensor:ugrid",
           "dcAcInverter",
-          "_05_11U101",
+          "_05_12U101",
           null
         ],
         "tooltip": {
-          "title": "µGrid AFT",
-          "yardTag": "45002081",
-          "technicalName": "05-11-u101",
-          "mqttTopic": ".../05-11-u101",
+          "title": "µGrid FWD",
+          "yardTag": "45002082",
+          "technicalName": "05-12-u101",
+          "mqttTopic": ".../05-12-u101",
           "componentType": "DC/AC inverter"
         }
       },
@@ -6269,14 +6269,14 @@
         "source": [
           "sensor:ugrid",
           "dcAcInverter",
-          "_05_12U101",
+          "_05_11U101",
           null
         ],
         "tooltip": {
-          "title": "µGrid FWD",
-          "yardTag": "45002082",
-          "technicalName": "05-12-u101",
-          "mqttTopic": ".../05-12-u101",
+          "title": "µGrid AFT",
+          "yardTag": "45002081",
+          "technicalName": "05-11-u101",
+          "mqttTopic": ".../05-11-u101",
           "componentType": "DC/AC inverter"
         }
       },
