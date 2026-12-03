@@ -84,6 +84,7 @@ describe("toChargingState", () => {
   test("accepts only a battery's charging states", () => {
     expect(toChargingState("charging")).toBe("charging");
     expect(toChargingState("full")).toBeUndefined();
+    expect(toChargingState("toString")).toBeUndefined();
     expect(toChargingState(0.5)).toBeUndefined();
   });
 });

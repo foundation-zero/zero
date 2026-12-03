@@ -8,7 +8,8 @@ import type { BatteryChargingState } from "./energy.types";
  * typed as numbers until their real sources exist.
  */
 export function toChargingState(value: unknown): BatteryChargingState | undefined {
-  return typeof value === "string" && value in BATTERY_CHARGING_BADGES
+  return typeof value === "string" &&
+    Object.prototype.hasOwnProperty.call(BATTERY_CHARGING_BADGES, value)
     ? (value as BatteryChargingState)
     : undefined;
 }
