@@ -36,6 +36,9 @@ def test_marpower_yard_tag_corrections():
     ).io_list
     yard_tags = dict(io_list.select("tag", "yard_tag").iter_rows())
     assert yard_tags["COLDWATER_CAPTAINS_CABIN_FLOW"] == "25001037_12"
+    assert yard_tags["COLDWATER_CREW_CABIN_PS_MID_FLOW"] == "25001037_6"
+    assert yard_tags["COLDWATER_CREW_CABIN_SB_FWD_FLOW"] == "25001037_4"
+    assert yard_tags["HOTWATER_CREW_CABIN_SB_AFT_FLOW"] == "25001037_11"
     assert yard_tags["HOTWATER_CREW_CABIN_SB_MID_FLOW"] == "25001037_9"
     assert yard_tags["GreyWaterFwd_Volume"] == "34001025-04"
     assert yard_tags["Sludge_Volume"] == "34001025-03"
