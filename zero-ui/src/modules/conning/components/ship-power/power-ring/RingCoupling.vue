@@ -1,8 +1,8 @@
 <script setup lang="ts">
 import { computed } from "vue";
-import { RING_COUPLING as shape } from "./ship-power.consts";
-import type { RingCouplingPlace } from "./ship-power.types";
-import { useRingCouplingState } from "./ship-power.utils";
+import { RING_COUPLING as shape } from "./power-ring.consts";
+import type { RingCouplingPlace } from "./power-ring.types";
+import { useRingCouplingState } from "./power-ring.utils";
 
 /**
  * A coupling in the ring, its top left corner at `x`, `y`: lit with its blade across its contacts

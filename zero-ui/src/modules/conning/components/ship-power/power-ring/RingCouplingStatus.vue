@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { tScoped } from "@common/lib/utils";
-import type { RingCouplingPlace } from "./ship-power.types";
-import { useRingCouplingState } from "./ship-power.utils";
+import type { RingCouplingPlace } from "./power-ring.types";
+import { useRingCouplingState } from "./power-ring.utils";
 
 /**
  * A coupling's state in words, such as "Bow: closed", for screen readers: the drawing itself is

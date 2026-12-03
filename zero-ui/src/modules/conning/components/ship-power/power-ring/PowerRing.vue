@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { POWER_RING as ring } from "./ship-power.consts";
+import { POWER_RING as ring } from "./power-ring.consts";
 
 /** The 700 VDC ring round the boat, without its couplings. Draw it under the hull. */
 </script>

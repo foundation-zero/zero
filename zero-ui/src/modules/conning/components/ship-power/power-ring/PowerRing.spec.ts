@@ -6,7 +6,7 @@ import { h } from "vue";
 import PowerRing from "./PowerRing.vue";
 import RingCoupling from "./RingCoupling.vue";
 import RingCouplingStatus from "./RingCouplingStatus.vue";
-import { POWER_RING } from "./ship-power.consts";
+import { POWER_RING } from "./power-ring.consts";
 
 const mountCoupling = (closed: boolean | undefined, orientation: "vertical" | "horizontal") =>
   mount(() =>
