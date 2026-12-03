@@ -28,6 +28,7 @@ from strawberry.experimental.pydantic.conversion_types import (
 )
 from strawberry.fastapi import BaseContext, GraphQLRouter
 from strawberry.schema.config import StrawberryConfig
+from strawberry.types.field import StrawberryField
 
 from domestic_control.config import Settings
 from domestic_control.history import (
@@ -195,11 +196,7 @@ class TimePeriod(Enum):
 
 def log_field[T: GreptimeLog](
     model: type[T], gmodel: type[StrawberryTypeFromPydantic[T]]
-) -> Callable[
-    ["Query", strawberry.Info[MyContext], strawberry.ID, TimePeriod],
-    Awaitable[list[StrawberryTypeFromPydantic[T]]],
-]:
-    @strawberry.field(graphql_type=list[gmodel])
+) -> StrawberryField:
     async def resolver(
         self: "Query",
         info: strawberry.Info[MyContext],
@@ -212,7 +209,7 @@ def log_field[T: GreptimeLog](
         # from_pydantic reads the model's fields off each row by attribute.
         return [gmodel.from_pydantic(row) for row in result]  # pyrefly: ignore[bad-argument-type]
 
-    return resolver
+    return strawberry.field(resolver, graphql_type=list[gmodel])
 
 
 @strawberry.experimental.pydantic.type(model=AcLog)
