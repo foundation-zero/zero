@@ -17,7 +17,7 @@ export const createSessionFixture = (): [
       await page.evaluate((room) => window.localStorage.setItem("currentRoomId", room.id), room);
     };
 
-    use({ setRoom });
+    await use({ setRoom });
   },
   {
     scope: "test",
