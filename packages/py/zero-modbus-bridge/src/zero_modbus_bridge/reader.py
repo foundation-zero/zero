@@ -8,7 +8,7 @@ from pydantic import BaseModel
 from pyModbusTCP.client import ModbusClient
 
 from zero_modbus_bridge.bit_ops import lsw_registers_to_float, uint16_to_int16
-from zero_modbus_bridge.io import ModbusField, ModbusTopic
+from zero_modbus_bridge.io import _FLOAT32_REGISTER_COUNT, ModbusField, ModbusTopic
 
 logger = logging.getLogger(__name__)
 
@@ -87,7 +87,7 @@ class ModbusReader:
     def _read_field(
         self, field: ModbusField, register: int
     ) -> int | float | bool | None:
-        if field.data_type == "float32" and field.count == 2:
+        if field.data_type == "float32":
             return self._read_float32(register)
         if field.modbus_type == "coil":
             return self._read_coil(register)
@@ -96,8 +96,8 @@ class ModbusReader:
         return self._read_uint16(register)
 
     def _read_float32(self, register: int) -> float | None:
-        regs = self._modbus.read_holding_registers(register, 2)
-        if regs and len(regs) == 2:
+        regs = self._modbus.read_holding_registers(register, _FLOAT32_REGISTER_COUNT)
+        if regs and len(regs) == _FLOAT32_REGISTER_COUNT:
             return lsw_registers_to_float(regs)
         raise ValueError(f"Failed to read float32 from register {register}")
 

@@ -139,7 +139,6 @@ ignore = [
   "N818",    # Fixed in a follow-up PR
   "PLC0415", # Fixed in a follow-up PR
   "PLC3002", # Fixed in a follow-up PR
-  "PLR2004", # Fixed in a follow-up PR
   "PLW1510", # Fixed in a follow-up PR
   "PTH123",  # Fixed in a follow-up PR
   "S301",    # Fixed in a follow-up PR

@@ -43,6 +43,9 @@ dynamic_settings_config = SettingsConfigDict(
 )
 
 
+_MAX_PORT = 65535
+
+
 def _panel_field_key(panel: str, field: Literal["host", "port"]) -> str:
     """Env key for one gateway field (`10P0-1` → `host_10p0_1`)."""
     suffix = re.sub(r"[^a-z0-9]+", "_", panel.lower()).strip("_")
@@ -70,10 +73,10 @@ class BridgeEndpoint(BaseModel):
 def _parse_port(panel: str, port_raw: str) -> int:
     """Parse and range-check a configured port; raises on anything outside 1..65535."""
     port = int(port_raw)
-    if not 1 <= port <= 65535:
+    if not 1 <= port <= _MAX_PORT:
         raise ValueError(
             f"Invalid port {port} for panel {panel} ({_panel_field_key(panel, 'port')}): "
-            "must be between 1 and 65535"
+            f"must be between 1 and {_MAX_PORT}"
         )
     return port
 

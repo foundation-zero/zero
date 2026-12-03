@@ -20,6 +20,7 @@ import polars as pl
 
 SCRIPTS_FOLDER = Path(__file__).parent
 DOCS_FOLDER = SCRIPTS_FOLDER / "../docs"
+_MAX_SLUG_LENGTH = 60
 
 
 def slugify(text: str, code: str) -> str:
@@ -32,8 +33,8 @@ def slugify(text: str, code: str) -> str:
         s = code.lower()
     # Collapse multiple dashes
     s = re.sub(r"-{2,}", "-", s)
-    if len(s) > 60:
-        s = s[:60].rstrip("-")
+    if len(s) > _MAX_SLUG_LENGTH:
+        s = s[:_MAX_SLUG_LENGTH].rstrip("-")
     return s
 
 

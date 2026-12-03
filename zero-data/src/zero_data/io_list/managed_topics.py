@@ -78,6 +78,10 @@ class ValveType(StrEnum):
     FLOW_CONTROL = "flowcontrol"
 
 
+_MIN_TOPIC_PARTS = 3
+_MODULE_TOPIC_PARTS = 4
+_MAIN_SYSTEM_CODE_LENGTH = 2
+
 SYSTEMS = (
     "250000-fresh-water",
     "250000-tech-water",
@@ -188,10 +192,10 @@ def extract_parts(topic: IOTopic) -> ManagedTopic | str:
     # marpower/250000-fresh-water/hot/hot-flow-crew-cabin-sb-mid
     # marpower/45-battery/pack/05-41-1
     # marpower/45-amcs/general
-    parts = topic.topic.split("/", maxsplit=3)
-    if len(parts) < 3:
+    parts = topic.topic.split("/", maxsplit=_MODULE_TOPIC_PARTS - 1)
+    if len(parts) < _MIN_TOPIC_PARTS:
         return "Not enough topic parts"
-    if len(parts) == 4 and "/" in parts[3]:
+    if len(parts) == _MODULE_TOPIC_PARTS and "/" in parts[3]:
         return "Too many topic parts"
     match = system_pattern.match(parts[1])
     if not match:
@@ -199,7 +203,7 @@ def extract_parts(topic: IOTopic) -> ManagedTopic | str:
 
     code, system = match.groups()
     system_name = system.replace("-", "_")
-    if len(code) == 2:
+    if len(code) == _MAIN_SYSTEM_CODE_LENGTH:
         kind = parts[2]
         component = COMPONENTS_BY_KIND.get((system, kind))
         if component is None:
@@ -207,7 +211,7 @@ def extract_parts(topic: IOTopic) -> ManagedTopic | str:
         # A system's only device of a kind has no instance; it goes by its kind.
         return ManagedTopic(system_name, kind, parts[-1], component, topic)
 
-    if len(parts) < 4:
+    if len(parts) < _MODULE_TOPIC_PARTS:
         return "Not enough topic parts"
     module_name = parts[2]
     technical_name = parts[3]
