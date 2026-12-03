@@ -17,7 +17,7 @@ class LockstepRunner[
     def __init__(
         self,
         control_modules: list[Module[Any, Any, Any, Any, Any]],
-        simulation_module: SimulationUnit[S, CombinedValues, I, O],
+        simulation_module: SimulationUnit[S, I, O],
         persistence: PersistManager,
     ) -> None:
         self.control_modules = control_modules

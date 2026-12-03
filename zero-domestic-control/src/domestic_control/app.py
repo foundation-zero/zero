@@ -7,12 +7,20 @@ from dataclasses import dataclass
 from datetime import datetime, timedelta, timezone
 from enum import Enum
 from functools import partial, wraps
-from typing import Annotated, Awaitable, Callable, ParamSpec, TypeVar, assert_never
+from typing import (
+    Annotated,
+    Any,
+    Awaitable,
+    Callable,
+    ParamSpec,
+    TypeVar,
+    assert_never,
+)
 
 import strawberry
 from aiomqtt import Client as MqttClient
 from fastapi import Depends, FastAPI, Request, Response
-from sqlalchemy import TextClause, text
+from sqlalchemy import Row, TextClause, text
 from sqlalchemy.ext.asyncio import AsyncEngine, create_async_engine
 from strawberry.dataloader import DataLoader
 from strawberry.experimental.pydantic.conversion_types import (
@@ -57,12 +65,16 @@ logger = logging.getLogger(__name__)
 class LogDataLoader:
     def __init__(self, engine: AsyncEngine):
         self._engine = engine
-        self._loaders = {}
+        self._loaders: dict[
+            tuple[type[GreptimeLog], "TimePeriod"], DataLoader[str, list[Row[Any]]]
+        ] = {}
 
-    def _create_loader(self, cls: type[GreptimeLog], period: "TimePeriod"):
+    def _create_loader(
+        self, cls: type[GreptimeLog], period: "TimePeriod"
+    ) -> DataLoader[str, list[Row[Any]]]:
         async def loader(
             cls: type[GreptimeLog], period: "TimePeriod", room_ids: list[str]
-        ):
+        ) -> list[list[Row[Any]]]:
             result = await cls.query(
                 engine=self._engine,
                 room_ids=room_ids,
@@ -75,9 +87,9 @@ class LogDataLoader:
         self._loaders[(cls, period)] = DataLoader(load_fn=partial(loader, cls, period))
         return self._loaders[(cls, period)]
 
-    async def load_log[T: GreptimeLog](
-        self, cls: type[T], room_id: str, period: "TimePeriod"
-    ) -> list[T]:
+    async def load_log(
+        self, cls: type[GreptimeLog], room_id: str, period: "TimePeriod"
+    ) -> list[Row[Any]]:
         loader = self._loaders.get((cls, period)) or self._create_loader(cls, period)
         return await loader.load(room_id)
 
@@ -197,7 +209,8 @@ def log_field[T: GreptimeLog](
         result = await info.context.log_data_loader.load_log(
             model, str(room_id), period
         )
-        return [gmodel.from_pydantic(row) for row in result]
+        # from_pydantic reads the model's fields off each row by attribute.
+        return [gmodel.from_pydantic(row) for row in result]  # pyrefly: ignore[bad-argument-type]
 
     return resolver
 

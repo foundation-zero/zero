@@ -68,6 +68,7 @@ implicit-abstract-class = "error"
 invalid-cast = "error"
 implicit-reexport = "error"
 non-exhaustive-match-open-type = "error"
+no-any-return-implicit = "error"
 
 # marimo writes the notebook's cell signatures itself on every save.
 [[tool.pyrefly.sub-config]]

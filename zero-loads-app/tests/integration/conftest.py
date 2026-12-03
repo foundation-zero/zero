@@ -192,7 +192,7 @@ class ScenarioFactory:
             result = await session.execute(
                 select(SailSetsCombined.id).where(SailSetsCombined.sails == sails_param)
             )
-            sail_set_id = result.scalar_one_or_none()
+            sail_set_id = cast(int | None, result.scalar_one_or_none())
             if sail_set_id is None:
                 raise ValueError(f"No sail_set found for sails={sorted(sails)}")
             return sail_set_id
@@ -204,7 +204,7 @@ class ScenarioFactory:
                     AwsRanges.aws_range == text(f"'{aws_range}'::numrange")
                 )
             )
-            aws_range_id = result.scalar_one_or_none()
+            aws_range_id = cast(int | None, result.scalar_one_or_none())
             if aws_range_id is None:
                 raise ValueError(f"No aws_range found for range={aws_range}")
             return aws_range_id
