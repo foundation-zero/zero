@@ -20,16 +20,17 @@ const mountValue = (value: number | undefined) =>
   );
 
 describe("ConningValue", () => {
+  // The heel's demo values lie within ±25°, so a live 90° can't be mistaken for one.
   test("shows the live value", () => {
     demo.on = false;
 
-    expect(mountValue(12).text()).toBe("12°");
+    expect(mountValue(90).text()).toBe("90°");
   });
 
   test("shows the demo value in demo mode instead", () => {
     demo.on = true;
+    const [degrees] = mountValue(90).text().match(/-?\d+/) ?? [];
 
-    expect(mountValue(12).text()).not.toBe("12°");
-    expect(mountValue(12).text()).toMatch(/^-?\d+°$/);
+    expect(Math.abs(Number(degrees))).toBeLessThanOrEqual(25);
   });
 });
