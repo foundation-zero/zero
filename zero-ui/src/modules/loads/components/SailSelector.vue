@@ -15,7 +15,7 @@ import {
   SailSelectorGroupLabel,
   SailSelectorItem,
   SailSelectorPosition,
-} from "./sail-selector";
+} from "@common/components/sail-selector";
 
 const { t } = useI18n();
 

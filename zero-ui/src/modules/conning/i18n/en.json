@@ -79,6 +79,24 @@
       "bearing": "Bearing",
       "sog": "SOG",
       "stw": "STW"
+    },
+    "sailing": {
+      "sailSet": "Sail set",
+      "groups": {
+        "headsail": "Headsail",
+        "main": "Main",
+        "mizzen": "Mizzen"
+      },
+      "mastBaseLoads": "Mast base loads",
+      "stationInCommand": "Station in command",
+      "stations": {
+        "port": "Port",
+        "starboard": "Starboard"
+      },
+      "weatherConditions": "Weather conditions",
+      "seaWaterTemperature": "S.W. Temp.",
+      "barometricPressure": "Barometric pressure",
+      "outsideAirTemperature": "Outside air temp."
     }
   }
 }

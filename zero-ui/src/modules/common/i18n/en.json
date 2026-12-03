@@ -16,6 +16,7 @@
   "units": {
     "ampere": "A",
     "bar": "bar",
+    "hectopascal": "hPa",
     "celsius": "°C",
     "percent": "%",
     "ratioPercent": "Ratio %",
