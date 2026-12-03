@@ -99,6 +99,7 @@ invalid-cast = "error"
 implicit-reexport = "error"
 non-exhaustive-match-open-type = "error"
 no-any-return-implicit = "error"
+unnecessary-type-conversion = "error"
 
 [tool.ruff]
 fix = true

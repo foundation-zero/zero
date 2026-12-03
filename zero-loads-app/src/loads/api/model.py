@@ -200,7 +200,7 @@ async def get_reference_values_by_case_ids(
 
     load_case_id_col = cast(ReferenceValues.load_case_id, TEXT)
     query = select(load_case_id_col.label("load_case_id"), ReferenceValues).where(
-        load_case_id_col.in_([str(load_case_id) for load_case_id in load_case_ids]),
+        load_case_id_col.in_(load_case_ids),
         ReferenceValues.tack == tack.value,
     )
 
@@ -210,14 +210,14 @@ async def get_reference_values_by_case_ids(
         references_by_case[str(load_case_id)][str(reference.variable_id)] = reference
 
     return {
-        str(load_case_id): [
+        load_case_id: [
             merge_reference_value(
                 variable_id,
-                references_by_case[str(load_case_id)].get(variable_id),
+                references_by_case[load_case_id].get(variable_id),
                 thresholds.get(variable_id),
             )
             for variable_id in dict.fromkeys(
-                [*references_by_case[str(load_case_id)], *sorted(thresholds)]
+                [*references_by_case[load_case_id], *sorted(thresholds)]
             )
         ]
         for load_case_id in load_case_ids
@@ -237,9 +237,7 @@ async def get_sails_by_case_ids(
         select(load_case_id_col.label("load_case_id"), SailsTable)
         .join(SailSets, SailSets.sail_set_id == LoadCases.sail_set_id)
         .join(SailsTable, SailsTable.id == SailSets.sail_id)
-        .where(
-            load_case_id_col.in_([str(load_case_id) for load_case_id in load_case_ids])
-        )
+        .where(load_case_id_col.in_(load_case_ids))
     )
 
     result = await session.execute(query)

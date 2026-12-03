@@ -49,6 +49,7 @@ invalid-cast = "error"
 implicit-reexport = "error"
 non-exhaustive-match-open-type = "error"
 no-any-return-implicit = "error"
+unnecessary-type-conversion = "error"
 
 [tool.pytest.ini_options]
 asyncio_default_fixture_loop_scope = "function"
