@@ -119,9 +119,6 @@ class ConvertersControl(
         # the initial control values.
         self._state: str = _ConvertersStateMachine.idle.value
         self._state_machine = _ConvertersStateMachine(model=self, state_field="_state")
-        self._init_controllers()
-
-    def _init_controllers(self):
         self._pump_controller = PidController[Ratio, LMin](
             initial=self._current_values.pump.dutypoint.value,
             setpoint=0.0,  # Overwritten in control

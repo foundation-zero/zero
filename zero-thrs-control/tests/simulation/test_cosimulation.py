@@ -36,7 +36,8 @@ from thrs.simulation.io_mapping import CombinedIoMapping
 
 
 class MockFmu(Fmu):
-    def __init__(self, outputs: dict[str, Any]):
+    # A fake: Fmu's own __init__ reads an FMU file.
+    def __init__(self, outputs: dict[str, Any]):  # pyrefly: ignore[missing-super-call]
         self.inputs: list[dict[str, Any]] = []
         self._outputs = outputs
 

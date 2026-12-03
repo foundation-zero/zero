@@ -37,7 +37,8 @@ class SimpleSimulation(
         SimpleInOut, SimpleInOut, SimpleSimulationInputs, SimpleSimulationOutputs
     ]
 ):
-    def __init__(self, start_time: datetime):
+    # A fake: Simulation's own __init__ needs an FMU.
+    def __init__(self, start_time: datetime):  # pyrefly: ignore[missing-super-call]
         self.controls = []
         self._start_time = start_time
 

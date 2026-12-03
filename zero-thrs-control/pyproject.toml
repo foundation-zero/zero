@@ -102,6 +102,8 @@ non-exhaustive-match-open-type = "error"
 no-any-return-implicit = "error"
 unnecessary-type-conversion = "error"
 untyped-import = "error"
+implicitly-defined-attribute = "error"
+missing-super-call = "error"
 
 [tool.ruff]
 fix = true
