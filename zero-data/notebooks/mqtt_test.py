@@ -1,6 +1,5 @@
 import argparse
 import asyncio
-from collections import Counter
 from datetime import datetime
 from pathlib import Path
 
@@ -67,6 +66,7 @@ async def consumer(host: str, port: int):
             disconnected_time = datetime.now()
             await asyncio.sleep(RECONNECT_INTERVAL)
 
+
 async def export_topics(host: str, port: int):
     topics = dict()
     out_dir = Path("data")
@@ -96,7 +96,9 @@ async def export_topics(host: str, port: int):
 
 def parse_args():
     parser = argparse.ArgumentParser()
-    parser.add_argument("mode", type=str, choices=["producer", "consumer", "list_topics"])
+    parser.add_argument(
+        "mode", type=str, choices=["producer", "consumer", "list_topics"]
+    )
     parser.add_argument("--host", type=str, default="localhost")
     parser.add_argument("--port", type=int, default=1883)
     return parser.parse_args()
