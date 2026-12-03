@@ -25,7 +25,7 @@ def override_sessionmanager():
 
     @asynccontextmanager
     async def fail():
-        raise Exception("Database connection failed")
+        raise ConnectionError("Database connection failed")
         yield
 
     mock.session.side_effect = fail

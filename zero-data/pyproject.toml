@@ -145,7 +145,6 @@ ignore = [
   "A002",    # Fixed in a follow-up PR
   "A004",    # Fixed in a follow-up PR
   "ASYNC230", # Fixed in a follow-up PR
-  "BLE001",  # Fixed in a follow-up PR
   "DTZ005",  # Fixed in a follow-up PR
   "EXE002",  # Fixed in a follow-up PR
   "PLC3002", # Fixed in a follow-up PR
@@ -156,7 +155,6 @@ ignore = [
   "S603",    # Fixed in a follow-up PR
   "S607",    # Fixed in a follow-up PR
   "SIM117",  # Fixed in a follow-up PR
-  "TRY002",  # Fixed in a follow-up PR
 ]
 
 [tool.ruff.lint.per-file-ignores]

@@ -90,7 +90,7 @@ def _lookup_variable_definition_by_id(
     try:
         return next(vd for vd in variable_definitions if vd.id == id)
     except StopIteration:
-        raise ValueError(f"No variable definition found for id: {id}")
+        raise ValueError(f"No variable definition found for id: {id}") from None
 
 
 def _build_sail_system_alarm_definitions(
@@ -107,9 +107,8 @@ def _build_sail_system_alarm_definitions(
             )
         except (KeyError, ValueError) as e:
             raise ValueError(
-                f"No variable definition found for alarm {alarm} with actual: {actual_name}",
-                e,
-            )
+                f"No variable definition found for alarm {alarm} with actual: {actual_name}"
+            ) from e
 
     def _lookup_threshold_getter(
         alarm_field: str,

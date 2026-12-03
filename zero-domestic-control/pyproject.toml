@@ -121,14 +121,10 @@ ignore = [
   "A002",    # Fixed in a follow-up PR
   "ARG001",  # Fixed in a follow-up PR
   "ASYNC109", # Fixed in a follow-up PR
-  "B904",    # Fixed in a follow-up PR
-  "BLE001",  # Fixed in a follow-up PR
   "PERF401", # Fixed in a follow-up PR
   "RUF012",  # Fixed in a follow-up PR
   "SLF001",  # Fixed in a follow-up PR
   "T201",    # Fixed in a follow-up PR
-  "TRY002",  # Fixed in a follow-up PR
-  "TRY300",  # Fixed in a follow-up PR
 ]
 
 [tool.ruff.lint.per-file-ignores]

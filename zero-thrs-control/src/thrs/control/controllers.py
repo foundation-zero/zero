@@ -92,12 +92,12 @@ class PidController[ActuatorUnit: float, MeasurementUnit: float]:
 
     def enable(self) -> None:
         if self._pid.auto_mode:
-            raise Exception("PID is already enabled")
+            raise RuntimeError("PID is already enabled")
         self._pid.auto_mode = True
 
     def disable(self) -> None:
         if not self._pid.auto_mode:
-            raise Exception("PID is already disabled")
+            raise RuntimeError("PID is already disabled")
         self._pid.auto_mode = False
 
     @property
