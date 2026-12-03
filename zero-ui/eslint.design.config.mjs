@@ -1,0 +1,17 @@
+import baseConfig from "./eslint.config.mjs";
+import noHardcodedDesignValues from "./scripts/eslint/no-hardcoded-design-values.mjs";
+
+// Advisory design lint (`pnpm lint:design`), kept out of `pnpm lint` and CI: it reports hard-coded
+// colours and sizes that DESIGN.md's Semantic-Only Rule forbids, without failing the build.
+
+/** @type {import('eslint').Linter.Config[]} */
+export default [
+  ...baseConfig,
+  {
+    // Mimics bind their colours through useStateColor, and tests may use literal values.
+    files: ["src/**/*.{ts,vue}"],
+    ignores: ["src/modules/thrapp/mimics/**", "src/**/*.spec.ts"],
+    plugins: { zero: { rules: { "no-hardcoded-design-values": noHardcodedDesignValues } } },
+    rules: { "zero/no-hardcoded-design-values": "warn" },
+  },
+];
