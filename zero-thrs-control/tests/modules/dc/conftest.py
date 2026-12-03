@@ -3,7 +3,7 @@ from datetime import UTC, datetime, timedelta
 from functools import reduce
 from typing import cast
 
-from pytest import FixtureRequest, fixture
+import pytest
 
 from tests.helpers.simulation_runner import SimulationTestRunner
 from thrs.control.modules.dc.control import DcAlarms, DcControl
@@ -129,12 +129,12 @@ UGRIDS = ConverterGroup(
 CONVERTER_GROUPS = (BRIGHTLOOPS_AFT, BRIGHTLOOPS_FWD, UGRIDS)
 
 
-@fixture(params=CONVERTER_GROUPS, ids=str)
-def group(request: FixtureRequest) -> ConverterGroup:
+@pytest.fixture(params=CONVERTER_GROUPS, ids=str)
+def group(request: pytest.FixtureRequest) -> ConverterGroup:
     return cast(ConverterGroup, request.param)
 
 
-@fixture
+@pytest.fixture
 def simulation_inputs_inactive() -> DcSimulationInputs:
     return DcSimulationInputs(
         dc_brightloop_fwd1=ActiveHeatSource(heat_flow=Stamped.stamp(0)),
@@ -153,7 +153,7 @@ def simulation_inputs_inactive() -> DcSimulationInputs:
     )
 
 
-@fixture
+@pytest.fixture
 def simulation_inputs(
     simulation_inputs_inactive: DcSimulationInputs,
 ) -> DcSimulationInputs:
@@ -164,7 +164,7 @@ def simulation_inputs(
     )
 
 
-@fixture
+@pytest.fixture
 def simulation(dc_fmu: Fmu, simulation_inputs: DcSimulationInputs) -> DcSimulation:
     return Simulation(
         DcSensorValues,
@@ -176,17 +176,17 @@ def simulation(dc_fmu: Fmu, simulation_inputs: DcSimulationInputs) -> DcSimulati
     )
 
 
-@fixture
+@pytest.fixture
 def control(simulation: DcSimulation) -> DcControl:
     return DcControl(DcParameters(), simulation.time)
 
 
-@fixture
+@pytest.fixture
 def alarms(simulation: DcSimulation) -> DcAlarms:
     return DcAlarms(simulation.time)
 
 
-@fixture
+@pytest.fixture
 def runner(
     control: DcControl,
     simulation: DcSimulation,

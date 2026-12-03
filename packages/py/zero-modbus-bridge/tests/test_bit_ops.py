@@ -1,3 +1,5 @@
+import re
+
 import pytest
 
 from zero_modbus_bridge.bit_ops import (
@@ -95,5 +97,7 @@ def test_to_raw_is_the_inverse_of_reading(value: float, field: ModbusField, raw:
     ],
 )
 def test_to_raw_rejects_what_doesnt_fit(value: float, field: ModbusField):
-    with pytest.raises(ValueError):
+    with pytest.raises(
+        ValueError, match=re.escape(f"{value} doesn't fit a {field.data_type} register")
+    ):
         to_raw(value, field)

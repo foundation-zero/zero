@@ -1,6 +1,6 @@
 from datetime import timedelta
 
-from pytest import approx
+import pytest
 
 from tests.modules.pvt.conftest import PvtRunner
 from thrs.control.modules.pvt.control import PvtControl
@@ -39,8 +39,8 @@ def test_main_heat_combines_aft_and_fwd(
     assert fwd.heat.value is not None
     assert aft.flow.value > 0
     assert fwd.flow.value > 0
-    assert main.flow.value == approx(aft.flow.value + fwd.flow.value)
-    assert main.heat.value == approx(aft.heat.value + fwd.heat.value)
+    assert main.flow.value == pytest.approx(aft.flow.value + fwd.flow.value)
+    assert main.heat.value == pytest.approx(aft.heat.value + fwd.heat.value)
 
     for field in ("temperature_supply", "temperature_return"):
         lower, upper = sorted(

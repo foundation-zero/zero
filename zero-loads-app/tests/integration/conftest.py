@@ -9,7 +9,6 @@ from factory.base import DictFactory
 from factory.declarations import LazyFunction, Sequence
 from httpx import ASGITransport, AsyncClient
 from psycopg import Connection, connect
-from pytest import fixture
 from pytest_postgresql import factories
 from pytest_postgresql.executors import NoopExecutor
 from sqlalchemy import bindparam, select, text
@@ -97,7 +96,7 @@ integration_postgresql = factories.postgresql(
 )
 
 
-@fixture(scope="session")
+@pytest.fixture(scope="session")
 def zero_db(integration_admin_noproc: NoopExecutor) -> ExistingDatabaseRef:
     return ExistingDatabaseRef(
         host=integration_admin_noproc.host,
@@ -109,12 +108,12 @@ def zero_db(integration_admin_noproc: NoopExecutor) -> ExistingDatabaseRef:
     )
 
 
-@fixture
+@pytest.fixture
 def integration_db_name(integration_postgresql: Connection) -> str:
     return integration_postgresql.info.dbname
 
 
-@fixture(autouse=True)
+@pytest.fixture(autouse=True)
 def configure_integration_db(integration_db_name: str):
     monkeypatch = pytest.MonkeyPatch()
     monkeypatch.setenv("PG_DB", integration_db_name)
@@ -132,12 +131,12 @@ async def _mqtt_client(settings: Settings) -> AsyncIterator[MqttClient]:
         yield client
 
 
-mqtt_client_receive = fixture(_mqtt_client)
-mqtt_client_send = fixture(_mqtt_client)
-mqtt_client_external = fixture(_mqtt_client)
+mqtt_client_receive = pytest.fixture(_mqtt_client)
+mqtt_client_send = pytest.fixture(_mqtt_client)
+mqtt_client_external = pytest.fixture(_mqtt_client)
 
 
-@fixture
+@pytest.fixture
 async def sessionmanager(settings: Settings) -> AsyncIterator[SessionManager]:
     manager = SessionManager()
     manager.initialize(settings.pg_url)
@@ -145,7 +144,7 @@ async def sessionmanager(settings: Settings) -> AsyncIterator[SessionManager]:
     await manager.close()
 
 
-@fixture(autouse=True)
+@pytest.fixture(autouse=True)
 async def reset_mutable_tables(sessionmanager: SessionManager):
     async with sessionmanager.connect() as connection:
         await connection.execute(text("DELETE FROM loads.thresholds"))
@@ -410,12 +409,12 @@ class ScenarioFactory:
         )
 
 
-@fixture
+@pytest.fixture
 def scenario_factory(sessionmanager: SessionManager) -> ScenarioFactory:
     return ScenarioFactory(sessionmanager)
 
 
-@fixture
+@pytest.fixture
 async def clear_retained_sensor_topics(settings: Settings) -> None:
     async with MqttClient(settings.mqtt_host, settings.mqtt_port) as client:
         topics = {
@@ -426,7 +425,7 @@ async def clear_retained_sensor_topics(settings: Settings) -> None:
             await client.publish(topic, b"", retain=True)
 
 
-@fixture
+@pytest.fixture
 async def async_client(
     clear_retained_sensor_topics: None,
 ) -> AsyncIterator[AsyncClient]:

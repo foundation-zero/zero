@@ -1,3 +1,4 @@
+import re
 from typing import Annotated
 
 import pytest
@@ -115,7 +116,9 @@ def test_write_value_invalid_text_raises():
     handler = _handler()
     rows = build_rows([_sensor_topic()])
 
-    with pytest.raises(ValueError):
+    with pytest.raises(
+        ValueError, match=re.escape("could not convert string to float: 'not-a-number'")
+    ):
         write_value(handler, rows[0], "not-a-number")
 
 

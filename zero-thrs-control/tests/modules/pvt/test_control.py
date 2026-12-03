@@ -1,7 +1,6 @@
 from datetime import timedelta
 
 import pytest
-from pytest import approx
 
 from tests.modules.pvt.conftest import PvtRunner
 from thrs.control.modules.pvt.control import PvtControl
@@ -55,9 +54,15 @@ def test_idle(runner: PvtRunner, simulation_inputs: PvtSimulationInputs):
         assert not control_values.pvt_pump_main_aft.on.value
         assert not control_values.pvt_pump_main_fwd.on.value
         assert not control_values.pvt_pump_owners.on.value
-        assert sensor_values.pvt_flow_main_aft_recovery.flow.value == approx(0, abs=0.1)
-        assert sensor_values.pvt_flow_main_fwd_recovery.flow.value == approx(0, abs=0.1)
-        assert sensor_values.pvt_flow_owners_recovery.flow.value == approx(0, abs=0.1)
+        assert sensor_values.pvt_flow_main_aft_recovery.flow.value == pytest.approx(
+            0, abs=0.1
+        )
+        assert sensor_values.pvt_flow_main_fwd_recovery.flow.value == pytest.approx(
+            0, abs=0.1
+        )
+        assert sensor_values.pvt_flow_owners_recovery.flow.value == pytest.approx(
+            0, abs=0.1
+        )
 
     assert _group_mode_transitions(runner) == [["idle"]] * 3
 
@@ -125,7 +130,7 @@ def test_recovery(runner: PvtRunner, control: PvtControl):
 
     def returns_at_recovery_temperature(sensor_values: PvtSensorValues, *_) -> bool:
         return all(
-            temperature == approx(recovery_temperature, abs=1)
+            temperature == pytest.approx(recovery_temperature, abs=1)
             for temperature in (
                 sensor_values.pvt_temperature_main_aft_return.temperature.value,
                 sensor_values.pvt_temperature_main_fwd_return.temperature.value,
@@ -150,9 +155,9 @@ def test_recovery(runner: PvtRunner, control: PvtControl):
         sensor_values.pvt_flow_main_fwd_recovery.flow.value
         + sensor_values.pvt_flow_main_aft_recovery.flow.value
         + sensor_values.pvt_flow_owners_recovery.flow.value
-        == approx(simulation_outputs.pvt_pcm_return.flow.value, abs=1e-5)
+        == pytest.approx(simulation_outputs.pvt_pcm_return.flow.value, abs=1e-5)
     )
-    assert simulation_outputs.pvt_pcm_supply.flow.value == approx(
+    assert simulation_outputs.pvt_pcm_supply.flow.value == pytest.approx(
         simulation_outputs.pvt_pcm_return.flow.value, abs=1e-5
     )
 
@@ -243,7 +248,7 @@ def test_heat_dump(
     )
 
     def supply_at_maximum(sensor_values: PvtSensorValues, *_) -> bool:
-        return sensor_values.pvt_temperature_supply.temperature.value == approx(
+        return sensor_values.pvt_temperature_supply.temperature.value == pytest.approx(
             maximum_supply_temperature, abs=3
         )
 

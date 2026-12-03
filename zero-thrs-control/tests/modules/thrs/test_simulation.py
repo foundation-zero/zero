@@ -3,7 +3,6 @@ from datetime import UTC, datetime, timedelta
 from typing import Any, cast
 
 import pytest
-from pytest import fixture
 
 from tests.helpers.simulation_inputs import simulator_input_field_setters
 from tests.simulation.test_cosimulation import MockFmu
@@ -63,7 +62,7 @@ from thrs.simulation.cosimulation import CoSimulationMaster, CoSimulationPartici
 from thrs.simulation.io_mapping import CombinedIoMapping
 
 
-@fixture
+@pytest.fixture
 def simulation_inputs() -> ThrsSimulationInputs:
     return ThrsSimulationInputs(
         thrusters_thruster_aft=Thruster(heat_flow=Stamped.stamp(9000)),
@@ -128,7 +127,7 @@ def simulation_inputs() -> ThrsSimulationInputs:
     )
 
 
-@fixture
+@pytest.fixture
 def modules() -> dict[str, ModuleDescription[Any, Any, Any, Any, Any]]:
     return {
         "thrusters": THRUSTERS_MODULE_DESCRIPTION,
@@ -142,7 +141,7 @@ def modules() -> dict[str, ModuleDescription[Any, Any, Any, Any, Any]]:
     }
 
 
-@fixture
+@pytest.fixture
 def control() -> Callable[[CombinedValues], tuple[CombinedValues, CombinedValues]]:
     modules = {
         "thrusters": THRUSTERS_MODULE_DESCRIPTION.control(
@@ -180,7 +179,7 @@ def control() -> Callable[[CombinedValues], tuple[CombinedValues, CombinedValues
     return control
 
 
-@fixture(
+@pytest.fixture(
     params=list(
         simulator_input_field_setters(
             ThrsSimulationInputs,
@@ -203,7 +202,7 @@ def incorrect_simulation_inputs(
     return simulation_inputs
 
 
-@fixture
+@pytest.fixture
 def thrs_sensor_values() -> ModuleClassMap:
     return {
         "thrusters": ThrustersSensorValues,

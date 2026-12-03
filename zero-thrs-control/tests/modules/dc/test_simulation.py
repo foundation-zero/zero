@@ -1,7 +1,6 @@
 import pytest
 from fmpy.fmi1 import FMICallException
 from pydantic import ValidationError
-from pytest import fixture
 
 from tests.helpers.simulation_inputs import simulator_input_field_setters
 from tests.modules.dc.conftest import CONVERTER_GROUPS, DcSimulation
@@ -10,7 +9,7 @@ from thrs.control.modules.dc.io import DcSimulationInputs, DcSimulationOutputs
 from thrs.input_output.definitions.control import Valve
 
 
-@fixture(params=list(simulator_input_field_setters(DcSimulationInputs)))
+@pytest.fixture(params=list(simulator_input_field_setters(DcSimulationInputs)))
 def incorrect_simulation_inputs(
     simulation_inputs: DcSimulationInputs, request: pytest.FixtureRequest
 ) -> DcSimulationInputs:
