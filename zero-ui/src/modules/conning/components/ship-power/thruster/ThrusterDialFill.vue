@@ -34,6 +34,7 @@ const inset = `${((dial.disc.radius - dial.disc.inner) / (dial.disc.radius * 2))
       <LevelBarSheen
         orientation="vertical"
         :flow="tone.flow"
+        subtle
       />
     </div>
   </div>

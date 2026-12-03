@@ -85,7 +85,9 @@ describe("ThrusterDial", () => {
     [ThrusterMode.Propulsion, "level-bar-sheen--discharging"],
     [ThrusterMode.Maneuvering, "level-bar-sheen--discharging"],
   ])("slides a sheen over the fill of a thruster in %s: %s", (mode, direction) => {
-    expect(mountDial(mode).get(".level-bar-sheen").classes()).toContain(direction);
+    expect(mountDial(mode).get(".level-bar-sheen").classes()).toEqual(
+      expect.arrayContaining([direction, "level-bar-sheen--subtle"]),
+    );
   });
 
   test("slides no sheen over the fill of a thruster that is off", () => {
