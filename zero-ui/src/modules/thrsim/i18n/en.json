@@ -17,7 +17,7 @@
       "dc-aft": "Brightloops AFT",
       "dc-ugrid": "µGrids",
       "dc-fwd": "Brightloops FWD",
-      "drives-shorepower": "Shore power converters"
+      "drives-shorepower": "ESIs"
     },
     "title": "HMI",
     "views": {

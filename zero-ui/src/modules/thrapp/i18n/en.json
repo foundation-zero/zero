@@ -429,7 +429,17 @@
     },
     "tooltips": {
       "titles": {
-        "Pcm": "Flextherm Eco G2",
+        "DcConverter": {
+          "brightloopGroup": "DC/DC converters",
+          "ugridGroup": "DC/AC inverters"
+        },
+        "PowerConverter": {
+          "brightloop": "DC/DC converter",
+          "ugrid": "DC/AC inverter",
+          "shorePowerConverter": "Shore power converter"
+        },
+        "ShorePowerConverter": "Shore power converters",
+        "Pcm": "Heat battery",
         "Thruster": "Thruster",
         "Pvt": "PVT",
         "PropulsionDrive": "Propulsion drive",
@@ -692,8 +702,7 @@
       },
       "drives": {
         "assets": {
-          "propulsionDrive": "Aradex prop Drive",
-          "shorepower": "Shore power converters",
+          "shorepower": "ESIs",
           "propulsionCooler": {
             "aft": "Aft. Prop. Oil Cooler",
             "fwd": "Fwd. Prop. Oil Cooler"
@@ -993,7 +1002,7 @@
       "dc-aft": "Brightloops AFT",
       "dc-ugrid": "µGrids",
       "dc-fwd": "Brightloops FWD",
-      "drives-shorepower": "Shore power converters",
+      "drives-shorepower": "ESIs",
       "thrusters": "Thrusters"
     }
   }

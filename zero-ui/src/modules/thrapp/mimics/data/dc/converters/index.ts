@@ -8,6 +8,14 @@ import { toFieldsMap, toInstance } from "../../../modules";
 import { fieldTooltip } from "../../../modules/shared";
 import { getField } from "../../../providers";
 
+// What each kind of converter does, as its modal is titled; its tile names its brand.
+const COMPONENT_TYPES = {
+  [SensorComponentType.BrightloopGroup]: "DC/DC converters",
+  [SensorComponentType.UgridGroup]: "DC/AC inverters",
+  [SensorComponentType.Brightloop]: "DC/DC converter",
+  [SensorComponentType.Ugrid]: "DC/AC inverter",
+} as const;
+
 const dcConverter = (
   source: ModuleField<SensorComponentType.UgridGroup | SensorComponentType.BrightloopGroup, "dc">,
   converters: ModuleField<SensorComponentType.Ugrid | SensorComponentType.Brightloop>[],
@@ -28,7 +36,7 @@ const dcConverter = (
     source,
     get tooltip(): TooltipContent {
       return {
-        componentType: "DC converter",
+        componentType: COMPONENT_TYPES[source[0]],
         ...tooltip,
       };
     },
@@ -50,7 +58,10 @@ const powerConverter = (
     },
     source,
     get tooltip() {
-      return fieldTooltip(this.source, { componentType: "DC converter", ...tooltip });
+      return fieldTooltip(this.source, {
+        componentType: COMPONENT_TYPES[source[0]],
+        ...tooltip,
+      });
     },
   });
 

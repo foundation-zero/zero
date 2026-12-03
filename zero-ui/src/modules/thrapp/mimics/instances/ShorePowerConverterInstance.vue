@@ -4,7 +4,7 @@ import { reactiveOmit } from "@vueuse/core";
 import { MimicComponentInstanceProps } from ".";
 import { MimicTooltipTrigger, TooltipComponentContext } from "../../components/tooltip";
 import { MimicComponentType } from "../../types";
-import { AssetBox, AssetBoxTitle } from "../components/asset-box";
+import { AssetBox, AssetBoxTitle, AssetBoxTitleText } from "../components/asset-box";
 import { DC_CONVERTER_WIDTH, DcConverterStatus } from "../components/dc-converter";
 import {
   ValueList,
@@ -51,7 +51,7 @@ const forwardedProps = reactiveOmit(props, ["registerField", "type"]);
       </div>
       <AssetBoxTitle class="gap-2 py-1">
         <ZiPlug3 class="size-6" />
-        {{ tooltip?.title }}
+        <AssetBoxTitleText :text="tooltip?.title" />
       </AssetBoxTitle>
 
       <SensorValue

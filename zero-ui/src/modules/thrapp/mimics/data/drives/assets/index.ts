@@ -11,6 +11,7 @@ const propdrive = (
     | "drivesPropdriveAft2Heat"
     | "drivesPropdriveFwd1Heat"
     | "drivesPropdriveFwd2Heat",
+  title: string,
 ) =>
   toInstance<MimicComponentType.PropulsionDrive>({
     controls: {},
@@ -22,9 +23,7 @@ const propdrive = (
     },
     source: getField(SensorComponentType.PropulsionDrive, "propulsionDrive", field),
     get tooltip() {
-      return fieldTooltip(this.source, {
-        title: "propdrive",
-      });
+      return fieldTooltip(this.source, { title });
     },
   });
 
@@ -75,10 +74,10 @@ export const DRIVES_ASSET_DATA = toFieldsMap({
     }),
   },
   [MimicComponentType.PropulsionDrive]: {
-    propdriveAft1: propdrive("pcsAftAra1", "drivesPropdriveAft1Heat"),
-    propdriveAft2: propdrive("pcsAftAra2", "drivesPropdriveAft2Heat"),
-    propdriveFwd1: propdrive("pcsFwdAra1", "drivesPropdriveFwd1Heat"),
-    propdriveFwd2: propdrive("pcsFwdAra2", "drivesPropdriveFwd2Heat"),
+    propdriveAft1: propdrive("pcsAftAra1", "drivesPropdriveAft1Heat", "Aradex AFT 1"),
+    propdriveAft2: propdrive("pcsAftAra2", "drivesPropdriveAft2Heat", "Aradex AFT 2"),
+    propdriveFwd1: propdrive("pcsFwdAra1", "drivesPropdriveFwd1Heat", "Aradex FWD 1"),
+    propdriveFwd2: propdrive("pcsFwdAra2", "drivesPropdriveFwd2Heat", "Aradex FWD 2"),
   },
   [MimicComponentType.ShorePowerConverter]: {
     shorepower: toInstance<MimicComponentType.ShorePowerConverter>({
@@ -105,16 +104,16 @@ export const DRIVES_ASSET_DATA = toFieldsMap({
       source: getField(SensorComponentType.ShorePowerGroup, "drives", "drivesShorepower"),
       get tooltip() {
         return fieldTooltip(this.source, {
-          title: "Shore power converters",
-          componentType: "Shore power converter",
+          title: "ESIs",
+          componentType: "Shore power converters",
         });
       },
     }),
   },
   [MimicComponentType.PowerConverter]: {
-    "shorepower-1a": shorePowerConverter("_07_11Tbc1A", "Shore power converter 1A"),
-    "shorepower-1b": shorePowerConverter("_07_11Tbc1B", "Shore power converter 1B"),
-    "shorepower-2a": shorePowerConverter("_07_12Tbc1A", "Shore power converter 2A"),
-    "shorepower-2b": shorePowerConverter("_07_12Tbc1B", "Shore power converter 2B"),
+    "shorepower-1a": shorePowerConverter("_07_11Tbc1A", "ESI 1A"),
+    "shorepower-1b": shorePowerConverter("_07_11Tbc1B", "ESI 1B"),
+    "shorepower-2a": shorePowerConverter("_07_12Tbc1A", "ESI 2A"),
+    "shorepower-2b": shorePowerConverter("_07_12Tbc1B", "ESI 2B"),
   },
 });
