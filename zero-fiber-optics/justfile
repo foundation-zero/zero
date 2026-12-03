@@ -3,7 +3,7 @@ default: check
 check: format lint test
 
 lint:
-    cargo clippy --all --all-features --locked
+    cargo clippy --all --all-features --all-targets --locked -- -D warnings
 
 test *args:
     cargo llvm-cov --all --all-features --locked {{ args }}
