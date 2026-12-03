@@ -24,28 +24,34 @@ from thrs.orchestration.module import ModuleDescription
 
 def brightloops_aft_parameters(dc_parameters: DcParameters) -> ConvertersParameters:
     return ConvertersParameters(
-        converter_return_temperature=dc_parameters.brightloop_return_temperature,
+        converter_warmup_temperature=dc_parameters.warmup_temperature,
         converter_flow_setpoint=dc_parameters.brightloop_flow_setpoint,
         warmup_mix_tuning=dc_parameters.brightloops_aft_mix_tuning,
         pump_tuning=dc_parameters.brightloops_aft_pump_tuning,
+        idle_mix_position=dc_parameters.idle_mix_position,
+        run_on=dc_parameters.converter_run_on,
     )
 
 
 def brightloops_fwd_parameters(dc_parameters: DcParameters) -> ConvertersParameters:
     return ConvertersParameters(
-        converter_return_temperature=dc_parameters.brightloop_return_temperature,
+        converter_warmup_temperature=dc_parameters.warmup_temperature,
         converter_flow_setpoint=dc_parameters.brightloop_flow_setpoint,
         warmup_mix_tuning=dc_parameters.brightloops_fwd_mix_tuning,
         pump_tuning=dc_parameters.brightloops_fwd_pump_tuning,
+        idle_mix_position=dc_parameters.idle_mix_position,
+        run_on=dc_parameters.converter_run_on,
     )
 
 
 def ugrids_parameters(dc_parameters: DcParameters) -> ConvertersParameters:
     return ConvertersParameters(
-        converter_return_temperature=dc_parameters.ugrid_return_temperature,
+        converter_warmup_temperature=dc_parameters.warmup_temperature,
         converter_flow_setpoint=dc_parameters.ugrid_flow_setpoint,
         warmup_mix_tuning=dc_parameters.ugrids_mix_tuning,
         pump_tuning=dc_parameters.ugrids_pump_tuning,
+        idle_mix_position=dc_parameters.idle_mix_position,
+        run_on=dc_parameters.converter_run_on,
     )
 
 
