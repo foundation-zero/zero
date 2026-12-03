@@ -182,8 +182,7 @@ async def test_setting_setpoints(
 def _pick_json(message: bytes, fields: list[str]) -> dict[str, Any]:
     """Pick specific fields from a JSON message."""
     data = json.loads(message)
-    picked_data = {key: value for key, value in data.items() if key in fields}
-    return picked_data
+    return {key: value for key, value in data.items() if key in fields}
 
 
 async def test_multiple_mutations(

@@ -2,19 +2,15 @@ import logging
 import os
 import sys
 from asyncio import TaskGroup
-from collections.abc import AsyncGenerator, AsyncIterator
+from collections.abc import AsyncGenerator, AsyncIterator, Awaitable, Callable
 from contextlib import asynccontextmanager
 from dataclasses import dataclass
-from datetime import datetime, timedelta, timezone
+from datetime import UTC, datetime, timedelta
 from enum import Enum
 from functools import partial, wraps
 from typing import (
     Annotated,
     Any,
-    Awaitable,
-    Callable,
-    ParamSpec,
-    TypeVar,
     assert_never,
 )
 
@@ -178,25 +174,23 @@ class TimePeriod(Enum):
     def interval_sql(self) -> TextClause:
         if self == TimePeriod.HOUR:
             return text("INTERVAL 5 minutes")
-        elif self == TimePeriod.DAY:
+        if self == TimePeriod.DAY:
             return text("INTERVAL 1 hours")
-        elif self == TimePeriod.WEEK:
+        if self == TimePeriod.WEEK:
             return text("INTERVAL 12 hours")
-        else:
-            assert_never(self)
+        assert_never(self)
 
     def start_time(self) -> datetime:
         if self == TimePeriod.HOUR:
             return self.end_time() - timedelta(hours=1)
-        elif self == TimePeriod.DAY:
+        if self == TimePeriod.DAY:
             return self.end_time() - timedelta(days=1)
-        elif self == TimePeriod.WEEK:
+        if self == TimePeriod.WEEK:
             return self.end_time() - timedelta(weeks=1)
-        else:
-            assert_never(self)
+        assert_never(self)
 
     def end_time(self) -> datetime:
-        return datetime.now(tz=timezone.utc)
+        return datetime.now(tz=UTC)
 
 
 def log_field[T: GreptimeLog](
@@ -271,11 +265,7 @@ class Query:
     lighting_groups_log = log_field(LightingGroupsLog, LightingGroupsLogType)  # pyrefly: ignore[bad-argument-type]
 
 
-P = ParamSpec("P")
-R = TypeVar("R")
-
-
-def raise_taskgroup_exception(
+def raise_taskgroup_exception[**P, R](
     func: Callable[P, Awaitable[R]],
 ) -> Callable[P, Awaitable[R]]:
     """Decorator that re-raises exceptions raised inside a taskgroup."""
@@ -425,13 +415,12 @@ class Mutation:
                 success=True,
                 message=f"Lighting group(s) {ids} set to {level}",
             )
-        else:
-            await info.context.hass.set_lighting_group_all(level=level)
-            return MutationResponse(
-                code=200,
-                success=True,
-                message=f"All lighting groups set to {level}",
-            )
+        await info.context.hass.set_lighting_group_all(level=level)
+        return MutationResponse(
+            code=200,
+            success=True,
+            message=f"All lighting groups set to {level}",
+        )
 
     @strawberry.mutation
     @raise_taskgroup_exception
@@ -487,5 +476,4 @@ async def log_request(
     body = (await request.body()).decode("utf-8")
     clean_body = body.replace("\n", "").replace("\r", "").strip()
     logger.info(f"Request: {clean_body}")
-    response = await call_next(request)
-    return response
+    return await call_next(request)

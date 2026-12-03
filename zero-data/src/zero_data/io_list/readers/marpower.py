@@ -6,8 +6,8 @@ import polars as pl
 from openpyxl import load_workbook
 from openpyxl.worksheet.worksheet import Worksheet
 
-from ..base import ReaderBase
-from ..types import IOResult, IOTopic, IOValue
+from zero_data.io_list.base import ReaderBase
+from zero_data.io_list.types import IOResult, IOTopic, IOValue
 
 _DATA_TYPES = {
     "Float": "REAL",
@@ -136,7 +136,10 @@ class MarpowerReader(ReaderBase):
             values = [
                 IOValue.from_json_path(json_path=jp, data_type=dt, yard_tag=yt)
                 for jp, dt, yt in zip(
-                    row["mqtt_json_path"], row["data_type"], row["yard_tag"]
+                    row["mqtt_json_path"],
+                    row["data_type"],
+                    row["yard_tag"],
+                    strict=False,
                 )
             ]
             result.append(IOTopic(topic, values))

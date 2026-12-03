@@ -209,7 +209,7 @@ def test_read_all_reconnects_after_dead_unit_drops_socket():
     ]
     reader = ModbusReader(gateway, topics)  # pyrefly: ignore[bad-argument-type]
 
-    results = {name: payload for name, payload in reader.read_all()}
+    results = dict(reader.read_all())
 
     # Both live topics read despite the dead unit closing the socket between them.
     assert results["t/1"].value == 50.0

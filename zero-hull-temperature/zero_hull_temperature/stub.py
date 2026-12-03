@@ -1,8 +1,7 @@
 import asyncio
 import json
-from collections.abc import AsyncGenerator
+from collections.abc import AsyncGenerator, Coroutine
 from contextlib import asynccontextmanager
-from typing import Coroutine
 
 from aiomqtt import Client as MqttClient
 from jsonpath_ng.parser import parse

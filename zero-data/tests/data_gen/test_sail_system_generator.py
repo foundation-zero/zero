@@ -25,7 +25,7 @@ _CHECKS: list[tuple[str, Callable[[object], bool]]] = [
 ]
 
 
-@pytest.mark.parametrize("data_type,check", _CHECKS)
+@pytest.mark.parametrize(("data_type", "check"), _CHECKS)
 def test_generate_random_value_simple(
     generator: SailSystemGenerator, data_type: str, check: Callable[[object], bool]
 ):

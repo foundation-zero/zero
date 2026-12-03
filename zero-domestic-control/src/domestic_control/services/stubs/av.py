@@ -2,7 +2,8 @@ import logging
 import re
 import time
 from asyncio import TaskGroup, sleep
-from typing import Coroutine, Literal, Self, cast
+from collections.abc import Coroutine
+from typing import Literal, Self, cast
 
 from aiomqtt import Client as MqttClient
 from aiomqtt import Message
@@ -18,7 +19,7 @@ class AvPduStub:
 
     def __init__(self, mqtt_client: MqttClient, pdu: str) -> None:
         self._mqtt_client = mqtt_client
-        self._ports = {port: False for port in range(1, 11)}
+        self._ports = dict.fromkeys(range(1, 11), False)
         self._pdu = pdu
 
     async def step(self) -> None:

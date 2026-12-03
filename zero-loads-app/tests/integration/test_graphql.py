@@ -491,8 +491,10 @@ async def test_graphql_set_reference_values_rejects_a_target_above_the_threshold
     )
 
     assert [error["message"] for error in response.json()["errors"]] == [
-        "Invalid target or thresholds for blade-adjuster-load: "
-        "target 20 is above warning_high 11; target 20 is above alarm_high 12"
+        (
+            "Invalid target or thresholds for blade-adjuster-load: "
+            "target 20 is above warning_high 11; target 20 is above alarm_high 12"
+        )
     ]
     assert await _upwind_reference(async_client, "blade-adjuster-load") == {
         "target": None,
@@ -514,8 +516,10 @@ async def test_graphql_set_reference_values_rejects_an_override_out_of_order(
     )
 
     assert [error["message"] for error in response.json()["errors"]] == [
-        "Invalid target or thresholds for blade-adjuster-load: "
-        "warning_high 13 is above alarm_high 12"
+        (
+            "Invalid target or thresholds for blade-adjuster-load: "
+            "warning_high 13 is above alarm_high 12"
+        )
     ]
 
 

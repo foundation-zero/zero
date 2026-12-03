@@ -128,49 +128,52 @@ extend-exclude = [
 [tool.ruff.lint]
 select = ["ALL"]
 ignore = [
-  "E501",     # Formatter is in charge of line length
-  "FIX002",   # Allow for TODO's in the code
-  "COM812",   # Skip missing trailing commas, this prevents the formatter from collapsing long lines when it becomes possible 
-  "ERA001",   # Allow commented out code for now  
-  "ASYNC109", # TODO: determine if we want this
-  "PLR2004",  # TODO: Fix me
-  "LOG015",   # TODO: Fix me
-  "PLR09",    # Ignore too-many rules, they need more attention
-  "TRY00",    # TODO: Fix me
-  "D",        # Ignore docstring rules for now
-  "ANN",      # Ignore annotations rules for now
-  "TC",       # Ignore type check rules for now
-  "TD",       # Ignore type definition rules for now
-  "FBT",      # Ignore boolean trap rules for now
-  "PT",       # Ignore pytest rules for now
-  "C90",      # Ignore mccabe rules for now
-  "EM",       # Ignore error message rules for now
-  "ARG",      # Ignore unused arguments rules for now
-  "DTZ",      # Ignore datetime timezone rules for now
-  "CPY",      # Ignore copyright rules for now
-  "B017",     # TODO: Fix me
-  "SLF001",   # TODO: Fix me
+  "ANN",     # pyrefly strict already checks annotations
+  "D",       # Docstrings where they help, not on every definition
+  "TC",      # pydantic and strawberry read annotations at runtime
+  "CPY",     # No copyright headers
+  "E501",    # The formatter owns line length
+  "COM812",  # Conflicts with the formatter
+  "G004",    # CODESTYLE: f-strings, in log calls too
+  "TD002",   # A plain `# TODO:` is the convention: no author
+  "TD003",   # A plain `# TODO:` is the convention: no issue link
+  "FIX002",  # TODO is the marker for deferred work (CODESTYLE)
+  "EM",      # Exception messages are written in the raise
+  "TRY003",  # Exception messages are written in the raise
+  "PLR09",   # TODO: fix me: long signatures and functions, need parameter objects or splitting
+  "C90",     # TODO: fix me: complex functions, need splitting
+  "FBT",     # TODO: fix me: boolean positional arguments, keyword-only changes every call site
+  "ARG",     # TODO: fix me: unused arguments, mostly interface implementations and fixtures
+  "DTZ",     # TODO: fix me: naive datetimes, making them aware touches simulation time
+  "SLF001",  # TODO: fix me: private access across modules, needs public accessors
+  "ERA001",  # TODO: fix me: commented-out IO definitions, keep or delete per device
+  "B017",    # Fixed in a follow-up PR
+  "LOG015",  # Fixed in a follow-up PR
+  "PLR2004", # Fixed in a follow-up PR
+  "PT011",   # Fixed in a follow-up PR
+  "PT012",   # Fixed in a follow-up PR
+  "PT013",   # Fixed in a follow-up PR
+  "PT031",   # Fixed in a follow-up PR
+  "TD004",   # Fixed in a follow-up PR
+  "TRY002",  # Fixed in a follow-up PR
+  "TRY004",  # Fixed in a follow-up PR
 ]
-extend-unsafe-fixes = ["COM812"]
 
 [tool.ruff.lint.per-file-ignores]
-
 "tests/**" = [
-  "S101",   # We do want asserts in tests 
-  "SLF001", # Allow private member access in tests
+  "S101",    # pytest asserts
+  "PLR2004", # Expected values are written out
+  "SLF001",  # Tests inspect private state
 ]
-
 "docs/skills/**/scripts/*.py" = [
-  "T201",   # Command-line scripts print their results
-  "INP001", # Run as scripts, not imported as a package
+  "T201",    # Command-line scripts print their results
+  "INP001",  # Run as scripts, not imported as a package
 ]
-
 "**/*.ipynb" = [
-  "ERA001", # Allow commented out code in notebooks
+  "ERA001",  # Notebooks keep commented-out alternatives
 ]
-
 "analysis/**" = [
-  "S101", # Asserts narrow simulation results for the type checker
+  "S101",    # Asserts narrow simulation results for the type checker
 ]
 
 [build-system]

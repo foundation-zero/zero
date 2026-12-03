@@ -21,7 +21,7 @@ class BaseGenerator(ABC):
     ATPX generator.
     """
 
-    def __init__(self, interval: int | float, mqtt_config: MQTTConfig) -> None:
+    def __init__(self, interval: float, mqtt_config: MQTTConfig) -> None:
         self.interval: int | float = interval
         self.mqtt_config: MQTTConfig = mqtt_config
 
@@ -41,7 +41,7 @@ class BaseGenerator(ABC):
 class Generator(BaseGenerator, ABC):
     def __init__(
         self,
-        interval: int | float,
+        interval: float,
         mqtt_config: MQTTConfig,
         topics: list[IOTopic],
     ) -> None:
@@ -66,10 +66,7 @@ class Generator(BaseGenerator, ABC):
 
     def generate_message(self, topic: IOTopic) -> dict[str, Any]:
         """Generate the next message for a given topic."""
-        content = {
-            field.name: self.generate_random_value(field) for field in topic.fields
-        }
-        return content
+        return {field.name: self.generate_random_value(field) for field in topic.fields}
 
     @abstractmethod
     def generate_random_value(self, field: IOValue) -> Any: ...

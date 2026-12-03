@@ -31,7 +31,7 @@ def pytest_runtest_setup(item: pytest.Item):
         pytest.skip(f"skipping {item} because --run=unit was not specified")
 
 
-@pytest.fixture()
+@pytest.fixture
 def settings() -> Settings:
 
     os.environ.setdefault("PG_HOST", "localhost")
@@ -40,7 +40,7 @@ def settings() -> Settings:
     return Settings()
 
 
-@pytest.fixture()
+@pytest.fixture
 def override_dependency() -> Callable[
     [Callable[..., object], Callable[..., object]], AbstractContextManager[None]
 ]:

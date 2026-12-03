@@ -76,7 +76,33 @@ exclude_also = [
 fix = true
 
 [tool.ruff.lint]
-select = ["E4", "E7", "E9", "F", "W", "I"]
+select = ["ALL"]
+ignore = [
+  "ANN",     # pyrefly strict already checks annotations
+  "D",       # Docstrings where they help, not on every definition
+  "TC",      # pydantic and strawberry read annotations at runtime
+  "CPY",     # No copyright headers
+  "E501",    # The formatter owns line length
+  "COM812",  # Conflicts with the formatter
+  "G004",    # CODESTYLE: f-strings, in log calls too
+  "TD002",   # A plain `# TODO:` is the convention: no author
+  "TD003",   # A plain `# TODO:` is the convention: no issue link
+  "FIX002",  # TODO is the marker for deferred work (CODESTYLE)
+  "EM",      # Exception messages are written in the raise
+  "TRY003",  # Exception messages are written in the raise
+  "A001",    # Fixed in a follow-up PR
+  "A002",    # Fixed in a follow-up PR
+  "PERF401", # Fixed in a follow-up PR
+  "PT013",   # Fixed in a follow-up PR
+]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/**" = [
+  "S101",    # pytest asserts
+]
+"src/generator/gen.py" = [
+  "S311",    # random generates test data, never secrets
+]
 
 [tool.ruff.lint.pydocstyle]
 convention = "google"

@@ -172,7 +172,8 @@ def test_discharge_outlet_in_the_manufacturer_band_does_not_anchor_empty():
     )
 
     charge = controller.values().charge.value
-    assert charge is not None and charge > 0.0
+    assert charge is not None
+    assert charge > 0.0
 
 
 def test_small_dt_does_not_anchor_with_little_drive():
@@ -305,7 +306,8 @@ def test_freshwater_circuit_discharges_module1():
     _feed(controller, clock, freshwater_draw, seconds=PURGE_SECONDS + 600)
 
     charge = controller.values().charge.value
-    assert charge is not None and charge < 1.0
+    assert charge is not None
+    assert charge < 1.0
 
 
 def test_heating_element_charges_a_module_with_nothing_flowing():

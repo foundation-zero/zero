@@ -6,8 +6,7 @@ import pytest
 from aiomqtt import Client as MqttClient
 from pytest import fixture
 
-import generator.gen as gen
-from generator import DataGenerator, GeneratorConfig, create_generator
+from generator import DataGenerator, GeneratorConfig, create_generator, gen
 from generator.base import Generator, JSONGenerator
 from generator.config import Settings
 

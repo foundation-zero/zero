@@ -37,7 +37,7 @@ def hass_id_to_id(hass_id: str, type: Literal["light_group", "blinds"]) -> str |
 
 _LIGHT_GROUP_IDS = {
     val: id_to_hass_id(val)
-    for val in {
+    for val in (
         "owners-cabin/ambient",
         "owners-cabin/mood",
         "dutch-cabin/ambient",
@@ -79,12 +79,12 @@ _LIGHT_GROUP_IDS = {
         "owners-stairway/main",
         "guest-corridor/main",
         "polynesian-corrido/main",
-    }
+    )
 }
 
 _BLIND_IDS = {
     val: id_to_hass_id(val)
-    for val in {
+    for val in (
         "owners-cabin/main/shear",
         "owners-cabin/main/blind",
         "owners-cabin/port/shear",
@@ -119,7 +119,7 @@ _BLIND_IDS = {
         "main-deckhouse/shear",
         "owners-stairway/blind",
         "guest-corridor/blind",
-    }
+    )
 }
 
 
@@ -128,7 +128,7 @@ _BLIND_IDS_INV = invert_dict(_BLIND_IDS)
 
 
 def id_to_room_id(id: str) -> str:
-    return id.split("/")[0]
+    return id.split("/", maxsplit=1)[0]
 
 
 class Hass:
@@ -153,7 +153,7 @@ class Hass:
 
     async def set_lighting_group_all(self, level: float) -> None:
         async with TaskGroup() as tg:
-            for lighting_group_id in _LIGHT_GROUP_IDS.keys():
+            for lighting_group_id in _LIGHT_GROUP_IDS:
                 tg.create_task(
                     self.set_lighting_group(
                         LightingGroup(
@@ -255,7 +255,7 @@ class HassControl:
                 if entity_id.startswith("input_number."):
                     number_change = InputNumberChanged.model_validate(event_data)
                     if (
-                        number_change.id in _LIGHT_GROUP_IDS.keys()
+                        number_change.id in _LIGHT_GROUP_IDS
                         and number_change.id is not None
                         and number_change.old_state.state
                         != number_change.new_state.state
@@ -270,7 +270,7 @@ class HassControl:
                 elif entity_id.startswith("cover."):
                     cover_change = CoverChanged.model_validate(event_data)
                     if (
-                        (cover_change.id in _BLIND_IDS.keys())
+                        (cover_change.id in _BLIND_IDS)
                         and cover_change.id is not None
                         and (
                             cover_change.old_state.attributes.current_position

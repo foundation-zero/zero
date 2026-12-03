@@ -208,7 +208,7 @@ class Stub:
         modbus_data: Sequence[ModbusTopic[BaseModel]],
         default_value: int = 0,
         float_default: float | None = None,
-    ) -> "Stub":
+    ) -> Stub:
         return Stub.from_topic_groups(
             [(modbus_data, modbus_settings.modbus_port)],
             bind_host=modbus_settings.modbus_host,
@@ -222,7 +222,7 @@ class Stub:
         bind_host: str = "0.0.0.0",
         default_value: int = 0,
         float_default: float | None = None,
-    ) -> "Stub":
+    ) -> Stub:
         """One server per ``(topics, port)`` group.
 
         Serves setups with several gateways that each expose their own topic

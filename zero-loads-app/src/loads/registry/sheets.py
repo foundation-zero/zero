@@ -41,7 +41,7 @@ class LoadsSheet:
     max_loads: str
 
     @classmethod
-    def download(cls) -> "LoadsSheet":
+    def download(cls) -> LoadsSheet:
         return cls(
             sailpack_mapping=download_tab(SAILPACK_MAPPING_GID),
             max_loads=download_tab(MAX_LOADS_GID),

@@ -51,21 +51,20 @@ class PostgresSink(BeginSink):
 
     @asynccontextmanager
     async def send_begin(self, message: SinkMessage) -> AsyncGenerator[None]:
-        async with AsyncSession(self._engine) as session:
-            async with session.begin():
-                data = message.model_dump()
-                if data.keys() == {"id"}:
-                    return
-                stmt = (
-                    insert(type(message))
-                    .values(data)
-                    .on_conflict_do_update(
-                        index_elements=["id"],
-                        set_={key: value for key, value in data.items() if key != "id"},
-                    )
+        async with AsyncSession(self._engine) as session, session.begin():
+            data = message.model_dump()
+            if data.keys() == {"id"}:
+                return
+            stmt = (
+                insert(type(message))
+                .values(data)
+                .on_conflict_do_update(
+                    index_elements=["id"],
+                    set_={key: value for key, value in data.items() if key != "id"},
                 )
-                await session.exec(stmt)
-                yield
+            )
+            await session.exec(stmt)
+            yield
 
     async def send(self, message: SinkMessage) -> None:
         async with self.send_begin(message):

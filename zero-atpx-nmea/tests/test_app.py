@@ -40,8 +40,10 @@ async def test_output_outage_logs_one_line_per_outage(
     assert [(r.levelname, r.message) for r in caplog.records] == [
         (
             "WARNING",
-            "Publishing to the output broker failed (Connection lost), "
-            "dropping messages until it is back",
+            (
+                "Publishing to the output broker failed (Connection lost), "
+                "dropping messages until it is back"
+            ),
         ),
         ("INFO", "Publishing again, dropped 3 message(s)"),
     ]

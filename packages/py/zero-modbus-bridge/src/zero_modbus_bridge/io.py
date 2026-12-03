@@ -1,7 +1,8 @@
 """I/O types for Modbus bridges."""
 
+from collections.abc import Callable
 from decimal import Decimal
-from typing import Any, Callable, Literal, get_type_hints, override
+from typing import Any, Literal, get_type_hints, override
 
 from pydantic import BaseModel, Field, PrivateAttr, model_validator
 
