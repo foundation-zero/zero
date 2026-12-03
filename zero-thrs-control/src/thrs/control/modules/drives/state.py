@@ -50,10 +50,10 @@ class DrivesParameters(ThrsValues):
     shorepower_maximum_supply_temperature: Annotated[
         Celsius,
         Field(
-            description="Highest supply temperature while shore power is on, also while a pod runs. Above it, the water is cooled with seawater. The shore power converters need their supply below 35 °C.",
-            le=35,
+            description="Highest supply temperature while shore power is on, also while a pod runs. Above it, the water is cooled with seawater. The shore power converters have run on a supply up to about 50 °C on board; the P&ID gives 35 °C.",
+            le=65,
         ),
-    ] = 35
+    ] = 55
     propulsion_maximum_supply_temperature: Annotated[
         Celsius,
         Field(
@@ -66,7 +66,7 @@ class DrivesParameters(ThrsValues):
         Field(
             description="While shore power is on, the PID setpoint for the water going to the DHW exchanger. Must be below the shore power maximum supply temperature.",
         ),
-    ] = 30
+    ] = 40
     propulsion_recovery_temperature: Annotated[
         Celsius,
         Field(
@@ -83,7 +83,7 @@ class DrivesParameters(ThrsValues):
     shorepower_minimum_flow: Annotated[
         LMin,
         Field(
-            description="Flow below which the pump will run at minimum speed, since the converters will have closed their valves.",
+            description="Flow below which the pump will run at minimum speed, since the converters will have closed their valves. Set it below the flow the converters draw at low load.",
             ge=0,
         ),
     ] = 1

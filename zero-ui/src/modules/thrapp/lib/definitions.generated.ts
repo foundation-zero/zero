@@ -2052,14 +2052,14 @@ export const DRIVES_PARAMETERS_DEFINITION = {
   shorepowerMaximumSupplyTemperature: {
     componentType: ParametersType.Temperature,
     description:
-      "Highest supply temperature while shore power is on, also while a pod runs. Above it, the water is cooled with seawater. The shore power converters need their supply below 35 °C.",
-    default: 35,
+      "Highest supply temperature while shore power is on, also while a pod runs. Above it, the water is cooled with seawater. The shore power converters have run on a supply up to about 50 °C on board; the P&ID gives 35 °C.",
+    default: 55,
     path: ["thrs", "controller", "drives", "parameters", "shorepowerMaximumSupplyTemperature"],
   },
   shorepowerMinimumFlow: {
     componentType: ParametersType.Flow,
     description:
-      "Flow below which the pump will run at minimum speed, since the converters will have closed their valves.",
+      "Flow below which the pump will run at minimum speed, since the converters will have closed their valves. Set it below the flow the converters draw at low load.",
     default: 1,
     path: ["thrs", "controller", "drives", "parameters", "shorepowerMinimumFlow"],
   },
@@ -2067,7 +2067,7 @@ export const DRIVES_PARAMETERS_DEFINITION = {
     componentType: ParametersType.Temperature,
     description:
       "While shore power is on, the PID setpoint for the water going to the DHW exchanger. Must be below the shore power maximum supply temperature.",
-    default: 30,
+    default: 40,
     path: ["thrs", "controller", "drives", "parameters", "shorepowerRecoveryTemperature"],
   },
 } as const satisfies ParameterDefinitions;

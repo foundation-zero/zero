@@ -459,8 +459,15 @@ def test_shorepower_holds_the_supply_at_its_maximum_while_a_pod_runs(
 
 
 def test_without_shorepower_the_supply_and_recovery_follow_the_propulsion_temperatures(
-    runner: DrivesRunner,
+    runner: DrivesRunner, control: DrivesControl
 ):
+    parameters = DrivesParameters(
+        shorepower_maximum_supply_temperature=45,
+        shorepower_recovery_temperature=40,
+        propulsion_maximum_supply_temperature=60,
+        propulsion_recovery_temperature=50,
+    )
+    control.update_parameters(parameters)
     runner.update_simulation_inputs(
         drives_inputs(shorepower=SHOREPOWER_HEAT, pcs_aft=PcsMode.PROPULSION)
     )
@@ -469,7 +476,6 @@ def test_without_shorepower_the_supply_and_recovery_follow_the_propulsion_temper
 
     _, _, without_shorepower = runner.run(5)
 
-    parameters = DrivesParameters()
     assert (
         with_shorepower.drives_heat_dump_controller.target.value
         == parameters.shorepower_maximum_supply_temperature

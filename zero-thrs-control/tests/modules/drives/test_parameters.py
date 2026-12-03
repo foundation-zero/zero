@@ -33,7 +33,7 @@ def test_the_propulsion_recovery_temperature_must_be_below_its_maximum_supply(
 @pytest.mark.parametrize(
     ("parameter", "value"),
     [
-        ("shorepower_maximum_supply_temperature", 35.5),
+        ("shorepower_maximum_supply_temperature", 65.5),
         ("propulsion_maximum_supply_temperature", 65.5),
         ("shorepower_flow_setpoint", -1),
         ("shorepower_minimum_flow", -1),

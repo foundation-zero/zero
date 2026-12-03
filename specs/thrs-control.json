@@ -4680,12 +4680,12 @@
       "DcParameters": {
         "properties": {
           "MaximumSupplyTemperature": {
-            "$ref": "#/components/schemas/thrs__input_output__definitions__units__Celsius__6",
+            "$ref": "#/components/schemas/thrs__input_output__definitions__units__Celsius__5",
             "default": 63,
             "description": "Highest water temperature sent to the converter groups. Above it, the heat dump valve sends ring water through the seawater heat exchanger."
           },
           "RecoveryTemperature": {
-            "$ref": "#/components/schemas/thrs__input_output__definitions__units__Celsius__6",
+            "$ref": "#/components/schemas/thrs__input_output__definitions__units__Celsius__5",
             "default": 60,
             "description": "Water temperature the recovery mix valve holds for the DHW heat exchanger. Below the maximum supply temperature, and the warmup temperature at least 1 K below it."
           },
@@ -4700,7 +4700,7 @@
             "description": "Water flow through each open µGrid branch. The pump runs for this flow times the number of open switch valves."
           },
           "WarmupTemperature": {
-            "$ref": "#/components/schemas/thrs__input_output__definitions__units__Celsius__7",
+            "$ref": "#/components/schemas/thrs__input_output__definitions__units__Celsius__6",
             "default": 55,
             "description": "The temperature at which a converter group releases its water to recovery. It is the setpoint of each group's mix valve PID, on the hottest return temperature of the group's converters with flow. Below it, the valve sends more of the group's own return water back to its converters so they warm up. Once the returns run above it, the valve is fully open to the ring. Keep it at least 1 K below the recovery temperature, or the group mix and recovery mix valves fight over the same temperature."
           },
@@ -5268,17 +5268,17 @@
         "properties": {
           "ShorepowerMaximumSupplyTemperature": {
             "$ref": "#/components/schemas/thrs__input_output__definitions__units__Celsius__4",
-            "default": 35,
-            "description": "Highest supply temperature while shore power is on, also while a pod runs. Above it, the water is cooled with seawater. The shore power converters need their supply below 35 °C."
+            "default": 55,
+            "description": "Highest supply temperature while shore power is on, also while a pod runs. Above it, the water is cooled with seawater. The shore power converters have run on a supply up to about 50 °C on board; the P&ID gives 35 °C."
           },
           "PropulsionMaximumSupplyTemperature": {
-            "$ref": "#/components/schemas/thrs__input_output__definitions__units__Celsius__5",
+            "$ref": "#/components/schemas/thrs__input_output__definitions__units__Celsius__4",
             "default": 60,
             "description": "Highest supply temperature with only the pods on. Above it, the water is cooled with seawater. The drives need their supply below 65 °C."
           },
           "ShorepowerRecoveryTemperature": {
             "$ref": "#/components/schemas/thrs__input_output__definitions__units__Celsius__1",
-            "default": 30,
+            "default": 40,
             "description": "While shore power is on, the PID setpoint for the water going to the DHW exchanger. Must be below the shore power maximum supply temperature."
           },
           "PropulsionRecoveryTemperature": {
@@ -5294,7 +5294,7 @@
           "ShorepowerMinimumFlow": {
             "$ref": "#/components/schemas/thrs__input_output__definitions__units__LMin__2",
             "default": 1,
-            "description": "Flow below which the pump will run at minimum speed, since the converters will have closed their valves."
+            "description": "Flow below which the pump will run at minimum speed, since the converters will have closed their valves. Set it below the flow the converters draw at low load."
           },
           "PropulsionDrivesFlowSetpoint": {
             "$ref": "#/components/schemas/thrs__input_output__definitions__units__LMin__2",
@@ -8377,24 +8377,18 @@
         "x-quantity": "temperature"
       },
       "thrs__input_output__definitions__units__Celsius__4": {
-        "maximum": 35,
+        "maximum": 65,
         "minimum": -273.15,
         "type": "number",
         "x-quantity": "temperature"
       },
       "thrs__input_output__definitions__units__Celsius__5": {
         "maximum": 65,
-        "minimum": -273.15,
-        "type": "number",
-        "x-quantity": "temperature"
-      },
-      "thrs__input_output__definitions__units__Celsius__6": {
-        "maximum": 65,
         "minimum": 40,
         "type": "number",
         "x-quantity": "temperature"
       },
-      "thrs__input_output__definitions__units__Celsius__7": {
+      "thrs__input_output__definitions__units__Celsius__6": {
         "minimum": 20,
         "type": "number",
         "x-quantity": "temperature"
