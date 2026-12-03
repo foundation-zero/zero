@@ -80,19 +80,24 @@ def _ugrid(active: bool, temp_power_stage: float) -> sensor.Ugrid:
     )
 
 
-def test_ugrid_ignores_temperature_while_idle():
+def test_ugrid_ignores_the_no_reading_temperature():
     assert _ugrid(False, 198).temp_power_stage.value is None
+    assert _ugrid(True, 198).temp_power_stage.value is None
+
+
+def test_ugrid_keeps_its_temperature_while_stopped():
+    assert _ugrid(False, 31).temp_power_stage.value == 31
     assert _ugrid(True, 46).temp_power_stage.value == 46
 
 
-def test_ugrid_group_skips_idle_ugrids():
-    ugrids = sensor.UgridGroup.from_ugrids((_ugrid(False, 198), _ugrid(True, 40)))
+def test_ugrid_group_skips_ugrids_without_reading():
+    ugrids = sensor.UgridGroup.from_ugrids((_ugrid(True, 198), _ugrid(False, 40)))
 
     assert ugrids.max_temp_power_stage.value == 40
 
 
-def test_ugrid_group_without_running_ugrids_has_no_temperature():
-    ugrids = sensor.UgridGroup.from_ugrids((_ugrid(False, 198), _ugrid(False, 198)))
+def test_ugrid_group_without_readings_has_no_temperature():
+    ugrids = sensor.UgridGroup.from_ugrids((_ugrid(False, 198), _ugrid(True, 198)))
 
     assert ugrids.max_temp_power_stage.value is None
 

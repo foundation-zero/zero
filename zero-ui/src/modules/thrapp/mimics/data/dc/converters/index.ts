@@ -86,8 +86,8 @@ export const DC_CONVERTER_DATA = toFieldsMap({
     ugrid: dcConverter(
       getField(SensorComponentType.UgridGroup, "dc", "dcUgrids"),
       [
-        getField(SensorComponentType.Ugrid, "dcAcInverter", "_05_11U101"),
         getField(SensorComponentType.Ugrid, "dcAcInverter", "_05_12U101"),
+        getField(SensorComponentType.Ugrid, "dcAcInverter", "_05_11U101"),
       ],
       getField(SensorComponentType.HeatTransferDevice, "dc", "dcUgridHeat"),
       "ugrids",
@@ -154,14 +154,14 @@ export const DC_CONVERTER_DATA = toFieldsMap({
       ],
     ),
     "ugrid-1": powerConverter(
-      getField(SensorComponentType.Ugrid, "dcAcInverter", "_05_11U101"),
+      getField(SensorComponentType.Ugrid, "dcAcInverter", "_05_12U101"),
       getField(SensorComponentType.HeatTransferDevice, "dc", "dcUgrid1Heat"),
-      { title: "µGrid AFT", technicalName: "05-11-u101", mqttTopic: ".../05-11-u101" },
+      { title: "µGrid FWD", technicalName: "05-12-u101", mqttTopic: ".../05-12-u101" },
     ),
     "ugrid-2": powerConverter(
-      getField(SensorComponentType.Ugrid, "dcAcInverter", "_05_12U101"),
+      getField(SensorComponentType.Ugrid, "dcAcInverter", "_05_11U101"),
       getField(SensorComponentType.HeatTransferDevice, "dc", "dcUgrid2Heat"),
-      { title: "µGrid FWD", technicalName: "05-12-u101", mqttTopic: ".../05-12-u101" },
+      { title: "µGrid AFT", technicalName: "05-11-u101", mqttTopic: ".../05-11-u101" },
     ),
     "fwd-1": powerConverter(
       getField(SensorComponentType.Brightloop, "dc", "dcBrightloopFwd1"),
