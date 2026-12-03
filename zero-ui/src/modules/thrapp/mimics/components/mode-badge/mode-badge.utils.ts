@@ -1,6 +1,6 @@
 import { tScoped } from "@/modules/common/lib/utils";
 import { isControlledModule, ThrsModules } from "@/modules/thrapp/lib/consts";
-import { DcConverterGroup, PvtGroup } from "@/modules/thrapp/state/state.types";
+import { DcConverterGroup, DrivesTarget, PvtGroup } from "@/modules/thrapp/state/state.types";
 import {
   ControlStatus,
   DcAutomaticMode,
@@ -11,7 +11,7 @@ import {
   ThrustersAutomaticMode,
   useAutomationStore,
 } from "@/modules/thrapp/stores/automation";
-import { AmcsMode, DcMode, PvtMode } from "@/modules/thrapp/types/thrs";
+import { AmcsMode, DcMode, DrivesMode, PvtMode } from "@/modules/thrapp/types/thrs";
 import { computed, MaybeRef, unref } from "vue";
 import { NamedValue } from "vue-i18n";
 import { ModeBadgeMode } from "./mode-badge.consts";
@@ -23,9 +23,11 @@ type Translate = (key: string, values?: NamedValue) => string;
 // Modules that control several targets get one badge per target, labelled with its prefix.
 const PVT_TARGETS: PvtGroup[] = ["fwd", "aft", "owners"];
 const DC_TARGETS: DcConverterGroup[] = ["brightloopsAft", "brightloopsFwd", "ugrids"];
+const DRIVES_TARGETS: DrivesTarget[] = ["shorepower", "propulsion"];
 const MODULE_TARGETS: Partial<Record<keyof ThrsModules, ModeTarget[]>> = {
   pvt: PVT_TARGETS,
   dc: DC_TARGETS,
+  drives: DRIVES_TARGETS,
 };
 
 const PVT_MODES: Record<PvtMode, ModeBadgeMode> = {
@@ -39,10 +41,11 @@ const DC_MODES: Record<DcMode, ModeBadgeMode> = {
   [DcMode.Recovery]: ModeBadgeMode.Using,
 };
 
-const DRIVES_MODES: Record<string, ModeBadgeMode> = {
-  idle: ModeBadgeMode.Idle,
-  propulsion: ModeBadgeMode.Active,
-  shorepower: ModeBadgeMode.Active,
+const DRIVES_MODES: Record<DrivesMode, ModeBadgeMode> = {
+  [DrivesMode.Idle]: ModeBadgeMode.Idle,
+  [DrivesMode.Standby]: ModeBadgeMode.Active,
+  [DrivesMode.Recovery]: ModeBadgeMode.Using,
+  [DrivesMode.Cooldown]: ModeBadgeMode.CoolingLow,
 };
 
 const PCM_MODES: Record<string, ModeBadgeMode> = {
@@ -142,8 +145,11 @@ export function getModuleModes(
       });
     }
     case "drives": {
-      const { mode } = automaticMode as DrivesAutomaticMode;
-      return [{ mode: DRIVES_MODES[mode], label: t(`modes.drives.${mode}`) }];
+      const drivesMode = automaticMode as DrivesAutomaticMode;
+      return DRIVES_TARGETS.filter(isShown).map((target) => {
+        const { mode } = drivesMode[target];
+        return { mode: DRIVES_MODES[mode], label: prefixed(target, t(`modes.drives.${mode}`)) };
+      });
     }
     case "pcm": {
       const { mode } = automaticMode as PcmAutomaticMode;

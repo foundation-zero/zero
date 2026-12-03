@@ -1996,6 +1996,11 @@ export const DRIVES_PARAMETERS_DEFINITION = {
     default: [0.01, 0.001, 0],
     path: ["thrs", "controller", "drives", "parameters", "aftFlowBalanceTuning"],
   },
+  cooldownTemperatureDifference: {
+    componentType: ParametersType.dT,
+    default: 1,
+    path: ["thrs", "controller", "drives", "parameters", "cooldownTemperatureDifference"],
+  },
   fwdFlowBalanceTuning: {
     componentType: ParametersType.Tuning,
     default: [0.01, 0.001, 0],
@@ -2016,6 +2021,11 @@ export const DRIVES_PARAMETERS_DEFINITION = {
     default: 60,
     path: ["thrs", "controller", "drives", "parameters", "propulsionMaximumSupplyTemperature"],
   },
+  propulsionRecoveryTemperature: {
+    componentType: ParametersType.Temperature,
+    default: 50,
+    path: ["thrs", "controller", "drives", "parameters", "propulsionRecoveryTemperature"],
+  },
   pumpTuning: {
     componentType: ParametersType.Tuning,
     default: [0.01, 0.001, 0],
@@ -2026,11 +2036,6 @@ export const DRIVES_PARAMETERS_DEFINITION = {
     default: [-0.1, -0.0005, 0],
     path: ["thrs", "controller", "drives", "parameters", "recoveryMixTuning"],
   },
-  recoveryTemperature: {
-    componentType: ParametersType.Temperature,
-    default: 50,
-    path: ["thrs", "controller", "drives", "parameters", "recoveryTemperature"],
-  },
   shorepowerFlowSetpoint: {
     componentType: ParametersType.Flow,
     default: 20,
@@ -2040,6 +2045,16 @@ export const DRIVES_PARAMETERS_DEFINITION = {
     componentType: ParametersType.Temperature,
     default: 35,
     path: ["thrs", "controller", "drives", "parameters", "shorepowerMaximumSupplyTemperature"],
+  },
+  shorepowerMinimumFlow: {
+    componentType: ParametersType.Flow,
+    default: 1,
+    path: ["thrs", "controller", "drives", "parameters", "shorepowerMinimumFlow"],
+  },
+  shorepowerRecoveryTemperature: {
+    componentType: ParametersType.Temperature,
+    default: 30,
+    path: ["thrs", "controller", "drives", "parameters", "shorepowerRecoveryTemperature"],
   },
 } as const satisfies ParameterDefinitions;
 

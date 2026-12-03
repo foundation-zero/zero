@@ -15,11 +15,6 @@ const t = tScoped("thrapp.parameters.drives");
     <Parameters.Separator />
     <Parameters.List>
       <ParameterItems.Temperature
-        :source="getField(ParametersType.Temperature, 'drives', 'recoveryTemperature')"
-      >
-        {{ t("items.recoveryTemperature") }}
-      </ParameterItems.Temperature>
-      <ParameterItems.Temperature
         :source="
           getField(ParametersType.Temperature, 'drives', 'shorepowerMaximumSupplyTemperature')
         "
@@ -27,11 +22,26 @@ const t = tScoped("thrapp.parameters.drives");
         {{ t("items.shorepowerMaximumSupplyTemperature") }}
       </ParameterItems.Temperature>
       <ParameterItems.Temperature
+        :source="getField(ParametersType.Temperature, 'drives', 'shorepowerRecoveryTemperature')"
+      >
+        {{ t("items.shorepowerRecoveryTemperature") }}
+      </ParameterItems.Temperature>
+      <ParameterItems.Temperature
         :source="
           getField(ParametersType.Temperature, 'drives', 'propulsionMaximumSupplyTemperature')
         "
       >
         {{ t("items.propulsionMaximumSupplyTemperature") }}
+      </ParameterItems.Temperature>
+      <ParameterItems.Temperature
+        :source="getField(ParametersType.Temperature, 'drives', 'propulsionRecoveryTemperature')"
+      >
+        {{ t("items.propulsionRecoveryTemperature") }}
+      </ParameterItems.Temperature>
+      <ParameterItems.Temperature
+        :source="getField(ParametersType.dT, 'drives', 'cooldownTemperatureDifference')"
+      >
+        {{ t("items.cooldownTemperatureDifference") }}
       </ParameterItems.Temperature>
     </Parameters.List>
   </Parameters.Card>

@@ -10,7 +10,7 @@ import { defineStore } from "pinia";
 import { computed, ref } from "vue";
 import { CONTROLLED_MODULES, ControlledModule, DEFINITIONS } from "../lib/consts";
 import { automationModeMutation } from "../lib/mqtt-graphql.utils";
-import { AmcsModeSensor, DcMode, PvtMode, SensorComponentType } from "../types/thrs";
+import { AmcsModeSensor, DcMode, DrivesMode, PvtMode, SensorComponentType } from "../types/thrs";
 
 export type ThrustersAutomaticMode = { mode: string };
 export type PcmAutomaticMode = { mode: string };
@@ -28,7 +28,11 @@ export type DcAutomaticMode = {
   ugrids: ConvertersAutomaticMode;
 };
 export type DhwAutomaticMode = { boostingMode: string; fillingMode: string };
-export type DrivesAutomaticMode = { mode: string };
+export type DrivesTargetAutomaticMode = { mode: DrivesMode };
+export type DrivesAutomaticMode = {
+  shorepower: DrivesTargetAutomaticMode;
+  propulsion: DrivesTargetAutomaticMode;
+};
 
 export type AutomaticMode =
   | ThrustersAutomaticMode
@@ -76,7 +80,7 @@ const AUTOMATIC_MODE_SELECTIONS: Record<ControlledModule, string> = {
   consumers: "",
   dc: "brightloopsAft { mode } brightloopsFwd { mode } ugrids { mode }",
   dhw: "boostingMode fillingMode",
-  drives: "mode",
+  drives: "shorepower { mode } propulsion { mode }",
 };
 
 // A module's AMCS mode device is `<module>Mode`, when the generated definitions have one.
