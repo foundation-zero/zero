@@ -5,7 +5,6 @@ from sqlalchemy import Connection, inspect, select, text
 
 from loads.api.db import SessionManager
 from loads.api.schema import Base, ReferenceValues
-from loads.config import Settings
 from loads.registry import VARIABLES
 
 if TYPE_CHECKING:
@@ -18,9 +17,7 @@ async def seed_api_db_scenarios(scenario_factory: ScenarioFactory) -> None:
 
 
 @pytest.mark.asyncio
-async def test_declarative_base_matches_db(
-    settings: Settings, sessionmanager: SessionManager
-):
+async def test_declarative_base_matches_db(sessionmanager: SessionManager):
     async with sessionmanager.connect() as conn:
         schema = "loads"
 

@@ -98,7 +98,7 @@ def read_max_loads(max_loads_csv: str) -> pl.DataFrame:
 
     out_of_order = max_loads.filter(
         pl.any_horizontal(
-            (pl.col(lower) > pl.col(higher)).fill_null(False)
+            (pl.col(lower) > pl.col(higher)).fill_null(value=False)
             for lower, higher in combinations(THRESHOLD_COLUMNS, 2)
         )
     )

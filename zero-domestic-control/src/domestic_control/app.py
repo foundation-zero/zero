@@ -193,7 +193,7 @@ def log_field[T: GreptimeLog](
     model: type[T], gmodel: type[StrawberryTypeFromPydantic[T]]
 ) -> StrawberryField:
     async def resolver(
-        self: "Query",
+        self: "Query",  # noqa: ARG001 - strawberry passes the parent object
         info: strawberry.Info[MyContext],
         room_id: strawberry.ID,
         period: TimePeriod,

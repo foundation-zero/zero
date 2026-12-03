@@ -73,56 +73,59 @@ def required_env(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.delenv("MQTT_CLIENT_ID", raising=False)
 
 
-def test_read_with_mqtt_default_client_id(required_env: None):
+@pytest.mark.usefixtures("required_env")
+def test_read_with_mqtt_default_client_id():
     cmd = ReadWithMqttCmd(_env_file=None)
     assert re.fullmatch(r"hull-temperature-[0-9a-f]{8}", cmd.mqtt_client_id)
 
 
-def test_read_with_mqtt_client_id_from_env(
-    required_env: None, monkeypatch: pytest.MonkeyPatch
-):
+@pytest.mark.usefixtures("required_env")
+def test_read_with_mqtt_client_id_from_env(monkeypatch: pytest.MonkeyPatch):
     monkeypatch.setenv("MQTT_CLIENT_ID", "custom-id")
     cmd = ReadWithMqttCmd(_env_file=None)
     assert cmd.mqtt_client_id == "custom-id"
 
 
-def test_run_default_client_id(required_env: None):
+@pytest.mark.usefixtures("required_env")
+def test_run_default_client_id():
     cmd = RunCmd(_env_file=None)
     assert re.fullmatch(r"hull-temperature-[0-9a-f]{8}", cmd.mqtt_client_id)
 
 
-def test_run_client_id_from_env(required_env: None, monkeypatch: pytest.MonkeyPatch):
+@pytest.mark.usefixtures("required_env")
+def test_run_client_id_from_env(monkeypatch: pytest.MonkeyPatch):
     monkeypatch.setenv("MQTT_CLIENT_ID", "custom-id")
     cmd = RunCmd(_env_file=None)
     assert cmd.mqtt_client_id == "custom-id"
 
 
-def test_stub_default_client_id(required_env: None):
+@pytest.mark.usefixtures("required_env")
+def test_stub_default_client_id():
     cmd = StubCmd(_env_file=None)
     assert re.fullmatch(r"hull-temperature-stub-[0-9a-f]{8}", cmd.mqtt_client_id)
 
 
-def test_stub_client_id_from_env(required_env: None, monkeypatch: pytest.MonkeyPatch):
+@pytest.mark.usefixtures("required_env")
+def test_stub_client_id_from_env(monkeypatch: pytest.MonkeyPatch):
     monkeypatch.setenv("MQTT_CLIENT_ID", "custom-id")
     cmd = StubCmd(_env_file=None)
     assert cmd.mqtt_client_id == "custom-id"
 
 
-async def test_run_requires_the_gateway_for_health(
-    required_env: None, monkeypatch: pytest.MonkeyPatch
-):
+@pytest.mark.usefixtures("required_env")
+async def test_run_requires_the_gateway_for_health(monkeypatch: pytest.MonkeyPatch):
     runs = []
 
     async def fake_run_with_health(
-        broker: MQTTBroker,
+        _broker: MQTTBroker,
         after_startup: Callable[[], Awaitable[None]],
-        health: HttpHandler,
+        _health: HttpHandler,
     ) -> None:
         runs.append(after_startup)
 
     health_bridges = []
 
-    def fake_make_health_asgi(broker: MQTTBroker, bridge: ModbusBridge) -> None:
+    def fake_make_health_asgi(_broker: MQTTBroker, bridge: ModbusBridge) -> None:
         health_bridges.append(bridge)
 
     monkeypatch.setattr(cli, "make_health_asgi", fake_make_health_asgi)

@@ -76,7 +76,7 @@ class Messaging:
                 cls=model, topic=topic, max_age=max_message_age, clock=clock
             )
             for module in self._modules
-            for topic, model in module._mapping.items()
+            for topic, model in module.models_by_topic.items()
         }
 
     async def run(self) -> Coroutine[Any, Any, None]:

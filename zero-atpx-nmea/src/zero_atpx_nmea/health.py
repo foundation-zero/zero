@@ -19,7 +19,7 @@ def make_health_asgi(*brokers: MQTTBroker) -> HttpHandler:
     FastStream's `make_ping_asgi` pings only one broker."""
 
     @get(include_in_schema=False)
-    async def health(scope: object) -> AsgiResponse:
+    async def health(_scope: object) -> AsgiResponse:
         async with asyncio.TaskGroup() as tg:
             pings = [
                 tg.create_task(broker.ping(PING_TIMEOUT_SECONDS)) for broker in brokers
@@ -31,7 +31,7 @@ def make_health_asgi(*brokers: MQTTBroker) -> HttpHandler:
 
 
 @get(include_in_schema=False)
-async def live(scope: object) -> AsgiResponse:
+async def live(_scope: object) -> AsgiResponse:
     """204 whenever it gets to run: the liveness probe restarts a pod whose
     event loop is stuck. It checks no dependency (ADR 0001)."""
     return AsgiResponse(b"", 204)
