@@ -1,5 +1,8 @@
 <script setup lang="ts">
 import { getFieldValue } from "@/modules/thrapp/mimics/providers";
+import { THRUSTER_DIAL } from "./thruster.consts";
+
+const { degree } = THRUSTER_DIAL;
 
 /**
  * The azimuth in the middle of a thruster's disc: its number, put inside, centred, with a small
@@ -17,15 +20,20 @@ const azimuth = getFieldValue<number>();
       <slot />
       <svg
         v-if="typeof azimuth === 'number'"
-        viewBox="0 0 2.53 2.53"
-        class="absolute top-0 left-full ml-[0.77px] size-[2.46px] overflow-visible"
+        :viewBox="degree.viewBox"
+        :style="{
+          width: `${degree.size}px`,
+          height: `${degree.size}px`,
+          marginLeft: `${degree.gap}px`,
+        }"
+        class="absolute top-0 left-full overflow-visible"
         aria-hidden="true"
       >
         <circle
-          cx="1.265"
-          cy="1.265"
-          r="0.93"
-          stroke-width="0.67"
+          :cx="degree.centre"
+          :cy="degree.centre"
+          :r="degree.radius"
+          :stroke-width="degree.width"
           class="stroke-current"
           fill="none"
         />

@@ -13,21 +13,20 @@ import type {
 const [fwd, aft] = THRUSTERS;
 
 /**
- * The two azimuth thrusters on the widget: the bow pod (SPS286, up to 250 kW) and the stern pod
- * (SPS386, up to 400 kW), as in the propulsion control description 9415010. Each dial's top left
- * corner is at `dial`; its power chip is centred on `chip.x` with its top at `chip.y`.
+ * The two azimuth thrusters on the widget. Each dial's top left corner is at `dial`; its power chip
+ * is centred on `chip.x` with its top at `chip.y`.
  */
 export const SHIP_THRUSTERS: readonly ShipThrusterPlace[] = [
   {
     thruster: fwd.thruster,
-    maxPower: 250e3, // W
+    maxPower: fwd.maxPower,
     dial: { x: 269.4, y: 245.23 },
     chip: { x: 294.9, y: 308.09 },
     sources: fwd.sources,
   },
   {
     thruster: aft.thruster,
-    maxPower: 400e3, // W
+    maxPower: aft.maxPower,
     dial: { x: 269.4, y: 560.4 },
     chip: { x: 294.9, y: 538.63 },
     sources: aft.sources,
@@ -98,23 +97,16 @@ export const THRUSTER_INVERTER = {
 } as const;
 
 /**
- * A thruster's dial as designed, drawn in a 59.38 square shown at `size`: a rim, a dark disc that
- * fills from the bottom with the thruster's power, port (left) and starboard (right) edges, and a
- * needle with the pod at its end, turned to the azimuth. At 0° the pod points aft.
+ * A thruster's dial as designed, drawn in a 59.38 square (`box`) shown at `size`: a rim and ticks,
+ * a dark disc that fills from the bottom with the thruster's power, port (left) and starboard
+ * (right) edges, the azimuth with its small degree ring, and a needle with the pod at its end,
+ * turned to the azimuth. At 0° the pod points aft.
  */
-const DIAL_BOX = 59.38;
-const DIAL_CENTRE = DIAL_BOX / 2;
-const EDGE_RADIUS = 18.25;
-
-/** Half a circle round the dial's centre, from the top down its left (port) or right (starboard). */
-const edge = (side: "port" | "starboard") =>
-  `M${DIAL_CENTRE} ${DIAL_CENTRE - EDGE_RADIUS}A${EDGE_RADIUS} ${EDGE_RADIUS} 0 0 ${side === "port" ? 0 : 1} ${DIAL_CENTRE} ${DIAL_CENTRE + EDGE_RADIUS}`;
-
 export const THRUSTER_DIAL = {
   size: 57.76,
-  viewBox: `0 0 ${DIAL_BOX} ${DIAL_BOX}`,
-  box: DIAL_BOX,
-  centre: DIAL_CENTRE,
+  viewBox: "0 0 59.38 59.38",
+  box: 59.38,
+  centre: 29.69,
   rim: { radius: 28.69, width: 2 },
   disc: {
     offset: 10.74,
@@ -125,12 +117,25 @@ export const THRUSTER_DIAL = {
     viewBox: "10.74 10.74 37.9 37.9",
   },
   ticks: { radius: 19.27, width: 0.63, dash: "0.25 1" },
-  edges: { port: edge("port"), starboard: edge("starboard"), width: 1.41 },
+  edges: {
+    port: "M29.69 11.44A18.25 18.25 0 0 0 29.69 47.94",
+    starboard: "M29.69 11.44A18.25 18.25 0 0 1 29.69 47.94",
+    width: 1.41,
+  },
+  /** The degree sign: a small ring at the azimuth's top right. */
+  degree: {
+    size: 2.46,
+    gap: 0.77,
+    viewBox: "0 0 2.53 2.53",
+    centre: 1.265,
+    radius: 0.93,
+    width: 0.67,
+  },
   needle: {
     from: 29.79,
     to: 56.15,
     /** A bar from the centre that narrows to a point past the pod. */
-    path: `M${DIAL_CENTRE - 0.75} 29.79H${DIAL_CENTRE + 0.75}V53.15L${DIAL_CENTRE} 56.15L${DIAL_CENTRE - 0.75} 53.15Z`,
+    path: "M28.94 29.79H30.44V53.15L29.69 56.15L28.94 53.15Z",
   },
   pod: {
     transform: "translate(42.3 53.69) rotate(180)",

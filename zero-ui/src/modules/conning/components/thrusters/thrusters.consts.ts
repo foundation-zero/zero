@@ -49,7 +49,7 @@ const demoWhileRunning =
     return computed(() => (demoValueOf(mode)?.value === ThrusterMode.Off ? 0 : running.value));
   };
 
-const thrusterSources = () => {
+const thrusterSources = (maxPower: number) => {
   const mode = withDemo(modePlaceholder(), demoState(THRUSTER_MODES));
   return {
     mode,
@@ -57,13 +57,17 @@ const thrusterSources = () => {
     azimuth: withDemo(drivePlaceholder(), demoAzimuth(mode)), // °, -180 to 180
     pitch: withDemo(drivePlaceholder(), demoNumber(0, 90)), // °
     speed: withDemo(drivePlaceholder(), demoWhileRunning(mode, 50, 300)), // rpm
-    power: withDemo(drivePlaceholder(), demoWhileRunning(mode, 20e3, 250e3)), // W
+    power: withDemo(drivePlaceholder(), demoWhileRunning(mode, 20e3, maxPower)), // W
     torque: withDemo(drivePlaceholder(), demoWhileRunning(mode, 500, 5000)), // Nm
     oilTemperature: withDemo(drivePlaceholder(), demoNumber(10, 60)), // °C
   };
 };
 
+/**
+ * The bow pod (SPS286, up to 250 kW) and the stern pod (SPS386, up to 400 kW), as in the
+ * propulsion control description 9415010.
+ */
 export const THRUSTERS = [
-  { thruster: "thrusterFwd", sources: thrusterSources() },
-  { thruster: "thrusterAft", sources: thrusterSources() },
+  { thruster: "thrusterFwd", maxPower: 250e3, sources: thrusterSources(250e3) }, // W
+  { thruster: "thrusterAft", maxPower: 400e3, sources: thrusterSources(400e3) }, // W
 ] as const;

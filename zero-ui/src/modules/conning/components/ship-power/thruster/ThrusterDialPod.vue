@@ -75,7 +75,7 @@ const spinning = computed(() => halfTurn.value !== undefined);
         <path
           v-if="spinning"
           :d="dial.pod.path"
-          class="opacity-30"
+          class="thruster-dial-pod-ghost opacity-30"
         />
         <path
           :d="dial.pod.path"
@@ -104,9 +104,14 @@ const spinning = computed(() => halfTurn.value !== undefined);
   }
 }
 
+/* A still propeller needs no faint copy to stay in sight. */
 @media (prefers-reduced-motion: reduce) {
   .thruster-dial-pod--spinning {
     animation: none;
+  }
+
+  .thruster-dial-pod-ghost {
+    display: none;
   }
 }
 </style>
