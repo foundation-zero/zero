@@ -20,11 +20,12 @@ PROOF_VIEW = "stg_marpower__power_tags"
 def _dbt_build() -> subprocess.CompletedProcess[str]:
     env = {**os.environ, "DBT_PROFILES_DIR": str(DBT_DIR)}
     return subprocess.run(
-        ["uv", "run", "--project", "..", "dbt", "build", "--log-format", "json"],
+        ["uv", "run", "--project", "..", "dbt", "build", "--log-format", "json"],  # noqa: S607 - uv from PATH
         cwd=DBT_DIR,
         env=env,
         capture_output=True,
         text=True,
+        check=False,
     )
 
 

@@ -350,6 +350,6 @@ if __name__ == "__main__":
     modbus_data = load_modbus_data(excel_path=EXCEL_PATH)
     check_unique_topics(modbus_data)
     result_filename = SCRIPTS_FOLDER / "../modbus_bridges.json"
-    with open(result_filename, "w", encoding="utf-8") as f:
+    with result_filename.open("w", encoding="utf-8") as f:
         json.dump(modbus_data, f, indent=2, ensure_ascii=False)
         f.write("\n")

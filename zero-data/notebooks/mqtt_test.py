@@ -92,9 +92,13 @@ async def export_topics(host: str, port: int) -> None:
                     if message.topic not in topics:
                         topics[message.topic] = 0
                         (out_dir / Path(*directory)).mkdir(parents=True, exist_ok=True)
-                        with open(out_dir / Path(*directory) / file_name, "wb") as f:
-                            if type(message.payload) is bytes:
-                                f.write(message.payload)
+                        payload = (
+                            message.payload if type(message.payload) is bytes else b""
+                        )
+                        await asyncio.to_thread(
+                            (out_dir / Path(*directory) / file_name).write_bytes,
+                            payload,
+                        )
         except aiomqtt.MqttError as e:
             print(f"Disconnected ({e})")
             await asyncio.sleep(RECONNECT_INTERVAL)

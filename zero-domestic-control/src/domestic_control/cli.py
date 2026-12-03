@@ -2,6 +2,7 @@ import logging
 
 import jwt
 import uvicorn
+from pydantic import Field
 from pydantic_settings import (
     CliApp,
     CliSubCommand,
@@ -30,7 +31,7 @@ _SUPPORTED_ROLES = {"user", "admin"}
 
 
 class GenerateJWT(Settings):
-    roles: list[str] = []
+    roles: list[str] = Field(default_factory=list)
     cabin: str | None = None
 
     async def cli_cmd(self) -> None:

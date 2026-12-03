@@ -24,7 +24,7 @@ class ALR(pynmea2.TalkerSentence):
     IEC 61162-1 / NMEA 0183 standard sentence. Field layout confirmed from
     multiple independent secondary sources (e.g. Actisense's NMEA 0183
     field-reference sheet; installation manuals quoting IEC 61162-1 §8.3.15,
-    "ALR – Set alarm state") which agree on this 5-field layout:
+    "ALR - Set alarm state") which agree on this 5-field layout:
 
         $--ALR,hhmmss.ss,xxx,A,A,c--c*hh
 

@@ -47,7 +47,6 @@ ignore = [
   "EM",      # Exception messages are written in the raise
   "TRY003",  # Exception messages are written in the raise
   "PLR09",   # TODO: fix me: long signatures and functions, need parameter objects or splitting
-  "SIM117",  # Fixed in a follow-up PR
 ]
 
 [tool.ruff.lint.per-file-ignores]

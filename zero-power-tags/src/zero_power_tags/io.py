@@ -112,7 +112,7 @@ def _bridges_path() -> str:
 
 
 def _read_bridges() -> list[dict[str, Any]]:
-    with open(_bridges_path(), encoding="utf-8") as f:
+    with Path(_bridges_path()).open(encoding="utf-8") as f:
         return json.load(f)
 
 

@@ -26,7 +26,7 @@ def parse_directory(input_source: Path) -> pl.DataFrame:
 
 
 def parse_sailpack(file_path: Path) -> pl.DataFrame:
-    with open(file_path, encoding="latin-1", errors="ignore") as f:
+    with file_path.open(encoding="latin-1", errors="ignore") as f:
         soup = BeautifulSoup(f, "html.parser")
 
     calc_id = (

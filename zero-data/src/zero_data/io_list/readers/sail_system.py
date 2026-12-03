@@ -50,7 +50,7 @@ class SailSystemReader(ReaderBase):
         Topic name: ``sail-systems/{node_name.lower()}``
         Field names: PLC iecname attributes from the struct type definition
         """
-        root = ET.parse(path).getroot()
+        root = ET.parse(path).getroot()  # noqa: S314 - the PLC export in the repo
         type_map = self._build_type_map(root)
 
         hmi_data = root.find(
