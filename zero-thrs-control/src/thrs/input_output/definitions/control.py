@@ -24,6 +24,8 @@ from thrs.input_output.definitions.units import (
 )
 from thrs.input_output.definitions.wire_context import is_actuated, is_commanded
 
+_MINIMUM_DUTYPOINT: Ratio = 0.1
+
 
 class Pump(ThrsValues):
     @model_validator(mode="wrap")
@@ -82,8 +84,8 @@ class Pump(ThrsValues):
     @field_validator("dutypoint")
     @classmethod
     def validate_dutypoint(cls, dutypoint: Stamped[Ratio]) -> Stamped[Ratio]:
-        if dutypoint.value < 0.1:
-            raise ValueError("Pump dutypoint cannot be set < 0.1")
+        if dutypoint.value < _MINIMUM_DUTYPOINT:
+            raise ValueError(f"Pump dutypoint cannot be set < {_MINIMUM_DUTYPOINT}")
         return dutypoint
 
 

@@ -147,7 +147,6 @@ ignore = [
   "FBT003",  # Fixed in a follow-up PR
   "PERF401", # Fixed in a follow-up PR
   "PLC0415", # Fixed in a follow-up PR
-  "PLR2004", # Fixed in a follow-up PR
   "PLW1510", # Fixed in a follow-up PR
   "PTH123",  # Fixed in a follow-up PR
   "RUF001",  # Fixed in a follow-up PR
