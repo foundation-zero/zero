@@ -150,7 +150,6 @@ ignore = [
   "S603",    # Fixed in a follow-up PR
   "SIM102",  # Fixed in a follow-up PR
   "SLF001",  # Fixed in a follow-up PR
-  "T201",    # Fixed in a follow-up PR
 ]
 
 [tool.ruff.lint.per-file-ignores]
@@ -167,6 +166,7 @@ ignore = [
   "UP037",   # strawberry evaluates annotations when it declares the type
 ]
 "src/loads/cli.py" = [
+  "T201",    # The CLI prints its output
   "PLC0415", # Commands import the cheat sheet and sailpack code, whose dependencies are dev-only, when run
 ]
 
