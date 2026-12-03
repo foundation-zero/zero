@@ -24,6 +24,7 @@ from zero_hull_temperature.addresses import (
     HULL_TEMPERATURE_TOPIC,
     PATH,
     TOPIC,
+    HullTemperature,
     HullTemperaturesModel,
     create_publisher,
 )
@@ -98,9 +99,8 @@ class TuiCmd(ModbusSettings):
     temperature: float = 20
 
     def cli_cmd(self) -> None:
-        from zero_modbus_bridge.tui import (
-            run_tui,
-        )  # heavy TUI-only dep, import on demand
+        # textual comes with zero-modbus-bridge's optional `tui` extra
+        from zero_modbus_bridge.tui import run_tui  # noqa: PLC0415
 
         run_tui(
             [([HULL_TEMPERATURE_TOPIC], self.modbus_port)],
@@ -129,8 +129,6 @@ class RunCmd(ModbusSettings, MqttSettings):
 
 class SchemaCmd(BaseModel):
     async def cli_cmd(self) -> None:
-        from zero_hull_temperature.addresses import HullTemperature
-
         print(HullTemperature.model_json_schema())
 
 

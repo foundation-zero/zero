@@ -58,7 +58,9 @@ class GenerateJWT(Settings):
 
 class ControlCli(Settings):
     async def cli_cmd(self) -> None:
-        from domestic_control.control import Control
+        # Control and Stub load sqlalchemy and Home Assistant, which the other
+        # commands (`api`, `generate-jwt`, `--help`) don't need at startup.
+        from domestic_control.control import Control  # noqa: PLC0415
 
         logger.info("Running control...")
         async with Control.init_from_settings(settings) as control:
@@ -67,7 +69,7 @@ class ControlCli(Settings):
 
 class StubCli(Settings):
     async def cli_cmd(self) -> None:
-        from domestic_control.services.stubs import Stub
+        from domestic_control.services.stubs import Stub  # noqa: PLC0415
 
         logger.info("Running stub...")
         async with Stub.from_settings(settings) as stub:

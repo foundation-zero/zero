@@ -48,7 +48,6 @@ ignore = [
   "FIX002",  # TODO is the marker for deferred work (CODESTYLE)
   "EM",      # Exception messages are written in the raise
   "TRY003",  # Exception messages are written in the raise
-  "PLC0415", # Fixed in a follow-up PR
   "PTH123",  # Fixed in a follow-up PR
 ]
 

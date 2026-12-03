@@ -343,7 +343,5 @@ class TestBuildAsyncapi:
 
 
 def test_asyncapi_payload_declares_timestamp():
-    from zero_power_tags.io import build_asyncapi
-
     schemas = build_asyncapi()["components"]["schemas"]
     assert "TimeStamp" in schemas["PowerTag"]["properties"]
