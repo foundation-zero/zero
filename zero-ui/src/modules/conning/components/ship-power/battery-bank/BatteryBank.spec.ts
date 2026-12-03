@@ -17,7 +17,7 @@ const stateOfCharge = withDemo(
   demoNumber(0.26, 0.26),
 );
 
-const mountGauge = (chargingState?: "charging" | "discharging") =>
+const mountGauge = (chargingState?: "charging" | "discharging" | "idle") =>
   mount(
     () =>
       h(ConningDemoProvider, () =>
@@ -27,7 +27,7 @@ const mountGauge = (chargingState?: "charging" | "discharging") =>
   );
 
 /** The bar's fill: the second of its two segments, above the reserve. */
-const fill = (chargingState?: "charging" | "discharging") =>
+const fill = (chargingState?: "charging" | "discharging" | "idle") =>
   mountGauge(chargingState).findAll(".bg-linear-to-t")[1];
 
 const mountConnection = (chargingState: string | undefined, side: "port" | "starboard") =>
@@ -48,10 +48,13 @@ describe("BatteryBankGauge", () => {
     expect((fill().element as HTMLElement).style.height).toBe("calc(26% - 0px)");
   });
 
-  test("fills in the consumption colours while the bank supplies, the generation colours otherwise", () => {
-    expect(fill("discharging").classes()).toContain("from-energy-consumption-low");
-    expect(fill("charging").classes()).toContain("from-energy-generation-low");
-    expect(fill().classes()).toContain("from-energy-generation-low");
+  test.each([
+    ["charging", "from-energy-generation-low"],
+    ["discharging", "from-energy-consumption-low"],
+    ["idle", "from-energy-netto-low"],
+    [undefined, "from-energy-netto-low"],
+  ] as const)("fills a bank that is %s with %s", (chargingState, colour) => {
+    expect(fill(chargingState).classes()).toContain(colour);
   });
 });
 

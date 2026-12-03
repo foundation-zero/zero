@@ -1,6 +1,8 @@
 import { getField } from "@/modules/thrapp/mimics/providers";
 import { SensorComponentType } from "@/modules/thrapp/types/thrs";
 import { demoNumber, demoState, withDemo } from "../../../lib/demo.utils";
+import type { BatteryChargingState } from "../../energy";
+import type { LevelBarScale } from "../../level-bar";
 import type { BatteryBankPlace } from "./battery-bank.types";
 
 /**
@@ -93,3 +95,13 @@ export const BATTERY_CONNECTION = {
   charging:
     "M24.8936 18.083H25.3936V19.083H24.8936V18.583V18.083ZM24.8936 18.583V19.083H8.62402V18.583V18.083H24.8936V18.583ZM4.12402 18.583L9.12402 15.6963V21.4698L4.12402 18.583Z",
 } as const;
+
+/**
+ * A bank's bar is coloured by what it does: generation while it charges, consumption while it
+ * supplies, and the net colour while it is idle or its state isn't known.
+ */
+export const BATTERY_BANK_SCALES: Record<BatteryChargingState, LevelBarScale> = {
+  charging: "generation",
+  discharging: "consumption",
+  idle: "netto",
+};
