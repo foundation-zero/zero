@@ -6,7 +6,7 @@ import { describe, expect, test } from "vitest";
 import { h } from "vue";
 import { demoNumber, withDemo } from "../../../lib/demo.utils";
 import ConningDemoProvider from "../../demo-provider/ConningDemoProvider.vue";
-import { toChargingState } from "../../energy";
+import { getChargingFlow, toChargingState } from "../../energy";
 import BatteryBank from "./BatteryBank.vue";
 import BatteryBankChargingState from "./BatteryBankChargingState.vue";
 import BatteryBankGauge from "./BatteryBankGauge.vue";
@@ -118,5 +118,14 @@ describe("toChargingState", () => {
     expect(toChargingState("full")).toBeUndefined();
     expect(toChargingState("toString")).toBeUndefined();
     expect(toChargingState(0.5)).toBeUndefined();
+  });
+});
+
+describe("getChargingFlow", () => {
+  test("fills while a battery charges, drains while it supplies, and holds otherwise", () => {
+    expect(getChargingFlow("charging")).toBe("filling");
+    expect(getChargingFlow("discharging")).toBe("draining");
+    expect(getChargingFlow("idle")).toBeUndefined();
+    expect(getChargingFlow(undefined)).toBeUndefined();
   });
 });

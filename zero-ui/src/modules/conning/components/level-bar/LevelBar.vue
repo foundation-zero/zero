@@ -8,14 +8,20 @@ import {
   LEVEL_BAR_SCALES,
   LEVEL_BAR_SIZES,
 } from "./level-bar.consts";
-import type { LevelBarOrientation, LevelBarScale, LevelBarSize } from "./level-bar.types";
+import type {
+  LevelBarFlow,
+  LevelBarOrientation,
+  LevelBarScale,
+  LevelBarSize,
+} from "./level-bar.types";
 import { getLevelBarSegments } from "./level-bar.utils";
 
 /**
  * A level from 0 to 1, filling from the left or, `vertical`, from the bottom; the part below
  * `reserve` shows in the reserve colours. Like the THRS field renderers, it shows `level` or else the value of the `SensorValue` around it, so a
  * placeholder source leaves it empty. `transform` turns a field's value into a level, such as watts
- * into a share of the maximum. It moves to a new level over a second. Name it with an `aria-label`.
+ * into a share of the maximum. It moves to a new level over a second. `flow` slides a sheen over the
+ * fill, towards full or empty, while the level is moving that way. Name it with an `aria-label`.
  */
 const props = withDefaults(
   defineProps<{
@@ -24,6 +30,7 @@ const props = withDefaults(
     scale?: LevelBarScale;
     size?: LevelBarSize;
     orientation?: LevelBarOrientation;
+    flow?: LevelBarFlow;
     reserve?: number;
     class?: HTMLAttributes["class"];
   }>(),
@@ -33,6 +40,7 @@ const props = withDefaults(
     scale: "brand",
     size: "md",
     orientation: "horizontal",
+    flow: undefined,
     reserve: 0,
     class: undefined,
   },
@@ -78,14 +86,69 @@ const fillStyle = computed(() => ({
       :style="reserveStyle"
     />
     <div
-      class="absolute rounded-full duration-1000 ease-out motion-reduce:transition-none"
+      class="absolute overflow-hidden rounded-full duration-1000 ease-out motion-reduce:transition-none"
       :class="[axis.fill, LEVEL_BAR_SCALES[props.scale].fill]"
       :style="fillStyle"
-    />
+    >
+      <div
+        v-if="props.flow"
+        :class="[
+          'level-bar-sheen',
+          `level-bar-sheen--${props.orientation}`,
+          `level-bar-sheen--${props.flow}`,
+        ]"
+      />
+    </div>
   </div>
 </template>
 
 <style scoped>
+/*
+ * A light band slides over the fill, clipped by it, towards full while filling and towards empty
+ * while draining. It is left out for those who prefer reduced motion.
+ */
+.level-bar-sheen {
+  position: absolute;
+  animation: level-bar-sheen 2s linear infinite;
+}
+
+.level-bar-sheen--horizontal {
+  inset-block: 0;
+  left: 0;
+  width: 50%;
+  background: linear-gradient(to right, transparent, rgb(255 255 255 / 0.4), transparent);
+  --level-bar-sheen-from: translateX(-100%);
+  --level-bar-sheen-to: translateX(200%);
+}
+
+.level-bar-sheen--vertical {
+  inset-inline: 0;
+  top: 0;
+  height: 50%;
+  background: linear-gradient(to top, transparent, rgb(255 255 255 / 0.4), transparent);
+  --level-bar-sheen-from: translateY(200%);
+  --level-bar-sheen-to: translateY(-100%);
+}
+
+.level-bar-sheen--draining {
+  animation-direction: reverse;
+}
+
+@keyframes level-bar-sheen {
+  from {
+    transform: var(--level-bar-sheen-from);
+  }
+  to {
+    transform: var(--level-bar-sheen-to);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .level-bar-sheen {
+    display: none;
+  }
+}
+
 /*
  * The empty part of the bar is hatched (design: "pattern/empty bar", grey-300 on dark). Light mode
  * hatches in a darker grey, since grey-300 is its disabled background.

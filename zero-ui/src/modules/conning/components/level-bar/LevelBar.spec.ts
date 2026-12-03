@@ -41,4 +41,17 @@ describe("LevelBar", () => {
       "calc(26% - 0px)",
     ]);
   });
+
+  test("slides a sheen over the fill in the way the level moves, and none while it holds", () => {
+    const sheen = (flow?: "filling" | "draining") =>
+      mount(LevelBar, { props: { level: 0.5, orientation: "vertical", flow } }).find(
+        ".level-bar-sheen",
+      );
+
+    expect(sheen("filling").classes()).toEqual(
+      expect.arrayContaining(["level-bar-sheen--vertical", "level-bar-sheen--filling"]),
+    );
+    expect(sheen("draining").classes()).toContain("level-bar-sheen--draining");
+    expect(sheen().exists()).toBe(false);
+  });
 });
