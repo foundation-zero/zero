@@ -1,4 +1,4 @@
-FROM --platform=$BUILDPLATFORM rust:1.100-trixie@sha256:a089a104fd16213868771886c1975112d67643045402da01cdce676090f1bd44 AS builder
+FROM --platform=$BUILDPLATFORM rust:1.100-trixie@sha256:6dcfb310c01d394058c01a3ab1ce8aea6a6c2b837ec4a8d0ce388251d7abcfc5 AS builder
 
 WORKDIR /app
 
