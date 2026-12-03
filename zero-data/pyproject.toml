@@ -143,7 +143,6 @@ ignore = [
   "FBT",     # TODO: fix me: boolean positional arguments, keyword-only changes every call site
   "ARG",     # TODO: fix me: unused arguments, mostly interface implementations and fixtures
   "ASYNC230", # Fixed in a follow-up PR
-  "DTZ005",  # Fixed in a follow-up PR
   "EXE002",  # Fixed in a follow-up PR
   "PLC3002", # Fixed in a follow-up PR
   "PLW1510", # Fixed in a follow-up PR

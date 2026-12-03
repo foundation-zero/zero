@@ -117,11 +117,9 @@ ignore = [
   "S104",    # Binds all interfaces inside its container
   "PLR09",   # TODO: fix me: long signatures and functions, need parameter objects or splitting
   "FBT",     # TODO: fix me: boolean positional arguments, keyword-only changes every call site
-  "ARG001",  # Fixed in a follow-up PR
   "ASYNC109", # Fixed in a follow-up PR
   "PERF401", # Fixed in a follow-up PR
   "RUF012",  # Fixed in a follow-up PR
-  "SLF001",  # Fixed in a follow-up PR
 ]
 
 [tool.ruff.lint.per-file-ignores]

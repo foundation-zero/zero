@@ -5,7 +5,8 @@ import pytest
 from zero_termodinamica.cli import RunCmd
 
 
-def test_run_cmd_settings_from_env(required_env: None):
+@pytest.mark.usefixtures("required_env")
+def test_run_cmd_settings_from_env():
     """Test that RunCmd correctly picks up settings from environment variables without any prefix."""
     settings = RunCmd()
     assert settings.modbus_host == "127.0.0.1"
@@ -23,12 +24,12 @@ def required_env(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.delenv("MQTT_CLIENT_ID", raising=False)
 
 
-def test_run_cmd_default_client_id(required_env: None):
+@pytest.mark.usefixtures("required_env")
+def test_run_cmd_default_client_id():
     assert re.fullmatch(r"termodinamica-[0-9a-f]{8}", RunCmd().mqtt_client_id)
 
 
-def test_run_cmd_client_id_from_env(
-    required_env: None, monkeypatch: pytest.MonkeyPatch
-):
+@pytest.mark.usefixtures("required_env")
+def test_run_cmd_client_id_from_env(monkeypatch: pytest.MonkeyPatch):
     monkeypatch.setenv("MQTT_CLIENT_ID", "custom-id")
     assert RunCmd().mqtt_client_id == "custom-id"

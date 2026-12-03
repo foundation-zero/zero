@@ -52,9 +52,6 @@ ignore = [
   "FIX002",  # TODO is the marker for deferred work (CODESTYLE)
   "EM",      # Exception messages are written in the raise
   "TRY003",  # Exception messages are written in the raise
-  "ARG001",  # Fixed in a follow-up PR
-  "ARG005",  # Fixed in a follow-up PR
-  "FBT001",  # Fixed in a follow-up PR
   "PTH123",  # Fixed in a follow-up PR
 ]
 
@@ -62,6 +59,7 @@ ignore = [
 "tests/**" = [
   "S101",    # pytest asserts
   "PLR2004", # Expected values are written out
+  "FBT001",  # pytest passes parametrized values by name
 ]
 "src/zero_termodinamica/cli.py" = [
   "T201",    # The CLI prints its output

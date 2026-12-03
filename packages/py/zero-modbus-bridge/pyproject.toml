@@ -49,8 +49,6 @@ ignore = [
   "TRY400",  # Expected failures log one line, without a traceback
   "PLR09",   # TODO: fix me: long signatures and functions, need parameter objects or splitting
   "ARG",     # TODO: fix me: unused arguments, mostly interface implementations and fixtures
-  "DTZ001",  # Fixed in a follow-up PR
-  "FBT001",  # Fixed in a follow-up PR
   "PYI063",  # Fixed in a follow-up PR
   "RUF012",  # Fixed in a follow-up PR
   "RUF043",  # Fixed in a follow-up PR
@@ -61,6 +59,7 @@ ignore = [
   "S101",    # pytest asserts
   "PLR2004", # Expected values are written out
   "SLF001",  # Tests inspect private state
+  "FBT001",  # pytest passes parametrized values by name
 ]
 "tests/test_mqtt.py" = [
   "N818",    # A sentinel that stops a loop, not an error

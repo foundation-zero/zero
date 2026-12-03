@@ -118,7 +118,7 @@ class AlarmList:
 
 
 def _changed(
-    alert: Alert, active: bool, acknowledged: bool, activated_at: datetime | None
+    alert: Alert, *, active: bool, acknowledged: bool, activated_at: datetime | None
 ) -> Alarm:
     return Alarm(
         system=alert.system,
