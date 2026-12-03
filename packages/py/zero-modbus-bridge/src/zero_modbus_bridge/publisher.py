@@ -3,6 +3,7 @@
 import asyncio
 import logging
 import re
+from collections.abc import Sequence
 from datetime import datetime
 from typing import TYPE_CHECKING, Any, Protocol, cast, override
 
@@ -114,7 +115,7 @@ class MqttPublisher:
     def __init__(
         self,
         broker: MQTTBroker,
-        topics: list[ModbusTopic[Any]],
+        topics: Sequence[ModbusTopic[BaseModel]],
         *,
         schemas: dict[str, type[BaseModel]] | None = None,
     ):
@@ -123,7 +124,7 @@ class MqttPublisher:
     @staticmethod
     def register_publishers(
         broker: MQTTBroker,
-        topics: list[ModbusTopic[Any]],
+        topics: Sequence[ModbusTopic[BaseModel]],
         schemas: dict[str, type[BaseModel]] | None = None,
     ) -> dict[str, MQTTPublisher]:
         """Register one FastStream publisher per topic, return ``topic→publisher`` dict.

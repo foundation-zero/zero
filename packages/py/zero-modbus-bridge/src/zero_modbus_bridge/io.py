@@ -3,7 +3,7 @@
 from decimal import Decimal
 from typing import Any, Callable, Literal, get_type_hints, override
 
-from pydantic import BaseModel, Field, PrivateAttr
+from pydantic import BaseModel, Field, PrivateAttr, model_validator
 
 RawModbusValue = int | float | bool | None
 RegisterValue = tuple[int | None, RawModbusValue]
@@ -67,7 +67,7 @@ class ModbusTopic[T: BaseModel](BaseModel):
         which returns the JSON payload as a string.
     """
 
-    model_config = {"arbitrary_types_allowed": True}
+    model_config = {"arbitrary_types_allowed": True, "frozen": True}
 
     topic: str
     model: type[T]
@@ -87,12 +87,21 @@ class ModbusTopic[T: BaseModel](BaseModel):
 class AnnotationModbusTopic[T: BaseModel](ModbusTopic[T]):
     """Annotation-driven topic: fields and converter derive from ``model``."""
 
+    @model_validator(mode="before")
+    @classmethod
+    def _fields_from_annotations(cls, data: Any) -> Any:
+        # Before validation, as a frozen topic can't set its fields afterwards.
+        if isinstance(data, dict) and isinstance(data.get("model"), type):
+            annotated = extract_modbus_fields(data["model"])
+            if annotated:
+                return {**data, "fields": list(annotated.values())}
+        return data
+
     @override
     def model_post_init(self, __context: Any) -> None:
         annotation_items = list(extract_modbus_fields(self.model).items())
 
         if annotation_items:
-            self.fields = [field for _, field in annotation_items]
             self._converter = build_annotation_converter(
                 self.model,
                 annotation_items,

@@ -2,10 +2,12 @@
 
 import json
 import logging
-from typing import Any, override
+from collections.abc import Sequence
+from typing import override
 
 from faststream.mqtt import MQTTBroker, QoS
 from jsonpath_ng.parser import parse
+from pydantic import BaseModel
 from zero_modbus_bridge.bridge import TRANSIENT_PUBLISH_ERRORS, ModbusBridge
 from zero_modbus_bridge.io import ModbusTopic
 from zero_modbus_bridge.publisher import TopicPublisher
@@ -39,7 +41,7 @@ class RelaySwitchingBridge(ModbusBridge):
         reader: ModbusReader,
         publisher: TopicPublisher,
         broker: MQTTBroker,
-        topics: list[ModbusTopic[Any]],
+        topics: Sequence[ModbusTopic[BaseModel]],
         probe_interval: float = 10.0,
         *,
         activate_topic: str = TOPIC,

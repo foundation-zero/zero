@@ -1,7 +1,7 @@
 import logging
 import time
 from collections.abc import Sequence
-from typing import Any, override
+from typing import override
 
 from pydantic import BaseModel
 from pyModbusTCP.constants import EXP_NONE, EXP_SLAVE_DEVICE_FAILURE
@@ -20,7 +20,9 @@ def _resolve_register(field: ModbusField, start: int) -> int:
     raise ValueError("ModbusField has neither register nor offset")
 
 
-def _iter_fields(topics: list[ModbusTopic[Any]]) -> list[tuple[int, ModbusField]]:
+def _iter_fields(
+    topics: Sequence[ModbusTopic[BaseModel]],
+) -> list[tuple[int, ModbusField]]:
     """Flatten all fields from every topic into ``(register, ModbusField)`` pairs."""
     topic_fields = [
         (
@@ -40,7 +42,7 @@ def _iter_fields(topics: list[ModbusTopic[Any]]) -> list[tuple[int, ModbusField]
 class MultiUnitDataHandler(DataHandler):
     def __init__(
         self,
-        data: list[ModbusTopic[Any]],
+        data: Sequence[ModbusTopic[BaseModel]],
         default_value: int = 0,
         float_default: float | None = None,
     ):
@@ -197,7 +199,7 @@ class Stub:
     @staticmethod
     def from_settings(
         modbus_settings: ModbusSettings,
-        modbus_data: list[ModbusTopic[Any]],
+        modbus_data: Sequence[ModbusTopic[BaseModel]],
         default_value: int = 0,
         float_default: float | None = None,
     ) -> "Stub":
@@ -210,7 +212,7 @@ class Stub:
 
     @staticmethod
     def from_topic_groups(
-        topic_groups: Sequence[tuple[Sequence[ModbusTopic[Any]], int]],
+        topic_groups: Sequence[tuple[Sequence[ModbusTopic[BaseModel]], int]],
         bind_host: str = "0.0.0.0",
         default_value: int = 0,
         float_default: float | None = None,

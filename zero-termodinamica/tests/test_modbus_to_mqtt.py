@@ -11,7 +11,7 @@ from zero_modbus_bridge.publisher import MqttPublisher
 from zero_modbus_bridge.reader import ModbusReader
 
 
-def _make_bridge(mock_modbus: MagicMock, topics: Sequence[ModbusTopic[Any]]):
+def _make_bridge(mock_modbus: MagicMock, topics: Sequence[ModbusTopic[BaseModel]]):
     mock_pub = MagicMock()
     mock_pub.publish = AsyncMock()
     mock_broker = MagicMock()
