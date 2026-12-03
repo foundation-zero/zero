@@ -36,7 +36,7 @@ test *args:
     cargo llvm-cov report
 
 lint:
-    cargo clippy --all --all-features --all-targets --locked
+    cargo clippy --all --all-features --all-targets --locked -- -D warnings
 
 format:
     cargo fmt --check
