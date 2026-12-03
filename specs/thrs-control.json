@@ -5130,13 +5130,16 @@
       },
       "DrivesControlMode": {
         "properties": {
-          "Mode": {
-            "title": "Mode",
-            "type": "string"
+          "Shorepower": {
+            "$ref": "#/components/schemas/ShorepowerControlMode"
+          },
+          "Propulsion": {
+            "$ref": "#/components/schemas/PropulsionControlMode"
           }
         },
         "required": [
-          "Mode"
+          "Shorepower",
+          "Propulsion"
         ],
         "title": "DrivesControlMode",
         "type": "object"
@@ -5275,7 +5278,11 @@
             "$ref": "#/components/schemas/thrs__input_output__definitions__units__Celsius__1",
             "default": 60
           },
-          "RecoveryTemperature": {
+          "ShorepowerRecoveryTemperature": {
+            "$ref": "#/components/schemas/thrs__input_output__definitions__units__Celsius__1",
+            "default": 30
+          },
+          "PropulsionRecoveryTemperature": {
             "$ref": "#/components/schemas/thrs__input_output__definitions__units__Celsius__1",
             "default": 50
           },
@@ -5283,9 +5290,17 @@
             "$ref": "#/components/schemas/thrs__input_output__definitions__units__LMin__1",
             "default": 20
           },
+          "ShorepowerMinimumFlow": {
+            "$ref": "#/components/schemas/LMin",
+            "default": 1
+          },
           "PropulsionDrivesFlowSetpoint": {
             "$ref": "#/components/schemas/thrs__input_output__definitions__units__LMin__1",
             "default": 30
+          },
+          "CooldownTemperatureDifference": {
+            "$ref": "#/components/schemas/DeltaT",
+            "default": 1
           },
           "PumpTuning": {
             "$ref": "#/components/schemas/Tuning",
@@ -5860,6 +5875,10 @@
             "title": "OFF"
           },
           {
+            "const": "sailing",
+            "title": "SAILING"
+          },
+          {
             "const": "maneuvering",
             "title": "MANEUVERING"
           },
@@ -5915,6 +5934,19 @@
         "maximum": 10,
         "minimum": 0.25,
         "type": "number"
+      },
+      "PropulsionControlMode": {
+        "properties": {
+          "Mode": {
+            "title": "Mode",
+            "type": "string"
+          }
+        },
+        "required": [
+          "Mode"
+        ],
+        "title": "PropulsionControlMode",
+        "type": "object"
       },
       "PropulsionDrive": {
         "properties": {
@@ -6322,6 +6354,19 @@
           "TotalPower"
         ],
         "title": "ShorePowerGroup",
+        "type": "object"
+      },
+      "ShorepowerControlMode": {
+        "properties": {
+          "Mode": {
+            "title": "Mode",
+            "type": "string"
+          }
+        },
+        "required": [
+          "Mode"
+        ],
+        "title": "ShorepowerControlMode",
         "type": "object"
       },
       "SimulationStatus": {
@@ -7283,6 +7328,12 @@
           "DrivesSeawaterSupply": {
             "$ref": "#/components/schemas/Boundary"
           },
+          "DrivesPcsAft": {
+            "$ref": "#/components/schemas/Pcs"
+          },
+          "DrivesPcsFwd": {
+            "$ref": "#/components/schemas/Pcs"
+          },
           "Mode": {
             "$ref": "#/components/schemas/AmcsModeStatus",
             "component_type": null,
@@ -7599,6 +7650,8 @@
           "DrivesPropdriveFwd2",
           "DrivesShorepower",
           "DrivesSeawaterSupply",
+          "DrivesPcsAft",
+          "DrivesPcsFwd",
           "Mode",
           "FreshwaterTemperaturePcmSupply",
           "PvtPyranometerPs",

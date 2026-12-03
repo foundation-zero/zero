@@ -120,6 +120,8 @@ def simulation_inputs() -> ThrsSimulationInputs:
         drives_propdrive_fwd1=PropulsionDrive(heat_flow=Stamped.stamp(1250)),
         drives_propdrive_fwd2=PropulsionDrive(heat_flow=Stamped.stamp(1250)),
         drives_shorepower=ActiveHeatSource(heat_flow=Stamped.stamp(15000)),
+        drives_pcs_aft=Pcs(mode=Stamped.stamp(PcsMode.PROPULSION)),
+        drives_pcs_fwd=Pcs(mode=Stamped.stamp(PcsMode.PROPULSION)),
         drives_seawater_supply=Boundary(
             temperature=Stamped.stamp(20), flow=Stamped.stamp(64)
         ),

@@ -11,6 +11,7 @@ from typing import (
     Union,
     get_args,
     get_origin,
+    override,
 )
 
 from pydantic import AfterValidator, Field, GetJsonSchemaHandler
@@ -206,9 +207,24 @@ class TankState(Enum):
 
 class PcsMode(Enum):
     OFF = "off"
+    SAILING = "sailing"
     MANEUVERING = "maneuvering"
     PROPULSION = "propulsion"
     REGENERATION = "regeneration"
+
+    @override
+    @classmethod
+    def _missing_(cls, value: object) -> PcsMode | None:
+        """The PCS reports its propeller mode as the number of its Modbus register."""
+        if not isinstance(value, int):
+            return None
+        return {
+            0: cls.OFF,
+            1: cls.SAILING,
+            2: cls.PROPULSION,
+            3: cls.MANEUVERING,
+            4: cls.REGENERATION,
+        }.get(value)
 
 
 class AdsorptionChillerMode(Enum):

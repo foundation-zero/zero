@@ -620,7 +620,7 @@ class Pvt(ThrsValues):
 
 
 class Pcs(ThrsValues):
-    mode: Stamped[PcsMode]
+    mode: Annotated[Stamped[PcsMode], Field(alias="PropellorSailingMode")]
 
 
 class LevelSwitch(ThrsValues):

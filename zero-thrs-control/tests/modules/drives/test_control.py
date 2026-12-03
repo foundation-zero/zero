@@ -1,176 +1,488 @@
+from datetime import timedelta
+
 import pytest
 
-from tests.modules.drives.conftest import DrivesRunner
-from thrs.control.modules.drives.control import DrivesControl
-from thrs.control.modules.drives.io import DrivesSensorValues, DrivesSimulationInputs
-from thrs.control.modules.drives.state import DrivesParameters
+from tests.modules.drives.conftest import (
+    AFT_DRIVE_HEAT,
+    FWD_DRIVE_HEAT,
+    SHOREPOWER_HEAT,
+    DrivesRunner,
+    drives_inputs,
+)
+from thrs.control.modules.drives.control import PUMP_MINIMUM_DUTYPOINT, DrivesControl
+from thrs.control.modules.drives.io import DrivesControlValues, DrivesSensorValues
+from thrs.control.modules.drives.state import (
+    DrivesControllerState,
+    DrivesControlMode,
+    DrivesParameters,
+    PropulsionControlMode,
+)
+from thrs.input_output.base import Stamped
 from thrs.input_output.definitions.control import Valve
+from thrs.input_output.definitions.units import PcsMode
+
+RUNNING_PCS_MODES = [PcsMode.PROPULSION, PcsMode.MANEUVERING, PcsMode.REGENERATION]
 
 
-def test_idle(
-    control: DrivesControl,
-    runner: DrivesRunner,
-    simulation_inputs_inactive: DrivesSimulationInputs,
-):
-    runner.update_simulation_inputs(simulation_inputs_inactive)
+def _shorepower(mode: DrivesControlMode) -> str:
+    return mode.shorepower.mode
 
-    sensor_values, *_ = runner.run(90)
 
-    assert control.mode.is_idle
+def _propulsion(mode: DrivesControlMode) -> str:
+    return mode.propulsion.mode
 
-    assert isinstance(sensor_values, DrivesSensorValues)
-    assert sensor_values.drives_flow_propdrive_aft1.flow.value == pytest.approx(
-        0.0, abs=0.01
+
+def _propulsion_mode(
+    controller_state: DrivesControllerState,
+) -> PropulsionControlMode:
+    assert controller_state.control_mode is not None
+    return controller_state.control_mode.propulsion
+
+
+def _aft_flow(sensor_values: DrivesSensorValues) -> float:
+    return (
+        sensor_values.drives_flow_propdrive_aft1.flow.value
+        + sensor_values.drives_flow_propdrive_aft2.flow.value
     )
-    assert sensor_values.drives_flow_propdrive_aft2.flow.value == pytest.approx(
-        0.0, abs=0.01
-    )
-    assert sensor_values.drives_flow_propdrive_fwd1.flow.value == pytest.approx(
-        0.0, abs=0.01
-    )
-    assert sensor_values.drives_flow_propdrive_fwd2.flow.value == pytest.approx(
-        0.0, abs=0.01
-    )
-    assert sensor_values.drives_flow_shorepower.flow.value == pytest.approx(
-        0.0, abs=0.01
-    )
-    assert sensor_values.drives_flow_recovery.flow.value == pytest.approx(0.0, abs=0.01)
 
 
-def test_propulsion_all_active(
-    control: DrivesControl,
-    runner: DrivesRunner,
-    simulation_inputs_all_drives_active: DrivesSimulationInputs,
-):
-    runner.update_simulation_inputs(simulation_inputs_all_drives_active)
+def _fwd_flow(sensor_values: DrivesSensorValues) -> float:
+    return (
+        sensor_values.drives_flow_propdrive_fwd1.flow.value
+        + sensor_values.drives_flow_propdrive_fwd2.flow.value
+    )
 
-    sensor_values, *_ = runner.run(180)
 
-    assert control.mode.is_propulsion
+def _aft_switches(control_values: DrivesControlValues) -> list[float]:
+    return [
+        control_values.drives_switch_propdrive_aft1.setpoint.value,
+        control_values.drives_switch_propdrive_aft2.setpoint.value,
+    ]
 
-    assert isinstance(sensor_values, DrivesSensorValues)
-    assert sensor_values.drives_flow_propdrive_aft1.flow.value == pytest.approx(
-        15.0, abs=0.1
-    )
-    assert sensor_values.drives_flow_propdrive_aft2.flow.value == pytest.approx(
-        15.0, abs=0.1
-    )
-    assert sensor_values.drives_flow_propdrive_fwd1.flow.value == pytest.approx(
-        15.0, abs=0.1
-    )
-    assert sensor_values.drives_flow_propdrive_fwd2.flow.value == pytest.approx(
-        15.0, abs=0.1
-    )
-    assert (
+
+def _fwd_switches(control_values: DrivesControlValues) -> list[float]:
+    return [
+        control_values.drives_switch_propdrive_fwd1.setpoint.value,
+        control_values.drives_switch_propdrive_fwd2.setpoint.value,
+    ]
+
+
+def _shorepower_switches(control_values: DrivesControlValues) -> list[float]:
+    return [
+        control_values.drives_switch_shorepower_supply.setpoint.value,
+        control_values.drives_switch_shorepower_return.setpoint.value,
+    ]
+
+
+def _pumps_on(control_values: DrivesControlValues) -> list[bool]:
+    return [control_values.drives_pump1.on.value, control_values.drives_pump2.on.value]
+
+
+def _aft_return_above_supply(sensor_values: DrivesSensorValues) -> float:
+    supply = sensor_values.drives_temperature_propdrives_aft_supply.temperature.value
+    return max(
         sensor_values.drives_temperature_propdrive_aft1_return.temperature.value
-        > sensor_values.drives_temperature_propdrives_aft_supply.temperature.value
-    )
-    assert (
+        - supply,
         sensor_values.drives_temperature_propdrive_aft2_return.temperature.value
-        > sensor_values.drives_temperature_propdrives_aft_supply.temperature.value
-    )
-    assert (
-        sensor_values.drives_temperature_propdrive_fwd1_return.temperature.value
-        > sensor_values.drives_temperature_propdrives_fwd_supply.temperature.value
-    )
-    assert (
-        sensor_values.drives_temperature_propdrive_fwd2_return.temperature.value
-        > sensor_values.drives_temperature_propdrives_fwd_supply.temperature.value
+        - supply,
     )
 
 
-def test_shorepower(
-    control: DrivesControl,
+def test_without_shorepower_or_a_pod_on_the_pumps_stay_off_and_the_drive_valves_closed(
     runner: DrivesRunner,
-    simulation_inputs_shorepower: DrivesSimulationInputs,
 ):
-    runner.update_simulation_inputs(simulation_inputs_shorepower)
+    _, control_values, _ = runner.run(60)
 
-    sensor_values, *_ = runner.run(180)
-
-    assert control.mode.is_shorepower
-
-    assert isinstance(sensor_values, DrivesSensorValues)
-    assert sensor_values.drives_flow_shorepower.flow.value == pytest.approx(
-        20.0, abs=0.5
-    )
-    assert (
-        sensor_values.drives_temperature_shorepower_return.temperature.value
-        > sensor_values.drives_temperature_supply.temperature.value
-    )
+    assert _pumps_on(control_values) == [False, False]
+    assert _aft_switches(control_values) == [Valve.CLOSED, Valve.CLOSED]
+    assert _fwd_switches(control_values) == [Valve.CLOSED, Valve.CLOSED]
+    assert _shorepower_switches(control_values) == [Valve.CLOSED, Valve.CLOSED]
+    assert runner.mode_transitions(_shorepower) == ["idle"]
+    assert runner.mode_transitions(_propulsion) == ["idle"]
 
 
-def test_heat_dump(
-    control: DrivesControl,
+def test_shorepower_is_cooled_at_its_flow_setpoint_with_the_drive_valves_closed(
     runner: DrivesRunner,
-    simulation_inputs_shorepower: DrivesSimulationInputs,
 ):
-    runner.update_simulation_inputs(simulation_inputs_shorepower)
-    control.update_parameters(
-        DrivesParameters(
-            shorepower_maximum_supply_temperature=30,
-            recovery_temperature=100,  # don't recover, dump all heat
+    runner.update_simulation_inputs(drives_inputs(shorepower=SHOREPOWER_HEAT))
+
+    sensor_values, control_values, _ = runner.run_until_stable(
+        lambda s, *_: s.drives_flow_shorepower.flow.value == pytest.approx(20, abs=0.5),
+        stable_for=timedelta(minutes=1),
+        within=timedelta(minutes=5),
+    )
+
+    assert _pumps_on(control_values) == [True, False]
+    assert _shorepower_switches(control_values) == [Valve.OPEN, Valve.OPEN]
+    assert _aft_switches(control_values) == [Valve.CLOSED, Valve.CLOSED]
+    assert _aft_flow(sensor_values) == pytest.approx(0, abs=0.01)
+    assert runner.mode_transitions(_shorepower) == ["idle", "recovery"]
+
+
+def test_shorepower_going_offline_stops_the_pump_and_closes_its_valves(
+    runner: DrivesRunner,
+):
+    runner.update_simulation_inputs(drives_inputs(shorepower=SHOREPOWER_HEAT))
+    runner.run(120)
+    runner.update_simulation_inputs(drives_inputs())
+
+    _, control_values, _ = runner.tick()
+
+    assert _pumps_on(control_values) == [False, False]
+    assert _shorepower_switches(control_values) == [Valve.CLOSED, Valve.CLOSED]
+    assert runner.mode_transitions(_shorepower) == ["idle", "recovery", "idle"]
+
+
+def test_the_pumps_take_turns_and_only_the_running_pump_follows_the_flow_controller(
+    runner: DrivesRunner,
+):
+    runner.update_simulation_inputs(drives_inputs(shorepower=SHOREPOWER_HEAT))
+    runner.run(60)
+    runner.update_simulation_inputs(drives_inputs())
+    runner.run(5)
+    runner.update_simulation_inputs(drives_inputs(shorepower=SHOREPOWER_HEAT))
+
+    _, control_values, _ = runner.run_until_stable(
+        lambda s, *_: s.drives_flow_shorepower.flow.value == pytest.approx(20, abs=0.5),
+        stable_for=timedelta(minutes=1),
+        within=timedelta(minutes=5),
+    )
+
+    assert _pumps_on(control_values) == [False, True]
+    assert control_values.drives_pump2.dutypoint.value > PUMP_MINIMUM_DUTYPOINT
+
+
+def test_shorepower_pump_idles_while_the_converters_draw_less_than_the_minimum_flow(
+    runner: DrivesRunner, control: DrivesControl
+):
+    runner.update_simulation_inputs(drives_inputs(shorepower=SHOREPOWER_HEAT))
+    sensor_values, control_values, _ = runner.run_until_stable(
+        lambda s, *_: s.drives_flow_shorepower.flow.value == pytest.approx(20, abs=0.5),
+        stable_for=timedelta(minutes=1),
+        within=timedelta(minutes=5),
+    )
+    assert control_values.drives_pump1.dutypoint.value > PUMP_MINIMUM_DUTYPOINT
+
+    # The FMU's converters don't throttle their own flow, so their closing is set
+    # on the sensor values.
+    closed = sensor_values.model_copy(deep=True)
+    closed.drives_flow_shorepower.flow = Stamped.stamp(
+        DrivesParameters().shorepower_minimum_flow - 0.1
+    )
+    idling_values, idling_state = control.control(closed)
+
+    assert idling_values.drives_pump1.dutypoint.value == PUMP_MINIMUM_DUTYPOINT
+    assert idling_values.drives_pump1.on.value
+    assert not idling_state.drives_pump_controller_shorepower.enabled.value
+
+    opened = sensor_values.model_copy(deep=True)
+    opened.drives_flow_shorepower.flow = Stamped.stamp(5.0)
+    _, controlling_state = control.control(opened)
+
+    assert controlling_state.drives_pump_controller_shorepower.enabled.value
+
+
+def test_drives_reading_warm_without_their_pod_on_get_no_flow(
+    runner: DrivesRunner, control: DrivesControl
+):
+    sensor_values, *_ = runner.tick()
+
+    # Without flow the simulated returns stay at the supply temperature; on board
+    # a still branch or a sensor offset can read warmer.
+    warm = sensor_values.model_copy(deep=True)
+    supply = warm.drives_temperature_propdrives_aft_supply.temperature.value
+    warm.drives_temperature_propdrive_aft1_return.temperature = Stamped.stamp(
+        supply + 3
+    )
+    control_values, controller_state = control.control(warm)
+
+    assert _pumps_on(control_values) == [False, False]
+    assert _aft_switches(control_values) == [Valve.CLOSED, Valve.CLOSED]
+    assert _propulsion_mode(controller_state).is_idle
+
+
+def test_a_sailing_pod_opens_its_drive_valves_without_running_the_pump(
+    runner: DrivesRunner,
+):
+    runner.update_simulation_inputs(drives_inputs(pcs_aft=PcsMode.SAILING))
+
+    _, control_values, _ = runner.run(30)
+
+    assert _aft_switches(control_values) == [Valve.OPEN, Valve.OPEN]
+    assert control_values.drives_flowcontrol_propdrive_aft.setpoint.value == Valve.OPEN
+    assert _fwd_switches(control_values) == [Valve.CLOSED, Valve.CLOSED]
+    assert _pumps_on(control_values) == [False, False]
+    assert runner.mode_transitions(_propulsion) == ["idle", "standby"]
+
+
+@pytest.mark.parametrize("pcs_mode", RUNNING_PCS_MODES)
+def test_a_running_aft_pod_is_cooled_at_its_flow_setpoint_with_the_fwd_side_closed(
+    runner: DrivesRunner, pcs_mode: PcsMode
+):
+    runner.update_simulation_inputs(
+        drives_inputs(pcs_aft=pcs_mode, aft_drive_heat=AFT_DRIVE_HEAT)
+    )
+
+    sensor_values, control_values, _ = runner.run_until_stable(
+        lambda s, *_: _aft_flow(s) == pytest.approx(30, abs=1),
+        stable_for=timedelta(minutes=1),
+        within=timedelta(minutes=5),
+    )
+
+    assert _fwd_flow(sensor_values) == pytest.approx(0, abs=0.01)
+    assert _aft_switches(control_values) == [Valve.OPEN, Valve.OPEN]
+    assert (
+        control_values.drives_flowcontrol_propdrive_fwd.setpoint.value == Valve.CLOSED
+    )
+    assert _pumps_on(control_values) == [True, False]
+    assert runner.mode_transitions(_propulsion) == ["idle", "recovery"]
+
+
+def test_two_running_pods_are_each_cooled_at_their_flow_setpoint(
+    runner: DrivesRunner,
+):
+    runner.update_simulation_inputs(
+        drives_inputs(
+            pcs_aft=PcsMode.PROPULSION,
+            pcs_fwd=PcsMode.PROPULSION,
+            aft_drive_heat=AFT_DRIVE_HEAT,
+            fwd_drive_heat=FWD_DRIVE_HEAT,
         )
     )
 
-    sensor_values, *_ = runner.run(120)
-
-    assert isinstance(sensor_values, DrivesSensorValues)
-    assert sensor_values.drives_mix_recovery.position_rel.value == pytest.approx(
-        Valve.MIXING_B_TO_AB, abs=0.01
-    )
-    assert sensor_values.drives_temperature_shorepower_return.temperature.value > 30.0
-    assert sensor_values.drives_temperature_supply.temperature.value == pytest.approx(
-        30.0, abs=1
+    runner.run_until_stable(
+        lambda s, *_: (
+            _aft_flow(s) == pytest.approx(30, abs=1)
+            and _fwd_flow(s) == pytest.approx(30, abs=1)
+        ),
+        stable_for=timedelta(minutes=1),
+        within=timedelta(minutes=5),
     )
 
+    assert runner.mode_transitions(_propulsion) == ["idle", "recovery"]
 
-def test_heat_recovery(
-    control: DrivesControl,
+
+def test_shorepower_and_a_running_pod_are_cooled_at_the_same_time(
     runner: DrivesRunner,
-    simulation_inputs_shorepower: DrivesSimulationInputs,
 ):
-    runner.update_simulation_inputs(simulation_inputs_shorepower)
-    control.update_parameters(
-        DrivesParameters(
-            shorepower_maximum_supply_temperature=90,
-            recovery_temperature=50,
+    runner.update_simulation_inputs(
+        drives_inputs(
+            shorepower=SHOREPOWER_HEAT,
+            pcs_aft=PcsMode.PROPULSION,
+            aft_drive_heat=AFT_DRIVE_HEAT,
         )
     )
 
-    sensor_values, *_ = runner.run(720)
+    _, control_values, _ = runner.run_until_stable(
+        lambda s, *_: _aft_flow(s) > 5 and s.drives_flow_shorepower.flow.value > 5,
+        stable_for=timedelta(minutes=1),
+        within=timedelta(minutes=5),
+    )
 
-    assert isinstance(sensor_values, DrivesSensorValues)
-    assert sensor_values.drives_temperature_recovery.temperature.value == pytest.approx(
-        50.0, abs=1
+    assert _shorepower_switches(control_values) == [Valve.OPEN, Valve.OPEN]
+    assert _aft_switches(control_values) == [Valve.OPEN, Valve.OPEN]
+    assert runner.mode_transitions(_shorepower) == ["idle", "recovery"]
+    assert runner.mode_transitions(_propulsion) == ["idle", "recovery"]
+
+
+def test_a_stopped_pod_is_cooled_down_until_its_returns_are_near_its_supply(
+    runner: DrivesRunner,
+):
+    runner.update_simulation_inputs(
+        drives_inputs(pcs_aft=PcsMode.PROPULSION, aft_drive_heat=AFT_DRIVE_HEAT)
+    )
+    runner.run_until(
+        lambda s, *_: _aft_return_above_supply(s) > 1.5,
+        within=timedelta(minutes=10),
+    )
+    runner.update_simulation_inputs(drives_inputs(pcs_aft=PcsMode.OFF))
+
+    def flows_while_warm(
+        sensor_values: DrivesSensorValues,
+        control_values: DrivesControlValues,
+        controller_state: DrivesControllerState,
+    ) -> None:
+        if _propulsion_mode(controller_state).is_cooldown:
+            assert _pumps_on(control_values) == [True, False]
+            assert _aft_switches(control_values) == [Valve.OPEN, Valve.OPEN]
+
+    sensor_values, control_values, _ = runner.run_until(
+        lambda _s, _c, cs: _propulsion_mode(cs).is_idle,
+        within=timedelta(minutes=10),
+        check=flows_while_warm,
+    )
+
+    assert _aft_return_above_supply(sensor_values) < 1
+    assert _pumps_on(control_values) == [False, False]
+    assert _aft_switches(control_values) == [Valve.CLOSED, Valve.CLOSED]
+    assert runner.mode_transitions(_propulsion) == [
+        "idle",
+        "recovery",
+        "cooldown",
+        "idle",
+    ]
+
+
+def test_a_pod_stopped_while_the_other_runs_keeps_its_flow_until_its_drives_cooled(
+    runner: DrivesRunner,
+):
+    runner.update_simulation_inputs(
+        drives_inputs(
+            pcs_aft=PcsMode.PROPULSION,
+            pcs_fwd=PcsMode.PROPULSION,
+            aft_drive_heat=AFT_DRIVE_HEAT,
+            fwd_drive_heat=FWD_DRIVE_HEAT,
+        )
+    )
+    runner.run_until(
+        lambda s, *_: _aft_return_above_supply(s) > 1.5,
+        within=timedelta(minutes=10),
+    )
+    runner.update_simulation_inputs(
+        drives_inputs(pcs_fwd=PcsMode.PROPULSION, fwd_drive_heat=FWD_DRIVE_HEAT)
+    )
+
+    def flows_while_warm(
+        sensor_values: DrivesSensorValues,
+        control_values: DrivesControlValues,
+        _controller_state: DrivesControllerState,
+    ) -> None:
+        if _aft_return_above_supply(sensor_values) >= 1:
+            assert _aft_switches(control_values) == [Valve.OPEN, Valve.OPEN]
+
+    _, control_values, _ = runner.run_until(
+        lambda _s, c, _cs: _aft_switches(c) == [Valve.CLOSED, Valve.CLOSED],
+        within=timedelta(minutes=10),
+        check=flows_while_warm,
+    )
+
+    assert (
+        control_values.drives_flowcontrol_propdrive_aft.setpoint.value == Valve.CLOSED
+    )
+    assert _fwd_switches(control_values) == [Valve.OPEN, Valve.OPEN]
+    assert runner.mode_transitions(_propulsion) == ["idle", "recovery"]
+
+
+def test_a_sailing_pod_keeps_its_valves_open_while_the_other_pod_runs(
+    runner: DrivesRunner,
+):
+    runner.update_simulation_inputs(
+        drives_inputs(
+            pcs_aft=PcsMode.PROPULSION,
+            pcs_fwd=PcsMode.SAILING,
+            aft_drive_heat=AFT_DRIVE_HEAT,
+        )
+    )
+
+    _, control_values, _ = runner.run(30)
+
+    assert _aft_switches(control_values) == [Valve.OPEN, Valve.OPEN]
+    assert _fwd_switches(control_values) == [Valve.OPEN, Valve.OPEN]
+    assert runner.mode_transitions(_propulsion) == ["idle", "recovery"]
+
+
+def test_a_pod_cooled_down_to_sailing_keeps_its_valves_open(runner: DrivesRunner):
+    runner.update_simulation_inputs(
+        drives_inputs(pcs_aft=PcsMode.PROPULSION, aft_drive_heat=AFT_DRIVE_HEAT)
+    )
+    runner.run_until(
+        lambda s, *_: _aft_return_above_supply(s) > 1.5,
+        within=timedelta(minutes=10),
+    )
+    runner.update_simulation_inputs(drives_inputs(pcs_aft=PcsMode.SAILING))
+
+    _, control_values, _ = runner.run_until(
+        lambda _s, _c, cs: (
+            not _propulsion_mode(cs).is_cooldown
+            and not _propulsion_mode(cs).is_recovery
+        ),
+        within=timedelta(minutes=10),
+    )
+
+    assert _aft_switches(control_values) == [Valve.OPEN, Valve.OPEN]
+    assert _pumps_on(control_values) == [False, False]
+    assert runner.mode_transitions(_propulsion) == [
+        "idle",
+        "recovery",
+        "cooldown",
+        "standby",
+    ]
+
+
+def test_a_pod_restarted_during_cooldown_goes_back_to_recovery(runner: DrivesRunner):
+    running = drives_inputs(pcs_aft=PcsMode.PROPULSION, aft_drive_heat=AFT_DRIVE_HEAT)
+    runner.update_simulation_inputs(running)
+    runner.run_until(
+        lambda s, *_: _aft_return_above_supply(s) > 1.5,
+        within=timedelta(minutes=10),
+    )
+    runner.update_simulation_inputs(drives_inputs(pcs_aft=PcsMode.OFF))
+    runner.tick()
+    runner.update_simulation_inputs(running)
+
+    runner.run(30)
+
+    assert runner.mode_transitions(_propulsion) == [
+        "idle",
+        "recovery",
+        "cooldown",
+        "recovery",
+    ]
+
+
+def test_shorepower_holds_the_supply_at_its_maximum_while_a_pod_runs(
+    runner: DrivesRunner, control: DrivesControl
+):
+    control.update_parameters(
+        DrivesParameters(
+            shorepower_maximum_supply_temperature=25,
+            shorepower_recovery_temperature=24,
+        )
+    )
+    runner.update_simulation_inputs(
+        drives_inputs(
+            shorepower=SHOREPOWER_HEAT,
+            pcs_aft=PcsMode.PROPULSION,
+            aft_drive_heat=AFT_DRIVE_HEAT,
+        )
+    )
+
+    _, _, controller_state = runner.run_until_stable(
+        lambda s, *_: (
+            s.drives_temperature_supply.temperature.value == pytest.approx(25, abs=1)
+        ),
+        stable_for=timedelta(minutes=2),
+        within=timedelta(minutes=15),
+    )
+
+    assert controller_state.drives_heat_dump_controller.target.value == 25
+
+
+def test_without_shorepower_the_supply_and_recovery_follow_the_propulsion_temperatures(
+    runner: DrivesRunner,
+):
+    runner.update_simulation_inputs(
+        drives_inputs(shorepower=SHOREPOWER_HEAT, pcs_aft=PcsMode.PROPULSION)
+    )
+    _, _, with_shorepower = runner.run(5)
+    runner.update_simulation_inputs(drives_inputs(pcs_aft=PcsMode.PROPULSION))
+
+    _, _, without_shorepower = runner.run(5)
+
+    parameters = DrivesParameters()
+    assert (
+        with_shorepower.drives_heat_dump_controller.target.value
+        == parameters.shorepower_maximum_supply_temperature
     )
     assert (
-        sensor_values.drives_temperature_recovery_mix.temperature.value
-        < sensor_values.drives_temperature_recovery.temperature.value
+        with_shorepower.drives_recovery_mix_controller.target.value
+        == parameters.shorepower_recovery_temperature
     )
-
-
-def test_flow_balancing(
-    control: DrivesControl,
-    runner: DrivesRunner,
-    simulation_inputs_all_drives_active: DrivesSimulationInputs,
-):
-    runner.update_simulation_inputs(simulation_inputs_all_drives_active)
-
-    sensor_values, *_ = runner.run(120)
-
-    assert control.mode.is_propulsion
-
-    assert isinstance(sensor_values, DrivesSensorValues)
-    assert sensor_values.drives_flow_propdrive_aft1.flow.value == pytest.approx(
-        15.0, abs=0.5
+    assert (
+        without_shorepower.drives_heat_dump_controller.target.value
+        == parameters.propulsion_maximum_supply_temperature
     )
-    assert sensor_values.drives_flow_propdrive_aft2.flow.value == pytest.approx(
-        15.0, abs=0.5
-    )
-    assert sensor_values.drives_flow_propdrive_fwd1.flow.value == pytest.approx(
-        15.0, abs=0.5
-    )
-    assert sensor_values.drives_flow_propdrive_fwd2.flow.value == pytest.approx(
-        15.0, abs=0.5
+    assert (
+        without_shorepower.drives_recovery_mix_controller.target.value
+        == parameters.propulsion_recovery_temperature
     )
