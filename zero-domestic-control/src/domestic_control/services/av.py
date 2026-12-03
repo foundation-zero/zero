@@ -1,6 +1,7 @@
 import re
+from collections.abc import AsyncIterable, Coroutine
 from contextlib import asynccontextmanager
-from typing import Annotated, AsyncIterable, Coroutine, Literal
+from typing import Annotated, Literal
 
 from aiomqtt import Client as MqttClient
 from aiomqtt import Message
@@ -42,19 +43,17 @@ AFT_PORTS_INV = invert_dict(AFT_PORTS)
 def lookup_room_id(pdu: str, switch: int) -> str | None:
     if pdu == FWD_PDU:
         return FWD_PORTS_INV.get(switch)
-    elif pdu == AFT_PDU:
+    if pdu == AFT_PDU:
         return AFT_PORTS_INV.get(switch)
-    else:
-        raise ValueError(f"Unknown PDU {pdu}")
+    raise ValueError(f"Unknown PDU {pdu}")
 
 
 def lookup_pdu_switch(room_id: str) -> tuple[str, int]:
     if room_id in FWD_PORTS:
         return (FWD_PDU, FWD_PORTS[room_id])
-    elif room_id in AFT_PORTS:
+    if room_id in AFT_PORTS:
         return (AFT_PDU, AFT_PORTS[room_id])
-    else:
-        raise ValueError(f"Unknown room {room_id}")
+    raise ValueError(f"Unknown room {room_id}")
 
 
 class PortState(BaseModel):

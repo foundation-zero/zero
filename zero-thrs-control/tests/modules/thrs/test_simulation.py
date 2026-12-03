@@ -203,7 +203,7 @@ def incorrect_simulation_inputs(
     return simulation_inputs
 
 
-@fixture()
+@fixture
 def thrs_sensor_values() -> ModuleClassMap:
     return {
         "thrusters": ThrustersSensorValues,

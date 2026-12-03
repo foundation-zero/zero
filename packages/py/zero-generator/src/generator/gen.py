@@ -1,7 +1,8 @@
 import random
+from collections.abc import Callable
 from datetime import UTC, datetime
 from functools import partial
-from typing import Any, Callable, Literal, TypeVar, assert_never, cast
+from typing import Any, Literal, TypeVar, assert_never, cast
 
 from .base import Generator
 
@@ -22,7 +23,7 @@ class FnGenerator[T](Generator[T]):
         return self._fn(*args, **kwargs)
 
 
-def ensure_bounds(lt: int | float, gt: int | float):
+def ensure_bounds(lt: float, gt: float):
     if lt >= gt:
         raise ValueError(f"Lower bound must be less than upper bound: {lt} >= {gt}")
 

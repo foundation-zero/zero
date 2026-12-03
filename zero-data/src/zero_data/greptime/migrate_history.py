@@ -12,6 +12,7 @@ new tables are append-only: a copied row can't be changed or deleted afterwards,
 either copied with all its columns or left out and reported.
 """
 
+import itertools
 import logging
 import signal
 import socket
@@ -163,7 +164,7 @@ class Greptime:
             f"WHERE table_schema = {quote_literal(self._dbname)} "
             f"AND table_name = {quote_literal(table)}"
         )
-        return {name: data_type for name, data_type in found}
+        return dict(found)
 
 
 def _rows_with_a_value(old_topic: str, pairs: list[tuple[str, str]]) -> str:
@@ -192,7 +193,7 @@ class Copy(BaseModel):
         """The day in equal parts, each small enough for one insert."""
         parts = -(-self.days[day] * len(self.pairs) // VALUES_PER_INSERT)
         edges = [day + DAY_NS * part // parts for part in range(parts + 1)]
-        return list(zip(edges, edges[1:], strict=False))
+        return list(itertools.pairwise(edges))
 
     def insert_sql(self, start: int, end: int) -> str:
         in_day = (
@@ -502,9 +503,11 @@ def report(migration: Migration, leftovers: dict[str, Leftover]) -> str:
     to_copy = sum(rows for _, rows, _ in per_table.values())
     there = sum(present for _, _, present in per_table.values())
     sections = [
-        f"# History migration: {to_copy:,} rows in "
-        f"{sum(units for units, _, _ in per_table.values())} units, "
-        f"{there:,} already copied",
+        (
+            f"# History migration: {to_copy:,} rows in "
+            f"{sum(units for units, _, _ in per_table.values())} units, "
+            f"{there:,} already copied"
+        ),
         "## Per old table",
         _table(
             ["Old table", "Units", "Rows", "Already in the new tables"],
@@ -514,8 +517,10 @@ def report(migration: Migration, leftovers: dict[str, Leftover]) -> str:
             ),
         ),
         f"## Units left out ({len(migration.refused)})",
-        "A unit is copied with all its columns or not at all. Fix the cause and run "
-        "again.",
+        (
+            "A unit is copied with all its columns or not at all. Fix the cause and run "
+            "again."
+        ),
         _table(
             ["Old table", "Old topic", "New topic", "Reason"],
             (
@@ -529,8 +534,10 @@ def report(migration: Migration, leftovers: dict[str, Leftover]) -> str:
             ),
         ),
         f"## Columns that differ in type ({len(migration.mismatches)})",
-        "Decide per column which side is wrong and alter that one before the run: "
-        '`ALTER TABLE "<table>" MODIFY COLUMN "<column>" <TYPE>`.',
+        (
+            "Decide per column which side is wrong and alter that one before the run: "
+            '`ALTER TABLE "<table>" MODIFY COLUMN "<column>" <TYPE>`.'
+        ),
         _table(
             ["Old table", "Old column", "Type", "New table", "New column", "Type"],
             (
@@ -546,8 +553,10 @@ def report(migration: Migration, leftovers: dict[str, Leftover]) -> str:
             ),
         ),
         "## Columns the run adds",
-        "A new table gets a column when its first value arrives. These have none yet, "
-        "so the run adds them with the old column's type.",
+        (
+            "A new table gets a column when its first value arrives. These have none yet, "
+            "so the run adds them with the old column's type."
+        ),
         _table(
             ["New table", "Columns"],
             (
@@ -556,8 +565,10 @@ def report(migration: Migration, leftovers: dict[str, Leftover]) -> str:
             ),
         ),
         "## Not migrated",
-        "Data in the old tables that no unit copies. It is lost when the table is "
-        "dropped.",
+        (
+            "Data in the old tables that no unit copies. It is lost when the table is "
+            "dropped."
+        ),
         _table(
             ["Old table", "Topic", "Rows", "Columns with values"],
             (
@@ -805,8 +816,10 @@ def drop(
             *([f"{recent} rows in the last day"] if recent else []),
             *(
                 [
-                    f"not migrated: {len(left.topics)} topics, and columns of "
-                    f"{len(left.columns)} migrated topics"
+                    (
+                        f"not migrated: {len(left.topics)} topics, and columns of "
+                        f"{len(left.columns)} migrated topics"
+                    )
                 ]
                 if left and not (accept_unmigrated and table in old_tables)
                 else []

@@ -2,8 +2,9 @@
 
 import logging
 import time
+from collections.abc import Callable, Coroutine
 from datetime import timedelta
-from typing import Any, Callable, Coroutine
+from typing import Any
 
 from aiomqtt import Client as MqttClient
 from aiomqtt import Message
@@ -119,8 +120,7 @@ class Messaging:
                 return None
 
             return variable.get_actual(last)
-        else:
-            raise ValueError(f"Variable {variable_id} is not defined.")
+        raise ValueError(f"Variable {variable_id} is not defined.")
 
     def _get_alarm_value[T](
         self,
@@ -134,8 +134,7 @@ class Messaging:
                 return None
 
             return value(alarm)(last)
-        else:
-            raise ValueError(f"Alarm {alarm_id} is not defined.")
+        raise ValueError(f"Alarm {alarm_id} is not defined.")
 
     def get_alarm_active_for(self, alarm_id: str) -> bool | None:
         return self._get_alarm_value(alarm_id, lambda alarm: alarm.get_active)

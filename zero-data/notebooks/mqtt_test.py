@@ -1,5 +1,6 @@
 import argparse
 import asyncio
+import contextlib
 from datetime import datetime
 from pathlib import Path
 
@@ -59,7 +60,7 @@ async def consumer(host: str, port: int):
                         message_number = this_number
                     else:
                         print(
-                            f"-------Message missed: Expected: {message_number + 1} Got: {str(message.payload)}"
+                            f"-------Message missed: Expected: {message_number + 1} Got: {message.payload!s}"
                         )
                         message_number = this_number
         except aiomqtt.MqttError:
@@ -68,7 +69,7 @@ async def consumer(host: str, port: int):
 
 
 async def export_topics(host: str, port: int):
-    topics = dict()
+    topics = {}
     out_dir = Path("data")
     client = aiomqtt.Client(
         host, port=port, clean_session=False, identifier="test_list_topics"
@@ -115,7 +116,5 @@ async def main():
 
 
 if __name__ == "__main__":
-    try:
+    with contextlib.suppress(KeyboardInterrupt):
         asyncio.run(main())
-    except KeyboardInterrupt:
-        pass

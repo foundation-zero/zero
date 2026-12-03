@@ -1,3 +1,4 @@
+import contextlib
 from collections.abc import Sequence
 from datetime import datetime
 from typing import Annotated, Any
@@ -143,8 +144,6 @@ async def test_run_multiple_cycles():
     task = asyncio.ensure_future(bridge.run())
     await asyncio.sleep(0.05)
     task.cancel()
-    try:
+    with contextlib.suppress(asyncio.CancelledError):
         await task
-    except asyncio.CancelledError:
-        pass
     assert mock_pub.publish.call_count >= 2

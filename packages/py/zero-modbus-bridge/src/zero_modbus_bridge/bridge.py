@@ -96,7 +96,7 @@ class ModbusBridge:
         topics: Sequence[ModbusTopic[BaseModel]],
         *,
         buffer_size: int,
-    ) -> "ModbusBridge":
+    ) -> ModbusBridge:
         client = modbus_settings.modbus_client()
         publisher = MqttPublisher(broker, topics)
         return ModbusBridge(
@@ -119,7 +119,7 @@ class ModbusBridge:
         *,
         modbus_timeout: float | None = None,
         buffer_size: int,
-    ) -> "ModbusBridge":
+    ) -> ModbusBridge:
         """Bridge sharing a publisher while dialing its own gateway address.
 
         ``modbus_timeout`` caps each blocking connect/read (``None`` = 30s

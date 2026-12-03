@@ -1,5 +1,5 @@
 import asyncio
-import datetime
+import datetime as dt
 import random
 from typing import Any
 from unittest.mock import AsyncMock, call, patch
@@ -26,7 +26,7 @@ async def test_marpower_generator():
     mock_client.__aexit__.return_value = mock_client
 
     jsonfyier = TypeAdapter(dict[str, dict[str, Any]])
-    now = datetime.datetime.now(datetime.UTC)
+    now = dt.datetime.now(dt.UTC)
 
     expected_calls = [
         call(
@@ -68,7 +68,7 @@ async def test_marpower_generator():
             try:
                 async with asyncio.timeout(0.1):
                     await gen.run()
-            except asyncio.TimeoutError:
+            except TimeoutError:
                 pass
 
             # Ensure the MQTT client was created once

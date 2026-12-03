@@ -1,7 +1,8 @@
 import logging
 from asyncio import Future
+from collections.abc import Coroutine
 from contextlib import asynccontextmanager
-from typing import Any, Coroutine
+from typing import Any
 
 from aiomqtt import Client
 from aiomqtt import Client as MqttClient
@@ -61,8 +62,7 @@ class Control:
                 pcs_mode=self._sensor_input.pcs_mode,
                 sails=self._sensor_input.sails,
             )
-        else:
-            raise ValueError("self._sensor_input is None. Cannot determine conditions.")
+        raise ValueError("self._sensor_input is None. Cannot determine conditions.")
 
     async def wait_for_values(self):
         """Wait until the first message has been received"""

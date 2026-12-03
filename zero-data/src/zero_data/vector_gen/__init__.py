@@ -24,7 +24,7 @@ def generate_vector(cache_dir: Path | None = None):
         paths = [Path(f"io_lists/{file_name}") for file_name in file_names]
         io_result = read_io_list(paths, source, cache_dir=cache_dir)
 
-        vector_generator_class = _GENERATORS.get(source, None)
+        vector_generator_class = _GENERATORS.get(source)
         if vector_generator_class is None:
             logger.warning(f"No vector generator found for source: {source}")
             continue

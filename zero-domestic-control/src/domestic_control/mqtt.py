@@ -1,5 +1,5 @@
 import logging
-from typing import AsyncIterable
+from collections.abc import AsyncIterable
 
 from aiomqtt import Client
 from aiomqtt import Message as MqttMessage

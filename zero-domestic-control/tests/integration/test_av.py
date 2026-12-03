@@ -47,10 +47,8 @@ async def expect_result(fn: Callable[[], object], result: object, timeout: float
                     return True
                 await asyncio.sleep(0.05)
         return False
-    except asyncio.TimeoutError:
+    except TimeoutError:
         return False
-    except Exception as e:
-        raise e
 
 
 @pytest.mark.timeout(10)

@@ -56,8 +56,6 @@ def ensure_event_loop_per_test():
         loop = asyncio.new_event_loop()
         asyncio.set_event_loop(loop)
 
-    yield
-
 
 @pytest.fixture
 def mock_session() -> Mock:

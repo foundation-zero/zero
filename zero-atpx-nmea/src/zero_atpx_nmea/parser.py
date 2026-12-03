@@ -5,7 +5,7 @@ can be unit-tested with no broker. The FastStream app in :mod:`zero_atpx_nmea.ap
 is a thin shell around :func:`parse`.
 """
 
-import datetime
+import datetime as dt
 from decimal import Decimal
 from typing import Any
 
@@ -46,7 +46,7 @@ def _jsonable(value: Any) -> Any:
     """Convert a pynmea2-produced field value into a JSON-serializable primitive."""
     if isinstance(value, Decimal):
         return float(value)
-    if isinstance(value, (datetime.datetime, datetime.date, datetime.time)):
+    if isinstance(value, (dt.datetime, dt.date, dt.time)):
         return value.isoformat()
     return value
 

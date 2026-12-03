@@ -85,7 +85,8 @@ def test_groups_follow_their_own_strings(
     aft_strings = sensor_values.pvt_max_temperature_main_aft_strings.temperature.value
     fwd_strings = sensor_values.pvt_max_temperature_main_fwd_strings.temperature.value
     assert control.mode.aft.mode == "idle"
-    assert aft_strings is not None and fwd_strings is not None
+    assert aft_strings is not None
+    assert fwd_strings is not None
     assert aft_strings < fwd_strings
 
 

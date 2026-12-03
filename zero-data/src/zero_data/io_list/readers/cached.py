@@ -5,8 +5,8 @@ from pathlib import Path
 
 import polars as pl
 
-from ..base import ReaderBase
-from ..types import IOResult
+from zero_data.io_list.base import ReaderBase
+from zero_data.io_list.types import IOResult
 
 # mtime + size is enough to detect a changed file cheaply without re-reading it.
 _Signature = tuple[str, int, int]
@@ -31,10 +31,7 @@ class CachedReader(ReaderBase):
     @staticmethod
     def _cache_key(paths: list[Path]) -> str:
         manifest = [_file_signature(path) for path in paths]
-        digest = hashlib.sha256(
-            json.dumps(manifest, sort_keys=True).encode()
-        ).hexdigest()
-        return digest
+        return hashlib.sha256(json.dumps(manifest, sort_keys=True).encode()).hexdigest()
 
     def _cache_files(self, paths: list[Path]) -> tuple[Path, Path]:
         key = self._cache_key(paths)

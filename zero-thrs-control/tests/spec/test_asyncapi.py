@@ -63,7 +63,7 @@ def sample_topics() -> list[TopicMapping]:
 
 
 @pytest.mark.parametrize(
-    "topic,expected",
+    ("topic", "expected"),
     [
         ("sensors/temperature", "sensors_temperature"),
         ("a/b/c/d", "a_b_c_d"),
@@ -76,7 +76,7 @@ def test_channel_key_generation(topic: str, expected: str):
 
 
 @pytest.mark.parametrize(
-    "topic,expected",
+    ("topic", "expected"),
     [
         (
             Mock(topic="sensors/temperature"),

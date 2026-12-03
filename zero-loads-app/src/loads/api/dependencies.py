@@ -5,12 +5,12 @@ from collections.abc import Sequence
 from contextlib import asynccontextmanager
 from datetime import timedelta
 from itertools import groupby
+from typing import Annotated
 
 import strawberry
 from aiomqtt import Client as MqttClient
 from fastapi import Depends, FastAPI, Request
 from strawberry.dataloader import DataLoader
-from typing_extensions import Annotated
 
 from loads.config import settings
 from loads.registry import (
@@ -104,7 +104,7 @@ async def get_reference_values(
             for value in values:
                 by_id_case[(value.id, case)] = value
 
-    return [by_id_case.get((var_id, case), None) for var_id, case in keys]
+    return [by_id_case.get((var_id, case)) for var_id, case in keys]
 
 
 async def get_variables(
@@ -112,7 +112,7 @@ async def get_variables(
 ) -> list[VariableType | None]:
     variables = model_get_variables(ids)
     vars_by_id = {str(var.id): var for var in variables}
-    result: list[None | VariableType] = [vars_by_id.get(var_id) for var_id in ids]
+    result: list[VariableType | None] = [vars_by_id.get(var_id) for var_id in ids]
 
     return result
 

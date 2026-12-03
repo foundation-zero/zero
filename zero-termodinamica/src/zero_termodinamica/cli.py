@@ -1,3 +1,4 @@
+import contextlib
 import json
 import logging
 from secrets import token_hex
@@ -86,7 +87,5 @@ class ZeroTermodinamica(BaseSettings, cli_kebab_case=True):
     print_asyncapi: CliSubCommand[AsyncApiCmd]
 
     def cli_cmd(self) -> None:
-        try:
+        with contextlib.suppress(KeyboardInterrupt):
             CliApp.run_subcommand(self)
-        except KeyboardInterrupt:
-            pass

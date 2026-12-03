@@ -23,12 +23,12 @@ class FakeClock:
         return self.now
 
 
-@pytest.fixture()
+@pytest.fixture
 def clock() -> FakeClock:
     return FakeClock()
 
 
-@pytest.fixture()
+@pytest.fixture
 def messaging(clock: FakeClock) -> Messaging:
     return Messaging(
         mqtt_client=MagicMock(),
