@@ -12,7 +12,7 @@ from loads.registry.registry import (
 
 
 def _duplicates(ids: list[str]) -> list[str]:
-    return [id for id, count in Counter(ids).items() if count > 1]
+    return [item for item, count in Counter(ids).items() if count > 1]
 
 
 def test_variable_ids_are_unique():

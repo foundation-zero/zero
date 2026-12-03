@@ -45,9 +45,9 @@ class Ventilation:
         self.validate_room_id(room)
         await self._control.send_room_co2_setpoint(room, co2)
 
-    def validate_room_id(self, id: str):
-        if id not in self._rooms:
-            raise ValueError(f"Invalid room ID {id}")
+    def validate_room_id(self, room_id: str):
+        if room_id not in self._rooms:
+            raise ValueError(f"Invalid room ID {room_id}")
 
     def validate_room_ids(self, ids: list[str]):
         if invalid := set(ids) - set(self._rooms):

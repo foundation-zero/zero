@@ -83,12 +83,14 @@ def _build_loads_model_variable_definitions(
 
 
 def _lookup_variable_definition_by_id(
-    variable_definitions: list[VariableDefinition], id: str
+    variable_definitions: list[VariableDefinition], variable_id: str
 ) -> VariableDefinition:
     try:
-        return next(vd for vd in variable_definitions if vd.id == id)
+        return next(vd for vd in variable_definitions if vd.id == variable_id)
     except StopIteration:
-        raise ValueError(f"No variable definition found for id: {id}") from None
+        raise ValueError(
+            f"No variable definition found for id: {variable_id}"
+        ) from None
 
 
 def _build_sail_system_alarm_definitions(

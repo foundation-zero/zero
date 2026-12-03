@@ -128,8 +128,6 @@ ignore = [
   "C90",     # TODO: fix me: complex functions, need splitting
   "FBT",     # TODO: fix me: boolean positional arguments, keyword-only changes every call site
   "ARG",     # TODO: fix me: unused arguments, mostly interface implementations and fixtures
-  "A002",    # Fixed in a follow-up PR
-  "A004",    # Fixed in a follow-up PR
   "ASYNC230", # Fixed in a follow-up PR
   "DTZ005",  # Fixed in a follow-up PR
   "EXE002",  # Fixed in a follow-up PR
@@ -161,6 +159,7 @@ ignore = [
 ]
 "**/*.ipynb" = [
   "ERA001",  # Notebooks keep commented-out alternatives
+  "A004",    # IPython's `display`
 ]
 "notebooks/energy_report.py" = [
   "PLC0415", # marimo cells import inside their function
