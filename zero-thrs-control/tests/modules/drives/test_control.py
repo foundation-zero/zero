@@ -1,4 +1,4 @@
-from pytest import approx
+import pytest
 
 from tests.modules.drives.conftest import DrivesRunner
 from thrs.control.modules.drives.control import DrivesControl
@@ -19,12 +19,22 @@ def test_idle(
     assert control.mode.is_idle
 
     assert isinstance(sensor_values, DrivesSensorValues)
-    assert sensor_values.drives_flow_propdrive_aft1.flow.value == approx(0.0, abs=0.01)
-    assert sensor_values.drives_flow_propdrive_aft2.flow.value == approx(0.0, abs=0.01)
-    assert sensor_values.drives_flow_propdrive_fwd1.flow.value == approx(0.0, abs=0.01)
-    assert sensor_values.drives_flow_propdrive_fwd2.flow.value == approx(0.0, abs=0.01)
-    assert sensor_values.drives_flow_shorepower.flow.value == approx(0.0, abs=0.01)
-    assert sensor_values.drives_flow_recovery.flow.value == approx(0.0, abs=0.01)
+    assert sensor_values.drives_flow_propdrive_aft1.flow.value == pytest.approx(
+        0.0, abs=0.01
+    )
+    assert sensor_values.drives_flow_propdrive_aft2.flow.value == pytest.approx(
+        0.0, abs=0.01
+    )
+    assert sensor_values.drives_flow_propdrive_fwd1.flow.value == pytest.approx(
+        0.0, abs=0.01
+    )
+    assert sensor_values.drives_flow_propdrive_fwd2.flow.value == pytest.approx(
+        0.0, abs=0.01
+    )
+    assert sensor_values.drives_flow_shorepower.flow.value == pytest.approx(
+        0.0, abs=0.01
+    )
+    assert sensor_values.drives_flow_recovery.flow.value == pytest.approx(0.0, abs=0.01)
 
 
 def test_propulsion_all_active(
@@ -39,10 +49,18 @@ def test_propulsion_all_active(
     assert control.mode.is_propulsion
 
     assert isinstance(sensor_values, DrivesSensorValues)
-    assert sensor_values.drives_flow_propdrive_aft1.flow.value == approx(15.0, abs=0.1)
-    assert sensor_values.drives_flow_propdrive_aft2.flow.value == approx(15.0, abs=0.1)
-    assert sensor_values.drives_flow_propdrive_fwd1.flow.value == approx(15.0, abs=0.1)
-    assert sensor_values.drives_flow_propdrive_fwd2.flow.value == approx(15.0, abs=0.1)
+    assert sensor_values.drives_flow_propdrive_aft1.flow.value == pytest.approx(
+        15.0, abs=0.1
+    )
+    assert sensor_values.drives_flow_propdrive_aft2.flow.value == pytest.approx(
+        15.0, abs=0.1
+    )
+    assert sensor_values.drives_flow_propdrive_fwd1.flow.value == pytest.approx(
+        15.0, abs=0.1
+    )
+    assert sensor_values.drives_flow_propdrive_fwd2.flow.value == pytest.approx(
+        15.0, abs=0.1
+    )
     assert (
         sensor_values.drives_temperature_propdrive_aft1_return.temperature.value
         > sensor_values.drives_temperature_propdrives_aft_supply.temperature.value
@@ -73,7 +91,9 @@ def test_shorepower(
     assert control.mode.is_shorepower
 
     assert isinstance(sensor_values, DrivesSensorValues)
-    assert sensor_values.drives_flow_shorepower.flow.value == approx(20.0, abs=0.5)
+    assert sensor_values.drives_flow_shorepower.flow.value == pytest.approx(
+        20.0, abs=0.5
+    )
     assert (
         sensor_values.drives_temperature_shorepower_return.temperature.value
         > sensor_values.drives_temperature_supply.temperature.value
@@ -96,11 +116,11 @@ def test_heat_dump(
     sensor_values, *_ = runner.run(120)
 
     assert isinstance(sensor_values, DrivesSensorValues)
-    assert sensor_values.drives_mix_recovery.position_rel.value == approx(
+    assert sensor_values.drives_mix_recovery.position_rel.value == pytest.approx(
         Valve.MIXING_B_TO_AB, abs=0.01
     )
     assert sensor_values.drives_temperature_shorepower_return.temperature.value > 30.0
-    assert sensor_values.drives_temperature_supply.temperature.value == approx(
+    assert sensor_values.drives_temperature_supply.temperature.value == pytest.approx(
         30.0, abs=1
     )
 
@@ -121,7 +141,7 @@ def test_heat_recovery(
     sensor_values, *_ = runner.run(720)
 
     assert isinstance(sensor_values, DrivesSensorValues)
-    assert sensor_values.drives_temperature_recovery.temperature.value == approx(
+    assert sensor_values.drives_temperature_recovery.temperature.value == pytest.approx(
         50.0, abs=1
     )
     assert (
@@ -142,7 +162,15 @@ def test_flow_balancing(
     assert control.mode.is_propulsion
 
     assert isinstance(sensor_values, DrivesSensorValues)
-    assert sensor_values.drives_flow_propdrive_aft1.flow.value == approx(15.0, abs=0.5)
-    assert sensor_values.drives_flow_propdrive_aft2.flow.value == approx(15.0, abs=0.5)
-    assert sensor_values.drives_flow_propdrive_fwd1.flow.value == approx(15.0, abs=0.5)
-    assert sensor_values.drives_flow_propdrive_fwd2.flow.value == approx(15.0, abs=0.5)
+    assert sensor_values.drives_flow_propdrive_aft1.flow.value == pytest.approx(
+        15.0, abs=0.5
+    )
+    assert sensor_values.drives_flow_propdrive_aft2.flow.value == pytest.approx(
+        15.0, abs=0.5
+    )
+    assert sensor_values.drives_flow_propdrive_fwd1.flow.value == pytest.approx(
+        15.0, abs=0.5
+    )
+    assert sensor_values.drives_flow_propdrive_fwd2.flow.value == pytest.approx(
+        15.0, abs=0.5
+    )

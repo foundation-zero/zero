@@ -96,13 +96,13 @@ def test_inputs_selection(valid_dataframe: pl.DataFrame):
 
     with pytest.warns(match="Time"):
         values = inputs.get_values_at_time(datetime(2024, 1, 1)).model_dump()
-        assert values["a"]["heat_flow"]["value"] == 1.0
-        assert values["b"]["heat_flow"]["value"] == 1.0
+    assert values["a"]["heat_flow"]["value"] == 1.0
+    assert values["b"]["heat_flow"]["value"] == 1.0
 
     with pytest.warns(match="Time"):
         values = inputs.get_values_at_time(datetime(2026, 1, 1)).model_dump()
-        assert values["a"]["heat_flow"]["value"] == 1.0
-        assert values["b"]["heat_flow"]["value"] == 3.0
+    assert values["a"]["heat_flow"]["value"] == 1.0
+    assert values["b"]["heat_flow"]["value"] == 3.0
 
 
 def test_unit_for_annotation_stamped_df():

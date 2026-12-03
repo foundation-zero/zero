@@ -1,7 +1,6 @@
 from datetime import datetime, timedelta
 
 import pytest
-from pytest import approx
 
 from tests.modules.dhw.conftest import DhwRunner, DhwSimulation
 from thrs.control.modules.dhw.control import DhwControl, TanksController
@@ -56,7 +55,7 @@ async def test_filling_flow(
     assert control._dc_flow_controller.enabled()
 
     assert isinstance(sensor_values, DhwSensorValues)
-    assert sensor_values.dhw_flow_drives.flow.value == approx(0.0, abs=0.01)
+    assert sensor_values.dhw_flow_drives.flow.value == pytest.approx(0.0, abs=0.01)
     assert sensor_values.dhw_flow_dc.flow.value > 0.1
 
 
@@ -112,7 +111,7 @@ def test_filling_level(
         within=timedelta(minutes=30),
     )
 
-    assert sensor_values.dhw_level_tank1.level.value == approx(
+    assert sensor_values.dhw_level_tank1.level.value == pytest.approx(
         control.parameters.maximum_tank_level, abs=10
     )
 
@@ -161,7 +160,7 @@ def test_boosting_transitions(
     assert control._tanks_controller.boosting
     assert control.mode.is_boosting_heatpump
     assert isinstance(sensor_values, DhwSensorValues)
-    assert sensor_values.dhw_flow_boosting.flow.value == approx(25, abs=0.5)
+    assert sensor_values.dhw_flow_boosting.flow.value == pytest.approx(25, abs=0.5)
     assert (
         sensor_values.dhw_temperature_boosting_supply.temperature.value
         < sensor_values.dhw_temperature_boosting_return.temperature.value
@@ -178,7 +177,7 @@ def test_boosting_transitions(
     assert not control._tanks_controller.boosting
     assert control.mode.is_boosting_idle
     assert isinstance(sensor_values, DhwSensorValues)
-    assert sensor_values.dhw_flow_boosting.flow.value == approx(0.0, abs=0.1)
+    assert sensor_values.dhw_flow_boosting.flow.value == pytest.approx(0.0, abs=0.1)
 
 
 def test_boosting_falls_back_to_heatpump_when_ht_disabled(
@@ -204,7 +203,7 @@ def test_boosting_falls_back_to_heatpump_when_ht_disabled(
     assert control._tanks_controller.boosting
     assert control.mode.is_boosting_heatpump
     assert isinstance(sensor_values, DhwSensorValues)
-    assert sensor_values.dhw_flow_boosting.flow.value == approx(25, abs=0.2)
+    assert sensor_values.dhw_flow_boosting.flow.value == pytest.approx(25, abs=0.2)
 
     # permitting ht boosting again hands boosting back to the preferred source
     control.update_parameters(

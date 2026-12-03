@@ -7,7 +7,6 @@ from fastapi import FastAPI
 from fastapi.testclient import TestClient
 from homeassistant_api import Client as HassClient
 from homeassistant_api import WebsocketClient as HassWsClient
-from pytest import fixture
 
 from domestic_control.config import Settings
 from domestic_control.messages import Blind, LightingGroup
@@ -15,12 +14,12 @@ from domestic_control.mqtt import DataCollection
 from domestic_control.services.hass import Hass, HassControl
 
 
-@fixture
+@pytest.fixture
 def settings() -> Settings:
     return Settings()
 
 
-@fixture
+@pytest.fixture
 async def hass(settings: Settings) -> AsyncIterator[HassClient]:
     async with HassClient(
         settings.home_assistant_url, settings.home_assistant_token, use_async=True
@@ -28,7 +27,7 @@ async def hass(settings: Settings) -> AsyncIterator[HassClient]:
         yield client
 
 
-@fixture
+@pytest.fixture
 def hass_ws(settings: Settings) -> Iterator[HassWsClient]:
     with HassWsClient(
         settings.home_assistant_ws_url, settings.home_assistant_token
@@ -36,7 +35,7 @@ def hass_ws(settings: Settings) -> Iterator[HassWsClient]:
         yield client
 
 
-@fixture
+@pytest.fixture
 async def mqtt(settings: Settings) -> AsyncIterator[MqttClient]:
     async with MqttClient(settings.mqtt_host, settings.mqtt_port) as client:
         yield client

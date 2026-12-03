@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import re
 from typing import Annotated
 from unittest.mock import MagicMock, Mock, patch
 
@@ -86,7 +87,13 @@ def test_strip_none(annotation: type, expected: type):
 
 
 def test_strip_none_errors_on_multi_type_unions():
-    with pytest.raises(ValueError):
+    with pytest.raises(
+        ValueError,
+        match=re.escape(
+            "Expected exactly one item in iterable, but got <class 'int'>, "
+            "<class 'str'>, and perhaps more."
+        ),
+    ):
         _strip_none(int | str | None)
 
 

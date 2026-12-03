@@ -2,7 +2,7 @@ from datetime import UTC, datetime, timedelta
 from typing import Protocol
 from unittest.mock import Mock
 
-from pytest import fixture
+import pytest
 
 from tests.modules.thrusters.conftest import ThrustersSimulation
 from tests.orchestration.simples import (
@@ -34,12 +34,12 @@ class MakeSwitching(Protocol):
     def __call__(self, manual_flow: float = 1.0) -> SimpleSwitching: ...
 
 
-@fixture
+@pytest.fixture
 def simulation_inputs():
     return THRUSTERS_SIMULATION_INPUTS
 
 
-@fixture
+@pytest.fixture
 def simulation(
     thrusters_fmu: Fmu,
     simulation_inputs: ThrustersSimulationInputs,
@@ -54,14 +54,14 @@ def simulation(
     )
 
 
-@fixture
+@pytest.fixture
 def thrusters_control(
     simulation: ThrustersSimulation, postgres_db: Mock
 ) -> ThrustersControl:
     return ThrustersControl(parameters=ThrustersParameters(), time_fn=simulation.time)
 
 
-@fixture
+@pytest.fixture
 def switching() -> MakeSwitching:
     def _make(manual_flow: float = 1.0) -> SimpleSwitching:
         switching = Switching(

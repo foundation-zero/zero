@@ -1,6 +1,6 @@
 from datetime import UTC, datetime, timedelta
 
-from pytest import fixture
+import pytest
 
 from tests.helpers.simulation_runner import SimulationTestRunner
 from thrs.control.modules.dc.control import DcAlarms, DcControl
@@ -45,7 +45,7 @@ type DcRunner = SimulationTestRunner[
 SEAWATER_TEMPERATURE = 20
 
 
-@fixture
+@pytest.fixture
 def simulation_inputs_inactive() -> DcSimulationInputs:
     return DcSimulationInputs(
         dc_brightloop_fwd1=ActiveHeatSource(heat_flow=Stamped.stamp(0)),
@@ -64,7 +64,7 @@ def simulation_inputs_inactive() -> DcSimulationInputs:
     )
 
 
-@fixture
+@pytest.fixture
 def simulation_inputs_brightloops_aft_active() -> DcSimulationInputs:
     return DcSimulationInputs(
         dc_brightloop_fwd1=ActiveHeatSource(heat_flow=Stamped.stamp(0)),
@@ -83,7 +83,7 @@ def simulation_inputs_brightloops_aft_active() -> DcSimulationInputs:
     )
 
 
-@fixture
+@pytest.fixture
 def simulation_inputs() -> DcSimulationInputs:
     return DcSimulationInputs(
         dc_brightloop_fwd1=ActiveHeatSource(heat_flow=Stamped.stamp(500)),
@@ -102,17 +102,17 @@ def simulation_inputs() -> DcSimulationInputs:
     )
 
 
-@fixture
+@pytest.fixture
 def control(simulation: DcSimulation) -> DcControl:
     return DcControl(DcParameters(), simulation.time)
 
 
-@fixture
+@pytest.fixture
 def alarms() -> DcAlarms:
     return DcAlarms()
 
 
-@fixture
+@pytest.fixture
 def runner(
     control: DcControl,
     simulation: DcSimulation,
@@ -122,7 +122,7 @@ def runner(
     return SimulationTestRunner(simulation, simulation_inputs, control, alarms)
 
 
-@fixture
+@pytest.fixture
 def simulation(dc_fmu: Fmu, simulation_inputs: DcSimulationInputs) -> DcSimulation:
     return Simulation(
         DcSensorValues,

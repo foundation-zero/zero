@@ -1,6 +1,6 @@
 from datetime import UTC, datetime, timedelta
 
-from pytest import approx
+import pytest
 
 from thrs.control.modules.thrusters.control import ThrustersControl
 from thrs.control.modules.thrusters.io import (
@@ -35,13 +35,15 @@ def test_valve_movement(
     result = simulation.tick(control_values)
 
     assert control_values.thrusters_switch_recovery.setpoint.value == 0
-    assert result.sensor_values.thrusters_switch_recovery.position_rel.value == approx(
-        0.5, abs=0.01
+    assert (
+        result.sensor_values.thrusters_switch_recovery.position_rel.value
+        == pytest.approx(0.5, abs=0.01)
     )
 
     result = simulation.tick(control_values)
 
     assert control_values.thrusters_switch_recovery.setpoint.value == 0
-    assert result.sensor_values.thrusters_switch_recovery.position_rel.value == approx(
-        0, abs=0.01
+    assert (
+        result.sensor_values.thrusters_switch_recovery.position_rel.value
+        == pytest.approx(0, abs=0.01)
     )

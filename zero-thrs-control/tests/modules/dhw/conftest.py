@@ -1,6 +1,6 @@
 from datetime import UTC, datetime, timedelta
 
-from pytest import fixture
+import pytest
 
 from tests.helpers.simulation_runner import SimulationTestRunner
 from thrs.control.modules.dhw.control import (
@@ -50,7 +50,7 @@ type DhwRunner = SimulationTestRunner[
 ]
 
 
-@fixture
+@pytest.fixture
 def simulation_inputs() -> DhwSimulationInputs:
     return DhwSimulationInputs(
         dhw_drives_supply=Boundary(
@@ -82,7 +82,7 @@ def simulation_inputs() -> DhwSimulationInputs:
     )
 
 
-@fixture
+@pytest.fixture
 def simulation(dhw_fmu: Fmu, simulation_inputs: DhwSimulationInputs) -> DhwSimulation:
     return Simulation[
         DhwSensorValues, DhwControlValues, DhwSimulationInputs, DhwSimulationOutputs
@@ -96,17 +96,17 @@ def simulation(dhw_fmu: Fmu, simulation_inputs: DhwSimulationInputs) -> DhwSimul
     )
 
 
-@fixture
+@pytest.fixture
 def control(parameters: DhwParameters, simulation: DhwSimulation) -> DhwControl:
     return DhwControl(parameters, simulation.time)
 
 
-@fixture
+@pytest.fixture
 def alarms() -> DhwAlarms:
     return DhwAlarms()
 
 
-@fixture
+@pytest.fixture
 def parameters() -> DhwParameters:
     return DhwParameters(
         heatpump_boosting_enabled=True,
@@ -132,7 +132,7 @@ def parameters() -> DhwParameters:
     )
 
 
-@fixture
+@pytest.fixture
 def runner(
     control: DhwControl,
     simulation: DhwSimulation,
@@ -142,12 +142,12 @@ def runner(
     return SimulationTestRunner(simulation, simulation_inputs, control, alarms)
 
 
-@fixture
+@pytest.fixture
 def sensor_values() -> DhwSensorValues:
     return DhwSensorValues.initial()
 
 
-@fixture
+@pytest.fixture
 def tanks_controller(parameters: DhwParameters) -> TanksController:
     control_values = DhwControlValues.initial()
     return TanksController(

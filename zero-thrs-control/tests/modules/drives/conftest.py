@@ -1,6 +1,6 @@
 from datetime import UTC, datetime, timedelta
 
-from pytest import fixture
+import pytest
 
 from tests.helpers.simulation_runner import SimulationTestRunner
 from thrs.control.modules.drives.control import DrivesAlarms, DrivesControl
@@ -46,7 +46,7 @@ type DrivesRunner = SimulationTestRunner[
 SEAWATER_TEMPERATURE = 20
 
 
-@fixture
+@pytest.fixture
 def simulation_inputs_inactive() -> DrivesSimulationInputs:
     return DrivesSimulationInputs(
         drives_oil_cooler_aft=HeatSource(heat_flow=Stamped.stamp(0)),
@@ -66,7 +66,7 @@ def simulation_inputs_inactive() -> DrivesSimulationInputs:
     )
 
 
-@fixture
+@pytest.fixture
 def simulation_inputs_all_drives_active() -> DrivesSimulationInputs:
     return DrivesSimulationInputs(
         drives_oil_cooler_aft=HeatSource(heat_flow=Stamped.stamp(0)),
@@ -86,7 +86,7 @@ def simulation_inputs_all_drives_active() -> DrivesSimulationInputs:
     )
 
 
-@fixture
+@pytest.fixture
 def simulation_inputs_shorepower() -> DrivesSimulationInputs:
     return DrivesSimulationInputs(
         drives_oil_cooler_aft=HeatSource(heat_flow=Stamped.stamp(0)),
@@ -106,7 +106,7 @@ def simulation_inputs_shorepower() -> DrivesSimulationInputs:
     )
 
 
-@fixture
+@pytest.fixture
 def simulation(
     drives_fmu: Fmu,
     simulation_inputs_all_drives_active: DrivesSimulationInputs,
@@ -121,17 +121,17 @@ def simulation(
     )
 
 
-@fixture
+@pytest.fixture
 def control(simulation: DrivesSimulation) -> DrivesControl:
     return DrivesControl(DrivesParameters(), simulation.time)
 
 
-@fixture
+@pytest.fixture
 def alarms() -> DrivesAlarms:
     return DrivesAlarms()
 
 
-@fixture
+@pytest.fixture
 def runner(
     control: DrivesControl,
     simulation: DrivesSimulation,
