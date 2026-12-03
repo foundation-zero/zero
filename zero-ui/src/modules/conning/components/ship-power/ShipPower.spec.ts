@@ -66,16 +66,39 @@ describe("getStripeRows", () => {
 });
 
 describe("ShipHull", () => {
-  test("draws the hull, its deck and every deckhouse and hatch", () => {
-    const wrapper = mount(() => h(ShipPowerDrawing, () => h(ShipHull)));
-    const { underDeck, onDeck } = SHIP_HULL;
-    const shapes =
-      underDeck.deckhouses.length +
-      underDeck.hatches.length +
-      onDeck.deckhouses.length +
-      onDeck.hatches.length;
+  const drawnPaths = () =>
+    mount(() => h(ShipPowerDrawing, () => h(ShipHull)))
+      .findAll("path")
+      .map((path) => path.attributes("d"));
 
-    expect(wrapper.get("svg").attributes("viewBox")).toBe("0 0 591 996");
-    expect(wrapper.findAll("[transform^='translate']").length).toBeGreaterThanOrEqual(shapes + 4);
+  test("draws the hull, its deck, the deck's edge, the stern and the helm", () => {
+    const { body, deck, deckEdge, stern, helm } = SHIP_HULL;
+
+    expect(drawnPaths()).toEqual(
+      expect.arrayContaining([
+        body.path,
+        deck.path,
+        deckEdge.path,
+        stern.path,
+        helm.console,
+        helm.seat,
+        helm.seatLines,
+      ]),
+    );
+  });
+
+  test("draws every deckhouse and hatch, those under the deck before the deck", () => {
+    const { underDeck, onDeck, deck } = SHIP_HULL;
+    const paths = drawnPaths();
+    const deckAt = paths.indexOf(deck.path);
+    const at = (shape: { path: string }) => paths.indexOf(shape.path);
+
+    for (const shape of [...underDeck.deckhouses, ...underDeck.hatches]) {
+      expect(at(shape)).toBeGreaterThanOrEqual(0);
+      expect(at(shape)).toBeLessThan(deckAt);
+    }
+    for (const shape of [...onDeck.deckhouses, ...onDeck.hatches]) {
+      expect(at(shape)).toBeGreaterThan(deckAt);
+    }
   });
 });
