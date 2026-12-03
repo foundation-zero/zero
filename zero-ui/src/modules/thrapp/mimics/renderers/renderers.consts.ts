@@ -35,6 +35,7 @@ import Temperature from "./TemperatureRenderer.vue";
 import ThreeWayValveState from "./ThreeWayValveStateRenderer.vue";
 import ThrusterModePill from "./ThrusterModePillRenderer.vue";
 import TimeRemaining from "./TimeRemainingRenderer.vue";
+import Tonnes from "./TonnesRenderer.vue";
 import Torque from "./TorqueRenderer.vue";
 import ValveState from "./ValveStateRenderer.vue";
 
@@ -152,6 +153,9 @@ export const FieldRenderer = {
   },
   get Knots() {
     return Knots;
+  },
+  get Tonnes() {
+    return Tonnes;
   },
   get RelativeBearing() {
     return RelativeBearing;
