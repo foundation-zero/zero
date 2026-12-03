@@ -24,7 +24,8 @@ Idioms:   comprehensions > loops, f-strings, pathlib, MqttTopic not MQTTTopic
 ### TypeScript/Vue
 
 ```
-Format:   100ch, double quotes, semicolons, trailing commas, single attr/line
+Format:   oxfmt, 100ch, double quotes, semicolons, trailing commas, single attr/line
+Sorted:   imports and Tailwind classes, by oxfmt
 Vue:      <script setup lang="ts"> → <template> → <style>
 Stores:   Pinia setup-function syntax
 Styles:   Tailwind utilities + cn() for merging
@@ -594,7 +595,7 @@ test (lint → type-check → unit test → integration test)
 |----------|----------|
 | Python | `uv sync --locked` → `ruff check` + `ruff format --check` → `pyrefly check` → `pytest` (unit, then integration against `docker compose` services) |
 | Rust | `setup-rust-toolchain` (clippy, rustfmt, llvm-tools-preview) → `cargo fmt --check` + `cargo clippy --locked` → `cargo llvm-cov --locked --cobertura` |
-| TypeScript | `pnpm install` → `pnpm lint` (oxlint + ESLint, no warnings) → `pnpm test:unit` → `docker compose` services → `pnpm test:api` → `pnpm exec playwright test` → Cloudflare Pages deploy |
+| TypeScript | `pnpm install` → `pnpm lint` (oxfmt, then oxlint + ESLint, no warnings) → `pnpm test:unit` → `docker compose` services → `pnpm test:api` → `pnpm exec playwright test` → Cloudflare Pages deploy |
 
 **Coverage:** the `test` job writes Cobertura XML and uploads it as the
 `coverage-<project>` artifact (`retention-days: 90`). A separate `coverage` job (`needs:

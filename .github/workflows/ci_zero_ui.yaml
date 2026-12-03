@@ -54,7 +54,7 @@ jobs:
           cache: true
           cache-dependency-path: zero-ui/pnpm-lock.yaml
 
-      - name: Run oxlint and ESLint
+      - name: Check formatting and run oxlint and ESLint
         working-directory: zero-ui
         run: pnpm lint
 

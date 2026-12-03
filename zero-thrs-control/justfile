@@ -120,7 +120,7 @@ manual_publish module: _chromium
     uv run python {{ manual_scripts }}/manual_render.py check /tmp/thrs-manuals/{{ module }}.html
     cp /tmp/thrs-manuals/{{ module }}.html {{ manuals }}/{{ module }}.html
     if [ -f /tmp/thrs-manuals/{{ module }}.svg ]; then cp /tmp/thrs-manuals/{{ module }}.svg {{ manuals }}/{{ module }}.svg; else rm -f {{ manuals }}/{{ module }}.svg; fi
-    cd ../zero-ui && pnpm exec prettier --write src/modules/thrapp/documentation/{{ module }}.html
+    cd ../zero-ui && pnpm exec oxfmt src/modules/thrapp/documentation/{{ module }}.html
     uv run python {{ manual_scripts }}/manual_render.py pdf /tmp/thrs-manuals/{{ module }}.html
 
 _chromium:
@@ -128,4 +128,4 @@ _chromium:
 
 manual_stamp module:
     uv run python {{ manual_scripts }}/manual_version.py {{ module }} {{ manuals }}/{{ module }}.html
-    cd ../zero-ui && pnpm exec prettier --write src/modules/thrapp/documentation/{{ module }}.html
+    cd ../zero-ui && pnpm exec oxfmt src/modules/thrapp/documentation/{{ module }}.html

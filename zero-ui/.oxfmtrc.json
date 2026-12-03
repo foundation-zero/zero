@@ -1,0 +1,42 @@
+{
+  "$schema": "./node_modules/oxfmt/configuration_schema.json",
+  "semi": true,
+  "tabWidth": 2,
+  "singleQuote": false,
+  "printWidth": 100,
+  "trailingComma": "all",
+  "singleAttributePerLine": true,
+  "sortPackageJson": false,
+  "sortTailwindcss": {
+    "stylesheet": "./src/assets/index.css",
+    "functions": ["cn", "cva"]
+  },
+  "overrides": [
+    {
+      "files": ["src/modules/domestic/gql/**"],
+      "options": { "sortImports": false }
+    }
+  ],
+  "ignorePatterns": [
+    "*.md",
+    "charts/templates",
+    "docs/.vitepress",
+    "src/modules/thrapp/mimics/data/tooltips.json"
+  ],
+  "sortImports": {
+    "groups": [
+      [
+        "type-import",
+        "value-builtin",
+        "value-external",
+        "type-internal",
+        "value-internal",
+        "unknown"
+      ],
+      ["type-parent", "type-sibling", "type-index", "value-parent", "value-sibling", "value-index"]
+    ],
+    "newlinesBetween": false,
+    "ignoreCase": true,
+    "partitionByNewline": true
+  }
+}

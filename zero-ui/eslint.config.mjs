@@ -1,8 +1,8 @@
 import pluginJs from "@eslint/js";
-import vueConfigPrettier from "@vue/eslint-config-prettier";
 import vueConfigTypescript from "@vue/eslint-config-typescript";
+import prettier from "eslint-config-prettier/flat";
 import oxlint from "eslint-plugin-oxlint";
-import prettier from "eslint-plugin-prettier/recommended";
+import unusedImports from "eslint-plugin-unused-imports";
 import pluginVue from "eslint-plugin-vue";
 import globals from "globals";
 import path from "node:path";
@@ -32,7 +32,6 @@ export default [
   {
     rules: {
       ...vueConfigTypescript.rules,
-      ...vueConfigPrettier.rules,
       "vue/multi-word-component-names": "off",
       "vue/require-default-prop": "off",
       "@typescript-eslint/no-require-imports": "off",
@@ -59,17 +58,26 @@ export default [
     },
   },
   {
+    // The GraphQL codegen output starts with an eslint-disable it doesn't need.
+    files: ["src/modules/domestic/gql/**"],
+    linterOptions: { reportUnusedDisableDirectives: "off" },
+  },
+  {
     ignores: ["node_modules", ".nuxt", ".output", "dist", ".vite", "docs/dist", "docs/.vitepress"],
   },
-  // prettier
+  // oxfmt formats the code; this turns off the rules that would fight it.
   prettier,
   // oxlint runs the rules in .oxlintrc.json; this turns them off in ESLint.
   ...(await oxlint.buildFromConfigFile(path.join(import.meta.dirname, ".oxlintrc.json"))),
   {
-    // oxlint cannot see what a .vue template uses, so ESLint keeps this rule for .vue files.
+    // oxlint cannot see what a .vue template uses, so ESLint checks unused imports and variables in
+    // .vue files, and removes the unused imports on --fix.
     files: ["**/*.vue"],
+    plugins: { "unused-imports": unusedImports },
     rules: {
-      "@typescript-eslint/no-unused-vars": [
+      "@typescript-eslint/no-unused-vars": "off",
+      "unused-imports/no-unused-imports": "warn",
+      "unused-imports/no-unused-vars": [
         "warn",
         {
           argsIgnorePattern: "^_",
