@@ -1,5 +1,6 @@
 from collections import defaultdict
 from pathlib import Path
+from typing import Any
 
 import pytest
 
@@ -39,12 +40,12 @@ def managed_topics(io_result: IOResult) -> list[ManagedTopic]:
 
 
 @pytest.fixture(scope="module")
-def document(io_result: IOResult) -> dict:
+def document(io_result: IOResult) -> dict[str, Any]:
     return build_asyncapi(io_result)
 
 
 def test_every_topic_has_one_channel_and_one_receive_operation(
-    managed_topics: list[ManagedTopic], document: dict
+    managed_topics: list[ManagedTopic], document: dict[str, Any]
 ):
     keys = {key(topic) for topic in managed_topics}
 
@@ -56,7 +57,7 @@ def test_every_topic_has_one_channel_and_one_receive_operation(
 
 
 def test_every_field_is_a_stamped_value_of_its_data_type(
-    managed_topics: list[ManagedTopic], document: dict
+    managed_topics: list[ManagedTopic], document: dict[str, Any]
 ):
     schemas = document["components"]["schemas"]
     names_by_component: dict[str, set[str]] = defaultdict(set)
@@ -202,7 +203,11 @@ def test_flow_meters_that_measure_only_a_flow_have_their_own_schema():
     ],
 )
 def test_extra_devices_are_named_by_the_proposal_at_their_address(
-    document: dict, channel_key: str, address: str, component: str, fields: set[str]
+    document: dict[str, Any],
+    channel_key: str,
+    address: str,
+    component: str,
+    fields: set[str],
 ):
     device = document["channels"][channel_key]
 
@@ -269,7 +274,7 @@ def test_a_two_digit_system_topic_of_another_kind_or_depth_is_invalid(
 
 
 def test_every_system_45_topic_of_the_io_list_is_in_the_spec(
-    io_result: IOResult, document: dict
+    io_result: IOResult, document: dict[str, Any]
 ):
     addresses = {
         topic.topic
@@ -293,7 +298,7 @@ def test_every_system_45_topic_of_the_io_list_is_in_the_spec(
     ],
 )
 def test_system_45_devices_serve_their_values(
-    document: dict, channel_key: str, component: str, field: str
+    document: dict[str, Any], channel_key: str, component: str, field: str
 ):
     payload = document["channels"][channel_key]["messages"]["message"]["payload"]
 
@@ -310,7 +315,7 @@ def test_system_45_devices_serve_their_values(
     ],
 )
 def test_system_45_devices_have_the_yard_tag_of_the_export_or_the_device_metadata(
-    document: dict, channel_key: str, yard_tag: str
+    document: dict[str, Any], channel_key: str, yard_tag: str
 ):
     assert document["channels"][channel_key]["x-zero-yard-tag"] == yard_tag
 
@@ -379,7 +384,7 @@ def test_a_component_schema_has_the_fields_of_all_its_topics(caplog):
     assert "dc-mix-exchanger" in caplog.text
 
 
-def test_no_schema_has_two_fields_with_one_graphql_name(document: dict):
+def test_no_schema_has_two_fields_with_one_graphql_name(document: dict[str, Any]):
     for name, schema in document["components"]["schemas"].items():
         words = [graphql_words(field) for field in schema.get("properties", {})]
         assert len(words) == len(set(words)), name

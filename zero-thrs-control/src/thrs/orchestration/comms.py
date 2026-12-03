@@ -77,7 +77,7 @@ class MappingForModule[M](Protocol):
     ) -> MqttMapping[M]: ...
 
 
-def _mappings_by_topic[R: MqttReceiveMapping](
+def _mappings_by_topic[R: MqttReceiveMapping[object]](
     mappings: Iterable[R],
 ) -> dict[str, list[R]]:
     mappings_by_topic: defaultdict[str, list[R]] = defaultdict(list)
@@ -258,7 +258,7 @@ class ModuleMqttMapping[T: CombinedValues](MqttReceiveMapping[T]):
     def __init__(
         self,
         clss: ModuleClassMap,
-        sub_mapping: MappingForModule,
+        sub_mapping: MappingForModule[ThrsValues],
         topic_prefix: str = "",
         topic_suffix: str | None = None,
         allow_incomplete: bool = False,
@@ -345,7 +345,7 @@ class MergedModuleMqttMapping(MqttSendMapping[tuple[CombinedValues, CombinedValu
         self,
         merged: dict[str, dict[str, object]],
         values: CombinedValues,
-        mapping: ModuleMqttMapping,
+        mapping: ModuleMqttMapping[CombinedValues],
     ) -> None:
         for topic, payload in mapping.split_to_topics(values).items():
             merged[topic].update(json.loads(payload))

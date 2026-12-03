@@ -11,6 +11,7 @@ assert the restored parameters match what was changed - not the defaults.
 """
 
 from datetime import UTC, datetime
+from typing import Any
 from unittest import mock
 
 import pytest
@@ -32,7 +33,7 @@ from thrs.orchestration.module import Module, ModuleDescription
 from thrs.persistence.engine import InMemoryPersistentEngine
 from thrs.persistence.manager import PersistManager
 
-ALL_MODULE_DESCRIPTIONS: dict[str, ModuleDescription] = {
+ALL_MODULE_DESCRIPTIONS: dict[str, ModuleDescription[Any, Any, Any, Any, Any]] = {
     "adsorption": ADSORPTION_MODULE_DESCRIPTION,
     "consumers": CONSUMERS_MODULE_DESCRIPTION,
     "dc": DC_MODULE_DESCRIPTION,
@@ -99,7 +100,7 @@ def _changed_from_defaults(parameters_cls):
 
 @pytest.mark.parametrize("name,description", ALL_MODULE_DESCRIPTIONS.items())
 async def test_changed_parameter_is_stored_and_restored(
-    settings: Config, name: str, description: ModuleDescription
+    settings: Config, name: str, description: ModuleDescription[Any, Any, Any, Any, Any]
 ):
     defaults = description.parameters_cls()
     changed = _changed_from_defaults(description.parameters_cls)

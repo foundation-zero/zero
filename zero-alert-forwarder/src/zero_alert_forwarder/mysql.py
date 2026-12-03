@@ -1,4 +1,5 @@
 from datetime import UTC, date
+from typing import Any
 
 import aiomysql
 from pydantic import SecretStr
@@ -42,7 +43,7 @@ class MysqlDayTables:
         )
         return [_alert(row) for row in rows]
 
-    async def _query(self, sql: str, day: date, *args: int) -> list[dict]:
+    async def _query(self, sql: str, day: date, *args: int) -> list[dict[str, Any]]:
         async with aiomysql.connect(**self._connection_args) as connection:
             async with connection.cursor(aiomysql.DictCursor) as cursor:
                 try:
@@ -59,7 +60,7 @@ def _table(day: date) -> str:
     return f"`{day:%Y/%m/%d}`"
 
 
-def _alert(row: dict) -> Alert:
+def _alert(row: dict[str, Any]) -> Alert:
     return Alert(
         id=row["id"],
         event_time=row["eventTime"].replace(tzinfo=UTC),

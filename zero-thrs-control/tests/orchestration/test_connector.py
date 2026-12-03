@@ -34,6 +34,7 @@ from thrs.orchestration.comms import (
     MergedModuleMqttMapping,
     ModuleMqttMapping,
     MqttConnector,
+    MqttReceiveMapping,
     PartialMqttMapping,
     SimulationChannels,
 )
@@ -290,7 +291,7 @@ class TestDirectMqttMappingAutoclear:
 
 class TestControlChannelsAutoclear:
     def test_command_channels_consume(self, settings):
-        listeners: list = []
+        listeners: list[MqttReceiveMapping[object]] = []
         connector = mock.Mock()
         connector._register_listener.side_effect = listeners.append
 

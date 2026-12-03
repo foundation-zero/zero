@@ -2,7 +2,7 @@
 
 import json
 import logging
-from typing import override
+from typing import Any, override
 
 from faststream.mqtt import MQTTBroker, QoS
 from jsonpath_ng.parser import parse
@@ -16,6 +16,7 @@ from zero_hull_temperature.addresses import (
     HULL_TEMPERATURE_TOPIC,
     PATH,
     TOPIC,
+    HullTemperaturesModel,
     create_publisher,
 )
 from zero_hull_temperature.mqtt import MqttValue
@@ -38,7 +39,7 @@ class RelaySwitchingBridge(ModbusBridge):
         reader: ModbusReader,
         publisher: TopicPublisher,
         broker: MQTTBroker,
-        topics: list[ModbusTopic],
+        topics: list[ModbusTopic[Any]],
         probe_interval: float = 10.0,
         *,
         activate_topic: str = TOPIC,
@@ -60,7 +61,7 @@ class RelaySwitchingBridge(ModbusBridge):
         activate_topic: str = TOPIC,
         activate_json_path: str = PATH,
     ) -> "RelaySwitchingBridge":
-        topics: list[ModbusTopic] = [HULL_TEMPERATURE_TOPIC]
+        topics: list[ModbusTopic[HullTemperaturesModel]] = [HULL_TEMPERATURE_TOPIC]
         return RelaySwitchingBridge(
             ModbusReader(modbus_settings.modbus_client(), topics),
             create_publisher(broker),

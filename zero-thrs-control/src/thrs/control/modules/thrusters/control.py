@@ -452,7 +452,9 @@ class ThrustersControl(
         raise Warning(message)
 
 
-class ThrustersAlarms(BaseAlarms):
+class ThrustersAlarms(
+    BaseAlarms[ThrustersSensorValues, ThrustersControlValues, ThrustersControllerState]
+):
     @alarm("Overheating alarm", severity=Severity.ALARM)
     def check_overheating(
         self,

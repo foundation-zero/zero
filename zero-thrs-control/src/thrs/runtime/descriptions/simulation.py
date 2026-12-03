@@ -1,5 +1,5 @@
 from dataclasses import dataclass
-from typing import Literal
+from typing import Any, Literal
 
 from thrs.control.modules.adsorption.control import ADSORPTION_MODULE_DESCRIPTION
 from thrs.control.modules.adsorption.io import (
@@ -317,7 +317,7 @@ type ModeName = Literal[
 @dataclass
 class Mode:
     name: ModeName
-    control_modules: dict[str, ModuleDescription]
+    control_modules: dict[str, ModuleDescription[Any, Any, Any, Any, Any]]
     simulation_description: SimulationDescription | None
 
 

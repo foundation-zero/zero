@@ -2,6 +2,7 @@ from datetime import datetime, timedelta
 
 from pytest import approx
 
+from tests.modules.adsorption.conftest import AdsorptionSimulation
 from thrs.control.modules.adsorption.control import AdsorptionControl
 from thrs.control.modules.adsorption.io import (
     AdsorptionSensorValues,
@@ -26,7 +27,7 @@ from thrs.simulation.models.fmu_paths import adsorption_path
 
 def test_state_mode_switches(
     control: AdsorptionControl,
-    simulation: Simulation,
+    simulation: AdsorptionSimulation,
     simulation_inputs: AdsorptionSimulationInputs,
 ):
     # start with cooling demand and insufficient heat
@@ -149,7 +150,9 @@ def test_state_mode_switches(
     assert control.mode == AdsorptionControlMode(mode="idle")
 
 
-def test_adsorption_cooling(control: AdsorptionControl, simulation: Simulation):
+def test_adsorption_cooling(
+    control: AdsorptionControl, simulation: AdsorptionSimulation
+):
     result = simulation.tick(control.initial()[0])
 
     for _i in range(10):
@@ -178,7 +181,7 @@ def test_adsorption_cooling(control: AdsorptionControl, simulation: Simulation):
 
 def test_waste_recovery(
     control: AdsorptionControl,
-    simulation: Simulation,
+    simulation: AdsorptionSimulation,
     simulation_inputs: AdsorptionSimulationInputs,
 ):
     simulation_inputs.adsorption_dhw_supply.temperature.value = 20

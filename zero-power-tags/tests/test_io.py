@@ -1,5 +1,6 @@
 import json
 from pathlib import Path
+from typing import Any
 
 import pytest
 from zero_modbus_bridge.io import ModbusTopic, RegisterValue
@@ -20,7 +21,7 @@ class TestParseTopic:
     """_parse_topic builds ModbusTopic from a bridge entry dict."""
 
     def test_extra_fields_as_list(self):
-        raw: dict = {
+        raw: dict[str, Any] = {
             "name": "t1",
             "unit_id": 1,
             "extra_fields": [
@@ -37,7 +38,7 @@ class TestParseTopic:
         assert topic.extra_fields == {"panel": "10P0-1", "component": "ABC"}
 
     def test_extra_fields_as_dict(self):
-        raw: dict = {
+        raw: dict[str, Any] = {
             "name": "t2",
             "unit_id": 2,
             "extra_fields": {"panel": "10P0-2", "component": "DEF"},
@@ -46,7 +47,7 @@ class TestParseTopic:
         assert topic.extra_fields == {"panel": "10P0-2", "component": "DEF"}
 
     def test_extra_fields_empty_list(self):
-        raw: dict = {
+        raw: dict[str, Any] = {
             "name": "t3",
             "unit_id": 3,
             "extra_fields": [],
@@ -55,7 +56,7 @@ class TestParseTopic:
         assert topic.extra_fields == {}
 
     def test_extra_fields_omitted(self):
-        raw: dict = {
+        raw: dict[str, Any] = {
             "name": "t4",
             "unit_id": 4,
         }
@@ -63,7 +64,7 @@ class TestParseTopic:
         assert topic.extra_fields == {}
 
     def test_annotation_model_has_valid_converter(self):
-        raw: dict = {
+        raw: dict[str, Any] = {
             "name": "t5",
             "unit_id": 1,
         }
@@ -72,7 +73,7 @@ class TestParseTopic:
 
     def test_extra_fields_survive_serialization(self):
         """component/panel/consumer are part of the payload (data collection)."""
-        raw: dict = {
+        raw: dict[str, Any] = {
             "name": "t6",
             "unit_id": 1,
             "extra_fields": {
@@ -220,13 +221,13 @@ def test_add_spec_metadata():
 class TestBuildAsyncapi:
     """build_asyncapi emits a FastStream parametrized channel with enums."""
 
-    def _write_bridges(self, tmp_path: Path, units: list[dict]) -> Path:
+    def _write_bridges(self, tmp_path: Path, units: list[dict[str, Any]]) -> Path:
         path = tmp_path / "bridges.json"
         path.write_text(json.dumps(units), encoding="utf-8")
         return path
 
     @staticmethod
-    def _breaker(name: str, unit_id: int = 1) -> dict:
+    def _breaker(name: str, unit_id: int = 1) -> dict[str, Any]:
         return {
             "unit_id": unit_id,
             "name": name,

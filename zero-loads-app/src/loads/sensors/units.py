@@ -61,8 +61,8 @@ class VariableMeta:
 
 @dataclass
 class ScalingMeta:
-    conversion: Callable
-    inverse_conversion: Callable
+    conversion: Callable[[int], float]
+    inverse_conversion: Callable[[float], int]
 
 
 def per_mille_to_ratio(value: int) -> float:

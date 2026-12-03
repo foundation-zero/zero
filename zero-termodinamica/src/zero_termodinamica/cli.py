@@ -1,6 +1,7 @@
 import json
 import logging
 from secrets import token_hex
+from typing import Any
 
 from faststream import FastStream
 from faststream.mqtt import MQTTBroker
@@ -75,7 +76,7 @@ class AsyncApiCmd(BaseSettings):
         )
 
 
-async def _spec_only(command: ModbusCommand, message: BaseModel) -> None:
+async def _spec_only(command: ModbusCommand[Any], message: BaseModel) -> None:
     raise NotImplementedError("Only registered to document the command topics")
 
 

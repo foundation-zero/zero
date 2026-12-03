@@ -326,7 +326,7 @@ class DcControl(
         }
 
 
-class DcAlarms(BaseAlarms):
+class DcAlarms(BaseAlarms[DcSensorValues, DcControlValues, DcControllerState]):
     pass
 
 

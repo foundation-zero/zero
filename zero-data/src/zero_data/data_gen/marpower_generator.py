@@ -46,7 +46,15 @@ class MarpowerGenerator(Generator):
             message = self._random_message(field.data_type)
         return message.model_dump(by_alias=True)
 
-    def _random_message(self, data_type: str) -> MarpowerStruct:
+    def _random_message(
+        self, data_type: str
+    ) -> (
+        MarpowerStruct[bool]
+        | MarpowerStruct[float]
+        | MarpowerStruct[int]
+        | MarpowerStruct[datetime]
+        | MarpowerStruct[str]
+    ):
         """Generate a random value based on the data type."""
         match data_type:
             case "BOOLEAN":

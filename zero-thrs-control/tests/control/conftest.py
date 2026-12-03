@@ -6,6 +6,9 @@ from pytest import fixture
 from tests.modules.thrusters.conftest import ThrustersSimulation
 from tests.orchestration.simples import (
     SimpleControl,
+    SimpleControllerState,
+    SimpleInOut,
+    SimpleMode,
     SimpleParameters,
     simple_control_values,
 )
@@ -21,6 +24,10 @@ from thrs.orchestration.simulation import Simulation
 from thrs.runtime.descriptions.simulation import SIMULATION_INPUTS
 from thrs.simulation.fmu import Fmu
 from thrs.simulation.models.fmu_paths import thrusters_path
+
+type SimpleSwitching = Switching[
+    SimpleInOut, SimpleInOut, SimpleParameters, SimpleMode, SimpleControllerState
+]
 
 
 @fixture
@@ -49,8 +56,8 @@ def thrusters_control(simulation: ThrustersSimulation, postgres_db) -> Thrusters
 
 
 @fixture
-def switching() -> Callable[[float], Switching]:
-    def _make(manual_flow: float = 1.0) -> Switching:
+def switching() -> Callable[[float], SimpleSwitching]:
+    def _make(manual_flow: float = 1.0) -> SimpleSwitching:
         switching = Switching(
             lambda parameters: SimpleControl(parameters, datetime.now),
             SimpleParameters.initial(),

@@ -187,7 +187,7 @@ class TestPerTypeSchemas:
 class TestFieldTypes:
     """Spot-check that numeric fields have correct JSON types."""
 
-    def _assert_type(self, props: dict, key: str, expected_type: str) -> None:
+    def _assert_type(self, props: dict[str, Any], key: str, expected_type: str) -> None:
         """Assert a property's type is ``[expected_type, \"null\"]``."""
         assert key in props, f"Missing key {key}"
         assert props[key]["type"] == [expected_type, "null"], (

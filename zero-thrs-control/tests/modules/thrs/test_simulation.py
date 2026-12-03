@@ -1,6 +1,6 @@
 from collections.abc import Callable
 from datetime import UTC, datetime, timedelta
-from typing import cast
+from typing import Any, cast
 
 import pytest
 from pytest import fixture
@@ -129,7 +129,7 @@ def simulation_inputs() -> ThrsSimulationInputs:
 
 
 @fixture
-def modules() -> dict[str, ModuleDescription]:
+def modules() -> dict[str, ModuleDescription[Any, Any, Any, Any, Any]]:
     return {
         "thrusters": THRUSTERS_MODULE_DESCRIPTION,
         "pvt": PVT_MODULE_DESCRIPTION,

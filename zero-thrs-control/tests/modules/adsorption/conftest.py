@@ -4,6 +4,7 @@ from pytest import fixture
 
 from thrs.control.modules.adsorption.control import AdsorptionControl
 from thrs.control.modules.adsorption.io import (
+    AdsorptionControlValues,
     AdsorptionSensorValues,
     AdsorptionSimulationInputs,
     AdsorptionSimulationOutputs,
@@ -19,6 +20,13 @@ from thrs.input_output.definitions.system import AmcsMode, AmcsModeStatus
 from thrs.orchestration.simulation import Simulation
 from thrs.simulation.fmu import Fmu
 from thrs.simulation.models.fmu_paths import adsorption_path
+
+type AdsorptionSimulation = Simulation[
+    AdsorptionSensorValues,
+    AdsorptionControlValues,
+    AdsorptionSimulationInputs,
+    AdsorptionSimulationOutputs,
+]
 
 
 @fixture

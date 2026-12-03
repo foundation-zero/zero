@@ -168,7 +168,9 @@ class ConsumersControl(
         self._parameters = parameters
 
 
-class ConsumersAlarms(BaseAlarms):
+class ConsumersAlarms(
+    BaseAlarms[ConsumersSensorValues, ConsumersControlValues, ConsumersControllerState]
+):
     pass
 
 

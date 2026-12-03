@@ -1,12 +1,13 @@
 import logging
 from collections.abc import Callable
 from datetime import UTC, datetime, timedelta
+from typing import Any
 
 from sqlalchemy import text
 from sqlalchemy.exc import SQLAlchemyError
 
 from thrs.control.state import ControlModes
-from thrs.input_output.base import CombinedValues
+from thrs.input_output.base import CombinedValues, ThrsValues
 from thrs.orchestration.comms import (
     ControlChannels,
     MqttConnector,
@@ -31,7 +32,8 @@ logger: logging.Logger = logging.getLogger(__name__)
 
 
 def initial_control_values(
-    control_modules: dict[str, ModuleDescription], timestamp: datetime
+    control_modules: dict[str, ModuleDescription[Any, Any, Any, Any, Any]],
+    timestamp: datetime,
 ) -> CombinedValues:
     """Every module's control values at their initial values, stamped at `timestamp`."""
     return CombinedValues(
@@ -45,9 +47,9 @@ def initial_control_values(
 def setup_simulation_module(
     connector: MqttConnector,
     config: Config,
-    control_modules: dict[str, ModuleDescription],
+    control_modules: dict[str, ModuleDescription[Any, Any, Any, Any, Any]],
     simulation_description: SimulationDescription,
-) -> SimulationUnit:
+) -> SimulationUnit[CombinedValues, CombinedValues, ThrsValues, ThrsValues]:
     sensor_values_cls = {
         module: desc.sensor_values_cls for module, desc in control_modules.items()
     }
@@ -129,11 +131,11 @@ async def _is_postgres_reachable(database: PostgresDatabase) -> bool:
 async def setup_control_modules(
     connector: MqttConnector,
     config: Config,
-    control_modules: dict[str, ModuleDescription],
+    control_modules: dict[str, ModuleDescription[Any, Any, Any, Any, Any]],
     time_fn: Callable[[], datetime],
     persistence: PersistManager,
     publish_qos: int = 1,
-) -> list[Module]:
+) -> list[Module[Any, Any, Any, Any, Any]]:
     """Build the control modules, each starting from its stored configuration if
     there is one, or else its default parameters in manual. Raises if a stored
     configuration no longer validates against its module's parameters."""

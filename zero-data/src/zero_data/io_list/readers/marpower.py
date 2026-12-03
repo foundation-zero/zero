@@ -1,4 +1,5 @@
 from pathlib import Path
+from typing import Any
 
 import polars as pl
 from openpyxl import load_workbook
@@ -119,7 +120,7 @@ class MarpowerReader(ReaderBase):
             result.append(IOTopic(topic, values))
         return result
 
-    def determine_topic(self, row: dict) -> str:
+    def determine_topic(self, row: dict[str, Any]) -> str:
         """Create the topic out of a fixed prefix and a name that is a function of the IO list"""
         return (
             self.topic_prefix

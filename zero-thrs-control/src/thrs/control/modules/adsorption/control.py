@@ -247,7 +247,11 @@ class AdsorptionControl(
         )
 
 
-class AdsorptionAlarms(BaseAlarms):
+class AdsorptionAlarms(
+    BaseAlarms[
+        AdsorptionSensorValues, AdsorptionControlValues, AdsorptionControllerState
+    ]
+):
     pass
 
 

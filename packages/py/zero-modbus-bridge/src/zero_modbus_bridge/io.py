@@ -171,7 +171,7 @@ def build_annotation_converter[T: BaseModel](
     model: type[T],
     annotation_fields: list[tuple[str, ModbusField]],
     extra_fields: dict[str, Any],
-) -> TopicConverter:
+) -> TopicConverter[T]:
     """Create a converter that maps raw register values into model JSON."""
 
     def converter(values: list[RegisterValue]) -> T:

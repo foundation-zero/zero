@@ -14,6 +14,7 @@ import re
 import sys
 from collections import defaultdict
 from pathlib import Path
+from typing import Any
 
 import polars as pl
 
@@ -77,7 +78,7 @@ def _parse_args() -> tuple[Path | None, list[Path]]:
 
 
 def _read_breakers(
-    df: pl.DataFrame, panel: str, patches: dict
+    df: pl.DataFrame, panel: str, patches: dict[str, dict[str, Any]]
 ) -> list[tuple[str, str, str]]:
     """Extract raw breaker rows from a DataFrame, applying consumer patches."""
     cols = df.columns
@@ -122,7 +123,9 @@ def _deduplicate_slugs(
     ]
 
 
-def _breaker_unit_id(panel: str, code: str, fallback: int, patches: dict) -> int:
+def _breaker_unit_id(
+    panel: str, code: str, fallback: int, patches: dict[str, dict[str, Any]]
+) -> int:
     """Slave id for one breaker: `_unit_id` patch when pinned, else sequential."""
     patched = patches.get(f"{panel}/{code}", {}).get("_unit_id") or patches.get(
         code, {}
@@ -133,8 +136,8 @@ def _breaker_unit_id(panel: str, code: str, fallback: int, patches: dict) -> int
 def _build_panel_topics(
     final: list[tuple[str, str, str]],
     panel: str,
-    patches: dict,
-) -> list[dict]:
+    patches: dict[str, dict[str, Any]],
+) -> list[dict[str, Any]]:
     """Build breaker dicts for one panel's breakers.
 
     Each breaker is its own Modbus slave behind the gateway, so topics carry
@@ -165,7 +168,9 @@ def _build_panel_topics(
     return topics
 
 
-def _process_excel_file(xlsx_path: Path, patches: dict) -> dict | None:
+def _process_excel_file(
+    xlsx_path: Path, patches: dict[str, dict[str, Any]]
+) -> dict[str, Any] | None:
     """Process one Excel file into a unit dict, or None on failure."""
     sheets = pl.read_excel(xlsx_path, sheet_id=0)
     if not sheets:

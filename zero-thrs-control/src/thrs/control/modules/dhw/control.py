@@ -1010,7 +1010,7 @@ class DhwControl(
             self._pump_flow_controller.disable()
 
 
-class DhwAlarms(BaseAlarms):
+class DhwAlarms(BaseAlarms[DhwSensorValues, DhwControlValues, DhwControllerState]):
     @staticmethod
     def _check_tank_temperature(
         tank_number: int,

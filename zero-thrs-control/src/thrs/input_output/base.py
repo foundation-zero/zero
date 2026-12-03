@@ -60,7 +60,9 @@ class ThrsValues(BaseModel):
 
     @classmethod
     def yard_tag(cls, field_name: str) -> str:
-        return cast(dict, cls.model_fields[field_name].json_schema_extra)["yard_tag"]
+        return cast(dict[str, Any], cls.model_fields[field_name].json_schema_extra)[
+            "yard_tag"
+        ]
 
 
 def _stamped_schema(schema: dict[str, Any]) -> None:

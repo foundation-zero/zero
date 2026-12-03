@@ -51,7 +51,7 @@ class Simulation[
         self._simulation_inputs = simulation_inputs
         self._simulation_outputs_cls = simulation_outputs_cls
         self._fmu = fmu
-        self._io_mapping: IoMapping = (
+        self._io_mapping: IoMapping[Any, Any, I, O] = (
             CombinedIoMapping(sensor_values_clss, simulation_outputs_cls)
             if isinstance(sensor_values_clss, dict)
             else ThrsModelIoMapping(sensor_values_clss, simulation_outputs_cls)  # pyrefly: ignore[bad-argument-type]

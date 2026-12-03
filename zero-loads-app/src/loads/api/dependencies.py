@@ -65,7 +65,7 @@ async def lifespan(app: FastAPI):
         )
         run_task = create_task(await messaging.run())
 
-        def _finish(task: Task):
+        def _finish(task: Task[None]):
             if err := task.exception():
                 logger.critical("Messaging failed", exc_info=err)
                 sys.exit(1)

@@ -43,7 +43,7 @@ def str_(length=10) -> Generator[str]:
     )
 
 
-def bool_() -> Generator:
+def bool_() -> Generator[bool]:
     return FnGenerator(partial(random.choice, [True, False]))
 
 
@@ -55,7 +55,7 @@ def timestamp() -> Generator[datetime]:
     return FnGenerator(lambda: datetime.now(tz=UTC))
 
 
-def _lookup(type: GeneratorType) -> Callable[..., Generator]:
+def _lookup(type: GeneratorType) -> Callable[..., Generator[object]]:
     match type:
         case "bool":
             return bool_
@@ -73,5 +73,5 @@ def _lookup(type: GeneratorType) -> Callable[..., Generator]:
             assert_never(type)
 
 
-def create_generator(type: GeneratorType, *args, **kwargs) -> Generator:
+def create_generator(type: GeneratorType, *args, **kwargs) -> Generator[object]:
     return _lookup(type)(*args, **kwargs)

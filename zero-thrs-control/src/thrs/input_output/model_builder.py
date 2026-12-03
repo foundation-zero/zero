@@ -48,7 +48,7 @@ class PartialModelBuilder[T: ThrsValues](ModelBuilder[T]):
         self._validation_context = validation_context
         self._value: T | None = initial
         self._values: dict[str, Any] = {} if initial is None else dict(initial)
-        self._fields: dict[str, TypeAdapter] = {
+        self._fields: dict[str, TypeAdapter[Any]] = {
             field_name: TypeAdapter(field.annotation)
             for field_name, field in cls.model_fields.items()
             if field.annotation is not None

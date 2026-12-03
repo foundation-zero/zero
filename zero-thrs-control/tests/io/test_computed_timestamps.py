@@ -36,7 +36,7 @@ def _timestamps(dumped: Any) -> set[datetime]:
             for key, value in dumped.items()
             for timestamp in ({value} if key == "timestamp" else _timestamps(value))
         }
-    if isinstance(dumped, list | tuple):
+    if isinstance(dumped, (list, tuple)):
         return {timestamp for item in dumped for timestamp in _timestamps(item)}
     return set()
 

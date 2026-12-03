@@ -70,7 +70,7 @@ class Messaging:
         self._modules = modules
         self._variable_definitions = variable_definitions
         self._alarm_definitions = alarm_definitions
-        self._receivers: dict[str, MessageReceiver] = {
+        self._receivers: dict[str, MessageReceiver[LoadsModel]] = {
             topic: MessageReceiver(
                 cls=model, topic=topic, max_age=max_message_age, clock=clock
             )
@@ -95,7 +95,7 @@ class Messaging:
 
         return _run(self)
 
-    def _match_receiver(self, message: Message) -> MessageReceiver | None:
+    def _match_receiver(self, message: Message) -> MessageReceiver[LoadsModel] | None:
         return self._receivers.get(message.topic.value, None)
 
     def _parse_message[T: LoadsModel](

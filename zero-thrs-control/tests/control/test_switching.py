@@ -3,6 +3,7 @@ from unittest import mock
 
 import pytest
 
+from tests.control.conftest import SimpleSwitching
 from tests.orchestration.simples import (
     SimpleControllerState,
     SimpleInOut,
@@ -77,7 +78,7 @@ def test_advisory_restore_does_not_auto_engage(switching):
     assert control_values.go_with_the.flow.value == 1.0
 
 
-def _mock_switching(automatic: mock.Mock) -> tuple[Switching, mock.Mock]:
+def _mock_switching(automatic: mock.Mock) -> tuple[SimpleSwitching, mock.Mock]:
     """A switching control whose automatic control is always `automatic`, and the
     factory that builds it, to count the builds."""
     automatic.initial.return_value = (
