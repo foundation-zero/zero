@@ -34,10 +34,19 @@ import {
   RING_SEGMENT_LABELS,
   RingCoupling,
   RingCouplingStatus,
+  SHIP_THRUSTERS,
   ShipHull,
   ShipPower,
+  ShipPowerChip,
   ShipPowerDrawing,
   ShipPowerLabel,
+  THRUSTER_INVERTERS,
+  ThrusterDial,
+  ThrusterDialAzimuth,
+  ThrusterDialDisc,
+  ThrusterDialFill,
+  ThrusterDialPod,
+  ThrusterInverter,
 } from "../components/ship-power";
 import { THRUSTERS, ThrusterReadings } from "../components/thrusters";
 
@@ -102,6 +111,13 @@ const DataProvider = computed(() => (isDemo.value ? ConningDemoProvider : MockPr
           </SensorValue>
           <PowerRing />
           <SensorValue
+            v-for="{ inverter, active, ...place } in THRUSTER_INVERTERS"
+            :key="inverter"
+            :source="active"
+          >
+            <ThrusterInverter v-bind="place" />
+          </SensorValue>
+          <SensorValue
             v-for="{ bank, chargingState, connection, side } in BATTERY_BANKS"
             :key="bank"
             :source="chargingState"
@@ -143,6 +159,35 @@ const DataProvider = computed(() => (isDemo.value ? ConningDemoProvider : MockPr
             <BatteryBankChargingState />
           </SensorValue>
         </BatteryBank>
+        <SensorValue
+          v-for="{ thruster, maxPower, dial, sources } in SHIP_THRUSTERS"
+          :key="thruster"
+          :source="sources.mode"
+        >
+          <ThrusterDial
+            v-bind="dial"
+            :aria-label="t(thruster)"
+          >
+            <ThrusterDialDisc>
+              <SensorValue :source="sources.power">
+                <ThrusterDialFill :max-power="maxPower" />
+              </SensorValue>
+              <SensorValue :source="sources.azimuth">
+                <ThrusterDialAzimuth><FieldRenderer.Degree /></ThrusterDialAzimuth>
+              </SensorValue>
+            </ThrusterDialDisc>
+            <SensorValue :source="sources.azimuth"><ThrusterDialPod /></SensorValue>
+          </ThrusterDial>
+        </SensorValue>
+        <ShipPowerChip
+          v-for="{ thruster, chip, sources } in SHIP_THRUSTERS"
+          :key="thruster"
+          v-bind="chip"
+        >
+          <SensorValue :source="sources.power">
+            <FieldRenderer.Power :format-options="{ signDisplay: 'exceptZero' }" />
+          </SensorValue>
+        </ShipPowerChip>
         <ShipPowerLabel
           v-for="{ label, x, y } in RING_SEGMENT_LABELS"
           :key="label"

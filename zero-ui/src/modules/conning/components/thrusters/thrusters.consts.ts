@@ -1,6 +1,7 @@
 import { getField } from "@/modules/thrapp/mimics/providers";
 import { SensorComponentType, ThrusterMode } from "@/modules/thrapp/types/thrs";
-import { demoNumber, demoState, withDemo } from "../../lib/demo.utils";
+import { computed } from "vue";
+import { demoNumber, demoState, withDemo, type DemoValue } from "../../lib/demo.utils";
 
 /**
  * The thrusters' PCS readings are not in the specs yet (ZERO-2782), so each value reads from its
@@ -19,15 +20,25 @@ const THRUSTER_MODES = [
   ThrusterMode.Regeneration,
 ];
 
-const thrusterSources = () => ({
-  mode: withDemo(modePlaceholder(), demoState(THRUSTER_MODES)),
-  pcsMode: modePlaceholder(),
-  pitch: withDemo(drivePlaceholder(), demoNumber(0, 90)), // °
-  speed: withDemo(drivePlaceholder(), demoNumber(0, 300)), // rpm
-  power: withDemo(drivePlaceholder(), demoNumber(0, 250e3)), // W
-  torque: withDemo(drivePlaceholder(), demoNumber(0, 5000)), // Nm
-  oilTemperature: withDemo(drivePlaceholder(), demoNumber(10, 60)), // °C
-});
+/** In the demo a thruster turns round (180°) while it regenerates and points aft (0°) otherwise. */
+const demoAzimuth =
+  (mode: ReturnType<typeof modePlaceholder>): DemoValue =>
+  (demoValueOf) =>
+    computed(() => (demoValueOf(mode)?.value === ThrusterMode.Regeneration ? 180 : 0));
+
+const thrusterSources = () => {
+  const mode = withDemo(modePlaceholder(), demoState(THRUSTER_MODES));
+  return {
+    mode,
+    pcsMode: modePlaceholder(),
+    azimuth: withDemo(drivePlaceholder(), demoAzimuth(mode)), // °
+    pitch: withDemo(drivePlaceholder(), demoNumber(0, 90)), // °
+    speed: withDemo(drivePlaceholder(), demoNumber(0, 300)), // rpm
+    power: withDemo(drivePlaceholder(), demoNumber(0, 250e3)), // W
+    torque: withDemo(drivePlaceholder(), demoNumber(0, 5000)), // Nm
+    oilTemperature: withDemo(drivePlaceholder(), demoNumber(10, 60)), // °C
+  };
+};
 
 export const THRUSTERS = [
   { thruster: "thrusterFwd", sources: thrusterSources() },

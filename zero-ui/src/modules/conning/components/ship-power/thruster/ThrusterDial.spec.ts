@@ -1,0 +1,91 @@
+import i18n from "@/i18n";
+import { DerivedValue, getField, SensorValue } from "@/modules/thrapp/mimics/providers";
+import { FieldRenderer } from "@/modules/thrapp/mimics/renderers";
+import { SensorComponentType, ThrusterMode } from "@/modules/thrapp/types/thrs";
+import { mount } from "@vue/test-utils";
+import { describe, expect, test } from "vitest";
+import { h } from "vue";
+import { demoNumber, withDemo } from "../../../lib/demo.utils";
+import ConningDemoProvider from "../../demo-provider/ConningDemoProvider.vue";
+import { getThrusterLevel, toThrusterMode } from "./thruster.utils";
+import ThrusterDial from "./ThrusterDial.vue";
+import ThrusterDialAzimuth from "./ThrusterDialAzimuth.vue";
+import ThrusterDialDisc from "./ThrusterDialDisc.vue";
+import ThrusterDialFill from "./ThrusterDialFill.vue";
+import ThrusterDialPod from "./ThrusterDialPod.vue";
+
+const placeholder = () =>
+  getField(SensorComponentType.PropulsionDrive, "propulsionDrive", "placeholder");
+
+/** A thruster turned to 180° that uses or regenerates 100 kW, of the 400 kW it can reach. */
+const azimuth = withDemo(placeholder(), demoNumber(180, 180));
+const power = withDemo(placeholder(), demoNumber(100e3, 100e3));
+
+const mountDial = (mode?: ThrusterMode, azimuthSource = azimuth) =>
+  mount(
+    () =>
+      h(ConningDemoProvider, () =>
+        h(DerivedValue, { value: mode }, () =>
+          h(ThrusterDial, { x: 10, y: 20 }, () => [
+            h(ThrusterDialDisc, () => [
+              h(SensorValue, { source: power }, () => h(ThrusterDialFill, { maxPower: 400e3 })),
+              h(SensorValue, { source: azimuthSource }, () =>
+                h(ThrusterDialAzimuth, () => h(FieldRenderer.Degree)),
+              ),
+            ]),
+            h(SensorValue, { source: azimuthSource }, () => h(ThrusterDialPod)),
+          ]),
+        ),
+      ),
+    { global: { plugins: [i18n] } },
+  );
+
+const pod = (mode?: ThrusterMode) => mountDial(mode).get("g[transform^=rotate]");
+const fill = (mode?: ThrusterMode) => mountDial(mode).get(".bg-linear-to-t");
+
+describe("ThrusterDial", () => {
+  test("shows the azimuth and turns its pod to it", () => {
+    const dial = mountDial(ThrusterMode.Propulsion);
+
+    expect(dial.text()).toBe("180°");
+    expect(pod(ThrusterMode.Propulsion).attributes("transform")).toBe("rotate(180 29.69 29.69)");
+  });
+
+  test.each([
+    [ThrusterMode.Propulsion, "fill-energy-consumption-high", "from-energy-consumption-low"],
+    [ThrusterMode.Maneuvering, "fill-energy-consumption-high", "from-energy-consumption-low"],
+    [ThrusterMode.Regeneration, "fill-attention", "from-energy-generation-low"],
+    [ThrusterMode.Off, "fill-brand", "from-energy-consumption-low"],
+    [undefined, "fill-brand", "from-energy-consumption-low"],
+  ])("colours a thruster in %s with a %s pod and a %s fill", (mode, podColour, fillColour) => {
+    expect(pod(mode).classes()).toContain(podColour);
+    expect(fill(mode).classes()).toContain(fillColour);
+  });
+
+  test("fills from the bottom with the power as a share of the most it can reach", () => {
+    expect((fill(ThrusterMode.Propulsion).element as HTMLElement).style.height).toBe("25%");
+  });
+
+  test("shows no pod while the azimuth is unknown", () => {
+    const dial = mountDial(ThrusterMode.Propulsion, placeholder());
+
+    expect(dial.find("g[transform^=rotate]").exists()).toBe(false);
+  });
+});
+
+describe("getThrusterLevel", () => {
+  test("is the power used or regenerated as a share of the most, at most full", () => {
+    expect(getThrusterLevel(100e3, 400e3)).toBe(0.25);
+    expect(getThrusterLevel(-100e3, 400e3)).toBe(0.25);
+    expect(getThrusterLevel(500e3, 400e3)).toBe(1);
+    expect(getThrusterLevel(undefined, 400e3)).toBe(0);
+  });
+});
+
+describe("toThrusterMode", () => {
+  test("accepts only a thruster's own modes", () => {
+    expect(toThrusterMode(ThrusterMode.Regeneration)).toBe(ThrusterMode.Regeneration);
+    expect(toThrusterMode("toString")).toBeUndefined();
+    expect(toThrusterMode(3)).toBeUndefined();
+  });
+});
