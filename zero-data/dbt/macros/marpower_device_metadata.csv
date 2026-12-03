@@ -330,8 +330,8 @@ marpower/45-dc-700v/temperature-sensor/01-26-r103,45-dc-700v,temperature-sensor,
 marpower/45-dc-700v/temperature-sensor/01-26-r104,45-dc-700v,temperature-sensor,01-26-r104,,aft-4
 marpower/45-dc-700v/temperature-sensor/01-36-r101,45-dc-700v,temperature-sensor,01-36-r101,,fwd-1
 marpower/45-dc-700v/temperature-sensor/01-36-r102,45-dc-700v,temperature-sensor,01-36-r102,,fwd-2
-marpower/45-dc-ac/inverter/05-11-u101,45-dc-ac,inverter,05-11-u101,45002082,aft
-marpower/45-dc-ac/inverter/05-12-u101,45-dc-ac,inverter,05-12-u101,45002081,fwd
+marpower/45-dc-ac/inverter/05-11-u101,45-dc-ac,inverter,05-11-u101,45002081,aft
+marpower/45-dc-ac/inverter/05-12-u101,45-dc-ac,inverter,05-12-u101,45002082,fwd
 marpower/45-dc-ac/lc-filter/05-11-l102,45-dc-ac,lc-filter,05-11-l102,,aft
 marpower/45-dc-ac/lc-filter/05-12-l102,45-dc-ac,lc-filter,05-12-l102,,fwd
 marpower/45-dc-ac/transformer/05-11-t102,45-dc-ac,transformer,05-11-t102,,aft

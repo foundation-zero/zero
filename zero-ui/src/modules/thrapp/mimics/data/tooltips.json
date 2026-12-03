@@ -6095,7 +6095,7 @@
         ],
         "tooltip": {
           "title": "U-Grid 1",
-          "yardTag": "45002082",
+          "yardTag": "45002081",
           "technicalName": "05-11-u-101",
           "mqttTopic": ".../05-11-u-101",
           "componentType": "DC converter"
@@ -6118,7 +6118,7 @@
         ],
         "tooltip": {
           "title": "U-Grid 2",
-          "yardTag": "45002081",
+          "yardTag": "45002082",
           "technicalName": "05-12-u-101",
           "mqttTopic": ".../05-12-u-101",
           "componentType": "DC converter"

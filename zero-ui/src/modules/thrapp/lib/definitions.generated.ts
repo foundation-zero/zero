@@ -662,12 +662,12 @@ export const DC700_V_SHORE_CONVERTER_SENSOR_VALUES_DEFINITION = {
 
 export const DC_AC_INVERTER_SENSOR_VALUES_DEFINITION = {
   _05_11U101: {
-    yardTag: "45002082",
+    yardTag: "45002081",
     componentType: SensorComponentType.Ugrid,
     path: ["marpower", "_45DcAc", "inverter", "_05_11U101"],
   },
   _05_12U101: {
-    yardTag: "45002081",
+    yardTag: "45002082",
     componentType: SensorComponentType.Ugrid,
     path: ["marpower", "_45DcAc", "inverter", "_05_12U101"],
   },

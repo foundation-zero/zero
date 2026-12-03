@@ -304,7 +304,7 @@ def test_system_45_devices_serve_their_values(
 @pytest.mark.parametrize(
     ("channel_key", "yard_tag"),
     [
-        ("dc_ac.inverter.05-11-u101", "45002082"),
+        ("dc_ac.inverter.05-11-u101", "45002081"),
         ("dc_700v.shore-converter.07-11-tbc1a", "45002001"),
         ("battery.compartment.ps-fwd", "45008026-1"),
     ],
