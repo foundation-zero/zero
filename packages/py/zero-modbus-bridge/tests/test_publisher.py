@@ -1,4 +1,5 @@
 from datetime import UTC, datetime
+from typing import ClassVar
 from unittest.mock import AsyncMock, MagicMock
 
 import pytest
@@ -39,7 +40,7 @@ async def test_publisher_unknown_topic_noop():
 
 
 class TestParametrizedMQTTPublisher:
-    PARAMS = {
+    PARAMS: ClassVar[dict[str, dict[str, object]]] = {
         "panel": {"description": "Panel", "enum": ["10P1", "10P2"]},
         "slug": {"description": "Slug", "enum": ["pump-a", "pump-b"]},
     }

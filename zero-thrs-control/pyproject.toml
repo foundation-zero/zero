@@ -136,8 +136,6 @@ ignore = [
   "DTZ",     # TODO: fix me: naive datetimes, making them aware touches simulation time
   "SLF001",  # TODO: fix me: private access across modules, needs public accessors
   "ERA001",  # TODO: fix me: commented-out IO definitions, keep or delete per device
-  "B017",    # Fixed in a follow-up PR
-  "TD004",   # Fixed in a follow-up PR
 ]
 
 [tool.ruff.lint.per-file-ignores]
@@ -161,6 +159,7 @@ ignore = [
 ]
 "tests/modules/{dc,high_temperature,thrs}/test_simulation.py" = [
   "PT011",   # TODO: fix me: invalid-input tests accept any exception
+  "B017",    # TODO: fix me: invalid-input tests accept any exception
 ]
 
 [build-system]

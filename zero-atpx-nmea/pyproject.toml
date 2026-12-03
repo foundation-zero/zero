@@ -49,9 +49,6 @@ ignore = [
   "EM",      # Exception messages are written in the raise
   "TRY003",  # Exception messages are written in the raise
   "S104",    # Binds all interfaces inside its container
-  "B035",    # Fixed in a follow-up PR
-  "RUF002",  # Fixed in a follow-up PR
-  "RUF043",  # Fixed in a follow-up PR
 ]
 
 [tool.ruff.lint.per-file-ignores]

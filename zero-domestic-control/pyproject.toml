@@ -106,9 +106,6 @@ ignore = [
   "S104",    # Binds all interfaces inside its container
   "PLR09",   # TODO: fix me: long signatures and functions, need parameter objects or splitting
   "FBT",     # TODO: fix me: boolean positional arguments, keyword-only changes every call site
-  "ASYNC109", # Fixed in a follow-up PR
-  "PERF401", # Fixed in a follow-up PR
-  "RUF012",  # Fixed in a follow-up PR
 ]
 
 [tool.ruff.lint.per-file-ignores]
@@ -117,6 +114,9 @@ ignore = [
   "PLR2004", # Expected values are written out
   "INP001",  # Test directories are not packages
   "S105",    # Fake secrets
+]
+"tests/integration/**" = [
+  "PERF401", # Background receivers fill a list the test reads while they run
 ]
 "src/domestic_control/cli.py" = [
   "T201",    # The CLI prints its output

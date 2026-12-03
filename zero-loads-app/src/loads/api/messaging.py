@@ -90,9 +90,10 @@ class Messaging:
                 if message.payload == b"":
                     continue
 
-                if receiver := self._match_receiver(message):
-                    if parsed := self._parse_message(message, receiver.cls):
-                        await receiver.handle(parsed)
+                if (receiver := self._match_receiver(message)) and (
+                    parsed := self._parse_message(message, receiver.cls)
+                ):
+                    await receiver.handle(parsed)
 
         return _run(self)
 

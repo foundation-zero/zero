@@ -49,9 +49,6 @@ ignore = [
   "TRY400",  # Expected failures log one line, without a traceback
   "PLR09",   # TODO: fix me: long signatures and functions, need parameter objects or splitting
   "ARG",     # TODO: fix me: unused arguments, mostly interface implementations and fixtures
-  "PYI063",  # Fixed in a follow-up PR
-  "RUF012",  # Fixed in a follow-up PR
-  "RUF043",  # Fixed in a follow-up PR
 ]
 
 [tool.ruff.lint.per-file-ignores]

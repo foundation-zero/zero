@@ -127,14 +127,9 @@ ignore = [
   "S608",    # TODO: fix me: SQL built with f-strings, move to bound parameters
   "PLR09",   # TODO: fix me: long signatures and functions, need parameter objects or splitting
   "C90",     # TODO: fix me: complex functions, need splitting
-  "PERF401", # Fixed in a follow-up PR
-  "PLW1510", # Fixed in a follow-up PR
-  "PTH123",  # Fixed in a follow-up PR
-  "RUF001",  # Fixed in a follow-up PR
-  "RUF003",  # Fixed in a follow-up PR
-  "S603",    # Fixed in a follow-up PR
-  "SIM102",  # Fixed in a follow-up PR
 ]
+# loads-app writes dashes, minus and times signs in its text and comments
+allowed-confusables = ["–", "−", "×"]
 
 [tool.ruff.lint.per-file-ignores]
 "tests/**" = [
@@ -142,6 +137,9 @@ ignore = [
   "PLR2004", # Expected values are written out
   "SLF001",  # Tests inspect private state
   "INP001",  # Test directories are not packages
+]
+"tests/integration/**" = [
+  "PERF401", # Background receivers fill a list the test reads while they run
 ]
 "src/loads/sensors/*.py" = [
   "UP040",   # pydantic ignores Field() aliases in a `type` alias

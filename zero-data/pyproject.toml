@@ -128,16 +128,6 @@ ignore = [
   "C90",     # TODO: fix me: complex functions, need splitting
   "FBT",     # TODO: fix me: boolean positional arguments, keyword-only changes every call site
   "ARG",     # TODO: fix me: unused arguments, mostly interface implementations and fixtures
-  "ASYNC230", # Fixed in a follow-up PR
-  "EXE002",  # Fixed in a follow-up PR
-  "PLC3002", # Fixed in a follow-up PR
-  "PLW1510", # Fixed in a follow-up PR
-  "PTH123",  # Fixed in a follow-up PR
-  "S301",    # Fixed in a follow-up PR
-  "S314",    # Fixed in a follow-up PR
-  "S603",    # Fixed in a follow-up PR
-  "S607",    # Fixed in a follow-up PR
-  "SIM117",  # Fixed in a follow-up PR
 ]
 
 [tool.ruff.lint.per-file-ignores]
