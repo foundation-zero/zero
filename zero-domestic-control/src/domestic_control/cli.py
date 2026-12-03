@@ -26,18 +26,20 @@ class ApiCli(Settings):
         )
 
 
+_SUPPORTED_ROLES = {"user", "admin"}
+
+
 class GenerateJWT(Settings):
     roles: list[str] = []
     cabin: str | None = None
 
     async def cli_cmd(self) -> None:
-        SUPPORTED_ROLES = {"user", "admin"}
         unique_roles = {"user", *self.roles}
         roles = list(unique_roles)
 
-        if unsupported_roles := (unique_roles - SUPPORTED_ROLES):
+        if unsupported_roles := (unique_roles - _SUPPORTED_ROLES):
             raise ValueError(
-                f"Roles {unsupported_roles} are not supported. Supported roles are: {', '.join(SUPPORTED_ROLES)}"
+                f"Roles {unsupported_roles} are not supported. Supported roles are: {', '.join(_SUPPORTED_ROLES)}"
             )
 
         claims = {

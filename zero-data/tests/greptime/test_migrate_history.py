@@ -23,7 +23,7 @@ from zero_data.greptime.migrate_history import (
     LOCK_TABLE,
     Greptime,
     Migration,
-    MigrationFailed,
+    MigrationFailedError,
     check,
     day_label,
     drop,
@@ -37,7 +37,7 @@ from zero_data.greptime.migration_spec import (
     ColumnMap,
     MappingRow,
     MigrationSpec,
-    SpecRefused,
+    SpecRefusedError,
     Unit,
     VectorEvent,
     build_spec,
@@ -519,7 +519,7 @@ def test_run_stops_on_a_day_that_ends_up_with_other_rows_than_the_old_topic(
 ) -> None:
     foreign_rows(tables, [1])
 
-    with pytest.raises(MigrationFailed, match="holds 3 rows on 2026-08-08"):
+    with pytest.raises(MigrationFailedError, match="holds 3 rows on 2026-08-08"):
         migrate(greptime)
 
 
@@ -687,7 +687,7 @@ def test_a_second_run_is_refused_while_one_holds_the_lock(
     tables: GreptimeQueries, greptime: Greptime
 ) -> None:
     with lock(greptime):
-        with pytest.raises(MigrationFailed, match="A run or drop holds the lock"):
+        with pytest.raises(MigrationFailedError, match="A run or drop holds the lock"):
             with lock(greptime):
                 pass
 
@@ -700,14 +700,14 @@ def test_a_failed_run_releases_the_lock_and_unlock_clears_one_left_behind(
     tables: GreptimeQueries, greptime: Greptime
 ) -> None:
     foreign_rows(tables, [1])
-    with pytest.raises(MigrationFailed, match="holds 3 rows"), lock(greptime):
+    with pytest.raises(MigrationFailedError, match="holds 3 rows"), lock(greptime):
         migrate(greptime)
     assert LOCK_TABLE not in greptime.tables()
 
     tables.execute(
         f'CREATE TABLE "{LOCK_TABLE}" ("started" TIMESTAMP(3) TIME INDEX, "host" STRING)'
     )
-    with pytest.raises(MigrationFailed, match="--unlock"), lock(greptime):
+    with pytest.raises(MigrationFailedError, match="--unlock"), lock(greptime):
         pass
     with lock(greptime, unlock=True):
         pass
@@ -722,7 +722,7 @@ def test_drop_is_refused_while_a_run_holds_the_lock(
     migrate(greptime)
 
     with lock(greptime):
-        with pytest.raises(MigrationFailed, match="A run or drop holds the lock"):
+        with pytest.raises(MigrationFailedError, match="A run or drop holds the lock"):
             MigrateDropCmd(spec=spec_path, table=[OLD_GENERAL], execute=True).cli_cmd()
     assert OLD_GENERAL in greptime.tables()
 
@@ -730,7 +730,7 @@ def test_drop_is_refused_while_a_run_holds_the_lock(
 def test_load_refuses_a_table_the_spec_does_not_have(
     tables: GreptimeQueries, greptime: Greptime
 ) -> None:
-    with pytest.raises(MigrationFailed, match="Not an old table"):
+    with pytest.raises(MigrationFailedError, match="Not an old table"):
         load(greptime, SPEC, ["zz_mh_unknown"])
 
 
@@ -808,7 +808,7 @@ def test_build_spec_takes_table_and_column_names_from_vector() -> None:
 
 
 def test_build_spec_refuses_a_message_vector_drops() -> None:
-    with pytest.raises(SpecRefused, match="Vector dropped 2 messages"):
+    with pytest.raises(SpecRefusedError, match="Vector dropped 2 messages"):
         build_spec(MAPPING, lambda cases: fake_vector(cases[:2]))
 
 
@@ -820,5 +820,5 @@ def test_read_mapping_wants_the_four_columns(tmp_path: Path) -> None:
     ]
 
     mapping_path.write_text("topic,key\na,B\n")
-    with pytest.raises(SpecRefused, match="must have the columns"):
+    with pytest.raises(SpecRefusedError, match="must have the columns"):
         read_mapping(mapping_path)
