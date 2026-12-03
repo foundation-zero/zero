@@ -2130,7 +2130,7 @@ export const FRESH_WATER_HOT_SENSOR_VALUES_DEFINITION = {
     path: ["marpower", "_250000FreshWater", "hot", "hotFlowCrewCabinPsMid"],
   },
   hotFlowCrewCabinSbAft: {
-    yardTag: "25001007-11",
+    yardTag: "25001037-11",
     componentType: SensorComponentType.FlowOnly,
     path: ["marpower", "_250000FreshWater", "hot", "hotFlowCrewCabinSbAft"],
   },
@@ -2140,7 +2140,7 @@ export const FRESH_WATER_HOT_SENSOR_VALUES_DEFINITION = {
     path: ["marpower", "_250000FreshWater", "hot", "hotFlowCrewCabinSbFwd"],
   },
   hotFlowCrewCabinSbMid: {
-    yardTag: "25001007-9",
+    yardTag: "25001037-9",
     componentType: SensorComponentType.FlowOnly,
     path: ["marpower", "_250000FreshWater", "hot", "hotFlowCrewCabinSbMid"],
   },
