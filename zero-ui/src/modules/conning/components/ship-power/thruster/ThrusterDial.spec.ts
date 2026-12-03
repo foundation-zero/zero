@@ -30,7 +30,9 @@ const mountDial = (mode?: ThrusterMode, azimuthSource = azimuth) =>
             h(ThrusterDialDisc, () => [
               h(SensorValue, { source: power }, () => h(ThrusterDialFill, { maxPower: 400e3 })),
               h(SensorValue, { source: azimuthSource }, () =>
-                h(ThrusterDialAzimuth, () => h(FieldRenderer.Degree)),
+                h(ThrusterDialAzimuth, () =>
+                  h(FieldRenderer.Number, { formatOptions: { maximumFractionDigits: 0 } }),
+                ),
               ),
             ]),
             h(SensorValue, { source: azimuthSource }, () => h(ThrusterDialPod)),
@@ -47,7 +49,8 @@ describe("ThrusterDial", () => {
   test("shows the azimuth and turns its pod to it", () => {
     const dial = mountDial(ThrusterMode.Propulsion);
 
-    expect(dial.text()).toBe("180°");
+    expect(dial.text()).toBe("180");
+    expect(dial.find("span.relative > svg").exists()).toBe(true);
     expect(pod(ThrusterMode.Propulsion).attributes("transform")).toBe("rotate(180 29.69 29.69)");
   });
 
@@ -62,14 +65,21 @@ describe("ThrusterDial", () => {
     expect(fill(mode).classes()).toContain(fillColour);
   });
 
+  test("keeps the fill inside the disc's port and starboard edges", () => {
+    const edges = fill(ThrusterMode.Propulsion).element.parentElement as HTMLElement;
+
+    expect(parseFloat(edges.style.inset)).toBeCloseTo(3.72);
+  });
+
   test("fills from the bottom with the power as a share of the most it can reach", () => {
     expect((fill(ThrusterMode.Propulsion).element as HTMLElement).style.height).toBe("25%");
   });
 
-  test("shows no pod while the azimuth is unknown", () => {
+  test("shows no pod or degree ring while the azimuth is unknown", () => {
     const dial = mountDial(ThrusterMode.Propulsion, placeholder());
 
     expect(dial.find("g[transform^=rotate]").exists()).toBe(false);
+    expect(dial.find("span.relative > svg").exists()).toBe(false);
   });
 });
 

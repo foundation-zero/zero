@@ -20,11 +20,22 @@ const THRUSTER_MODES = [
   ThrusterMode.Regeneration,
 ];
 
-/** In the demo a thruster turns round (180°) while it regenerates and points aft (0°) otherwise. */
+/**
+ * In the demo a thruster turns round (180°) while it regenerates, turns anywhere while it
+ * manoeuvres and steers a little either side of aft (0°) otherwise.
+ */
 const demoAzimuth =
   (mode: ReturnType<typeof modePlaceholder>): DemoValue =>
-  (demoValueOf) =>
-    computed(() => (demoValueOf(mode)?.value === ThrusterMode.Regeneration ? 180 : 0));
+  (demoValueOf) => {
+    const anywhere = demoNumber(0, 360)(demoValueOf);
+    const steering = demoNumber(-15, 15)(demoValueOf);
+    return computed(() => {
+      const value = demoValueOf(mode)?.value;
+      if (value === ThrusterMode.Regeneration) return 180;
+      if (value === ThrusterMode.Maneuvering) return anywhere.value;
+      return ((steering.value as number) + 360) % 360;
+    });
+  };
 
 const thrusterSources = () => {
   const mode = withDemo(modePlaceholder(), demoState(THRUSTER_MODES));

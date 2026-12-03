@@ -119,9 +119,12 @@ export const THRUSTER_DIAL = {
   disc: {
     offset: 10.74,
     radius: 18.95,
+    /** The fill stays inside the port and starboard edges. */
+    inner: 17.54,
     /** The disc's own part of the dial, to draw on it in the dial's units. */
     viewBox: "10.74 10.74 37.9 37.9",
   },
+  ticks: { radius: 19.27, width: 0.63, dash: "0.25 1" },
   edges: { port: edge("port"), starboard: edge("starboard"), width: 1.41 },
   needle: { from: 29.79, to: 56.15, width: 1.5 },
   pod: {

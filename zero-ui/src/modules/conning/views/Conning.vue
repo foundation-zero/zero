@@ -173,7 +173,9 @@ const DataProvider = computed(() => (isDemo.value ? ConningDemoProvider : MockPr
                 <ThrusterDialFill :max-power="maxPower" />
               </SensorValue>
               <SensorValue :source="sources.azimuth">
-                <ThrusterDialAzimuth><FieldRenderer.Degree /></ThrusterDialAzimuth>
+                <ThrusterDialAzimuth>
+                  <FieldRenderer.Number :format-options="{ maximumFractionDigits: 0 }" />
+                </ThrusterDialAzimuth>
               </SensorValue>
             </ThrusterDialDisc>
             <SensorValue :source="sources.azimuth"><ThrusterDialPod /></SensorValue>

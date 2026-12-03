@@ -5,7 +5,7 @@ import { THRUSTER_DIAL as dial, THRUSTER_DIAL_TONES } from "./thruster.consts";
 import { provideThrusterDialContext, useThrusterMode } from "./thruster.utils";
 
 /**
- * A thruster's dial, its top left corner at `x`, `y`: a rim round its disc and pod. Reads the
+ * A thruster's dial, its top left corner at `x`, `y`: a rim and ticks round its disc and pod. Reads the
  * thruster's mode from the `SensorValue` around it and colours its fill and pod by it. Name it
  * with an `aria-label`.
  */
@@ -40,6 +40,14 @@ provideThrusterDialContext({
         :r="dial.rim.radius"
         :stroke-width="dial.rim.width"
         class="fill-background stroke-brand"
+      />
+      <circle
+        :cx="dial.centre"
+        :cy="dial.centre"
+        :r="dial.ticks.radius"
+        :stroke-width="dial.ticks.width"
+        :stroke-dasharray="dial.ticks.dash"
+        class="stroke-brand fill-none"
       />
     </svg>
     <slot />
