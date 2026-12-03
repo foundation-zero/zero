@@ -1,4 +1,3 @@
-from collections.abc import Generator
 from datetime import UTC, datetime, timedelta
 
 from pytest import fixture
@@ -25,7 +24,6 @@ from thrs.input_output.definitions.simulation import (
 from thrs.input_output.definitions.system import AmcsMode, AmcsModeStatus
 from thrs.orchestration.simulation import Simulation
 from thrs.simulation.fmu import Fmu
-from thrs.simulation.models.fmu_paths import dc_path
 
 type DcSimulation = Simulation[
     DcSensorValues,
@@ -125,15 +123,12 @@ def runner(
 
 
 @fixture
-def simulation(
-    simulation_inputs: DcSimulationInputs,
-) -> Generator[DcSimulation]:
-    with Fmu(dc_path) as fmu:
-        yield Simulation(
-            DcSensorValues,
-            DcSimulationOutputs,
-            fmu,
-            simulation_inputs,
-            datetime.now(UTC),
-            timedelta(seconds=1),
-        )
+def simulation(dc_fmu: Fmu, simulation_inputs: DcSimulationInputs) -> DcSimulation:
+    return Simulation(
+        DcSensorValues,
+        DcSimulationOutputs,
+        dc_fmu,
+        simulation_inputs,
+        datetime.now(UTC),
+        timedelta(seconds=1),
+    )

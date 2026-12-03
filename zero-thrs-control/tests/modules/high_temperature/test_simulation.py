@@ -18,7 +18,6 @@ from thrs.input_output.base import CombinedValues
 from thrs.orchestration.module import ModuleDescription
 from thrs.orchestration.simulation import Simulation
 from thrs.simulation.fmu import Fmu
-from thrs.simulation.models.fmu_paths import high_temperature_path
 
 
 @fixture(
@@ -41,37 +40,36 @@ def incorrect_simulation_inputs(
 
 
 def test_high_temperature_simulation_inputs(
+    high_temperature_fmu: Fmu,
     modules: dict[str, ModuleDescription[Any, Any, Any, Any, Any]],
-    simulation: HighTemperatureSimulation,
     incorrect_simulation_inputs: HighTemperatureSimulationInputs,
 ):
-    with Fmu(high_temperature_path) as fmu:
-        simulation = Simulation(
-            {
-                "thrusters": ThrustersSensorValues,
-                "pvt": PvtSensorValues,
-                "pcm": PcmSensorValues,
-                "consumers": ConsumersSensorValues,
-            },
-            HighTemperatureSimulationOutputs,
-            fmu,
-            incorrect_simulation_inputs,
-            datetime.now(UTC),
-            timedelta(seconds=1),
-        )
+    simulation = Simulation(
+        {
+            "thrusters": ThrustersSensorValues,
+            "pvt": PvtSensorValues,
+            "pcm": PcmSensorValues,
+            "consumers": ConsumersSensorValues,
+        },
+        HighTemperatureSimulationOutputs,
+        high_temperature_fmu,
+        incorrect_simulation_inputs,
+        datetime.now(UTC),
+        timedelta(seconds=1),
+    )
 
-        with pytest.raises(Exception):
-            for _i in range(300):
-                simulation.tick(
-                    CombinedValues(
-                        {
-                            module_name: module.control(
-                                module.parameters_cls(), simulation.time
-                            ).initial()[0]
-                            for module_name, module in modules.items()
-                        }
-                    )
+    with pytest.raises(Exception):
+        for _i in range(300):
+            simulation.tick(
+                CombinedValues(
+                    {
+                        module_name: module.control(
+                            module.parameters_cls(), simulation.time
+                        ).initial()[0]
+                        for module_name, module in modules.items()
+                    }
                 )
+            )
 
 
 def test_high_temperature_simulation_ticks(

@@ -1,4 +1,3 @@
-from collections.abc import Generator
 from datetime import UTC, datetime, timedelta
 from types import TracebackType
 from typing import Any, Self
@@ -24,7 +23,6 @@ from thrs.input_output.definitions.simulation import Boundary, TemperatureBounda
 from thrs.input_output.definitions.system import AmcsMode, AmcsModeStatus
 from thrs.orchestration.simulation import Simulation
 from thrs.simulation.fmu import Fmu, FmuLike
-from thrs.simulation.models.fmu_paths import pcm_path
 
 type PcmSimulation = Simulation[
     PcmSensorValues,
@@ -108,16 +106,15 @@ def simulation_inputs() -> PcmSimulationInputs:
 
 
 @fixture
-def simulation(simulation_inputs: PcmSimulationInputs) -> Generator[PcmSimulation]:
-    with Fmu(pcm_path) as fmu:
-        yield Simulation(
-            PcmSensorValues,
-            PcmSimulationOutputs,
-            _ThrottledConsumersSwitch(fmu),
-            simulation_inputs,
-            datetime.now(UTC),
-            timedelta(seconds=1),
-        )
+def simulation(pcm_fmu: Fmu, simulation_inputs: PcmSimulationInputs) -> PcmSimulation:
+    return Simulation(
+        PcmSensorValues,
+        PcmSimulationOutputs,
+        _ThrottledConsumersSwitch(pcm_fmu),
+        simulation_inputs,
+        datetime.now(UTC),
+        timedelta(seconds=1),
+    )
 
 
 @fixture

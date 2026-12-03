@@ -1,4 +1,3 @@
-from collections.abc import Generator
 from datetime import UTC, datetime, timedelta
 from typing import Protocol
 from unittest.mock import Mock
@@ -25,7 +24,6 @@ from thrs.control.switching import Switching
 from thrs.orchestration.simulation import Simulation
 from thrs.runtime.descriptions.simulation import THRUSTERS_SIMULATION_INPUTS
 from thrs.simulation.fmu import Fmu
-from thrs.simulation.models.fmu_paths import thrusters_path
 
 type SimpleSwitching = Switching[
     SimpleInOut, SimpleInOut, SimpleParameters, SimpleMode, SimpleControllerState
@@ -43,17 +41,17 @@ def simulation_inputs():
 
 @fixture
 def simulation(
+    thrusters_fmu: Fmu,
     simulation_inputs: ThrustersSimulationInputs,
-) -> Generator[ThrustersSimulation]:
-    with Fmu(thrusters_path) as fmu:
-        yield Simulation(
-            ThrustersSensorValues,
-            ThrustersSimulationOutputs,
-            fmu,
-            simulation_inputs,
-            datetime.now(UTC),
-            timedelta(seconds=1),
-        )
+) -> ThrustersSimulation:
+    return Simulation(
+        ThrustersSensorValues,
+        ThrustersSimulationOutputs,
+        thrusters_fmu,
+        simulation_inputs,
+        datetime.now(UTC),
+        timedelta(seconds=1),
+    )
 
 
 @fixture

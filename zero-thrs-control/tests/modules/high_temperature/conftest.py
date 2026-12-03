@@ -1,4 +1,3 @@
-from collections.abc import Generator
 from datetime import UTC, datetime, timedelta
 from typing import Any
 
@@ -28,7 +27,6 @@ from thrs.input_output.definitions.units import PcsMode
 from thrs.orchestration.module import ModuleDescription
 from thrs.orchestration.simulation import Simulation
 from thrs.simulation.fmu import Fmu
-from thrs.simulation.models.fmu_paths import high_temperature_path
 
 type HighTemperatureSimulation = Simulation[
     CombinedValues,
@@ -80,19 +78,19 @@ def modules() -> dict[str, ModuleDescription[Any, Any, Any, Any, Any]]:
 
 @fixture
 def simulation(
+    high_temperature_fmu: Fmu,
     simulation_inputs: HighTemperatureSimulationInputs,
-) -> Generator[HighTemperatureSimulation]:
-    with Fmu(high_temperature_path) as fmu:
-        yield Simulation(
-            {
-                "thrusters": ThrustersSensorValues,
-                "pvt": PvtSensorValues,
-                "pcm": PcmSensorValues,
-                "consumers": ConsumersSensorValues,
-            },
-            HighTemperatureSimulationOutputs,
-            fmu,
-            simulation_inputs,
-            datetime.now(UTC),
-            timedelta(seconds=1),
-        )
+) -> HighTemperatureSimulation:
+    return Simulation(
+        {
+            "thrusters": ThrustersSensorValues,
+            "pvt": PvtSensorValues,
+            "pcm": PcmSensorValues,
+            "consumers": ConsumersSensorValues,
+        },
+        HighTemperatureSimulationOutputs,
+        high_temperature_fmu,
+        simulation_inputs,
+        datetime.now(UTC),
+        timedelta(seconds=1),
+    )

@@ -1,4 +1,3 @@
-from collections.abc import Generator
 from datetime import UTC, datetime, timedelta
 
 from pytest import fixture
@@ -32,7 +31,6 @@ from thrs.input_output.definitions.simulation import (
 from thrs.input_output.definitions.system import AmcsMode, AmcsModeStatus
 from thrs.orchestration.simulation import Simulation
 from thrs.simulation.fmu import Fmu
-from thrs.simulation.models.fmu_paths import dhw_path
 
 type DhwSimulation = Simulation[
     DhwSensorValues,
@@ -85,20 +83,17 @@ def simulation_inputs() -> DhwSimulationInputs:
 
 
 @fixture
-def simulation(
-    simulation_inputs: DhwSimulationInputs,
-) -> Generator[DhwSimulation]:
-    with Fmu(dhw_path) as fmu:
-        yield Simulation[
-            DhwSensorValues, DhwControlValues, DhwSimulationInputs, DhwSimulationOutputs
-        ](
-            DhwSensorValues,
-            DhwSimulationOutputs,
-            fmu,
-            simulation_inputs,
-            datetime.now(UTC),
-            timedelta(seconds=1),
-        )
+def simulation(dhw_fmu: Fmu, simulation_inputs: DhwSimulationInputs) -> DhwSimulation:
+    return Simulation[
+        DhwSensorValues, DhwControlValues, DhwSimulationInputs, DhwSimulationOutputs
+    ](
+        DhwSensorValues,
+        DhwSimulationOutputs,
+        dhw_fmu,
+        simulation_inputs,
+        datetime.now(UTC),
+        timedelta(seconds=1),
+    )
 
 
 @fixture

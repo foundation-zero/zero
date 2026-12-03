@@ -18,7 +18,6 @@ from thrs.control.modules.dhw.io import (
 )
 from thrs.orchestration.simulation import Simulation
 from thrs.simulation.fmu import Fmu
-from thrs.simulation.models.fmu_paths import dhw_path
 
 
 def test_simulation(
@@ -64,19 +63,20 @@ def test_simulation_step(control: DhwControl, simulation: DhwSimulation):
     assert isinstance(result.simulation_outputs, DhwSimulationOutputs)
 
 
-def test_dhw_simulation_inputs(incorrect_simulation_inputs: DhwSimulationInputs):
-    with Fmu(dhw_path) as fmu:
-        simulation = Simulation(
-            DhwSensorValues,
-            DhwSimulationOutputs,
-            fmu,
-            incorrect_simulation_inputs,
-            datetime.now(UTC),
-            timedelta(seconds=1),
-        )
+def test_dhw_simulation_inputs(
+    dhw_fmu: Fmu, incorrect_simulation_inputs: DhwSimulationInputs
+):
+    simulation = Simulation(
+        DhwSensorValues,
+        DhwSimulationOutputs,
+        dhw_fmu,
+        incorrect_simulation_inputs,
+        datetime.now(UTC),
+        timedelta(seconds=1),
+    )
 
-        with pytest.raises((ValidationError, FMICallException)):
-            for _i in range(300):
-                simulation.tick(
-                    DhwControlValues.initial(),
-                )
+    with pytest.raises((ValidationError, FMICallException)):
+        for _i in range(300):
+            simulation.tick(
+                DhwControlValues.initial(),
+            )

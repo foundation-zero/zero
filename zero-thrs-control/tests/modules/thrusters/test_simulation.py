@@ -61,13 +61,13 @@ def incorrect_simulation_inputs(
 
 def test_thrusters_simulation_inputs(
     incorrect_simulation_inputs: ThrustersSimulationInputs,
-    fmu: Fmu,
+    thrusters_fmu: Fmu,
     control: ThrustersControl,
 ):
     simulation = Simulation(
         ThrustersSensorValues,
         ThrustersSimulationOutputs,
-        fmu,
+        thrusters_fmu,
         incorrect_simulation_inputs,
         datetime.now(UTC),
         timedelta(seconds=5),
