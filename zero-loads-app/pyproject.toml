@@ -42,6 +42,7 @@ dev = [
     "pyrefly~=1.5",
     "xlsxwriter>=3.2,<4",
     "pypdfium2>=5.14,<6",
+    "types-seaborn>=0.13.2,<0.14",
 ]
 test = [
     "pytest>=9.1.1,<10",
@@ -79,6 +80,7 @@ implicit-reexport = "error"
 non-exhaustive-match-open-type = "error"
 no-any-return-implicit = "error"
 unnecessary-type-conversion = "error"
+untyped-import = "error"
 
 [tool.pytest.ini_options]
 asyncio_default_fixture_loop_scope = "function"

@@ -2,7 +2,7 @@ import matplotlib.dates as mdates
 import matplotlib.pyplot as plt
 import pandas as pd
 import polars as pl
-import seaborn as sns  # pyrefly: ignore[untyped-import]
+import seaborn as sns
 
 
 def strip_names(df: pd.DataFrame) -> pd.DataFrame:
