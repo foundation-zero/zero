@@ -75,7 +75,7 @@ class Control:
     def _parse_message[M: Message](self, message: MqttMessage, model: type[M]) -> M:
         """Parse an incoming MQTT message into the specified model"""
         if not isinstance(message.payload, (str, bytes)):
-            raise ValueError(f"Expected string or bytes, got {type(message.payload)}")
+            raise TypeError(f"Expected string or bytes, got {type(message.payload)}")
         return model.model_validate_json(message.payload)
 
     async def _send_mqtt_message(self, message: Message):

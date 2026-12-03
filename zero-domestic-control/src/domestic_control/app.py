@@ -271,7 +271,7 @@ def raise_taskgroup_exception[**P, R](
         try:
             return await func(*args, **kwargs)
         except* Exception as egroup:
-            raise egroup.exceptions[0]
+            raise egroup.exceptions[0] from egroup
 
     return wrapper
 

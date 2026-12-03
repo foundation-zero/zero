@@ -136,7 +136,7 @@ def parse_tables(file_path: Path, soup: BeautifulSoup) -> list[pl.DataFrame]:
                     pl.lit(table_description).alias("table_description"),
                 )
             )
-        except Exception as e:
+        except Exception as e:  # noqa: BLE001 - a table that doesn't parse is reported and skipped
             print(
                 f"Error parsing table: {table_description}, rows: {rows}, header: {header}"
             )
