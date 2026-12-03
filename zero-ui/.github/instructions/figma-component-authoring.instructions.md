@@ -6,6 +6,9 @@ applyTo: "src/modules/thrapp/mimics/components/**/index.ts, src/modules/thrapp/m
 
 # Figma Component Authoring
 
+> Design rules (tokens, components, data display) are in [DESIGN.md](../../../DESIGN.md); Figma ↔ code
+> differences go in [zero-ui/GAPS.md](../../GAPS.md). This file adds the workflow for its scope.
+
 Use this instruction when implementing new Figma-backed mimic components in Zero UI.
 It is written as a standalone rule set for agents working in this repository.
 
