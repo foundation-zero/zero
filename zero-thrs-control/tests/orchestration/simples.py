@@ -1,6 +1,6 @@
 from collections.abc import Callable
 from datetime import UTC, datetime
-from typing import Annotated, override
+from typing import Annotated, Protocol, override
 
 from thrs.classes.control import Control
 from thrs.control.state import ControlState
@@ -12,6 +12,7 @@ from thrs.input_output.root_types import (
     AmcsHeartbeatControlValues,
     AmcsModeSensorValues,
 )
+from thrs.orchestration.module import Module
 from thrs.orchestration.simulation import Simulation, SimulationResult
 
 
@@ -36,7 +37,7 @@ class SimpleSimulation(
         SimpleInOut, SimpleInOut, SimpleSimulationInputs, SimpleSimulationOutputs
     ]
 ):
-    def __init__(self, start_time):
+    def __init__(self, start_time: datetime):
         self.controls = []
         self._start_time = start_time
 
@@ -153,3 +154,12 @@ def simple_control_values(flow: float) -> SimpleInOut:
 
 class SimpleAlarms(BaseAlarms[SimpleInOut, SimpleInOut, SimpleControllerState]):
     pass
+
+
+type SimpleModule = Module[
+    SimpleInOut, SimpleInOut, SimpleParameters, SimpleMode, SimpleControllerState
+]
+
+
+class SimpleModuleFactory(Protocol):
+    def __call__(self, name: str = ...) -> SimpleModule: ...

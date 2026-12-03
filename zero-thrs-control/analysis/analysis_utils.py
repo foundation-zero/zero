@@ -5,7 +5,7 @@ import polars as pl
 import seaborn as sns  # pyrefly: ignore[untyped-import]
 
 
-def strip_names(df):
+def strip_names(df: pd.DataFrame) -> pd.DataFrame:
     return df.rename(
         columns={
             col: col.split("__")[0].split("_", 1)[-1] for col in df.columns

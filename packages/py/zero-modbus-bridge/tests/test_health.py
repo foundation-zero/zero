@@ -4,8 +4,8 @@ import socket
 from unittest.mock import AsyncMock, MagicMock
 
 import pytest
-from faststream.asgi import make_ping_asgi
-from faststream.asgi.types import Scope
+from faststream.asgi import HttpHandler, make_ping_asgi
+from faststream.asgi.types import Message, Scope
 from faststream.mqtt import ReconnectConfig
 
 from zero_modbus_bridge import health
@@ -13,11 +13,11 @@ from zero_modbus_bridge.health import live, make_health_asgi, run_with_health
 from zero_modbus_bridge.mqtt import RecoveringBroker
 
 
-async def _probe(handler) -> int:
+async def _probe(handler: HttpHandler) -> int:
     """GET the handler like the kubelet does and return the status code."""
     sent = []
 
-    async def send(message):
+    async def send(message: Message) -> None:
         sent.append(message)
 
     scope: Scope = {"type": "http", "method": "GET", "path": "/health", "headers": []}
@@ -37,7 +37,9 @@ def _bridge(*, reading: bool) -> MagicMock:
     ("answers", "reading", "status"),
     [(True, True, 204), (False, True, 500), (True, False, 500)],
 )
-async def test_ready_while_broker_answers_and_gateway_reads(answers, reading, status):
+async def test_ready_while_broker_answers_and_gateway_reads(
+    answers: bool, reading: bool, status: int
+):
     broker = _broker(answers=answers)
     handler = make_health_asgi(broker, _bridge(reading=reading))
 

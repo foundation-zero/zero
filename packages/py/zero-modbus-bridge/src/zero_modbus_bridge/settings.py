@@ -6,7 +6,7 @@ from faststream.security import SASLPlaintext
 from pydantic import Field
 from pydantic_settings import BaseSettings, SettingsConfigDict
 from pyModbusTCP.client import ModbusClient
-from pyModbusTCP.server import ModbusServer
+from pyModbusTCP.server import DataHandler, ModbusServer
 
 from zero_modbus_bridge.mqtt import RecoveringBroker, exit_with_reason
 
@@ -59,7 +59,7 @@ class ModbusSettings(BaseSettings):
     def modbus_client(self) -> ModbusClient:
         return ModbusClient(self.modbus_host, self.modbus_port, auto_open=False)
 
-    def modbus_server(self, data_handler=None) -> ModbusServer:
+    def modbus_server(self, data_handler: DataHandler | None = None) -> ModbusServer:
         return ModbusServer(
             self.modbus_host, self.modbus_port, no_block=True, data_hdl=data_handler
         )

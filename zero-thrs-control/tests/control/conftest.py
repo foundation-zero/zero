@@ -1,5 +1,7 @@
-from collections.abc import Callable, Generator
+from collections.abc import Generator
 from datetime import UTC, datetime, timedelta
+from typing import Protocol
+from unittest.mock import Mock
 
 from pytest import fixture
 
@@ -30,6 +32,10 @@ type SimpleSwitching = Switching[
 ]
 
 
+class MakeSwitching(Protocol):
+    def __call__(self, manual_flow: float = 1.0) -> SimpleSwitching: ...
+
+
 @fixture
 def simulation_inputs():
     return SIMULATION_INPUTS["thrusters"]
@@ -51,12 +57,14 @@ def simulation(
 
 
 @fixture
-def thrusters_control(simulation: ThrustersSimulation, postgres_db) -> ThrustersControl:
+def thrusters_control(
+    simulation: ThrustersSimulation, postgres_db: Mock
+) -> ThrustersControl:
     return ThrustersControl(parameters=ThrustersParameters(), time_fn=simulation.time)
 
 
 @fixture
-def switching() -> Callable[[float], SimpleSwitching]:
+def switching() -> MakeSwitching:
     def _make(manual_flow: float = 1.0) -> SimpleSwitching:
         switching = Switching(
             lambda parameters: SimpleControl(parameters, datetime.now),

@@ -10,8 +10,13 @@ from thrs.control.modules.pvt.group import (
     RECOVERY_MIX_UPPER_BOUND,
     PvtGroupControlMode,
 )
-from thrs.control.modules.pvt.io import IDLE_MIX_POSITION, PvtSimulationInputs
-from thrs.control.modules.pvt.state import PvtControlMode
+from thrs.control.modules.pvt.io import (
+    IDLE_MIX_POSITION,
+    PvtControlValues,
+    PvtSensorValues,
+    PvtSimulationInputs,
+)
+from thrs.control.modules.pvt.state import PvtControllerState, PvtControlMode
 from thrs.input_output.base import Stamped
 from thrs.input_output.definitions.simulation import Boundary, HeatSource
 
@@ -85,7 +90,11 @@ def test_groups_follow_their_own_strings(
 
 
 def test_warmup_until_mix_opens(runner: PvtRunner, control: PvtControl):
-    def check_warmup(_, control_values, controller_state):
+    def check_warmup(
+        _: PvtSensorValues,
+        control_values: PvtControlValues,
+        controller_state: PvtControllerState,
+    ):
         if control.mode.aft.mode == "warmup":
             assert control_values.pvt_pump_main_aft.on.value
             assert (
@@ -113,7 +122,7 @@ def test_warmup_until_mix_opens(runner: PvtRunner, control: PvtControl):
 def test_recovery(runner: PvtRunner, control: PvtControl):
     recovery_temperature = control.parameters.recovery_temperature
 
-    def returns_at_recovery_temperature(sensor_values, *_) -> bool:
+    def returns_at_recovery_temperature(sensor_values: PvtSensorValues, *_) -> bool:
         return all(
             temperature == approx(recovery_temperature, abs=1)
             for temperature in (
@@ -232,7 +241,7 @@ def test_heat_dump(
         )
     )
 
-    def supply_at_maximum(sensor_values, *_) -> bool:
+    def supply_at_maximum(sensor_values: PvtSensorValues, *_) -> bool:
         return sensor_values.pvt_temperature_supply.temperature.value == approx(
             maximum_supply_temperature, abs=3
         )

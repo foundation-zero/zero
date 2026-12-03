@@ -24,7 +24,12 @@ def simulator_input_field_setters(
                 continue
             if included_in_fmu(field):
 
-                def _setter(component_name, field_name, simulation_inputs, value):
+                def _setter(
+                    component_name: str,
+                    field_name: str,
+                    simulation_inputs: ThrsValues,
+                    value: float,
+                ):
                     component = getattr(simulation_inputs, component_name)
                     # We can't just update the value because we validate changes.
                     # BaseModel.model_copy skips validation

@@ -17,6 +17,7 @@ from thrs.runtime.loop import (
     Request,
 )
 from thrs.runtime.messages import SimulationStatus
+from thrs.runtime.runners.base import Runner
 
 START = datetime(2026, 11, 13, 10, tzinfo=UTC)
 PAUSE = Request("available", 1.0, None)
@@ -80,7 +81,7 @@ class RecordingHooks(DirectiveHandling):
 
 
 @asynccontextmanager
-async def looping(loop: Loop, runner) -> AsyncGenerator[None]:
+async def looping(loop: Loop, runner: Runner) -> AsyncGenerator[None]:
     loop_task = asyncio.create_task(loop.loop(runner))
     try:
         yield

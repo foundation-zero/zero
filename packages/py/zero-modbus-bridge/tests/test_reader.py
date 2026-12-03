@@ -9,6 +9,7 @@ from zero_modbus_bridge.io import (
     AnnotationModbusTopic,
     ConverterModbusTopic,
     ModbusField,
+    RegisterValue,
 )
 from zero_modbus_bridge.reader import (
     ModbusReader,
@@ -111,8 +112,10 @@ def test_reader_converter():
     class SumModel(BaseModel):
         sum: float
 
-    def conv(values):
-        reg_map = {reg: val for reg, val in values if reg is not None}
+    def conv(values: list[RegisterValue]) -> SumModel:
+        reg_map = {
+            reg: val for reg, val in values if reg is not None and val is not None
+        }
         return SumModel(sum=sum(reg_map.values()))
 
     topic = ConverterModbusTopic(
@@ -135,8 +138,10 @@ async def test_reader_converter_single():
     class SumModel(BaseModel):
         sum: float
 
-    def conv(values):
-        reg_map = {reg: val for reg, val in values if reg is not None}
+    def conv(values: list[RegisterValue]) -> SumModel:
+        reg_map = {
+            reg: val for reg, val in values if reg is not None and val is not None
+        }
         return SumModel(sum=sum(reg_map.values()))
 
     topic = ConverterModbusTopic(

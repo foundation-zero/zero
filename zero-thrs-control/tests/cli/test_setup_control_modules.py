@@ -1,4 +1,5 @@
 from datetime import datetime
+from typing import Any
 from unittest import mock
 
 import pytest
@@ -77,7 +78,9 @@ async def test_a_module_starts_from_its_stored_config(settings: Config):
         pytest.param({"setpoint": {"nested": True}}, id="wrong-type-dict"),
     ],
 )
-async def test_bad_stored_parameters_raise(settings: Config, bad_parameters):
+async def test_bad_stored_parameters_raise(
+    settings: Config, bad_parameters: dict[str, Any]
+):
     stored = ModulePersistenceSnapshot(parameters=bad_parameters)
 
     with pytest.raises(ValidationError):
@@ -92,7 +95,7 @@ async def test_bad_stored_parameters_raise(settings: Config, bad_parameters):
     ],
 )
 async def test_stored_parameters_that_validate_via_field_defaults_are_accepted(
-    settings: Config, parameters
+    settings: Config, parameters: dict[str, str]
 ):
     """Missing fields fall back to the model's own default, and unrecognized extra
     fields are ignored - neither is a validation failure."""

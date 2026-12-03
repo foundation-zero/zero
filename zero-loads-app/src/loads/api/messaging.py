@@ -84,7 +84,7 @@ class Messaging:
             for topic in topics:
                 await self._mqtt_client.subscribe(topic, qos=1)
 
-        async def _run(self):
+        async def _run(self: Messaging):
             async for message in self._mqtt_client.messages:
                 if message.payload == b"":
                     continue

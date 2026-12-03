@@ -1,3 +1,4 @@
+from collections.abc import Generator
 from datetime import UTC, datetime, timedelta
 
 from pytest import fixture
@@ -27,6 +28,13 @@ from thrs.orchestration.simulation import Simulation
 from thrs.simulation.fmu import Fmu
 from thrs.simulation.models.fmu_paths import drives_path
 
+type DrivesSimulation = Simulation[
+    DrivesSensorValues,
+    DrivesControlValues,
+    DrivesSimulationInputs,
+    DrivesSimulationOutputs,
+]
+
 type DrivesRunner = SimulationTestRunner[
     DrivesSensorValues,
     DrivesControlValues,
@@ -41,7 +49,7 @@ SEAWATER_TEMPERATURE = 20
 
 
 @fixture
-def simulation_inputs_inactive():
+def simulation_inputs_inactive() -> DrivesSimulationInputs:
     return DrivesSimulationInputs(
         drives_oil_cooler_aft=HeatSource(heat_flow=Stamped.stamp(0)),
         drives_oil_cooler_fwd=HeatSource(heat_flow=Stamped.stamp(0)),
@@ -61,7 +69,7 @@ def simulation_inputs_inactive():
 
 
 @fixture
-def simulation_inputs_all_drives_active():
+def simulation_inputs_all_drives_active() -> DrivesSimulationInputs:
     return DrivesSimulationInputs(
         drives_oil_cooler_aft=HeatSource(heat_flow=Stamped.stamp(0)),
         drives_oil_cooler_fwd=HeatSource(heat_flow=Stamped.stamp(0)),
@@ -81,7 +89,7 @@ def simulation_inputs_all_drives_active():
 
 
 @fixture
-def simulation_inputs_shorepower():
+def simulation_inputs_shorepower() -> DrivesSimulationInputs:
     return DrivesSimulationInputs(
         drives_oil_cooler_aft=HeatSource(heat_flow=Stamped.stamp(0)),
         drives_oil_cooler_fwd=HeatSource(heat_flow=Stamped.stamp(0)),
@@ -101,7 +109,9 @@ def simulation_inputs_shorepower():
 
 
 @fixture
-def simulation(simulation_inputs_all_drives_active):
+def simulation(
+    simulation_inputs_all_drives_active: DrivesSimulationInputs,
+) -> Generator[DrivesSimulation]:
     with Fmu(drives_path) as fmu:
         yield Simulation(
             DrivesSensorValues,
@@ -114,7 +124,7 @@ def simulation(simulation_inputs_all_drives_active):
 
 
 @fixture()
-def control(simulation) -> DrivesControl:
+def control(simulation: DrivesSimulation) -> DrivesControl:
     return DrivesControl(DrivesParameters(), simulation.time)
 
 
@@ -126,8 +136,8 @@ def alarms() -> DrivesAlarms:
 @fixture()
 def runner(
     control: DrivesControl,
-    simulation,
-    simulation_inputs_all_drives_active,
+    simulation: DrivesSimulation,
+    simulation_inputs_all_drives_active: DrivesSimulationInputs,
     alarms: DrivesAlarms,
 ) -> DrivesRunner:
     return SimulationTestRunner(

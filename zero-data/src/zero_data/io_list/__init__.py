@@ -1,5 +1,6 @@
 from pathlib import Path
 
+from .base import ReaderBase
 from .readers.cached import CachedReader
 from .types import IOResult, Source
 
@@ -9,7 +10,7 @@ def read_io_list(
     type: Source,
     cache_dir: Path | None = None,
 ) -> IOResult:
-    def cache(reader):
+    def cache(reader: ReaderBase):
         return reader if cache_dir is None else CachedReader(reader, cache_dir)
 
     if type == "marpower":

@@ -1,7 +1,7 @@
 import random
 from datetime import UTC, datetime
 from functools import partial
-from typing import Callable, Literal, TypeVar, assert_never, cast
+from typing import Any, Callable, Literal, TypeVar, assert_never, cast
 
 from .base import Generator
 
@@ -18,7 +18,7 @@ class FnGenerator[T](Generator[T]):
     def __init__(self, fn: Callable[[], T]):
         self._fn = fn
 
-    def gen(self, *args, **kwargs) -> T:
+    def gen(self, *args: object, **kwargs: object) -> T:
         return self._fn(*args, **kwargs)
 
 
@@ -27,17 +27,17 @@ def ensure_bounds(lt: int | float, gt: int | float):
         raise ValueError(f"Lower bound must be less than upper bound: {lt} >= {gt}")
 
 
-def int_(lt=0, gt=100) -> Generator[int]:
+def int_(lt: int = 0, gt: int = 100) -> Generator[int]:
     ensure_bounds(lt, gt)
     return FnGenerator(partial(random.randint, lt, gt))
 
 
-def float_(lt=0.0, gt=100.0) -> Generator[float]:
+def float_(lt: float = 0.0, gt: float = 100.0) -> Generator[float]:
     ensure_bounds(lt, gt)
     return FnGenerator(partial(random.uniform, lt, gt))
 
 
-def str_(length=10) -> Generator[str]:
+def str_(length: int = 10) -> Generator[str]:
     return FnGenerator(
         lambda: "".join(random.choices("abcdefghijklmnopqrstuvwxyz", k=length))
     )
@@ -73,5 +73,7 @@ def _lookup(type: GeneratorType) -> Callable[..., Generator[object]]:
             assert_never(type)
 
 
-def create_generator(type: GeneratorType, *args, **kwargs) -> Generator[object]:
+def create_generator(
+    type: GeneratorType, *args: Any, **kwargs: Any
+) -> Generator[object]:
     return _lookup(type)(*args, **kwargs)

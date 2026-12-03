@@ -101,7 +101,7 @@ class ThrustersControl(
         self._state_machine = _ThrustersStateMachine(model=self, state_field="_state")
         self._init_controllers(parameters)
 
-    def _init_controllers(self, parameters):
+    def _init_controllers(self, parameters: ThrustersParameters):
         """Create controllers and control methods for the different thrusters control aspects."""
         self._heat_dump_controller = PidController[Ratio, Celsius](
             self._current_control_values.thrusters_mix_exchanger.setpoint.value,

@@ -8,6 +8,8 @@ from pytest import fixture
 from tests.helpers.collector import PolarsCollector
 from tests.helpers.simulation_inputs import simulator_input_field_setters
 from tests.helpers.simulation_runner import SimulationTestRunner
+from tests.modules.dhw.conftest import DhwSimulation
+from thrs.control.modules.dhw.control import DhwAlarms, DhwControl
 from thrs.control.modules.dhw.io import (
     DhwControlValues,
     DhwSensorValues,
@@ -19,7 +21,12 @@ from thrs.simulation.fmu import Fmu
 from thrs.simulation.models.fmu_paths import dhw_path
 
 
-def test_simulation(simulation, simulation_inputs, control, alarms):
+def test_simulation(
+    simulation: DhwSimulation,
+    simulation_inputs: DhwSimulationInputs,
+    control: DhwControl,
+    alarms: DhwAlarms,
+):
     runner = SimulationTestRunner(simulation, simulation_inputs, control, alarms)
 
     collector = PolarsCollector()
@@ -44,18 +51,20 @@ def test_simulation(simulation, simulation_inputs, control, alarms):
         )
     )
 )
-def incorrect_simulation_inputs(simulation_inputs, request):
+def incorrect_simulation_inputs(
+    simulation_inputs: DhwSimulationInputs, request: pytest.FixtureRequest
+) -> DhwSimulationInputs:
     request.param(simulation_inputs, -9e7)
     return simulation_inputs
 
 
-def test_simulation_step(control, simulation):
+def test_simulation_step(control: DhwControl, simulation: DhwSimulation):
     result = simulation.tick(control.initial()[0])
 
     assert isinstance(result.simulation_outputs, DhwSimulationOutputs)
 
 
-def test_dhw_simulation_inputs(incorrect_simulation_inputs):
+def test_dhw_simulation_inputs(incorrect_simulation_inputs: DhwSimulationInputs):
     with Fmu(dhw_path) as fmu:
         simulation = Simulation(
             DhwSensorValues,

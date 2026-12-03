@@ -1,3 +1,4 @@
+from collections.abc import Generator
 from datetime import UTC, datetime, timedelta
 
 from pytest import fixture
@@ -52,7 +53,7 @@ type DhwRunner = SimulationTestRunner[
 
 
 @fixture
-def simulation_inputs():
+def simulation_inputs() -> DhwSimulationInputs:
     return DhwSimulationInputs(
         dhw_drives_supply=Boundary(
             temperature=Stamped.stamp(50),
@@ -84,7 +85,9 @@ def simulation_inputs():
 
 
 @fixture
-def simulation(simulation_inputs):
+def simulation(
+    simulation_inputs: DhwSimulationInputs,
+) -> Generator[DhwSimulation]:
     with Fmu(dhw_path) as fmu:
         yield Simulation[
             DhwSensorValues, DhwControlValues, DhwSimulationInputs, DhwSimulationOutputs
@@ -99,7 +102,7 @@ def simulation(simulation_inputs):
 
 
 @fixture
-def control(parameters, simulation) -> DhwControl:
+def control(parameters: DhwParameters, simulation: DhwSimulation) -> DhwControl:
     return DhwControl(parameters, simulation.time)
 
 
@@ -137,9 +140,7 @@ def parameters() -> DhwParameters:
 @fixture()
 def runner(
     control: DhwControl,
-    simulation: Simulation[
-        DhwSensorValues, DhwControlValues, DhwSimulationInputs, DhwSimulationOutputs
-    ],
+    simulation: DhwSimulation,
     simulation_inputs: DhwSimulationInputs,
     alarms: DhwAlarms,
 ) -> DhwRunner:
@@ -152,7 +153,7 @@ def sensor_values() -> DhwSensorValues:
 
 
 @fixture
-def tanks_controller(parameters) -> TanksController:
+def tanks_controller(parameters: DhwParameters) -> TanksController:
     control_values = DhwControlValues.initial()
     return TanksController(
         tank1=Tank(

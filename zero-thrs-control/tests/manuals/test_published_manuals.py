@@ -9,14 +9,14 @@ MANUALS = Path(__file__).parents[3] / "zero-ui/src/modules/thrapp/documentation"
 
 
 @pytest.fixture
-def scripts(monkeypatch):
+def scripts(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.syspath_prepend(str(SCRIPTS))
 
 
 @pytest.mark.parametrize(
     "manual", sorted(MANUALS.glob("*.html")), ids=lambda path: path.stem
 )
-def test_published_manual_matches_control_version(manual, scripts):
+def test_published_manual_matches_control_version(manual: Path, scripts: None):
     manual_version = importlib.import_module("manual_version")
     module_facts = importlib.import_module("module_facts")
 
@@ -33,7 +33,7 @@ def test_published_manual_matches_control_version(manual, scripts):
 @pytest.mark.parametrize(
     "manual", sorted(MANUALS.glob("*.html")), ids=lambda path: path.stem
 )
-def test_published_diagram_matches_manual(manual, scripts):
+def test_published_diagram_matches_manual(manual: Path, scripts: None):
     manual_diagram = importlib.import_module("manual_diagram")
 
     assert manual_diagram.is_diagram_current(manual), (
@@ -46,5 +46,5 @@ def test_published_diagram_matches_manual(manual, scripts):
 @pytest.mark.parametrize(
     "diagram", sorted(MANUALS.glob("*.svg")), ids=lambda path: path.stem
 )
-def test_published_diagram_is_well_formed_xml(diagram):
+def test_published_diagram_is_well_formed_xml(diagram: Path):
     ET.fromstring(diagram.read_text())  # noqa: S314

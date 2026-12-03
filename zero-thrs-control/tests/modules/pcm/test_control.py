@@ -133,7 +133,9 @@ def _modules_get_flow_until(
     """Checks that a module gets `flow` until it reports `exhausted`, and none after."""
     previous_statuses: list[PcmChargeStatus] = []
 
-    def check(_, __, controller_state: PcmControllerState) -> None:
+    def check(
+        _: PcmSensorValues, __: PcmControlValues, controller_state: PcmControllerState
+    ) -> None:
         if in_mode() and previous_statuses:
             for status, flow_controller in zip(
                 previous_statuses, _flow_controllers(controller_state), strict=True
@@ -178,7 +180,11 @@ def test_charging_until_all_modules_are_full(runner: PcmRunner, control: PcmCont
         lambda: control.mode.is_charging,
     )
 
-    def check_charging(sensor_values, control_values, controller_state) -> None:
+    def check_charging(
+        sensor_values: PcmSensorValues,
+        control_values: PcmControlValues,
+        controller_state: PcmControllerState,
+    ) -> None:
         check_flows(sensor_values, control_values, controller_state)
         if control.mode.is_charging:
             assert not control_values.pcm_pump.on.value
@@ -304,7 +310,9 @@ def test_closed_modules_carry_no_flow_while_charging(
     runner.update_simulation_inputs(_with_freshwater_draw(simulation_inputs))
     _request(control, charging_requested=True)
 
-    def only_module1_active(_, __, controller_state: PcmControllerState) -> bool:
+    def only_module1_active(
+        _: PcmSensorValues, __: PcmControlValues, controller_state: PcmControllerState
+    ) -> bool:
         return control.mode.is_charging and [
             flow_controller.enabled.value
             for flow_controller in _flow_controllers(controller_state)
@@ -333,7 +341,11 @@ def test_supplying_from_charged_modules(
     _request(control, supplying_requested=True)
     discharge_flow = control.parameters.pcm_discharge_flow
 
-    def check_supplying(_, control_values, controller_state) -> None:
+    def check_supplying(
+        _: PcmSensorValues,
+        control_values: PcmControlValues,
+        controller_state: PcmControllerState,
+    ) -> None:
         if control.mode.is_supplying:
             assert control_values.pcm_pump.on.value
             assert _switch_setpoints(control_values) == [
@@ -347,7 +359,11 @@ def test_supplying_from_charged_modules(
                 for flow_controller in _flow_controllers(controller_state)
             ] == [discharge_flow] * 4
 
-    def all_modules_discharging(sensor_values, _, controller_state) -> bool:
+    def all_modules_discharging(
+        sensor_values: PcmSensorValues,
+        _: PcmControlValues,
+        controller_state: PcmControllerState,
+    ) -> bool:
         return _module_flows(sensor_values) == approx(
             [discharge_flow] * 4, abs=0.5
         ) and all(

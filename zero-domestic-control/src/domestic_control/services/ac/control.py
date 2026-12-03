@@ -71,7 +71,9 @@ class AcControl:
         self._write_ops: asyncio.Queue[CommOp] = asyncio.Queue()
 
     def read_ops(self) -> Generator[Callable[[], tuple[str, AcProperty]]]:
-        def _read_data(op, id, prop):
+        def _read_data(
+            op: Callable[[str], float], id: str, prop: Callable[[float], AcProperty]
+        ):
             result = op(id)
             return id, prop(result)
 

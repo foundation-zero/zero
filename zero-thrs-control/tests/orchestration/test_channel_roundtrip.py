@@ -1,5 +1,6 @@
 import asyncio
 from asyncio import create_task
+from collections.abc import Callable
 from datetime import UTC, datetime
 from unittest import mock
 
@@ -44,7 +45,7 @@ class DemoSimulationOutputs(ThrsValues):
     measured: float = 2.0
 
 
-async def _wait_until(predicate, timeout_s: float = 2.0):
+async def _wait_until(predicate: Callable[[], bool], timeout_s: float = 2.0):
     async with asyncio.timeout(timeout_s):
         while not predicate():  # noqa: ASYNC110
             await asyncio.sleep(0.01)

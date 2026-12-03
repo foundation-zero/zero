@@ -280,7 +280,7 @@ def slave_unit_topic(topic: str, model_key: str, slave: int) -> dict[str, Any]:
     }
 
 
-def _read_sheet(excel_path: Path, sheet_name: str, **kwargs) -> pl.DataFrame:
+def _read_sheet(excel_path: Path, sheet_name: str, **kwargs: Any) -> pl.DataFrame:
     return (
         pl.read_excel(excel_path, sheet_name=sheet_name, **kwargs)
         .select(pl.all().name.to_lowercase())

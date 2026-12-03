@@ -15,7 +15,7 @@ from thrs.input_output.fmu_mapping import (
 from thrs.orchestration.module import ModuleClassMap
 
 
-def get_value(model, component: str, field: str) -> Any:
+def get_value(model: ThrsValues, component: str, field: str) -> Any:
     val = getattr(getattr(model, component), field).value
     if isinstance(val, Enum):
         return val.value

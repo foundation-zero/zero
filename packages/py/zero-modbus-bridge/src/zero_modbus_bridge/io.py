@@ -137,7 +137,7 @@ class ConverterModbusTopic[T: BaseModel](ModbusTopic[T]):
         return self._converter
 
 
-def _find_modbus_field(hint) -> ModbusField | None:
+def _find_modbus_field(hint: object) -> ModbusField | None:
     if hasattr(hint, "__metadata__"):
         for meta in hint.__metadata__:
             if isinstance(meta, ModbusField):

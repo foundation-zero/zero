@@ -20,7 +20,9 @@ from thrs.input_output.definitions.control import Valve
         )
     )
 )
-def incorrect_simulation_inputs(simulation_inputs, request):
+def incorrect_simulation_inputs(
+    simulation_inputs: PvtSimulationInputs, request: pytest.FixtureRequest
+) -> PvtSimulationInputs:
     request.param(simulation_inputs, -9e7)
     return simulation_inputs
 

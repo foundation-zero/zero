@@ -2,14 +2,19 @@ from datetime import UTC, datetime, timedelta
 
 from pytest import approx
 
+from thrs.control.modules.thrusters.control import ThrustersControl
 from thrs.control.modules.thrusters.io import (
     ThrustersSensorValues,
+    ThrustersSimulationInputs,
     ThrustersSimulationOutputs,
 )
 from thrs.orchestration.simulation import Simulation
+from thrs.simulation.fmu import Fmu
 
 
-def test_valve_movement(fmu, control, simulation_inputs):
+def test_valve_movement(
+    fmu: Fmu, control: ThrustersControl, simulation_inputs: ThrustersSimulationInputs
+):
     simulation = Simulation(
         ThrustersSensorValues,
         ThrustersSimulationOutputs,

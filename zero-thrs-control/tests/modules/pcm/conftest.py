@@ -1,3 +1,4 @@
+from collections.abc import Generator
 from datetime import UTC, datetime, timedelta
 from types import TracebackType
 from typing import Any, Self
@@ -87,12 +88,12 @@ class _ThrottledConsumersSwitch:
 
 
 @fixture
-def control(simulation):
+def control(simulation: PcmSimulation) -> PcmControl:
     return PcmControl(PcmParameters(), simulation.time)
 
 
 @fixture
-def simulation_inputs():
+def simulation_inputs() -> PcmSimulationInputs:
     return PcmSimulationInputs(
         pcm_thrusters_supply=Boundary(
             temperature=Stamped.stamp(70), flow=Stamped.stamp(15)
@@ -107,7 +108,7 @@ def simulation_inputs():
 
 
 @fixture
-def simulation(simulation_inputs):
+def simulation(simulation_inputs: PcmSimulationInputs) -> Generator[PcmSimulation]:
     with Fmu(pcm_path) as fmu:
         yield Simulation(
             PcmSensorValues,

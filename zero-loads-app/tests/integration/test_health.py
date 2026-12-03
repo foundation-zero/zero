@@ -1,4 +1,5 @@
-from contextlib import asynccontextmanager
+from collections.abc import Callable
+from contextlib import AbstractContextManager, asynccontextmanager
 from unittest.mock import Mock
 
 from httpx import AsyncClient
@@ -32,7 +33,12 @@ def override_sessionmanager():
     return mock
 
 
-async def test_ready_db_failure(async_client: AsyncClient, override_dependency):
+async def test_ready_db_failure(
+    async_client: AsyncClient,
+    override_dependency: Callable[
+        [Callable[..., object], Callable[..., object]], AbstractContextManager[None]
+    ],
+):
     with override_dependency(get_sessionmanager, override_sessionmanager):
         response = await async_client.get("/health/ready")
         assert response.status_code == 500

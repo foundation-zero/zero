@@ -1,3 +1,4 @@
+from collections.abc import Generator
 from datetime import UTC, datetime, timedelta
 
 from pytest import fixture
@@ -30,7 +31,7 @@ type AdsorptionSimulation = Simulation[
 
 
 @fixture
-def simulation_inputs():
+def simulation_inputs() -> AdsorptionSimulationInputs:
     return AdsorptionSimulationInputs(
         adsorption_cooling_supply=TemperatureBoundary(temperature=Stamped.stamp(20.0)),
         adsorption_seawater_supply=Boundary(
@@ -57,12 +58,14 @@ def simulation_inputs():
 
 
 @fixture
-def control(simulation):
+def control(simulation: AdsorptionSimulation) -> AdsorptionControl:
     return AdsorptionControl(AdsorptionParameters(), simulation.time)
 
 
 @fixture
-def simulation(simulation_inputs):
+def simulation(
+    simulation_inputs: AdsorptionSimulationInputs,
+) -> Generator[AdsorptionSimulation]:
     with Fmu(adsorption_path) as fmu:
         yield Simulation(
             AdsorptionSensorValues,

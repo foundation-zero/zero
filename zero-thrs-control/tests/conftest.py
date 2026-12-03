@@ -76,7 +76,7 @@ def _mqtt_is_available(host: str, port: int, timeout_s: float = 0.2) -> bool:
         return False
 
 
-def pytest_runtest_setup(item):
+def pytest_runtest_setup(item: pytest.Item):
     if "mqtt" not in item.keywords:
         return
 

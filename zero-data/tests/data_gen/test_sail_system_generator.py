@@ -9,7 +9,7 @@ from zero_data.io_list.types import IOValue
 
 
 @pytest.fixture
-def generator():
+def generator() -> SailSystemGenerator:
     interval = MagicMock()
     mqtt_config = MagicMock()
     topics = MagicMock()
@@ -26,13 +26,15 @@ _CHECKS: list[tuple[str, Callable[[object], bool]]] = [
 
 
 @pytest.mark.parametrize("data_type,check", _CHECKS)
-def test_generate_random_value_simple(generator, data_type, check):
+def test_generate_random_value_simple(
+    generator: SailSystemGenerator, data_type: str, check: Callable[[object], bool]
+):
     field = IOValue(name="irrelevant", data_type=data_type)
     value = generator.generate_random_value(field)
     assert check(value)
 
 
-def test_generate_random_value_unknown_type(generator):
+def test_generate_random_value_unknown_type(generator: SailSystemGenerator):
     data_type = "not implemented"
     field = IOValue(name="irrelevant", data_type=data_type)
     with pytest.raises(KeyError) as e:
@@ -41,7 +43,7 @@ def test_generate_random_value_unknown_type(generator):
     assert e.match(f"Unknown type: {data_type}")
 
 
-def test_generate_random_value_struct(generator):
+def test_generate_random_value_struct(generator: SailSystemGenerator):
     data_type = "STRUCT<a BOOLEAN, b INTEGER>"
     field = IOValue(name="irrelevant", data_type=data_type)
     value = generator.generate_random_value(field)
@@ -52,7 +54,7 @@ def test_generate_random_value_struct(generator):
     assert isinstance(value["b"], int)
 
 
-def test_generate_random_value_nested_struct(generator):
+def test_generate_random_value_nested_struct(generator: SailSystemGenerator):
     data_type = "STRUCT<a BOOLEAN, b STRUCT<c INTEGER, d REAL>>"
     field = IOValue(name="irrelevant", data_type=data_type)
     value = generator.generate_random_value(field)

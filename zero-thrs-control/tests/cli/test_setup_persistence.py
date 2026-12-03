@@ -28,12 +28,12 @@ class _FailingSessionFactory:
     async def __aenter__(self):
         raise _connection_error()
 
-    async def __aexit__(self, *exc_info):
+    async def __aexit__(self, *exc_info: object):
         return False
 
 
 class _WorkingSession:
-    async def execute(self, *args, **kwargs):
+    async def execute(self, *args: object, **kwargs: object):
         return None
 
 
@@ -44,11 +44,13 @@ class _WorkingSessionFactory:
     async def __aenter__(self):
         return _WorkingSession()
 
-    async def __aexit__(self, *exc_info):
+    async def __aexit__(self, *exc_info: object):
         return False
 
 
-def _fake_database(session_factory) -> PostgresDatabase:
+def _fake_database(
+    session_factory: _FailingSessionFactory | _WorkingSessionFactory,
+) -> PostgresDatabase:
     database = mock.Mock(spec=PostgresDatabase)
     database.session_factory = session_factory
     return database

@@ -102,7 +102,7 @@ class CoSimulationMaster(ExitStack, FmuLike):
         }
 
     def _compile_couplings(self):
-        def _src_fmu_key(coupling):
+        def _src_fmu_key(coupling: Coupling):
             src_fmu_key = self.total_fmu_key_output_mapping.get(
                 (
                     coupling.src_component,

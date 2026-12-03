@@ -1,7 +1,9 @@
 import re
+from collections.abc import Awaitable, Callable
 from unittest.mock import patch
 
 import pytest
+from faststream.asgi import HttpHandler
 from faststream.mqtt import MQTTBroker
 from pydantic_settings import CliApp
 from zero_modbus_bridge.bridge import ModbusBridge
@@ -65,7 +67,7 @@ def test_buffer_size_covers_five_minutes():
 
 
 @pytest.fixture
-def required_env(monkeypatch: pytest.MonkeyPatch):
+def required_env(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setenv("MODBUS_HOST", "localhost")
     monkeypatch.setenv("MODBUS_PORT", "502")
     monkeypatch.setenv("MQTT_HOST", "localhost")
@@ -73,43 +75,51 @@ def required_env(monkeypatch: pytest.MonkeyPatch):
     monkeypatch.delenv("MQTT_CLIENT_ID", raising=False)
 
 
-def test_read_with_mqtt_default_client_id(required_env):
+def test_read_with_mqtt_default_client_id(required_env: None):
     cmd = ReadWithMqttCmd(_env_file=None)
     assert re.fullmatch(r"hull-temperature-[0-9a-f]{8}", cmd.mqtt_client_id)
 
 
-def test_read_with_mqtt_client_id_from_env(required_env, monkeypatch):
+def test_read_with_mqtt_client_id_from_env(
+    required_env: None, monkeypatch: pytest.MonkeyPatch
+):
     monkeypatch.setenv("MQTT_CLIENT_ID", "custom-id")
     cmd = ReadWithMqttCmd(_env_file=None)
     assert cmd.mqtt_client_id == "custom-id"
 
 
-def test_run_default_client_id(required_env):
+def test_run_default_client_id(required_env: None):
     cmd = RunCmd(_env_file=None)
     assert re.fullmatch(r"hull-temperature-[0-9a-f]{8}", cmd.mqtt_client_id)
 
 
-def test_run_client_id_from_env(required_env, monkeypatch):
+def test_run_client_id_from_env(required_env: None, monkeypatch: pytest.MonkeyPatch):
     monkeypatch.setenv("MQTT_CLIENT_ID", "custom-id")
     cmd = RunCmd(_env_file=None)
     assert cmd.mqtt_client_id == "custom-id"
 
 
-def test_stub_default_client_id(required_env):
+def test_stub_default_client_id(required_env: None):
     cmd = StubCmd(_env_file=None)
     assert re.fullmatch(r"hull-temperature-stub-[0-9a-f]{8}", cmd.mqtt_client_id)
 
 
-def test_stub_client_id_from_env(required_env, monkeypatch):
+def test_stub_client_id_from_env(required_env: None, monkeypatch: pytest.MonkeyPatch):
     monkeypatch.setenv("MQTT_CLIENT_ID", "custom-id")
     cmd = StubCmd(_env_file=None)
     assert cmd.mqtt_client_id == "custom-id"
 
 
-async def test_run_requires_the_gateway_for_health(required_env, monkeypatch):
+async def test_run_requires_the_gateway_for_health(
+    required_env: None, monkeypatch: pytest.MonkeyPatch
+):
     runs = []
 
-    async def fake_run_with_health(broker, after_startup, health):
+    async def fake_run_with_health(
+        broker: MQTTBroker,
+        after_startup: Callable[[], Awaitable[None]],
+        health: HttpHandler,
+    ) -> None:
         runs.append(after_startup)
 
     health_bridges = []

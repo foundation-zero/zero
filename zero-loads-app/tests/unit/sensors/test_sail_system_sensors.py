@@ -22,7 +22,7 @@ from loads.sensors.units import VariableMeta
 
 
 @fixture
-def message():
+def message() -> dict[str, int | bool]:
     return {
         "load": 1500,
         "relative_position": 500,
@@ -44,7 +44,7 @@ class SailSystemSensor(LoadsModel, ABC):
     max_load: Annotated[MaxLoad, Field(validation_alias="max_load")]
 
 
-def test_validate_message(message):
+def test_validate_message(message: dict[str, int | bool]):
     sensor = SailSystemSensor.model_validate(message)
     assert sensor.load == 15.0
     assert sensor.relative_position == 0.5
@@ -113,7 +113,7 @@ def test_nested_alias_uses_strictest_bounds():
     )
 
 
-def test_build_alarm_defintitions(message):
+def test_build_alarm_defintitions(message: dict[str, int | bool]):
     sensor = SailSystemSensor.model_validate(message)
     variable_definitions = _build_loads_model_variable_definitions(SailSystemSensor)
     alarm_definitions = _build_sail_system_alarm_definitions(
@@ -132,7 +132,7 @@ def test_build_alarm_defintitions(message):
     assert alarm.unit == "tonne"
 
 
-def test_technical_name_overrides_derived_variable_id(message):
+def test_technical_name_overrides_derived_variable_id(message: dict[str, int | bool]):
     class TechnicalNameSensor(LoadsModel, ABC):
         TOPIC = "test-topic"
 

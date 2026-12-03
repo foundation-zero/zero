@@ -73,6 +73,14 @@ implicit-any-attribute = "error"
 implicit-any-empty-container = "error"
 implicit-any-lambda = "error"
 implicit-any-type-argument = "error"
+implicit-any-parameter = "error"
+
+# marimo writes the notebook's cell signatures itself on every save.
+[[tool.pyrefly.sub-config]]
+matches = "notebooks/energy_report.py"
+
+[tool.pyrefly.sub-config.errors]
+implicit-any-parameter = "ignore"
 
 [tool.uv]
 default-groups = ["dev", "test"]

@@ -1,4 +1,5 @@
 import operator
+from collections.abc import Callable, Iterable
 from datetime import datetime
 from itertools import groupby as _groupby
 from typing import Any, cast, overload
@@ -12,7 +13,7 @@ from thrs.input_output.base import (
 from thrs.input_output.definitions.units import unit_for_annotation, unit_meta
 
 
-def groupby(iterable, key):
+def groupby[T](iterable: Iterable[T], key: Callable[[T], str]):
 
     data = sorted(iterable, key=key)
     return _groupby(data, key)
