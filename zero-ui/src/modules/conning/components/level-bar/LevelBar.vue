@@ -21,7 +21,7 @@ import { getLevelBarSegments } from "./level-bar.utils";
  * `reserve` shows in the reserve colours. Like the THRS field renderers, it shows `level` or else the value of the `SensorValue` around it, so a
  * placeholder source leaves it empty. `transform` turns a field's value into a level, such as watts
  * into a share of the maximum. It moves to a new level over a second. `flow` slides a sheen over the
- * fill, towards full or empty, while the level is moving that way. Name it with an `aria-label`.
+ * fill, towards full while charging and towards empty while discharging. Name it with an `aria-label`.
  */
 const props = withDefaults(
   defineProps<{
@@ -91,7 +91,7 @@ const fillStyle = computed(() => ({
       :style="fillStyle"
     >
       <div
-        v-if="props.flow"
+        v-if="props.flow === 'charging' || props.flow === 'discharging'"
         :class="[
           'level-bar-sheen',
           `level-bar-sheen--${props.orientation}`,
@@ -104,8 +104,8 @@ const fillStyle = computed(() => ({
 
 <style scoped>
 /*
- * A light band slides over the fill, clipped by it, towards full while filling and towards empty
- * while draining. It is left out for those who prefer reduced motion.
+ * A light band slides over the fill, clipped by it, towards full while charging and towards
+ * empty while discharging. It is left out for those who prefer reduced motion.
  */
 .level-bar-sheen {
   position: absolute;
@@ -130,7 +130,7 @@ const fillStyle = computed(() => ({
   --level-bar-sheen-to: translateY(-100%);
 }
 
-.level-bar-sheen--draining {
+.level-bar-sheen--discharging {
   animation-direction: reverse;
 }
 

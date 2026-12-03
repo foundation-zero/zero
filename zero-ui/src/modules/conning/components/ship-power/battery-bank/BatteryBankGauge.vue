@@ -2,7 +2,7 @@
 import { tScoped } from "@common/lib/utils";
 import { SensorValue } from "@/modules/thrapp/mimics/providers";
 import { computed } from "vue";
-import { getChargingFlow, useBatteryChargingState } from "../../energy";
+import { useBatteryChargingState } from "../../energy";
 import { LevelBar } from "../../level-bar";
 import { BATTERY_BANK_SCALES } from "./battery-bank.consts";
 import type { BatteryBankPlace } from "./battery-bank.types";
@@ -31,7 +31,7 @@ const scale = computed(() => BATTERY_BANK_SCALES[chargingState.value ?? "idle"])
       <LevelBar
         :aria-label="t('stateOfCharge')"
         :scale="scale"
-        :flow="getChargingFlow(chargingState)"
+        :flow="chargingState"
         orientation="vertical"
         size="sm"
         class="h-[62px] shadow-[inset_0_4px_4px_rgb(0_0_0/0.25)]"

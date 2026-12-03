@@ -18,7 +18,7 @@ import {
 import { PropertyLabel, PropertyLine, PropertyList, PropertyValue } from "../property-list";
 import BatteryChargingBadge from "./BatteryChargingBadge.vue";
 import { BATTERY_CAPACITY, BATTERY_RESERVE, BATTERY_SOURCES } from "./energy.consts";
-import { getChargingFlow, toChargingState } from "./energy.utils";
+import { toChargingState } from "./energy.utils";
 
 const t = tScoped("conning.energy");
 </script>
@@ -42,7 +42,7 @@ const t = tScoped("conning.energy");
             <LevelBar
               :aria-label="t('stateOfCharge')"
               :reserve="BATTERY_RESERVE"
-              :flow="getChargingFlow(toChargingState(chargingState))"
+              :flow="toChargingState(chargingState)"
             />
           </SensorValue>
         </SensorValue>

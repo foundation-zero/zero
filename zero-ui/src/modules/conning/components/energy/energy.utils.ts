@@ -1,6 +1,5 @@
 import { getFieldValue } from "@/modules/thrapp/mimics/providers";
 import { computed, type ComputedRef } from "vue";
-import type { LevelBarFlow } from "../level-bar";
 import { BATTERY_CHARGING_BADGES } from "./energy.consts";
 import type { BatteryChargingState } from "./energy.types";
 
@@ -19,11 +18,4 @@ export function toChargingState(value: unknown): BatteryChargingState | undefine
 export function useBatteryChargingState(): ComputedRef<BatteryChargingState | undefined> {
   const value = getFieldValue<unknown>();
   return computed(() => toChargingState(value.value));
-}
-
-/** Which way a battery's level moves: filling while it charges, draining while it supplies. */
-export function getChargingFlow(state: BatteryChargingState | undefined): LevelBarFlow | undefined {
-  if (state === "charging") return "filling";
-  if (state === "discharging") return "draining";
-  return undefined;
 }
