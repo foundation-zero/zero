@@ -34,7 +34,10 @@ select = ["ALL"]
 ignore = [
   "ANN",     # pyrefly strict already checks annotations
   "D",       # Docstrings where they help, not on every definition
-  "TC",      # pydantic and strawberry read annotations at runtime
+  "TC001",   # pydantic and strawberry read annotations at runtime
+  "TC002",   # pydantic and strawberry read annotations at runtime
+  "TC003",   # pydantic and strawberry read annotations at runtime
+  "TC006",   # `cast()` takes the type, not a string
   "CPY",     # No copyright headers
   "E501",    # The formatter owns line length
   "COM812",  # Conflicts with the formatter
