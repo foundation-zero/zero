@@ -1,6 +1,8 @@
 from datetime import timedelta
 from pathlib import Path
 
+import pytest
+from fmpy.fmi2 import FMU2Slave
 from pytest import approx
 
 from thrs.simulation.fmu import Fmu
@@ -35,4 +37,36 @@ def test_reentered_fmu_starts_from_the_state_of_a_fresh_one():
         ]
 
     assert other_outputs != fresh_outputs
+    assert reentered_outputs == fresh_outputs
+
+
+def test_fmu_whose_terminate_fails_is_freed_and_starts_fresh_when_reentered(
+    monkeypatch: pytest.MonkeyPatch,
+):
+    fmu = Fmu(_TEST_FMU_PATH)
+    with fmu:
+        fresh_outputs = [fmu.tick({"r": 1.0}, timedelta(seconds=1)) for _ in range(3)]
+
+    def failing_terminate(_: FMU2Slave) -> None:
+        raise RuntimeError("terminate failed")
+
+    freed: list[FMU2Slave] = []
+    free_instance = FMU2Slave.freeInstance
+
+    def recording_free_instance(instance: FMU2Slave) -> None:
+        freed.append(instance)
+        free_instance(instance)
+
+    monkeypatch.setattr(FMU2Slave, "terminate", failing_terminate)
+    monkeypatch.setattr(FMU2Slave, "freeInstance", recording_free_instance)
+    with pytest.raises(RuntimeError, match="terminate failed"), fmu:
+        fmu.tick({"r": 2.0}, timedelta(seconds=1))
+    monkeypatch.undo()
+
+    assert len(freed) == 1
+    assert fmu.solver_time == 0.0
+    with fmu:
+        reentered_outputs = [
+            fmu.tick({"r": 1.0}, timedelta(seconds=1)) for _ in range(3)
+        ]
     assert reentered_outputs == fresh_outputs
