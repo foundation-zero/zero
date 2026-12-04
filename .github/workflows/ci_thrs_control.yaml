@@ -49,12 +49,16 @@ jobs:
           just-version: "1.59.0"
 
       - name: Create .env file from secret in root for services
+        env:
+          DOTENV: ${{ secrets.ENV }}
         run: |
-          echo "${{ secrets.ENV }}" > .env
+          printf '%s\n' "$DOTENV" > .env
 
       - name: Create .env file from secret in project
+        env:
+          DOTENV: ${{ secrets.ENV_THRS }}
         run: |
-          echo "${{ secrets.ENV_THRS }}" > .env
+          printf '%s\n' "$DOTENV" > .env
         working-directory: zero-thrs-control
 
       - run: uv sync --locked

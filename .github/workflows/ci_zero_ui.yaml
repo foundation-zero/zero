@@ -80,17 +80,23 @@ jobs:
         run: pnpm test:unit --coverage.reporter=text-summary --coverage.reporter=cobertura
 
       - name: Create .env file from secret in root for services
+        env:
+          DOTENV: ${{ secrets.ENV }}
         run: |
-          echo "${{ secrets.ENV }}" > .env
+          printf '%s\n' "$DOTENV" > .env
 
       - name: Create .env file from secret in Loads project
+        env:
+          DOTENV: ${{ secrets.ENV_LOADS_APP }}
         run: |
-          echo "${{ secrets.ENV_LOADS_APP }}" > .env
+          printf '%s\n' "$DOTENV" > .env
         working-directory: zero-loads-app
 
       - name: Create .env file from secret in THRS project
+        env:
+          DOTENV: ${{ secrets.ENV_THRS }}
         run: |
-          echo "${{ secrets.ENV_THRS }}" > .env
+          printf '%s\n' "$DOTENV" > .env
         working-directory: zero-thrs-control
 
       # The MQTT GraphQL API serves the committed Specs, from ./specs and its Docker build context.

@@ -57,8 +57,10 @@ jobs:
         run: just check_spec
         working-directory: zero-hull-temperature
       - name: Create .env file from secret in root for services
+        env:
+          DOTENV: ${{ secrets.ENV }}
         run: |
-          echo "${{ secrets.ENV }}" > .env
+          printf '%s\n' "$DOTENV" > .env
       - name: Run services
         run: docker compose --profile zero up -d --quiet-pull --wait
       - name: Unit Test

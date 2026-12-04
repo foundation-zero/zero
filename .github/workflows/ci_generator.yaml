@@ -48,8 +48,10 @@ jobs:
       - run: just check_static
         working-directory: packages/py/zero-generator
       - name: Create .env file from secret in root
+        env:
+          DOTENV: ${{ secrets.ENV }}
         run: |
-          echo "${{ secrets.ENV }}" > .env
+          printf '%s\n' "$DOTENV" > .env
       - name: Run services
         run: docker compose --profile zero up -d --quiet-pull --wait vernemq
       - name: Unit Test
