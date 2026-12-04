@@ -70,9 +70,9 @@ def _register(broker: MQTTBroker, publisher: MQTTPublisher) -> None:
 class TopicPublisher(Protocol):
     """Minimal publisher contract the bridge depends on."""
 
-    async def publish(
-        self, topic: str, payload: BaseModel, read_at: datetime
-    ) -> None: ...
+    async def publish(self, topic: str, payload: BaseModel, read_at: datetime) -> None:
+        """Publish ``payload``, read at ``read_at``, on ``topic``."""
+        ...
 
 
 class MappingPublisher:

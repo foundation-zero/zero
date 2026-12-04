@@ -1,3 +1,5 @@
+"""Publishes generated values on MQTT."""
+
 import asyncio
 import logging
 from collections.abc import AsyncGenerator
@@ -12,6 +14,8 @@ logger = logging.getLogger("generator")
 
 
 class DataGenerator:
+    """Publishes generated values on their topics over one MQTT connection."""
+
     def __init__(self, mqtt_client: MqttClient) -> None:
         self._mqtt_client: MqttClient = mqtt_client
         self.config: list[GeneratorConfig] = []
@@ -21,33 +25,32 @@ class DataGenerator:
     async def init_from_settings(
         settings: Settings, identifier: str = "generator"
     ) -> AsyncGenerator[DataGenerator]:
+        """Connect to the broker in `settings`, and yield a generator that publishes there."""
         async with MqttClient(
             settings.mqtt_host, settings.mqtt_port, identifier=identifier
         ) as mqtt_client:
             yield DataGenerator(mqtt_client=mqtt_client)
 
     async def generate(self, config: list[GeneratorConfig]) -> None:
-        """
-        Asynchronously generates data for multiple topics based on the provided configuration.
+        """Publish each config's values on its topic, at its interval, until cancelled.
 
         Args:
-            config (list[GeneratorConfig]): List of GeneratorConfig objects, each containing:
-            - topic (str): The topic name.
-            - interval (int): Interval in seconds between data generations.
-            - values (dict[str, Generator]): Value definitions for the topic.
+            config: The topics to publish on, each with its interval and generator.
 
         Example:
             import generator as gen
+            from generator import GeneratorConfig
+            from generator.base import JSONGenerator
 
             config = [
                 GeneratorConfig(
                     topic="topic/test",
                     interval=10,
-                    values={
+                    generator=JSONGenerator({
                         "justanint": gen.int_(),
                         "aws": gen.float_(0, 180),
                         "pcs_mode": gen.choice(["propulsion", "idle", "regeneration"]),
-                    }
+                    }),
                 )
             ]
         """

@@ -79,7 +79,7 @@ fix = true
 select = ["ALL"]
 ignore = [
   "ANN",     # pyrefly strict already checks annotations
-  "D",       # Docstrings where they help, not on every definition
+  "D107",    # The class docstring documents `__init__`
   "TC001",   # pydantic and strawberry read annotations at runtime
   "TC002",   # pydantic and strawberry read annotations at runtime
   "TC003",   # pydantic and strawberry read annotations at runtime
@@ -95,9 +95,13 @@ ignore = [
   "TRY003",  # Exception messages are written in the raise
 ]
 
+[tool.ruff.lint.pydocstyle]
+convention = "google"
+
 [tool.ruff.lint.per-file-ignores]
 "tests/**" = [
   "S101",    # pytest asserts
+  "D1",      # Test names say what they check
 ]
 "tests/test_generator.py" = [
   "PERF401", # Background receivers fill a list the test reads while they run
@@ -105,9 +109,6 @@ ignore = [
 "src/generator/gen.py" = [
   "S311",    # random generates test data, never secrets
 ]
-
-[tool.ruff.lint.pydocstyle]
-convention = "google"
 
 [build-system]
 requires = ["hatchling>=1.26,<2", "hatch-vcs>=0.4,<1"]
