@@ -1,8 +1,8 @@
 <script setup lang="ts">
 import { getFieldValue } from "@/modules/thrapp/mimics/providers";
 import { computed, useId } from "vue";
-import { getSolarPanelOpacity, injectSolarBiminiContext } from "./solar.utils";
 import type { SolarArrayPlace } from "./solar.types";
+import { getSolarPanelOpacity, injectSolarBiminiContext } from "./solar.utils";
 
 /**
  * The panels of a solar array on its bimini, the `part` of it the array covers (all of it without

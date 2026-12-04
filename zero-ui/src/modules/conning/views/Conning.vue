@@ -252,7 +252,7 @@ const DataProvider = computed(() => (isDemo.value ? ConningDemoProvider : MockPr
         >
           <ShipPowerLabel
             v-bind="label"
-            class="text-foreground w-min -translate-x-1/2 text-center text-sm leading-3.5 font-medium"
+            class="w-min -translate-x-1/2 text-center text-sm leading-3.5 font-medium text-foreground"
           >
             {{ tShipPower(`solarArrays.${array}`) }}
           </ShipPowerLabel>

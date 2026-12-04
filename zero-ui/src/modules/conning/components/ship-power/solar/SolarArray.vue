@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed } from "vue";
-import ShipPowerLine from "../ShipPowerLine.vue";
 import type { ShipPowerPoint } from "../ship-power.types";
+import ShipPowerLine from "../ShipPowerLine.vue";
 import { SOLAR_ICON as icon } from "./solar.consts";
 import type { SolarArrayPlace } from "./solar.types";
 

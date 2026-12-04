@@ -3,11 +3,11 @@ import { mount } from "@vue/test-utils";
 import { describe, expect, test } from "vitest";
 import { h } from "vue";
 import { toSvgPoints } from "../ship-power.utils";
+import { SOLAR_ARRAYS, SOLAR_BIMINIS, SOLAR_PANEL_OPACITY } from "./solar.consts";
+import { getSolarPanelOpacity } from "./solar.utils";
 import SolarArray from "./SolarArray.vue";
 import SolarArrayPanels from "./SolarArrayPanels.vue";
 import SolarBimini from "./SolarBimini.vue";
-import { SOLAR_ARRAYS, SOLAR_BIMINIS, SOLAR_PANEL_OPACITY } from "./solar.consts";
-import { getSolarPanelOpacity } from "./solar.utils";
 
 const [owners, main] = SOLAR_BIMINIS;
 const [, aft] = SOLAR_ARRAYS;

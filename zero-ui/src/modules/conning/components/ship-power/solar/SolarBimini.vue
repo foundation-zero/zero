@@ -41,7 +41,7 @@ provideSolarBiminiContext({
         :d="panel.heat.path"
         :stroke-width="panel.heat.width"
         opacity="0.5"
-        class="stroke-flows-heat-medium fill-none"
+        class="fill-none stroke-flows-heat-medium"
       />
       <g
         :stroke-width="panel.cells.width"
@@ -70,7 +70,7 @@ provideSolarBiminiContext({
     <path
       :d="props.path"
       stroke-width="0.972744"
-      class="stroke-brand fill-none"
+      class="fill-none stroke-brand"
     />
   </g>
 </template>
