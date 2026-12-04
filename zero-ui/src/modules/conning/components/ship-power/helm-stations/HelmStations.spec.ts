@@ -10,7 +10,7 @@ const mountStations = (inCommand: unknown) =>
 const lit = (inCommand: unknown) =>
   mountStations(inCommand)
     .findAll("[data-station]")
-    .filter((helm) => helm.attributes("data-in-command") === "true")
+    .filter((helm) => helm.classes().includes("fill-attention"))
     .map((helm) => helm.attributes("data-station"));
 
 describe("HelmStations", () => {
@@ -24,6 +24,13 @@ describe("HelmStations", () => {
 
   test.each(["port", "starboard"])("lights the %s helm while it is in command", (station) => {
     expect(lit(station)).toEqual([station]);
+  });
+
+  test("draws a helm that isn't in command in the brand colour only", () => {
+    const starboard = mountStations("port").get("[data-station=starboard]");
+
+    expect(starboard.classes()).toEqual(expect.arrayContaining(["fill-brand", "stroke-brand"]));
+    expect(starboard.classes()).not.toContain("fill-attention");
   });
 
   test.each([undefined, "bridge"])("lights neither helm while the station is %s", (inCommand) => {

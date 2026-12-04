@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { cn } from "@common/lib/utils";
 import { getFieldValue } from "@/modules/thrapp/mimics/providers";
 import { HELM_STATIONS as stations } from "./helm-stations.consts";
 
@@ -24,9 +25,12 @@ const inCommand = getFieldValue<unknown>();
       :key="station"
       :transform="`translate(${x} ${y}) rotate(-90)`"
       :data-station="station"
-      :data-in-command="inCommand === station"
       :stroke-width="stations.helm.width"
-      class="fill-brand stroke-brand data-[in-command=true]:fill-attention data-[in-command=true]:stroke-attention"
+      :class="
+        cn('fill-brand stroke-brand', {
+          'fill-attention stroke-attention': inCommand === station,
+        })
+      "
     >
       <path
         :d="stations.helm.rim"
