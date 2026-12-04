@@ -4,6 +4,7 @@ import socket
 from unittest.mock import AsyncMock, MagicMock
 
 import pytest
+import uvicorn
 from faststream.asgi import HttpHandler, make_ping_asgi
 from faststream.asgi.types import Message, Scope
 from faststream.mqtt import ReconnectConfig
@@ -88,6 +89,17 @@ async def test_serves_both_probes_while_the_broker_is_unreachable(
     async def after_startup() -> None:
         raise AssertionError("ran without a broker")
 
+    # Stop uvicorn the way a SIGTERM does, so it closes its socket; cancelling its
+    # task would leave the socket open. FastStream's own exit() doesn't reach it.
+    uvicorn_servers: list[uvicorn.Server] = []
+
+    class RecordedServer(uvicorn.Server):
+        def __init__(self, config: uvicorn.Config) -> None:
+            super().__init__(config)
+            uvicorn_servers.append(self)
+
+    monkeypatch.setattr(uvicorn, "Server", RecordedServer)
+
     server = asyncio.create_task(
         run_with_health(broker, after_startup, make_ping_asgi(broker, timeout=1.0))
     )
@@ -102,6 +114,12 @@ async def test_serves_both_probes_while_the_broker_is_unreachable(
         else:
             pytest.fail("/health never came up")
     finally:
-        server.cancel()
+        for uvicorn_server in uvicorn_servers:
+            uvicorn_server.should_exit = True
+        # If uvicorn never started or doesn't stop, cancel it, so the test reports
+        # its own failure rather than a timeout.
+        _, still_running = await asyncio.wait({server}, timeout=5)
+        for task in still_running:
+            task.cancel()
         with contextlib.suppress(asyncio.CancelledError):
             await server
