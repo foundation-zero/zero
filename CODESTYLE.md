@@ -137,13 +137,14 @@ stock_ms = 20 # Unclear between milliseconds and MicroSoft
   )
   ```
 - Use `Annotated` for Pydantic fields that need extra metadata.
-- Type-check with [pyrefly](https://pyrefly.org) at its default preset: `pyrefly~=<version>`
+- Type-check with [pyrefly](https://pyrefly.org) at its strict preset: `pyrefly~=<version>`
   in the `dev` group and a `[tool.pyrefly]` section in `pyproject.toml` that checks the whole
-  project:
+  project, with any further rules in its `[tool.pyrefly.errors]`:
   ```toml
   [tool.pyrefly]
   project-includes = ["**/*.py*", "**/*.ipynb"]
   type-ignore-unknown-tag-behavior = "no-effect"
+  preset = "strict"
   ```
 - Silence an error you can't fix with `# pyrefly: ignore[<kind>]` on its line, naming the
   error kind (e.g. `# pyrefly: ignore[bad-argument-type]`).
