@@ -110,6 +110,7 @@ def build_rows(topics: Sequence[ModbusTopic[BaseModel]]) -> list[FieldRow]:
 
 
 def human_value(handler: MultiUnitDataHandler, row: FieldRow) -> float:
+    """The row's register value, scaled."""
     if row.data_type == "float32":
         return handler.read_float(row.unit_id, row.address) * row.scale_factor
     raw = handler.read_register(row.unit_id, row.address)
@@ -120,12 +121,14 @@ def human_value(handler: MultiUnitDataHandler, row: FieldRow) -> float:
 def format_value(
     value: float, data_type: EditableDataType, scale_factor: float = 1.0
 ) -> str:
+    """Show a value with the decimals its scale factor gives; float32 to 6 significant digits."""
     if data_type == "float32":
         return f"{value:g}"
     return f"{value:.{scale_decimals(scale_factor)}f}"
 
 
 def write_value(handler: MultiUnitDataHandler, row: FieldRow, text: str) -> None:
+    """Write a typed-in value to the row's register, unscaled; integers are clamped to their type."""
     value = float(text) / row.scale_factor
     if row.data_type == "float32":
         handler.set_float(row.unit_id, row.address, value)
@@ -166,9 +169,11 @@ class EditScreen(ModalScreen[str | None]):
         yield Input(value=self._current, id="value")
 
     def on_mount(self) -> None:
+        """Focus the input."""
         self.query_one(Input).focus()
 
     def on_input_submitted(self, event: Input.Submitted) -> None:
+        """Close the dialog with the typed value."""
         self.dismiss(event.value)
 
 
@@ -210,6 +215,7 @@ class StubTui(App[None]):
         yield Footer()
 
     def on_mount(self) -> None:
+        """Add each tab's columns and rows."""
         for index, _tab in enumerate(self._tabs):
             table = self._table(index)
             table.cursor_type = "row"
@@ -281,14 +287,17 @@ class StubTui(App[None]):
         self._render_tab(index)
 
     def action_focus_filter(self) -> None:
+        """Focus the filter."""
         self.query_one("#filter", Input).focus()
 
     def on_input_changed(self, event: Input.Changed) -> None:
+        """Show only the rows that match the filter."""
         if event.input.id == "filter":
             self._filter = event.value
             self._render_tab(self._active_index())
 
     def on_data_table_row_selected(self, event: DataTable.RowSelected) -> None:
+        """Edit the selected row's value."""
         if event.row_key.value is None:
             return
         index = self._active_index()

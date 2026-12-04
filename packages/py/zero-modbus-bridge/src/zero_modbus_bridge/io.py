@@ -159,6 +159,7 @@ def extract_modbus_fields(model: type[BaseModel]) -> dict[str, ModbusField]:
 
 
 def apply_modbus_field(raw: RawModbusValue, field: ModbusField) -> RawModbusValue:
+    """Scale a raw value by ``field``; ``None`` when the field's validator rejects it."""
     if raw is None:
         return None
     if field.validator is not None and not field.validator(raw):

@@ -47,13 +47,15 @@ class ModbusBridge:
         buffer_size: int,
         writer: ModbusWriter | None = None,
     ):
-        """``writer`` executes commands; it may share the reader's client, as all
-        Modbus I/O runs on one thread.
+        """``writer`` executes commands, and may share the reader's client.
+
+        Sharing is safe, as all Modbus I/O runs on one thread.
 
         ``buffer_size`` bounds the in-memory queue of readings whose publish
         failed with a transient broker error (see ``TRANSIENT_PUBLISH_ERRORS``).
         They are replayed in order, with their original read time, once the
-        broker accepts again; when the queue is full the oldest is dropped."""
+        broker accepts again; when the queue is full the oldest is dropped.
+        """
         if buffer_size <= 0:
             raise ValueError("buffer_size must be > 0")
         self._buffer_size = buffer_size
@@ -97,6 +99,7 @@ class ModbusBridge:
         *,
         buffer_size: int,
     ) -> ModbusBridge:
+        """Bridge reading and writing the gateway in ``modbus_settings``, publishing on ``broker``."""
         client = modbus_settings.modbus_client()
         publisher = MqttPublisher(broker, topics)
         return ModbusBridge(
@@ -160,6 +163,7 @@ class ModbusBridge:
             logger.error("Command on %s not applied: %s", command.topic, exc)
 
     async def run(self) -> None:
+        """Probe every ``probe_interval`` seconds until cancelled."""
         loop = asyncio.get_running_loop()
         next_probe_at = loop.time()
         try:
@@ -173,6 +177,7 @@ class ModbusBridge:
             self._modbus_thread.shutdown(wait=False, cancel_futures=True)
 
     async def run_once(self) -> None:
+        """Read every topic once and publish it, after replaying the backlog."""
         readings = await self._probe()
         if readings:
             self._last_read_at = time.monotonic()
@@ -205,7 +210,8 @@ class ModbusBridge:
     async def _flush(self) -> bool:
         """Publish buffered readings oldest first; stop at the first failure.
 
-        Returns whether the buffer was drained."""
+        Returns whether the buffer was drained.
+        """
         replayed = 0
         while self._buffer:
             topic_name, payload, read_at = self._buffer[0]

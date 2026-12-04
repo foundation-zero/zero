@@ -1,3 +1,5 @@
+"""A Modbus server that serves the registers of the bridge's topics, for tests and local runs."""
+
 import logging
 import time
 from collections.abc import Sequence
@@ -47,6 +49,8 @@ def _iter_fields(
 
 
 class MultiUnitDataHandler(DataHandler):
+    """Registers and coils for every unit the topics name, starting at their defaults."""
+
     def __init__(
         self,
         data: Sequence[ModbusTopic[BaseModel]],
@@ -202,6 +206,8 @@ class MultiUnitDataHandler(DataHandler):
 
 
 class Stub:
+    """Modbus servers that serve their topics until the process stops."""
+
     def __init__(self, modbus_servers: list[ModbusServer]):
         self.servers = modbus_servers
 
@@ -212,6 +218,7 @@ class Stub:
         default_value: int = 0,
         float_default: float | None = None,
     ) -> Stub:
+        """One server on the address in ``modbus_settings``."""
         return Stub.from_topic_groups(
             [(modbus_data, modbus_settings.modbus_port)],
             bind_host=modbus_settings.modbus_host,
@@ -246,6 +253,7 @@ class Stub:
         return Stub(servers)
 
     def run(self) -> None:
+        """Start every server and block."""
         for server in self.servers:
             server.start()
         while True:
