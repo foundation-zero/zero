@@ -25,7 +25,10 @@ jobs:
     permissions:
       contents: "read"
       id-token: "write"
-    secrets: inherit
+    secrets:
+      GCP_COMMON_PROJECT_ID: ${{ secrets.GCP_COMMON_PROJECT_ID }}
+      GCP_COMMON_WORKLOAD_IDENTITY_PROVIDER: ${{ secrets.GCP_COMMON_WORKLOAD_IDENTITY_PROVIDER }}
+      GCP_COMMON_SERVICE_ACCOUNT: ${{ secrets.GCP_COMMON_SERVICE_ACCOUNT }}
     with:
       image: "hasura-graphql-engine"
       context: "hasura"
@@ -38,7 +41,10 @@ jobs:
     permissions:
       contents: "read"
       id-token: "write"
-    secrets: inherit
+    secrets:
+      GCP_COMMON_PROJECT_ID: ${{ secrets.GCP_COMMON_PROJECT_ID }}
+      GCP_COMMON_WORKLOAD_IDENTITY_PROVIDER: ${{ secrets.GCP_COMMON_WORKLOAD_IDENTITY_PROVIDER }}
+      GCP_COMMON_SERVICE_ACCOUNT: ${{ secrets.GCP_COMMON_SERVICE_ACCOUNT }}
     with:
       helm_chart: "hasura/charts"
       version_updates: '[{"file": "hasura/charts/values.yaml", "path": ".hasura-enterprise-stack.graphql-engine.image.tag"}]'

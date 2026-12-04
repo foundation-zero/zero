@@ -29,6 +29,13 @@ on:
         description: "Also tag the image latest when built for a published release"
         type: boolean
         default: false
+    secrets:
+      GCP_COMMON_PROJECT_ID:
+        required: false
+      GCP_COMMON_WORKLOAD_IDENTITY_PROVIDER:
+        required: false
+      GCP_COMMON_SERVICE_ACCOUNT:
+        required: false
 env:
   IMAGE: "europe-west1-docker.pkg.dev/common-449414/common/${{ inputs.image }}"
   CACHE: "europe-west1-docker.pkg.dev/common-449414/buildcache/${{ inputs.image }}:main"

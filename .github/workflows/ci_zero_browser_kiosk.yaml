@@ -25,7 +25,10 @@ jobs:
     permissions:
       contents: "read"
       id-token: "write"
-    secrets: inherit
+    secrets:
+      GCP_COMMON_PROJECT_ID: ${{ secrets.GCP_COMMON_PROJECT_ID }}
+      GCP_COMMON_WORKLOAD_IDENTITY_PROVIDER: ${{ secrets.GCP_COMMON_WORKLOAD_IDENTITY_PROVIDER }}
+      GCP_COMMON_SERVICE_ACCOUNT: ${{ secrets.GCP_COMMON_SERVICE_ACCOUNT }}
     with:
       image: "zero-browser-kiosk"
       context: "zero-browser-kiosk"
@@ -36,6 +39,9 @@ jobs:
     permissions:
       contents: "read"
       id-token: "write"
-    secrets: inherit
+    secrets:
+      GCP_COMMON_PROJECT_ID: ${{ secrets.GCP_COMMON_PROJECT_ID }}
+      GCP_COMMON_WORKLOAD_IDENTITY_PROVIDER: ${{ secrets.GCP_COMMON_WORKLOAD_IDENTITY_PROVIDER }}
+      GCP_COMMON_SERVICE_ACCOUNT: ${{ secrets.GCP_COMMON_SERVICE_ACCOUNT }}
     with:
       helm_chart: "zero-browser-kiosk/charts"

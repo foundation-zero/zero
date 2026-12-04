@@ -9,6 +9,13 @@ on:
         description: "Optional JSON array of objects with file and path keys to update with the release version"
         type: string
         required: false
+    secrets:
+      GCP_COMMON_PROJECT_ID:
+        required: false
+      GCP_COMMON_WORKLOAD_IDENTITY_PROVIDER:
+        required: false
+      GCP_COMMON_SERVICE_ACCOUNT:
+        required: false
 
 permissions: {}
 
