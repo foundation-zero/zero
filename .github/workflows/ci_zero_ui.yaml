@@ -37,6 +37,8 @@ concurrency:
   group: ${{ github.workflow }}-${{ github.event_name == 'pull_request' && github.ref || github.run_id }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
+permissions: {}
+
 jobs:
   test:
     runs-on: ubuntu-latest
@@ -46,8 +48,11 @@ jobs:
 
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
 
       - uses: pnpm/setup@731dfb6463bbd11c11fd0ee11fe00ed0e36d48a1 # v3
+        # zizmor: ignore[cache-poisoning] only this test job uses the cache; the Cloudflare build turns it off.
         with:
           working-directory: zero-ui
           runtime: node@24
@@ -63,6 +68,8 @@ jobs:
         run: pnpm typecheck
 
       - uses: extractions/setup-just@53165ef7e734c5c07cb06b3c8e7b647c5aa16db3 # v4
+        with:
+          just-version: "1.59.0"
 
       - name: Check thrapp's generated files are up to date
         working-directory: zero-ui
@@ -73,17 +80,23 @@ jobs:
         run: pnpm test:unit --coverage.reporter=text-summary --coverage.reporter=cobertura
 
       - name: Create .env file from secret in root for services
+        env:
+          DOTENV: ${{ secrets.ENV }}
         run: |
-          echo "${{ secrets.ENV }}" > .env
+          printf '%s\n' "$DOTENV" > .env
 
       - name: Create .env file from secret in Loads project
+        env:
+          DOTENV: ${{ secrets.ENV_LOADS_APP }}
         run: |
-          echo "${{ secrets.ENV_LOADS_APP }}" > .env
+          printf '%s\n' "$DOTENV" > .env
         working-directory: zero-loads-app
 
       - name: Create .env file from secret in THRS project
+        env:
+          DOTENV: ${{ secrets.ENV_THRS }}
         run: |
-          echo "${{ secrets.ENV_THRS }}" > .env
+          printf '%s\n' "$DOTENV" > .env
         working-directory: zero-thrs-control
 
       # The MQTT GraphQL API serves the committed Specs, from ./specs and its Docker build context.
@@ -175,6 +188,7 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
+          persist-credentials: false
           fetch-depth: "0"
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
@@ -191,7 +205,10 @@ jobs:
     permissions:
       contents: "read"
       id-token: "write"
-    secrets: inherit
+    secrets:
+      GCP_COMMON_PROJECT_ID: ${{ secrets.GCP_COMMON_PROJECT_ID }}
+      GCP_COMMON_WORKLOAD_IDENTITY_PROVIDER: ${{ secrets.GCP_COMMON_WORKLOAD_IDENTITY_PROVIDER }}
+      GCP_COMMON_SERVICE_ACCOUNT: ${{ secrets.GCP_COMMON_SERVICE_ACCOUNT }}
     with:
       image: "zero-ui"
       context: "zero-ui"
@@ -205,12 +222,13 @@ jobs:
       deployments: "write"
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
       - uses: pnpm/setup@731dfb6463bbd11c11fd0ee11fe00ed0e36d48a1 # v3
         with:
           working-directory: zero-ui
           runtime: node@24
-          cache: true
-          cache-dependency-path: zero-ui/pnpm-lock.yaml
+          cache: false
       - name: Build
         run: pnpm build
         working-directory: zero-ui
@@ -245,6 +263,9 @@ jobs:
     permissions:
       contents: "read"
       id-token: "write"
-    secrets: inherit
+    secrets:
+      GCP_COMMON_PROJECT_ID: ${{ secrets.GCP_COMMON_PROJECT_ID }}
+      GCP_COMMON_WORKLOAD_IDENTITY_PROVIDER: ${{ secrets.GCP_COMMON_WORKLOAD_IDENTITY_PROVIDER }}
+      GCP_COMMON_SERVICE_ACCOUNT: ${{ secrets.GCP_COMMON_SERVICE_ACCOUNT }}
     with:
       helm_chart: "zero-ui/charts"

@@ -21,22 +21,30 @@ concurrency:
   group: ${{ github.workflow }}-${{ github.event_name == 'pull_request' && github.ref || github.run_id }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
+permissions: {}
+
 jobs:
   test:
     timeout-minutes: 10
     runs-on: ubuntu-latest
+    permissions:
+      contents: "read"
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
+          persist-credentials: false
           fetch-depth: "0"
 
       # Toolchain and components come from zero-fiber-optics/rust-toolchain.toml.
       - name: Set up Rust
         uses: actions-rust-lang/setup-rust-toolchain@a188e68d0fd2bd36ad51dccb2b07ba6e75105f30 # v2
+        # zizmor: ignore[cache-poisoning] only this test job uses the cache; the image is built in job_docker_push without it.
         with:
           rust-src-dir: zero-fiber-optics
 
       - uses: extractions/setup-just@53165ef7e734c5c07cb06b3c8e7b647c5aa16db3 # v4
+        with:
+          just-version: "1.59.0"
       - uses: taiki-e/install-action@b581dad4aab2de49d9f6c9a8dfadeeef765c8960 # v2.90.13
         with:
           tool: cargo-llvm-cov
@@ -65,6 +73,7 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
+          persist-credentials: false
           fetch-depth: "0"
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
@@ -81,7 +90,10 @@ jobs:
     permissions:
       contents: "read"
       id-token: "write"
-    secrets: inherit
+    secrets:
+      GCP_COMMON_PROJECT_ID: ${{ secrets.GCP_COMMON_PROJECT_ID }}
+      GCP_COMMON_WORKLOAD_IDENTITY_PROVIDER: ${{ secrets.GCP_COMMON_WORKLOAD_IDENTITY_PROVIDER }}
+      GCP_COMMON_SERVICE_ACCOUNT: ${{ secrets.GCP_COMMON_SERVICE_ACCOUNT }}
     with:
       image: "zero-fiber-optics"
       context: "."
@@ -93,6 +105,9 @@ jobs:
     permissions:
       contents: "read"
       id-token: "write"
-    secrets: inherit
+    secrets:
+      GCP_COMMON_PROJECT_ID: ${{ secrets.GCP_COMMON_PROJECT_ID }}
+      GCP_COMMON_WORKLOAD_IDENTITY_PROVIDER: ${{ secrets.GCP_COMMON_WORKLOAD_IDENTITY_PROVIDER }}
+      GCP_COMMON_SERVICE_ACCOUNT: ${{ secrets.GCP_COMMON_SERVICE_ACCOUNT }}
     with:
       helm_chart: "zero-fiber-optics/charts"

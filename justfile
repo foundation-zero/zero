@@ -1,5 +1,10 @@
 set shell := ["bash", "-euo", "pipefail", "-c"]
 
+# renovate: datasource=pypi depName=actionlint-py
+actionlint_version := "1.7.12.25"
+# renovate: datasource=pypi depName=zizmor
+zizmor_version := "1.33.1"
+
 # Generate the AsyncAPI specs of all services into ./specs, continuing past a failing service
 generate_specs:
     #!/usr/bin/env bash
@@ -74,3 +79,11 @@ test:
 
 check:
     @just run-all check
+
+# Run every repository-wide lint (those outside the services)
+lint_repo: lint_workflows
+
+# Lint the GitHub workflows and actions: actionlint for errors, zizmor for security findings
+lint_workflows:
+    uvx --from actionlint-py=={{ actionlint_version }} actionlint
+    uvx zizmor@{{ zizmor_version }} --min-severity medium .github
