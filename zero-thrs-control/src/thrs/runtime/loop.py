@@ -27,13 +27,13 @@ class Request:
 
 
 class Loop(Protocol):
-    async def loop(self, runner: Runner): ...
+    async def loop(self, runner: Runner) -> None: ...
 
 
 class RealtimeLoop(Loop):
     """Ticks a runner at realtime speed."""
 
-    async def loop(self, runner: Runner):
+    async def loop(self, runner: Runner) -> None:
         logger.debug("Loop started")
 
         sleep_duration = 1
@@ -57,7 +57,7 @@ class ControllableLoop(Loop):
         tick_duration: timedelta,
         time_fn: Callable[[], datetime],
         directive_handling: DirectiveHandling,
-    ):
+    ) -> None:
         self._requests = Queue[Request]()
         self._tick_duration = tick_duration
         self._time_fn = time_fn
@@ -65,7 +65,7 @@ class ControllableLoop(Loop):
         self._directive_handling = directive_handling
         directive_handling.register(self)
 
-    async def loop(self, runner: Runner):
+    async def loop(self, runner: Runner) -> None:
         logger.debug("Loop started")
 
         while True:
@@ -99,19 +99,19 @@ class ControllableLoop(Loop):
     def _reached(self, target: datetime | None) -> bool:
         return target is not None and self._time_fn() >= target
 
-    async def _tick_running(self, runner: Runner):
+    async def _tick_running(self, runner: Runner) -> None:
         await runner.tick()
         await self._send_status("running")
 
-    async def _send_status(self, status: SimulationStatus):
+    async def _send_status(self, status: SimulationStatus) -> None:
         await self._directive_handling.send_status(self, status)
 
-    def request(self, request: Request):
+    def request(self, request: Request) -> None:
         logger.debug("Loop request: %s", request)
         self._requests.put_nowait(request)
 
-    async def play(self):
+    async def play(self) -> None:
         self.request(Request("running", 1.0, None))
 
-    async def clear_previous(self):
+    async def clear_previous(self) -> None:
         await self._directive_handling.clear_previous()

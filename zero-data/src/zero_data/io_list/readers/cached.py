@@ -24,7 +24,7 @@ class CachedReader(ReaderBase):
     underlying reader is only invoked again when a source file changes.
     """
 
-    def __init__(self, reader: ReaderBase, cache_dir: Path):
+    def __init__(self, reader: ReaderBase, cache_dir: Path) -> None:
         self._reader = reader
         self._cache_dir = cache_dir
 

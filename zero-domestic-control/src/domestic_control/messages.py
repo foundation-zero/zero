@@ -22,7 +22,7 @@ class TopicMessageMixin:
 
     @model_validator(mode="before")
     @classmethod
-    def _id_from_context(cls, values: Any, info: ValidationInfo):
+    def _id_from_context(cls, values: Any, info: ValidationInfo) -> Any:
         if "id" not in values and isinstance(info.context, dict):
             values["id"] = info.context.get("id")
         return values

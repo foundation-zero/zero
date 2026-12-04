@@ -239,17 +239,17 @@ class ComponentMeta(ValveMeta):
 
 
 @_factory(BaseMeta)
-def computed_meta(**kwargs: Any):
+def computed_meta(**kwargs: Any) -> dict[str, Any]:
     return ComponentMeta(**kwargs).model_dump()
 
 
 @_factory(BaseMeta)
-def component_meta(**kwargs: Any):
+def component_meta(**kwargs: Any) -> Any:
     return Field(json_schema_extra=computed_meta(**kwargs))
 
 
 @_factory(ValveMeta)
-def valve_meta(**kwargs: Any):
+def valve_meta(**kwargs: Any) -> Any:
     return Field(json_schema_extra=computed_meta(**kwargs))
 
 
@@ -287,7 +287,7 @@ class FieldMeta(BaseModel):
     initial_value: Any | None = None
 
 
-def field_meta(*args: Any, **kwargs: Any):
+def field_meta(*args: Any, **kwargs: Any) -> Any:
     return Field(
         json_schema_extra=FieldMeta(*args, **kwargs).model_dump(exclude_none=True)
     )

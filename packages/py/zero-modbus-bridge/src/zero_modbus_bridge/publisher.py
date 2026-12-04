@@ -88,7 +88,7 @@ class MappingPublisher:
         self,
         inner: "TopicPublisher",
         mapper: Any,
-    ):
+    ) -> None:
         self._inner = inner
         self._mapper = mapper
         self._mappers: dict[str, Any] | None = (
@@ -118,7 +118,7 @@ class MqttPublisher:
         topics: Sequence[ModbusTopic[BaseModel]],
         *,
         schemas: dict[str, type[BaseModel]] | None = None,
-    ):
+    ) -> None:
         self._publishers = self.register_publishers(broker, topics, schemas)
 
     @staticmethod
@@ -166,7 +166,7 @@ class ParametrizedPublisherSpecification(MQTTPublisherSpecification):
         _outer_config: "MQTTBrokerConfig",
         specification_config: MQTTPublisherSpecificationConfig,
         wildcard_topic: str,
-    ):
+    ) -> None:
         super().__init__(
             _outer_config=_outer_config, specification_config=specification_config
         )
@@ -212,7 +212,7 @@ class ParametrizedMQTTPublisher(MQTTPublisher):
         retain: bool = False,
         description: str | None = None,
         schema: type[BaseModel] | None = None,
-    ):
+    ) -> None:
         names = re.findall(r"\{([^{}]+)\}", template)
         if set(names) != set(parameters):
             raise ValueError(

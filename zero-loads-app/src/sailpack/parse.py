@@ -86,7 +86,7 @@ def extract_notes(soup: BeautifulSoup) -> pl.DataFrame:
     return pl.DataFrame(result).with_columns(pl.lit("NOTES").alias("table_description"))
 
 
-def expand_header(header: list[Tag]):
+def expand_header(header: list[Tag]) -> list[str]:
     expanded_header = []
     for th in header:
         expanded_header.extend(

@@ -31,7 +31,7 @@ class Switching[
         ],
         parameters: ControlParameters,
         name: str,
-    ):
+    ) -> None:
         """Builds a fresh automatic control from the current parameters each time
         automatic control engages; the manual values start at its initial values,
         until they are set from the first actuated values."""
@@ -103,10 +103,10 @@ class Switching[
         controller_state.manual_values = self.manual_controls
         return controller_state
 
-    def switch_mode(self, mode: AutomationMode):
+    def switch_mode(self, mode: AutomationMode) -> None:
         self._mode = mode.mode
 
-    def update_parameters(self, parameters: ControlParameters):
+    def update_parameters(self, parameters: ControlParameters) -> None:
         self._parameters = parameters
         self._automatic_control.update_parameters(parameters)
 
@@ -114,5 +114,5 @@ class Switching[
     def manual_controls(self) -> ControlValues:
         return self._manual_controls
 
-    def update_manual_controls(self, values: ControlValues):
+    def update_manual_controls(self, values: ControlValues) -> None:
         self._manual_controls = values

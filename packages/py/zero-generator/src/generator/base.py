@@ -15,10 +15,10 @@ class JSONGenerator(Generator[str]):
     Produces JSON values
     """
 
-    def __init__(self, values: dict[str, Generator[object]]):
+    def __init__(self, values: dict[str, Generator[object]]) -> None:
         self.values = values
 
-    def gen(self):
+    def gen(self) -> str:
         return json.dumps(
             {field: generator.gen() for field, generator in self.values.items()}
         )

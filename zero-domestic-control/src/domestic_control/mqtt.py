@@ -18,7 +18,7 @@ from domestic_control.messages import (
 type OutgoingMessage = Message | Model
 
 
-async def send_message(mqtt: Client, message: OutgoingMessage):
+async def send_message(mqtt: Client, message: OutgoingMessage) -> None:
     exclude = {"id"} if ":id" in message.TOPIC else set()
     payload = message.model_dump_json(exclude_none=True, exclude=exclude)
     topic = message.TOPIC.replace(":id", message.id)
@@ -28,37 +28,39 @@ async def send_message(mqtt: Client, message: OutgoingMessage):
 class DataCollection:
     """MQTT interface for data collection"""
 
-    def __init__(self, mqtt: Client):
+    def __init__(self, mqtt: Client) -> None:
         self._mqtt = mqtt
 
-    async def send(self, message: OutgoingMessage):
+    async def send(self, message: OutgoingMessage) -> None:
         await send_message(self._mqtt, message)
 
-    async def send_amplifier(self, amplifier: Amplifier):
+    async def send_amplifier(self, amplifier: Amplifier) -> None:
         await self.send(amplifier)
 
-    async def send_blind(self, blind: Blind):
+    async def send_blind(self, blind: Blind) -> None:
         await self.send(blind)
 
-    async def send_lighting_group(self, lighting_group: LightingGroup):
+    async def send_lighting_group(self, lighting_group: LightingGroup) -> None:
         await self.send(lighting_group)
 
 
 class ControlSend:
     """The sender of commands to the control system"""
 
-    def __init__(self, mqtt: Client):
+    def __init__(self, mqtt: Client) -> None:
         self._mqtt = mqtt
 
-    async def send_room_temperature_setpoint(self, room: str, temperature: float):
+    async def send_room_temperature_setpoint(
+        self, room: str, temperature: float
+    ) -> None:
         await send_message(
             self._mqtt, RoomTemperatureSetpoint(id=room, temperature=temperature)
         )
 
-    async def send_room_humidity_setpoint(self, room: str, humidity: float):
+    async def send_room_humidity_setpoint(self, room: str, humidity: float) -> None:
         await send_message(self._mqtt, RoomHumiditySetpoint(id=room, humidity=humidity))
 
-    async def send_room_co2_setpoint(self, room: str, co2: float):
+    async def send_room_co2_setpoint(self, room: str, co2: float) -> None:
         await send_message(self._mqtt, RoomCo2Setpoint(id=room, co2=co2))
 
 
@@ -73,10 +75,10 @@ _CONTROL_LISTEN_MESSAGE: list[type[ControlMessages]] = [
 class ControlReceive:
     """The receiver of commands sent to the control system"""
 
-    def __init__(self, mqtt: Client):
+    def __init__(self, mqtt: Client) -> None:
         self._mqtt = mqtt
 
-    async def listen(self):
+    async def listen(self) -> None:
         for topic in _CONTROL_LISTEN_MESSAGE:
             logging.debug(f"listening to {topic.wildcard().value}")
             await self._mqtt.subscribe(topic.wildcard().value, qos=1)

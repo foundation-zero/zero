@@ -15,7 +15,7 @@ _GENERATORS: dict[Source, type] = {
 }
 
 
-def generate_vector(cache_dir: Path | None = None):
+def generate_vector(cache_dir: Path | None = None) -> None:
     """Generate vector resources for all IO lists."""
     vector_path = Path("../vector/")
 

@@ -45,7 +45,7 @@ class MultiUnitDataHandler(DataHandler):
         data: Sequence[ModbusTopic[BaseModel]],
         default_value: int = 0,
         float_default: float | None = None,
-    ):
+    ) -> None:
         super().__init__()
         self.data: dict[int, dict[int, int]] = {}
         self._float_registers: dict[int, dict[int, list[int]]] = {}
@@ -118,7 +118,9 @@ class MultiUnitDataHandler(DataHandler):
         self.data[unit_id][address + 1] = high
 
     @override
-    def read_h_regs(self, address: int, count: int, srv_info: ModbusServer.ServerInfo):
+    def read_h_regs(
+        self, address: int, count: int, srv_info: ModbusServer.ServerInfo
+    ) -> DataHandler.Return:
         unit_id = srv_info.recv_frame.mbap.unit_id
         if unit_id not in self.data:
             logging.warning("Unit ID %s not found", unit_id)
@@ -149,7 +151,7 @@ class MultiUnitDataHandler(DataHandler):
     @override
     def write_h_regs(
         self, address: int, words_l: list[int], srv_info: ModbusServer.ServerInfo
-    ):
+    ) -> DataHandler.Return:
         """Store written registers of a known unit, also ones no topic reads.
 
         Commands often write registers (selection, set points) that are only
@@ -169,7 +171,9 @@ class MultiUnitDataHandler(DataHandler):
         return DataHandler.Return(EXP_NONE)
 
     @override
-    def read_coils(self, address: int, count: int, srv_info: ModbusServer.ServerInfo):
+    def read_coils(
+        self, address: int, count: int, srv_info: ModbusServer.ServerInfo
+    ) -> DataHandler.Return:
         unit_id = srv_info.recv_frame.mbap.unit_id
         if unit_id not in self._coils:
             logging.warning("Unit ID %s not found for coils", unit_id)
@@ -195,7 +199,7 @@ class MultiUnitDataHandler(DataHandler):
 
 
 class Stub:
-    def __init__(self, modbus_servers: list[ModbusServer]):
+    def __init__(self, modbus_servers: list[ModbusServer]) -> None:
         self.servers = modbus_servers
 
     @staticmethod

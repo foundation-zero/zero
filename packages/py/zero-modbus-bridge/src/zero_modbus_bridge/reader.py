@@ -21,7 +21,9 @@ class ModbusReader:
     ``AnnotationModbusTopic.model_post_init``.
     """
 
-    def __init__(self, modbus: ModbusClient, topics: Sequence[ModbusTopic[BaseModel]]):
+    def __init__(
+        self, modbus: ModbusClient, topics: Sequence[ModbusTopic[BaseModel]]
+    ) -> None:
         self._modbus = modbus
         self._topics = topics
 

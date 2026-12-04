@@ -47,7 +47,7 @@ class RelaySwitchingBridge(ModbusBridge):
         activate_topic: str = TOPIC,
         activate_json_path: str = PATH,
         buffer_size: int,
-    ):
+    ) -> None:
         super().__init__(
             reader, publisher, topics, probe_interval, buffer_size=buffer_size
         )

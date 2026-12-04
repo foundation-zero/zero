@@ -17,7 +17,7 @@ class MysqlDayTables:
         user: str,
         password: SecretStr,
         database: str,
-    ):
+    ) -> None:
         self.name = f"{host}:{port}/{database}"
         self._connection_args = {
             "host": host,

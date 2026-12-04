@@ -50,7 +50,7 @@ class MqttReceiveMapping[M](Protocol):
 
     def receive_topics(self) -> set[str]: ...
 
-    def handle_message(self, topic: str, json: str | bytes): ...
+    def handle_message(self, topic: str, json: str | bytes) -> None: ...
 
     def result(self) -> M | None: ...
 
@@ -104,7 +104,7 @@ class PartialMqttMapping[M: ThrsValues](MqttMapping[M]):
         only_computed_fields: bool = False,
         context: WireContext | None = None,
         initial: M | None = None,
-    ):
+    ) -> None:
         """Given an `initial` model, the result starts from it and each received
         topic overrides its own component."""
         self._cls = message_type
@@ -163,7 +163,7 @@ class PartialMqttMapping[M: ThrsValues](MqttMapping[M]):
     def receive_topics(self) -> set[str]:
         return set(self._topic_to_field.keys())
 
-    def handle_message(self, topic: str, json: str | bytes):
+    def handle_message(self, topic: str, json: str | bytes) -> None:
         if topic not in self._topic_to_field:
             return
 
@@ -189,7 +189,7 @@ class DirectMqttMapping[M: ThrsValues](
         *,
         autoclear: bool = False,
         context: WireContext | None = None,
-    ):
+    ) -> None:
         self._context = context
         self._cls = cls
         self._adapter: TypeAdapter[M] = TypeAdapter(cls)
@@ -228,7 +228,7 @@ class DirectMqttMapping[M: ThrsValues](
     def receive_topics(self) -> set[str]:
         return {self._topic}
 
-    def handle_message(self, topic: str, json: str | bytes):
+    def handle_message(self, topic: str, json: str | bytes) -> None:
         if topic == self._topic:
             self._value = self._adapter.validate_json(json, context=self._context)
             for hook in self._hooks:
@@ -240,7 +240,7 @@ class DirectMqttMapping[M: ThrsValues](
             self._value = None
         return value
 
-    def add_hook(self, hook: Callable[[M], None]):
+    def add_hook(self, hook: Callable[[M], None]) -> None:
         """`hook` runs synchronously for every message, so it can't be lost to
         scheduling; one that needs to await should only queue the work."""
         self._hooks.append(hook)
@@ -263,7 +263,7 @@ class ModuleMqttMapping[T: CombinedValues](MqttReceiveMapping[T]):
         topic_suffix: str | None = None,
         allow_incomplete: bool = False,
         initial: CombinedValues | None = None,
-    ):
+    ) -> None:
         self._topic_prefix = topic_prefix
         self._mappings: Mapping[str, MqttMapping[ThrsValues]] = {
             name: sub_mapping(
@@ -295,7 +295,7 @@ class ModuleMqttMapping[T: CombinedValues](MqttReceiveMapping[T]):
     def receive_topics(self) -> set[str]:
         return set(self._mappings_by_topic.keys())
 
-    def handle_message(self, topic: str, json: str | bytes):
+    def handle_message(self, topic: str, json: str | bytes) -> None:
         for mapping in self._mappings_by_topic.get(topic, []):
             mapping.handle_message(topic, json)
 
@@ -322,7 +322,7 @@ class MergedModuleMqttMapping(MqttSendMapping[tuple[CombinedValues, CombinedValu
         sensor_values_clss: ModuleClassMap,
         control_values_clss: ModuleClassMap,
         topic_prefix: str,
-    ):
+    ) -> None:
         self._sensor_values_mapping = ModuleMqttMapping(
             sensor_values_clss, PartialMqttMapping, topic_prefix
         )
@@ -555,7 +555,7 @@ class DirectivesChannels:
 
 
 class MqttConnector:
-    def __init__(self, mqtt_client: Client):
+    def __init__(self, mqtt_client: Client) -> None:
         mqtt_client.pending_calls_threshold = PENDING_PUBLISHES_WARNING_THRESHOLD
         self._mqtt_client = mqtt_client
         self._listeners: list[MqttReceiveMapping[object]] = []
@@ -570,12 +570,12 @@ class MqttConnector:
     def _create_publisher[T](
         self, sender: MqttSendMapping[T], qos: int = 1, retain: bool = False
     ) -> Callable[[T], Awaitable[None]]:
-        async def _publish(value: T):
+        async def _publish(value: T) -> None:
             await self._publish_by_mapping(sender, value, qos=qos, retain=retain)
 
         return _publish
 
-    async def _listen(self):
+    async def _listen(self) -> None:
         listeners_by_topic = _mappings_by_topic(self._listeners)
         async for message in self._mqtt_client.messages:
             if message.payload != b"":
@@ -593,7 +593,7 @@ class MqttConnector:
 
     async def _publish_by_mapping[T](
         self, mapping: MqttSendMapping[T], value: T, qos: int, retain: bool
-    ):
+    ) -> None:
         payloads = mapping.split_to_topics(value)
         async with TaskGroup() as tg:
             for topic, payload in payloads.items():
@@ -602,7 +602,7 @@ class MqttConnector:
                     self._mqtt_client.publish(topic, payload, qos=qos, retain=retain)
                 )
 
-    async def _start(self):
+    async def _start(self) -> None:
         for mapping in self._listeners:
             for topic in mapping.subscribe_topics():
                 await self._mqtt_client.subscribe(topic, qos=1)
