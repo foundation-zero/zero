@@ -20,7 +20,7 @@ async def test_reader_annotated_float32_success():
     mock_modbus = MagicMock()
     mock_modbus.read_holding_registers.return_value = [0x4248, 0x0000]
 
-    topic = AnnotationModbusTopic(
+    topic = AnnotationModbusTopic[FloatModel](
         topic="test/f",
         model=FloatModel,
         start_register=3000,
@@ -36,7 +36,7 @@ async def test_reader_annotated_invalid_float32():
     mock_modbus = MagicMock()
     mock_modbus.read_holding_registers.return_value = [0xFFC0, 0x0000]
 
-    topic = AnnotationModbusTopic(
+    topic = AnnotationModbusTopic[FloatModel](
         topic="test/f",
         model=FloatModel,
         start_register=3000,
@@ -53,7 +53,7 @@ async def test_reader_annotated_uint16():
     mock_modbus.read_holding_registers.side_effect = [[42], [1]]  # val=42, flag=1
     mock_modbus.read_coils.return_value = [1]
 
-    topic = AnnotationModbusTopic(topic="test/u", model=UintModel)
+    topic = AnnotationModbusTopic[UintModel](topic="test/u", model=UintModel)
     reader = ModbusReader(mock_modbus, [topic])
     result = reader.read_topic(topic)
     assert result is not None
@@ -73,7 +73,7 @@ async def test_reader_annotated_int16(raw: int, expected: float):
     mock_modbus = MagicMock()
     mock_modbus.read_holding_registers.return_value = [raw]
 
-    topic = AnnotationModbusTopic(topic="test/i", model=_SignedModel)
+    topic = AnnotationModbusTopic[_SignedModel](topic="test/i", model=_SignedModel)
     result = ModbusReader(mock_modbus, [topic]).read_topic(topic)
 
     assert result.temperature == pytest.approx(expected)
@@ -84,7 +84,7 @@ async def test_reader_annotated_scaling():
     mock_modbus = MagicMock()
     mock_modbus.read_holding_registers.return_value = [625]
 
-    topic = AnnotationModbusTopic(topic="test/s", model=ScaledModel)
+    topic = AnnotationModbusTopic[ScaledModel](topic="test/s", model=ScaledModel)
     reader = ModbusReader(mock_modbus, [topic])
     result = reader.read_topic(topic)
     assert result is not None
@@ -97,7 +97,7 @@ async def test_reader_annotated_invalid_value_sentinel():
     mock_modbus.read_holding_registers.return_value = [0xFFFF]
     mock_modbus.read_coils.return_value = [1]
 
-    topic = AnnotationModbusTopic(topic="test/u", model=UintModel)
+    topic = AnnotationModbusTopic[UintModel](topic="test/u", model=UintModel)
     reader = ModbusReader(mock_modbus, [topic])
     result = reader.read_topic(topic)
     assert result is not None
@@ -156,7 +156,7 @@ async def test_reader_extra_fields_merged():
     mock_modbus = MagicMock()
     mock_modbus.read_holding_registers.return_value = [0x4248, 0x0000]
 
-    topic = AnnotationModbusTopic(
+    topic = AnnotationModbusTopic[FloatModel](
         topic="test/e",
         model=FloatModel,
         extra_fields={"room": "Lounge"},

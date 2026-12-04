@@ -8,7 +8,7 @@ Development helper for the services that read from Modbus gateways
 import logging
 from collections.abc import Sequence
 from dataclasses import dataclass
-from typing import Any, Literal, cast, override
+from typing import Literal, cast, override
 
 from pydantic import BaseModel
 from textual.app import App, ComposeResult
@@ -100,7 +100,7 @@ def _topic_rows(topic: ModbusTopic[BaseModel]) -> list[FieldRow]:
     ]
 
 
-def build_rows(topics: Sequence[ModbusTopic[Any]]) -> list[FieldRow]:
+def build_rows(topics: Sequence[ModbusTopic[BaseModel]]) -> list[FieldRow]:
     """Flatten a topic group into editable field rows.
 
     Annotation-driven topics name rows after the model field; converter-driven
@@ -296,7 +296,7 @@ class StubTui(App[None]):
 
 
 def run_tui(
-    topic_groups: Sequence[tuple[Sequence[ModbusTopic[Any]], int]],
+    topic_groups: Sequence[tuple[Sequence[ModbusTopic[BaseModel]], int]],
     bind_host: str = "0.0.0.0",
     default_value: int = 0,
     float_default: float | None = None,

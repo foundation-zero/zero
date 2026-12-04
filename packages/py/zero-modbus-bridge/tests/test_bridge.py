@@ -482,7 +482,7 @@ _SWITCH = ModbusCommand(
 
 
 def _command_bridge(modbus: MagicMock, writer: ModbusWriter | None) -> ModbusBridge:
-    topics: list[ModbusTopic[Any]] = [
+    topics: list[ModbusTopic[BaseModel]] = [
         AnnotationModbusTopic(topic="test/first", model=_First),
         AnnotationModbusTopic(topic="test/second", model=_Second),
     ]

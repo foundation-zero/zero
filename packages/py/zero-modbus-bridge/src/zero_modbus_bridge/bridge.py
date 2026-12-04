@@ -4,7 +4,7 @@ import asyncio
 import logging
 import time
 from collections import deque
-from collections.abc import Callable
+from collections.abc import Callable, Sequence
 from concurrent.futures import ThreadPoolExecutor
 from datetime import UTC, datetime
 from typing import Any
@@ -41,7 +41,7 @@ class ModbusBridge:
         self,
         reader: ModbusReader,
         publisher: TopicPublisher,
-        topics: list[ModbusTopic[Any]],
+        topics: Sequence[ModbusTopic[BaseModel]],
         probe_interval: float = 10.0,
         *,
         buffer_size: int,
@@ -93,7 +93,7 @@ class ModbusBridge:
     def from_settings(
         modbus_settings: ModbusSettings,
         broker: MQTTBroker,
-        topics: list[ModbusTopic[Any]],
+        topics: Sequence[ModbusTopic[BaseModel]],
         *,
         buffer_size: int,
     ) -> "ModbusBridge":
@@ -114,7 +114,7 @@ class ModbusBridge:
         host: str,
         port: int,
         publisher: TopicPublisher,
-        topics: list[ModbusTopic[Any]],
+        topics: Sequence[ModbusTopic[BaseModel]],
         probe_interval: float = 10.0,
         *,
         modbus_timeout: float | None = None,
