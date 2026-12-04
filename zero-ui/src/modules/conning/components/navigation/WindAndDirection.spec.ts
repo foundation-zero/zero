@@ -16,8 +16,10 @@ describe("WindAndDirection", () => {
     expect(wrapper.find("svg g[transform]").exists()).toBe(false);
     expect(wrapper.findAll("li").map((li) => li.text())).toEqual([
       "TWD: -",
-      "TWA: - TWS: -kts",
-      "AWA: - AWS: -kts",
+      "TWA: -",
+      "TWS: -kts",
+      "AWA: -",
+      "AWS: -kts",
       "Heading: -",
       "Bearing: - / -",
     ]);

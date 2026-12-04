@@ -55,6 +55,11 @@ const t = tScoped("conning.navigation");
         <span>
           {{ t("twa") }}:
           <SensorValue :source="SOURCES.trueWindAngle"><FieldRenderer.Degree /></SensorValue>
+        </span>
+      </LegendItem>
+      <LegendItem>
+        <LegendSwatch class="bg-brand" />
+        <span>
           {{ t("tws") }}:
           <SensorValue :source="SOURCES.trueWindSpeed"><FieldRenderer.Knots /></SensorValue>
         </span>
@@ -64,6 +69,11 @@ const t = tScoped("conning.navigation");
         <span>
           {{ t("awa") }}:
           <SensorValue :source="SOURCES.apparentWindAngle"><FieldRenderer.Degree /></SensorValue>
+        </span>
+      </LegendItem>
+      <LegendItem>
+        <LegendSwatch class="bg-attention" />
+        <span>
           {{ t("aws") }}:
           <SensorValue :source="SOURCES.apparentWindSpeed"><FieldRenderer.Knots /></SensorValue>
         </span>
