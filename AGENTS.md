@@ -44,3 +44,9 @@ Optional: the five default triage roles as plain Jira labels, only when triage i
 ### Domain docs
 
 Multi-context: `GLOSSARY-MAP.md` at the root points at per-service glossaries; system-wide ADRs live in `docs/adr/`, service-scoped ones in `<service>/docs/adr/`. See `docs/agents/domain.md`.
+
+## Commits and pull requests
+
+Do not credit Claude or any other AI tool in commit messages or PR
+descriptions: no `Co-Authored-By: Claude` trailer, no "Generated with Claude
+Code" line. CI rejects pull requests whose commits contain them.
