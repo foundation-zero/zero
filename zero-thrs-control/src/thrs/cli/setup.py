@@ -85,9 +85,11 @@ def setup_database(
     config: Config,
     module_persistence_enabled: bool,
 ) -> PostgresDatabase | None:
-    """Single engine shared by every consumer that needs Postgres. Only built when
-    persistence actually needs one; `None` otherwise, so the runtime can run against
-    MQTT only."""
+    """Single engine shared by every consumer that needs Postgres.
+
+    Only built when persistence actually needs one; `None` otherwise, so the
+    runtime can run against MQTT only.
+    """
     if not module_persistence_enabled:
         return None
 
@@ -99,8 +101,11 @@ async def setup_persistence_manager(
     module_persistence_enabled: bool,
     allow_boot_without_persistence_having_active_postgres: bool = False,
 ) -> PersistManager:
-    """Build the persist manager. Without persistence enabled it silently no-ops, so
-    the runtime can run against MQTT only."""
+    """Build the persist manager.
+
+    Without persistence enabled it silently no-ops, so the runtime can run
+    against MQTT only.
+    """
     engine: PersistentEngine = NoopPersistentEngine()
 
     if module_persistence_enabled and database is not None:
@@ -136,9 +141,12 @@ async def setup_control_modules(
     persistence: PersistManager,
     publish_qos: int = 1,
 ) -> list[Module[Any, Any, Any, Any, Any]]:
-    """Build the control modules, each starting from its stored configuration if
-    there is one, or else its default parameters in manual. Raises if a stored
-    configuration no longer validates against its module's parameters."""
+    """Build the control modules.
+
+    Each starts from its stored configuration if there is one, or else its
+    default parameters in manual. Raises if a stored configuration no longer
+    validates against its module's parameters.
+    """
     result = []
 
     for module_name, description in control_modules.items():

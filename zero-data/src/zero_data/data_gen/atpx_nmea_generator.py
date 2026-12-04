@@ -1,5 +1,4 @@
-"""
-Mock data generator for A+T (ATPX) NMEA 0183 traffic.
+"""Mock data generator for A+T (ATPX) NMEA 0183 traffic.
 
 Publishes raw NMEA 0183 sentences to `atpx/nmea0183/<sender>/<TYPE>`, the input
 the standalone `zero-atpx-nmea` service parses and republishes to

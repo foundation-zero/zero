@@ -18,7 +18,7 @@ from domestic_control.sink import CompositeSink, PostgresSink, Sink
 
 
 class Control:
-    """Main control class for the domestic control system delegating to various subcontrols"""
+    """Main control class for the domestic control system delegating to various subcontrols."""
 
     def __init__(
         self,

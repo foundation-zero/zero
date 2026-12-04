@@ -95,9 +95,11 @@ def max_loads_problems(max_loads_csv: str) -> list[str]:
 
 
 def plc_reference_to_mqtt_key(plc_reference: str) -> str:
-    """Convert a PLC reference, such as `FE205_MainSheetCaptiveWinch.st_Load.i_Load`, to the
-    adapter's MQTT topic and payload key, such as
-    `sail-systems/fe205-main-sheet-captive-winch/st_Load/i_Load`."""
+    """Convert a PLC reference to the adapter's MQTT topic and payload key.
+
+    `FE205_MainSheetCaptiveWinch.st_Load.i_Load`, for example, becomes
+    `sail-systems/fe205-main-sheet-captive-winch/st_Load/i_Load`.
+    """
     function_block, _, payload_path = plc_reference.partition(".")
     code, _, name = function_block.rpartition("_")
     topic_segment = (
@@ -107,8 +109,10 @@ def plc_reference_to_mqtt_key(plc_reference: str) -> str:
 
 
 def plc_reference_problems(max_loads_csv: str) -> list[str]:
-    """Compare the PLC references with the registry, ignoring case, as the sheet's casing differs
-    from what the PLC publishes."""
+    """Compare the PLC references with the registry, ignoring case.
+
+    The sheet's casing differs from what the PLC publishes.
+    """
     try:
         cells_by_row = read_max_loads_cells(max_loads_csv)
     except ValueError:

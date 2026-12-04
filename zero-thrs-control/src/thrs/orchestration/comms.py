@@ -44,7 +44,7 @@ def device_module_prefix(module_name: str) -> str:
 
 
 class MqttReceiveMapping[M](Protocol):
-    """Mapping between a model and MQTT topics to receive messages"""
+    """Mapping between a model and MQTT topics to receive messages."""
 
     def subscribe_topics(self) -> set[str]: ...
 
@@ -56,13 +56,13 @@ class MqttReceiveMapping[M](Protocol):
 
 
 class MqttSendMapping[M](Protocol):
-    """Mapping between a model and MQTT topics to send messages"""
+    """Mapping between a model and MQTT topics to send messages."""
 
     def split_to_topics(self, model: M) -> dict[str, str]: ...
 
 
 class MqttMapping[M](MqttReceiveMapping[M], MqttSendMapping[M], Protocol):
-    """Mapping between a model and MQTT topics to send and receive messages"""
+    """Mapping between a model and MQTT topics to send and receive messages."""
 
 
 class MappingForModule[M](Protocol):
@@ -88,8 +88,7 @@ def _mappings_by_topic[R: MqttReceiveMapping[object]](
 
 
 class PartialMqttMapping[M: ThrsValues](MqttMapping[M]):
-    """
-    MQTT mapping that maps each component in the model to a separate topic.
+    """MQTT mapping that maps each component in the model to a separate topic.
 
     Those topics can either be part of a specific topic base or can be configured to be entirely different.
     """
@@ -105,8 +104,10 @@ class PartialMqttMapping[M: ThrsValues](MqttMapping[M]):
         context: WireContext | None = None,
         initial: M | None = None,
     ):
-        """Given an `initial` model, the result starts from it and each received
-        topic overrides its own component."""
+        """Given an `initial` model, the result starts from it.
+
+        Each received topic overrides its own component.
+        """
         self._cls = message_type
         self._topic_prefix = topic_prefix
         self._module_prefix = module_name
@@ -179,7 +180,7 @@ class PartialMqttMapping[M: ThrsValues](MqttMapping[M]):
 class DirectMqttMapping[M: ThrsValues](
     MqttReceiveMapping[M], MqttSendMapping[M | None]
 ):
-    """MQTT mapping that maps the entire model to a single topic"""
+    """MQTT mapping that maps the entire model to a single topic."""
 
     def __init__(
         self,
@@ -241,14 +242,15 @@ class DirectMqttMapping[M: ThrsValues](
         return value
 
     def add_hook(self, hook: Callable[[M], None]):
-        """`hook` runs synchronously for every message, so it can't be lost to
-        scheduling; one that needs to await should only queue the work."""
+        """`hook` runs synchronously for every message, so it can't be lost to scheduling.
+
+        One that needs to await should only queue the work.
+        """
         self._hooks.append(hook)
 
 
 class ModuleMqttMapping[T: CombinedValues](MqttReceiveMapping[T]):
-    """
-    MQTT mapping for modules
+    """MQTT mapping for modules.
 
     Accepts a `ModuleClassMap` instead of a single class.
     Delegates to `sub_mapping` for each sub-model, starting each from its model in
@@ -313,8 +315,9 @@ class ModuleMqttMapping[T: CombinedValues](MqttReceiveMapping[T]):
 
 
 class MergedModuleMqttMapping(MqttSendMapping[tuple[CombinedValues, CombinedValues]]):
-    """Publish-only mapping that merges sensor values and actuated control
-    values into a single JSON payload per component topic. (like the AMCS does)
+    """Publish-only mapping that merges sensor values and actuated control values.
+
+    Like the AMCS, it publishes a single JSON payload per component topic.
     """
 
     def __init__(
@@ -487,8 +490,10 @@ class SimulationChannels[
         simulation_outputs_cls: type[O],
         initial_control_values: CombinedValues,
     ) -> None:
-        """Until control sends them, the control values are the initial ones, so the
-        simulation need not wait for control, like the plant."""
+        """Until control sends them, the control values are the initial ones.
+
+        So the simulation need not wait for control, like the plant.
+        """
         simulation_inputs_topic = (
             f"{config.mqtt_simulator_topic_prefix}/{SIMULATION_INPUTS_TOPIC}"
         )

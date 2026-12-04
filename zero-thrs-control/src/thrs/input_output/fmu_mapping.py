@@ -52,7 +52,6 @@ def build_fmu_key_mapping(
     cls: type[ThrsValues], fmu_only: bool = True
 ) -> dict[tuple[str, str], str]:
     """Return a dict mapping a (component_name, field_name) tuple to a Modelica name str for a ThrsValues model."""
-
     components: dict[str, FieldInfo | ComputedFieldInfo] = {
         **cls.model_fields,
         **cls.model_computed_fields,

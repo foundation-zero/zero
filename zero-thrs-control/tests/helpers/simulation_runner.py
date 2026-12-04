@@ -142,7 +142,7 @@ class SimulationTestRunner[
     M,
     CS: ThrsValues | CombinedValues,
 ]:
-    """Runs a module for a number of ticks
+    """Runs a module for a number of ticks.
 
     Allows for a pluggable collector to collect execution results during the run.
     """

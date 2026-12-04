@@ -96,8 +96,11 @@ def make_channels() -> mock.Mock:
 
 
 def make_async_channels() -> mock.Mock:
-    """Control channels with awaitable `send_*` methods, so `Module.tick()` can be
-    called and inspected for exactly what would have been published over MQTT."""
+    """Control channels with awaitable `send_*` methods.
+
+    `Module.tick()` can then be called and inspected for exactly what would
+    have been published over MQTT.
+    """
     channels = make_channels()
     channels.send_computed_values = mock.AsyncMock()
     channels.send_control_values = mock.AsyncMock()

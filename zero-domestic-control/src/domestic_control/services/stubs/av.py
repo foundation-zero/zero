@@ -17,7 +17,7 @@ AV_STUB_TELEMETRY_INTERVAL = 0.5
 
 
 class AvPduStub:
-    """Stub for an AV PDU (Power Distribution Unit)"""
+    """Stub for an AV PDU (Power Distribution Unit)."""
 
     def __init__(self, mqtt_client: MqttClient, pdu: str):
         self._mqtt_client = mqtt_client
@@ -105,7 +105,6 @@ class AvStub:
         The returned awaitable finishes when the control is actually running.
         Then the coroutine contained within can be run in an event loop.
         """
-
         await self._mqtt_client.subscribe("de/gudesystems/epc/+/cmdres/port/+", qos=1)
 
         async def _run():

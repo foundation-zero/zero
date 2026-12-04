@@ -89,9 +89,11 @@ async def test_module_forces_manual_and_seeds_actuated_when_not_advisory(
     mock_control: mock.Mock,
     module_factory: SimpleModuleFactory,
 ):
-    """Non-advisory means the AMCS is in control: the module must force manual
-    mode and seed the manual controls with the actuated control values so a
-    later takeover is bumpless."""
+    """Non-advisory means the AMCS is in control.
+
+    The module must force manual mode and seed the manual controls with the
+    actuated control values so a later takeover is bumpless.
+    """
     actuated = simple_control_values(flow=6.0)
 
     mock_control.initial.return_value = (
@@ -118,8 +120,10 @@ async def test_module_forces_manual_even_without_actuated_values(
     mock_control: mock.Mock,
     module_factory: SimpleModuleFactory,
 ):
-    """Without actuated feedback we can still not stay automatic when the
-    AMCS is in control; manual controls keep their last value."""
+    """Without actuated feedback we can still not stay automatic when the AMCS is in control.
+
+    Manual controls keep their last value.
+    """
     initial_control_values = simple_control_values(flow=1.0)
     mock_control.initial.return_value = (
         initial_control_values,
@@ -153,8 +157,10 @@ async def test_tick_publishes_actuated_echo_when_not_advisory(
     mock_control: mock.Mock,
     module_factory: SimpleModuleFactory,
 ):
-    """While the AMCS is not in advisory mode the module must still publishes,
-    echoing the actuated values."""
+    """While the AMCS is not in advisory mode the module must still publish.
+
+    It echoes the actuated values.
+    """
     actuated = simple_control_values(flow=6.0)
 
     mock_control.initial.return_value = (
@@ -204,8 +210,10 @@ async def test_tick_publishes_manual_when_automatic_is_refused(
     mock_control: mock.Mock,
     module_factory: SimpleModuleFactory,
 ):
-    """Without AMCS advisory a switch to automatic is not taken, and the published
-    automation mode shows it."""
+    """Without AMCS advisory a switch to automatic is not taken.
+
+    The published automation mode shows it.
+    """
     mock_control.initial.return_value = (
         simple_control_values(flow=1.0),
         simple_controller_state(),
@@ -419,7 +427,7 @@ async def test_disable_warning_names_module(
     mock_control: mock.Mock,
     module_factory: SimpleModuleFactory,
 ):
-    """When the advisory mode for a model is disabled, a warning is triggered"""
+    """When the advisory mode for a model is disabled, a warning is triggered."""
     mock_control.initial.return_value = (
         simple_control_values(flow=1.0),
         simple_controller_state(),
@@ -481,7 +489,7 @@ async def test_stale_automation_mode_not_reapplied_after_advisory_return(
 
 
 async def test_tick_without_sensors_echoes_actuated(manual_values: SimpleInOut):
-    """A sensor gap publishes the last actuated values"""
+    """A sensor gap publishes the last actuated values."""
     channels = make_async_channels()
     actuated = simple_control_values(flow=6.0)
     channels.get_actuated_control_values.return_value = actuated
@@ -496,8 +504,10 @@ async def test_tick_without_sensors_echoes_actuated(manual_values: SimpleInOut):
 
 
 async def test_tick_without_sensors_publishes_the_current_parameters_and_modes():
-    """A sensor gap publishes the parameters and modes the module has, not the
-    automatic control's initial ones."""
+    """A sensor gap publishes the parameters and modes the module has.
+
+    Not the automatic control's initial ones.
+    """
     channels = make_async_channels()
     module = make_module(channels=channels)
     module._control.update_parameters(ConfigurableParameters(setpoint=77.0))

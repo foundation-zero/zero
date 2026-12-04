@@ -44,8 +44,10 @@ class RealtimeLoop(Loop):
 
 
 class ControllableLoop(Loop):
-    """Ticks a runner as requested: paused (available), running at a playback rate,
-    or stepping as fast as possible.
+    """Ticks a runner as requested.
+
+    It is paused (available), running at a playback rate, or stepping as fast
+    as possible.
 
     Running and stepping stop at the first tick at or after pause_at, if that is later
     than the time when requested. An earlier pause_at sets no target, so a stale one is

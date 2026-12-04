@@ -1,5 +1,4 @@
-"""
-Mock data generator for sail system MQTT topics.
+"""Mock data generator for sail system MQTT topics.
 
 Sail system PLC messages are flat JSON with PLC variable names as keys and
 raw integer/boolean values (no MarpowerMessage wrapper).

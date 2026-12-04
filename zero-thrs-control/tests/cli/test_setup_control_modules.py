@@ -97,8 +97,10 @@ async def test_bad_stored_parameters_raise(
 async def test_stored_parameters_that_validate_via_field_defaults_are_accepted(
     settings: Config, parameters: dict[str, str]
 ):
-    """Missing fields fall back to the model's own default, and unrecognized extra
-    fields are ignored - neither is a validation failure."""
+    """Missing fields fall back to the model's own default, and unrecognized extra fields are ignored.
+
+    Neither is a validation failure.
+    """
     module = await build_module(
         settings, ModulePersistenceSnapshot(parameters=parameters)
     )
@@ -108,8 +110,10 @@ async def test_stored_parameters_that_validate_via_field_defaults_are_accepted(
 
 
 async def test_a_malformed_stored_mode_raises(settings: Config):
-    """A snapshot bypassing normal validation (e.g. a hand-edited or truncated DB
-    row) must not be able to smuggle an unrecognized mode into the module."""
+    """A snapshot bypassing normal validation must not smuggle an unrecognized mode into the module.
+
+    Such a snapshot is a hand-edited or truncated DB row, for example.
+    """
     corrupt = ModulePersistenceSnapshot.model_construct(
         parameters={"setpoint": 60.0},
         control_mode="deleted-enum-value",  # pyrefly: ignore[bad-argument-type]

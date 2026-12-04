@@ -28,7 +28,7 @@ async def send_message(mqtt: Client, message: OutgoingMessage):
 
 
 class DataCollection:
-    """MQTT interface for data collection"""
+    """MQTT interface for data collection."""
 
     def __init__(self, mqtt: Client):
         self._mqtt = mqtt
@@ -47,7 +47,7 @@ class DataCollection:
 
 
 class ControlSend:
-    """The sender of commands to the control system"""
+    """The sender of commands to the control system."""
 
     def __init__(self, mqtt: Client):
         self._mqtt = mqtt
@@ -73,7 +73,7 @@ _CONTROL_LISTEN_MESSAGE: list[type[ControlMessages]] = [
 
 
 class ControlReceive:
-    """The receiver of commands sent to the control system"""
+    """The receiver of commands sent to the control system."""
 
     def __init__(self, mqtt: Client):
         self._mqtt = mqtt

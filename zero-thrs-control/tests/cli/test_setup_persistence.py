@@ -18,9 +18,11 @@ def _connection_error() -> OperationalError:
 
 
 class _FailingSessionFactory:
-    """Stands in for `PostgresDatabase.session_factory` when Postgres can't be
-    reached at all - `async with database.session_factory() as session` raises
-    before a session is ever obtained."""
+    """Stands in for `PostgresDatabase.session_factory` when Postgres can't be reached at all.
+
+    `async with database.session_factory() as session` raises before a session
+    is ever obtained.
+    """
 
     def __call__(self):
         return self
@@ -84,8 +86,10 @@ async def test_uses_postgres_engine_when_reachable():
 
 
 async def test_uses_the_persist_managers_own_default_heartbeat():
-    """`setup_persistence_manager` doesn't configure a heartbeat - it always builds
-    a `PersistManager` at that class's own default (60s)."""
+    """`setup_persistence_manager` doesn't configure a heartbeat.
+
+    It always builds a `PersistManager` at that class's own default (60s).
+    """
     database = _fake_database(_WorkingSessionFactory())
 
     manager = await setup_persistence_manager(database, module_persistence_enabled=True)

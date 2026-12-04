@@ -42,7 +42,7 @@ mqtt_client3 = pytest.fixture(_mqtt_client)
 
 
 async def test_control_receive(mqtt_client: MqttClient, mqtt_client2: MqttClient):
-    """Test that the ControlSend messages reach ControlReceive"""
+    """Test that the ControlSend messages reach ControlReceive."""
     control_send = ControlSend(mqtt_client)
     control_receive = ControlReceive(mqtt_client2)
 
@@ -64,7 +64,7 @@ async def test_termodinamica_adjustment_forwarded_to_thrs(
     mqtt_client2: MqttClient,
     mqtt_client3: MqttClient,
 ):
-    """Test that the AC adjustments are forwarded to THRS and domestic/ac topics"""
+    """Test that the AC adjustments are forwarded to THRS and domestic/ac topics."""
     stub = AcStub(settings.air_conditioning_host, settings.air_conditioning_port)
     ac_interface = AcInterface(modbus_client)
     thrs = Thrs(mqtt_client)
@@ -114,7 +114,7 @@ async def test_setting_setpoints(
     mqtt_client2: MqttClient,
     mqtt_client3: MqttClient,
 ):
-    """Test that the setpoint is set correctly in AC and sent to THRS and domestic/ac topics"""
+    """Test that the setpoint is set correctly in AC and sent to THRS and domestic/ac topics."""
     stub = AcStub(settings.air_conditioning_host, settings.air_conditioning_port)
     ac_interface = AcInterface(modbus_client)
     thrs = Thrs(mqtt_client)

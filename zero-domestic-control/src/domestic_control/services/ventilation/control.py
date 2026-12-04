@@ -31,7 +31,7 @@ logger = logging.getLogger(__name__)
 
 
 class VentilationControl:
-    """This class is responsible for balancing the control messages between the control system and the ventilation system
+    """This class is responsible for balancing the control messages between the control system and the ventilation system.
 
     Managing ventilation comms means looping through the rooms and their properties and checking if the values have changed.
     This is done in a single process to prevent overloading the system with too many requests.

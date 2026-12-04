@@ -37,7 +37,7 @@ class ConditionsStub:
             yield ConditionsStub(mqtt_client=mqtt_client)
 
     async def run(self):
-        """Stub to publish conditions to MQTT for development purposes"""
+        """Stub to publish conditions to MQTT for development purposes."""
         logger.info("Starting stub to publish conditions")
         while True:
             await self._mqtt_client.publish(

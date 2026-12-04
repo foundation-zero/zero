@@ -60,7 +60,6 @@ async def get_loads_reference_values(
     session: AsyncSession,
 ) -> list[ReferenceValue]:
     """Return all reference values that match the current sails, conditions and tack."""
-
     mapping_lookup = create_load_case_mapping_subq(case)
 
     query = select(ReferenceValues).where(
@@ -144,7 +143,6 @@ async def get_load_case(
     session: AsyncSession,
 ) -> LoadCase | None:
     """Return the load case that matches the current sails and conditions."""
-
     mapping_lookup = create_load_case_mapping_subq(case)
 
     query = select(LoadCases).where(LoadCases.id == mapping_lookup.scalar_subquery())
@@ -169,7 +167,6 @@ async def get_load_case(
 
 async def get_load_cases(session: AsyncSession) -> list[LoadCase]:
     """Return all load cases."""
-
     result = await session.execute(select(LoadCases))
     load_cases = result.scalars().all()
 
@@ -195,7 +192,6 @@ async def get_reference_values_by_case_ids(
     session: AsyncSession,
 ) -> dict[str, list[ReferenceValue]]:
     """Return all reference values for a tack grouped by load-case id."""
-
     if not load_case_ids:
         return {}
 
@@ -229,7 +225,6 @@ async def get_sails_by_case_ids(
     load_case_ids: Sequence[str], session: AsyncSession
 ) -> dict[str, list[SailType]]:
     """Return all sails grouped by load-case id."""
-
     if not load_case_ids:
         return {}
 
@@ -267,7 +262,6 @@ async def set_loads_reference_values(
     session: AsyncSession,
 ):
     """Insert or update reference values for a variable across multiple sail sets and conditions."""
-
     thresholds = await get_thresholds(session, [reference_value.id])
     effective_reference_value = merge_reference_value(
         reference_value.id, reference_value, thresholds.get(reference_value.id)
@@ -410,7 +404,7 @@ def create_load_case_mapping_subq(case: CaseInput):
 def sails_exact(
     sails_column: Column[Sequence[str]], sails: Sequence[str]
 ) -> ColumnElement[bool]:
-    """Check if the sail set exactly matches the sails provided"""
+    """Check if the sail set exactly matches the sails provided."""
     return sails_column == cast(sorted(sails), ARRAY(TEXT))
 
 

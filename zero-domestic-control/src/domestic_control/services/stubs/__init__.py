@@ -16,7 +16,7 @@ class ServiceSettings(NamedTuple):
 
 
 class Stub:
-    """Main stub class for the domestic control system delegating to various substubs"""
+    """Main stub class for the domestic control system delegating to various substubs."""
 
     def __init__(
         self,

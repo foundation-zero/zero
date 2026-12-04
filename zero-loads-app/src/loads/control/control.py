@@ -16,7 +16,7 @@ logger = logging.getLogger("control")
 
 
 class Control:
-    """Control process ingesting sensor data via MQTT and outputting the conditions to MQTT"""
+    """Control process ingesting sensor data via MQTT and outputting the conditions to MQTT."""
 
     def __init__(self, mqtt_client: Client):
         self._mqtt_client = mqtt_client
@@ -51,7 +51,7 @@ class Control:
         return _run(self)
 
     async def _determine_conditions(self) -> Conditions:
-        """Determine the conditions by combining the sensor data with the computed sea state"""
+        """Determine the conditions by combining the sensor data with the computed sea state."""
         sea_state = await self._determine_sea_state()
 
         if self._sensor_input:
@@ -65,15 +65,15 @@ class Control:
         raise ValueError("self._sensor_input is None. Cannot determine conditions.")
 
     async def wait_for_values(self):
-        """Wait until the first message has been received"""
+        """Wait until the first message has been received."""
         return await self._first_message
 
     async def _determine_sea_state(self) -> str:
-        """Placeholder: Determine sea state based on conditions"""
+        """Placeholder: Determine sea state based on conditions."""
         return "wet"
 
     def _parse_message[M: Message](self, message: MqttMessage, model: type[M]) -> M:
-        """Parse an incoming MQTT message into the specified model"""
+        """Parse an incoming MQTT message into the specified model."""
         if not isinstance(message.payload, (str, bytes)):
             raise TypeError(f"Expected string or bytes, got {type(message.payload)}")
         return model.model_validate_json(message.payload)

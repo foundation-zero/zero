@@ -40,7 +40,7 @@ class AcDataBank(DataBank):
 
 
 class AcStub:
-    """Stub for a Termodinamica AC Modbus TCP control system"""
+    """Stub for a Termodinamica AC Modbus TCP control system."""
 
     def __init__(self, host: str, port: int):
         self._server = ModbusServer(host=host, port=port, data_bank=AcDataBank())

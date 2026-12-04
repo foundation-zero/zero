@@ -65,7 +65,8 @@ class OutputMqttSettings(BaseSettings):
 def _make_broker(url: str, name: str, **kwargs: Any) -> RecoveringBroker:
     """A broker that rides out outages of the broker at ``url``.
 
-    ``name`` labels the broker in logs and in the termination message."""
+    ``name`` labels the broker in logs and in the termination message.
+    """
 
     async def exit_on_give_up() -> None:
         exit_with_reason(f"{name}: client gave up reconnecting")

@@ -1,5 +1,4 @@
-"""
-Mock data generator for ATPX (A+T) MQTT traffic.
+"""Mock data generator for ATPX (A+T) MQTT traffic.
 
 Unlike Marpower/SailSystem, ATPX has no "one topic, many fields" JSON model:
 vector's `atpx_1_parse.vrl` consumes one MQTT message per (field, source) on

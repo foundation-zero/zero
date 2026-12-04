@@ -30,7 +30,7 @@ class ModuleDescription[
     M: ThrsValues,
     CS: ThrsValues,
 ]:
-    """Description of a module with sensor values, control values, control parameters and controller state models and the control & alarm logic"""
+    """Description of a module with sensor values, control values, control parameters and controller state models and the control & alarm logic."""
 
     def __init__(
         self,

@@ -6,7 +6,7 @@ from .registry import AT_MODELS, FIBER_OPTIC_MODELS, SAIL_SYSTEM_MODELS
 
 
 class MessagingModule:
-    """Module handling one source of MQTT messages"""
+    """Module handling one source of MQTT messages."""
 
     def __init__(self, models: Sequence[type[LoadsModel]], display_name: str) -> None:
         self.display_name = display_name

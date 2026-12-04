@@ -12,9 +12,7 @@ from loads.util import camel_to_title, hyphenize, snake_to_title
 
 
 class LoadsModel(BaseModel):
-    """
-    Pydantic model that supports generation of mock data
-    and customization of the underlaying transport format of that mocked data.
+    """Pydantic model that generates mock data, in a transport format it can customize.
 
     Suggestion: move both capabilities to zero-generator for better SOLID adherence.
     """
@@ -51,7 +49,6 @@ class LoadsModel(BaseModel):
     @classmethod
     def _create_generator(cls, base_type: Any, meta: list[Any]) -> Generator[object]:
         """Create a data generator based on the type and constraints."""
-
         minimum = cls.extract_minimum(meta)
         maximum = cls.extract_maximum(meta)
 

@@ -38,8 +38,10 @@ from thrs.simulation.io_mapping import ThrsModelIoMapping, flatten_model_values
 
 
 def _mock_description(control: Mock, alarms: Mock) -> Mock:
-    """Stand-in ModuleDescription whose factories return the same mock control
-    and alarms, so engaging automatic rebuilds without needing real classes."""
+    """Stand-in ModuleDescription whose factories return the same mock control and alarms.
+
+    Engaging automatic then rebuilds without needing real classes.
+    """
     description = Mock()
     description.control.return_value = control
     description.alarms.return_value = alarms

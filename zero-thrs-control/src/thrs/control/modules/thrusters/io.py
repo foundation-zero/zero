@@ -208,8 +208,7 @@ class ThrustersSensorValues(AmcsModeSensorValues):
     )
     @property
     def thrusters_temperature_pre_cooler(self) -> sensor.CalculatedTemperature:
-        """
-        The temperature after the thrusters and mix with pcm.
+        """The temperature after the thrusters and mix with pcm.
 
         If this was an actual sensor it would have been located just before the inlet to the seawater exchanger.
         """
@@ -352,8 +351,11 @@ class ThrustersControlValues(AmcsHeartbeatControlValues):
     @override
     @classmethod
     def initial(cls, timestamp: datetime | None = None) -> Self:
-        """The starting control values: every component at its initial value, except
-        the valves that start away from 0."""
+        """The starting control values.
+
+        Every component is at its initial value, except the valves that start
+        away from 0.
+        """
         stamped_at = timestamp or datetime.now(UTC)
         values = super().initial(stamped_at)
         for valve, setpoint in (
