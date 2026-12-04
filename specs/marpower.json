@@ -62,6 +62,19 @@
       "address": "marpower/45-solar/#",
       "messages": {}
     },
+    "propulsion.pcs.pcs-aft": {
+      "address": "marpower/150000-propulsion/pcs-aft",
+      "x-zero-yard-tag": null,
+      "x-zero-component-type": "pcs",
+      "messages": {
+        "message": {
+          "payload": {
+            "$ref": "#/components/schemas/Pcs"
+          },
+          "x-ttl": "1h"
+        }
+      }
+    },
     "propulsion.drive.pcs-aft-ara1": {
       "address": "marpower/150000-propulsion/pcs-aft-ara1",
       "x-zero-yard-tag": "45002079",
@@ -88,6 +101,45 @@
         }
       }
     },
+    "propulsion.pcs-helm.pcs-aft-pshelm": {
+      "address": "marpower/150000-propulsion/pcs-aft-pshelm",
+      "x-zero-yard-tag": null,
+      "x-zero-component-type": "pcs_helm",
+      "messages": {
+        "message": {
+          "payload": {
+            "$ref": "#/components/schemas/PcsHelm"
+          },
+          "x-ttl": "1h"
+        }
+      }
+    },
+    "propulsion.pcs-helm.pcs-aft-sbhelm": {
+      "address": "marpower/150000-propulsion/pcs-aft-sbhelm",
+      "x-zero-yard-tag": null,
+      "x-zero-component-type": "pcs_helm",
+      "messages": {
+        "message": {
+          "payload": {
+            "$ref": "#/components/schemas/PcsHelm"
+          },
+          "x-ttl": "1h"
+        }
+      }
+    },
+    "propulsion.pcs.pcs-fwd": {
+      "address": "marpower/150000-propulsion/pcs-fwd",
+      "x-zero-yard-tag": null,
+      "x-zero-component-type": "pcs",
+      "messages": {
+        "message": {
+          "payload": {
+            "$ref": "#/components/schemas/Pcs"
+          },
+          "x-ttl": "1h"
+        }
+      }
+    },
     "propulsion.drive.pcs-fwd-ara1": {
       "address": "marpower/150000-propulsion/pcs-fwd-ara1",
       "x-zero-yard-tag": "45002080",
@@ -109,6 +161,32 @@
         "message": {
           "payload": {
             "$ref": "#/components/schemas/Drive"
+          },
+          "x-ttl": "1h"
+        }
+      }
+    },
+    "propulsion.pcs-helm.pcs-fwd-pshelm": {
+      "address": "marpower/150000-propulsion/pcs-fwd-pshelm",
+      "x-zero-yard-tag": null,
+      "x-zero-component-type": "pcs_helm",
+      "messages": {
+        "message": {
+          "payload": {
+            "$ref": "#/components/schemas/PcsHelm"
+          },
+          "x-ttl": "1h"
+        }
+      }
+    },
+    "propulsion.pcs-helm.pcs-fwd-sbhelm": {
+      "address": "marpower/150000-propulsion/pcs-fwd-sbhelm",
+      "x-zero-yard-tag": null,
+      "x-zero-component-type": "pcs_helm",
+      "messages": {
+        "message": {
+          "payload": {
+            "$ref": "#/components/schemas/PcsHelm"
           },
           "x-ttl": "1h"
         }
@@ -8537,6 +8615,12 @@
         "$ref": "#/channels/subscribe45-solar"
       }
     },
+    "propulsion.pcs.pcs-aft": {
+      "action": "send",
+      "channel": {
+        "$ref": "#/channels/propulsion.pcs.pcs-aft"
+      }
+    },
     "propulsion.drive.pcs-aft-ara1": {
       "action": "send",
       "channel": {
@@ -8549,6 +8633,24 @@
         "$ref": "#/channels/propulsion.drive.pcs-aft-ara2"
       }
     },
+    "propulsion.pcs-helm.pcs-aft-pshelm": {
+      "action": "send",
+      "channel": {
+        "$ref": "#/channels/propulsion.pcs-helm.pcs-aft-pshelm"
+      }
+    },
+    "propulsion.pcs-helm.pcs-aft-sbhelm": {
+      "action": "send",
+      "channel": {
+        "$ref": "#/channels/propulsion.pcs-helm.pcs-aft-sbhelm"
+      }
+    },
+    "propulsion.pcs.pcs-fwd": {
+      "action": "send",
+      "channel": {
+        "$ref": "#/channels/propulsion.pcs.pcs-fwd"
+      }
+    },
     "propulsion.drive.pcs-fwd-ara1": {
       "action": "send",
       "channel": {
@@ -8559,6 +8661,18 @@
       "action": "send",
       "channel": {
         "$ref": "#/channels/propulsion.drive.pcs-fwd-ara2"
+      }
+    },
+    "propulsion.pcs-helm.pcs-fwd-pshelm": {
+      "action": "send",
+      "channel": {
+        "$ref": "#/channels/propulsion.pcs-helm.pcs-fwd-pshelm"
+      }
+    },
+    "propulsion.pcs-helm.pcs-fwd-sbhelm": {
+      "action": "send",
+      "channel": {
+        "$ref": "#/channels/propulsion.pcs-helm.pcs-fwd-sbhelm"
       }
     },
     "fresh_water.cold.cold-flow-captains-cabin": {
@@ -12368,6 +12482,42 @@
   },
   "components": {
     "schemas": {
+      "Pcs": {
+        "title": "Pcs",
+        "type": "object",
+        "properties": {
+          "PropellorAzimuth": {
+            "$ref": "#/components/schemas/stampedNumber"
+          },
+          "PropellorPitch": {
+            "$ref": "#/components/schemas/stampedNumber"
+          },
+          "AzimuthPropSpeed": {
+            "$ref": "#/components/schemas/stampedNumber"
+          },
+          "MotorTorque": {
+            "$ref": "#/components/schemas/stampedNumber"
+          },
+          "HydrTankTemp": {
+            "$ref": "#/components/schemas/stampedNumber"
+          },
+          "TotalSoCAvailBatteries": {
+            "$ref": "#/components/schemas/stampedNumber"
+          },
+          "TotalEnergyAvailBatteries": {
+            "$ref": "#/components/schemas/stampedNumber"
+          },
+          "TotalPowerBatteries": {
+            "$ref": "#/components/schemas/stampedNumber"
+          },
+          "TimeUtillFull": {
+            "$ref": "#/components/schemas/stampedNumber"
+          },
+          "TimeUntillEmpty": {
+            "$ref": "#/components/schemas/stampedNumber"
+          }
+        }
+      },
       "Drive": {
         "title": "Drive",
         "type": "object",
@@ -12380,6 +12530,24 @@
           },
           "Power": {
             "$ref": "#/components/schemas/stampedNumber"
+          }
+        }
+      },
+      "PcsHelm": {
+        "title": "Pcs Helm",
+        "type": "object",
+        "properties": {
+          "StationSelected": {
+            "$ref": "#/components/schemas/stampedBoolean"
+          },
+          "PropModeSelectedThruster": {
+            "$ref": "#/components/schemas/stampedBoolean"
+          },
+          "ManModeSelectedThruster": {
+            "$ref": "#/components/schemas/stampedBoolean"
+          },
+          "RegModeSelectedThruster": {
+            "$ref": "#/components/schemas/stampedBoolean"
           }
         }
       },

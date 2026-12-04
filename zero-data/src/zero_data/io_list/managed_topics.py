@@ -31,6 +31,8 @@ class ComponentType(StrEnum):
     AUTOMATION_MODE = "automation_mode"
     # Devices outside the managed systems, in the Spec only (extra_topics.py).
     DRIVE = "drive"
+    PCS = "pcs"
+    PCS_HELM = "pcs_helm"
     # The kinds of system 45, which its addresses name (COMPONENTS_BY_KIND).
     AC_400V_BREAKER = "ac_400v_breaker"
     AC_400V_BUS_TIE = "ac_400v_bus_tie"
