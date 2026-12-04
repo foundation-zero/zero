@@ -3,7 +3,7 @@ ENV UV_COMPILE_BYTECODE=1 UV_LINK_MODE=copy
 ENV UV_NO_DEFAULT_GROUPS=1
 ENV UV_PYTHON_DOWNLOADS=0
 
-RUN apt-get update && apt-get install -y git && rm -rf /var/lib/apt/lists/*
+RUN apt-get update && apt-get install -y --no-install-recommends ca-certificates git && rm -rf /var/lib/apt/lists/*
 
 WORKDIR /app
 
@@ -39,7 +39,7 @@ WORKDIR /app
 FROM prod-base AS fmu_compile
 
 RUN apt-get update && \
-    apt-get install -y ca-certificates curl gnupg build-essential && \
+    apt-get install -y --no-install-recommends ca-certificates curl gnupg build-essential && \
     rm -rf /var/lib/apt/lists/*
 
 

@@ -6,10 +6,10 @@ ARG TARGETARCH
 
 RUN apt-get update && \
   if [ "$TARGETARCH" = "arm64" ]; then \
-  apt-get install -y gcc-aarch64-linux-gnu && \
+  apt-get install -y --no-install-recommends gcc-aarch64-linux-gnu libc6-dev-arm64-cross && \
   rustup target add aarch64-unknown-linux-gnu; \
   elif [ "$TARGETARCH" = "amd64" ]; then \
-  apt-get install -y gcc-x86-64-linux-gnu && \
+  apt-get install -y --no-install-recommends gcc-x86-64-linux-gnu libc6-dev-amd64-cross && \
   rustup target add x86_64-unknown-linux-gnu; \
   fi
 
