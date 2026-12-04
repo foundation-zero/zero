@@ -24,6 +24,7 @@ generate_specs:
     just zero-termodinamica/generate-asyncapi "$specs/termodinamica.json" || failed+=(termodinamica)
     just zero-power-tags/generate-asyncapi "$specs/power-tags.json" || failed+=(power-tags)
     just zero-hull-temperature/generate-asyncapi "$specs/hull-temperature.json" || failed+=(hull-temperature)
+    just zero-fiber-optics/generate-asyncapi "$specs/fiber-optics.json" || failed+=(fiber-optics)
     # TODO: atpx-nmea's spec stays out until the API lets two specs share the `atpx` root field
     just zero-data/generate-asyncapi "$specs" || failed+=(data)
     just zero-thrs-control/generate-asyncapi "$specs/thrs-control.json" || failed+=(thrs-control)

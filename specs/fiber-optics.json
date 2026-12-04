@@ -1,0 +1,2012 @@
+{
+  "asyncapi": "3.0.0",
+  "info": {
+    "title": "Zero Fiber Optics",
+    "version": "0.1.0",
+    "description": "Auto-generated AsyncAPI schema from port configuration"
+  },
+  "channels": {
+    "fiber-optics/values": {
+      "address": "fiber-optics/values",
+      "messages": {
+        "values_packet": {
+          "$ref": "#/components/messages/values_packet"
+        }
+      }
+    }
+  },
+  "operations": {
+    "send_values_packet": {
+      "action": "send",
+      "channel": {
+        "$ref": "#/channels/fiber-optics~1values"
+      },
+      "messages": [
+        {
+          "$ref": "#/components/messages/values_packet"
+        }
+      ]
+    }
+  },
+  "components": {
+    "messages": {
+      "values_packet": {
+        "payload": {
+          "type": "object",
+          "description": "Packet payload for channel values",
+          "properties": {
+            "fo-day25": {
+              "type": "number"
+            },
+            "fo-time25": {
+              "type": "number"
+            },
+            "mm-mast-bending-moment-fore-aft-s1": {
+              "type": "number",
+              "x-unit": "t.m"
+            },
+            "mm-mast-bending-moment-fore-aft-s2": {
+              "type": "number",
+              "x-unit": "t.m"
+            },
+            "mm-mast-bending-moment-fore-aft-s3": {
+              "type": "number",
+              "x-unit": "t.m"
+            },
+            "mm-mast-bending-moment-fore-aft-s4": {
+              "type": "number",
+              "x-unit": "t.m"
+            },
+            "mm-mast-bending-moment-fore-aft-s5": {
+              "type": "number",
+              "x-unit": "t.m"
+            },
+            "mm-mast-bending-moment-fore-aft-s6": {
+              "type": "number",
+              "x-unit": "t.m"
+            },
+            "mm-mast-bending-moment-fore-aft-s7": {
+              "type": "number",
+              "x-unit": "t.m"
+            },
+            "mm-mast-bending-moment-fore-aft-s8": {
+              "type": "number",
+              "x-unit": "t.m"
+            },
+            "mm-mast-bending-moment-fore-aft-s9": {
+              "type": "number",
+              "x-unit": "t.m"
+            },
+            "mm-mast-bending-moment-side-way-s1": {
+              "type": "number",
+              "x-unit": "t.m"
+            },
+            "mm-mast-bending-moment-side-way-s2": {
+              "type": "number",
+              "x-unit": "t.m"
+            },
+            "mm-mast-bending-moment-side-way-s3": {
+              "type": "number",
+              "x-unit": "t.m"
+            },
+            "mm-mast-bending-moment-side-way-s4": {
+              "type": "number",
+              "x-unit": "t.m"
+            },
+            "mm-mast-bending-moment-side-way-s5": {
+              "type": "number",
+              "x-unit": "t.m"
+            },
+            "mm-mast-bending-moment-side-way-s6": {
+              "type": "number",
+              "x-unit": "t.m"
+            },
+            "mm-mast-bending-moment-side-way-s7": {
+              "type": "number",
+              "x-unit": "t.m"
+            },
+            "mm-mast-bending-moment-side-way-s8": {
+              "type": "number",
+              "x-unit": "t.m"
+            },
+            "mm-mast-bending-moment-side-way-s9": {
+              "type": "number",
+              "x-unit": "t.m"
+            },
+            "mm-mast-bending-strain-fore-aft-s1": {
+              "type": "number",
+              "x-unit": "um/m"
+            },
+            "mm-mast-bending-strain-fore-aft-s2": {
+              "type": "number",
+              "x-unit": "um/m"
+            },
+            "mm-mast-bending-strain-fore-aft-s3": {
+              "type": "number",
+              "x-unit": "um/m"
+            },
+            "mm-mast-bending-strain-fore-aft-s4": {
+              "type": "number",
+              "x-unit": "um/m"
+            },
+            "mm-mast-bending-strain-fore-aft-s5": {
+              "type": "number",
+              "x-unit": "um/m"
+            },
+            "mm-mast-bending-strain-fore-aft-s6": {
+              "type": "number",
+              "x-unit": "um/m"
+            },
+            "mm-mast-bending-strain-fore-aft-s7": {
+              "type": "number",
+              "x-unit": "um/m"
+            },
+            "mm-mast-bending-strain-fore-aft-s8": {
+              "type": "number",
+              "x-unit": "um/m"
+            },
+            "mm-mast-bending-strain-fore-aft-s9": {
+              "type": "number",
+              "x-unit": "um/m"
+            },
+            "mm-mast-bending-strain-side-way-s1": {
+              "type": "number",
+              "x-unit": "um/m"
+            },
+            "mm-mast-bending-strain-side-way-s2": {
+              "type": "number",
+              "x-unit": "um/m"
+            },
+            "mm-mast-bending-strain-side-way-s3": {
+              "type": "number",
+              "x-unit": "um/m"
+            },
+            "mm-mast-bending-strain-side-way-s4": {
+              "type": "number",
+              "x-unit": "um/m"
+            },
+            "mm-mast-bending-strain-side-way-s5": {
+              "type": "number",
+              "x-unit": "um/m"
+            },
+            "mm-mast-bending-strain-side-way-s6": {
+              "type": "number",
+              "x-unit": "um/m"
+            },
+            "mm-mast-bending-strain-side-way-s7": {
+              "type": "number",
+              "x-unit": "um/m"
+            },
+            "mm-mast-bending-strain-side-way-s8": {
+              "type": "number",
+              "x-unit": "um/m"
+            },
+            "mm-mast-bending-strain-side-way-s9": {
+              "type": "number",
+              "x-unit": "um/m"
+            },
+            "mm-mast-fa-deflection-spr1": {
+              "type": "number",
+              "x-unit": "m"
+            },
+            "mm-mast-fa-deflection-spr2": {
+              "type": "number",
+              "x-unit": "m"
+            },
+            "mm-mast-fa-deflection-spr3": {
+              "type": "number",
+              "x-unit": "m"
+            },
+            "mm-mast-fa-deflection-spr4": {
+              "type": "number",
+              "x-unit": "m"
+            },
+            "mm-mast-fa-deflection-spr5": {
+              "type": "number",
+              "x-unit": "m"
+            },
+            "mm-mast-fa-deflection000": {
+              "type": "number",
+              "x-unit": "m"
+            },
+            "mm-mast-fa-deflection010": {
+              "type": "number",
+              "x-unit": "m"
+            },
+            "mm-mast-fa-deflection020": {
+              "type": "number",
+              "x-unit": "m"
+            },
+            "mm-mast-fa-deflection030": {
+              "type": "number",
+              "x-unit": "m"
+            },
+            "mm-mast-fa-deflection040": {
+              "type": "number",
+              "x-unit": "m"
+            },
+            "mm-mast-fa-deflection050": {
+              "type": "number",
+              "x-unit": "m"
+            },
+            "mm-mast-fa-deflection060": {
+              "type": "number",
+              "x-unit": "m"
+            },
+            "mm-mast-fa-deflection070": {
+              "type": "number",
+              "x-unit": "m"
+            },
+            "mm-mast-fa-deflection080": {
+              "type": "number",
+              "x-unit": "m"
+            },
+            "mm-mast-fa-deflection090": {
+              "type": "number",
+              "x-unit": "m"
+            },
+            "mm-mast-fa-deflection100": {
+              "type": "number",
+              "x-unit": "m"
+            },
+            "mm-mast-longitudinal-load-s1": {
+              "type": "number",
+              "x-unit": "t.m"
+            },
+            "mm-mast-longitudinal-load-s2": {
+              "type": "number",
+              "x-unit": "t.m"
+            },
+            "mm-mast-longitudinal-load-s3": {
+              "type": "number",
+              "x-unit": "t.m"
+            },
+            "mm-mast-longitudinal-load-s4": {
+              "type": "number",
+              "x-unit": "t.m"
+            },
+            "mm-mast-longitudinal-load-s5": {
+              "type": "number",
+              "x-unit": "t.m"
+            },
+            "mm-mast-longitudinal-load-s6": {
+              "type": "number",
+              "x-unit": "t.m"
+            },
+            "mm-mast-longitudinal-load-s7": {
+              "type": "number",
+              "x-unit": "t.m"
+            },
+            "mm-mast-longitudinal-load-s8": {
+              "type": "number",
+              "x-unit": "t.m"
+            },
+            "mm-mast-longitudinal-load-s9": {
+              "type": "number",
+              "x-unit": "t.m"
+            },
+            "mm-mast-longitudinal-strain-s1": {
+              "type": "number",
+              "x-unit": "um/m"
+            },
+            "mm-mast-longitudinal-strain-s2": {
+              "type": "number",
+              "x-unit": "um/m"
+            },
+            "mm-mast-longitudinal-strain-s3": {
+              "type": "number",
+              "x-unit": "um/m"
+            },
+            "mm-mast-longitudinal-strain-s4": {
+              "type": "number",
+              "x-unit": "um/m"
+            },
+            "mm-mast-longitudinal-strain-s5": {
+              "type": "number",
+              "x-unit": "um/m"
+            },
+            "mm-mast-longitudinal-strain-s6": {
+              "type": "number",
+              "x-unit": "um/m"
+            },
+            "mm-mast-longitudinal-strain-s7": {
+              "type": "number",
+              "x-unit": "um/m"
+            },
+            "mm-mast-longitudinal-strain-s8": {
+              "type": "number",
+              "x-unit": "um/m"
+            },
+            "mm-mast-longitudinal-strain-s9": {
+              "type": "number",
+              "x-unit": "um/m"
+            },
+            "mm-mast-max-bend-fore-aft": {
+              "type": "number",
+              "x-unit": "mm"
+            },
+            "mm-mast-max-bend-location-percent-fore-aft": {
+              "type": "number",
+              "x-unit": "%"
+            },
+            "mm-mast-max-bend-location-percent-side-way": {
+              "type": "number",
+              "x-unit": "%"
+            },
+            "mm-mast-max-bend-side-way": {
+              "type": "number",
+              "x-unit": "mm"
+            },
+            "mm-mast-strain-s1-aft-port": {
+              "type": "number",
+              "x-unit": "um/m"
+            },
+            "mm-mast-strain-s1-aft-stbd": {
+              "type": "number",
+              "x-unit": "um/m"
+            },
+            "mm-mast-strain-s1-fore": {
+              "type": "number",
+              "x-unit": "um/m"
+            },
+            "mm-mast-strain-s1-side-port": {
+              "type": "number",
+              "x-unit": "um/m"
+            },
+            "mm-mast-strain-s1-side-stbd": {
+              "type": "number",
+              "x-unit": "um/m"
+            },
+            "mm-mast-strain-s2-aft-port": {
+              "type": "number",
+              "x-unit": "um/m"
+            },
+            "mm-mast-strain-s2-aft-stbd": {
+              "type": "number",
+              "x-unit": "um/m"
+            },
+            "mm-mast-strain-s2-fore": {
+              "type": "number",
+              "x-unit": "um/m"
+            },
+            "mm-mast-strain-s2-side-port": {
+              "type": "number",
+              "x-unit": "um/m"
+            },
+            "mm-mast-strain-s2-side-stbd": {
+              "type": "number",
+              "x-unit": "um/m"
+            },
+            "mm-mast-strain-s3-aft-port": {
+              "type": "number",
+              "x-unit": "um/m"
+            },
+            "mm-mast-strain-s3-aft-stbd": {
+              "type": "number",
+              "x-unit": "um/m"
+            },
+            "mm-mast-strain-s3-fore": {
+              "type": "number",
+              "x-unit": "um/m"
+            },
+            "mm-mast-strain-s3-side-port": {
+              "type": "number",
+              "x-unit": "um/m"
+            },
+            "mm-mast-strain-s3-side-stbd": {
+              "type": "number",
+              "x-unit": "um/m"
+            },
+            "mm-mast-strain-s4-aft-port": {
+              "type": "number",
+              "x-unit": "um/m"
+            },
+            "mm-mast-strain-s4-aft-stbd": {
+              "type": "number",
+              "x-unit": "um/m"
+            },
+            "mm-mast-strain-s4-fore": {
+              "type": "number",
+              "x-unit": "um/m"
+            },
+            "mm-mast-strain-s4-side-port": {
+              "type": "number",
+              "x-unit": "um/m"
+            },
+            "mm-mast-strain-s4-side-stbd": {
+              "type": "number",
+              "x-unit": "um/m"
+            },
+            "mm-mast-strain-s5-aft-port": {
+              "type": "number",
+              "x-unit": "um/m"
+            },
+            "mm-mast-strain-s5-aft-stbd": {
+              "type": "number",
+              "x-unit": "um/m"
+            },
+            "mm-mast-strain-s5-fore": {
+              "type": "number",
+              "x-unit": "um/m"
+            },
+            "mm-mast-strain-s5-side-port": {
+              "type": "number",
+              "x-unit": "um/m"
+            },
+            "mm-mast-strain-s5-side-stbd": {
+              "type": "number",
+              "x-unit": "um/m"
+            },
+            "mm-mast-strain-s6-aft-port": {
+              "type": "number",
+              "x-unit": "um/m"
+            },
+            "mm-mast-strain-s6-aft-stbd": {
+              "type": "number",
+              "x-unit": "um/m"
+            },
+            "mm-mast-strain-s6-fore": {
+              "type": "number",
+              "x-unit": "um/m"
+            },
+            "mm-mast-strain-s6-side-port": {
+              "type": "number",
+              "x-unit": "um/m"
+            },
+            "mm-mast-strain-s6-side-stbd": {
+              "type": "number",
+              "x-unit": "um/m"
+            },
+            "mm-mast-strain-s7-aft-port": {
+              "type": "number",
+              "x-unit": "um/m"
+            },
+            "mm-mast-strain-s7-aft-stbd": {
+              "type": "number",
+              "x-unit": "um/m"
+            },
+            "mm-mast-strain-s7-fore": {
+              "type": "number",
+              "x-unit": "um/m"
+            },
+            "mm-mast-strain-s7-side-port": {
+              "type": "number",
+              "x-unit": "um/m"
+            },
+            "mm-mast-strain-s7-side-stbd": {
+              "type": "number",
+              "x-unit": "um/m"
+            },
+            "mm-mast-strain-s8-aft-port": {
+              "type": "number",
+              "x-unit": "um/m"
+            },
+            "mm-mast-strain-s8-aft-stbd": {
+              "type": "number",
+              "x-unit": "um/m"
+            },
+            "mm-mast-strain-s8-fore": {
+              "type": "number",
+              "x-unit": "um/m"
+            },
+            "mm-mast-strain-s8-side-port": {
+              "type": "number",
+              "x-unit": "um/m"
+            },
+            "mm-mast-strain-s8-side-stbd": {
+              "type": "number",
+              "x-unit": "um/m"
+            },
+            "mm-mast-strain-s9-aft-port": {
+              "type": "number",
+              "x-unit": "um/m"
+            },
+            "mm-mast-strain-s9-aft-stbd": {
+              "type": "number",
+              "x-unit": "um/m"
+            },
+            "mm-mast-strain-s9-fore": {
+              "type": "number",
+              "x-unit": "um/m"
+            },
+            "mm-mast-strain-s9-side-port": {
+              "type": "number",
+              "x-unit": "um/m"
+            },
+            "mm-mast-strain-s9-side-stbd": {
+              "type": "number",
+              "x-unit": "um/m"
+            },
+            "mm-mast-sw-deflection-spr1": {
+              "type": "number",
+              "x-unit": "m"
+            },
+            "mm-mast-sw-deflection-spr2": {
+              "type": "number",
+              "x-unit": "m"
+            },
+            "mm-mast-sw-deflection-spr3": {
+              "type": "number",
+              "x-unit": "m"
+            },
+            "mm-mast-sw-deflection-spr4": {
+              "type": "number",
+              "x-unit": "m"
+            },
+            "mm-mast-sw-deflection-spr5": {
+              "type": "number",
+              "x-unit": "m"
+            },
+            "mm-mast-sw-deflection000": {
+              "type": "number",
+              "x-unit": "m"
+            },
+            "mm-mast-sw-deflection010": {
+              "type": "number",
+              "x-unit": "m"
+            },
+            "mm-mast-sw-deflection020": {
+              "type": "number",
+              "x-unit": "m"
+            },
+            "mm-mast-sw-deflection030": {
+              "type": "number",
+              "x-unit": "m"
+            },
+            "mm-mast-sw-deflection040": {
+              "type": "number",
+              "x-unit": "m"
+            },
+            "mm-mast-sw-deflection050": {
+              "type": "number",
+              "x-unit": "m"
+            },
+            "mm-mast-sw-deflection060": {
+              "type": "number",
+              "x-unit": "m"
+            },
+            "mm-mast-sw-deflection070": {
+              "type": "number",
+              "x-unit": "m"
+            },
+            "mm-mast-sw-deflection080": {
+              "type": "number",
+              "x-unit": "m"
+            },
+            "mm-mast-sw-deflection090": {
+              "type": "number",
+              "x-unit": "m"
+            },
+            "mm-mast-sw-deflection100": {
+              "type": "number",
+              "x-unit": "m"
+            },
+            "mm-mast-temperature-spr0-port": {
+              "type": "number",
+              "x-unit": "Cel"
+            },
+            "mm-mast-temperature-spr1-fore": {
+              "type": "number",
+              "x-unit": "Cel"
+            },
+            "mm-mast-temperature-spr1-port": {
+              "type": "number",
+              "x-unit": "Cel"
+            },
+            "mm-mast-temperature-spr1-stbd": {
+              "type": "number",
+              "x-unit": "Cel"
+            },
+            "mm-mast-temperature-spr2-fore": {
+              "type": "number",
+              "x-unit": "Cel"
+            },
+            "mm-mast-temperature-spr2-port": {
+              "type": "number",
+              "x-unit": "Cel"
+            },
+            "mm-mast-temperature-spr2-stbd": {
+              "type": "number",
+              "x-unit": "Cel"
+            },
+            "mm-mast-temperature-spr3-port": {
+              "type": "number",
+              "x-unit": "Cel"
+            },
+            "mm-mast-temperature-spr3-stbd": {
+              "type": "number",
+              "x-unit": "Cel"
+            },
+            "mm-mast-temperature-spr4-aft-port": {
+              "type": "number",
+              "x-unit": "Cel"
+            },
+            "mm-mast-temperature-spr4-aft-stbd": {
+              "type": "number",
+              "x-unit": "Cel"
+            },
+            "mm-mast-temperature-spr4-fore": {
+              "type": "number",
+              "x-unit": "Cel"
+            },
+            "mm-mast-temperature-spr5-fore": {
+              "type": "number",
+              "x-unit": "Cel"
+            },
+            "mm-mast-temperature-spr5-side-port": {
+              "type": "number",
+              "x-unit": "Cel"
+            },
+            "mm-mast-temperature-spr5-side-stbd": {
+              "type": "number",
+              "x-unit": "Cel"
+            },
+            "mm-rigging-load-d1-port": {
+              "type": "number",
+              "x-unit": "Cel"
+            },
+            "mm-rigging-load-d1-stbd": {
+              "type": "number",
+              "x-unit": "Cel"
+            },
+            "mm-rigging-load-d2-port": {
+              "type": "number",
+              "x-unit": "Cel"
+            },
+            "mm-rigging-load-d2-stbd": {
+              "type": "number",
+              "x-unit": "Cel"
+            },
+            "mm-rigging-load-d3-port": {
+              "type": "number",
+              "x-unit": "Cel"
+            },
+            "mm-rigging-load-d3-stbd": {
+              "type": "number",
+              "x-unit": "Cel"
+            },
+            "mm-rigging-load-d4-port": {
+              "type": "number",
+              "x-unit": "Cel"
+            },
+            "mm-rigging-load-d4-stbd": {
+              "type": "number",
+              "x-unit": "Cel"
+            },
+            "mm-rigging-load-d5-port": {
+              "type": "number",
+              "x-unit": "Cel"
+            },
+            "mm-rigging-load-d5-stbd": {
+              "type": "number",
+              "x-unit": "Cel"
+            },
+            "mm-rigging-load-v1-port": {
+              "type": "number",
+              "x-unit": "Cel"
+            },
+            "mm-rigging-load-v1-stbd": {
+              "type": "number",
+              "x-unit": "Cel"
+            },
+            "mm-rigging-strain-d1-port": {
+              "type": "number",
+              "x-unit": "um/m"
+            },
+            "mm-rigging-strain-d1-stbd": {
+              "type": "number",
+              "x-unit": "um/m"
+            },
+            "mm-rigging-strain-d2-port": {
+              "type": "number",
+              "x-unit": "um/m"
+            },
+            "mm-rigging-strain-d2-stbd": {
+              "type": "number",
+              "x-unit": "um/m"
+            },
+            "mm-rigging-strain-d3-port": {
+              "type": "number",
+              "x-unit": "um/m"
+            },
+            "mm-rigging-strain-d3-stbd": {
+              "type": "number",
+              "x-unit": "um/m"
+            },
+            "mm-rigging-strain-d4-port": {
+              "type": "number",
+              "x-unit": "um/m"
+            },
+            "mm-rigging-strain-d4-stbd": {
+              "type": "number",
+              "x-unit": "um/m"
+            },
+            "mm-rigging-strain-d5-port": {
+              "type": "number",
+              "x-unit": "um/m"
+            },
+            "mm-rigging-strain-d5-stbd": {
+              "type": "number",
+              "x-unit": "um/m"
+            },
+            "mm-rigging-strain-v1-port": {
+              "type": "number",
+              "x-unit": "um/m"
+            },
+            "mm-rigging-strain-v1-stbd": {
+              "type": "number",
+              "x-unit": "um/m"
+            },
+            "mm-rigging-sum-load-v1-port": {
+              "type": "number",
+              "x-unit": "t"
+            },
+            "mm-rigging-sum-load-v1-stbd": {
+              "type": "number",
+              "x-unit": "t"
+            },
+            "mm-rigging-sum-load-v2-port": {
+              "type": "number",
+              "x-unit": "t"
+            },
+            "mm-rigging-sum-load-v2-stbd": {
+              "type": "number",
+              "x-unit": "t"
+            },
+            "mm-rigging-sum-load-v3-port": {
+              "type": "number",
+              "x-unit": "t"
+            },
+            "mm-rigging-sum-load-v3-stbd": {
+              "type": "number",
+              "x-unit": "t"
+            },
+            "mm-rigging-sum-load-v4-port": {
+              "type": "number",
+              "x-unit": "t"
+            },
+            "mm-rigging-sum-load-v4-stbd": {
+              "type": "number",
+              "x-unit": "t"
+            },
+            "mm-rigging-temperature-d1-port": {
+              "type": "number",
+              "x-unit": "Cel"
+            },
+            "mm-rigging-temperature-d1-stbd": {
+              "type": "number",
+              "x-unit": "Cel"
+            },
+            "mm-rigging-temperature-d2-port": {
+              "type": "number",
+              "x-unit": "Cel"
+            },
+            "mm-rigging-temperature-d2-stbd": {
+              "type": "number",
+              "x-unit": "Cel"
+            },
+            "mm-rigging-temperature-d3-port": {
+              "type": "number",
+              "x-unit": "Cel"
+            },
+            "mm-rigging-temperature-d3-stbd": {
+              "type": "number",
+              "x-unit": "Cel"
+            },
+            "mm-rigging-temperature-d4-port": {
+              "type": "number",
+              "x-unit": "Cel"
+            },
+            "mm-rigging-temperature-d4-stbd": {
+              "type": "number",
+              "x-unit": "Cel"
+            },
+            "mm-rigging-temperature-d5-port": {
+              "type": "number",
+              "x-unit": "Cel"
+            },
+            "mm-rigging-temperature-d5-stbd": {
+              "type": "number",
+              "x-unit": "Cel"
+            },
+            "mm-rigging-temperature-v1-port": {
+              "type": "number",
+              "x-unit": "Cel"
+            },
+            "mm-rigging-temperature-v1-stbd": {
+              "type": "number",
+              "x-unit": "Cel"
+            },
+            "mz-mast-bending-moment-fore-aft-s1": {
+              "type": "number",
+              "x-unit": "t.m"
+            },
+            "mz-mast-bending-moment-fore-aft-s2": {
+              "type": "number",
+              "x-unit": "t.m"
+            },
+            "mz-mast-bending-moment-fore-aft-s3": {
+              "type": "number",
+              "x-unit": "t.m"
+            },
+            "mz-mast-bending-moment-fore-aft-s4": {
+              "type": "number",
+              "x-unit": "t.m"
+            },
+            "mz-mast-bending-moment-fore-aft-s5": {
+              "type": "number",
+              "x-unit": "t.m"
+            },
+            "mz-mast-bending-moment-fore-aft-s6": {
+              "type": "number",
+              "x-unit": "t.m"
+            },
+            "mz-mast-bending-moment-fore-aft-s7": {
+              "type": "number",
+              "x-unit": "t.m"
+            },
+            "mz-mast-bending-moment-fore-aft-s8": {
+              "type": "number",
+              "x-unit": "t.m"
+            },
+            "mz-mast-bending-moment-fore-aft-s9": {
+              "type": "number",
+              "x-unit": "t.m"
+            },
+            "mz-mast-bending-moment-side-way-s1": {
+              "type": "number",
+              "x-unit": "t.m"
+            },
+            "mz-mast-bending-moment-side-way-s2": {
+              "type": "number",
+              "x-unit": "t.m"
+            },
+            "mz-mast-bending-moment-side-way-s3": {
+              "type": "number",
+              "x-unit": "t.m"
+            },
+            "mz-mast-bending-moment-side-way-s4": {
+              "type": "number",
+              "x-unit": "t.m"
+            },
+            "mz-mast-bending-moment-side-way-s5": {
+              "type": "number",
+              "x-unit": "t.m"
+            },
+            "mz-mast-bending-moment-side-way-s6": {
+              "type": "number",
+              "x-unit": "t.m"
+            },
+            "mz-mast-bending-moment-side-way-s7": {
+              "type": "number",
+              "x-unit": "t.m"
+            },
+            "mz-mast-bending-moment-side-way-s8": {
+              "type": "number",
+              "x-unit": "t.m"
+            },
+            "mz-mast-bending-moment-side-way-s9": {
+              "type": "number",
+              "x-unit": "t.m"
+            },
+            "mz-mast-bending-strain-fore-aft-s1": {
+              "type": "number",
+              "x-unit": "um/m"
+            },
+            "mz-mast-bending-strain-fore-aft-s2": {
+              "type": "number",
+              "x-unit": "um/m"
+            },
+            "mz-mast-bending-strain-fore-aft-s3": {
+              "type": "number",
+              "x-unit": "um/m"
+            },
+            "mz-mast-bending-strain-fore-aft-s4": {
+              "type": "number",
+              "x-unit": "um/m"
+            },
+            "mz-mast-bending-strain-fore-aft-s5": {
+              "type": "number",
+              "x-unit": "um/m"
+            },
+            "mz-mast-bending-strain-fore-aft-s6": {
+              "type": "number",
+              "x-unit": "um/m"
+            },
+            "mz-mast-bending-strain-fore-aft-s7": {
+              "type": "number",
+              "x-unit": "um/m"
+            },
+            "mz-mast-bending-strain-fore-aft-s8": {
+              "type": "number",
+              "x-unit": "um/m"
+            },
+            "mz-mast-bending-strain-fore-aft-s9": {
+              "type": "number",
+              "x-unit": "um/m"
+            },
+            "mz-mast-bending-strain-side-way-s1": {
+              "type": "number",
+              "x-unit": "um/m"
+            },
+            "mz-mast-bending-strain-side-way-s2": {
+              "type": "number",
+              "x-unit": "um/m"
+            },
+            "mz-mast-bending-strain-side-way-s3": {
+              "type": "number",
+              "x-unit": "um/m"
+            },
+            "mz-mast-bending-strain-side-way-s4": {
+              "type": "number",
+              "x-unit": "um/m"
+            },
+            "mz-mast-bending-strain-side-way-s5": {
+              "type": "number",
+              "x-unit": "um/m"
+            },
+            "mz-mast-bending-strain-side-way-s6": {
+              "type": "number",
+              "x-unit": "um/m"
+            },
+            "mz-mast-bending-strain-side-way-s7": {
+              "type": "number",
+              "x-unit": "um/m"
+            },
+            "mz-mast-bending-strain-side-way-s8": {
+              "type": "number",
+              "x-unit": "um/m"
+            },
+            "mz-mast-bending-strain-side-way-s9": {
+              "type": "number",
+              "x-unit": "um/m"
+            },
+            "mz-mast-fa-deflection-spr1": {
+              "type": "number",
+              "x-unit": "m"
+            },
+            "mz-mast-fa-deflection-spr2": {
+              "type": "number",
+              "x-unit": "m"
+            },
+            "mz-mast-fa-deflection-spr3": {
+              "type": "number",
+              "x-unit": "m"
+            },
+            "mz-mast-fa-deflection-spr4": {
+              "type": "number",
+              "x-unit": "m"
+            },
+            "mz-mast-fa-deflection-spr5": {
+              "type": "number",
+              "x-unit": "m"
+            },
+            "mz-mast-fa-deflection000": {
+              "type": "number",
+              "x-unit": "m"
+            },
+            "mz-mast-fa-deflection010": {
+              "type": "number",
+              "x-unit": "m"
+            },
+            "mz-mast-fa-deflection020": {
+              "type": "number",
+              "x-unit": "m"
+            },
+            "mz-mast-fa-deflection030": {
+              "type": "number",
+              "x-unit": "m"
+            },
+            "mz-mast-fa-deflection040": {
+              "type": "number",
+              "x-unit": "m"
+            },
+            "mz-mast-fa-deflection050": {
+              "type": "number",
+              "x-unit": "m"
+            },
+            "mz-mast-fa-deflection060": {
+              "type": "number",
+              "x-unit": "m"
+            },
+            "mz-mast-fa-deflection070": {
+              "type": "number",
+              "x-unit": "m"
+            },
+            "mz-mast-fa-deflection080": {
+              "type": "number",
+              "x-unit": "m"
+            },
+            "mz-mast-fa-deflection090": {
+              "type": "number",
+              "x-unit": "m"
+            },
+            "mz-mast-fa-deflection100": {
+              "type": "number",
+              "x-unit": "m"
+            },
+            "mz-mast-longitudinal-load-s1": {
+              "type": "number",
+              "x-unit": "t.m"
+            },
+            "mz-mast-longitudinal-load-s2": {
+              "type": "number",
+              "x-unit": "t.m"
+            },
+            "mz-mast-longitudinal-load-s3": {
+              "type": "number",
+              "x-unit": "t.m"
+            },
+            "mz-mast-longitudinal-load-s4": {
+              "type": "number",
+              "x-unit": "t.m"
+            },
+            "mz-mast-longitudinal-load-s5": {
+              "type": "number",
+              "x-unit": "t.m"
+            },
+            "mz-mast-longitudinal-load-s6": {
+              "type": "number",
+              "x-unit": "t.m"
+            },
+            "mz-mast-longitudinal-load-s7": {
+              "type": "number",
+              "x-unit": "t.m"
+            },
+            "mz-mast-longitudinal-load-s8": {
+              "type": "number",
+              "x-unit": "t.m"
+            },
+            "mz-mast-longitudinal-load-s9": {
+              "type": "number",
+              "x-unit": "t.m"
+            },
+            "mz-mast-longitudinal-strain-s1": {
+              "type": "number",
+              "x-unit": "um/m"
+            },
+            "mz-mast-longitudinal-strain-s2": {
+              "type": "number",
+              "x-unit": "um/m"
+            },
+            "mz-mast-longitudinal-strain-s3": {
+              "type": "number",
+              "x-unit": "um/m"
+            },
+            "mz-mast-longitudinal-strain-s4": {
+              "type": "number",
+              "x-unit": "um/m"
+            },
+            "mz-mast-longitudinal-strain-s5": {
+              "type": "number",
+              "x-unit": "um/m"
+            },
+            "mz-mast-longitudinal-strain-s6": {
+              "type": "number",
+              "x-unit": "um/m"
+            },
+            "mz-mast-longitudinal-strain-s7": {
+              "type": "number",
+              "x-unit": "um/m"
+            },
+            "mz-mast-longitudinal-strain-s8": {
+              "type": "number",
+              "x-unit": "um/m"
+            },
+            "mz-mast-longitudinal-strain-s9": {
+              "type": "number",
+              "x-unit": "um/m"
+            },
+            "mz-mast-max-bend-fore-aft": {
+              "type": "number",
+              "x-unit": "mm"
+            },
+            "mz-mast-max-bend-location-percent-fore-aft": {
+              "type": "number",
+              "x-unit": "%"
+            },
+            "mz-mast-max-bend-location-percent-side-way": {
+              "type": "number",
+              "x-unit": "%"
+            },
+            "mz-mast-max-bend-side-way": {
+              "type": "number",
+              "x-unit": "mm"
+            },
+            "mz-mast-strain-s1-aft-port": {
+              "type": "number",
+              "x-unit": "um/m"
+            },
+            "mz-mast-strain-s1-aft-stbd": {
+              "type": "number",
+              "x-unit": "um/m"
+            },
+            "mz-mast-strain-s1-fore": {
+              "type": "number",
+              "x-unit": "um/m"
+            },
+            "mz-mast-strain-s1-side-port": {
+              "type": "number",
+              "x-unit": "um/m"
+            },
+            "mz-mast-strain-s1-side-stbd": {
+              "type": "number",
+              "x-unit": "um/m"
+            },
+            "mz-mast-strain-s2-aft-port": {
+              "type": "number",
+              "x-unit": "um/m"
+            },
+            "mz-mast-strain-s2-aft-stbd": {
+              "type": "number",
+              "x-unit": "um/m"
+            },
+            "mz-mast-strain-s2-fore": {
+              "type": "number",
+              "x-unit": "um/m"
+            },
+            "mz-mast-strain-s2-side-port": {
+              "type": "number",
+              "x-unit": "um/m"
+            },
+            "mz-mast-strain-s2-side-stbd": {
+              "type": "number",
+              "x-unit": "um/m"
+            },
+            "mz-mast-strain-s3-aft-port": {
+              "type": "number",
+              "x-unit": "um/m"
+            },
+            "mz-mast-strain-s3-aft-stbd": {
+              "type": "number",
+              "x-unit": "um/m"
+            },
+            "mz-mast-strain-s3-fore": {
+              "type": "number",
+              "x-unit": "um/m"
+            },
+            "mz-mast-strain-s3-side-port": {
+              "type": "number",
+              "x-unit": "um/m"
+            },
+            "mz-mast-strain-s3-side-stbd": {
+              "type": "number",
+              "x-unit": "um/m"
+            },
+            "mz-mast-strain-s4-aft-port": {
+              "type": "number",
+              "x-unit": "um/m"
+            },
+            "mz-mast-strain-s4-aft-stbd": {
+              "type": "number",
+              "x-unit": "um/m"
+            },
+            "mz-mast-strain-s4-fore": {
+              "type": "number",
+              "x-unit": "um/m"
+            },
+            "mz-mast-strain-s4-side-port": {
+              "type": "number",
+              "x-unit": "um/m"
+            },
+            "mz-mast-strain-s4-side-stbd": {
+              "type": "number",
+              "x-unit": "um/m"
+            },
+            "mz-mast-strain-s5-aft-port": {
+              "type": "number",
+              "x-unit": "um/m"
+            },
+            "mz-mast-strain-s5-aft-stbd": {
+              "type": "number",
+              "x-unit": "um/m"
+            },
+            "mz-mast-strain-s5-fore": {
+              "type": "number",
+              "x-unit": "um/m"
+            },
+            "mz-mast-strain-s5-side-port": {
+              "type": "number",
+              "x-unit": "um/m"
+            },
+            "mz-mast-strain-s5-side-stbd": {
+              "type": "number",
+              "x-unit": "um/m"
+            },
+            "mz-mast-strain-s6-aft-port": {
+              "type": "number",
+              "x-unit": "um/m"
+            },
+            "mz-mast-strain-s6-aft-stbd": {
+              "type": "number",
+              "x-unit": "um/m"
+            },
+            "mz-mast-strain-s6-fore": {
+              "type": "number",
+              "x-unit": "um/m"
+            },
+            "mz-mast-strain-s6-side-port": {
+              "type": "number",
+              "x-unit": "um/m"
+            },
+            "mz-mast-strain-s6-side-stbd": {
+              "type": "number",
+              "x-unit": "um/m"
+            },
+            "mz-mast-strain-s7-aft-port": {
+              "type": "number",
+              "x-unit": "um/m"
+            },
+            "mz-mast-strain-s7-aft-stbd": {
+              "type": "number",
+              "x-unit": "um/m"
+            },
+            "mz-mast-strain-s7-fore": {
+              "type": "number",
+              "x-unit": "um/m"
+            },
+            "mz-mast-strain-s7-side-port": {
+              "type": "number",
+              "x-unit": "um/m"
+            },
+            "mz-mast-strain-s7-side-stbd": {
+              "type": "number",
+              "x-unit": "um/m"
+            },
+            "mz-mast-strain-s8-aft-port": {
+              "type": "number",
+              "x-unit": "um/m"
+            },
+            "mz-mast-strain-s8-aft-stbd": {
+              "type": "number",
+              "x-unit": "um/m"
+            },
+            "mz-mast-strain-s8-fore": {
+              "type": "number",
+              "x-unit": "um/m"
+            },
+            "mz-mast-strain-s8-side-port": {
+              "type": "number",
+              "x-unit": "um/m"
+            },
+            "mz-mast-strain-s8-side-stbd": {
+              "type": "number",
+              "x-unit": "um/m"
+            },
+            "mz-mast-strain-s9-aft-port": {
+              "type": "number",
+              "x-unit": "um/m"
+            },
+            "mz-mast-strain-s9-aft-stbd": {
+              "type": "number",
+              "x-unit": "um/m"
+            },
+            "mz-mast-strain-s9-fore": {
+              "type": "number",
+              "x-unit": "um/m"
+            },
+            "mz-mast-strain-s9-side-port": {
+              "type": "number",
+              "x-unit": "um/m"
+            },
+            "mz-mast-strain-s9-side-stbd": {
+              "type": "number",
+              "x-unit": "um/m"
+            },
+            "mz-mast-sw-deflection-spr1": {
+              "type": "number",
+              "x-unit": "m"
+            },
+            "mz-mast-sw-deflection-spr2": {
+              "type": "number",
+              "x-unit": "m"
+            },
+            "mz-mast-sw-deflection-spr3": {
+              "type": "number",
+              "x-unit": "m"
+            },
+            "mz-mast-sw-deflection-spr4": {
+              "type": "number",
+              "x-unit": "m"
+            },
+            "mz-mast-sw-deflection-spr5": {
+              "type": "number",
+              "x-unit": "m"
+            },
+            "mz-mast-sw-deflection000": {
+              "type": "number",
+              "x-unit": "m"
+            },
+            "mz-mast-sw-deflection010": {
+              "type": "number",
+              "x-unit": "m"
+            },
+            "mz-mast-sw-deflection020": {
+              "type": "number",
+              "x-unit": "m"
+            },
+            "mz-mast-sw-deflection030": {
+              "type": "number",
+              "x-unit": "m"
+            },
+            "mz-mast-sw-deflection040": {
+              "type": "number",
+              "x-unit": "m"
+            },
+            "mz-mast-sw-deflection050": {
+              "type": "number",
+              "x-unit": "m"
+            },
+            "mz-mast-sw-deflection060": {
+              "type": "number",
+              "x-unit": "m"
+            },
+            "mz-mast-sw-deflection070": {
+              "type": "number",
+              "x-unit": "m"
+            },
+            "mz-mast-sw-deflection080": {
+              "type": "number",
+              "x-unit": "m"
+            },
+            "mz-mast-sw-deflection090": {
+              "type": "number",
+              "x-unit": "m"
+            },
+            "mz-mast-sw-deflection100": {
+              "type": "number",
+              "x-unit": "m"
+            },
+            "mz-mast-temperature-spr0-port": {
+              "type": "number",
+              "x-unit": "Cel"
+            },
+            "mz-mast-temperature-spr1-fore": {
+              "type": "number",
+              "x-unit": "Cel"
+            },
+            "mz-mast-temperature-spr1-port": {
+              "type": "number",
+              "x-unit": "Cel"
+            },
+            "mz-mast-temperature-spr1-stbd": {
+              "type": "number",
+              "x-unit": "Cel"
+            },
+            "mz-mast-temperature-spr2-fore": {
+              "type": "number",
+              "x-unit": "Cel"
+            },
+            "mz-mast-temperature-spr2-port": {
+              "type": "number",
+              "x-unit": "Cel"
+            },
+            "mz-mast-temperature-spr2-stbd": {
+              "type": "number",
+              "x-unit": "Cel"
+            },
+            "mz-mast-temperature-spr3-port": {
+              "type": "number",
+              "x-unit": "Cel"
+            },
+            "mz-mast-temperature-spr3-stbd": {
+              "type": "number",
+              "x-unit": "Cel"
+            },
+            "mz-mast-temperature-spr4-aft-port": {
+              "type": "number",
+              "x-unit": "Cel"
+            },
+            "mz-mast-temperature-spr4-aft-stbd": {
+              "type": "number",
+              "x-unit": "Cel"
+            },
+            "mz-mast-temperature-spr4-fore": {
+              "type": "number",
+              "x-unit": "Cel"
+            },
+            "mz-mast-temperature-spr5-fore": {
+              "type": "number",
+              "x-unit": "Cel"
+            },
+            "mz-mast-temperature-spr5-side-port": {
+              "type": "number",
+              "x-unit": "Cel"
+            },
+            "mz-mast-temperature-spr5-side-stbd": {
+              "type": "number",
+              "x-unit": "Cel"
+            },
+            "mz-rigging-load-d1-port": {
+              "type": "number",
+              "x-unit": "t"
+            },
+            "mz-rigging-load-d1-stbd": {
+              "type": "number",
+              "x-unit": "t"
+            },
+            "mz-rigging-load-d2-port": {
+              "type": "number",
+              "x-unit": "t"
+            },
+            "mz-rigging-load-d2-stbd": {
+              "type": "number",
+              "x-unit": "t"
+            },
+            "mz-rigging-load-d3-port": {
+              "type": "number",
+              "x-unit": "t"
+            },
+            "mz-rigging-load-d3-stbd": {
+              "type": "number",
+              "x-unit": "t"
+            },
+            "mz-rigging-load-d4-port": {
+              "type": "number",
+              "x-unit": "t"
+            },
+            "mz-rigging-load-d4-stbd": {
+              "type": "number",
+              "x-unit": "t"
+            },
+            "mz-rigging-load-d5-port": {
+              "type": "number",
+              "x-unit": "t"
+            },
+            "mz-rigging-load-d5-stbd": {
+              "type": "number",
+              "x-unit": "t"
+            },
+            "mz-rigging-load-forestay": {
+              "type": "number",
+              "x-unit": "t"
+            },
+            "mz-rigging-load-v1-port": {
+              "type": "number",
+              "x-unit": "t"
+            },
+            "mz-rigging-load-v1-stbd": {
+              "type": "number",
+              "x-unit": "t"
+            },
+            "mz-rigging-strain-d1-port": {
+              "type": "number",
+              "x-unit": "um/m"
+            },
+            "mz-rigging-strain-d1-stbd": {
+              "type": "number",
+              "x-unit": "um/m"
+            },
+            "mz-rigging-strain-d2-port": {
+              "type": "number",
+              "x-unit": "um/m"
+            },
+            "mz-rigging-strain-d2-stbd": {
+              "type": "number",
+              "x-unit": "um/m"
+            },
+            "mz-rigging-strain-d3-port": {
+              "type": "number",
+              "x-unit": "um/m"
+            },
+            "mz-rigging-strain-d3-stbd": {
+              "type": "number",
+              "x-unit": "um/m"
+            },
+            "mz-rigging-strain-d4-port": {
+              "type": "number",
+              "x-unit": "um/m"
+            },
+            "mz-rigging-strain-d4-stbd": {
+              "type": "number",
+              "x-unit": "um/m"
+            },
+            "mz-rigging-strain-d5-port": {
+              "type": "number",
+              "x-unit": "um/m"
+            },
+            "mz-rigging-strain-d5-stbd": {
+              "type": "number",
+              "x-unit": "um/m"
+            },
+            "mz-rigging-strain-forestay": {
+              "type": "number",
+              "x-unit": "um/m"
+            },
+            "mz-rigging-strain-v1-port": {
+              "type": "number",
+              "x-unit": "um/m"
+            },
+            "mz-rigging-strain-v1-stbd": {
+              "type": "number",
+              "x-unit": "um/m"
+            },
+            "mz-rigging-sum-load-v1-port": {
+              "type": "number",
+              "x-unit": "t"
+            },
+            "mz-rigging-sum-load-v1-stbd": {
+              "type": "number",
+              "x-unit": "t"
+            },
+            "mz-rigging-sum-load-v2-port": {
+              "type": "number",
+              "x-unit": "t"
+            },
+            "mz-rigging-sum-load-v2-stbd": {
+              "type": "number",
+              "x-unit": "t"
+            },
+            "mz-rigging-sum-load-v3-port": {
+              "type": "number",
+              "x-unit": "t"
+            },
+            "mz-rigging-sum-load-v3-stbd": {
+              "type": "number",
+              "x-unit": "t"
+            },
+            "mz-rigging-sum-load-v4-port": {
+              "type": "number",
+              "x-unit": "t"
+            },
+            "mz-rigging-sum-load-v4-stbd": {
+              "type": "number",
+              "x-unit": "t"
+            },
+            "mz-rigging-temperature-d1-port": {
+              "type": "number",
+              "x-unit": "Cel"
+            },
+            "mz-rigging-temperature-d1-stbd": {
+              "type": "number",
+              "x-unit": "Cel"
+            },
+            "mz-rigging-temperature-d2-port": {
+              "type": "number",
+              "x-unit": "Cel"
+            },
+            "mz-rigging-temperature-d2-stbd": {
+              "type": "number",
+              "x-unit": "Cel"
+            },
+            "mz-rigging-temperature-d3-port": {
+              "type": "number",
+              "x-unit": "Cel"
+            },
+            "mz-rigging-temperature-d3-stbd": {
+              "type": "number",
+              "x-unit": "Cel"
+            },
+            "mz-rigging-temperature-d4-port": {
+              "type": "number",
+              "x-unit": "Cel"
+            },
+            "mz-rigging-temperature-d4-stbd": {
+              "type": "number",
+              "x-unit": "Cel"
+            },
+            "mz-rigging-temperature-d5-port": {
+              "type": "number",
+              "x-unit": "Cel"
+            },
+            "mz-rigging-temperature-d5-stbd": {
+              "type": "number",
+              "x-unit": "Cel"
+            },
+            "mz-rigging-temperature-forestay": {
+              "type": "number",
+              "x-unit": "Cel"
+            },
+            "mz-rigging-temperature-v1-port": {
+              "type": "number",
+              "x-unit": "Cel"
+            },
+            "mz-rigging-temperature-v1-stbd": {
+              "type": "number",
+              "x-unit": "Cel"
+            }
+          },
+          "required": [
+            "fo-time25",
+            "fo-day25",
+            "mm-mast-strain-s1-fore",
+            "mm-mast-strain-s2-fore",
+            "mm-mast-strain-s3-fore",
+            "mm-mast-strain-s4-fore",
+            "mm-mast-strain-s5-fore",
+            "mm-mast-strain-s6-fore",
+            "mm-mast-strain-s7-fore",
+            "mm-mast-strain-s8-fore",
+            "mm-mast-strain-s9-fore",
+            "mm-mast-strain-s1-side-port",
+            "mm-mast-strain-s2-side-port",
+            "mm-mast-strain-s3-side-port",
+            "mm-mast-strain-s4-side-port",
+            "mm-mast-strain-s5-side-port",
+            "mm-mast-strain-s6-side-port",
+            "mm-mast-strain-s7-side-port",
+            "mm-mast-strain-s8-side-port",
+            "mm-mast-strain-s9-side-port",
+            "mm-mast-strain-s1-side-stbd",
+            "mm-mast-strain-s2-side-stbd",
+            "mm-mast-strain-s3-side-stbd",
+            "mm-mast-strain-s4-side-stbd",
+            "mm-mast-strain-s5-side-stbd",
+            "mm-mast-strain-s6-side-stbd",
+            "mm-mast-strain-s7-side-stbd",
+            "mm-mast-strain-s8-side-stbd",
+            "mm-mast-strain-s9-side-stbd",
+            "mm-mast-strain-s1-aft-port",
+            "mm-mast-strain-s2-aft-port",
+            "mm-mast-strain-s3-aft-port",
+            "mm-mast-strain-s4-aft-port",
+            "mm-mast-strain-s5-aft-port",
+            "mm-mast-strain-s6-aft-port",
+            "mm-mast-strain-s7-aft-port",
+            "mm-mast-strain-s8-aft-port",
+            "mm-mast-strain-s9-aft-port",
+            "mm-mast-strain-s1-aft-stbd",
+            "mm-mast-strain-s2-aft-stbd",
+            "mm-mast-strain-s3-aft-stbd",
+            "mm-mast-strain-s4-aft-stbd",
+            "mm-mast-strain-s5-aft-stbd",
+            "mm-mast-strain-s6-aft-stbd",
+            "mm-mast-strain-s7-aft-stbd",
+            "mm-mast-strain-s8-aft-stbd",
+            "mm-mast-strain-s9-aft-stbd",
+            "mm-mast-temperature-spr1-fore",
+            "mm-mast-temperature-spr2-fore",
+            "mm-mast-temperature-spr4-fore",
+            "mm-mast-temperature-spr5-fore",
+            "mm-mast-temperature-spr5-side-port",
+            "mm-mast-temperature-spr5-side-stbd",
+            "mm-mast-temperature-spr4-aft-port",
+            "mm-mast-temperature-spr4-aft-stbd",
+            "mm-mast-temperature-spr0-port",
+            "mm-mast-temperature-spr1-port",
+            "mm-mast-temperature-spr2-port",
+            "mm-mast-temperature-spr3-port",
+            "mm-mast-temperature-spr1-stbd",
+            "mm-mast-temperature-spr2-stbd",
+            "mm-mast-temperature-spr3-stbd",
+            "mm-mast-bending-strain-side-way-s1",
+            "mm-mast-bending-strain-side-way-s2",
+            "mm-mast-bending-strain-side-way-s3",
+            "mm-mast-bending-strain-side-way-s4",
+            "mm-mast-bending-strain-side-way-s5",
+            "mm-mast-bending-strain-side-way-s6",
+            "mm-mast-bending-strain-side-way-s7",
+            "mm-mast-bending-strain-side-way-s8",
+            "mm-mast-bending-strain-side-way-s9",
+            "mm-mast-bending-strain-fore-aft-s1",
+            "mm-mast-bending-strain-fore-aft-s2",
+            "mm-mast-bending-strain-fore-aft-s3",
+            "mm-mast-bending-strain-fore-aft-s4",
+            "mm-mast-bending-strain-fore-aft-s5",
+            "mm-mast-bending-strain-fore-aft-s6",
+            "mm-mast-bending-strain-fore-aft-s7",
+            "mm-mast-bending-strain-fore-aft-s8",
+            "mm-mast-bending-strain-fore-aft-s9",
+            "mm-mast-longitudinal-strain-s1",
+            "mm-mast-longitudinal-strain-s2",
+            "mm-mast-longitudinal-strain-s3",
+            "mm-mast-longitudinal-strain-s4",
+            "mm-mast-longitudinal-strain-s5",
+            "mm-mast-longitudinal-strain-s6",
+            "mm-mast-longitudinal-strain-s7",
+            "mm-mast-longitudinal-strain-s8",
+            "mm-mast-longitudinal-strain-s9",
+            "mm-mast-bending-moment-side-way-s1",
+            "mm-mast-bending-moment-side-way-s2",
+            "mm-mast-bending-moment-side-way-s3",
+            "mm-mast-bending-moment-side-way-s4",
+            "mm-mast-bending-moment-side-way-s5",
+            "mm-mast-bending-moment-side-way-s6",
+            "mm-mast-bending-moment-side-way-s7",
+            "mm-mast-bending-moment-side-way-s8",
+            "mm-mast-bending-moment-side-way-s9",
+            "mm-mast-bending-moment-fore-aft-s1",
+            "mm-mast-bending-moment-fore-aft-s2",
+            "mm-mast-bending-moment-fore-aft-s3",
+            "mm-mast-bending-moment-fore-aft-s4",
+            "mm-mast-bending-moment-fore-aft-s5",
+            "mm-mast-bending-moment-fore-aft-s6",
+            "mm-mast-bending-moment-fore-aft-s7",
+            "mm-mast-bending-moment-fore-aft-s8",
+            "mm-mast-bending-moment-fore-aft-s9",
+            "mm-mast-longitudinal-load-s1",
+            "mm-mast-longitudinal-load-s2",
+            "mm-mast-longitudinal-load-s3",
+            "mm-mast-longitudinal-load-s4",
+            "mm-mast-longitudinal-load-s5",
+            "mm-mast-longitudinal-load-s6",
+            "mm-mast-longitudinal-load-s7",
+            "mm-mast-longitudinal-load-s8",
+            "mm-mast-longitudinal-load-s9",
+            "mm-mast-max-bend-side-way",
+            "mm-mast-max-bend-fore-aft",
+            "mm-mast-max-bend-location-percent-side-way",
+            "mm-mast-max-bend-location-percent-fore-aft",
+            "mm-mast-fa-deflection000",
+            "mm-mast-fa-deflection010",
+            "mm-mast-fa-deflection020",
+            "mm-mast-fa-deflection030",
+            "mm-mast-fa-deflection040",
+            "mm-mast-fa-deflection050",
+            "mm-mast-fa-deflection060",
+            "mm-mast-fa-deflection070",
+            "mm-mast-fa-deflection080",
+            "mm-mast-fa-deflection090",
+            "mm-mast-fa-deflection100",
+            "mm-mast-fa-deflection-spr1",
+            "mm-mast-fa-deflection-spr2",
+            "mm-mast-fa-deflection-spr3",
+            "mm-mast-fa-deflection-spr4",
+            "mm-mast-fa-deflection-spr5",
+            "mm-mast-sw-deflection000",
+            "mm-mast-sw-deflection010",
+            "mm-mast-sw-deflection020",
+            "mm-mast-sw-deflection030",
+            "mm-mast-sw-deflection040",
+            "mm-mast-sw-deflection050",
+            "mm-mast-sw-deflection060",
+            "mm-mast-sw-deflection070",
+            "mm-mast-sw-deflection080",
+            "mm-mast-sw-deflection090",
+            "mm-mast-sw-deflection100",
+            "mm-mast-sw-deflection-spr1",
+            "mm-mast-sw-deflection-spr2",
+            "mm-mast-sw-deflection-spr3",
+            "mm-mast-sw-deflection-spr4",
+            "mm-mast-sw-deflection-spr5",
+            "mm-rigging-strain-v1-port",
+            "mm-rigging-strain-v1-stbd",
+            "mm-rigging-strain-d1-port",
+            "mm-rigging-strain-d2-port",
+            "mm-rigging-strain-d3-port",
+            "mm-rigging-strain-d4-port",
+            "mm-rigging-strain-d5-port",
+            "mm-rigging-strain-d1-stbd",
+            "mm-rigging-strain-d2-stbd",
+            "mm-rigging-strain-d3-stbd",
+            "mm-rigging-strain-d4-stbd",
+            "mm-rigging-strain-d5-stbd",
+            "mm-rigging-temperature-v1-port",
+            "mm-rigging-temperature-v1-stbd",
+            "mm-rigging-temperature-d1-port",
+            "mm-rigging-temperature-d2-port",
+            "mm-rigging-temperature-d3-port",
+            "mm-rigging-temperature-d4-port",
+            "mm-rigging-temperature-d5-port",
+            "mm-rigging-temperature-d1-stbd",
+            "mm-rigging-temperature-d2-stbd",
+            "mm-rigging-temperature-d3-stbd",
+            "mm-rigging-temperature-d4-stbd",
+            "mm-rigging-temperature-d5-stbd",
+            "mm-rigging-load-v1-port",
+            "mm-rigging-load-v1-stbd",
+            "mm-rigging-load-d1-port",
+            "mm-rigging-load-d2-port",
+            "mm-rigging-load-d3-port",
+            "mm-rigging-load-d4-port",
+            "mm-rigging-load-d5-port",
+            "mm-rigging-load-d1-stbd",
+            "mm-rigging-load-d2-stbd",
+            "mm-rigging-load-d3-stbd",
+            "mm-rigging-load-d4-stbd",
+            "mm-rigging-load-d5-stbd",
+            "mm-rigging-sum-load-v3-port",
+            "mm-rigging-sum-load-v2-port",
+            "mm-rigging-sum-load-v4-port",
+            "mm-rigging-sum-load-v1-port",
+            "mm-rigging-sum-load-v1-stbd",
+            "mm-rigging-sum-load-v2-stbd",
+            "mm-rigging-sum-load-v3-stbd",
+            "mm-rigging-sum-load-v4-stbd",
+            "mz-mast-strain-s1-fore",
+            "mz-mast-strain-s2-fore",
+            "mz-mast-strain-s3-fore",
+            "mz-mast-strain-s4-fore",
+            "mz-mast-strain-s5-fore",
+            "mz-mast-strain-s6-fore",
+            "mz-mast-strain-s7-fore",
+            "mz-mast-strain-s8-fore",
+            "mz-mast-strain-s9-fore",
+            "mz-mast-strain-s1-side-port",
+            "mz-mast-strain-s2-side-port",
+            "mz-mast-strain-s3-side-port",
+            "mz-mast-strain-s4-side-port",
+            "mz-mast-strain-s5-side-port",
+            "mz-mast-strain-s6-side-port",
+            "mz-mast-strain-s7-side-port",
+            "mz-mast-strain-s8-side-port",
+            "mz-mast-strain-s9-side-port",
+            "mz-mast-strain-s1-side-stbd",
+            "mz-mast-strain-s2-side-stbd",
+            "mz-mast-strain-s3-side-stbd",
+            "mz-mast-strain-s4-side-stbd",
+            "mz-mast-strain-s5-side-stbd",
+            "mz-mast-strain-s6-side-stbd",
+            "mz-mast-strain-s7-side-stbd",
+            "mz-mast-strain-s8-side-stbd",
+            "mz-mast-strain-s9-side-stbd",
+            "mz-mast-strain-s1-aft-port",
+            "mz-mast-strain-s2-aft-port",
+            "mz-mast-strain-s3-aft-port",
+            "mz-mast-strain-s4-aft-port",
+            "mz-mast-strain-s5-aft-port",
+            "mz-mast-strain-s6-aft-port",
+            "mz-mast-strain-s7-aft-port",
+            "mz-mast-strain-s8-aft-port",
+            "mz-mast-strain-s9-aft-port",
+            "mz-mast-strain-s1-aft-stbd",
+            "mz-mast-strain-s2-aft-stbd",
+            "mz-mast-strain-s3-aft-stbd",
+            "mz-mast-strain-s4-aft-stbd",
+            "mz-mast-strain-s5-aft-stbd",
+            "mz-mast-strain-s6-aft-stbd",
+            "mz-mast-strain-s7-aft-stbd",
+            "mz-mast-strain-s8-aft-stbd",
+            "mz-mast-strain-s9-aft-stbd",
+            "mz-mast-temperature-spr1-fore",
+            "mz-mast-temperature-spr2-fore",
+            "mz-mast-temperature-spr4-fore",
+            "mz-mast-temperature-spr5-fore",
+            "mz-mast-temperature-spr5-side-port",
+            "mz-mast-temperature-spr5-side-stbd",
+            "mz-mast-temperature-spr4-aft-port",
+            "mz-mast-temperature-spr4-aft-stbd",
+            "mz-mast-temperature-spr0-port",
+            "mz-mast-temperature-spr1-port",
+            "mz-mast-temperature-spr2-port",
+            "mz-mast-temperature-spr3-port",
+            "mz-mast-temperature-spr1-stbd",
+            "mz-mast-temperature-spr2-stbd",
+            "mz-mast-temperature-spr3-stbd",
+            "mz-mast-bending-strain-side-way-s1",
+            "mz-mast-bending-strain-side-way-s2",
+            "mz-mast-bending-strain-side-way-s3",
+            "mz-mast-bending-strain-side-way-s4",
+            "mz-mast-bending-strain-side-way-s5",
+            "mz-mast-bending-strain-side-way-s6",
+            "mz-mast-bending-strain-side-way-s7",
+            "mz-mast-bending-strain-side-way-s8",
+            "mz-mast-bending-strain-side-way-s9",
+            "mz-mast-bending-strain-fore-aft-s1",
+            "mz-mast-bending-strain-fore-aft-s2",
+            "mz-mast-bending-strain-fore-aft-s3",
+            "mz-mast-bending-strain-fore-aft-s4",
+            "mz-mast-bending-strain-fore-aft-s5",
+            "mz-mast-bending-strain-fore-aft-s6",
+            "mz-mast-bending-strain-fore-aft-s7",
+            "mz-mast-bending-strain-fore-aft-s8",
+            "mz-mast-bending-strain-fore-aft-s9",
+            "mz-mast-longitudinal-strain-s1",
+            "mz-mast-longitudinal-strain-s2",
+            "mz-mast-longitudinal-strain-s3",
+            "mz-mast-longitudinal-strain-s4",
+            "mz-mast-longitudinal-strain-s5",
+            "mz-mast-longitudinal-strain-s6",
+            "mz-mast-longitudinal-strain-s7",
+            "mz-mast-longitudinal-strain-s8",
+            "mz-mast-longitudinal-strain-s9",
+            "mz-mast-bending-moment-side-way-s1",
+            "mz-mast-bending-moment-side-way-s2",
+            "mz-mast-bending-moment-side-way-s3",
+            "mz-mast-bending-moment-side-way-s4",
+            "mz-mast-bending-moment-side-way-s5",
+            "mz-mast-bending-moment-side-way-s6",
+            "mz-mast-bending-moment-side-way-s7",
+            "mz-mast-bending-moment-side-way-s8",
+            "mz-mast-bending-moment-side-way-s9",
+            "mz-mast-bending-moment-fore-aft-s1",
+            "mz-mast-bending-moment-fore-aft-s2",
+            "mz-mast-bending-moment-fore-aft-s3",
+            "mz-mast-bending-moment-fore-aft-s4",
+            "mz-mast-bending-moment-fore-aft-s5",
+            "mz-mast-bending-moment-fore-aft-s6",
+            "mz-mast-bending-moment-fore-aft-s7",
+            "mz-mast-bending-moment-fore-aft-s8",
+            "mz-mast-bending-moment-fore-aft-s9",
+            "mz-mast-longitudinal-load-s1",
+            "mz-mast-longitudinal-load-s2",
+            "mz-mast-longitudinal-load-s3",
+            "mz-mast-longitudinal-load-s4",
+            "mz-mast-longitudinal-load-s5",
+            "mz-mast-longitudinal-load-s6",
+            "mz-mast-longitudinal-load-s7",
+            "mz-mast-longitudinal-load-s8",
+            "mz-mast-longitudinal-load-s9",
+            "mz-mast-max-bend-side-way",
+            "mz-mast-max-bend-fore-aft",
+            "mz-mast-max-bend-location-percent-side-way",
+            "mz-mast-max-bend-location-percent-fore-aft",
+            "mz-mast-fa-deflection000",
+            "mz-mast-fa-deflection010",
+            "mz-mast-fa-deflection020",
+            "mz-mast-fa-deflection030",
+            "mz-mast-fa-deflection040",
+            "mz-mast-fa-deflection050",
+            "mz-mast-fa-deflection060",
+            "mz-mast-fa-deflection070",
+            "mz-mast-fa-deflection080",
+            "mz-mast-fa-deflection090",
+            "mz-mast-fa-deflection100",
+            "mz-mast-fa-deflection-spr1",
+            "mz-mast-fa-deflection-spr2",
+            "mz-mast-fa-deflection-spr3",
+            "mz-mast-fa-deflection-spr4",
+            "mz-mast-fa-deflection-spr5",
+            "mz-mast-sw-deflection000",
+            "mz-mast-sw-deflection010",
+            "mz-mast-sw-deflection020",
+            "mz-mast-sw-deflection030",
+            "mz-mast-sw-deflection040",
+            "mz-mast-sw-deflection050",
+            "mz-mast-sw-deflection060",
+            "mz-mast-sw-deflection070",
+            "mz-mast-sw-deflection080",
+            "mz-mast-sw-deflection090",
+            "mz-mast-sw-deflection100",
+            "mz-mast-sw-deflection-spr1",
+            "mz-mast-sw-deflection-spr2",
+            "mz-mast-sw-deflection-spr3",
+            "mz-mast-sw-deflection-spr4",
+            "mz-mast-sw-deflection-spr5",
+            "mz-rigging-strain-v1-port",
+            "mz-rigging-strain-v1-stbd",
+            "mz-rigging-strain-d1-port",
+            "mz-rigging-strain-d2-port",
+            "mz-rigging-strain-d3-port",
+            "mz-rigging-strain-d4-port",
+            "mz-rigging-strain-d5-port",
+            "mz-rigging-strain-d1-stbd",
+            "mz-rigging-strain-d2-stbd",
+            "mz-rigging-strain-d3-stbd",
+            "mz-rigging-strain-d4-stbd",
+            "mz-rigging-strain-d5-stbd",
+            "mz-rigging-temperature-v1-port",
+            "mz-rigging-temperature-v1-stbd",
+            "mz-rigging-temperature-d1-port",
+            "mz-rigging-temperature-d2-port",
+            "mz-rigging-temperature-d3-port",
+            "mz-rigging-temperature-d4-port",
+            "mz-rigging-temperature-d5-port",
+            "mz-rigging-temperature-d1-stbd",
+            "mz-rigging-temperature-d2-stbd",
+            "mz-rigging-temperature-d3-stbd",
+            "mz-rigging-temperature-d4-stbd",
+            "mz-rigging-temperature-d5-stbd",
+            "mz-rigging-load-v1-port",
+            "mz-rigging-load-v1-stbd",
+            "mz-rigging-load-d1-port",
+            "mz-rigging-load-d2-port",
+            "mz-rigging-load-d3-port",
+            "mz-rigging-load-d4-port",
+            "mz-rigging-load-d5-port",
+            "mz-rigging-load-d1-stbd",
+            "mz-rigging-load-d2-stbd",
+            "mz-rigging-load-d3-stbd",
+            "mz-rigging-load-d4-stbd",
+            "mz-rigging-load-d5-stbd",
+            "mz-rigging-sum-load-v1-port",
+            "mz-rigging-sum-load-v2-port",
+            "mz-rigging-sum-load-v3-port",
+            "mz-rigging-sum-load-v4-port",
+            "mz-rigging-sum-load-v1-stbd",
+            "mz-rigging-sum-load-v2-stbd",
+            "mz-rigging-sum-load-v3-stbd",
+            "mz-rigging-sum-load-v4-stbd",
+            "mz-rigging-strain-forestay",
+            "mz-rigging-temperature-forestay",
+            "mz-rigging-load-forestay"
+          ]
+        },
+        "contentType": "application/json",
+        "name": "values_packet",
+        "description": "Packet payload for channel values",
+        "x-ttl": "30s"
+      }
+    }
+  }
+}
