@@ -42,13 +42,14 @@ const transform = computed(() =>
       <line
         :x1="shape.centre"
         :x2="shape.centre"
+        :y1="shape.box.y"
         :y2="shape.contacts.top"
       />
       <line
         :x1="shape.centre"
         :x2="shape.centre"
         :y1="shape.contacts.bottom"
-        :y2="shape.height"
+        :y2="shape.box.y + shape.box.height"
       />
       <line
         v-if="state !== 'unknown'"

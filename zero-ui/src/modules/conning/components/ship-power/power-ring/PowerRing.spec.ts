@@ -44,17 +44,21 @@ const getEnds = (path: string) => {
   return [start, point];
 };
 
-/** A coupling's two ends, where its leads meet the ring, in the ring's units. */
+/**
+ * Where a coupling's leads meet the ring: the edges of its box, in the ring's units. One lying on
+ * its side is the upright drawing turned a quarter clockwise, so its box runs the other way.
+ */
 const getCouplingEnds = ({ x, y, orientation }: (typeof RING_COUPLINGS)[number]) => {
   const [left, top] = [x - POWER_RING.x, y - POWER_RING.y];
+  const { box, centre, height } = RING_COUPLING;
   return orientation === "vertical"
     ? [
-        [left + RING_COUPLING.centre, top],
-        [left + RING_COUPLING.centre, top + RING_COUPLING.height],
+        [left + centre, top + box.y],
+        [left + centre, top + box.y + box.height],
       ]
     : [
-        [left, top + RING_COUPLING.centre],
-        [left + RING_COUPLING.height, top + RING_COUPLING.centre],
+        [left + height - box.y - box.height, top + centre],
+        [left + height - box.y, top + centre],
       ];
 };
 
@@ -62,7 +66,7 @@ describe("PowerRing's couplings", () => {
   const lineEnds = POWER_RING.lines.flatMap((line) => getEnds(line.path));
 
   test.each(RING_COUPLINGS.map((coupling) => [coupling.coupling, coupling]))(
-    "breaks the ring off at both ends of the %s coupling",
+    "breaks the ring off at the edges of the %s coupling's box",
     (_, coupling) => {
       getCouplingEnds(coupling).forEach(([x, y]) => {
         expect(lineEnds.some(([endX, endY]) => Math.hypot(endX - x, endY - y) < 0.01)).toBe(true);

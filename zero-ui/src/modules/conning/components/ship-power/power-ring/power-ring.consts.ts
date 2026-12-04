@@ -7,8 +7,8 @@ import type { RingCouplingPlace } from "./power-ring.types";
  * The 700 VDC ring round the boat, as drawn in the design ("Ring of boat"), with its top left corner
  * at `x`, `y`: the ring itself, broken where the couplings sit, the two lines crossing over the
  * boat, and the buses across it fore and aft. The stubs down to the solar arrays come with those.
- * Its sides run along the `rails`, which the couplings sit on, and break off at each coupling's
- * ends, where its leads take over; in the design they drift by up to a unit from one segment to the
+ * Its sides run along the `rails`, which the couplings sit on, and break off at the edges of each
+ * coupling's box, where its leads take over; in the design they drift by up to a unit from one segment to the
  * next, and run on into some couplings.
  */
 export const POWER_RING = {
@@ -20,31 +20,34 @@ export const POWER_RING = {
     { width: 2, path: "M2.21 237.825H428.02" },
     {
       width: 2,
-      path: "M428.02 319.32C428.02 326.62 423.084 332.99 416.019 334.82L14.211 434.739C7.146 436.563 2.21 442.935 2.21 450.231V459.28",
+      path: "M428.02 308.22V315.664C428.02 322.96 423.084 329.333 416.019 331.156L14.211 434.739C7.146 436.563 2.21 442.935 2.21 450.231V468.83",
     },
     {
       width: 2,
-      path: "M2.21 321.31V322.819C2.21 330.088 7.111 336.444 14.141 338.293L416.089 443.958C423.12 445.807 428.02 452.163 428.02 459.432V459.93",
+      path: "M2.21 310.21V322.819C2.21 330.088 7.111 336.444 14.141 338.293L416.089 443.958C423.12 445.807 428.02 452.163 428.02 459.432V469.48",
     },
     {
       width: 3,
-      path: "M256.54 2.52H412.02C420.857 2.52 428.02 9.684 428.02 18.52V239.67",
+      path: "M246.99 2.52H412.02C420.857 2.52 428.02 9.684 428.02 18.52V249.22",
     },
     {
       width: 3,
-      path: "M256.54 863.41H412.02C420.857 863.41 428.02 856.246 428.02 847.41V706.47",
+      path: "M246.99 863.41H412.02C420.857 863.41 428.02 856.246 428.02 847.41V695.37",
     },
-    { width: 3, path: "M176.89 2.52H18.21C9.373 2.52 2.21 9.684 2.21 18.52V241.66" },
+    { width: 3, path: "M187.99 2.52H18.21C9.373 2.52 2.21 9.684 2.21 18.52V251.21" },
     {
       width: 3,
-      path: "M176.89 863.41H18.21C9.373 863.41 2.21 856.246 2.21 847.41V706.47",
+      path: "M187.99 863.41H18.21C9.373 863.41 2.21 856.246 2.21 847.41V695.37",
     },
-    { width: 3, path: "M2.21 626.82V538.93" },
-    { width: 3, path: "M428.02 626.82V539.58" },
+    { width: 3, path: "M2.21 636.37V527.83" },
+    { width: 3, path: "M428.02 636.37V528.48" },
   ],
 } as const;
 
-/** A coupling drawn upright: 40.78 × 79.65, its contacts on the vertical centre line. */
+/**
+ * A coupling drawn upright: 40.78 × 79.65, its contacts on the vertical centre line, its leads from
+ * the edges of its box to its contacts.
+ */
 export const RING_COUPLING = {
   width: 40.78,
   height: 79.65,
