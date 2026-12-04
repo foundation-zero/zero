@@ -10,6 +10,8 @@ on:
 
 concurrency: release-draft
 
+permissions: {}
+
 jobs:
   draft-release:
     runs-on: ubuntu-latest

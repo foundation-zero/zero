@@ -34,10 +34,14 @@ env:
   CACHE: "europe-west1-docker.pkg.dev/common-449414/buildcache/zero-data:main"
   GHCR_URL: "ghcr.io"
 
+permissions: {}
+
 jobs:
   test:
     timeout-minutes: 15
     runs-on: ubuntu-latest
+    permissions:
+      contents: "read"
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:

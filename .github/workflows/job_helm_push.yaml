@@ -9,6 +9,9 @@ on:
         description: "Optional JSON array of objects with file and path keys to update with the release version"
         type: string
         required: false
+
+permissions: {}
+
 jobs:
   helm-push:
     runs-on: ubuntu-latest
