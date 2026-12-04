@@ -118,6 +118,12 @@
         "closed": "closed",
         "open": "open",
         "unknown": "unknown"
+      },
+      "invertersLabel": "Thruster inverters",
+      "inverterStates": {
+        "active": "running",
+        "idle": "idle",
+        "unknown": "unknown"
       }
     }
   }
