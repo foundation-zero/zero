@@ -2,7 +2,6 @@ import logging
 import sys
 import tempfile
 from pathlib import Path
-from typing import TYPE_CHECKING
 
 import uvicorn
 from generator import DataGenerator
@@ -26,10 +25,15 @@ from loads.registry import (
 )
 from loads.util import ensure_list
 
-# The seed code needs dev dependencies that the Docker image does not install.
-if TYPE_CHECKING:
-    from loads.registry.sheets import LoadsSheet
-    from sailpack.export_seed import SeedExport
+# The cheat sheet and seed code need dev dependencies that the Docker image does
+# not install.
+lazy from cheat_sheet.build import build_cheat_sheet
+lazy from cheat_sheet.pdf import write_pdf
+lazy from cheat_sheet.ui_dashboards import read_overview_groups
+lazy from cheat_sheet.xlsx import write_xlsx
+lazy from loads.registry.sheets import LoadsSheet, consistency_problems
+lazy from sailpack.export_seed import SeedExport, export_seed_sql
+lazy from sailpack.parse import parse_directory
 
 setup_logging()
 
@@ -126,8 +130,6 @@ class SeedPaths(BaseSettings, cli_kebab_case=True):
 
 
 def _download_consistent_sheet() -> LoadsSheet:
-    from loads.registry.sheets import LoadsSheet, consistency_problems
-
     sheet = LoadsSheet.download()
     if problems := consistency_problems(sheet):
         for problem in problems:
@@ -143,8 +145,6 @@ def _export_seed(
     seed_output: Path,
     target_threshold_conflicts_output: Path,
 ) -> SeedExport:
-    from sailpack.export_seed import export_seed_sql
-
     return export_seed_sql(
         input_source=paths.input,
         mapping_csv=sheet.sailpack_mapping,
@@ -235,12 +235,6 @@ class ExportCheatSheetCmd(BaseSettings, cli_kebab_case=True):
     pdf_output: Path = Path("src/cheat_sheet/out/cheat_sheet.pdf")
 
     async def cli_cmd(self) -> None:
-        from cheat_sheet.build import build_cheat_sheet
-        from cheat_sheet.pdf import write_pdf
-        from cheat_sheet.ui_dashboards import read_overview_groups
-        from cheat_sheet.xlsx import write_xlsx
-        from sailpack.parse import parse_directory
-
         sheet = _download_consistent_sheet()
         cheat_sheet = build_cheat_sheet(
             parse_directory(self.input),

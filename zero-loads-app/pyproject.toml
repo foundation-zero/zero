@@ -166,7 +166,6 @@ convention = "google"
 ]
 "src/loads/cli.py" = [
   "T201",    # The CLI prints its output
-  "PLC0415", # Commands import the cheat sheet and sailpack code, whose dependencies are dev-only, when run
 ]
 
 [build-system]
