@@ -38,7 +38,7 @@ jobs:
         with:
           just-version: "1.59.0"
       - name: Run actionlint, zizmor, hadolint and shellcheck
-        run: just lint_repo
+        run: just lint_workflows lint_dockerfiles lint_shell
         env:
           # Lets zizmor also run its online audits, such as known-vulnerable-actions.
           GH_TOKEN: ${{ github.token }}
