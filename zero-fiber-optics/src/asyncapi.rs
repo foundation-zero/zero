@@ -65,8 +65,8 @@ pub fn build_schema(config: &UdpChannels, prefix: &str, topic_map: &TopicMap) ->
             },
         );
         operations.insert(
-            operation_name("receive", &port.channel, "packet"),
-            receive_operation(&topic, &message_id),
+            operation_name("send", &port.channel, "packet"),
+            send_operation(&topic, &message_id),
         );
         messages.insert(
             message_id.clone(),
@@ -103,9 +103,10 @@ pub fn build_schema(config: &UdpChannels, prefix: &str, topic_map: &TopicMap) ->
     }
 }
 
-fn receive_operation(topic: &str, message_name: &str) -> Operation {
+/// The service publishes on the topic, so the MQTT GraphQL API serves it read-only.
+fn send_operation(topic: &str, message_name: &str) -> Operation {
     Operation {
-        action: OperationAction::Receive,
+        action: OperationAction::Send,
         channel: ChannelRef {
             reference: format!("#/channels/{topic}"),
         },
@@ -273,7 +274,13 @@ mod tests {
         );
 
         let operations = schema.operations.expect("schema should contain operations");
-        assert!(operations.contains_key("receive_FiberA_packet"));
+        let operation = serde_json::to_value(
+            operations
+                .get("send_FiberA_packet")
+                .expect("send operation should exist"),
+        )
+        .expect("operation should serialize");
+        assert_eq!(operation["action"], Value::String("send".to_string()));
     }
 
     #[test]
