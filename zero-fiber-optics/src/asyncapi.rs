@@ -1,23 +1,24 @@
 use crate::config::UdpChannels;
 use crate::layout::{topic_segment, TopicMap};
-use asyncapi_rust::{
-    indexmap::IndexMap, AsyncApiSpec, Channel, ChannelRef, Components, Info, Message, MessageRef,
-    Operation, OperationAction, Schema, SchemaObject,
+use roas_asyncapi::v3_0::{
+    Channel, Components, Document, Info, Message, Operation, OperationAction, RefOr, Reference,
+    Schema, SchemaOrMultiFormat, SchemaType, SubSchema,
 };
+use std::collections::BTreeMap;
 
 /// Dynamically build an AsyncAPI 3.0.0 schema from the loaded configuration.
 ///
 /// Each port channel publishes one packet object under `{prefix}/{channel_name}`.
 /// Object properties are keyed by resolved topic segment (override first, kebab-case fallback).
-pub fn build_schema(config: &UdpChannels, prefix: &str, topic_map: &TopicMap) -> AsyncApiSpec {
-    let mut channels = IndexMap::new();
-    let mut operations = IndexMap::new();
-    let mut messages = IndexMap::new();
+pub fn build_schema(config: &UdpChannels, prefix: &str, topic_map: &TopicMap) -> Document {
+    let mut channels = BTreeMap::new();
+    let mut operations = BTreeMap::new();
+    let mut messages = BTreeMap::new();
 
     for port in &config.ports {
         let topic = format!("{}/{}", prefix, port.channel);
         let message_id = message_name(&port.channel, "packet");
-        let mut properties = IndexMap::new();
+        let mut properties = BTreeMap::new();
         let mut required = Vec::new();
 
         for var in &port.variables {
@@ -27,10 +28,10 @@ pub fn build_schema(config: &UdpChannels, prefix: &str, topic_map: &TopicMap) ->
             }
             properties.insert(
                 topic_seg,
-                Box::new(scalar_schema(
+                scalar_schema(
                     var_type_to_schema_type(&var.var_type),
                     payload_description(var.units.as_deref()),
-                )),
+                ),
             );
 
             // Expand individual bits for bit-register variables
@@ -42,10 +43,7 @@ pub fn build_schema(config: &UdpChannels, prefix: &str, topic_map: &TopicMap) ->
                     }
                     properties.insert(
                         bit_seg,
-                        Box::new(scalar_schema(
-                            "boolean",
-                            Some(format!("Bit {} of {}", bit.num, var.name)),
-                        )),
+                        scalar_schema("boolean", Some(format!("Bit {} of {}", bit.num, var.name))),
                     );
                 }
             }
@@ -53,53 +51,52 @@ pub fn build_schema(config: &UdpChannels, prefix: &str, topic_map: &TopicMap) ->
 
         channels.insert(
             topic.clone(),
-            Channel {
-                address: Some(topic.clone()),
-                messages: Some(IndexMap::from([(
+            RefOr::Item(Channel {
+                address: Some(Some(topic.clone())),
+                messages: BTreeMap::from([(
                     message_id.clone(),
-                    MessageRef::Reference {
-                        reference: format!("#/components/messages/{message_id}"),
-                    },
-                )])),
-                parameters: None,
-            },
+                    RefOr::Reference(reference(&format!("#/components/messages/{message_id}"))),
+                )]),
+                ..Channel::default()
+            }),
         );
         operations.insert(
             operation_name("send", &port.channel, "packet"),
-            send_operation(&topic, &message_id),
+            RefOr::Item(send_operation(&topic, &message_id)),
         );
+        let description = format!("Packet payload for channel {}", port.channel);
         messages.insert(
             message_id.clone(),
-            Message {
+            RefOr::Item(Message {
                 name: Some(message_id),
-                title: None,
-                summary: None,
-                description: Some(format!("Packet payload for channel {}", port.channel)),
+                description: Some(description.clone()),
                 content_type: Some("application/json".to_string()),
-                payload: Some(object_schema(
+                payload: Some(RefOr::Item(SchemaOrMultiFormat::Schema(Box::new(Schema {
+                    schema_type: Some(SchemaType::Single("object".to_string())),
+                    description: Some(description),
                     properties,
                     required,
-                    Some(format!("Packet payload for channel {}", port.channel)),
-                )),
-                bindings: None,
-            },
+                    ..Schema::default()
+                })))),
+                ..Message::default()
+            }),
         );
     }
 
-    AsyncApiSpec {
-        asyncapi: "3.0.0".to_string(),
+    Document {
         info: Info {
             title: "Zero Fiber Optics".to_string(),
             version: "0.1.0".to_string(),
             description: Some("Auto-generated AsyncAPI schema from port configuration".to_string()),
+            ..Info::default()
         },
-        servers: None,
-        channels: Some(channels),
-        operations: Some(operations),
+        channels,
+        operations,
         components: Some(Components {
-            messages: Some(messages),
-            schemas: None,
+            messages,
+            ..Components::default()
         }),
+        ..Document::default()
     }
 }
 
@@ -107,54 +104,24 @@ pub fn build_schema(config: &UdpChannels, prefix: &str, topic_map: &TopicMap) ->
 fn send_operation(topic: &str, message_name: &str) -> Operation {
     Operation {
         action: OperationAction::Send,
-        channel: ChannelRef {
-            reference: format!("#/channels/{topic}"),
-        },
-        messages: Some(vec![MessageRef::Reference {
-            reference: format!("#/components/messages/{message_name}"),
-        }]),
-        bindings: None,
+        channel: reference(&format!("#/channels/{topic}")),
+        messages: vec![reference(&format!("#/components/messages/{message_name}"))],
+        ..Operation::default()
     }
 }
 
-fn scalar_schema(schema_type: &str, description: Option<String>) -> Schema {
-    Schema::Object(Box::new(SchemaObject {
-        schema_type: Some(serde_json::json!(schema_type)),
-        properties: None,
-        required: None,
-        description,
-        title: None,
-        enum_values: None,
-        const_value: None,
-        items: None,
-        additional_properties: None,
-        one_of: None,
-        any_of: None,
-        all_of: None,
-        additional: IndexMap::new(),
-    }))
+fn reference(target: &str) -> Reference {
+    Reference {
+        reference: target.to_string(),
+    }
 }
 
-fn object_schema(
-    properties: IndexMap<String, Box<Schema>>,
-    required: Vec<String>,
-    description: Option<String>,
-) -> Schema {
-    Schema::Object(Box::new(SchemaObject {
-        schema_type: Some(serde_json::json!("object")),
-        properties: Some(properties),
-        required: Some(required),
+fn scalar_schema(schema_type: &str, description: Option<String>) -> SubSchema {
+    SubSchema::Schema(Box::new(RefOr::Item(Schema {
+        schema_type: Some(SchemaType::Single(schema_type.to_string())),
         description,
-        title: None,
-        enum_values: None,
-        const_value: None,
-        items: None,
-        additional_properties: None,
-        one_of: None,
-        any_of: None,
-        all_of: None,
-        additional: IndexMap::new(),
-    }))
+        ..Schema::default()
+    })))
 }
 
 fn payload_description(units: Option<&str>) -> Option<String> {
@@ -238,19 +205,15 @@ mod tests {
         topic_map.insert("Power".to_string(), "power-watts".to_string());
         topic_map.insert("Alarm".to_string(), "alarm-active".to_string());
 
-        let schema = build_schema(&cfg, "telemetry", &topic_map);
-        let channels = schema.channels.expect("schema should contain channels");
+        let schema = serde_json::to_value(build_schema(&cfg, "telemetry", &topic_map))
+            .expect("schema should serialize");
+        let channels = schema["channels"]
+            .as_object()
+            .expect("schema should contain channels");
         assert!(channels.contains_key("telemetry/FiberA"));
         assert_eq!(channels.len(), 1);
 
-        let components = schema.components.expect("schema should contain components");
-        let messages = components.messages.expect("schema should contain messages");
-        let packet_msg = messages
-            .get("FiberA_packet")
-            .expect("packet message should exist");
-        let payload = serde_json::to_value(packet_msg.payload.as_ref().expect("payload expected"))
-            .expect("payload should serialize");
-
+        let payload = &schema["components"]["messages"]["FiberA_packet"]["payload"];
         assert_eq!(payload["type"], Value::String("object".to_string()));
         assert_eq!(
             payload["properties"]["power-watts"]["type"],
@@ -273,13 +236,7 @@ mod tests {
             Value::String("Units: W".to_string())
         );
 
-        let operations = schema.operations.expect("schema should contain operations");
-        let operation = serde_json::to_value(
-            operations
-                .get("send_FiberA_packet")
-                .expect("send operation should exist"),
-        )
-        .expect("operation should serialize");
+        let operation = &schema["operations"]["send_FiberA_packet"];
         assert_eq!(operation["action"], Value::String("send".to_string()));
     }
 
