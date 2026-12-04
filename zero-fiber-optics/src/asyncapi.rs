@@ -104,10 +104,16 @@ pub fn build_schema(config: &UdpChannels, prefix: &str, topic_map: &TopicMap) ->
 fn send_operation(topic: &str, message_name: &str) -> Operation {
     Operation {
         action: OperationAction::Send,
-        channel: reference(&format!("#/channels/{topic}")),
+        channel: reference(&format!("#/channels/{}", pointer_token(topic))),
         messages: vec![reference(&format!("#/components/messages/{message_name}"))],
         ..Operation::default()
     }
+}
+
+/// `key` as a JSON Pointer token (RFC 6901): a `$ref` splits on every `/`,
+/// so one inside the key is written `~1`.
+fn pointer_token(key: &str) -> String {
+    key.replace('~', "~0").replace('/', "~1")
 }
 
 fn reference(target: &str) -> Reference {
@@ -153,6 +159,7 @@ fn var_type_to_schema_type(var_type: &str) -> &'static str {
 mod tests {
     use super::*;
     use crate::config::{Bit, Port, UdpChannels, Var};
+    use roas_asyncapi::v3_0::Resolution;
     use serde_json::Value;
 
     fn make_var(name: &str, var_type: &str, units: Option<&str>, bits: Vec<Bit>) -> Var {
@@ -238,6 +245,37 @@ mod tests {
 
         let operation = &schema["operations"]["send_FiberA_packet"];
         assert_eq!(operation["action"], Value::String("send".to_string()));
+    }
+
+    #[test]
+    fn operation_channel_reference_resolves_to_the_topic() {
+        let cfg = UdpChannels {
+            ip: "127.0.0.1".to_string(),
+            ports: vec![Port {
+                numport: 50000,
+                channel: "values".to_string(),
+                frequency: None,
+                mode: None,
+                variables: vec![],
+            }],
+        };
+
+        let schema = build_schema(&cfg, "fiber-optics", &TopicMap::new());
+        let Some(RefOr::Item(operation)) = schema.operations.get("send_values_packet") else {
+            panic!("send operation should be inline");
+        };
+        let Resolution::Found(channel) = schema.resolve_channel(&operation.channel) else {
+            panic!("channel reference should resolve");
+        };
+        assert_eq!(
+            channel.address,
+            Some(Some("fiber-optics/values".to_string()))
+        );
+    }
+
+    #[test]
+    fn pointer_token_escapes_tilde_before_slash() {
+        assert_eq!(pointer_token("a~b/c"), "a~0b~1c");
     }
 
     #[test]
