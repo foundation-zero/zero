@@ -45,7 +45,6 @@ async def expect_result(fn: Callable[[], object], result: object, timeout: float
                 if fn() == result:
                     return True
                 await asyncio.sleep(0.05)
-        return False
     except TimeoutError:
         return False
 

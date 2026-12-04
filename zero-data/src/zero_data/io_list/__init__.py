@@ -7,7 +7,7 @@ from .types import IOResult, Source
 
 def read_io_list(
     paths: list[Path],
-    type: Source,
+    source: Source,
     cache_dir: Path | None = None,
 ) -> IOResult:
     def cache(reader: ReaderBase):
@@ -15,16 +15,16 @@ def read_io_list(
 
     # A reader loads its parsing libraries (openpyxl, numpy) only when it's used,
     # so every zero-data command doesn't pay for them at startup.
-    if type == "marpower":
+    if source == "marpower":
         from .readers.marpower import MarpowerReader  # noqa: PLC0415
 
         return cache(MarpowerReader()).read_io_list(paths)
-    if type == "sail_system":
+    if source == "sail_system":
         from .readers.sail_system import SailSystemReader  # noqa: PLC0415
 
         return cache(SailSystemReader()).read_io_list(paths)
-    if type == "atpx":
+    if source == "atpx":
         from .readers.atpx import AtpxReader  # noqa: PLC0415
 
         return cache(AtpxReader()).read_io_list(paths)
-    raise ValueError(f"Unsupported IOSource type: {type}")
+    raise ValueError(f"Unsupported IOSource type: {source}")

@@ -20,12 +20,12 @@ logger = logging.getLogger(__name__)
 _id_replacer = re.compile(r"[-/]")
 
 
-def id_to_hass_id(id: str) -> str:
-    return _id_replacer.sub("_", id)
+def id_to_hass_id(group_id: str) -> str:
+    return _id_replacer.sub("_", group_id)
 
 
-def hass_id_to_id(hass_id: str, type: Literal["light_group", "blinds"]) -> str | None:
-    match type:
+def hass_id_to_id(hass_id: str, kind: Literal["light_group", "blinds"]) -> str | None:
+    match kind:
         case "light_group":
             return _LIGHT_GROUP_IDS_INV.get(hass_id.removeprefix("input_number."))
         case "blinds":
@@ -126,8 +126,8 @@ _LIGHT_GROUP_IDS_INV = invert_dict(_LIGHT_GROUP_IDS)
 _BLIND_IDS_INV = invert_dict(_BLIND_IDS)
 
 
-def id_to_room_id(id: str) -> str:
-    return id.split("/", maxsplit=1)[0]
+def id_to_room_id(group_id: str) -> str:
+    return group_id.split("/", maxsplit=1)[0]
 
 
 class Hass:
@@ -138,10 +138,10 @@ class Hass:
         self.validate_lighting_group_ids([lighting_group.id])
         number = await self._client.async_get_domain("input_number")
         if number is None:
-            raise Exception("unable to find input_number domain")
+            raise LookupError("unable to find input_number domain")
         set_value = number.get_service("set_value")
         if set_value is None:
-            raise Exception("unable to find set_value service")
+            raise LookupError("unable to find set_value service")
         logger.info(
             f"sending {lighting_group.level} to input_number.{id_to_hass_id(lighting_group.id)}"
         )
@@ -167,10 +167,10 @@ class Hass:
         self.validate_blind_group_ids([blind.id])
         cover = await self._client.async_get_domain("cover")
         if cover is None:
-            raise Exception("unable to find cover domain")
+            raise LookupError("unable to find cover domain")
         set_cover_position = cover.get_service("set_cover_position")
         if set_cover_position is None:
-            raise Exception("unable to find set_cover_position service")
+            raise LookupError("unable to find set_cover_position service")
         logger.info(f"sending {blind.level} to cover.{id_to_hass_id(blind.id)}")
         await set_cover_position.async_trigger(
             position=blind.level * 100, entity_id=f"cover.{id_to_hass_id(blind.id)}"

@@ -88,7 +88,11 @@ class ControlReceive:
             if message.topic.matches(cls.wildcard()):
                 if not isinstance(message.payload, str | bytes):
                     raise ValueError(f"invalid message {message.topic.value}")
-                context = {"id": id} if (id := cls.extract_id(message.topic)) else {}
+                context = (
+                    {"id": topic_id}
+                    if (topic_id := cls.extract_id(message.topic))
+                    else {}
+                )
                 return cls.model_validate_json(message.payload, context=context)
         return None
 

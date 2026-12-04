@@ -103,7 +103,7 @@ class Messaging:
         self, message: Message, model: type[T]
     ) -> T | None:
         if not isinstance(message.payload, str | bytes):
-            raise ValueError(f"Expected string or bytes, got {type(message.payload)}")
+            raise TypeError(f"Expected string or bytes, got {type(message.payload)}")
         try:
             return model.parse_message_payload(message.payload)
         except (ValidationError, ValueError, TypeError) as e:

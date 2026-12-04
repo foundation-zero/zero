@@ -24,8 +24,9 @@ async def ready(
             await session.execute(text("SELECT 1"))
         # Messaging readiness could be included here
         # For now, we're relying on the finish in the lifespan to kill the app
-        response.status_code = 200
-        return {"status": "ready"}
-    except Exception as e:
+    except Exception as e:  # noqa: BLE001 - any failure means not ready
         response.status_code = 500
         return {"status": "not ready", "error": str(e)}
+    else:
+        response.status_code = 200
+        return {"status": "ready"}

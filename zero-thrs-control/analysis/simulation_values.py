@@ -38,7 +38,8 @@ class StampedDf[T](ThrsValues):
                     f"DataFrame schema must be in {expected_schema}, got {value.schema}"
                 )
         elif not isinstance(value, float):
-            raise ValueError(
+            # pydantic doesn't turn a TypeError into a ValidationError
+            raise ValueError(  # noqa: TRY004
                 "Fields must be either a float or a Polars DataFrame with 'time' (Datetime) and 'value' (Float64)."
             )
         return value

@@ -22,13 +22,13 @@ class SessionManager:
         if engine_kwargs is None:
             engine_kwargs = {}
         if self._engine is not None:
-            raise Exception("SessionManager already initialized")
+            raise RuntimeError("SessionManager already initialized")
         self._engine = create_async_engine(host, **engine_kwargs)
         self._sessionmaker = async_sessionmaker(autocommit=False, bind=self._engine)
 
     async def close(self):
         if self._engine is None:
-            raise Exception("SessionManager is not initialized")
+            raise RuntimeError("SessionManager is not initialized")
         engine = self._engine
         self._engine = None
         self._sessionmaker = None
@@ -37,7 +37,7 @@ class SessionManager:
     @contextlib.asynccontextmanager
     async def connect(self) -> AsyncGenerator[AsyncConnection]:
         if self._engine is None:
-            raise Exception("SessionManager is not initialized")
+            raise RuntimeError("SessionManager is not initialized")
 
         async with self._engine.begin() as connection:
             yield connection
@@ -45,7 +45,7 @@ class SessionManager:
     @contextlib.asynccontextmanager
     async def session(self) -> AsyncGenerator[AsyncSession]:
         if self._sessionmaker is None:
-            raise Exception("SessionManager is not initialized")
+            raise RuntimeError("SessionManager is not initialized")
 
         session = self._sessionmaker()
         async with session.begin():

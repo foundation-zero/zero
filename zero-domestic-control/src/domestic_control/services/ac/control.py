@@ -57,14 +57,14 @@ class AcControl:
             RoomTemperatureSetpoint | RoomHumiditySetpoint | AcUpdate
         ] = asyncio.Queue()
         self._rooms = {
-            id: AirConditioning(
-                id=id,
+            room_id: AirConditioning(
+                id=room_id,
                 actual_temperature=None,
                 temperature_setpoint=None,
                 actual_humidity=None,
                 humidity_setpoint=None,
             )
-            for id in ROOM_INDICES
+            for room_id in ROOM_INDICES
         }
         self._data_collection = data_collection
         self._termodinamica = termodinamica
@@ -73,13 +73,15 @@ class AcControl:
 
     def read_ops(self) -> Generator[Callable[[], tuple[str, AcProperty]]]:
         def _read_data(
-            op: Callable[[str], float], id: str, prop: Callable[[float], AcProperty]
+            op: Callable[[str], float],
+            room_id: str,
+            prop: Callable[[float], AcProperty],
         ):
-            result = op(id)
-            return id, prop(result)
+            result = op(room_id)
+            return room_id, prop(result)
 
         while True:
-            for op, property in [
+            for op, prop in [
                 (
                     self._termodinamica.read_room_temperature_setpoint,
                     TemperatureSetpoint,
@@ -92,7 +94,7 @@ class AcControl:
                 (self._termodinamica.read_room_humidity, ActualHumidity),
             ]:
                 for room_id in ROOM_INDICES:
-                    yield partial(_read_data, op, room_id, property)
+                    yield partial(_read_data, op, room_id, prop)
 
     async def _receive_control_messages(self):
         async for message in self._receiver.messages:
@@ -108,16 +110,12 @@ class AcControl:
                 write()
             else:
                 read = next(reads)
-                room_id, property = read()
-                old_value = property.get(self._rooms[room_id])
-                if old_value != property.value:
-                    logger.debug(
-                        f"Update for {room_id} {property}. Old value: {old_value}"
-                    )
-                    await self._control_messages.put(
-                        AcUpdate(room=room_id, value=property)
-                    )
-                    property.set(self._rooms[room_id])
+                room_id, prop = read()
+                old_value = prop.get(self._rooms[room_id])
+                if old_value != prop.value:
+                    logger.debug(f"Update for {room_id} {prop}. Old value: {old_value}")
+                    await self._control_messages.put(AcUpdate(room=room_id, value=prop))
+                    prop.set(self._rooms[room_id])
 
         while True:
             async with TaskGroup() as tg:
