@@ -195,7 +195,7 @@ services:
 
   # ---- data collection ----
   vector-process:
-    image: timberio/vector:0.55.0-debian
+    image: timberio/vector:0.63.0-debian
     profiles:
       - data-collection
     command: -c /etc/vector-config.yaml
@@ -206,6 +206,7 @@ services:
       MQTT_PASSWORD: mqtt
       GREPTIMEDB_HOST: greptimedb
       GREPTIMEDB_PORT: 4000
+      VECTOR_DANGEROUSLY_ALLOW_ENV_VAR_INTERPOLATION: "true"
     volumes:
       - ./vector/config-process.yaml:/etc/vector-config.yaml
       - ./vector/processing:/etc/vector/
@@ -221,7 +222,7 @@ services:
         condition: service_started
 
   vector-atpx:
-    image: timberio/vector:0.55.0-debian
+    image: timberio/vector:0.63.0-debian
     profiles:
       - data-collection
     command: -c /etc/vector-config.yaml
