@@ -28,3 +28,15 @@ export type QuerySails = {
 export type QueryAlarms = {
   alarms: Alarm[];
 };
+
+/** An atpx value as the MQTT GraphQL API serves it: null without a recent message. */
+type AtpxValue = { atprocessor0: { value: number } | null } | null;
+
+export type QueryApparentWind = {
+  atpx: {
+    processed: {
+      appWindAngle: AtpxValue;
+      appWindSpeedKts: AtpxValue;
+    } | null;
+  } | null;
+};

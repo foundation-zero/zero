@@ -1,8 +1,6 @@
 from dataclasses import dataclass
 from typing import Annotated, Callable, Literal, TypeAlias
 
-from pydantic import Field
-
 from loads.util import hyphenize
 
 
@@ -105,13 +103,3 @@ MinPosition: TypeAlias = Annotated[
 ]
 Alarm: TypeAlias = Annotated[bool, VariableMeta(type="alarm")]
 Lock: TypeAlias = Annotated[bool, VariableMeta(unit="bool", type="actual")]
-Speed: TypeAlias = Annotated[
-    float,
-    Field(ge=0),
-    VariableMeta(unit="knots"),
-]
-Angle: TypeAlias = Annotated[
-    float,
-    Field(ge=-180, le=180),
-    VariableMeta(unit="degrees"),
-]

@@ -84,12 +84,6 @@ Run the sails sensor stub to simulate sensor data over MQTT:
 uv run loads sail-system-sensors-stub
 ```
 
-Run the A+T sensor stub to simulate sensor data over MQTT:
-
-```bash
-uv run loads at-sensors-stub
-```
-
 #### Generate JWT Token
 
 Generate a JWT token for a specific role (e.g., `captain`):

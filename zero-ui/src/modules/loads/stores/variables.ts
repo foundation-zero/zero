@@ -11,6 +11,7 @@ import {
   VARIABLE_DEFINITIONS,
   VARIABLE_REFERENCE_VALUES,
 } from "../graphql/queries/variables";
+import { useApparentWind } from "../lib/atpx.utils";
 import { AWA_VALUES, AWS_VALUES } from "../lib/consts";
 import {
   Dashboard,
@@ -187,10 +188,7 @@ export const useVariablesStore = defineStore("loads-variables", () => {
   /*** VARIABLES ***/
 
   const currentVariables = computed(() => {
-    // Always query for AWA and AWS
-    const base = selectedDashboard.value.groups
-      .flatMap((g) => g.variables.map(([id]) => id))
-      .concat(["awa", "aws"]);
+    const base = selectedDashboard.value.groups.flatMap((g) => g.variables.map(([id]) => id));
 
     // Also fetch overhoist counterparts for mast locks so
     // VariableGridItem can resolve overhoist without hiding
@@ -254,11 +252,17 @@ export const useVariablesStore = defineStore("loads-variables", () => {
     });
   });
 
+  const { awa: currentAWA, aws: currentAWS, refresh: refreshApparentWind } = useApparentWind();
+
   const { resume: startPolling, pause: stopPolling } = useIntervalFn(
-    updateActuals,
+    () => {
+      updateActuals();
+      void refreshApparentWind();
+    },
     UPDATE_INTERVAL_MS,
     {
       immediate: false,
+      immediateCallback: true,
     },
   );
 
@@ -278,16 +282,15 @@ export const useVariablesStore = defineStore("loads-variables", () => {
     }
   };
 
-  const currentAWS = computed(
-    () => actuals.value?.variables.find((v) => v.id === "aws")?.actual.value,
-  );
-  const currentAWA = computed(
-    () => actuals.value?.variables.find((v) => v.id === "awa")?.actual.value,
-  );
-
   const lockWindConditions = () => {
-    selectedAWA.value = findInRange(currentAWA.value ?? 0, AWA_VALUES)?.id ?? selectedAWA.value;
-    selectedAWS.value = findInRange(currentAWS.value ?? 0, AWS_VALUES)?.id ?? selectedAWS.value;
+    if (currentAWA.value !== undefined) {
+      // AWA is negative with the wind from port; the tack has a selector of its own.
+      selectedAWA.value =
+        findInRange(Math.abs(currentAWA.value), AWA_VALUES)?.id ?? selectedAWA.value;
+    }
+    if (currentAWS.value !== undefined) {
+      selectedAWS.value = findInRange(currentAWS.value, AWS_VALUES)?.id ?? selectedAWS.value;
+    }
   };
 
   return {

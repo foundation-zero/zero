@@ -30,7 +30,14 @@ export const formatUnit = (unit: string | null | undefined, t: (key: string) => 
 };
 
 const AWAS = [AWA.Upwind, AWA.Reaching, AWA.Downwind];
-export const AWA_VALUES: Range<AWA>[] = toRange((_from, _to, index) => AWAS[index], 0, 40, 80, 180);
+// The lock looks up |AWA| here, which can be 180 itself: wind from dead astern is downwind too.
+export const AWA_VALUES: Range<AWA>[] = toRange(
+  (_from, _to, index) => AWAS[index],
+  0,
+  40,
+  80,
+  Infinity,
+);
 export const AWS_VALUES: Range[] = toRange(
   toNumRangeId("aws"),
   0,
