@@ -23,15 +23,15 @@ vi.mock("@/modules/thrapp/graphql/client", () => ({
 
 const queries = createUseQueryFake();
 
-const respondWithWind = (awa: number, aws: number) =>
+const respondWithWind = (awa: number | null, aws: number | null) =>
   vi.mocked(mqttGraphqlClient.query).mockReturnValue({
     toPromise: () =>
       Promise.resolve({
         data: {
           atpx: {
             processed: {
-              appWindAngle: { atprocessor0: { value: awa } },
-              appWindSpeedKts: { atprocessor0: { value: aws } },
+              appWindAngle: { atprocessor0: awa === null ? null : { value: awa } },
+              appWindSpeedKts: { atprocessor0: aws === null ? null : { value: aws } },
             },
           },
         },
@@ -160,4 +160,25 @@ describe("loads variables store", () => {
     expect(store.selectedAWA).toBe(AWA.Downwind);
     expect(store.selectedAWS).toBe("aws_10_15");
   });
+
+  it.each([
+    { awa: null, aws: 12, selectedAWA: AWA.Reaching, selectedAWS: "aws_10_15" },
+    { awa: 95, aws: null, selectedAWA: AWA.Downwind, selectedAWS: "aws_20_25" },
+  ])(
+    "leaves a selector as it is when its value is missing (AWA $awa, AWS $aws)",
+    async ({ awa, aws, selectedAWA, selectedAWS }) => {
+      const store = useVariablesStore();
+      store.setAWA(AWA.Reaching);
+      store.setAWS("aws_20_25");
+      respondWithWind(awa, aws);
+      store.startPolling();
+      await vi.advanceTimersByTimeAsync(0);
+      store.stopPolling();
+
+      store.lockWindConditions();
+
+      expect(store.selectedAWA).toBe(selectedAWA);
+      expect(store.selectedAWS).toBe(selectedAWS);
+    },
+  );
 });

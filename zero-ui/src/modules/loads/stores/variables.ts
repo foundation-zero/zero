@@ -283,8 +283,12 @@ export const useVariablesStore = defineStore("loads-variables", () => {
   };
 
   const lockWindConditions = () => {
-    selectedAWA.value = findInRange(currentAWA.value ?? 0, AWA_VALUES)?.id ?? selectedAWA.value;
-    selectedAWS.value = findInRange(currentAWS.value ?? 0, AWS_VALUES)?.id ?? selectedAWS.value;
+    if (currentAWA.value !== undefined) {
+      selectedAWA.value = findInRange(currentAWA.value, AWA_VALUES)?.id ?? selectedAWA.value;
+    }
+    if (currentAWS.value !== undefined) {
+      selectedAWS.value = findInRange(currentAWS.value, AWS_VALUES)?.id ?? selectedAWS.value;
+    }
   };
 
   return {
