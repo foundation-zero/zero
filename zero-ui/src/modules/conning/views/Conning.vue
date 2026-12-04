@@ -18,7 +18,12 @@ import { GAUGE_SOURCES, HeelGauge, RudderGauge } from "../components/gauge";
 import { MastBaseLoads } from "../components/mast-base-loads";
 import { SpeedReadings, WindAndDirection } from "../components/navigation";
 import { PvtGroupModes } from "../components/pvt";
-import { SailSet, StationInCommand, WeatherConditions } from "../components/sailing";
+import {
+  SailSet,
+  STATION_IN_COMMAND_SOURCE,
+  StationInCommand,
+  WeatherConditions,
+} from "../components/sailing";
 import {
   BATTERY_BANKS,
   BatteryBank,
@@ -28,6 +33,7 @@ import {
   BatteryBankName,
   BatteryBankStrings,
   BatteryConnection,
+  HelmStations,
   PowerRing,
   RING_COUPLINGS,
   RING_SEGMENT_LABELS,
@@ -151,6 +157,9 @@ const DataProvider = computed(() => (isDemo.value ? ConningDemoProvider : MockPr
               />
             </SensorValue>
           </SolarBimini>
+          <SensorValue :source="STATION_IN_COMMAND_SOURCE">
+            <HelmStations />
+          </SensorValue>
           <ShipPowerLine
             v-for="place in BATTERY_BANKS"
             :key="place.bank"
