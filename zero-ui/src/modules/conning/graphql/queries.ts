@@ -1,4 +1,5 @@
 import { gql } from "@urql/vue";
+import type { Mast } from "../components/mast-base-loads";
 
 /** The A+T processor's (atpx) values the Conning display shows, each under its atpx name. */
 export const ATPX_FIELDS = [
@@ -16,6 +17,12 @@ export const ATPX_FIELDS = [
   "barometerMbar",
   "airTempDegc",
 ] as const;
+
+/** The mast base loads' variables in the Loads API: the compression at each mast's foot (t). */
+export const MAST_LOAD_VARIABLES = {
+  mizzen: "mizzen-mast-compression-load",
+  main: "main-mast-compression-load",
+} as const satisfies Record<Mast, string>;
 
 /** The main battery banks, `=05.41`–`=05.46`, with their number of packs of three strings. */
 export const BATTERY_BANK_PACKS = { 41: 4, 42: 3, 43: 3, 44: 4, 45: 4, 46: 4 } as const;

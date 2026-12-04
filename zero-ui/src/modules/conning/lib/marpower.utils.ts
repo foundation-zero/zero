@@ -9,7 +9,7 @@ import {
 } from "../graphql/queries";
 import type {
   BatteryPack,
-  QueryConningData,
+  ConningData,
   SolarConverter,
   ThrusterDrive,
 } from "../graphql/queries.types";
@@ -29,7 +29,7 @@ const sum = (values: number[]) => values.reduce((total, value) => total + value,
  * The packs of the banks given; undefined while any of them hasn't sent its values, as a total
  * over fewer packs would look right but be too low.
  */
-const packsOf = (data: QueryConningData | undefined, banks: BatteryBank[]) => {
+const packsOf = (data: ConningData | undefined, banks: BatteryBank[]) => {
   const packs = banks.flatMap((bank) =>
     Array.from(
       { length: BATTERY_BANK_PACKS[bank] },
