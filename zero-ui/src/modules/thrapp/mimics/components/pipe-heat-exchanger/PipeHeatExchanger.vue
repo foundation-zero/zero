@@ -10,7 +10,7 @@ import {
   PIPE_HEAT_EXCHANGER_WIDTH,
   PipeHeatExchangerProps,
   PipeHeatExchangerState,
-} from "./index";
+} from ".";
 
 const props = withDefaults(defineProps<PipeHeatExchangerProps & MimicComponentBaseProps>(), {
   orientation: PIPE_HEAT_EXCHANGER_BASE_ORIENTATION,

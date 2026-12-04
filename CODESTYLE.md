@@ -445,6 +445,10 @@ generated GraphQL code. Each suite writes to its own `coverage/<suite>/` directo
 - `//` comments explain *why*, not *what*.
 - `/** JSDoc */` is used in generated code and for component descriptions.
 - `TODO` is the only marker convention. Avoid `FIXME`, `HACK`, `XXX`, `OPTIMIZE`.
+- A disable comment names the linter that runs the rule:
+  `// oxlint-disable-next-line typescript/no-explicit-any` for a rule in `.oxlintrc.json`,
+  `<!-- eslint-disable vue/no-v-html -->` for one only ESLint runs. ESLint reports an
+  `eslint-disable` for a rule oxlint runs as unused, and `pnpm lint:fix` removes it.
 
 ---
 
@@ -590,7 +594,7 @@ test (lint → type-check → unit test → integration test)
 |----------|----------|
 | Python | `uv sync --locked` → `ruff check` + `ruff format --check` → `pyrefly check` → `pytest` (unit, then integration against `docker compose` services) |
 | Rust | `setup-rust-toolchain` (clippy, rustfmt, llvm-tools-preview) → `cargo fmt --check` + `cargo clippy --locked` → `cargo llvm-cov --locked --cobertura` |
-| TypeScript | `pnpm install` → `pnpm lint --max-warnings 0` → `pnpm test:unit` → `docker compose` services → `pnpm test:api` → `pnpm exec playwright test` → Cloudflare Pages deploy |
+| TypeScript | `pnpm install` → `pnpm lint` (oxlint + ESLint, no warnings) → `pnpm test:unit` → `docker compose` services → `pnpm test:api` → `pnpm exec playwright test` → Cloudflare Pages deploy |
 
 **Coverage:** the `test` job writes Cobertura XML and uploads it as the
 `coverage-<project>` artifact (`retention-days: 90`). A separate `coverage` job (`needs:

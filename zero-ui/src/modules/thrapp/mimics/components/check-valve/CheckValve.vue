@@ -8,7 +8,7 @@ import {
   CHECK_VALVE_MARK_COLOR,
   CHECK_VALVE_STROKE_COLOR,
   CHECK_VALVE_WIDTH,
-} from "./index";
+} from ".";
 
 withDefaults(defineProps<MimicComponentBaseProps>(), {
   orientation: CHECK_VALVE_BASE_ORIENTATION,

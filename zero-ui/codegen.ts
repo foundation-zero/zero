@@ -22,7 +22,7 @@ const config: CodegenConfig = {
       plugins: [],
     },
   },
-  hooks: { afterAllFileWrite: ["eslint --fix"] },
+  hooks: { afterAllFileWrite: ["oxlint --fix", "eslint --fix"] },
 };
 
 export default config;

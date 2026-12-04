@@ -22,9 +22,7 @@ export const withGuards = (router: Router) => {
   router.beforeResolve(async (to, from) => {
     const next = await (to.meta.beforeResolve as BeforeResolveGuard)?.(to, from, router);
 
-    if (next) {
-      router.replace(next);
-    }
+    if (next) return next;
   });
 
   return router;

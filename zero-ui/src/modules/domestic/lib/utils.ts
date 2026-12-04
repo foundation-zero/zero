@@ -23,7 +23,7 @@ export const compareByValidationStatus = (a: ValidationStatus, b: ValidationStat
   validationStatusToNumber[a] - validationStatusToNumber[b];
 
 export const generateRandomValues = (amount: number, min: number = 0, max: number = 1000) =>
-  new Array(amount).fill(0).map(() => Math.random() * (max - min + 1) + min);
+  Array.from({ length: amount }, () => Math.random() * (max - min + 1) + min);
 
 export type LiveValuesOptions = {
   min: number;

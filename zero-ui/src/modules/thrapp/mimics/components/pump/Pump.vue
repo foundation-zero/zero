@@ -13,7 +13,7 @@ import {
   PUMP_WIDTH,
   PumpProps,
   PumpState,
-} from "./index";
+} from ".";
 
 const props = withDefaults(defineProps<PumpProps & MimicComponentBaseProps>(), {
   state: MimicComponentState.Normal,

@@ -135,7 +135,7 @@ export const injectFieldValueSource = <
   T extends
     SensorComponentType | ControlComponentType | ParametersType | ControllerStateComponentType,
 >(
-  fallback: ModuleField<T> | undefined = undefined,
+  fallback?: ModuleField<T>,
 ) => inject<ModuleField<T> | undefined>("FieldValueSource", fallback);
 
 export const getFieldValue = <T>(
@@ -215,6 +215,8 @@ export const getControllerStateDefinition = <K extends keyof ThrsDefinitions>(
 };
 
 export const serializeField = (field: ModuleField | undefined): string | undefined =>
+  // slice(0, 3) leaves out the custom data, the only object in a ModuleField.
+  // oxlint-disable-next-line typescript/no-base-to-string
   field?.slice(0, 3).join(".");
 
 export const deserializeField = (string: string): ModuleField | undefined => {

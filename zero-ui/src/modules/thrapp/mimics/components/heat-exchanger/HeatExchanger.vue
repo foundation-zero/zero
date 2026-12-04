@@ -8,7 +8,7 @@ import {
   HEAT_EXCHANGER_SHELL,
   HEAT_EXCHANGER_WIDTH,
   HeatExchangerProps,
-} from "./index";
+} from ".";
 
 const props = withDefaults(defineProps<HeatExchangerProps & MimicComponentBaseProps>(), {
   heatingState: HeatingState.Inactive,

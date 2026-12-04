@@ -7,7 +7,7 @@ import {
   FLOW_SENSOR_HEIGHT,
   FLOW_SENSOR_MARK_COLOR,
   FLOW_SENSOR_WIDTH,
-} from "./index";
+} from ".";
 
 withDefaults(defineProps<MimicComponentBaseProps>(), {
   orientation: FLOW_SENSOR_BASE_ORIENTATION,

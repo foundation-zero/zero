@@ -9,8 +9,8 @@ const props = defineProps<{
 const { type } = toRefs(props);
 
 // Values from -100 to 100 for symmetric, 0 to 100 for asymmetric
-const SYMMETRIC_VALUES = new Array(21).fill(0).map((_, index) => index * 10 - 100);
-const ASYMMETRIC_VALUES = new Array(21).fill(0).map((_, index) => index * 5);
+const SYMMETRIC_VALUES = Array.from({ length: 21 }, (_, index) => index * 10 - 100);
+const ASYMMETRIC_VALUES = Array.from({ length: 21 }, (_, index) => index * 5);
 
 const trackValues = computed(() =>
   props.type === "symmetric" ? SYMMETRIC_VALUES : ASYMMETRIC_VALUES,

@@ -453,7 +453,6 @@ export type ExtractComponentFields<Type extends MimicComponentType> = ExtractSen
   ExtractSourceFields<Type> &
   ExtractControllerStateFields<Type>;
 
-// eslint-disable-next-line @typescript-eslint/no-unused-vars
 const EMPTY_OBJECT = {};
 type EmptyObject = typeof EMPTY_OBJECT;
 

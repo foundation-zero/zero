@@ -12,7 +12,7 @@ import {
   MANUAL_VALVE_WIDTH,
   ManualValveProps,
   ManualValveType,
-} from "./index";
+} from ".";
 
 withDefaults(defineProps<ManualValveProps & MimicComponentBaseProps>(), {
   valveType: ManualValveType.Switch,

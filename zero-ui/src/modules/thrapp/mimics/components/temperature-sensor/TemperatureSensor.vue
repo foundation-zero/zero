@@ -7,7 +7,7 @@ import {
   TEMPERATURE_SENSOR_HEIGHT,
   TEMPERATURE_SENSOR_MARK_COLOR,
   TEMPERATURE_SENSOR_WIDTH,
-} from "./index";
+} from ".";
 
 withDefaults(defineProps<MimicComponentBaseProps>(), {
   orientation: TEMPERATURE_SENSOR_BASE_ORIENTATION,
