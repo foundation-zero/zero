@@ -187,103 +187,103 @@
             },
             "mm-mast-fa-deflection-spr1": {
               "type": "number",
-              "x-unit": "m"
+              "x-unit": "mm"
             },
             "mm-mast-fa-deflection-spr2": {
               "type": "number",
-              "x-unit": "m"
+              "x-unit": "mm"
             },
             "mm-mast-fa-deflection-spr3": {
               "type": "number",
-              "x-unit": "m"
+              "x-unit": "mm"
             },
             "mm-mast-fa-deflection-spr4": {
               "type": "number",
-              "x-unit": "m"
+              "x-unit": "mm"
             },
             "mm-mast-fa-deflection-spr5": {
               "type": "number",
-              "x-unit": "m"
+              "x-unit": "mm"
             },
             "mm-mast-fa-deflection000": {
               "type": "number",
-              "x-unit": "m"
+              "x-unit": "mm"
             },
             "mm-mast-fa-deflection010": {
               "type": "number",
-              "x-unit": "m"
+              "x-unit": "mm"
             },
             "mm-mast-fa-deflection020": {
               "type": "number",
-              "x-unit": "m"
+              "x-unit": "mm"
             },
             "mm-mast-fa-deflection030": {
               "type": "number",
-              "x-unit": "m"
+              "x-unit": "mm"
             },
             "mm-mast-fa-deflection040": {
               "type": "number",
-              "x-unit": "m"
+              "x-unit": "mm"
             },
             "mm-mast-fa-deflection050": {
               "type": "number",
-              "x-unit": "m"
+              "x-unit": "mm"
             },
             "mm-mast-fa-deflection060": {
               "type": "number",
-              "x-unit": "m"
+              "x-unit": "mm"
             },
             "mm-mast-fa-deflection070": {
               "type": "number",
-              "x-unit": "m"
+              "x-unit": "mm"
             },
             "mm-mast-fa-deflection080": {
               "type": "number",
-              "x-unit": "m"
+              "x-unit": "mm"
             },
             "mm-mast-fa-deflection090": {
               "type": "number",
-              "x-unit": "m"
+              "x-unit": "mm"
             },
             "mm-mast-fa-deflection100": {
               "type": "number",
-              "x-unit": "m"
+              "x-unit": "mm"
             },
             "mm-mast-longitudinal-load-s1": {
               "type": "number",
-              "x-unit": "t.m"
+              "x-unit": "t"
             },
             "mm-mast-longitudinal-load-s2": {
               "type": "number",
-              "x-unit": "t.m"
+              "x-unit": "t"
             },
             "mm-mast-longitudinal-load-s3": {
               "type": "number",
-              "x-unit": "t.m"
+              "x-unit": "t"
             },
             "mm-mast-longitudinal-load-s4": {
               "type": "number",
-              "x-unit": "t.m"
+              "x-unit": "t"
             },
             "mm-mast-longitudinal-load-s5": {
               "type": "number",
-              "x-unit": "t.m"
+              "x-unit": "t"
             },
             "mm-mast-longitudinal-load-s6": {
               "type": "number",
-              "x-unit": "t.m"
+              "x-unit": "t"
             },
             "mm-mast-longitudinal-load-s7": {
               "type": "number",
-              "x-unit": "t.m"
+              "x-unit": "t"
             },
             "mm-mast-longitudinal-load-s8": {
               "type": "number",
-              "x-unit": "t.m"
+              "x-unit": "t"
             },
             "mm-mast-longitudinal-load-s9": {
               "type": "number",
-              "x-unit": "t.m"
+              "x-unit": "t"
             },
             "mm-mast-longitudinal-strain-s1": {
               "type": "number",
@@ -519,67 +519,67 @@
             },
             "mm-mast-sw-deflection-spr1": {
               "type": "number",
-              "x-unit": "m"
+              "x-unit": "mm"
             },
             "mm-mast-sw-deflection-spr2": {
               "type": "number",
-              "x-unit": "m"
+              "x-unit": "mm"
             },
             "mm-mast-sw-deflection-spr3": {
               "type": "number",
-              "x-unit": "m"
+              "x-unit": "mm"
             },
             "mm-mast-sw-deflection-spr4": {
               "type": "number",
-              "x-unit": "m"
+              "x-unit": "mm"
             },
             "mm-mast-sw-deflection-spr5": {
               "type": "number",
-              "x-unit": "m"
+              "x-unit": "mm"
             },
             "mm-mast-sw-deflection000": {
               "type": "number",
-              "x-unit": "m"
+              "x-unit": "mm"
             },
             "mm-mast-sw-deflection010": {
               "type": "number",
-              "x-unit": "m"
+              "x-unit": "mm"
             },
             "mm-mast-sw-deflection020": {
               "type": "number",
-              "x-unit": "m"
+              "x-unit": "mm"
             },
             "mm-mast-sw-deflection030": {
               "type": "number",
-              "x-unit": "m"
+              "x-unit": "mm"
             },
             "mm-mast-sw-deflection040": {
               "type": "number",
-              "x-unit": "m"
+              "x-unit": "mm"
             },
             "mm-mast-sw-deflection050": {
               "type": "number",
-              "x-unit": "m"
+              "x-unit": "mm"
             },
             "mm-mast-sw-deflection060": {
               "type": "number",
-              "x-unit": "m"
+              "x-unit": "mm"
             },
             "mm-mast-sw-deflection070": {
               "type": "number",
-              "x-unit": "m"
+              "x-unit": "mm"
             },
             "mm-mast-sw-deflection080": {
               "type": "number",
-              "x-unit": "m"
+              "x-unit": "mm"
             },
             "mm-mast-sw-deflection090": {
               "type": "number",
-              "x-unit": "m"
+              "x-unit": "mm"
             },
             "mm-mast-sw-deflection100": {
               "type": "number",
-              "x-unit": "m"
+              "x-unit": "mm"
             },
             "mm-mast-temperature-spr0-port": {
               "type": "number",
@@ -643,51 +643,51 @@
             },
             "mm-rigging-load-d1-port": {
               "type": "number",
-              "x-unit": "Cel"
+              "x-unit": "t"
             },
             "mm-rigging-load-d1-stbd": {
               "type": "number",
-              "x-unit": "Cel"
+              "x-unit": "t"
             },
             "mm-rigging-load-d2-port": {
               "type": "number",
-              "x-unit": "Cel"
+              "x-unit": "t"
             },
             "mm-rigging-load-d2-stbd": {
               "type": "number",
-              "x-unit": "Cel"
+              "x-unit": "t"
             },
             "mm-rigging-load-d3-port": {
               "type": "number",
-              "x-unit": "Cel"
+              "x-unit": "t"
             },
             "mm-rigging-load-d3-stbd": {
               "type": "number",
-              "x-unit": "Cel"
+              "x-unit": "t"
             },
             "mm-rigging-load-d4-port": {
               "type": "number",
-              "x-unit": "Cel"
+              "x-unit": "t"
             },
             "mm-rigging-load-d4-stbd": {
               "type": "number",
-              "x-unit": "Cel"
+              "x-unit": "t"
             },
             "mm-rigging-load-d5-port": {
               "type": "number",
-              "x-unit": "Cel"
+              "x-unit": "t"
             },
             "mm-rigging-load-d5-stbd": {
               "type": "number",
-              "x-unit": "Cel"
+              "x-unit": "t"
             },
             "mm-rigging-load-v1-port": {
               "type": "number",
-              "x-unit": "Cel"
+              "x-unit": "t"
             },
             "mm-rigging-load-v1-stbd": {
               "type": "number",
-              "x-unit": "Cel"
+              "x-unit": "t"
             },
             "mm-rigging-strain-d1-port": {
               "type": "number",
@@ -963,103 +963,103 @@
             },
             "mz-mast-fa-deflection-spr1": {
               "type": "number",
-              "x-unit": "m"
+              "x-unit": "mm"
             },
             "mz-mast-fa-deflection-spr2": {
               "type": "number",
-              "x-unit": "m"
+              "x-unit": "mm"
             },
             "mz-mast-fa-deflection-spr3": {
               "type": "number",
-              "x-unit": "m"
+              "x-unit": "mm"
             },
             "mz-mast-fa-deflection-spr4": {
               "type": "number",
-              "x-unit": "m"
+              "x-unit": "mm"
             },
             "mz-mast-fa-deflection-spr5": {
               "type": "number",
-              "x-unit": "m"
+              "x-unit": "mm"
             },
             "mz-mast-fa-deflection000": {
               "type": "number",
-              "x-unit": "m"
+              "x-unit": "mm"
             },
             "mz-mast-fa-deflection010": {
               "type": "number",
-              "x-unit": "m"
+              "x-unit": "mm"
             },
             "mz-mast-fa-deflection020": {
               "type": "number",
-              "x-unit": "m"
+              "x-unit": "mm"
             },
             "mz-mast-fa-deflection030": {
               "type": "number",
-              "x-unit": "m"
+              "x-unit": "mm"
             },
             "mz-mast-fa-deflection040": {
               "type": "number",
-              "x-unit": "m"
+              "x-unit": "mm"
             },
             "mz-mast-fa-deflection050": {
               "type": "number",
-              "x-unit": "m"
+              "x-unit": "mm"
             },
             "mz-mast-fa-deflection060": {
               "type": "number",
-              "x-unit": "m"
+              "x-unit": "mm"
             },
             "mz-mast-fa-deflection070": {
               "type": "number",
-              "x-unit": "m"
+              "x-unit": "mm"
             },
             "mz-mast-fa-deflection080": {
               "type": "number",
-              "x-unit": "m"
+              "x-unit": "mm"
             },
             "mz-mast-fa-deflection090": {
               "type": "number",
-              "x-unit": "m"
+              "x-unit": "mm"
             },
             "mz-mast-fa-deflection100": {
               "type": "number",
-              "x-unit": "m"
+              "x-unit": "mm"
             },
             "mz-mast-longitudinal-load-s1": {
               "type": "number",
-              "x-unit": "t.m"
+              "x-unit": "t"
             },
             "mz-mast-longitudinal-load-s2": {
               "type": "number",
-              "x-unit": "t.m"
+              "x-unit": "t"
             },
             "mz-mast-longitudinal-load-s3": {
               "type": "number",
-              "x-unit": "t.m"
+              "x-unit": "t"
             },
             "mz-mast-longitudinal-load-s4": {
               "type": "number",
-              "x-unit": "t.m"
+              "x-unit": "t"
             },
             "mz-mast-longitudinal-load-s5": {
               "type": "number",
-              "x-unit": "t.m"
+              "x-unit": "t"
             },
             "mz-mast-longitudinal-load-s6": {
               "type": "number",
-              "x-unit": "t.m"
+              "x-unit": "t"
             },
             "mz-mast-longitudinal-load-s7": {
               "type": "number",
-              "x-unit": "t.m"
+              "x-unit": "t"
             },
             "mz-mast-longitudinal-load-s8": {
               "type": "number",
-              "x-unit": "t.m"
+              "x-unit": "t"
             },
             "mz-mast-longitudinal-load-s9": {
               "type": "number",
-              "x-unit": "t.m"
+              "x-unit": "t"
             },
             "mz-mast-longitudinal-strain-s1": {
               "type": "number",
@@ -1295,67 +1295,67 @@
             },
             "mz-mast-sw-deflection-spr1": {
               "type": "number",
-              "x-unit": "m"
+              "x-unit": "mm"
             },
             "mz-mast-sw-deflection-spr2": {
               "type": "number",
-              "x-unit": "m"
+              "x-unit": "mm"
             },
             "mz-mast-sw-deflection-spr3": {
               "type": "number",
-              "x-unit": "m"
+              "x-unit": "mm"
             },
             "mz-mast-sw-deflection-spr4": {
               "type": "number",
-              "x-unit": "m"
+              "x-unit": "mm"
             },
             "mz-mast-sw-deflection-spr5": {
               "type": "number",
-              "x-unit": "m"
+              "x-unit": "mm"
             },
             "mz-mast-sw-deflection000": {
               "type": "number",
-              "x-unit": "m"
+              "x-unit": "mm"
             },
             "mz-mast-sw-deflection010": {
               "type": "number",
-              "x-unit": "m"
+              "x-unit": "mm"
             },
             "mz-mast-sw-deflection020": {
               "type": "number",
-              "x-unit": "m"
+              "x-unit": "mm"
             },
             "mz-mast-sw-deflection030": {
               "type": "number",
-              "x-unit": "m"
+              "x-unit": "mm"
             },
             "mz-mast-sw-deflection040": {
               "type": "number",
-              "x-unit": "m"
+              "x-unit": "mm"
             },
             "mz-mast-sw-deflection050": {
               "type": "number",
-              "x-unit": "m"
+              "x-unit": "mm"
             },
             "mz-mast-sw-deflection060": {
               "type": "number",
-              "x-unit": "m"
+              "x-unit": "mm"
             },
             "mz-mast-sw-deflection070": {
               "type": "number",
-              "x-unit": "m"
+              "x-unit": "mm"
             },
             "mz-mast-sw-deflection080": {
               "type": "number",
-              "x-unit": "m"
+              "x-unit": "mm"
             },
             "mz-mast-sw-deflection090": {
               "type": "number",
-              "x-unit": "m"
+              "x-unit": "mm"
             },
             "mz-mast-sw-deflection100": {
               "type": "number",
-              "x-unit": "m"
+              "x-unit": "mm"
             },
             "mz-mast-temperature-spr0-port": {
               "type": "number",
