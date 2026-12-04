@@ -6,6 +6,9 @@ use roas_asyncapi::v3_0::{
 };
 use std::collections::BTreeMap;
 
+/// How long the MQTT GraphQL API serves a value after its last message, then null.
+const MESSAGE_TTL: &str = "30s";
+
 /// Dynamically build an AsyncAPI 3.0.0 schema from the loaded configuration.
 ///
 /// Each port channel publishes one packet object under `{prefix}/{channel_name}`.
@@ -71,6 +74,10 @@ pub fn build_schema(config: &UdpChannels, prefix: &str, topic_map: &TopicMap) ->
                 name: Some(message_id),
                 description: Some(description.clone()),
                 content_type: Some("application/json".to_string()),
+                extensions: Some(BTreeMap::from([(
+                    "x-ttl".to_string(),
+                    serde_json::Value::String(MESSAGE_TTL.to_string()),
+                )])),
                 payload: Some(RefOr::Item(SchemaOrMultiFormat::Schema(Box::new(Schema {
                     schema_type: Some(SchemaType::Single("object".to_string())),
                     description: Some(description),
@@ -220,7 +227,9 @@ mod tests {
         assert!(channels.contains_key("telemetry/FiberA"));
         assert_eq!(channels.len(), 1);
 
-        let payload = &schema["components"]["messages"]["FiberA_packet"]["payload"];
+        let message = &schema["components"]["messages"]["FiberA_packet"];
+        assert_eq!(message["x-ttl"], Value::String("30s".to_string()));
+        let payload = &message["payload"];
         assert_eq!(payload["type"], Value::String("object".to_string()));
         assert_eq!(
             payload["properties"]["power-watts"]["type"],
