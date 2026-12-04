@@ -376,6 +376,174 @@
       "documentation": {
         "title": "Documentation",
         "empty": "No documentation for this module yet."
+      },
+      "thermalFlows": {
+        "title": "Thermal flows",
+        "subtitle": "Heat system performance · {period} · {scenario}",
+        "periods": {
+          "quarterHour": "15-min average",
+          "week": "7-day average"
+        },
+        "views": {
+          "asset": "Asset based",
+          "module": "Module based"
+        },
+        "timeRanges": {
+          "live": "Live",
+          "today": "Today",
+          "day": "24 h",
+          "week": "7 d"
+        },
+        "data": "Data",
+        "scenarios": {
+          "lastWeek": "Last 7 days (real)",
+          "sailing": "Sailing (estimated)",
+          "sunnyAnchor": "Sunny at anchor (estimated)",
+          "coldShore": "Cold, cloudy, shore power (estimated)"
+        },
+        "prototypeNote": "Prototype: the data source is a fixed set of configurations. Last 7 days is a snapshot of Greptime averages with data rules D1–D5 applied.",
+        "kW": "{value} kW",
+        "kWe": "{value} kWe",
+        "kWh": "{value} / {capacity} kWh",
+        "percent": "{value} %",
+        "cop": {
+          "title": "Heat system COP",
+          "formula": "{heat} kW heat ÷ {electricity} kWe",
+          "assets": "weighted over {count} active assets",
+          "delivered": "Delivered COP {value}",
+          "deliveredFormula": "{use} kW used ÷ {electricity} kWe",
+          "info": "COP is all heat into the system divided by all electrical input it takes: pumps, fans and the elements. Each asset's COP is its heat divided by its own electrical input; shared pumps are split by heat share. Delivered COP only counts heat that reaches a use."
+        },
+        "footprint": {
+          "title": "Heat system footprint",
+          "label": "Waste heat usage",
+          "capture": "Capture {value}",
+          "generation": "Generation {value}",
+          "loss": "Loss {value} kW"
+        },
+        "generation": {
+          "title": "1 · Heat generation",
+          "into": "into the system",
+          "capture": "Waste heat capture {value} %",
+          "toSea": "{value} kW lost to sea or via assets",
+          "asset": "Asset",
+          "heat": "heat",
+          "electricity": "electricity",
+          "cop": "COP",
+          "others": "{count} more",
+          "idle": "Idle: {assets}"
+        },
+        "buffer": {
+          "title": "2 · Heat buffer",
+          "charging": "charging · {stored} of {capacity} kWh",
+          "discharging": "discharging · {stored} of {capacity} kWh",
+          "steady": "steady · {stored} of {capacity} kWh",
+          "pcm": "Heat battery",
+          "pcmParts": "PCM 1–4",
+          "dhw": "Hot water",
+          "dhwParts": "DHW 1–3",
+          "fill": "{value} % full",
+          "estimated": "Capacity estimated from temperatures"
+        },
+        "consumption": {
+          "title": "3 · Heat consumption",
+          "out": "out of the system"
+        },
+        "balance": {
+          "chip": "Balance closes within {value} %",
+          "info": "Heat in and heat out should be equal: {heatIn} kW comes in, {fromStorage} kW comes out of storage and {stored} kW is stored; {heatOut} kW goes out. The gap is the grey Unmeasured node ({unmeasured} kW), from missing sensors, sensor inaccuracy and piping losses.",
+          "scale": "Under 5 % is reliable, 5–15 % read with care, over 15 % unreliable."
+        },
+        "sankey": {
+          "columns": {
+            "sources": "Capture & generate",
+            "buffer": "Buffer",
+            "conversion": "Convert",
+            "outputs": "Consume & loss"
+          },
+          "explain": "Colour = source role · width = kW · light block = stored",
+          "stored": "+{value} kW stored",
+          "fromStorage": "−{value} kW from storage",
+          "idle": "idle",
+          "losesHeat": "loses heat",
+          "openMimic": "Open the {module} mimic",
+          "band": "{source} → {target}: {value} kW",
+          "assets": "{count} assets"
+        },
+        "roles": {
+          "capture": "Capture",
+          "generation": "Generation",
+          "buffer": "Buffer",
+          "conversion": "Conversion",
+          "use": "Use",
+          "loss": "Loss",
+          "unmeasured": "Unmeasured"
+        },
+        "nodes": {
+          "pvt": "PVT panels",
+          "dc": "DC converters",
+          "thrusters": "Thrusters",
+          "drives": "Propulsion drives",
+          "shorePower": "Shore power converter",
+          "hvac": "HVAC heat recovery",
+          "heatPump": "Heat pump",
+          "pcmElements": "PCM electric elements",
+          "pcm": "Heat battery (PCM)",
+          "dhw": "Hot water tanks",
+          "adsorption": "Adsorption chiller",
+          "cooling": "Cooling delivered",
+          "freshWater": "Fresh water heating",
+          "hotWater": "Domestic hot water",
+          "loss": "Heat loss",
+          "unmeasured": "Unmeasured",
+          "otherCapture": "Other capture",
+          "otherGeneration": "Other generation"
+        },
+        "modules": {
+          "pvt": "PVT",
+          "dc": "DC",
+          "thrusters": "Thrusters",
+          "drives": "Drives",
+          "drives-shorepower": "Shore power",
+          "dhw": "DHW",
+          "pcm": "PCM",
+          "adsorption": "Adsorption"
+        },
+        "segments": {
+          "fromStorage": "From storage",
+          "use": "Use",
+          "stored": "Stored",
+          "loss": "Loss",
+          "unmeasured": "Unmeasured",
+          "lossVia": "Via {asset}"
+        },
+        "explore": {
+          "eyebrow": "Explore",
+          "title": "Where heat comes from and where it goes",
+          "flows": {
+            "in": "Heat in",
+            "out": "Heat out",
+            "both": "In & out"
+          },
+          "forms": {
+            "both": "Sunburst + treemap",
+            "sunburst": "Sunburst",
+            "treemap": "Treemap"
+          },
+          "heatIn": "Heat in",
+          "heatOut": "Heat out",
+          "hint": "Select a segment to highlight its flows above",
+          "clear": "Clear selection",
+          "treemapNote": "Tile area = kW"
+        },
+        "replay": {
+          "title": "Replay",
+          "heatIn": "Heat in",
+          "delivered": "Delivered",
+          "at": "At {time}",
+          "daysAgo": "−{days} d",
+          "now": "Now"
+        }
       }
     },
     "dialogs": {
@@ -974,7 +1142,8 @@
         "documentation": "Documentation",
         "menu": "Menu",
         "openMenu": "Open menu",
-        "closeMenu": "Close menu"
+        "closeMenu": "Close menu",
+        "thermalFlows": "Thermal flows"
       },
       "controlState": {
         "automaticControl": "Automatic control",

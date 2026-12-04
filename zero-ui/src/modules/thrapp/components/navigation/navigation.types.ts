@@ -7,12 +7,13 @@ export type SubNavigationProps = {
   activeModule?: MimicKey;
 };
 
-export type MainTabName = "thrs/mimics" | "thrs/control";
+export type MainTabName = "thrs/thermal-flows" | "thrs/mimics" | "thrs/control";
 
 export type MainTab = {
   name: MainTabName;
-  label: "mimics" | "controls";
-  views: Partial<Record<MimicKey, unknown>>;
+  label: "thermalFlows" | "mimics" | "controls";
+  /** Modules the tab has a page for; a tab without them is one page for the whole system. */
+  views?: Partial<Record<MimicKey, unknown>>;
 };
 
 export type NavigationLink = {

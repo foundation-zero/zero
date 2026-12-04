@@ -37,6 +37,7 @@ describe("useThrappNavigation", () => {
     const { tabs, documentation } = useThrappNavigation();
 
     expect(tabs.value.map(({ name, active }) => [name, active])).toEqual([
+      ["thrs/thermal-flows", false],
       ["thrs/mimics", false],
       ["thrs/control", true],
     ]);
@@ -48,6 +49,7 @@ describe("useThrappNavigation", () => {
     const { tabs } = useThrappNavigation();
 
     expect(tabs.value.map(({ to }) => to)).toEqual([
+      { name: "thrs/thermal-flows" },
       { name: "thrs/mimics", params: { module: "pvt-owners" } },
       { name: "thrs/control", params: { module: "dhw" } },
     ]);
