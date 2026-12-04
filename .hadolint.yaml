@@ -1,0 +1,4 @@
+ignored:
+  # Pinning apt package versions breaks the build whenever Debian drops the
+  # pinned version from its mirrors; the base images are pinned by digest.
+  - DL3008
