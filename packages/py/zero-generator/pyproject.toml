@@ -10,7 +10,7 @@ readme = "README.md"
 dependencies = ["aiomqtt>=2.4.0,<3.0.0", "pydantic-settings>=2.11.0,<3.0.0"]
 
 [dependency-groups]
-dev = ["pyrefly~=1.5", "ruff>=0.9.5,<1.0.0"]
+dev = ["pyrefly~=1.5", "ruff~=0.17.6"]
 test = [
     "pytest~=9.2.0",
     "pytest-asyncio>=1.5.0,<1.6.0",

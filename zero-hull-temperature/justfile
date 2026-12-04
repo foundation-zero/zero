@@ -10,7 +10,7 @@ lint:
     uv run ruff check
 
 lint_no_fix:
-    uv run ruff check --no-fix zero_hull_temperature tests
+    uv run ruff check --no-fix
 
 type_check:
     uv run pyrefly check
@@ -19,7 +19,7 @@ test *args:
     uv run pytest --cov --cov-report=term-missing:skip-covered {{ args }}
 
 format:
-    uv run ruff format --check zero_hull_temperature tests
+    uv run ruff format --check
 
 generate-asyncapi file="../specs/hull-temperature.json":
     uv run python -m zero_hull_temperature print-asyncapi > {{ file }}

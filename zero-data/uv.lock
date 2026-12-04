@@ -2830,7 +2830,7 @@ dev = [
     { name = "pymysql", specifier = ">=1.2.3" },
     { name = "pyrefly", specifier = "~=1.5" },
     { name = "python-dotenv", specifier = ">=1.1.0,<2" },
-    { name = "ruff", specifier = ">=0.17.2,<0.18" },
+    { name = "ruff", specifier = "~=0.17.6" },
     { name = "sqlalchemy", specifier = ">=2.0.43,<3" },
     { name = "types-openpyxl", specifier = ">=3.1.5.20250602,<4" },
 ]

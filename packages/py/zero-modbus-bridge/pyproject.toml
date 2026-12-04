@@ -20,7 +20,7 @@ dynamic = ["version"]
 tui = ["textual>=8,<9"]
 
 [dependency-groups]
-dev = ["ruff>=0.17.2,<0.18", "pyrefly~=1.5"]
+dev = ["ruff~=0.17.6", "pyrefly~=1.5"]
 test = [
     "pytest-asyncio>=1.1.0,<2",
     "pytest-cov>=7.1.0,<8",
