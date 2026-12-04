@@ -1,4 +1,5 @@
 import random
+from collections.abc import Callable
 from unittest.mock import MagicMock
 
 import pytest
@@ -16,15 +17,15 @@ def generator():
     return SailSystemGenerator(interval, mqtt_config, topics)
 
 
-@pytest.mark.parametrize(
-    "data_type,check",
-    [
-        ("BOOLEAN", lambda v: v in {True, False}),
-        ("INTEGER", lambda v: isinstance(v, int)),
-        ("REAL", lambda v: isinstance(v, float)),
-        ("STRUCT<>", lambda v: isinstance(v, dict) and len(v) == 0),
-    ],
-)
+_CHECKS: list[tuple[str, Callable[[object], bool]]] = [
+    ("BOOLEAN", lambda v: v in {True, False}),
+    ("INTEGER", lambda v: isinstance(v, int)),
+    ("REAL", lambda v: isinstance(v, float)),
+    ("STRUCT<>", lambda v: isinstance(v, dict) and len(v) == 0),
+]
+
+
+@pytest.mark.parametrize("data_type,check", _CHECKS)
 def test_generate_random_value_simple(generator, data_type, check):
     field = IOValue(name="irrelevant", data_type=data_type)
     value = generator.generate_random_value(field)

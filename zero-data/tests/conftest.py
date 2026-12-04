@@ -3,7 +3,8 @@ from pathlib import Path
 import pytest
 from polars import DataFrame
 
-from zero_data.io_list import IOResult, read_io_list
+from zero_data.io_list import read_io_list
+from zero_data.io_list.types import IOResult
 
 
 @pytest.fixture

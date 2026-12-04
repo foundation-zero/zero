@@ -1,7 +1,9 @@
 import os
 from unittest.mock import patch
 
+from faststream.mqtt import MQTTBroker
 from pydantic_settings import CliApp
+from zero_modbus_bridge.bridge import ModbusBridge
 
 from zero_termodinamica import cli
 from zero_termodinamica.cli import RunCmd, StubCmd, ZeroTermodinamica
@@ -123,11 +125,11 @@ async def test_run_requires_the_gateway_for_health(monkeypatch):
         runs.append(after_startup)
 
     health_bridges = []
-    monkeypatch.setattr(
-        cli,
-        "make_health_asgi",
-        lambda broker, bridge: health_bridges.append(bridge),
-    )
+
+    def fake_make_health_asgi(broker: MQTTBroker, bridge: ModbusBridge) -> None:
+        health_bridges.append(bridge)
+
+    monkeypatch.setattr(cli, "make_health_asgi", fake_make_health_asgi)
 
     monkeypatch.setattr(cli, "run_with_health", fake_run_with_health)
 

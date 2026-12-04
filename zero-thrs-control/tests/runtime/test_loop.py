@@ -4,6 +4,7 @@ import asyncio
 from collections.abc import AsyncGenerator, Callable
 from contextlib import asynccontextmanager
 from datetime import UTC, datetime, timedelta
+from typing import override
 from unittest.mock import AsyncMock, MagicMock, Mock
 
 import pytest
@@ -58,9 +59,11 @@ class RecordingHooks(DirectiveHandling):
         self.calls: list[str] = []
         self._recorded = asyncio.Condition()
 
+    @override
     def register(self, loop: ControllableLoop) -> None:
         pass
 
+    @override
     async def send_status(self, loop: ControllableLoop, status: SimulationStatus):
         self.calls.append(status)
         async with self._recorded:

@@ -27,6 +27,19 @@ type-ignore-unknown-tag-behavior = "no-effect"
 # The import root, so modules are named as they are imported.
 search-path = ["src"]
 
+[tool.pyrefly.errors]
+invalid-abstract-method = "error"
+implicit-abstract-class = "error"
+invalid-cast = "error"
+implicit-reexport = "error"
+non-exhaustive-match-open-type = "error"
+unused-ignore = "error"
+method-assign = "error"
+missing-override-decorator = "error"
+implicit-any-attribute = "error"
+implicit-any-empty-container = "error"
+implicit-any-lambda = "error"
+
 [tool.pytest.ini_options]
 asyncio_default_fixture_loop_scope = "function"
 asyncio_mode = "auto"

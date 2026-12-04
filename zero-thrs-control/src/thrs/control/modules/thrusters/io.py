@@ -1,5 +1,5 @@
 from datetime import UTC, datetime
-from typing import Annotated, Self, cast
+from typing import Annotated, Self, cast, override
 
 from pydantic import ConfigDict, computed_field
 from pydantic.alias_generators import to_snake
@@ -349,6 +349,7 @@ class ThrustersControlValues(AmcsHeartbeatControlValues):
         valve_meta(yard_tag="50001091-02", component_type="valve", valve_type="switch"),
     ]
 
+    @override
     @classmethod
     def initial(cls, timestamp: datetime | None = None) -> Self:
         """The starting control values: every component at its initial value, except

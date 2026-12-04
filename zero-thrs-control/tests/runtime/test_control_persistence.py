@@ -49,7 +49,7 @@ async def test_control_runner_persists_the_controller_state_a_tick_sends():
 
 async def test_control_runner_does_not_rewrite_unchanged_snapshot():
     store = InMemoryPersistentEngine()
-    store.save = mock.AsyncMock(wraps=store.save)
+    store.save = mock.AsyncMock(wraps=store.save)  # pyrefly: ignore[method-assign]
     runner = make_runner([make_module("dhw")], store)
 
     await runner.tick()

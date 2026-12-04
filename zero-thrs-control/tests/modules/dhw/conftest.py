@@ -33,6 +33,16 @@ from thrs.orchestration.simulation import Simulation
 from thrs.simulation.fmu import Fmu
 from thrs.simulation.models.fmu_paths import dhw_path
 
+type DhwRunner = SimulationTestRunner[
+    DhwSensorValues,
+    DhwControlValues,
+    DhwSimulationInputs,
+    DhwSimulationOutputs,
+    DhwParameters,
+    DhwControlMode,
+    DhwControllerState,
+]
+
 
 @fixture
 def simulation_inputs():
@@ -125,15 +135,7 @@ def runner(
     ],
     simulation_inputs: DhwSimulationInputs,
     alarms: DhwAlarms,
-) -> SimulationTestRunner[
-    DhwSensorValues,
-    DhwControlValues,
-    DhwSimulationInputs,
-    DhwSimulationOutputs,
-    DhwParameters,
-    DhwControlMode,
-    DhwControllerState,
-]:
+) -> DhwRunner:
     return SimulationTestRunner(simulation, simulation_inputs, control, alarms)
 
 

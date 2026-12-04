@@ -1,5 +1,5 @@
 from datetime import UTC, datetime
-from typing import Annotated, Self
+from typing import Annotated, Self, override
 
 from pydantic import ConfigDict, Field, computed_field
 from pydantic.alias_generators import to_snake
@@ -370,6 +370,7 @@ class AdsorptionControlValues(AmcsHeartbeatControlValues):
         )
     )
 
+    @override
     @classmethod
     def initial(cls, timestamp: datetime | None = None) -> Self:
         """The starting control values: every component at its initial value, except

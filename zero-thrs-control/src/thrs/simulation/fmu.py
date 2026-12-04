@@ -8,9 +8,9 @@ from tempfile import TemporaryDirectory, gettempdir
 from types import TracebackType
 from typing import Any, Protocol, Self, runtime_checkable
 
-from fmpy import extract, read_model_description
+from fmpy import extract
 from fmpy.fmi2 import FMU2Slave
-from fmpy.model_description import ModelDescription
+from fmpy.model_description import ModelDescription, read_model_description
 
 
 @runtime_checkable

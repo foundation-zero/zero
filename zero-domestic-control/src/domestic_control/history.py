@@ -1,7 +1,7 @@
 from abc import ABC, abstractmethod
 from datetime import datetime
 from itertools import groupby
-from typing import Annotated, Any
+from typing import Annotated, Any, override
 
 from sqlalchemy import TextClause, func, select
 from sqlalchemy.ext.asyncio import AsyncEngine
@@ -105,6 +105,7 @@ class BlindsLog(GreptimeLog, table=True):
     def room_column(cls) -> str:
         return cls.room_id
 
+    @override
     @classmethod
     def extra_columns(cls) -> list:
         return [cls.id]
@@ -121,6 +122,7 @@ class LightingGroupsLog(GreptimeLog, table=True):
     def room_column(cls) -> str:
         return cls.room_id
 
+    @override
     @classmethod
     def extra_columns(cls) -> list:
         return [cls.id]

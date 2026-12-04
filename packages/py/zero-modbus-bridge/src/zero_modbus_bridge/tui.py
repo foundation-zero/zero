@@ -8,7 +8,7 @@ Development helper for the services that read from Modbus gateways
 import logging
 from collections.abc import Sequence
 from dataclasses import dataclass
-from typing import Literal, cast
+from typing import Literal, cast, override
 
 from pydantic import BaseModel
 from textual.app import App, ComposeResult
@@ -157,6 +157,7 @@ class EditScreen(ModalScreen[str | None]):
         self._row = row
         self._current = current
 
+    @override
     def compose(self) -> ComposeResult:
         unit = f" [{self._row.unit}]" if self._row.unit else ""
         yield Label(
@@ -198,6 +199,7 @@ class StubTui(App):
         self._filter = ""
         self._editing: tuple[int, int] = (0, 0)
 
+    @override
     def compose(self) -> ComposeResult:
         yield Header()
         yield Input(placeholder="Filter (/ to focus)", id="filter")

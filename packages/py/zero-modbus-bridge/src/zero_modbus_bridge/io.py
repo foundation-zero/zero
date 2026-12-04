@@ -1,7 +1,7 @@
 """I/O types for Modbus bridges."""
 
 from decimal import Decimal
-from typing import Any, Callable, Literal, get_type_hints
+from typing import Any, Callable, Literal, get_type_hints, override
 
 from pydantic import BaseModel, Field, PrivateAttr
 
@@ -87,6 +87,7 @@ class ModbusTopic[T: BaseModel](BaseModel):
 class AnnotationModbusTopic[T: BaseModel](ModbusTopic[T]):
     """Annotation-driven topic: fields and converter derive from ``model``."""
 
+    @override
     def model_post_init(self, __context: Any) -> None:
         annotation_items = list(extract_modbus_fields(self.model).items())
 
@@ -98,6 +99,7 @@ class AnnotationModbusTopic[T: BaseModel](ModbusTopic[T]):
                 self.extra_fields,
             )
 
+    @override
     @property
     def converter(self) -> TopicConverter[T]:
         if self._converter is None:
@@ -110,13 +112,15 @@ class AnnotationModbusTopic[T: BaseModel](ModbusTopic[T]):
 class ConverterModbusTopic[T: BaseModel](ModbusTopic[T]):
     """Converter-driven topic: caller provides ``fields`` and ``converter``."""
 
-    def __init__(self, **data: Any) -> None:
-        converter = data.pop("converter", None)
+    def __init__(
+        self, *, converter: TopicConverter[T] | None = None, **data: Any
+    ) -> None:
         super().__init__(**data)
         if converter is None:
             raise ValueError("ConverterModbusTopic requires fields and converter")
         self._converter = converter
 
+    @override
     @property
     def converter(self) -> TopicConverter[T]:
         if self._converter is None:  # unreachable: enforced in __init__

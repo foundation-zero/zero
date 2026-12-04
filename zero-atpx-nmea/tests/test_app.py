@@ -15,8 +15,15 @@ async def test_output_outage_logs_one_line_per_outage(
     input_broker, output_broker = MQTTBroker(), MQTTBroker()
     publish = AsyncMock(side_effect=MQTTDisconnectedError("Connection lost"))
     monkeypatch.setattr(output_broker, "publish", publish)
-    monkeypatch.setattr(InputMqttSettings, "make_broker", lambda _: input_broker)
-    monkeypatch.setattr(OutputMqttSettings, "make_broker", lambda _: output_broker)
+
+    def make_input_broker(_: InputMqttSettings) -> MQTTBroker:
+        return input_broker
+
+    def make_output_broker(_: OutputMqttSettings) -> MQTTBroker:
+        return output_broker
+
+    monkeypatch.setattr(InputMqttSettings, "make_broker", make_input_broker)
+    monkeypatch.setattr(OutputMqttSettings, "make_broker", make_output_broker)
     build_app(
         InputMqttSettings(atpx_mqtt_host="localhost", atpx_mqtt_port=1883),
         OutputMqttSettings(mqtt_host="localhost", mqtt_port=1883),

@@ -4,6 +4,7 @@ import pytest
 from pytest import approx
 
 from tests.helpers.simulation_runner import SimulationTestRunner
+from tests.modules.dhw.conftest import DhwRunner
 from thrs.control.modules.dhw.control import DhwControl, TanksController
 from thrs.control.modules.dhw.io import (
     DhwSensorValues,
@@ -73,7 +74,11 @@ def test_controller_state_carries_parameters_and_mode(runner, control: DhwContro
 
 @pytest.mark.parametrize("overpressure", [0.1, 0.2, 0.3, 0.5])
 def test_filling_level(
-    control: DhwControl, runner, simulation: Simulation, simulation_inputs, overpressure
+    control: DhwControl,
+    runner: DhwRunner,
+    simulation: Simulation,
+    simulation_inputs,
+    overpressure,
 ):
     # start run with flow through drives and dc, no consumption
     simulation_inputs_no_consumption = simulation_inputs.model_copy(

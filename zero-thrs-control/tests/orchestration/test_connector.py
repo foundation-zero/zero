@@ -293,14 +293,16 @@ class TestControlChannelsAutoclear:
         listeners: list = []
         connector = mock.Mock()
         connector._register_listener.side_effect = listeners.append
-        connector._create_publisher.side_effect = lambda _mapping, *args, **kwargs: (
-            mock.AsyncMock()
-        )
+
+        def create_publisher(*_args: object, **_kwargs: object) -> mock.AsyncMock:
+            return mock.AsyncMock()
+
+        connector._create_publisher.side_effect = create_publisher
         description = ModuleDescription(
             SimpleInOut,
             SimpleInOut,
             SimpleParameters,
-            lambda *_args, **_kwargs: mock.Mock(),
+            lambda _parameters, _time: mock.Mock(),
             SimpleControllerState,
             mock.Mock,
         )
@@ -350,7 +352,7 @@ class TestControlChannelsPublishQos:
             SimpleInOut,
             SimpleInOut,
             SimpleParameters,
-            lambda *_args, **_kwargs: mock.Mock(),
+            lambda _parameters, _time: mock.Mock(),
             SimpleControllerState,
             mock.Mock,
         )

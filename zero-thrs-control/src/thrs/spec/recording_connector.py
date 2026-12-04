@@ -2,7 +2,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 from types import NoneType, UnionType
-from typing import Annotated, Any, Literal, Union, get_args, get_origin
+from typing import Annotated, Any, Literal, Union, get_args, get_origin, override
 
 from more_itertools import one
 from pydantic.fields import ComputedFieldInfo, FieldInfo
@@ -106,6 +106,7 @@ class RecordingConnector(MqttConnector):
         self.topics: list[TopicMapping] = []
         self._config = config
 
+    @override
     def _register_listener(self, receiver: MqttReceiveMapping) -> None:
         for topic, payload, component_type, yard_tag in _describe_mapping(
             self._config, receiver
@@ -120,6 +121,7 @@ class RecordingConnector(MqttConnector):
                 )
             )
 
+    @override
     def _create_publisher(
         self, sender: MqttSendMapping, qos: int = 1, retain: bool = False
     ):

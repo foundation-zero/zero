@@ -1,7 +1,7 @@
 from collections.abc import Callable
 from dataclasses import dataclass
 from datetime import UTC, datetime
-from typing import Annotated, Any, Literal, Self, cast
+from typing import Annotated, Any, Literal, Self, cast, override
 
 from pydantic import BaseModel, ConfigDict, Field, ValidationInfo, model_validator
 from pydantic.alias_generators import to_pascal
@@ -112,6 +112,7 @@ class Stamped[T](ThrsValues):
 class StampedWithSource[T](Stamped[T]):
     source: str
 
+    @override
     @staticmethod
     def stamp[V](value: V, source: str) -> StampedWithSource[V]:  # pyrefly: ignore[bad-override]
         return StampedWithSource(
@@ -127,6 +128,7 @@ class StampedWithSource[T](Stamped[T]):
             value=original.value, timestamp=original.timestamp, source=source
         )
 
+    @override
     @staticmethod
     def combine[V](  # pyrefly: ignore[bad-override]
         *stamped: Stamped[Any], value: V, source: str

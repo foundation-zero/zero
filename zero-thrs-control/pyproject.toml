@@ -90,6 +90,19 @@ project-excludes = [
 # skill's scripts import each other from their own directory.
 search-path = ["src", ".", "docs/skills/thrs-module-manual/scripts"]
 
+[tool.pyrefly.errors]
+invalid-abstract-method = "error"
+implicit-abstract-class = "error"
+invalid-cast = "error"
+implicit-reexport = "error"
+non-exhaustive-match-open-type = "error"
+unused-ignore = "error"
+method-assign = "error"
+missing-override-decorator = "error"
+implicit-any-attribute = "error"
+implicit-any-empty-container = "error"
+implicit-any-lambda = "error"
+
 [tool.ruff]
 fix = true
 # Notebooks written against APIs that no longer exist, and an fmpy scratchpad.

@@ -61,7 +61,7 @@ class MqttSendMapping[M](Protocol):
     def split_to_topics(self, model: M) -> dict[str, str]: ...
 
 
-class MqttMapping[M](MqttReceiveMapping[M], MqttSendMapping[M]):
+class MqttMapping[M](MqttReceiveMapping[M], MqttSendMapping[M], Protocol):
     """Mapping between a model and MQTT topics to send and receive messages"""
 
 
@@ -194,7 +194,7 @@ class DirectMqttMapping[M: ThrsValues](
         self._cls = cls
         self._adapter: TypeAdapter[M] = TypeAdapter(cls)
         self._topic = f"{topic}{f'/{topic_suffix}' if topic_suffix else ''}"
-        self._value = None
+        self._value: M | None = None
         self._hooks: list[Callable[[M], None]] = []
         self._autoclear = autoclear
 

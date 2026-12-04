@@ -1,7 +1,7 @@
 import asyncio
 import threading
 from datetime import UTC, datetime
-from typing import Annotated
+from typing import Annotated, Any, override
 from unittest.mock import AsyncMock, MagicMock
 
 import pytest
@@ -20,7 +20,7 @@ from zero_modbus_bridge.io import AnnotationModbusTopic, ModbusField, ModbusTopi
 from zero_modbus_bridge.publisher import MqttPublisher
 from zero_modbus_bridge.reader import ModbusReader
 from zero_modbus_bridge.settings import ModbusSettings
-from zero_modbus_bridge.writer import ModbusWriter
+from zero_modbus_bridge.writer import ModbusWriter, RegisterWrite
 
 
 @pytest.mark.asyncio
@@ -136,7 +136,7 @@ async def test_bridge_run_calls_run_once_before_sleep(monkeypatch):
         probe_interval=10,
         buffer_size=10,
     )
-    bridge.run_once = AsyncMock(side_effect=RuntimeError("stop"))
+    bridge.run_once = AsyncMock(side_effect=RuntimeError("stop"))  # pyrefly: ignore[method-assign]
     sleep_mock = AsyncMock()
     monkeypatch.setattr("zero_modbus_bridge.bridge.asyncio.sleep", sleep_mock)
 
@@ -157,7 +157,7 @@ async def test_bridge_run_compensates_for_run_once_duration(monkeypatch):
     bridge = ModbusBridge(
         mock_modbus, mock_broker, [topic], probe_interval=1.0, buffer_size=10
     )
-    bridge.run_once = AsyncMock(side_effect=[None, RuntimeError("stop")])
+    bridge.run_once = AsyncMock(side_effect=[None, RuntimeError("stop")])  # pyrefly: ignore[method-assign]
     sleep_mock = AsyncMock()
     loop_mock = MagicMock()
     loop_mock.time = MagicMock(side_effect=[100.0, 100.4])
@@ -201,7 +201,7 @@ def _bridge(
 ) -> tuple[ModbusBridge, MagicMock]:
     reader = MagicMock()
     reader.ensure_open.return_value = True
-    reader.read_all.return_value = []
+    reader.read_all.return_value = list[tuple[str, Any]]()
     return ModbusBridge(reader, publisher, [], buffer_size=buffer_size), reader
 
 
@@ -245,6 +245,7 @@ async def test_failed_publish_is_buffered_and_replayed_in_order(error: Exception
 @pytest.mark.asyncio
 async def test_partial_flush_keeps_order_and_never_resends():
     class FailsAfterTwo(RecordingPublisher):
+        @override
         async def publish(
             self, topic: str, payload: BaseModel, read_at: datetime
         ) -> None:
@@ -468,11 +469,15 @@ class _Switch(BaseModel):
     on: bool
 
 
+def _switch_writes(message: _Switch) -> list[RegisterWrite]:
+    return [(30, int(message.on))]
+
+
 _SWITCH = ModbusCommand(
     topic="test/switch/set",
     model=_Switch,
     unit_id=7,
-    to_writes=lambda message: [(30, int(message.on))],
+    to_writes=_switch_writes,
 )
 
 
