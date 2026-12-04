@@ -39,6 +39,12 @@ import {
   ShipPowerChip,
   ShipPowerDrawing,
   ShipPowerLabel,
+  ShipPowerLine,
+  SOLAR_ARRAYS,
+  SOLAR_BIMINIS,
+  SolarArray,
+  SolarArrayPanels,
+  SolarBimini,
   THRUSTER_INVERTERS,
   ThrusterDial,
   ThrusterDialAzimuth,
@@ -129,6 +135,35 @@ const DataProvider = computed(() => (isDemo.value ? ConningDemoProvider : MockPr
             />
           </SensorValue>
           <ShipHull />
+          <SolarBimini
+            v-for="{ bimini, arrays, ...place } in SOLAR_BIMINIS"
+            :key="bimini"
+            v-bind="place"
+          >
+            <SensorValue
+              v-for="{ array, power, peakPower, part } in arrays"
+              :key="array"
+              :source="power"
+            >
+              <SolarArrayPanels
+                :peak-power="peakPower"
+                :part="part"
+              />
+            </SensorValue>
+          </SolarBimini>
+          <ShipPowerLine
+            v-for="place in BATTERY_BANKS"
+            :key="place.bank"
+            :points="place.line"
+            :joins="place.joins !== undefined"
+          />
+          <SolarArray
+            v-for="{ array, icon, stub, line } in SOLAR_ARRAYS"
+            :key="array"
+            :icon="icon"
+            :stub="stub"
+            :line="line"
+          />
         </ShipPowerDrawing>
         <ul
           class="sr-only"
@@ -211,6 +246,22 @@ const DataProvider = computed(() => (isDemo.value ? ConningDemoProvider : MockPr
             <FieldRenderer.Power :format-options="{ signDisplay: 'exceptZero' }" />
           </SensorValue>
         </ShipPowerChip>
+        <template
+          v-for="{ array, label, chip, power } in SOLAR_ARRAYS"
+          :key="array"
+        >
+          <ShipPowerLabel
+            v-bind="label"
+            class="w-min -translate-x-1/2 text-center text-sm leading-3.5 font-medium text-foreground"
+          >
+            {{ tShipPower(`solarArrays.${array}`) }}
+          </ShipPowerLabel>
+          <ShipPowerChip v-bind="chip">
+            <SensorValue :source="power">
+              <FieldRenderer.Power :format-options="{ signDisplay: 'exceptZero' }" />
+            </SensorValue>
+          </ShipPowerChip>
+        </template>
         <ShipPowerLabel
           v-for="{ label, x, y } in RING_SEGMENT_LABELS"
           :key="label"

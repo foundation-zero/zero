@@ -23,9 +23,13 @@ const bankSources = () => ({
 /**
  * The six main battery banks, `=05.41`–`=05.46` (M BAT CONV 01–06 on the single line), with their
  * number of 80 kWh battery strings. Each card's top left corner is at `x`, `y`; its connection to
- * the ring at `connection`, pointing towards the ring on the bank's `side`.
+ * the ring at `connection`, pointing towards the ring on the bank's `side`; its dashed `line` from
+ * beside the card to the hull, or to the corner of the line of the bank it `joins`, which carries
+ * both on to the hull. Unlike the design, bank 41's line starts level with bank 44's, beside its
+ * card rather than above it, and the aft banks' lines join the amidships ones' instead of running
+ * just beside them.
  */
-export const BATTERY_BANKS = [
+export const BATTERY_BANKS: readonly BatteryBankPlace[] = [
   {
     bank: 45,
     strings: 12,
@@ -33,6 +37,12 @@ export const BATTERY_BANKS = [
     x: 0,
     y: 18.03,
     connection: { x: 53.45, y: 54.84 },
+    line: [
+      [57.19, 155.69],
+      [229.23, 155.69],
+      [229.23, 240.98],
+      [259.62, 240.98],
+    ],
     ...bankSources(),
   },
   {
@@ -42,6 +52,12 @@ export const BATTERY_BANKS = [
     x: 0,
     y: 455,
     connection: { x: 53.45, y: 567.39 },
+    line: [
+      [58.78, 479.7],
+      [139.71, 479.7],
+      [139.71, 681.22],
+      [248.94, 681.22],
+    ],
     ...bankSources(),
   },
   {
@@ -51,6 +67,12 @@ export const BATTERY_BANKS = [
     x: 0,
     y: 727,
     connection: { x: 53.45, y: 828.15 },
+    line: [
+      [58.78, 820.18],
+      [139.71, 820.18],
+      [139.71, 681.22],
+    ],
+    joins: 41,
     ...bankSources(),
   },
   {
@@ -60,6 +82,12 @@ export const BATTERY_BANKS = [
     x: 539,
     y: 18.03,
     connection: { x: 510, y: 54.84 },
+    line: [
+      [535.2, 155.69],
+      [363.16, 155.69],
+      [363.16, 240.98],
+      [332.77, 240.98],
+    ],
     ...bankSources(),
   },
   {
@@ -69,6 +97,12 @@ export const BATTERY_BANKS = [
     x: 539,
     y: 455,
     connection: { x: 511, y: 567.39 },
+    line: [
+      [540.25, 479.7],
+      [473.88, 479.7],
+      [473.88, 681.22],
+      [342.3, 681.22],
+    ],
     ...bankSources(),
   },
   {
@@ -78,9 +112,15 @@ export const BATTERY_BANKS = [
     x: 539,
     y: 727,
     connection: { x: 511, y: 828.15 },
+    line: [
+      [532.46, 820.18],
+      [473.88, 820.18],
+      [473.88, 681.22],
+    ],
+    joins: 44,
     ...bankSources(),
   },
-] as const satisfies readonly BatteryBankPlace[];
+];
 
 /**
  * A bank's connection as drawn for a bank to port, 29 × 21.4: the line to the ring, an arrow

@@ -1,13 +1,16 @@
 <script setup lang="ts">
 import { POWER_RING as ring } from "./power-ring.consts";
 
-/** The 700 VDC ring round the boat, without its couplings. Draw it under the hull. */
+/**
+ * The 700 VDC ring round the boat, without its couplings. Its lines end flush with the couplings
+ * they break off at. Draw it under the hull.
+ */
 </script>
 
 <template>
   <g
     :transform="`translate(${ring.x} ${ring.y})`"
-    stroke-linecap="square"
+    stroke-linecap="butt"
     stroke-linejoin="round"
     class="fill-none stroke-muted-foreground"
   >
