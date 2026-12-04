@@ -77,10 +77,15 @@ class Fmu:
             else None,
         )
         fmu.instantiate()
-        fmu.setupExperiment(tolerance=1e-6, startTime=0.0)
-        fmu.enterInitializationMode()
-        fmu.setReal(self._var_mapper(inputs.keys()), list(inputs.values()))
-        fmu.exitInitializationMode()
+        try:
+            fmu.setupExperiment(tolerance=1e-6, startTime=0.0)
+            fmu.enterInitializationMode()
+            fmu.setReal(self._var_mapper(inputs.keys()), list(inputs.values()))
+            fmu.exitInitializationMode()
+        except BaseException:
+            # Not stored in _fmu_instance yet, so no exit would free it.
+            fmu.freeInstance()
+            raise
         return fmu
 
     def __enter__(self) -> Self:

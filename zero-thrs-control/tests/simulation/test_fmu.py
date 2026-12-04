@@ -93,3 +93,25 @@ def test_fmu_reports_its_own_error_when_terminate_then_fails(
 
     assert len(freed) == 1
     assert "Terminating the FMU failed after an earlier error" in caplog.text
+
+
+def test_fmu_frees_an_instance_whose_setup_fails(monkeypatch: pytest.MonkeyPatch):
+    def failing_set_real(*_: object) -> None:
+        raise RuntimeError("setReal failed")
+
+    freed: list[FMU2Slave] = []
+    free_instance = FMU2Slave.freeInstance
+
+    def recording_free_instance(instance: FMU2Slave) -> None:
+        freed.append(instance)
+        free_instance(instance)
+
+    monkeypatch.setattr(FMU2Slave, "setReal", failing_set_real)
+    monkeypatch.setattr(FMU2Slave, "freeInstance", recording_free_instance)
+    with (
+        pytest.raises(RuntimeError, match="setReal failed"),
+        Fmu(_TEST_FMU_PATH) as fmu,
+    ):
+        fmu.tick({"r": 1.0}, timedelta(seconds=1))
+
+    assert len(freed) == 1
