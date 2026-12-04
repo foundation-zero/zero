@@ -93,10 +93,15 @@ class Fmu:
         traceback: TracebackType | None,
     ) -> bool:
         if self._fmu_instance:
-            self._fmu_instance.terminate()
-            self._fmu_instance.freeInstance()
+            # Reset first: the next `with` must start a fresh instance even when
+            # terminating this one fails.
+            instance = self._fmu_instance
             self._fmu_instance = None
             self._time = 0.0
+            try:
+                instance.terminate()
+            finally:
+                instance.freeInstance()
         if value:
             raise value
         return True
