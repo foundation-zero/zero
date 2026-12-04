@@ -13,10 +13,6 @@ export function getSolarPanelOpacity(power: unknown, peakPower: number): number 
   return SOLAR_PANEL_OPACITY.min + share * (SOLAR_PANEL_OPACITY.max - SOLAR_PANEL_OPACITY.min);
 }
 
-/** A line's points as SVG `points`. */
-export const toSvgPoints = (points: readonly (readonly number[])[]) =>
-  points.map(([x, y]) => `${x},${y}`).join(" ");
-
 type SolarBiminiContext = {
   path: Ref<SolarBiminiPlace["path"]>;
   width: Ref<SolarBiminiPlace["width"]>;

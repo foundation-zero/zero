@@ -39,13 +39,12 @@ import {
   ShipPowerChip,
   ShipPowerDrawing,
   ShipPowerLabel,
+  ShipPowerLine,
   SOLAR_ARRAYS,
   SOLAR_BIMINIS,
-  SOLAR_SIDE_LINES,
   SolarArray,
   SolarArrayPanels,
   SolarBimini,
-  SolarLine,
   THRUSTER_INVERTERS,
   ThrusterDial,
   ThrusterDialAzimuth,
@@ -152,10 +151,10 @@ const DataProvider = computed(() => (isDemo.value ? ConningDemoProvider : MockPr
               />
             </SensorValue>
           </SolarBimini>
-          <SolarLine
-            v-for="(points, index) in SOLAR_SIDE_LINES"
-            :key="index"
-            :points="points"
+          <ShipPowerLine
+            v-for="{ bank, line } in BATTERY_BANKS"
+            :key="bank"
+            :points="line"
           />
           <SolarArray
             v-for="{ array, icon, stub, line } in SOLAR_ARRAYS"

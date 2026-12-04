@@ -1,7 +1,7 @@
 import { getField } from "@/modules/thrapp/mimics/providers";
 import { SensorComponentType } from "@/modules/thrapp/types/thrs";
 import { demoNumber, withDemo } from "../../../lib/demo.utils";
-import type { SolarArrayPlace, SolarBiminiPlace, SolarPoint } from "./solar.types";
+import type { SolarArrayPlace, SolarBiminiPlace } from "./solar.types";
 
 /**
  * A PVT panel as designed, a 27 × 36 tile: the panel, the pipes carrying its heat away beneath
@@ -35,9 +35,6 @@ export const SOLAR_ICON = {
   height: 47.77,
   path: "M39.6406 11.943L44.4414 35.8291H3.55859L8.35938 11.943H39.6406ZM19.3203 31.8481H28.6797L28.1523 28.3647H19.8477L19.3203 31.8481ZM32.7227 31.8481H39.5625L38.8594 28.3647H32.1953L32.7227 31.8481ZM8.4375 31.8481H15.2773L15.8047 28.3647H9.14062L8.4375 31.8481ZM31.5977 24.3837H38.0625L37.5586 21.8956H31.2227L31.5977 24.3837ZM20.4453 24.3837H27.5547L27.1797 21.8956H20.8203L20.4453 24.3837ZM9.9375 24.3837H16.4023L16.7773 21.8956H10.4414L9.9375 24.3837ZM30.6211 17.9146H36.7617L36.3594 15.9241H30.3203L30.6211 17.9146ZM21.4219 17.9146H26.5781L26.2773 15.9241H21.7227L21.4219 17.9146ZM11.2383 17.9146H17.3789L17.6797 15.9241H11.6406L11.2383 17.9146Z",
 } as const;
-
-/** A dashed line as designed: 1 wide, dashes and gaps of 4, ending in a dot on the hull. */
-export const SOLAR_LINE = { width: 1, dash: 4, dashOffset: 2, dotRadius: 2.67 } as const;
 
 /**
  * A solar array's power. Not served yet (ZERO-2782): each array has its own placeholder source,
@@ -128,43 +125,3 @@ export const SOLAR_BIMINIS: readonly SolarBiminiPlace[] = [
     arrays: [MAIN_AFT_ARRAY, MAIN_FWD_ARRAY],
   },
 ];
-
-/** The dashed lines from beside the ring to the hull's sides, fore and aft, as designed. */
-export const SOLAR_SIDE_LINES = [
-  [
-    [57.19, 155.69],
-    [229.23, 155.69],
-    [229.23, 240.98],
-    [259.62, 240.98],
-  ],
-  [
-    [535.2, 155.69],
-    [363.16, 155.69],
-    [363.16, 240.98],
-    [332.77, 240.98],
-  ],
-  [
-    [58.78, 448.08],
-    [139.71, 448.08],
-    [139.71, 681.22],
-    [248.94, 681.22],
-  ],
-  [
-    [58.78, 820.18],
-    [139.91, 820.18],
-    [139.91, 681.44],
-    [248.94, 681.44],
-  ],
-  [
-    [540.25, 479.7],
-    [473.88, 479.7],
-    [473.88, 681.22],
-    [342.3, 681.22],
-  ],
-  [
-    [532.46, 820.18],
-    [468.22, 820.18],
-    [468.22, 681.44],
-    [342.3, 681.44],
-  ],
-] as const satisfies readonly (readonly SolarPoint[])[];

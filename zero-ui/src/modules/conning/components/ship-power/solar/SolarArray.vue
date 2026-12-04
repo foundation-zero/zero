@@ -1,8 +1,9 @@
 <script setup lang="ts">
 import { computed } from "vue";
-import SolarLine from "./SolarLine.vue";
+import ShipPowerLine from "../ShipPowerLine.vue";
+import type { ShipPowerPoint } from "../ship-power.types";
 import { SOLAR_ICON as icon } from "./solar.consts";
-import type { SolarArrayPlace, SolarPoint } from "./solar.types";
+import type { SolarArrayPlace } from "./solar.types";
 
 /**
  * A solar array's converter below the ring: its icon, its top left corner at `icon`, its stub up to
@@ -10,7 +11,7 @@ import type { SolarArrayPlace, SolarPoint } from "./solar.types";
  */
 const props = defineProps<Pick<SolarArrayPlace, "icon" | "stub" | "line">>();
 
-const points = computed((): SolarPoint[] => [[props.stub.x, props.stub.from], ...props.line]);
+const points = computed((): ShipPowerPoint[] => [[props.stub.x, props.stub.from], ...props.line]);
 </script>
 
 <template>
@@ -29,6 +30,6 @@ const points = computed((): SolarPoint[] => [[props.stub.x, props.stub.from], ..
       :transform="`translate(${props.icon.x} ${props.icon.y})`"
       class="fill-brand"
     />
-    <SolarLine :points="points" />
+    <ShipPowerLine :points="points" />
   </g>
 </template>

@@ -1,8 +1,6 @@
 import type { ModuleField } from "@/modules/thrapp/mimics/providers";
 import type { SensorComponentType } from "@/modules/thrapp/types/thrs";
-
-/** A point in the widget's drawing, in the design's units. */
-export type SolarPoint = readonly [x: number, y: number];
+import type { ShipPowerPoint } from "../ship-power.types";
 
 /**
  * A bimini seen from above, its top left corner at `x`, `y`: its outline, its `width`, how its
@@ -29,7 +27,7 @@ export interface SolarArrayPlace {
   peakPower: number;
   icon: { x: number; y: number };
   stub: { x: number; from: number; to: number };
-  line: readonly SolarPoint[];
+  line: readonly ShipPowerPoint[];
   label: { x: number; y: number };
   chip: { x: number; y: number };
   power: ModuleField<SensorComponentType>;

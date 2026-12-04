@@ -1,11 +1,14 @@
 <script setup lang="ts">
 import { computed } from "vue";
-import { SOLAR_LINE as line } from "./solar.consts";
-import { toSvgPoints } from "./solar.utils";
-import type { SolarPoint } from "./solar.types";
+import { SHIP_POWER_LINE as line } from "./ship-power.consts";
+import type { ShipPowerPoint } from "./ship-power.types";
+import { toSvgPoints } from "./ship-power.utils";
 
-/** A dashed line through `points`, ending in a dot on the hull. */
-const props = defineProps<{ points: readonly SolarPoint[] }>();
+/**
+ * A dashed line through `points`, from a battery bank or a solar array to the boat, ending in a dot
+ * on the hull.
+ */
+const props = defineProps<{ points: readonly ShipPowerPoint[] }>();
 
 const end = computed(() => props.points[props.points.length - 1]);
 </script>

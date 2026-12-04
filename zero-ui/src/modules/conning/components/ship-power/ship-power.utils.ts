@@ -8,3 +8,7 @@ export function getShipPowerScale(width: number, height: number): number {
   if (width <= 0 || height <= 0) return 0;
   return Math.min(width / SHIP_POWER.width, height / SHIP_POWER.height);
 }
+
+/** A line's points as SVG `points`. */
+export const toSvgPoints = (points: readonly (readonly number[])[]) =>
+  points.map(([x, y]) => `${x},${y}`).join(" ");

@@ -23,7 +23,9 @@ const bankSources = () => ({
 /**
  * The six main battery banks, `=05.41`–`=05.46` (M BAT CONV 01–06 on the single line), with their
  * number of 80 kWh battery strings. Each card's top left corner is at `x`, `y`; its connection to
- * the ring at `connection`, pointing towards the ring on the bank's `side`.
+ * the ring at `connection`, pointing towards the ring on the bank's `side`; its dashed `line` from
+ * beside the card to the hull. Bank 41's starts level with bank 44's: in the design it starts above
+ * its card.
  */
 export const BATTERY_BANKS = [
   {
@@ -33,6 +35,12 @@ export const BATTERY_BANKS = [
     x: 0,
     y: 18.03,
     connection: { x: 53.45, y: 54.84 },
+    line: [
+      [57.19, 155.69],
+      [229.23, 155.69],
+      [229.23, 240.98],
+      [259.62, 240.98],
+    ],
     ...bankSources(),
   },
   {
@@ -42,6 +50,12 @@ export const BATTERY_BANKS = [
     x: 0,
     y: 455,
     connection: { x: 53.45, y: 567.39 },
+    line: [
+      [58.78, 479.7],
+      [139.71, 479.7],
+      [139.71, 681.22],
+      [248.94, 681.22],
+    ],
     ...bankSources(),
   },
   {
@@ -51,6 +65,12 @@ export const BATTERY_BANKS = [
     x: 0,
     y: 727,
     connection: { x: 53.45, y: 828.15 },
+    line: [
+      [58.78, 820.18],
+      [139.91, 820.18],
+      [139.91, 681.44],
+      [248.94, 681.44],
+    ],
     ...bankSources(),
   },
   {
@@ -60,6 +80,12 @@ export const BATTERY_BANKS = [
     x: 539,
     y: 18.03,
     connection: { x: 510, y: 54.84 },
+    line: [
+      [535.2, 155.69],
+      [363.16, 155.69],
+      [363.16, 240.98],
+      [332.77, 240.98],
+    ],
     ...bankSources(),
   },
   {
@@ -69,6 +95,12 @@ export const BATTERY_BANKS = [
     x: 539,
     y: 455,
     connection: { x: 511, y: 567.39 },
+    line: [
+      [540.25, 479.7],
+      [473.88, 479.7],
+      [473.88, 681.22],
+      [342.3, 681.22],
+    ],
     ...bankSources(),
   },
   {
@@ -78,6 +110,12 @@ export const BATTERY_BANKS = [
     x: 539,
     y: 727,
     connection: { x: 511, y: 828.15 },
+    line: [
+      [532.46, 820.18],
+      [468.22, 820.18],
+      [468.22, 681.44],
+      [342.3, 681.44],
+    ],
     ...bankSources(),
   },
 ] as const satisfies readonly BatteryBankPlace[];

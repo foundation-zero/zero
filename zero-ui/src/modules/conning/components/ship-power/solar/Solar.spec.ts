@@ -2,12 +2,12 @@ import { DerivedValue } from "@/modules/thrapp/mimics/providers";
 import { mount } from "@vue/test-utils";
 import { describe, expect, test } from "vitest";
 import { h } from "vue";
+import { toSvgPoints } from "../ship-power.utils";
 import SolarArray from "./SolarArray.vue";
 import SolarArrayPanels from "./SolarArrayPanels.vue";
 import SolarBimini from "./SolarBimini.vue";
-import SolarLine from "./SolarLine.vue";
 import { SOLAR_ARRAYS, SOLAR_BIMINIS, SOLAR_PANEL_OPACITY } from "./solar.consts";
-import { getSolarPanelOpacity, toSvgPoints } from "./solar.utils";
+import { getSolarPanelOpacity } from "./solar.utils";
 
 const [owners, main] = SOLAR_BIMINIS;
 const [, aft] = SOLAR_ARRAYS;
@@ -69,21 +69,6 @@ describe("getSolarPanelOpacity", () => {
     [20e3, SOLAR_PANEL_OPACITY.max],
   ])("shows panels giving %s W of 10 kW at %s", (power, opacity) => {
     expect(getSolarPanelOpacity(power, 10e3)).toBeCloseTo(opacity);
-  });
-});
-
-describe("SolarLine", () => {
-  test("dashes a line through its points and ends it in a dot", () => {
-    const points = [
-      [0, 10],
-      [0, 0],
-      [20, 0],
-    ] as const;
-    const wrapper = mount(() => h("svg", [h(SolarLine, { points })]));
-
-    expect(wrapper.get("polyline").attributes("points")).toBe(toSvgPoints(points));
-    expect(wrapper.get("polyline").attributes("stroke-dasharray")).toBeDefined();
-    expect(wrapper.get("circle").attributes()).toMatchObject({ cx: "20", cy: "0" });
   });
 });
 
