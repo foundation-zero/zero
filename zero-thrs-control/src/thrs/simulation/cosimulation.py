@@ -82,7 +82,7 @@ class CoSimulationMaster(ExitStack, FmuLike):
         self._previous_outputs: dict[str, Any] = {}
         self._compiled_couplings: list[dict[str, str]] = []
 
-        self.total_fmu_key_output_mapping = reduce(
+        self.total_fmu_key_output_mapping: dict[tuple[str, str], str] = reduce(
             operator.ior,
             [participant.fmu_key_output_mapping for participant in self._participants],
             {},
