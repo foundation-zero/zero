@@ -77,7 +77,7 @@ describe("BatteryBankGauge", () => {
       "aria-label": "State of charge",
       "aria-valuenow": "26",
     });
-    expect((fill().element as HTMLElement).style.height).toBe("calc(26% - 0px)");
+    expect((fill().element as HTMLElement).style.height).toBe("calc(26% + 0px)");
   });
 
   test.each([
