@@ -110,7 +110,8 @@ test*.sh                 Test runner scripts (see AGENTS.md).
 
 > **Auto-generated files:** `process_0_consts.vrl` and `atpx_0_consts.vrl` are written by
 > `zero-data` (see `zero-data/src/zero_data/vector_gen/`). Do not edit them by
-> hand — regenerate them from `zero-data` instead.
+> hand — regenerate them with `just generate-vector` in `zero-data` instead. zero-data's CI
+> fails when they differ from what it generates.
 
 ## Running it locally
 

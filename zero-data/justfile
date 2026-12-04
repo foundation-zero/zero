@@ -11,6 +11,10 @@ generate-asyncapi dir="../specs":
 check_spec: generate-asyncapi
     git diff --exit-code -- ../specs/marpower.json ../specs/atpx.json
 
+# Fail when Vector's committed VRL constants differ from what this service generates (as in CI)
+check_vector: generate-vector
+    git diff --exit-code -- ../vector/processing/process_0_consts.vrl ../vector/processing/atpx_0_consts.vrl
+
 check: lint type_check test
 
 check_static: lint_no_fix format type_check
