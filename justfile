@@ -8,6 +8,12 @@ zizmor_version := "1.33.1"
 hadolint_version := "2.15.1.3"
 # renovate: datasource=pypi depName=shellcheck-py
 shellcheck_version := "0.11.0.1"
+# renovate: datasource=github-releases depName=helm/helm
+helm_version := "v4.3.2"
+# The Kubernetes version kubeconform validates the charts against, bumped by hand. The
+# charts render only core objects (Deployment, Service, ConfigMap, Secret,
+# PersistentVolumeClaim, PriorityClass), which are stable across versions.
+kubernetes_version := "1.34.12"
 
 # Generate the AsyncAPI specs of all services into ./specs, continuing past a failing service
 generate_specs:
@@ -85,7 +91,7 @@ check:
     @just run-all check
 
 # Run every repository-wide lint (those outside the services)
-lint_repo: lint_workflows lint_dockerfiles lint_shell
+lint_repo: lint_workflows lint_dockerfiles lint_shell lint_helm
 
 # Lint the GitHub workflows and actions: actionlint for errors, zizmor for security findings
 lint_workflows:
@@ -99,3 +105,34 @@ lint_dockerfiles:
 # Lint every shell script with shellcheck
 lint_shell:
     git ls-files -z '*.sh' | xargs -0 -r uvx --from shellcheck-py=={{ shellcheck_version }} shellcheck
+
+# Lint and render every Helm chart, then validate what it renders with kubeconform when
+# that is installed. CI passes `out`, a folder for the rendered charts, and runs
+# kubeconform on it in a step of its own; otherwise they go to a temporary folder.
+# A chart whose required values come from edge-flux renders with its ci/values.yaml.
+lint_helm out="":
+    #!/usr/bin/env bash
+    set -euo pipefail
+    scratch=$(mktemp -d)
+    trap 'rm -rf "$scratch"' EXIT
+    out={{ quote(out) }}
+    out=${out:-$scratch/rendered}
+    mkdir -p "$out"
+    # A repository list of its own, so the lint leaves the user's Helm setup alone.
+    export HELM_REPOSITORY_CONFIG="$scratch/repositories.yaml"
+    export HELM_REPOSITORY_CACHE="$scratch/cache"
+    helm repo add hasura https://hasura.github.io/helm-charts --force-update >/dev/null
+    git ls-files --cached --others --exclude-standard 'Chart.yaml' '*/Chart.yaml' |
+        while IFS= read -r chart_file; do
+            chart=$(dirname "$chart_file")
+            values=()
+            if [ -f "$chart/ci/values.yaml" ]; then values=(--values "$chart/ci/values.yaml"); fi
+            helm dependency build "$chart" >/dev/null
+            helm lint --strict --quiet "$chart" ${values[@]+"${values[@]}"}
+            helm template ci "$chart" ${values[@]+"${values[@]}"} > "$out/${chart//\//_}.yaml"
+        done
+    if command -v kubeconform >/dev/null; then
+        kubeconform -strict -summary -kubernetes-version {{ kubernetes_version }} "$out"
+    else
+        echo "kubeconform is not installed, so the rendered charts were not validated" >&2
+    fi
