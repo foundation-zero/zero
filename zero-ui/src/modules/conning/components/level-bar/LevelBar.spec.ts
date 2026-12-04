@@ -1,5 +1,6 @@
 import { mount } from "@vue/test-utils";
 import { describe, expect, test } from "vitest";
+import type { LevelBarFlow } from "./level-bar.types";
 import LevelBar from "./LevelBar.vue";
 
 describe("LevelBar", () => {
@@ -40,5 +41,19 @@ describe("LevelBar", () => {
       "calc(0% + 0px)",
       "calc(26% - 0px)",
     ]);
+  });
+
+  test("slides a sheen over the fill while charging or discharging, and none while idle", () => {
+    const sheen = (flow?: LevelBarFlow) =>
+      mount(LevelBar, { props: { level: 0.5, orientation: "vertical", flow } }).find(
+        ".level-bar-sheen",
+      );
+
+    expect(sheen("charging").classes()).toEqual(
+      expect.arrayContaining(["level-bar-sheen--vertical", "level-bar-sheen--charging"]),
+    );
+    expect(sheen("discharging").classes()).toContain("level-bar-sheen--discharging");
+    expect(sheen("idle").exists()).toBe(false);
+    expect(sheen().exists()).toBe(false);
   });
 });

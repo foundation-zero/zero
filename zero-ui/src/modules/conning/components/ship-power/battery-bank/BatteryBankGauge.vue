@@ -9,8 +9,8 @@ import type { BatteryBankPlace } from "./battery-bank.types";
 
 /**
  * A bank's state of charge (a ratio, from `stateOfCharge`) on an upright 0–100 bar, coloured by
- * what the bank does (see `BATTERY_BANK_SCALES`). Reads whether it charges from the `SensorValue`
- * around it.
+ * what the bank does (see `BATTERY_BANK_SCALES`), with a sheen moving up while it charges and
+ * down while it supplies. Reads whether it charges from the `SensorValue` around it.
  */
 const props = defineProps<Pick<BatteryBankPlace, "stateOfCharge">>();
 
@@ -31,6 +31,7 @@ const scale = computed(() => BATTERY_BANK_SCALES[chargingState.value ?? "idle"])
       <LevelBar
         :aria-label="t('stateOfCharge')"
         :scale="scale"
+        :flow="chargingState"
         orientation="vertical"
         size="sm"
         class="h-[62px] shadow-[inset_0_4px_4px_rgb(0_0_0/0.25)]"
