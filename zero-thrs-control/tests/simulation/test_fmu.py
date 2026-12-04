@@ -69,3 +69,30 @@ def test_fmu_whose_terminate_fails_is_freed_and_starts_fresh_when_reentered(
             fmu.tick({"r": 1.0}, timedelta(seconds=1)) for _ in range(3)
         ]
     assert reentered_outputs == fresh_outputs
+
+
+def test_fmu_reports_its_own_error_when_terminate_then_fails(
+    monkeypatch: pytest.MonkeyPatch, caplog: pytest.LogCaptureFixture
+):
+    def failing_terminate(_: FMU2Slave) -> None:
+        raise RuntimeError("terminate failed")
+
+    freed: list[FMU2Slave] = []
+    free_instance = FMU2Slave.freeInstance
+
+    def recording_free_instance(instance: FMU2Slave) -> None:
+        freed.append(instance)
+        free_instance(instance)
+
+    def step_then_fail() -> None:
+        with Fmu(_TEST_FMU_PATH) as fmu:
+            fmu.tick({"r": 1.0}, timedelta(seconds=1))
+            raise ValueError("step failed")
+
+    monkeypatch.setattr(FMU2Slave, "terminate", failing_terminate)
+    monkeypatch.setattr(FMU2Slave, "freeInstance", recording_free_instance)
+    with pytest.raises(ValueError, match="step failed"):
+        step_then_fail()
+
+    assert len(freed) == 1
+    assert "Terminating the FMU failed after an earlier error" in caplog.text
