@@ -31,29 +31,30 @@ class MysqlDayTables:
         }
 
     async def latest_id(self, day: date) -> int:
-        rows = await self._query(f"SELECT MAX(id) AS id FROM {_table(day)}", day)
+        rows = await self._query(f"SELECT MAX(id) AS id FROM {_table(day)}")
         return (rows[0]["id"] or 0) if rows else 0
 
     async def read_after(self, day: date, after_id: int) -> list[Alert]:
         rows = await self._query(
             "SELECT id, eventTime, priority, `update`, `system`, tag, location, description"
             f" FROM {_table(day)} WHERE id > %s ORDER BY id",
-            day,
             after_id,
         )
         return [_alert(row) for row in rows]
 
-    async def _query(self, sql: str, day: date, *args: int) -> list[dict[str, Any]]:
-        async with aiomysql.connect(**self._connection_args) as connection:
-            async with connection.cursor(aiomysql.DictCursor) as cursor:
-                try:
-                    await cursor.execute(sql, args)
-                except aiomysql.ProgrammingError as error:
-                    # The table of a day only exists once the AMCS raised its first alert.
-                    if error.args[0] == NO_SUCH_TABLE:
-                        return []
-                    raise
-                return list(await cursor.fetchall())
+    async def _query(self, sql: str, *args: int) -> list[dict[str, Any]]:
+        async with (
+            aiomysql.connect(**self._connection_args) as connection,
+            connection.cursor(aiomysql.DictCursor) as cursor,
+        ):
+            try:
+                await cursor.execute(sql, args)
+            except aiomysql.ProgrammingError as error:
+                # The table of a day only exists once the AMCS raised its first alert.
+                if error.args[0] == NO_SUCH_TABLE:
+                    return []
+                raise
+            return list(await cursor.fetchall())
 
 
 def _table(day: date) -> str:

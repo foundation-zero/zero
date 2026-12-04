@@ -75,7 +75,7 @@ async def lifespan(app: FastAPI):
 
         yield
         run_task.cancel()
-        if sessionmanager._engine is not None:
+        if sessionmanager.initialized:
             await sessionmanager.close()
 
 
@@ -108,7 +108,7 @@ async def get_reference_values(
 
 
 async def get_variables(
-    ids: Sequence[str], context: LoadsContext
+    ids: Sequence[str],
 ) -> list[VariableType | None]:
     variables = model_get_variables(ids)
     vars_by_id = {str(var.id): var for var in variables}
@@ -171,7 +171,7 @@ async def get_context(
             cache=False,
         ),
         variables_loader=DataLoader(
-            load_fn=lambda keys: get_variables(keys, context),
+            load_fn=get_variables,
             cache=False,
         ),
     )

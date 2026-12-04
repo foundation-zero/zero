@@ -32,6 +32,7 @@ _INTEGRATION_SETTINGS = Settings()
 
 
 def clear_mutating_tables(
+    *,
     host: str,
     port: int,
     user: str,
@@ -428,9 +429,9 @@ async def clear_retained_sensor_topics(settings: Settings) -> None:
 
 @pytest.fixture
 async def async_client(
-    clear_retained_sensor_topics: None,
+    clear_retained_sensor_topics: None,  # noqa: ARG001 - requested for its side effect
 ) -> AsyncIterator[AsyncClient]:
-    if api_dependencies.sessionmanager._engine is not None:
+    if api_dependencies.sessionmanager.initialized:
         await api_dependencies.sessionmanager.close()
 
     async with (

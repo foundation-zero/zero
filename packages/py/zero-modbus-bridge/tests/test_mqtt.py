@@ -171,7 +171,7 @@ async def test_exits_when_run_loop_fails(
     run_loop = AsyncMock(side_effect=MQTTProtocolError("Unexpected packet"))
     monkeypatch.setattr(zmqtt.MQTTClient, "_run_loop", run_loop)
     with pytest.raises(
-        Exited, match="^mqtt: client stopped: MQTTProtocolError: Unexpected packet"
+        Exited, match=r"^mqtt: client stopped: MQTTProtocolError: Unexpected packet"
     ):
         await client._run_loop()
 

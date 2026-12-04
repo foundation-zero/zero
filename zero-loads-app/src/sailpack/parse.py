@@ -26,14 +26,14 @@ def parse_directory(input_source: Path) -> pl.DataFrame:
 
 
 def parse_sailpack(file_path: Path) -> pl.DataFrame:
-    with open(file_path, encoding="latin-1", errors="ignore") as f:
+    with file_path.open(encoding="latin-1", errors="ignore") as f:
         soup = BeautifulSoup(f, "html.parser")
 
     calc_id = (
         soup.find("b", string="Calculation ID").find_next("i").get_text(strip=True)  # pyrefly: ignore[missing-attribute]
     )
 
-    frames = [*parse_tables(file_path, soup), extract_notes(soup)]
+    frames = [*parse_tables(soup), extract_notes(soup)]
 
     return pl.concat(frames, how="diagonal").with_columns(
         pl.lit(calc_id).alias("Calculation ID"),
@@ -103,7 +103,7 @@ def merge_headers(headers: list[list[str]]) -> list[str]:
             raise ValueError(f"More than two head rows found: {headers}")
 
 
-def parse_tables(file_path: Path, soup: BeautifulSoup) -> list[pl.DataFrame]:
+def parse_tables(soup: BeautifulSoup) -> list[pl.DataFrame]:
     tables = soup.find_all("table")
     result = []
     for table in tables:

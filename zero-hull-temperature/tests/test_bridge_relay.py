@@ -32,7 +32,9 @@ async def test_transient_relay_publish_error_still_runs_modbus_bridge(
 
 async def test_non_transient_relay_publish_error_propagates():
     bridge = _bridge(ValueError("bad config"))
-    with patch.object(ModbusBridge, "run_once", new_callable=AsyncMock) as run_once:
-        with pytest.raises(ValueError, match="bad config"):
-            await bridge.run_once()
+    with (
+        patch.object(ModbusBridge, "run_once", new_callable=AsyncMock) as run_once,
+        pytest.raises(ValueError, match="bad config"),
+    ):
+        await bridge.run_once()
     run_once.assert_not_awaited()

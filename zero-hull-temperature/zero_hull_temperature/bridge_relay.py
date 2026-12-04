@@ -79,10 +79,10 @@ class RelaySwitchingBridge(ModbusBridge):
 
     @override
     async def run_once(self) -> None:
-        await self._send_activate(True)
+        await self._send_activate(activate=True)
         await super().run_once()
 
-    async def _send_activate(self, activate: bool) -> None:
+    async def _send_activate(self, *, activate: bool) -> None:
         payload = self._activate_json_path.update_or_create(
             {}, MqttValue.model_construct(value=activate).model_dump(by_alias=True)
         )

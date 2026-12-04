@@ -46,7 +46,7 @@ class CachedReader(ReaderBase):
         if parquet_path.is_file() and topics_path.is_file():
             io_list = pl.read_parquet(parquet_path)
             with topics_path.open("rb") as handle:
-                topics = pickle.load(handle)
+                topics = pickle.load(handle)  # noqa: S301 - the cache this reader wrote
             return IOResult(io_list, topics)
 
         result = self._reader.read_io_list(paths)

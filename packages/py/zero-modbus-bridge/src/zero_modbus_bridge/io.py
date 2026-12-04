@@ -101,7 +101,7 @@ class AnnotationModbusTopic[T: BaseModel](ModbusTopic[T]):
         return data
 
     @override
-    def model_post_init(self, __context: Any) -> None:
+    def model_post_init(self, context: Any, /) -> None:
         annotation_items = list(extract_modbus_fields(self.model).items())
 
         if annotation_items:

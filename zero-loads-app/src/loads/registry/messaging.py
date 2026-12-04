@@ -11,11 +11,11 @@ class MessagingModule:
     def __init__(self, models: Sequence[type[LoadsModel]], display_name: str) -> None:
         self.display_name = display_name
         self._models = models
-        self._mapping = {model.TOPIC: model for model in models}
+        self.models_by_topic = {model.TOPIC: model for model in models}
 
     @property
     def topics(self) -> list[str]:
-        return list(self._mapping.keys())
+        return list(self.models_by_topic.keys())
 
     def gen_config(self):
         return [model.gen_config() for model in self._models]

@@ -26,6 +26,10 @@ class SessionManager:
         self._engine = create_async_engine(host, **engine_kwargs)
         self._sessionmaker = async_sessionmaker(autocommit=False, bind=self._engine)
 
+    @property
+    def initialized(self) -> bool:
+        return self._engine is not None
+
     async def close(self):
         if self._engine is None:
             raise RuntimeError("SessionManager is not initialized")

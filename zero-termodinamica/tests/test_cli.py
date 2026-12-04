@@ -125,15 +125,15 @@ async def test_run_requires_the_gateway_for_health(monkeypatch: pytest.MonkeyPat
     runs = []
 
     async def fake_run_with_health(
-        broker: MQTTBroker,
+        _broker: MQTTBroker,
         after_startup: Callable[[], Awaitable[None]],
-        health: HttpHandler,
+        _health: HttpHandler,
     ) -> None:
         runs.append(after_startup)
 
     health_bridges = []
 
-    def fake_make_health_asgi(broker: MQTTBroker, bridge: ModbusBridge) -> None:
+    def fake_make_health_asgi(_broker: MQTTBroker, bridge: ModbusBridge) -> None:
         health_bridges.append(bridge)
 
     monkeypatch.setattr(cli, "make_health_asgi", fake_make_health_asgi)
