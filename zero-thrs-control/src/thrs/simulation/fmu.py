@@ -1,8 +1,10 @@
 import logging
+import shutil
+import weakref
 from collections.abc import Callable, Iterable
 from datetime import timedelta
 from pathlib import Path
-from tempfile import TemporaryDirectory
+from tempfile import mkdtemp
 from types import TracebackType
 from typing import Any, Protocol, Self, runtime_checkable
 
@@ -51,11 +53,9 @@ class Fmu:
         # Each instance extracts the .fmu itself and loads its binaries from there: it
         # never locks another's, and no process (e.g. a pytest worker) can read an
         # extraction another is still writing.
-        self._temp_dir = TemporaryDirectory(
-            prefix=f"fmu_instance_{Path(file).stem}_",
-            ignore_cleanup_errors=True,
-        )
-        self._temp_unzip_dir = self._temp_dir.name
+        self._temp_unzip_dir = mkdtemp(prefix=f"fmu_instance_{Path(file).stem}_")
+        # The extraction lives as long as this Fmu, which is entered many times.
+        weakref.finalize(self, shutil.rmtree, self._temp_unzip_dir, ignore_errors=True)
 
         extract(file, self._temp_unzip_dir)
 
