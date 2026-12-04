@@ -496,7 +496,7 @@ class SimulationChannels[
             f"{config.mqtt_simulator_topic_prefix}/{SIMULATION_OUTPUTS_TOPIC}"
         )
 
-        control_values_mapping = ModuleMqttMapping(
+        control_values_mapping = ModuleMqttMapping[CombinedValues](
             control_values_clss,
             PartialMqttMapping,
             config.mqtt_devices_topic_prefix,

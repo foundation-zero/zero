@@ -49,7 +49,7 @@ def setup_simulation_module(
     config: Config,
     control_modules: dict[str, ModuleDescription[Any, Any, Any, Any, Any]],
     simulation_description: SimulationDescription,
-) -> SimulationUnit[CombinedValues, CombinedValues, ThrsValues, ThrsValues]:
+) -> SimulationUnit[CombinedValues, ThrsValues, ThrsValues]:
     sensor_values_cls = {
         module: desc.sensor_values_cls for module, desc in control_modules.items()
     }

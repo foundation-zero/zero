@@ -110,7 +110,7 @@ class SimulationCmd(BaseSettings):
                 raise ValueError("simulation must be defined for simulation mode")
 
             simulation_module: SimulationUnit[
-                CombinedValues, CombinedValues, ThrsValues, ThrsValues
+                CombinedValues, ThrsValues, ThrsValues
             ] = setup_simulation_module(
                 connector,
                 settings,
@@ -142,13 +142,13 @@ class LockstepCmd(BaseSettings):
                 f"Simulation must be defined for lockstep mode. Chosen mode '{self.mode}' has no simulation description."
             )
 
-        simulation_module: SimulationUnit[
-            CombinedValues, CombinedValues, ThrsValues, ThrsValues
-        ] = setup_simulation_module(
-            connector,
-            settings,
-            mode.control_modules,
-            mode.simulation_description,
+        simulation_module: SimulationUnit[CombinedValues, ThrsValues, ThrsValues] = (
+            setup_simulation_module(
+                connector,
+                settings,
+                mode.control_modules,
+                mode.simulation_description,
+            )
         )
 
         database = setup_database(settings, self.module_persistence)

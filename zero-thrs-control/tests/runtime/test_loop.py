@@ -56,7 +56,8 @@ def make_runner(clock: Clock, block_after_first_call: bool = False):
 
 
 class RecordingHooks(DirectiveHandling):
-    def __init__(self) -> None:
+    # A fake: DirectiveHandling's own __init__ needs directive channels.
+    def __init__(self) -> None:  # pyrefly: ignore[missing-super-call]
         self.calls: list[str] = []
         self._recorded = asyncio.Condition()
 

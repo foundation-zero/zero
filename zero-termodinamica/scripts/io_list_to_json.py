@@ -4,7 +4,7 @@ import json
 import re
 from collections import Counter
 from pathlib import Path
-from typing import Any
+from typing import Any, cast
 
 import polars as pl
 from zero_modbus_bridge.io import extract_modbus_fields
@@ -282,7 +282,7 @@ def slave_unit_topic(topic: str, model_key: str, slave: int) -> dict[str, Any]:
 
 def _read_sheet(excel_path: Path, sheet_name: str, **kwargs: Any) -> pl.DataFrame:
     return (
-        pl.read_excel(excel_path, sheet_name=sheet_name, **kwargs)
+        cast(pl.DataFrame, pl.read_excel(excel_path, sheet_name=sheet_name, **kwargs))
         .select(pl.all().name.to_lowercase())
         .select(pl.all().name.replace(" ", "_"))
     )

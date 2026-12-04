@@ -22,7 +22,9 @@ async def _probe(handler: HttpHandler) -> int:
 
     scope: Scope = {"type": "http", "method": "GET", "path": "/health", "headers": []}
     await handler(scope, AsyncMock(), send)
-    return sent[0]["status"]
+    status = sent[0]["status"]
+    assert isinstance(status, int)
+    return status
 
 
 def _broker(*, answers: bool) -> MagicMock:

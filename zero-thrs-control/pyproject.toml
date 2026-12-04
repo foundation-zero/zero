@@ -41,6 +41,7 @@ analysis = [
   "pyside6~=6.12.0",
   "python-statemachine[diagrams]>=3.2.2,<4",
   "seaborn~=0.13.2",
+  "types-seaborn~=0.13.2",
 ]
 test = [
   "polars~=2.2.0",
@@ -98,6 +99,11 @@ implicit-abstract-class = "error"
 invalid-cast = "error"
 implicit-reexport = "error"
 non-exhaustive-match-open-type = "error"
+no-any-return-implicit = "error"
+unnecessary-type-conversion = "error"
+untyped-import = "error"
+implicitly-defined-attribute = "error"
+missing-super-call = "error"
 
 [tool.ruff]
 fix = true

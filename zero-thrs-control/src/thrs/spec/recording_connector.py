@@ -102,7 +102,8 @@ async def _dummy_publish(_value):
 class RecordingConnector(MqttConnector):
     """Fake MqttConnector that records what the *Channels constructors register."""
 
-    def __init__(self, config: Config) -> None:
+    # MqttConnector's own __init__ needs an MQTT client, which recording doesn't.
+    def __init__(self, config: Config) -> None:  # pyrefly: ignore[missing-super-call]
         self.topics: list[TopicMapping] = []
         self._config = config
 

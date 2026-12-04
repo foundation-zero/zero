@@ -3,7 +3,7 @@ from datetime import datetime
 from itertools import groupby
 from typing import Annotated, Any, override
 
-from sqlalchemy import TextClause, func, select
+from sqlalchemy import Row, TextClause, func, select
 from sqlalchemy.ext.asyncio import AsyncEngine
 from sqlalchemy.sql.functions import _FunctionGenerator
 from sqlmodel import Column, Field, SQLModel
@@ -31,7 +31,7 @@ class GreptimeLog(SQLModel, ABC):
         start_time: datetime,
         end_time: datetime,
         period: TextClause,
-    ):
+    ) -> dict[str, list[Row[Any]]]:
         async with AsyncSession(engine) as session:
             operations = [
                 fun(getattr(cls, field_name)).label(field_name)

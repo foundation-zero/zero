@@ -78,9 +78,6 @@ class AdsorptionControl(
         # the initial control values.
         self._state: str = _AdsorptionStateMachine.idle.value
         self._state_machine = _AdsorptionStateMachine(model=self, state_field="_state")
-        self._init_controllers()
-
-    def _init_controllers(self):
         self._hot_mix_controller = PidController[Ratio, Celsius](
             self._current_values.adsorption_mix_hot.setpoint.value,
             lambda: self._parameters.hot_supply_temperature_setpoint,

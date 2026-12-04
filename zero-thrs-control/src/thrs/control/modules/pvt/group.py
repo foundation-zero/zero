@@ -116,9 +116,6 @@ class PvtGroupControl(
         # the initial control values.
         self._state: str = _PvtGroupStateMachine.idle.value
         self._state_machine = _PvtGroupStateMachine(model=self, state_field="_state")
-        self._init_controllers()
-
-    def _init_controllers(self):
         self._warmup_mix_controller = PidController[Ratio, Celsius](
             self._current_values.mix.setpoint.value,
             lambda: self._parameters.warmup_temperature,

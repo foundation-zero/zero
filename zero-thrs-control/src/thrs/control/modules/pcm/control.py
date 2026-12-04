@@ -91,9 +91,6 @@ class PcmControl(
         # the initial control values.
         self._state: str = _PcmStateMachine.idle.value
         self._state_machine = _PcmStateMachine(model=self, state_field="_state")
-        self._init_controllers()
-
-    def _init_controllers(self):
         self._pump_flow_controller = PidController[Ratio, LMin](
             self._current_values.pcm_pump.dutypoint.value,
             0,

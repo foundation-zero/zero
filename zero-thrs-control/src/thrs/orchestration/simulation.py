@@ -102,7 +102,6 @@ class SimulationDescription:
 
 class SimulationUnit[
     S: ThrsValues | CombinedValues,
-    C: ThrsValues | CombinedValues,
     I: ThrsValues,
     O: ThrsValues,
 ]:
@@ -110,13 +109,13 @@ class SimulationUnit[
 
     def __init__(
         self,
-        simulation: Simulation[S, C, I, O],
+        simulation: Simulation[S, CombinedValues, I, O],
         channels: SimulationChannels[I, O],
     ):
         self._simulation = simulation
         self._channels = channels
 
-    def sync_simulation_channels_state(self) -> C:
+    def sync_simulation_channels_state(self) -> CombinedValues:
         """Synchronize control values and simulation inputs."""
 
         self.sync_simulation_inputs()
@@ -127,18 +126,18 @@ class SimulationUnit[
         return control_values
 
     def execute_simulation_tick(
-        self, control_values: C
-    ) -> SimulationResult[S, C, I, O]:
+        self, control_values: CombinedValues
+    ) -> SimulationResult[S, CombinedValues, I, O]:
         """Execute a simulation tick and send the results to the appropriate channels."""
         return self._simulation.tick(control_values)
 
     async def send_simulation_updates(
-        self, sim_result: SimulationResult[S, C, I, O]
+        self, sim_result: SimulationResult[S, CombinedValues, I, O]
     ) -> None:
         """Send sensor values, simulation inputs, and simulation outputs to the appropriate channels."""
         await self._channels.send_device_values(
             sim_result.sensor_values,  # pyrefly: ignore[bad-argument-type]
-            sim_result.control_values,  # pyrefly: ignore[bad-argument-type]
+            sim_result.control_values,
         )
         await self._channels.send_simulation_inputs(sim_result.simulation_inputs)
         await self._channels.send_simulation_outputs(sim_result.simulation_outputs)

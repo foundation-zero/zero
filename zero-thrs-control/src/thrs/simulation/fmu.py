@@ -50,18 +50,6 @@ class Fmu:
     ):
         self._model_description = read_model_description(file)
 
-        self._extract_fmu_contents(file)
-
-        self._fmu_instance: FMU2Slave | None = None
-        self._var_mapper = _var_mapper(self._model_description)
-        self._time = 0.0
-        self._output_names = [
-            var.name
-            for var in self._model_description.modelVariables
-            if var.causality == "output"
-        ]
-
-    def _extract_fmu_contents(self, file: str):
         file_path = Path(file).resolve()
         file_key = b64encode(file_path.as_posix().encode()).decode().replace("=", "")
         cache_root = Path(gettempdir()) / "thrs_fmu_cache"
@@ -90,6 +78,15 @@ class Fmu:
             self._temp_unzip_dir,
             dirs_exist_ok=True,
         )
+
+        self._fmu_instance: FMU2Slave | None = None
+        self._var_mapper = _var_mapper(self._model_description)
+        self._time = 0.0
+        self._output_names = [
+            var.name
+            for var in self._model_description.modelVariables
+            if var.causality == "output"
+        ]
 
     def initialize(self, inputs: dict[str, Any]):
         fmu = FMU2Slave(
