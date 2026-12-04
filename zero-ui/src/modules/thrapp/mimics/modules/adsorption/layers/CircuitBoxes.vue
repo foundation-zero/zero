@@ -1,12 +1,12 @@
 <script setup lang="ts">
 import { MimicComponentType } from "@/modules/thrapp/types";
+import { RiArrowLeftLine } from "@remixicon/vue";
 import { getTooltipContexts } from "../../../data";
 import {
   ExchangeCircuitInstance,
   FreshwaterCircuitInstance,
   SeawaterCircuitInstance,
 } from "../../../instances";
-import { RiArrowLeftLine } from "@remixicon/vue";
 
 const exchangeCircuits = getTooltipContexts(MimicComponentType.ExchangeCircuit, [
   "adsorption:domesticHotWater",
@@ -44,7 +44,7 @@ const seawaterCircuits = getTooltipContexts(MimicComponentType.SeawaterCircuit, 
       v-bind="freshwaterCircuits['adsorption:cooling']"
     >
       <template #toIcon>
-        <RiArrowLeftLine class="text-muted-foreground size-3" />
+        <RiArrowLeftLine class="size-3 text-muted-foreground" />
       </template>
     </FreshwaterCircuitInstance>
     <SeawaterCircuitInstance

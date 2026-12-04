@@ -13,7 +13,7 @@ const t = tScoped("conning.shipPower");
 <template>
   <h4
     :id="id"
-    :class="cn('font-ui! text-foreground text-base leading-8 font-semibold', props.class)"
+    :class="cn('font-ui! text-base leading-8 font-semibold text-foreground', props.class)"
   >
     <span class="sr-only">{{ t("bank") }}&nbsp;</span>
     <slot />

@@ -1,6 +1,6 @@
 <script setup lang="ts">
-import { SensorComponentType } from "@/modules/thrapp/types/thrs";
 import { ZiThrusters } from "@/modules/common/components/icons";
+import { SensorComponentType } from "@/modules/thrapp/types/thrs";
 import { RiFlashlightLine } from "@remixicon/vue";
 import { reactiveOmit } from "@vueuse/core";
 import { useI18n } from "vue-i18n";
@@ -75,9 +75,9 @@ const forwardedProps = reactiveOmit(props, ["registerField", "type"]);
         <SensorValue :source="source">
           <ValueListItem>
             <span class="flex items-center gap-0.5">
-              <RiFlashlightLine class="text-constructive size-3.5" />
+              <RiFlashlightLine class="size-3.5 text-constructive" />
             </span>
-            <span class="text-foreground font-medium">
+            <span class="font-medium text-foreground">
               <FieldRenderer.Placeholder />
             </span>
           </ValueListItem>

@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed } from "vue";
-import { getMimicComponentContext } from "..";
 import { MANUAL_VALVE_BORDER_COLOR, MANUAL_VALVE_MARK_COLOR, MANUAL_VALVE_PORT_FILL } from ".";
+import { getMimicComponentContext } from "..";
 
 const { rotationDegrees } = getMimicComponentContext();
 const counterRotationStyle = computed(() => ({

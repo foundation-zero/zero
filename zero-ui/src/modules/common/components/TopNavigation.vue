@@ -15,7 +15,7 @@ const { isScrolling, breakpoints } = toRefs(useUIStore());
       :class="{
         'xl:container xl:px-6': !breakpoints.touch,
         'pt-3 md:pt-4': !isScrolling,
-        'max-md:bg-background/80 max-sm max-md:py-2 max-md:shadow-sm max-md:backdrop-blur-md md:pt-2 max-md:dark:border-b':
+        'max-sm max-md:bg-background/80 max-md:py-2 max-md:shadow-sm max-md:backdrop-blur-md md:pt-2 max-md:dark:border-b':
           isScrolling,
       }"
     >

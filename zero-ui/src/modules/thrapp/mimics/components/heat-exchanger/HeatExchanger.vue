@@ -1,7 +1,5 @@
 <script setup lang="ts">
 import { computed } from "vue";
-import { HEATING_STATE_COLORS, HeatingState, MimicComponentBaseProps } from "..";
-import MimicComponent from "../MimicComponent.vue";
 import {
   HEAT_EXCHANGER_BASE_ORIENTATION,
   HEAT_EXCHANGER_HEIGHT,
@@ -9,6 +7,8 @@ import {
   HEAT_EXCHANGER_WIDTH,
   HeatExchangerProps,
 } from ".";
+import { HEATING_STATE_COLORS, HeatingState, MimicComponentBaseProps } from "..";
+import MimicComponent from "../MimicComponent.vue";
 
 const props = withDefaults(defineProps<HeatExchangerProps & MimicComponentBaseProps>(), {
   heatingState: HeatingState.Inactive,

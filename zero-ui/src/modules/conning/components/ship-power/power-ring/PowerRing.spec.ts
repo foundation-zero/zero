@@ -3,10 +3,10 @@ import { DerivedValue } from "@/modules/thrapp/mimics/providers";
 import { mount } from "@vue/test-utils";
 import { describe, expect, test } from "vitest";
 import { h } from "vue";
+import { POWER_RING } from "./power-ring.consts";
 import PowerRing from "./PowerRing.vue";
 import RingCoupling from "./RingCoupling.vue";
 import RingCouplingStatus from "./RingCouplingStatus.vue";
-import { POWER_RING } from "./power-ring.consts";
 
 const mountCoupling = (closed: boolean | undefined, orientation: "vertical" | "horizontal") =>
   mount(() =>

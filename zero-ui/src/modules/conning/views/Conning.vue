@@ -1,8 +1,8 @@
 <script setup lang="ts">
-import { useDemoMode } from "@common/lib/demo";
-import { tScoped } from "@common/lib/utils";
 import { MockProvider, SensorValue } from "@/modules/thrapp/mimics/providers";
 import { FieldRenderer } from "@/modules/thrapp/mimics/renderers";
+import { useDemoMode } from "@common/lib/demo";
+import { tScoped } from "@common/lib/utils";
 import { RiFlashlightLine, RiSailboatLine } from "@remixicon/vue";
 import { computed } from "vue";
 import { ConningCard, ConningCardTitle } from "../components/conning-card";
@@ -15,11 +15,10 @@ import {
   EnergyPower,
 } from "../components/energy";
 import { GAUGE_SOURCES, HeelGauge, RudderGauge } from "../components/gauge";
-import { SpeedReadings, WindAndDirection } from "../components/navigation";
 import { MastBaseLoads } from "../components/mast-base-loads";
-import { SailSet, StationInCommand, WeatherConditions } from "../components/sailing";
-import { useAtpxGauges } from "../lib/atpx.utils";
+import { SpeedReadings, WindAndDirection } from "../components/navigation";
 import { PvtGroupModes } from "../components/pvt";
+import { SailSet, StationInCommand, WeatherConditions } from "../components/sailing";
 import {
   BATTERY_BANKS,
   BatteryBank,
@@ -50,6 +49,7 @@ import {
   ThrusterInverterStatus,
 } from "../components/ship-power";
 import { THRUSTERS, ThrusterReadings } from "../components/thrusters";
+import { useAtpxGauges } from "../lib/atpx.utils";
 
 const t = tScoped("conning.sections");
 const tShipPower = tScoped("conning.shipPower");
@@ -216,7 +216,7 @@ const DataProvider = computed(() => (isDemo.value ? ConningDemoProvider : MockPr
           :key="label"
           :x="x"
           :y="y"
-          class="text-foreground text-sm leading-2.5 font-medium"
+          class="text-sm leading-2.5 font-medium text-foreground"
         >
           {{ label }}
         </ShipPowerLabel>

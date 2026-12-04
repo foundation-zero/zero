@@ -14,6 +14,6 @@ const delegatedProps = reactiveOmit(props, "class");
   <SelectSeparator
     data-slot="select-separator"
     v-bind="delegatedProps"
-    :class="cn('bg-muted-foreground pointer-events-none -mx-1 my-1 h-px', props.class)"
+    :class="cn('pointer-events-none -mx-1 my-1 h-px bg-muted-foreground', props.class)"
   />
 </template>

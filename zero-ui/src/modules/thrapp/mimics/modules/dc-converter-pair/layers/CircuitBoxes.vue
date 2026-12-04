@@ -1,6 +1,6 @@
 <script setup lang="ts">
-import { computed } from "vue";
 import { MimicComponentType } from "@/modules/thrapp/types";
+import { computed } from "vue";
 import { getTooltipContext, RegisterField } from "../../../data";
 import { ConnectingCircuitInstance } from "../../../instances";
 

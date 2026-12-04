@@ -847,10 +847,13 @@ const main = (): void => {
   write(generate(readSpec("marpower.json"), readSpec("thrs-control.json")));
   // Format like the rest of the code, so a regeneration only differs where the Specs do.
   const outputs = `${DEFINITIONS_OUTPUT} ${QUERIES_OUTPUT}`;
-  execSync(`pnpm oxlint --fix ${outputs} && pnpm eslint --fix ${outputs}`, {
-    cwd: ZERO_UI,
-    stdio: "inherit",
-  });
+  execSync(
+    `pnpm oxlint --fix ${outputs} && pnpm eslint --fix ${outputs} && pnpm oxfmt ${outputs}`,
+    {
+      cwd: ZERO_UI,
+      stdio: "inherit",
+    },
+  );
   console.log(
     `Wrote ${path.relative(ZERO_UI, DEFINITIONS_OUTPUT)} and ${path.relative(ZERO_UI, QUERIES_OUTPUT)}.`,
   );

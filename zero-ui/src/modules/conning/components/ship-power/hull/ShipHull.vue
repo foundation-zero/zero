@@ -1,9 +1,9 @@
 <script setup lang="ts">
 import { useId } from "vue";
-import HullDeckhouse from "./HullDeckhouse.vue";
-import HullHatch from "./HullHatch.vue";
 import { SHIP_HULL as hull } from "./hull.consts";
 import { getStripeRows } from "./hull.utils";
+import HullDeckhouse from "./HullDeckhouse.vue";
+import HullHatch from "./HullHatch.vue";
 
 /** The boat seen from above, without the parts that show data. Draw it in a `ShipPowerDrawing`. */
 const stripesId = useId();
@@ -68,13 +68,13 @@ const stripeRows = getStripeRows(stripes.tile.height, stripes.tile.gap);
       :d="hull.deckEdge.path"
       :transform="`translate(${hull.deckEdge.x} ${hull.deckEdge.y})`"
       stroke-width="0.530841"
-      class="stroke-brand-dull fill-none"
+      class="fill-none stroke-brand-dull"
     />
     <path
       :d="hull.stern.path"
       :transform="`translate(${hull.stern.x} ${hull.stern.y})`"
       stroke-width="0.530841"
-      class="stroke-brand fill-none"
+      class="fill-none stroke-brand"
     />
 
     <HullDeckhouse

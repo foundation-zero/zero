@@ -9,7 +9,7 @@ const props = defineProps<{ class?: HTMLAttributes["class"] }>();
   <section
     :class="
       cn(
-        'border-border grid gap-4 rounded-2xl border px-4 py-3 sm:grid-cols-2 sm:gap-6 sm:px-6 sm:pb-8 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5',
+        'grid gap-4 rounded-2xl border border-border px-4 py-3 sm:grid-cols-2 sm:gap-6 sm:px-6 sm:pb-8 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5',
         props.class,
       )
     "

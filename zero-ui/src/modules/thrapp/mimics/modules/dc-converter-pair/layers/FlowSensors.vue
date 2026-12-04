@@ -1,10 +1,10 @@
 <script setup lang="ts">
-import { computed } from "vue";
-import { BranchFields } from "../dc-converter-pair.types";
 import { MimicComponentType } from "@/modules/thrapp/types";
+import { computed } from "vue";
 import { getTooltipContext } from "../../../data";
 import { FlowSensorInstance } from "../../../instances";
 import FlowLabelInstance from "../../../instances/FlowLabelInstance.vue";
+import { BranchFields } from "../dc-converter-pair.types";
 
 const props = defineProps<{ fields: BranchFields<MimicComponentType.FlowSensor> }>();
 

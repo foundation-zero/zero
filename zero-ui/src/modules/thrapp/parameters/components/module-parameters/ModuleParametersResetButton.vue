@@ -22,7 +22,7 @@ const { isResettable, error, reset } = createParametersResetContext(props.module
     </Button>
     <span
       v-if="error"
-      class="text-destructive text-xs font-normal"
+      class="text-xs font-normal text-destructive"
     >
       {{ error }}
     </span>

@@ -1,7 +1,7 @@
 <script setup lang="ts">
-import { tScoped } from "@common/lib/utils";
 import { DerivedValue, SensorValue } from "@/modules/thrapp/mimics/providers";
 import { FieldRenderer } from "@/modules/thrapp/mimics/renderers";
+import { tScoped } from "@common/lib/utils";
 import { Compass, CompassArrow, CompassBoat, CompassLine, CompassWedge } from "../compass";
 import { Legend, LegendItem, LegendSwatch } from "../legend";
 import { NAVIGATION_SOURCES as SOURCES } from "./navigation.consts";

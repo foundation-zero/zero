@@ -1,6 +1,4 @@
 <script setup lang="ts">
-import { MimicComponentBaseProps } from "..";
-import MimicComponent from "../MimicComponent.vue";
 import {
   LEVEL_SWITCH_BASE_ORIENTATION,
   LEVEL_SWITCH_BODY_FILL,
@@ -8,6 +6,8 @@ import {
   LEVEL_SWITCH_MARK_COLOR,
   LEVEL_SWITCH_WIDTH,
 } from ".";
+import { MimicComponentBaseProps } from "..";
+import MimicComponent from "../MimicComponent.vue";
 
 withDefaults(defineProps<MimicComponentBaseProps>(), {
   orientation: LEVEL_SWITCH_BASE_ORIENTATION,

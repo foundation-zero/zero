@@ -1,6 +1,4 @@
 <script setup lang="ts">
-import { MimicComponentBaseProps } from "..";
-import MimicComponent from "../MimicComponent.vue";
 import {
   TEMPERATURE_SENSOR_BASE_ORIENTATION,
   TEMPERATURE_SENSOR_BODY_FILL,
@@ -8,6 +6,8 @@ import {
   TEMPERATURE_SENSOR_MARK_COLOR,
   TEMPERATURE_SENSOR_WIDTH,
 } from ".";
+import { MimicComponentBaseProps } from "..";
+import MimicComponent from "../MimicComponent.vue";
 
 withDefaults(defineProps<MimicComponentBaseProps>(), {
   orientation: TEMPERATURE_SENSOR_BASE_ORIENTATION,

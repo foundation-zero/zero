@@ -8,7 +8,7 @@ const t = tScoped("conning.shipPower");
 </script>
 
 <template>
-  <span class="text-foreground text-sm leading-2.5 font-medium">
+  <span class="text-sm leading-2.5 font-medium text-foreground">
     {{ t("strings", { count: props.strings }) }}
   </span>
 </template>

@@ -4,13 +4,13 @@
    class selectors here rather than utility classes in the fragment. */
 
 .manual {
-  @apply text-foreground font-ui text-[0.9375rem] leading-[1.6];
+  @apply font-ui text-[0.9375rem] leading-[1.6] text-foreground;
 }
 
 .manual h1,
 .manual h2,
 .manual h3 {
-  @apply font-headers break-after-avoid leading-tight font-semibold;
+  @apply break-after-avoid font-headers leading-tight font-semibold;
 }
 
 .manual h1 {
@@ -18,7 +18,7 @@
 }
 
 .manual h2 {
-  @apply border-border mt-8 mb-3 border-b pb-1.5 text-xl;
+  @apply mt-8 mb-3 border-b border-border pb-1.5 text-xl;
 }
 
 .manual h3 {
@@ -36,7 +36,7 @@
 }
 
 .manual .lede {
-  @apply text-muted-foreground text-[1.0625rem];
+  @apply text-[1.0625rem] text-muted-foreground;
 }
 
 .manual code {
@@ -45,7 +45,7 @@
 
 /* Mode values, colored from MODE_COLORS like the mimic ModeBadge. */
 .manual [data-mode] {
-  @apply text-inverse-foreground bg-muted-foreground inline-flex items-center rounded-md px-2.5 py-px text-xs/[inherit] font-medium whitespace-nowrap;
+  @apply inline-flex items-center rounded-md bg-muted-foreground px-2.5 py-px text-xs/[inherit] font-medium whitespace-nowrap text-inverse-foreground;
 }
 
 .manual dl.modes {
@@ -61,7 +61,7 @@
 }
 
 .manual figure.diagram {
-  @apply border-border bg-background my-4 break-inside-avoid rounded-[2rem] border bg-[radial-gradient(circle,rgb(172_180_188/40%)_1px,transparent_1px)] bg-size-[24px_24px] p-6;
+  @apply my-4 break-inside-avoid rounded-[2rem] border border-border bg-background bg-[radial-gradient(circle,rgb(172_180_188/40%)_1px,transparent_1px)] bg-size-[24px_24px] p-6;
 }
 
 .manual figure.diagram > svg {
@@ -69,7 +69,7 @@
 }
 
 .manual figure.diagram figcaption {
-  @apply text-muted-foreground mt-3 text-center text-[0.8125rem];
+  @apply mt-3 text-center text-[0.8125rem] text-muted-foreground;
 }
 
 .manual table {
@@ -78,11 +78,11 @@
 
 .manual th,
 .manual td {
-  @apply border-border-subtle border-b px-3 py-2 text-left align-top;
+  @apply border-b border-border-subtle px-3 py-2 text-left align-top;
 }
 
 .manual th {
-  @apply font-headers border-border font-semibold;
+  @apply border-border font-headers font-semibold;
 }
 
 .manual tr {
@@ -110,7 +110,7 @@
 }
 
 .manual table.parameters tbody tr:has(> td:nth-child(3)) {
-  @apply border-border-subtle border-t;
+  @apply border-t border-border-subtle;
 }
 
 .manual table.parameters tbody tr:first-child {
@@ -172,11 +172,11 @@
 }
 
 .manual .constraints {
-  @apply border-border-subtle text-muted-foreground rounded-md border px-3.5 py-2.5 text-sm/[inherit];
+  @apply rounded-md border border-border-subtle px-3.5 py-2.5 text-sm/[inherit] text-muted-foreground;
 }
 
 .manual [data-severity] {
-  @apply text-inverse-foreground inline-flex rounded-md px-2.5 py-px text-xs/[inherit] font-medium whitespace-nowrap;
+  @apply inline-flex rounded-md px-2.5 py-px text-xs/[inherit] font-medium whitespace-nowrap text-inverse-foreground;
 }
 
 .manual [data-severity="warning"] {
@@ -188,7 +188,7 @@
 }
 
 .manual p.version {
-  @apply text-muted-foreground mt-8 text-xs/[inherit];
+  @apply mt-8 text-xs/[inherit] text-muted-foreground;
 }
 
 @media print {

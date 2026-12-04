@@ -398,7 +398,7 @@ board, so publishing is the user's call, not a default — a draft they still wa
 to review, or a manual for a branch that has not shipped, must not land there.
 
 On yes, check the SVG is current, copy the fragment and its SVG, if any, in, format the
-fragment with zero-ui's Prettier, which CI checks and which leaves the Mermaid block's content as it is,
+fragment with zero-ui's oxfmt, which CI checks and which leaves the Mermaid block's content as it is,
 and print the PDF:
 
 ```bash

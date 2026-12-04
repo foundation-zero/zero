@@ -1,6 +1,6 @@
 <script setup lang="ts">
-import type { HullShape } from "./hull.types";
 import { useId } from "vue";
+import type { HullShape } from "./hull.types";
 
 /** A hatch seen from above, hatched across, its top left corner at `x`, `y`. */
 const props = defineProps<HullShape>();

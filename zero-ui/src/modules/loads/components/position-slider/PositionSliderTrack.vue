@@ -28,7 +28,7 @@ provideTrackContext({ type });
       v-for="(value, index) in trackValues"
       :key="value"
       data-slot="position-slider-track-value"
-      class="border-border-subtle text-3xs relative w-0 border-l"
+      class="relative w-0 border-l border-border-subtle text-3xs"
       :data-value="value"
       :class="{
         'text-attention': value === 0,

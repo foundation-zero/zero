@@ -1,7 +1,7 @@
 <script setup lang="ts">
-import { cn } from "@common/lib/utils";
 import { DerivedValue } from "@/modules/thrapp/mimics/providers";
 import { FieldRenderer } from "@/modules/thrapp/mimics/renderers";
+import { cn } from "@common/lib/utils";
 import { computed, type HTMLAttributes } from "vue";
 import { getCompassPoint, useCompassAngle } from "../compass";
 import { GAUGE_BOTTOM, RUDDER } from "./gauge.consts";
@@ -108,7 +108,7 @@ const labels = RUDDER.labels.values.flatMap((value) =>
       />
     </svg>
     <span
-      class="text-foreground absolute inset-x-0 top-[38px] text-center text-sm leading-3.5 font-semibold"
+      class="absolute inset-x-0 top-[38px] text-center text-sm leading-3.5 font-semibold text-foreground"
     >
       <!-- The readout shows the same value as the drawing, even when `angle` overrides the field. -->
       <DerivedValue :value="reading"><FieldRenderer.RelativeBearing /></DerivedValue>

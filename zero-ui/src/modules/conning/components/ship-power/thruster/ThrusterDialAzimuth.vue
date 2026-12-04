@@ -14,7 +14,7 @@ const azimuth = getFieldValue<number>();
 
 <template>
   <span
-    class="text-foreground font-headers absolute inset-0 flex items-center justify-center text-sm leading-4.5 font-semibold"
+    class="absolute inset-0 flex items-center justify-center font-headers text-sm leading-4.5 font-semibold text-foreground"
   >
     <span class="relative">
       <slot />

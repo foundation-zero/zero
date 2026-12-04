@@ -47,18 +47,18 @@ const stepPositions = computed(() => {
   >
     <SliderTrack
       data-slot="slider-track"
-      class="bg-brand relative h-1.5 w-full grow overflow-hidden rounded-sm data-[orientation=vertical]:w-full"
+      class="relative h-1.5 w-full grow overflow-hidden rounded-sm bg-brand data-[orientation=vertical]:w-full"
     >
       <SliderRange
         data-slot="slider-range"
-        class="bg-muted/80 absolute h-full data-[orientation=vertical]:w-full"
+        class="absolute h-full bg-muted/80 data-[orientation=vertical]:w-full"
       />
     </SliderTrack>
     <div
       v-for="step in stepPositions"
       :key="step"
       :style="{ bottom: step + '%' }"
-      class="bg-brand-muted/45 absolute block h-px w-full translate-y-[65%]"
+      class="absolute block h-px w-full translate-y-[65%] bg-brand-muted/45"
     ></div>
 
     <SliderThumb
@@ -66,10 +66,10 @@ const stepPositions = computed(() => {
       :key="i"
       :style="{ bottom: pos + '%' }"
       :class="{ 'opacity-0': hideThumb }"
-      class="transition-color border-brand bg-background ring-offset-background focus-visible:ring-ring absolute -mx-[1.5%] block h-3 w-[105%] translate-y-[50%] cursor-pointer rounded-md border-2 shadow-sm focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-none disabled:pointer-events-none disabled:cursor-default disabled:opacity-50"
+      class="transition-color absolute -mx-[1.5%] block h-3 w-[105%] translate-y-[50%] cursor-pointer rounded-md border-2 border-brand bg-background shadow-sm ring-offset-background focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:outline-none disabled:pointer-events-none disabled:cursor-default disabled:opacity-50"
     >
       <div
-        class="bg-brand absolute top-[50%] left-[50%] h-1 w-[20%] translate-x-[-50%] translate-y-[-50%] rounded-md"
+        class="absolute top-[50%] left-[50%] h-1 w-[20%] translate-x-[-50%] translate-y-[-50%] rounded-md bg-brand"
       ></div>
     </SliderThumb>
   </SliderRoot>

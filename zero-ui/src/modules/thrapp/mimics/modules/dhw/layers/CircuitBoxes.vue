@@ -57,10 +57,10 @@ const freshwaterCircuits = getTooltipContexts(MimicComponentType.FreshwaterCircu
       v-bind="freshwaterCircuits['dhw:freshwater']"
     >
       <template #fromIcon>
-        <RiArrowDownLine class="text-muted-foreground size-3" />
+        <RiArrowDownLine class="size-3 text-muted-foreground" />
       </template>
       <template #toIcon>
-        <RiArrowLeftLine class="text-muted-foreground size-3" />
+        <RiArrowLeftLine class="size-3 text-muted-foreground" />
       </template>
     </FreshwaterCircuitInstance>
   </g>

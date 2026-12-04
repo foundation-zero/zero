@@ -80,7 +80,7 @@ const centredOnTarget = computed(
             :aria-hidden="placeholder || undefined"
             :class="
               cn(
-                'bg-background col-start-1 row-start-1 inline-flex min-w-8 flex-col rounded-[0.125rem] px-1',
+                'col-start-1 row-start-1 inline-flex min-w-8 flex-col rounded-[0.125rem] bg-background px-1',
                 props.class,
                 placeholder
                   ? 'invisible'
@@ -96,14 +96,14 @@ const centredOnTarget = computed(
           >
             <header
               v-show="placeholder || showTag"
-              class="text-muted-foreground text-3xs"
+              class="text-3xs text-muted-foreground"
             >
               <slot />
             </header>
             <p
               v-if="$slots['value']"
               v-show="placeholder || showValue"
-              class="text-foreground text-xs font-medium"
+              class="text-xs font-medium text-foreground"
             >
               <slot name="value" />
             </p>

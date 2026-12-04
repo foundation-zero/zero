@@ -1,6 +1,4 @@
 <script setup lang="ts">
-import { MimicComponentBaseProps } from "..";
-import MimicComponent from "../MimicComponent.vue";
 import {
   CHECK_VALVE_BASE_ORIENTATION,
   CHECK_VALVE_BODY_FILL,
@@ -9,6 +7,8 @@ import {
   CHECK_VALVE_STROKE_COLOR,
   CHECK_VALVE_WIDTH,
 } from ".";
+import { MimicComponentBaseProps } from "..";
+import MimicComponent from "../MimicComponent.vue";
 
 withDefaults(defineProps<MimicComponentBaseProps>(), {
   orientation: CHECK_VALVE_BASE_ORIENTATION,

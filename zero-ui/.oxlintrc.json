@@ -1,13 +1,6 @@
 {
   "$schema": "./node_modules/oxlint/configuration_schema.json",
-  "plugins": [
-    "typescript",
-    "vue",
-    "unicorn",
-    "oxc",
-    "vitest",
-    "import"
-  ],
+  "plugins": ["typescript", "vue", "unicorn", "oxc", "vitest", "import"],
   "categories": {
     "correctness": "error"
   },
@@ -21,9 +14,7 @@
     "browser": true,
     "node": true
   },
-  "ignorePatterns": [
-    "docs/.vitepress"
-  ],
+  "ignorePatterns": ["docs/.vitepress"],
   "rules": {
     "no-case-declarations": "error",
     "no-empty": "error",
@@ -36,7 +27,11 @@
       {
         "argsIgnorePattern": "^_",
         "varsIgnorePattern": "^_",
-        "caughtErrorsIgnorePattern": "^_"
+        "caughtErrorsIgnorePattern": "^_",
+        "fix": {
+          "imports": "safe-fix",
+          "variables": "suggestion"
+        }
       }
     ],
     "preserve-caught-error": "error",
@@ -87,12 +82,7 @@
   },
   "overrides": [
     {
-      "files": [
-        "**/*.ts",
-        "**/*.tsx",
-        "**/*.mts",
-        "**/*.cts"
-      ],
+      "files": ["**/*.ts", "**/*.tsx", "**/*.mts", "**/*.cts"],
       "rules": {
         "constructor-super": "off",
         "getter-return": "off",
@@ -117,9 +107,7 @@
       }
     },
     {
-      "files": [
-        "src/modules/domestic/gql/**"
-      ],
+      "files": ["src/modules/domestic/gql/**"],
       "rules": {
         "typescript/no-explicit-any": "off"
       }

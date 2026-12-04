@@ -10,7 +10,7 @@ defineProps<{ awa?: number; aws?: number }>();
 
 <template>
   <div
-    class="bg-background flex h-9 min-w-45 items-center justify-center gap-2 rounded-sm px-2 py-1 text-sm font-medium tracking-normal"
+    class="flex h-9 min-w-45 items-center justify-center gap-2 rounded-sm bg-background px-2 py-1 text-sm font-medium tracking-normal"
   >
     <WindCondition>
       <WindConditionLabel>{{ t("loads.components.awaSelector.short") }}:</WindConditionLabel>

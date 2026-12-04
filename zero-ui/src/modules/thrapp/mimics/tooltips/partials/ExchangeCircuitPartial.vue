@@ -2,11 +2,11 @@
 import { SimpleInfoTooltip } from "@/modules/common/components/info-tooltip";
 import { formatNumber } from "@/modules/common/lib/utils";
 import { SensorComponentType } from "@/modules/thrapp/types/thrs";
+import { computed } from "vue";
 import { useTranslations } from "..";
 import { ModuleField, SensorValue } from "../../providers";
 import { FieldRenderer } from "../../renderers";
 import * as Partials from "./";
-import { computed } from "vue";
 
 const { items, sources, units } = useTranslations();
 

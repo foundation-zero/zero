@@ -1,7 +1,7 @@
 <script setup lang="ts">
+import { ACTUATED_VALVE_BASE_ORIENTATION, ACTUATED_VALVE_HEIGHT, ACTUATED_VALVE_WIDTH } from ".";
 import { MimicComponentBaseProps, MimicComponentState } from "..";
 import MimicComponent from "../MimicComponent.vue";
-import { ACTUATED_VALVE_BASE_ORIENTATION, ACTUATED_VALVE_HEIGHT, ACTUATED_VALVE_WIDTH } from ".";
 
 withDefaults(defineProps<MimicComponentBaseProps>(), {
   orientation: ACTUATED_VALVE_BASE_ORIENTATION,

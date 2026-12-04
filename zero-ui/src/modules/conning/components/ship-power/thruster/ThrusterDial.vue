@@ -48,7 +48,7 @@ provideThrusterDialContext({
         :r="dial.ticks.radius"
         :stroke-width="dial.ticks.width"
         :stroke-dasharray="dial.ticks.dash"
-        class="stroke-brand fill-none"
+        class="fill-none stroke-brand"
       />
     </svg>
     <slot />

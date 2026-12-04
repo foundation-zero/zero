@@ -10,7 +10,7 @@ const props = defineProps<{ x: number; y: number; class?: HTMLAttributes["class"
   <span
     :class="
       cn(
-        'bg-dull text-foreground absolute -translate-x-1/2 rounded-[2px] p-1 text-sm leading-2.5 font-medium whitespace-nowrap',
+        'absolute -translate-x-1/2 rounded-[2px] bg-dull p-1 text-sm leading-2.5 font-medium whitespace-nowrap text-foreground',
         props.class,
       )
     "

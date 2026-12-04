@@ -1,6 +1,8 @@
 <script setup lang="ts">
 import { MimicComponentType } from "@/modules/thrapp/types";
 import { ComponentOrientation } from "../../../components";
+import { LayerFilterOption } from "../../../components/layer-filter/layer-filter.provider";
+import LayerFilter from "../../../components/layer-filter/LayerFilter.vue";
 import { PUMP_WIDTH } from "../../../components/pump";
 import { getTooltipContexts } from "../../../data";
 import {
@@ -9,8 +11,6 @@ import {
   PumpInstance,
   TagLabelInstance,
 } from "../../../instances";
-import LayerFilter from "../../../components/layer-filter/LayerFilter.vue";
-import { LayerFilterOption } from "../../../components/layer-filter/layer-filter.provider";
 
 const pumps = getTooltipContexts(MimicComponentType.Pump, ["1018", "1019", "1021"]);
 const manualPumps = getTooltipContexts(MimicComponentType.ManualPump, ["1182"]);

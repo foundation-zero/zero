@@ -11,7 +11,7 @@ const id = injectRegionTitleId();
 <template>
   <h4
     :id="id"
-    :class="cn('font-ui! text-muted-foreground text-base leading-8 font-normal', props.class)"
+    :class="cn('font-ui! text-base leading-8 font-normal text-muted-foreground', props.class)"
   >
     <slot />
   </h4>

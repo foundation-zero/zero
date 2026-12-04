@@ -76,7 +76,7 @@ const APPS: App[] = [
           :to="app.link"
         >
           <li
-            class="hover:bg-background hover:text-foreground flex flex-nowrap items-center px-4 py-3 text-nowrap"
+            class="flex flex-nowrap items-center px-4 py-3 text-nowrap hover:bg-background hover:text-foreground"
           >
             <ZeroLogo />
             <span class="text-sm font-light uppercase">- {{ t(`apps.${app.name}`) }}</span>
