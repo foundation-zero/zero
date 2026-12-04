@@ -18,6 +18,7 @@ use std::collections::hash_map::RandomState;
 use std::collections::HashMap;
 use std::hash::{BuildHasher, Hasher};
 use std::net::SocketAddr;
+use std::path::PathBuf;
 use std::sync::Arc;
 use std::time::Duration;
 use tokio::net::UdpSocket;
@@ -50,8 +51,11 @@ struct Cli {
 enum Commands {
     /// Run the adapter (default)
     Run,
-    /// Print AsyncAPI schema and exit
-    Asyncapi,
+    /// Write the AsyncAPI spec to a file and exit
+    GenerateAsyncapi {
+        /// File to write the spec to
+        output_file: PathBuf,
+    },
     /// Send an example UDP packet for the example config schema
     SendExample,
 }
@@ -65,12 +69,15 @@ async fn main() -> Result<()> {
     let config = read_runtime_config(&cli.config)?;
 
     match cli.command.unwrap_or(Commands::Run) {
-        Commands::Asyncapi => {
+        Commands::GenerateAsyncapi { output_file } => {
             let app_config =
                 AppConfig::load().context("Failed to load application configuration")?;
             let topic_map = TopicMap::new();
             let schema = asyncapi::build_schema(&config, &app_config.mqtt_prefix, &topic_map)?;
-            println!("{}", serde_json::to_string_pretty(&schema)?);
+            // Built before writing, so a failure leaves the previous spec in place.
+            let spec = serde_json::to_string_pretty(&schema)?;
+            std::fs::write(&output_file, format!("{spec}\n"))
+                .with_context(|| format!("Failed to write {}", output_file.display()))?;
         }
         Commands::Run => {
             // First, so a restarted container does not inherit the previous run's `ready:` line.
