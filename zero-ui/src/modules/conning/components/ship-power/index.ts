@@ -1,4 +1,5 @@
 export * from "./battery-bank";
+export * from "./helm-stations";
 export * from "./hull";
 export * from "./power-ring";
 export * from "./ship-power.consts";
