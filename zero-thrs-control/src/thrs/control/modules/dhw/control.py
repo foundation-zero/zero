@@ -34,6 +34,9 @@ from thrs.orchestration.module import ModuleDescription
 logger = logging.getLogger(__name__)
 
 BoostingSource = Literal["boosting_high_temperature", "boosting_heatpump"]
+_VALVE_CLOSING_TIME: Seconds = 90
+_MIN_FLOWING_RATE: LMin = 0.1
+
 BOOSTING_SOURCES: tuple[BoostingSource, ...] = (
     "boosting_high_temperature",
     "boosting_heatpump",
@@ -282,7 +285,7 @@ class TanksController:
         elif self._filling_tank:
             time_to_fill = self.time_to_fill(sensor_values, parameters)
             if (
-                time_to_fill and time_to_fill < 90
+                time_to_fill and time_to_fill < _VALVE_CLOSING_TIME
             ):  # It takes 90s to close a valve. Flow is decreasing as the tank is filling and as the valve is closing, so 90s should be safe
                 self._filling_tank.stop_filling(self._time)
             elif (
@@ -690,7 +693,7 @@ class DhwControl(
 
         return (
             delta > self._parameters.ht_boosting_minimum_delta
-            and sensor_values.consumers_flow_dhw.flow.value > 0.1
+            and sensor_values.consumers_flow_dhw.flow.value > _MIN_FLOWING_RATE
         )
 
     def _ht_boosting_available(self, sensor_values: DhwSensorValues) -> bool:
@@ -901,7 +904,7 @@ class DhwControl(
         )
 
     def _drives_heat_available(self, sensor_values: DhwSensorValues) -> bool:
-        return sensor_values.drives_flow_recovery.flow.value > 0.1
+        return sensor_values.drives_flow_recovery.flow.value > _MIN_FLOWING_RATE
 
     def _set_valves_to_boosting_low_temperature(self, sensor_values: DhwSensorValues):
         self._current_values.dhw_switch_low_temperature.setpoint = Stamped(

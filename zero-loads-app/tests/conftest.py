@@ -33,7 +33,6 @@ def pytest_runtest_setup(item: pytest.Item):
 
 @pytest.fixture
 def settings() -> Settings:
-
     os.environ.setdefault("PG_HOST", "localhost")
     os.environ.setdefault("MQTT_HOST", "localhost")
 

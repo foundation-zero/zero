@@ -86,16 +86,18 @@ def expand_header(header: list[Tag]):
 
 
 def merge_headers(headers: list[list[str]]) -> list[str]:
-    if not headers:
-        return []
-    if len(headers) == 1:
-        return headers[0]
-    if len(headers) == 2:
-        return [
-            f"{second} - {first}" if first else second
-            for first, second in zip(headers[0], headers[1], strict=False)
-        ]
-    raise ValueError(f"More than two head rows found: {headers}")
+    match headers:
+        case []:
+            return []
+        case [only]:
+            return only
+        case [upper, lower]:
+            return [
+                f"{second} - {first}" if first else second
+                for first, second in zip(upper, lower, strict=False)
+            ]
+        case _:
+            raise ValueError(f"More than two head rows found: {headers}")
 
 
 def parse_tables(file_path: Path, soup: BeautifulSoup) -> list[pl.DataFrame]:

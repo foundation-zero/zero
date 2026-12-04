@@ -27,6 +27,8 @@ from statemachine import StateChart
 
 from thrs.input_output.definitions.units import unit_meta
 
+_PID_GAINS = 3  # Kp, Ki, Kd
+
 # Display units for the `modelica_name` carried by each unit alias in
 # thrs.input_output.definitions.units.
 UNITS: dict[str, str] = {
@@ -64,7 +66,7 @@ def describe_parameters(parameters_cls: type) -> None:
         unit = meta.modelica_name if meta else None
         display = UNITS.get(unit or "", unit or "")
         default = field.default
-        if isinstance(default, tuple) and len(default) == 3:
+        if isinstance(default, tuple) and len(default) == _PID_GAINS:
             display = display or "PID (Kp, Ki, Kd)"
         bounds = ", ".join(bounds_of(field.metadata)) or "-"
         print(

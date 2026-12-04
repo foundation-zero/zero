@@ -6,6 +6,8 @@ from typing import Any, Literal, get_type_hints, override
 
 from pydantic import BaseModel, Field, PrivateAttr, model_validator
 
+_FLOAT32_REGISTER_COUNT = 2
+
 RawModbusValue = int | float | bool | None
 RegisterValue = tuple[int | None, RawModbusValue]
 type TopicConverter[T] = Callable[[list[RegisterValue]], T]
@@ -48,7 +50,7 @@ class ModbusField:
     def count(self) -> int:
         """Number of Modbus registers occupied by this field."""
         if self.data_type == "float32":
-            return 2
+            return _FLOAT32_REGISTER_COUNT
         return 1
 
 

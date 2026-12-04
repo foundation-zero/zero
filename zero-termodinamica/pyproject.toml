@@ -55,7 +55,6 @@ ignore = [
   "ARG001",  # Fixed in a follow-up PR
   "ARG005",  # Fixed in a follow-up PR
   "FBT001",  # Fixed in a follow-up PR
-  "PLC0415", # Fixed in a follow-up PR
   "PTH123",  # Fixed in a follow-up PR
 ]
 

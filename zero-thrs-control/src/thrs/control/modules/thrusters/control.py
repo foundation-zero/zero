@@ -23,6 +23,9 @@ from thrs.orchestration.module import ModuleDescription
 
 RECOVERY_MIX_UPPER_BOUND: Ratio = 0.2
 RECOVERY_MIX_LOWER_BOUND: Ratio = 0.05
+_OVERHEAT_SUPPLY_TEMPERATURE: Celsius = 90
+_SUPPLY_TEMPERATURE_ALARM: Celsius = 95
+_MIN_FLOWING_RATE: LMin = 1e-2
 
 
 class _ThrustersStateMachine(StateChart["ThrustersControl"]):
@@ -227,17 +230,18 @@ class ThrustersControl(
     def _is_overheating(self, sensor_values: ThrustersSensorValues):
         return (
             sensor_values.thrusters_temperature_supply.temperature.value is not None
-            and sensor_values.thrusters_temperature_supply.temperature.value > 90
+            and sensor_values.thrusters_temperature_supply.temperature.value
+            > _OVERHEAT_SUPPLY_TEMPERATURE
         )
 
     def _cooled_down(self, sensor_values: ThrustersSensorValues):
         return (
             max(
                 sensor_values.thrusters_temperature_fwd.temperature.value
-                if sensor_values.thrusters_flow_fwd.flow.value > 1e-2
+                if sensor_values.thrusters_flow_fwd.flow.value > _MIN_FLOWING_RATE
                 else 0,
                 sensor_values.thrusters_temperature_aft.temperature.value
-                if sensor_values.thrusters_flow_aft.flow.value > 1e-2
+                if sensor_values.thrusters_flow_aft.flow.value > _MIN_FLOWING_RATE
                 else 0,
             )
             < self._parameters.cooling_temperature
@@ -458,8 +462,11 @@ class ThrustersAlarms(
         control_values: ThrustersControlValues,
         controller_state: ThrustersControllerState,
     ) -> str | None:
-        if sensor_values.thrusters_temperature_supply.temperature.value > 95:
-            return "Thrusters supply temperature above 95 °C"
+        if (
+            sensor_values.thrusters_temperature_supply.temperature.value
+            > _SUPPLY_TEMPERATURE_ALARM
+        ):
+            return f"Thrusters supply temperature above {_SUPPLY_TEMPERATURE_ALARM} °C"
         return None
 
 

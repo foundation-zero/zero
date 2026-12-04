@@ -8,7 +8,12 @@ from pyModbusTCP.constants import EXP_NONE, EXP_SLAVE_DEVICE_FAILURE
 from pyModbusTCP.server import DataHandler, ModbusServer
 
 from zero_modbus_bridge.bit_ops import float_to_lsw_registers, lsw_registers_to_float
-from zero_modbus_bridge.io import ModbusField, ModbusTopic, extract_modbus_fields
+from zero_modbus_bridge.io import (
+    _FLOAT32_REGISTER_COUNT,
+    ModbusField,
+    ModbusTopic,
+    extract_modbus_fields,
+)
 from zero_modbus_bridge.settings import ModbusSettings
 
 logger = logging.getLogger(__name__)
@@ -71,7 +76,7 @@ class MultiUnitDataHandler(DataHandler):
         for reg, field in _iter_fields([topic]):
             if field.modbus_type == "coil":
                 self._coils[uid][reg] = self._coil_default
-            elif field.data_type == "float32" and field.count == 2:
+            elif field.data_type == "float32":
                 regs = (
                     float_to_lsw_registers(float_default)
                     if float_default is not None
@@ -125,7 +130,7 @@ class MultiUnitDataHandler(DataHandler):
         if unit_id not in self.data:
             logger.warning("Unit ID %s not found", unit_id)
             return DataHandler.Return(exp_code=EXP_SLAVE_DEVICE_FAILURE)
-        if count == 2 and unit_id in self._float_registers:
+        if count == _FLOAT32_REGISTER_COUNT and unit_id in self._float_registers:
             float_regs = self._float_registers[unit_id]
             if address in float_regs:
                 return DataHandler.Return(EXP_NONE, data=float_regs[address])
