@@ -1,10 +1,17 @@
+import loadsClient from "@/modules/loads/graphql/client";
+import type { QueryVariableActual } from "@/modules/loads/types/queries";
 import { mqttGraphqlClient } from "@/modules/thrapp/graphql/client";
 import { getField } from "@/modules/thrapp/mimics/providers";
 import { SensorComponentType } from "@/modules/thrapp/types/thrs";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { effectScope, type EffectScope } from "vue";
 import type { QueryConningData } from "../graphql/queries.types";
-import { atpxValue, getLiveValue, useConningData, withLive } from "./live.utils";
+import { atpxValue, getLiveValue, loadsValue, useConningData, withLive } from "./live.utils";
+
+vi.mock("@/modules/loads/graphql/client", () => ({
+  default: { query: vi.fn() },
+  LOADS_CONTEXT: {},
+}));
 
 vi.mock("@/modules/thrapp/graphql/client", () => ({
   mqttGraphqlClient: { query: vi.fn() },
@@ -20,6 +27,11 @@ const atpx = (heading: number | null) =>
     },
   }) as unknown as QueryConningData;
 
+const mastLoads = (main: number | null): QueryVariableActual =>
+  ({
+    variables: [{ id: "main-mast-compression-load", actual: { value: main } }],
+  }) as QueryVariableActual;
+
 describe("useConningData", () => {
   let scope: EffectScope;
 
@@ -27,6 +39,7 @@ describe("useConningData", () => {
     scope = effectScope();
     vi.useFakeTimers();
     vi.mocked(mqttGraphqlClient.query).mockReset();
+    vi.mocked(loadsClient.query).mockReset().mockReturnValue(respond(undefined));
   });
 
   afterEach(() => {
@@ -69,6 +82,52 @@ describe("useConningData", () => {
     answer(atpx(90));
     await vi.advanceTimersByTimeAsync(0);
     expect(atpxValue("headingDegt")(data.value)).toBe(90);
+  });
+});
+
+describe("useConningData with the Loads API", () => {
+  let scope: EffectScope;
+
+  beforeEach(() => {
+    scope = effectScope();
+    vi.useFakeTimers();
+    vi.mocked(mqttGraphqlClient.query)
+      .mockReset()
+      .mockReturnValue(respond(atpx(90)));
+    vi.mocked(loadsClient.query).mockReset();
+  });
+
+  afterEach(() => {
+    scope.stop();
+    vi.useRealTimers();
+  });
+
+  it("reads the mast base loads next to the MQTT data", async () => {
+    vi.mocked(loadsClient.query).mockReturnValue(respond(mastLoads(82)));
+    const data = scope.run(useConningData)!;
+
+    await vi.advanceTimersByTimeAsync(0);
+    expect(atpxValue("headingDegt")(data.value)).toBe(90);
+    expect(loadsValue("main-mast-compression-load")(data.value)).toBe(82);
+    expect(loadsValue("mizzen-mast-compression-load")(data.value)).toBeUndefined();
+  });
+
+  it("shows the MQTT data while the Loads API hasn't answered yet", async () => {
+    vi.mocked(loadsClient.query).mockReturnValue({
+      toPromise: () => new Promise(() => {}),
+    } as never);
+    const data = scope.run(useConningData)!;
+
+    await vi.advanceTimersByTimeAsync(3000);
+    expect(atpxValue("headingDegt")(data.value)).toBe(90);
+    expect(mqttGraphqlClient.query).toHaveBeenCalledTimes(4);
+    expect(loadsClient.query).toHaveBeenCalledOnce();
+  });
+});
+
+describe("loadsValue", () => {
+  it("knows no value the Loads API has none for", () => {
+    expect(loadsValue("main-mast-compression-load")(mastLoads(null))).toBeUndefined();
   });
 });
 

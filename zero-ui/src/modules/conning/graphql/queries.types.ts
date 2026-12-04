@@ -1,3 +1,4 @@
+import type { QueryVariableActual } from "@/modules/loads/types/queries";
 import type {
   ATPX_FIELDS,
   BATTERY_PACK_FIELDS,
@@ -39,3 +40,6 @@ export type QueryConningData = {
     > | null;
   } | null;
 };
+
+/** The Conning display's data from both APIs; each part is missing until its first read. */
+export type ConningData = Partial<QueryConningData> & Partial<QueryVariableActual>;

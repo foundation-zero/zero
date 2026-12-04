@@ -9,6 +9,11 @@ import { h } from "vue";
 import { withLive } from "../../lib/live.utils";
 import ConningLiveProvider from "./ConningLiveProvider.vue";
 
+vi.mock("@/modules/loads/graphql/client", () => ({
+  default: { query: vi.fn(() => ({ toPromise: () => Promise.resolve({ data: undefined }) })) },
+  LOADS_CONTEXT: {},
+}));
+
 vi.mock("@/modules/thrapp/graphql/client", () => ({
   mqttGraphqlClient: {
     query: vi.fn(() => ({ toPromise: () => Promise.resolve({ data: { power: 26_000 } }) })),
