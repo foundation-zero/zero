@@ -1,13 +1,16 @@
 import { getField } from "@/modules/thrapp/mimics/providers";
 import { SensorComponentType, ThrusterMode } from "@/modules/thrapp/types/thrs";
 import { computed } from "vue";
+import type { ThrusterDrive } from "../../graphql/queries.types";
 import { demoNumber, demoState, withDemo, type DemoValue } from "../../lib/demo.utils";
+import { withLive } from "../../lib/live.utils";
+import { drivePower } from "../../lib/marpower.utils";
 
 /**
- * The thrusters' PCS readings are not in the specs yet (ZERO-2782), so each value reads from its
- * own THRS placeholder field, like the thruster mode in the THRS mimic. Wiring a value means giving
- * it a real source and passing the field it shows to its `SensorValue`. The PCS mode has no demo
- * value: its values are unknown yet.
+ * Each thruster value reads from its own THRS placeholder field, like the thruster mode in the THRS
+ * mimic. The power is live from the thruster's two drives in MarPower, positive while they drive;
+ * the PCS readings aren't served yet (ZERO-2860), so they stay placeholders outside the demo. The
+ * PCS mode has no demo value: its values are unknown yet.
  */
 const modePlaceholder = () => getField(SensorComponentType.Pcs, "thrusters", "placeholder");
 const drivePlaceholder = () =>
@@ -49,7 +52,7 @@ const demoWhileRunning =
     return computed(() => (demoValueOf(mode)?.value === ThrusterMode.Off ? 0 : running.value));
   };
 
-const thrusterSources = (maxPower: number) => {
+const thrusterSources = (maxPower: number, drives: ThrusterDrive[]) => {
   const mode = withDemo(modePlaceholder(), demoState(THRUSTER_MODES));
   return {
     mode,
@@ -57,7 +60,10 @@ const thrusterSources = (maxPower: number) => {
     azimuth: withDemo(drivePlaceholder(), demoAzimuth(mode)), // °, -180 to 180
     pitch: withDemo(drivePlaceholder(), demoNumber(0, 90)), // °
     speed: withDemo(drivePlaceholder(), demoWhileRunning(mode, 50, 300)), // rpm
-    power: withDemo(drivePlaceholder(), demoWhileRunning(mode, 20e3, maxPower)), // W
+    power: withLive(
+      withDemo(drivePlaceholder(), demoWhileRunning(mode, 20e3, maxPower)),
+      drivePower(...drives),
+    ), // W
     torque: withDemo(drivePlaceholder(), demoWhileRunning(mode, 500, 5000)), // Nm
     oilTemperature: withDemo(drivePlaceholder(), demoNumber(10, 60)), // °C
   };
@@ -68,6 +74,14 @@ const thrusterSources = (maxPower: number) => {
  * propulsion control description 9415010.
  */
 export const THRUSTERS = [
-  { thruster: "thrusterFwd", maxPower: 250e3, sources: thrusterSources(250e3) }, // W
-  { thruster: "thrusterAft", maxPower: 400e3, sources: thrusterSources(400e3) }, // W
+  {
+    thruster: "thrusterFwd",
+    maxPower: 250e3, // W
+    sources: thrusterSources(250e3, ["pcsFwdAra1", "pcsFwdAra2"]),
+  },
+  {
+    thruster: "thrusterAft",
+    maxPower: 400e3, // W
+    sources: thrusterSources(400e3, ["pcsAftAra1", "pcsAftAra2"]),
+  },
 ] as const;

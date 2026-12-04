@@ -1,22 +1,34 @@
 import { getField } from "@/modules/thrapp/mimics/providers";
 import { SensorComponentType } from "@/modules/thrapp/types/thrs";
 import { demoNumber, demoState, withDemo } from "../../../lib/demo.utils";
+import { withLive } from "../../../lib/live.utils";
+import {
+  bankChargingState,
+  bankStateOfCharge,
+  type BatteryBank,
+} from "../../../lib/marpower.utils";
 import type { BatteryChargingState } from "../../energy";
 import type { LevelBarScale } from "../../level-bar";
 import type { BatteryBankPlace } from "./battery-bank.types";
 
 /**
- * A battery bank's state of charge (a ratio) and whether it charges. Not served yet (ZERO-2782):
- * each has its own placeholder source with a demo value.
+ * A battery bank's state of charge (a ratio) and whether it charges, live from its packs in
+ * MarPower. Each has its own placeholder source with a demo value.
  */
-const bankSources = () => ({
-  stateOfCharge: withDemo(
-    getField(SensorComponentType.Temperature, "thrusters", "placeholder"),
-    demoNumber(0.15, 0.95),
+const bankSources = (bank: BatteryBank) => ({
+  stateOfCharge: withLive(
+    withDemo(
+      getField(SensorComponentType.Temperature, "thrusters", "placeholder"),
+      demoNumber(0.15, 0.95),
+    ),
+    bankStateOfCharge(bank),
   ),
-  chargingState: withDemo(
-    getField(SensorComponentType.Temperature, "thrusters", "placeholder"),
-    demoState(["charging", "discharging", "idle"]),
+  chargingState: withLive(
+    withDemo(
+      getField(SensorComponentType.Temperature, "thrusters", "placeholder"),
+      demoState(["charging", "discharging", "idle"]),
+    ),
+    bankChargingState(bank),
   ),
 });
 
@@ -25,9 +37,10 @@ const bankSources = () => ({
  * number of 80 kWh battery strings. Each card's top left corner is at `x`, `y`; its connection to
  * the ring at `connection`, pointing towards the ring on the bank's `side`; its dashed `line` from
  * beside the card to the hull, or to the corner of the line of the bank it `joins`, which carries
- * both on to the hull. Unlike the design, bank 41's line starts level with bank 44's, beside its
- * card rather than above it, and the aft banks' lines join the amidships ones' instead of running
- * just beside them.
+ * both on to the hull. Unlike the design, the port amidships bank's line starts level with the
+ * starboard one's, beside its card rather than above it, and the aft banks' lines join the
+ * amidships ones' instead of running just beside them. The numbers follow the yard's documents
+ * rather than the design: 41 and 42 are aft to starboard, 43 and 44 aft to port.
  */
 export const BATTERY_BANKS: readonly BatteryBankPlace[] = [
   {
@@ -43,10 +56,10 @@ export const BATTERY_BANKS: readonly BatteryBankPlace[] = [
       [229.23, 240.98],
       [259.62, 240.98],
     ],
-    ...bankSources(),
+    ...bankSources(45),
   },
   {
-    bank: 41,
+    bank: 44,
     strings: 12,
     side: "port",
     x: 0,
@@ -58,10 +71,10 @@ export const BATTERY_BANKS: readonly BatteryBankPlace[] = [
       [139.71, 681.22],
       [248.94, 681.22],
     ],
-    ...bankSources(),
+    ...bankSources(44),
   },
   {
-    bank: 42,
+    bank: 43,
     strings: 9,
     side: "port",
     x: 0,
@@ -72,8 +85,8 @@ export const BATTERY_BANKS: readonly BatteryBankPlace[] = [
       [139.71, 820.18],
       [139.71, 681.22],
     ],
-    joins: 41,
-    ...bankSources(),
+    joins: 44,
+    ...bankSources(43),
   },
   {
     bank: 46,
@@ -88,10 +101,10 @@ export const BATTERY_BANKS: readonly BatteryBankPlace[] = [
       [363.16, 240.98],
       [332.77, 240.98],
     ],
-    ...bankSources(),
+    ...bankSources(46),
   },
   {
-    bank: 44,
+    bank: 41,
     strings: 12,
     side: "starboard",
     x: 539,
@@ -103,10 +116,10 @@ export const BATTERY_BANKS: readonly BatteryBankPlace[] = [
       [473.88, 681.22],
       [342.3, 681.22],
     ],
-    ...bankSources(),
+    ...bankSources(41),
   },
   {
-    bank: 43,
+    bank: 42,
     strings: 9,
     side: "starboard",
     x: 539,
@@ -117,8 +130,8 @@ export const BATTERY_BANKS: readonly BatteryBankPlace[] = [
       [473.88, 820.18],
       [473.88, 681.22],
     ],
-    joins: 44,
-    ...bankSources(),
+    joins: 41,
+    ...bankSources(42),
   },
 ];
 

@@ -1,7 +1,10 @@
 import { getField } from "@/modules/thrapp/mimics/providers";
 import { SensorComponentType, ThrusterMode } from "@/modules/thrapp/types/thrs";
 import { computed } from "vue";
+import type { ThrusterDrive } from "../../../graphql/queries.types";
 import { withDemo, type DemoValue } from "../../../lib/demo.utils";
+import { withLive } from "../../../lib/live.utils";
+import { driveEnabled } from "../../../lib/marpower.utils";
 import { THRUSTERS } from "../../thrusters";
 import type {
   ShipThrusterPlace,
@@ -43,45 +46,49 @@ const demoRunsWith =
     });
 
 /**
- * Whether an inverter runs. Not served yet (ZERO-2782): each has its own placeholder source, with a
- * demo value that follows its thruster.
+ * Whether an inverter runs, live from its drive's enable in MarPower. Each has its own placeholder
+ * source, with a demo value that follows its thruster.
  */
-const activeSource = (mode: ThrusterModeSource) =>
-  withDemo(getField(SensorComponentType.Pcs, "thrusters", "placeholder"), demoRunsWith(mode));
+const activeSource = (drive: ThrusterDrive, mode: ThrusterModeSource) =>
+  withLive(
+    withDemo(getField(SensorComponentType.Pcs, "thrusters", "placeholder"), demoRunsWith(mode)),
+    driveEnabled(drive),
+  );
 
 /**
  * Each thruster's two DC/AC inverters on the ring, `=13.31-U101/U102` for the bow thruster and
  * `=13.11-U101/U102` for the stern thruster, their top left corners at `x`, `y`. Those to starboard
  * are mirrored.
  */
+// TODO: confirm that U101 is the drive MarPower calls Ara1, and U102 Ara2.
 export const THRUSTER_INVERTERS: readonly ThrusterInverterPlace[] = [
   {
     inverter: "=13.31-U101",
     x: 152,
     y: 240.2,
     side: "port",
-    active: activeSource(fwd.sources.mode),
+    active: activeSource("pcsFwdAra1", fwd.sources.mode),
   },
   {
     inverter: "=13.31-U102",
     x: 401,
     y: 239.2,
     side: "starboard",
-    active: activeSource(fwd.sources.mode),
+    active: activeSource("pcsFwdAra2", fwd.sources.mode),
   },
   {
     inverter: "=13.11-U101",
     x: 152,
     y: 560.67,
     side: "port",
-    active: activeSource(aft.sources.mode),
+    active: activeSource("pcsAftAra1", aft.sources.mode),
   },
   {
     inverter: "=13.11-U102",
     x: 401,
     y: 557.68,
     side: "starboard",
-    active: activeSource(aft.sources.mode),
+    active: activeSource("pcsAftAra2", aft.sources.mode),
   },
 ];
 
