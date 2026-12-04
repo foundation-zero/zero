@@ -29,13 +29,12 @@ from thrs.orchestration.module import Module
 from thrs.orchestration.simulation import Simulation, SimulationUnit
 from thrs.persistence.engine import NoopPersistentEngine
 from thrs.persistence.manager import PersistManager
-from thrs.runtime.descriptions.simulation import SIMULATION_INPUTS
+from thrs.runtime.descriptions.simulation import THRUSTERS_SIMULATION_INPUTS
 from thrs.runtime.runners.control import ControlRunner
 from thrs.runtime.runners.lockstep import LockstepRunner
 from thrs.runtime.runners.simulator import SimulationRunner
 from thrs.simulation.fmu import Fmu
 from thrs.simulation.io_mapping import ThrsModelIoMapping, flatten_model_values
-from thrs.simulation.models.fmu_paths import thrusters_path
 
 
 def _mock_description(control: Mock, alarms: Mock) -> Mock:
@@ -47,67 +46,60 @@ def _mock_description(control: Mock, alarms: Mock) -> Mock:
     return description
 
 
-def test_simulation_test_runner():
-    simulation_inputs = SIMULATION_INPUTS["thrusters"]
+def test_simulation_test_runner(thrusters_fmu: Fmu):
+    simulation_inputs = THRUSTERS_SIMULATION_INPUTS
 
-    with Fmu(thrusters_path) as fmu:
-        simulation = Simulation(
-            ThrustersSensorValues,
-            ThrustersSimulationOutputs,
-            fmu,
-            simulation_inputs,
-            datetime.now(UTC),
-            timedelta(seconds=1),
-        )
+    simulation = Simulation(
+        ThrustersSensorValues,
+        ThrustersSimulationOutputs,
+        thrusters_fmu,
+        simulation_inputs,
+        datetime.now(UTC),
+        timedelta(seconds=1),
+    )
 
-        control = ThrustersControl(ThrustersParameters(), simulation.time)
-        alarms = ThrustersAlarms()
+    control = ThrustersControl(ThrustersParameters(), simulation.time)
+    alarms = ThrustersAlarms()
 
-        io_mapping = ThrsModelIoMapping(
-            ThrustersSensorValues, ThrustersSimulationOutputs
-        )
-        collector = PolarsCollector()
-        runner = SimulationTestRunner(simulation, simulation_inputs, control, alarms)
-        _, _, controller_state = runner.run(20, collector)
-        frame = collector.result()
-        inputs = io_mapping.generate_inputs(
-            ThrustersControlValues.initial(), simulation_inputs
-        )
-        outputs = fmu.tick(
-            inputs,
-            timedelta(seconds=1),
-        )
-        mock_fmu_outputs = io_mapping.construct_outputs(
-            inputs,
-            outputs,
-            ThrustersControlValues.initial(),
-            simulation_inputs,
-            datetime.now(UTC),
-        )[2]
+    io_mapping = ThrsModelIoMapping(ThrustersSensorValues, ThrustersSimulationOutputs)
+    collector = PolarsCollector()
+    runner = SimulationTestRunner(simulation, simulation_inputs, control, alarms)
+    _, _, controller_state = runner.run(20, collector)
+    frame = collector.result()
+    inputs = io_mapping.generate_inputs(
+        ThrustersControlValues.initial(), simulation_inputs
+    )
+    outputs = thrusters_fmu.tick(
+        inputs,
+        timedelta(seconds=1),
+    )
+    mock_fmu_outputs = io_mapping.construct_outputs(
+        inputs,
+        outputs,
+        ThrustersControlValues.initial(),
+        simulation_inputs,
+        datetime.now(UTC),
+    )[2]
 
-        assert frame is not None
-        assert frame["time"][-1] - frame["time"][0] == timedelta(seconds=19)
+    assert frame is not None
+    assert frame["time"][-1] - frame["time"][0] == timedelta(seconds=19)
 
-        all_keys = partial(build_fmu_key_mapping, fmu_only=False)
-        not_in_fmu = {
-            *flatten_model_values(ThrustersSensorValues.initial(), all_keys),
-            *flatten_model_values(ThrustersControlValues.initial(), all_keys),
-            *flatten_controller_state(controller_state),
-            *flatten_model_values(simulation_inputs, all_keys),
-        } - {
-            *flatten_model_values(
-                ThrustersSensorValues.initial(), build_fmu_key_mapping
-            ),
-            *flatten_model_values(
-                ThrustersControlValues.initial(), build_fmu_key_mapping
-            ),
-            *flatten_model_values(simulation_inputs, build_fmu_key_mapping),
-        }
+    all_keys = partial(build_fmu_key_mapping, fmu_only=False)
+    not_in_fmu = {
+        *flatten_model_values(ThrustersSensorValues.initial(), all_keys),
+        *flatten_model_values(ThrustersControlValues.initial(), all_keys),
+        *flatten_controller_state(controller_state),
+        *flatten_model_values(simulation_inputs, all_keys),
+    } - {
+        *flatten_model_values(ThrustersSensorValues.initial(), build_fmu_key_mapping),
+        *flatten_model_values(ThrustersControlValues.initial(), build_fmu_key_mapping),
+        *flatten_model_values(simulation_inputs, build_fmu_key_mapping),
+    }
 
-        assert (
-            set(frame.columns)
-            == set(mock_fmu_outputs.keys()) | {"time", "control_mode"} | not_in_fmu
-        )
+    assert (
+        set(frame.columns)
+        == set(mock_fmu_outputs.keys()) | {"time", "control_mode"} | not_in_fmu
+    )
 
 
 async def test_lockstep_runner_ticks_and_publishes_channels():

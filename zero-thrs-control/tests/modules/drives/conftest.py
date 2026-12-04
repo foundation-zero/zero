@@ -1,4 +1,3 @@
-from collections.abc import Generator
 from datetime import UTC, datetime, timedelta
 
 from pytest import fixture
@@ -26,7 +25,6 @@ from thrs.input_output.definitions.simulation import (
 from thrs.input_output.definitions.system import AmcsMode, AmcsModeStatus
 from thrs.orchestration.simulation import Simulation
 from thrs.simulation.fmu import Fmu
-from thrs.simulation.models.fmu_paths import drives_path
 
 type DrivesSimulation = Simulation[
     DrivesSensorValues,
@@ -110,17 +108,17 @@ def simulation_inputs_shorepower() -> DrivesSimulationInputs:
 
 @fixture
 def simulation(
+    drives_fmu: Fmu,
     simulation_inputs_all_drives_active: DrivesSimulationInputs,
-) -> Generator[DrivesSimulation]:
-    with Fmu(drives_path) as fmu:
-        yield Simulation(
-            DrivesSensorValues,
-            DrivesSimulationOutputs,
-            fmu,
-            simulation_inputs_all_drives_active,
-            datetime.now(UTC),
-            timedelta(seconds=1),
-        )
+) -> DrivesSimulation:
+    return Simulation(
+        DrivesSensorValues,
+        DrivesSimulationOutputs,
+        drives_fmu,
+        simulation_inputs_all_drives_active,
+        datetime.now(UTC),
+        timedelta(seconds=1),
+    )
 
 
 @fixture()

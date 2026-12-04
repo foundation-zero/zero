@@ -1,4 +1,3 @@
-from collections.abc import Generator
 from datetime import UTC, datetime, timedelta
 
 from pytest import fixture
@@ -20,7 +19,6 @@ from thrs.input_output.definitions.simulation import (
 from thrs.input_output.definitions.system import AmcsMode, AmcsModeStatus
 from thrs.orchestration.simulation import Simulation
 from thrs.simulation.fmu import Fmu
-from thrs.simulation.models.fmu_paths import adsorption_path
 
 type AdsorptionSimulation = Simulation[
     AdsorptionSensorValues,
@@ -64,14 +62,13 @@ def control(simulation: AdsorptionSimulation) -> AdsorptionControl:
 
 @fixture
 def simulation(
-    simulation_inputs: AdsorptionSimulationInputs,
-) -> Generator[AdsorptionSimulation]:
-    with Fmu(adsorption_path) as fmu:
-        yield Simulation(
-            AdsorptionSensorValues,
-            AdsorptionSimulationOutputs,
-            fmu,
-            simulation_inputs,
-            datetime.now(UTC),
-            timedelta(seconds=1),
-        )
+    adsorption_fmu: Fmu, simulation_inputs: AdsorptionSimulationInputs
+) -> AdsorptionSimulation:
+    return Simulation(
+        AdsorptionSensorValues,
+        AdsorptionSimulationOutputs,
+        adsorption_fmu,
+        simulation_inputs,
+        datetime.now(UTC),
+        timedelta(seconds=1),
+    )

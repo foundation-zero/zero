@@ -13,12 +13,14 @@ from thrs.simulation.fmu import Fmu
 
 
 def test_valve_movement(
-    fmu: Fmu, control: ThrustersControl, simulation_inputs: ThrustersSimulationInputs
+    thrusters_fmu: Fmu,
+    control: ThrustersControl,
+    simulation_inputs: ThrustersSimulationInputs,
 ):
     simulation = Simulation(
         ThrustersSensorValues,
         ThrustersSimulationOutputs,
-        fmu,
+        thrusters_fmu,
         simulation_inputs,
         datetime.now(UTC),
         timedelta(seconds=45),

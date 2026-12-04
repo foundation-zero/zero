@@ -1,4 +1,5 @@
 import logging
+from collections.abc import Callable
 from dataclasses import dataclass
 from datetime import datetime, timedelta
 from typing import Any
@@ -96,7 +97,7 @@ class Simulation[
 @dataclass
 class SimulationDescription:
     simulation_outputs_cls: type[ThrsValues]
-    fmu: FmuLike
+    fmu_getter: Callable[[], FmuLike]
     simulation_inputs: ThrsValues
 
 

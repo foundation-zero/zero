@@ -1,4 +1,3 @@
-from collections.abc import Generator
 from datetime import UTC, datetime, timedelta
 from unittest.mock import Mock
 
@@ -28,7 +27,6 @@ from thrs.input_output.definitions.system import AmcsMode, AmcsModeStatus
 from thrs.input_output.definitions.units import PcsMode
 from thrs.orchestration.simulation import Simulation
 from thrs.simulation.fmu import Fmu
-from thrs.simulation.models.fmu_paths import thrusters_path
 
 type ThrustersSimulation = Simulation[
     ThrustersSensorValues,
@@ -69,22 +67,16 @@ def control(simulation: ThrustersSimulation, postgres_db: Mock) -> ThrustersCont
 
 @fixture
 def simulation(
-    fmu: Fmu, simulation_inputs: ThrustersSimulationInputs
+    thrusters_fmu: Fmu, simulation_inputs: ThrustersSimulationInputs
 ) -> ThrustersSimulation:
     return Simulation(
         ThrustersSensorValues,
         ThrustersSimulationOutputs,
-        fmu,
+        thrusters_fmu,
         simulation_inputs,
         datetime.now(UTC),
         timedelta(seconds=1),
     )
-
-
-@fixture
-def fmu() -> Generator[Fmu]:
-    with Fmu(thrusters_path) as fmu:
-        yield fmu
 
 
 @fixture

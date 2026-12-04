@@ -22,7 +22,6 @@ from thrs.input_output.definitions.simulation import (
 from thrs.input_output.definitions.system import AmcsMode, AmcsModeStatus
 from thrs.orchestration.simulation import Simulation
 from thrs.simulation.fmu import Fmu
-from thrs.simulation.models.fmu_paths import adsorption_path
 
 
 def test_state_mode_switches(
@@ -208,7 +207,7 @@ def test_waste_recovery(
         )
 
 
-def test_waste_cooling():
+def test_waste_cooling(adsorption_fmu: Fmu):
     simulation_inputs = AdsorptionSimulationInputs(
         adsorption_cooling_supply=TemperatureBoundary(temperature=Stamped.stamp(20.0)),
         adsorption_seawater_supply=Boundary(
@@ -237,33 +236,32 @@ def test_waste_cooling():
         waste_cooling_temperature_setpoint=20,
     )
 
-    with Fmu(adsorption_path) as fmu:
-        simulation = Simulation(
-            AdsorptionSensorValues,
-            AdsorptionSimulationOutputs,
-            fmu,
-            simulation_inputs,
-            datetime.fromtimestamp(0),
-            timedelta(seconds=1),
-        )
-        control = AdsorptionControl(parameters, simulation.time)
+    simulation = Simulation(
+        AdsorptionSensorValues,
+        AdsorptionSimulationOutputs,
+        adsorption_fmu,
+        simulation_inputs,
+        datetime.fromtimestamp(0),
+        timedelta(seconds=1),
+    )
+    control = AdsorptionControl(parameters, simulation.time)
 
-        result = simulation.tick(control.initial()[0])
+    result = simulation.tick(control.initial()[0])
 
-        for _i in range(100):
-            control_values, _ = control.control(result.sensor_values)
-            result = simulation.tick(control_values)
+    for _i in range(100):
+        control_values, _ = control.control(result.sensor_values)
+        result = simulation.tick(control_values)
 
-        assert control.mode == AdsorptionControlMode(mode="cooling")
+    assert control.mode == AdsorptionControlMode(mode="cooling")
 
-        for _i in range(5 * 60):
-            control_values, _ = control.control(result.sensor_values)
-            result = simulation.tick(control_values)
+    for _i in range(5 * 60):
+        control_values, _ = control.control(result.sensor_values)
+        result = simulation.tick(control_values)
 
-            assert (
-                result.sensor_values.adsorption_chiller.temperature_waste_in.value
-                == approx(
-                    control.parameters.waste_cooling_temperature_setpoint,
-                    abs=12,  # Very high margin due to fluctuating temperatures
-                )
+        assert (
+            result.sensor_values.adsorption_chiller.temperature_waste_in.value
+            == approx(
+                control.parameters.waste_cooling_temperature_setpoint,
+                abs=12,  # Very high margin due to fluctuating temperatures
             )
+        )

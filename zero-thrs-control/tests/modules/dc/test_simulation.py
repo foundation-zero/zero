@@ -14,7 +14,6 @@ from thrs.control.modules.dc.io import (
 )
 from thrs.orchestration.simulation import Simulation
 from thrs.simulation.fmu import Fmu
-from thrs.simulation.models.fmu_paths import dc_path
 
 
 @fixture(params=list(simulator_input_field_setters(DcSimulationInputs)))
@@ -31,19 +30,20 @@ def test_simulation_step(control: DcControl, simulation: DcSimulation):
     assert isinstance(result.simulation_outputs, DcSimulationOutputs)
 
 
-def test_dc_simulation_inputs(incorrect_simulation_inputs: DcSimulationInputs):
-    with Fmu(dc_path) as fmu:
-        simulation = Simulation(
-            DcSensorValues,
-            DcSimulationOutputs,
-            fmu,
-            incorrect_simulation_inputs,
-            datetime.now(UTC),
-            timedelta(seconds=1),
-        )
+def test_dc_simulation_inputs(
+    dc_fmu: Fmu, incorrect_simulation_inputs: DcSimulationInputs
+):
+    simulation = Simulation(
+        DcSensorValues,
+        DcSimulationOutputs,
+        dc_fmu,
+        incorrect_simulation_inputs,
+        datetime.now(UTC),
+        timedelta(seconds=1),
+    )
 
-        with pytest.raises(Exception):
-            for _i in range(300):
-                simulation.tick(
-                    DcControlValues.initial(),  # TODO: add actual control values
-                )
+    with pytest.raises(Exception):
+        for _i in range(300):
+            simulation.tick(
+                DcControlValues.initial(),  # TODO: add actual control values
+            )

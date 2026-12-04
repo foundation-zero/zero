@@ -1,4 +1,3 @@
-from collections.abc import Generator
 from datetime import UTC, datetime, timedelta
 
 from pytest import fixture
@@ -25,7 +24,6 @@ from thrs.input_output.definitions.simulation import (
 from thrs.input_output.definitions.system import AmcsMode, AmcsModeStatus
 from thrs.orchestration.simulation import Simulation
 from thrs.simulation.fmu import Fmu
-from thrs.simulation.models.fmu_paths import pvt_path
 
 type PvtSimulation = Simulation[
     PvtSensorValues,
@@ -65,16 +63,15 @@ def control(simulation: PvtSimulation) -> PvtControl:
 
 
 @fixture
-def simulation(simulation_inputs: PvtSimulationInputs) -> Generator[PvtSimulation]:
-    with Fmu(pvt_path) as fmu:
-        yield Simulation(
-            PvtSensorValues,
-            PvtSimulationOutputs,
-            fmu,
-            simulation_inputs,
-            datetime.now(UTC),
-            timedelta(seconds=1),
-        )
+def simulation(pvt_fmu: Fmu, simulation_inputs: PvtSimulationInputs) -> PvtSimulation:
+    return Simulation(
+        PvtSensorValues,
+        PvtSimulationOutputs,
+        pvt_fmu,
+        simulation_inputs,
+        datetime.now(UTC),
+        timedelta(seconds=1),
+    )
 
 
 @fixture
