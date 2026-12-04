@@ -72,6 +72,7 @@ sinks:
     user: "${MQTT_USER}"
     password: "${MQTT_PASSWORD}"
     topic: "{{ %mqtt_topic }}"
+    dangerously_allow_unconfined_template_resolution: true
     encoding:
       codec: json
     # A broker outage must not backpressure atpx_parse, or atpx_raw writes stop
