@@ -10,6 +10,7 @@ export const enum ZeroApps {
   powerTags = "powerTags",
   alarms = "alarms",
   conning = "conning",
+  fiberOptics = "fiberOptics",
 }
 
 const DEFAULT_INCLUDED_APPS: ZeroApps[] = [ZeroApps.loads, ZeroApps.thrs, ZeroApps.domestic];
@@ -24,6 +25,7 @@ const VALID_APPS = new Set<ZeroApps>([
   ZeroApps.powerTags,
   ZeroApps.alarms,
   ZeroApps.conning,
+  ZeroApps.fiberOptics,
 ]);
 
 const envIncludedApps = String(ENV.VITE_INCLUDE_APPS)
