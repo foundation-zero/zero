@@ -106,6 +106,7 @@ implicitly-defined-attribute = "error"
 missing-super-call = "error"
 unreachable = "error"
 unknown-return-type = "error"
+untyped-function-decorator = "error"
 
 [tool.ruff]
 fix = true
