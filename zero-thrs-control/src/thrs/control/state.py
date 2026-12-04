@@ -39,8 +39,11 @@ class ControlState[C: ThrsValues, P: ThrsValues, M: ThrsValues](ThrsValues):
     @override
     @classmethod
     def initial(cls, timestamp: datetime | None = None) -> Self:
-        """The module's controllers at their initial values, stamped at `timestamp`
-        or now, with the default parameters and the defaults above."""
+        """The module's controllers at their initial values.
+
+        Stamped at `timestamp` or now, with the default parameters and the
+        defaults above.
+        """
         stamped_at = timestamp or datetime.now(UTC)
         parameters_cls = cast(
             type[ThrsValues], cls.model_fields["parameters"].annotation

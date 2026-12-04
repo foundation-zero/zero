@@ -243,7 +243,6 @@ def extract_managed_topics(
     topics: list[IOTopic],
 ) -> tuple[list[ManagedTopic], list[IOTopic], list[IOTopic]]:
     """Extract managed topics from the given list of topics."""
-
     other_topics, matched_topics = partition(
         lambda topic: topic.topic.startswith(
             tuple(f"marpower/{system}/" for system in SYSTEMS)

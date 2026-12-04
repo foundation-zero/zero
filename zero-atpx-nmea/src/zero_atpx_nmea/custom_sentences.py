@@ -1,5 +1,6 @@
-"""Custom pynmea2 sentence classes for standard IEC 61162-1 / NMEA 0183
-sentence types that pynmea2 (as of 1.19.0) does not implement.
+"""Custom pynmea2 sentence classes for standard IEC 61162-1 / NMEA 0183 sentence types.
+
+pynmea2 (as of 1.19.0) does not implement them.
 
 Importing this module is enough to register these classes: pynmea2's
 `NMEASentenceType` metaclass auto-registers every `TalkerSentence` subclass

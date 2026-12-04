@@ -196,10 +196,12 @@ class HeatPump(ThrsValues):
         handler: ModelWrapValidatorHandler[Self],
         info: ValidationInfo,
     ) -> Self:
-        """To and from the AMCS means to and from zero-termodinamica's bridge, in
-        its shape: a Command holds plain values, the actuated values come with its
-        readings, stamped once for the whole message. A missing or null value
-        fails validation."""
+        """To and from the AMCS means to and from zero-termodinamica's bridge.
+
+        The values are in its shape: a Command holds plain values, the actuated values
+        come with its readings, stamped once for the whole message. A missing or null
+        value fails validation.
+        """
         if not isinstance(values, dict):
             return handler(values)
 

@@ -35,7 +35,7 @@ async def test_control_end_to_end(
     mqtt_client_send: MqttClient,
     mqtt_client_external: MqttClient,
 ):
-    """Test the Control process end-to-end with MQTT messages"""
+    """Test the Control process end-to-end with MQTT messages."""
     process = Control(mqtt_client=mqtt_client_receive)
     control = asyncio.create_task(await process.run())
 

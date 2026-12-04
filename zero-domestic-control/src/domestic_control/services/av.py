@@ -57,14 +57,14 @@ def lookup_pdu_switch(room_id: str) -> tuple[str, int]:
 
 
 class PortState(BaseModel):
-    """Port state of a Gude PDU"""
+    """Port state of a Gude PDU."""
 
     port: int
     state: Literal[0, 1]
 
 
 class Telemetry(BaseModel):
-    """Telemetry from a Gude PDU"""
+    """Telemetry from a Gude PDU."""
 
     timestamp: Annotated[
         int,
@@ -86,7 +86,7 @@ PDU_REGEX = re.compile(r"de/gudesystems/epc/([^/]+)/device/telemetry")
 
 
 class Gude:
-    """Domain representation of the Gude PDU MQTT interface"""
+    """Domain representation of the Gude PDU MQTT interface."""
 
     def __init__(self, mqtt_client: MqttClient) -> None:
         self._mqtt_client = mqtt_client
@@ -117,7 +117,7 @@ class Gude:
 
 
 class Av:
-    """AV switching control"""
+    """AV switching control."""
 
     def __init__(self, gude: Gude, data: Sink) -> None:
         self._gude = gude
@@ -140,7 +140,7 @@ class Av:
 
 
 class AvControl:
-    """AV control which collects and forwards the PDU telemetry to MQTT"""
+    """AV control which collects and forwards the PDU telemetry to MQTT."""
 
     def __init__(self, gude: Gude, data: Sink) -> None:
         self._gude = gude

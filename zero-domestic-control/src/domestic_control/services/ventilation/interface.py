@@ -12,7 +12,7 @@ from .constants import (
 
 
 class VentilationInterface(ModbusRoomInterface):
-    """Interface to the ventilation system via Modbus"""
+    """Interface to the ventilation system via Modbus."""
 
     def __init__(self, client: ModbusClient) -> None:
         super().__init__(client, ROOM_INDICES)
@@ -35,7 +35,7 @@ class VentilationInterface(ModbusRoomInterface):
 
 
 class Ventilation:
-    """Interface to the ventilation control"""
+    """Interface to the ventilation control."""
 
     def __init__(self, control: ControlSend) -> None:
         self._control = control

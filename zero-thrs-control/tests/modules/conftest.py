@@ -35,9 +35,7 @@ def compare_modelica_names(
     simulation_inputs: type[ThrsValues],
     simulation_outputs: type[ThrsValues],
 ):
-    """
-    Compare the Modelica names in the Python code with the Modelica names in the Google Sheet.
-    """
+    """Compare the Modelica names in the Python code with the Modelica names in the Google Sheet."""
     sheet = read_sheet()
 
     if isinstance(module_name, str):

@@ -16,7 +16,7 @@ from .constants import (
 
 
 class AcInterface(ModbusRoomInterface):
-    """Interface to the Termodinamica AC system"""
+    """Interface to the Termodinamica AC system."""
 
     def __init__(self, client: ModbusClient) -> None:
         super().__init__(client, ROOM_INDICES)
@@ -50,7 +50,7 @@ class AcInterface(ModbusRoomInterface):
 
 
 class Ac:
-    """Interface to the AC control"""
+    """Interface to the AC control."""
 
     def __init__(self, control: ControlSend) -> None:
         self._control = control

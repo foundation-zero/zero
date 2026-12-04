@@ -256,8 +256,7 @@ class HeatTransferDevice(ThrsValues):
         temperature_return_source: str,
         heat_transfer_conversion: float,
     ) -> HeatTransferDevice:
-        """
-        Calculate heat transfer device for seawater exchangers where a mix valve determines the ratio that actually passed the heat exchanger.
+        """Calculate heat transfer device for seawater exchangers where a mix valve determines the ratio that actually passed the heat exchanger.
 
         Because the mix valve that is in between the sensors we don't know most values
         """
@@ -364,6 +363,8 @@ def weighted_combined_measurement[
           valve or flow.
         default_if_zero_weight: value to return if total valve position weight
           is 0 (or empty).
+        negative_weights_allowed: whether negative weights count; if not, a
+          negative weight returns `default_if_zero_weight`.
 
     Returns:
         The weighted combined measurement as a Stamped[float].
@@ -595,9 +596,11 @@ class Heatpump(ThrsValues):
     def _read_termodinamica(
         cls, values: Any, handler: ModelWrapValidatorHandler[Self]
     ) -> Self:
-        """Read from zero-termodinamica's bridge, in its shape: plain values,
-        stamped once for the whole message. A missing or null value fails
-        validation."""
+        """Read from zero-termodinamica's bridge, in its shape.
+
+        Its values are plain, stamped once for the whole message. A missing or null
+        value fails validation.
+        """
         if not isinstance(values, dict) or "TimeStamp" not in values:
             return handler(values)
 

@@ -16,7 +16,7 @@ from thrs.input_output.definitions.wire_context import is_set
 
 
 class ThrsValues(BaseModel):
-    """ThrsValues provides the conversion between the camel case in MQTT messages to Python underscores"""
+    """ThrsValues provides the conversion between the camel case in MQTT messages to Python underscores."""
 
     model_config = ConfigDict(
         alias_generator=to_pascal,
@@ -67,7 +67,7 @@ class ThrsValues(BaseModel):
 
 
 def _stamped_schema(schema: dict[str, Any]) -> None:
-    """A stamped value's JSON Schema, as the Spec describes it:
+    """A stamped value's JSON Schema, as the Spec describes it.
 
     - `TimeStamp` is not required, as a client's write may leave it out (see
       `Stamped._stamp_on_arrival`);
@@ -92,8 +92,10 @@ class Stamped[T](ThrsValues):
     @model_validator(mode="before")
     @classmethod
     def _stamp_on_arrival(cls, data: Any, info: ValidationInfo) -> Any:
-        """A client's write without a `TimeStamp` is stamped when it arrives;
-        everywhere else a value must carry its own."""
+        """A client's write without a `TimeStamp` is stamped when it arrives.
+
+        Everywhere else a value must carry its own.
+        """
         if (
             is_set(info.context)
             and isinstance(data, dict)
@@ -169,8 +171,11 @@ def initial_component(component: Any, stamped_at: datetime) -> Any:
 
 
 def initial_field(field: FieldInfo, stamped_at: datetime) -> Any:
-    """A field at its initial value: its `initial_value` override, stamped, else the
-    initial value of its component."""
+    """A field at its initial value.
+
+    That is its `initial_value` override, stamped, else the initial value of
+    its component.
+    """
     if isinstance(field.json_schema_extra, dict):
         override = field.json_schema_extra.get("initial_value")
         if override is not None:
@@ -227,9 +232,11 @@ type ComponentType = BaseComponentType | SpecialComponentType | None
 
 
 class TopicOverride(BaseModel):
-    """Where a component's topic differs from the module's; a part left None keeps
-    the module's. `command_suffix` replaces the suffix of the topics that have one,
-    the Commands."""
+    """Where a component's topic differs from the module's.
+
+    A part left None keeps the module's. `command_suffix` replaces the suffix of the
+    topics that have one, the Commands.
+    """
 
     prefix: str | None = None
     path: str | None = None
