@@ -75,13 +75,16 @@ implicitly-defined-attribute = "error"
 missing-super-call = "error"
 unreachable = "error"
 unknown-return-type = "error"
+untyped-function-decorator = "error"
 
-# marimo writes the notebook's cell signatures itself on every save.
+# marimo writes the notebook's cell signatures itself on every save, and its mo.cache
+# decorator is untyped.
 [[tool.pyrefly.sub-config]]
 matches = "notebooks/energy_report.py"
 
 [tool.pyrefly.sub-config.errors]
 implicit-any-parameter = "ignore"
+untyped-function-decorator = "ignore"
 
 [tool.uv]
 default-groups = ["dev", "test"]
