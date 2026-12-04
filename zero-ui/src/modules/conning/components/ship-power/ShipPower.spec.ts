@@ -20,21 +20,31 @@ const mountInSpace = (width: number, height: number) => {
   return mount(() => h(ShipPower, () => h("span", "content")));
 };
 
+/** jsdom rounds a transform to six significant digits and leaves out a zero y offset. */
+const TRANSFORM = /^translate\((-?[\d.]+)px(?:, (-?[\d.]+)px)?\) scale\((-?[\d.]+)\)$/;
+
+const translateAndScale = (style: CSSStyleDeclaration) => {
+  expect(style.transform).toMatch(TRANSFORM);
+  const [, x, y = "0", scale] = TRANSFORM.exec(style.transform)!;
+  return { x: Number(x), y: Number(y), scale: Number(scale) };
+};
+
 describe("ShipPower", () => {
   test("lays the widget out at the design's size and scales it to fit the space, centred", () => {
     const scale = 976 / SHIP_POWER.height;
     const style = mountInSpace(828, 976).get("span").element.parentElement!.style;
 
     expect([style.width, style.height]).toEqual(["591px", "996px"]);
-    expect(style.transform).toBe(
-      `translate(${(828 - SHIP_POWER.width * scale) / 2}px, 0px) scale(${scale})`,
-    );
+    const transform = translateAndScale(style);
+    expect(transform.x).toBeCloseTo((828 - SHIP_POWER.width * scale) / 2, 2);
+    expect(transform.y).toBe(0);
+    expect(transform.scale).toBeCloseTo(scale, 4);
   });
 
   test("centres the widget vertically in a narrow space", () => {
     const style = mountInSpace(295.5, 2000).get("span").element.parentElement!.style;
 
-    expect(style.transform).toBe(`translate(0px, ${(2000 - 498) / 2}px) scale(0.5)`);
+    expect(translateAndScale(style)).toEqual({ x: 0, y: (2000 - 498) / 2, scale: 0.5 });
   });
 
   test("hides the widget in a space without size, without overflowing it", () => {

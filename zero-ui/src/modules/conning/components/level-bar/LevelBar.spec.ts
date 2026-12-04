@@ -35,12 +35,21 @@ describe("LevelBar", () => {
 
     expect([fillOf("vertical").bottom, fillOf("vertical").height]).toEqual([
       "calc(0% + 0px)",
-      "calc(26% - 0px)",
+      "calc(26% + 0px)",
     ]);
     expect([fillOf("horizontal").left, fillOf("horizontal").width]).toEqual([
       "calc(0% + 0px)",
-      "calc(26% - 0px)",
+      "calc(26% + 0px)",
     ]);
+  });
+
+  test("leaves a gap between the reserve and the fill", () => {
+    const fill = (
+      mount(LevelBar, { props: { level: 0.5, reserve: 0.25 } }).findAll("div")[2]
+        .element as HTMLElement
+    ).style;
+
+    expect([fill.left, fill.width]).toEqual(["calc(25% + 2px)", "calc(25% - 2px)"]);
   });
 
   test("slides a sheen over the fill while charging or discharging, and none while idle", () => {
