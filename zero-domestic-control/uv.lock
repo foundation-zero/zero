@@ -599,7 +599,7 @@ dev = [
 ]
 test = [
     { name = "httpx", specifier = ">=0.29,<0.30" },
-    { name = "pytest", specifier = ">=9.1.1,<10" },
+    { name = "pytest", specifier = "~=9.2.0" },
     { name = "pytest-asyncio", specifier = ">=1.5,<1.6" },
     { name = "pytest-cov", specifier = ">=7.1.0,<8" },
     { name = "pytest-env", specifier = ">=1.1.5,<2" },

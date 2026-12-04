@@ -44,7 +44,7 @@ dev = [
     "pypdfium2>=5.14,<6",
 ]
 test = [
-    "pytest>=9.1.1,<10",
+    "pytest~=9.2.0",
     "pytest-asyncio>=1.5,<1.6",
     "pytest-env>=1.1.5,<2",
     "httpx>=0.29,<0.30",

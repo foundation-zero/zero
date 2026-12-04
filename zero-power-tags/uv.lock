@@ -550,7 +550,7 @@ dev = [
     { name = "ruff", specifier = ">=0.17.2,<0.18" },
 ]
 test = [
-    { name = "pytest", specifier = ">=9.1.1,<10" },
+    { name = "pytest", specifier = "~=9.2.0" },
     { name = "pytest-asyncio", specifier = ">=1.1.0,<2" },
     { name = "pytest-cov", specifier = ">=7.1.0,<8" },
 ]
@@ -597,7 +597,7 @@ dev = [
     { name = "zero-modbus-bridge", extras = ["tui"], editable = "../packages/py/zero-modbus-bridge" },
 ]
 test = [
-    { name = "pytest", specifier = ">=9.1.1,<10" },
+    { name = "pytest", specifier = "~=9.2.0" },
     { name = "pytest-asyncio", specifier = ">=1.1.0,<2" },
     { name = "pytest-cov", specifier = ">=7.1.0,<8" },
 ]

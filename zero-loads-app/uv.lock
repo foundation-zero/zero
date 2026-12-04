@@ -740,7 +740,7 @@ dev = [
     { name = "ruff", specifier = ">=0.9.5,<1.0.0" },
 ]
 test = [
-    { name = "pytest", specifier = ">=9.1.1,<9.2.0" },
+    { name = "pytest", specifier = "~=9.2.0" },
     { name = "pytest-asyncio", specifier = ">=1.5.0,<1.6.0" },
     { name = "pytest-cov", specifier = ">=7.1.0,<8" },
     { name = "pytest-mock", specifier = ">=3.14.0,<4.0.0" },
@@ -1436,7 +1436,7 @@ test = [
     { name = "asgi-lifespan", specifier = ">=2.1.0,<3.0.0" },
     { name = "factory-boy", specifier = ">=3.3.3,<4" },
     { name = "httpx", specifier = ">=0.29,<0.30" },
-    { name = "pytest", specifier = ">=9.1.1,<10" },
+    { name = "pytest", specifier = "~=9.2.0" },
     { name = "pytest-asyncio", specifier = ">=1.5,<1.6" },
     { name = "pytest-cov", specifier = ">=7.1.0,<8" },
     { name = "pytest-env", specifier = ">=1.1.5,<2" },
