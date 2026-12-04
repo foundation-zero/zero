@@ -1,4 +1,3 @@
-import asyncio
 import os
 import socket
 from collections.abc import AsyncGenerator, Generator
@@ -34,27 +33,6 @@ def settings():
     os.environ["MQTT_CONTROLLER_TOPIC_SUFFIX"] = "set"
     os.environ["MQTT_SIMULATOR_TOPIC_SUFFIX"] = "set"
     return Config()
-
-
-@pytest.fixture(scope="session", autouse=True)
-def ensure_default_event_loop():
-    loop = asyncio.new_event_loop()
-    asyncio.set_event_loop(loop)
-    try:
-        yield
-    finally:
-        loop.close()
-        asyncio.set_event_loop(None)
-
-
-@pytest.fixture(autouse=True)
-def ensure_event_loop_per_test():
-    """Ensure sync tests also have a current default loop on Python 3.12+."""
-    try:
-        asyncio.get_event_loop()
-    except RuntimeError:
-        loop = asyncio.new_event_loop()
-        asyncio.set_event_loop(loop)
 
 
 @pytest.fixture
