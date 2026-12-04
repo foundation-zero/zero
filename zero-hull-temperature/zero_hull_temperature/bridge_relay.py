@@ -62,7 +62,7 @@ class RelaySwitchingBridge(ModbusBridge):
         broker: MQTTBroker,
         activate_topic: str = TOPIC,
         activate_json_path: str = PATH,
-    ) -> "RelaySwitchingBridge":
+    ) -> RelaySwitchingBridge:
         topics: list[ModbusTopic[HullTemperaturesModel]] = [HULL_TEMPERATURE_TOPIC]
         return RelaySwitchingBridge(
             ModbusReader(modbus_settings.modbus_client(), topics),

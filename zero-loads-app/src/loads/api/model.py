@@ -1,7 +1,8 @@
 import logging
 from collections import defaultdict
+from collections.abc import Sequence
 from itertools import combinations
-from typing import Literal, Sequence
+from typing import Literal
 
 from sqlalchemy import Column, Subquery, cast, literal, or_, select, text
 from sqlalchemy.dialects.postgresql import ARRAY, TEXT, insert
@@ -337,9 +338,8 @@ def get_variables(ids: Sequence[str]) -> list[VariableType]:
             )
             for var in variables
         ]
-    else:
-        logger.info(f"No variables found for ids: {ids}")
-        return []
+    logger.info(f"No variables found for ids: {ids}")
+    return []
 
 
 async def get_sails(ids: Sequence[str] | None, session: AsyncSession) -> list[SailType]:
@@ -361,9 +361,8 @@ async def get_sails(ids: Sequence[str] | None, session: AsyncSession) -> list[Sa
             )
             for sail in sails
         ]
-    else:
-        logger.info(f"No sails found for ids: {ids}")
-        return []
+    logger.info(f"No sails found for ids: {ids}")
+    return []
 
 
 def get_alarms(ids: Sequence[str]) -> list[AlarmType]:
@@ -379,9 +378,8 @@ def get_alarms(ids: Sequence[str]) -> list[AlarmType]:
             )
             for alarm in alarms
         ]
-    else:
-        logger.info(f"No alarms found for ids: {ids}")
-        return []
+    logger.info(f"No alarms found for ids: {ids}")
+    return []
 
 
 def create_sail_set_subq(sailset: Sequence[str]) -> ScalarSelect[int]:

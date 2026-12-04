@@ -90,6 +90,8 @@ def test_check_fields_warns_on_a_shared_name(caplog: pytest.LogCaptureFixture):
         )
 
     assert caplog.messages == [
-        "Field ids 1280, 5376 share the name heading_degt; "
-        "its channel carries whichever of them atprocessor_0 sends"
+        (
+            "Field ids 1280, 5376 share the name heading_degt; "
+            "its channel carries whichever of them atprocessor_0 sends"
+        )
     ]

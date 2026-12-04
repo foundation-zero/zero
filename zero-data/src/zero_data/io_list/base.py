@@ -14,11 +14,8 @@ class ReaderBase(ABC):
     def convert_value(val: object):
         if val is None:
             return None
-        elif isinstance(val, str):
+        if isinstance(val, str):
             return val
-        elif (
-            isinstance(val, (int, float, Decimal)) and isfinite(val) and int(val) == val
-        ):
+        if isinstance(val, (int, float, Decimal)) and isfinite(val) and int(val) == val:
             return str(int(val))
-        else:
-            return str(val)
+        return str(val)

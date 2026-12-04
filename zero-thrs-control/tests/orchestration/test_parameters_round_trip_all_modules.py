@@ -99,7 +99,7 @@ def _changed_from_defaults(parameters_cls: type[ThrsValues]):
     return parameters_cls.model_validate(values)
 
 
-@pytest.mark.parametrize("name,description", ALL_MODULE_DESCRIPTIONS.items())
+@pytest.mark.parametrize(("name", "description"), ALL_MODULE_DESCRIPTIONS.items())
 async def test_changed_parameter_is_stored_and_restored(
     settings: Config, name: str, description: ModuleDescription[Any, Any, Any, Any, Any]
 ):

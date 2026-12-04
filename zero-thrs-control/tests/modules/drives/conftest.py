@@ -121,7 +121,7 @@ def simulation(
     )
 
 
-@fixture()
+@fixture
 def control(simulation: DrivesSimulation) -> DrivesControl:
     return DrivesControl(DrivesParameters(), simulation.time)
 
@@ -131,7 +131,7 @@ def alarms() -> DrivesAlarms:
     return DrivesAlarms()
 
 
-@fixture()
+@fixture
 def runner(
     control: DrivesControl,
     simulation: DrivesSimulation,

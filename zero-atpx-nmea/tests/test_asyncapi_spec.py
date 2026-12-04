@@ -54,7 +54,8 @@ class TestSpecTopLevel:
 
     def test_info_version_is_string(self, spec: dict[str, Any]) -> None:
         version = spec["info"]["version"]
-        assert isinstance(version, str) and len(version) > 0
+        assert isinstance(version, str)
+        assert len(version) > 0
 
     def test_info_description_mentions_broker_roles(self, spec: dict[str, Any]) -> None:
         desc = spec["info"]["description"]

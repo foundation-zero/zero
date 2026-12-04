@@ -28,7 +28,7 @@ _SOURCES = [
 class AtpxGenerator(BaseGenerator):
     def __init__(
         self,
-        interval: int | float,
+        interval: float,
         mqtt_config: MQTTConfig,
         field_ids: list[int],
         topic_prefix: str = "atpx",

@@ -98,8 +98,6 @@ class MarpowerVectorGenerator:
                     "grouped_topics = [\n",
                     ",\n".join(f'  "{topic}"' for topic in all_grouped_topic),
                     "\n]\n\n",
-                )
-                + (
                     f"managed_tables = {str(mapping_adapter.dump_json(mapping, indent=2), 'utf-8')}\n",
                 )
             )

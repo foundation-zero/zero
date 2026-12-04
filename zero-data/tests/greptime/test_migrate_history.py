@@ -535,10 +535,14 @@ def test_check_finds_rows_and_values_that_differ(
 
     assert findings == [
         f"{SOUNDER} {NEW_SOUNDER} 2026-08-08: 3 old rows, 2 new rows",
-        f"{SOUNDER} {NEW_SOUNDER} alarm__value: count, min, max (7, False, True) old, "
-        "(6, False, True) new",
-        f"{SOUNDER} {NEW_SOUNDER} level__value: count, min, max (7, 3, 99) old, "
-        "(6, 3, 8) new",
+        (
+            f"{SOUNDER} {NEW_SOUNDER} alarm__value: count, min, max (7, False, True) old, "
+            "(6, False, True) new"
+        ),
+        (
+            f"{SOUNDER} {NEW_SOUNDER} level__value: count, min, max (7, 3, 99) old, "
+            "(6, 3, 8) new"
+        ),
     ]
 
 
@@ -695,17 +699,15 @@ def test_a_failed_run_releases_the_lock_and_unlock_clears_one_left_behind(
     tables: GreptimeQueries, greptime: Greptime
 ) -> None:
     foreign_rows(tables, [1])
-    with pytest.raises(MigrationFailed, match="holds 3 rows"):
-        with lock(greptime):
-            migrate(greptime)
+    with pytest.raises(MigrationFailed, match="holds 3 rows"), lock(greptime):
+        migrate(greptime)
     assert LOCK_TABLE not in greptime.tables()
 
     tables.execute(
         f'CREATE TABLE "{LOCK_TABLE}" ("started" TIMESTAMP(3) TIME INDEX, "host" STRING)'
     )
-    with pytest.raises(MigrationFailed, match="--unlock"):
-        with lock(greptime):
-            pass
+    with pytest.raises(MigrationFailed, match="--unlock"), lock(greptime):
+        pass
     with lock(greptime, unlock=True):
         pass
     assert LOCK_TABLE not in greptime.tables()

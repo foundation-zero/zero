@@ -18,7 +18,9 @@ class SessionManager:
         self._engine: AsyncEngine | None = None
         self._sessionmaker: async_sessionmaker[AsyncSession] | None = None
 
-    def initialize(self, host: str, engine_kwargs: dict[str, Any] = {}):
+    def initialize(self, host: str, engine_kwargs: dict[str, Any] | None = None):
+        if engine_kwargs is None:
+            engine_kwargs = {}
         if self._engine is not None:
             raise Exception("SessionManager already initialized")
         self._engine = create_async_engine(host, **engine_kwargs)

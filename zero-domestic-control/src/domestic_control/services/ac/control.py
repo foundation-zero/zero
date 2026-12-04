@@ -1,8 +1,9 @@
 import asyncio
 import logging
 from asyncio import TaskGroup, sleep
+from collections.abc import Callable, Coroutine, Generator
 from functools import partial
-from typing import Callable, Coroutine, Generator, assert_never
+from typing import assert_never
 
 from domestic_control.messages import (
     AirConditioning,
@@ -63,7 +64,7 @@ class AcControl:
                 actual_humidity=None,
                 humidity_setpoint=None,
             )
-            for id in ROOM_INDICES.keys()
+            for id in ROOM_INDICES
         }
         self._data_collection = data_collection
         self._termodinamica = termodinamica
@@ -90,7 +91,7 @@ class AcControl:
                 ),
                 (self._termodinamica.read_room_humidity, ActualHumidity),
             ]:
-                for room_id in ROOM_INDICES.keys():
+                for room_id in ROOM_INDICES:
                     yield partial(_read_data, op, room_id, property)
 
     async def _receive_control_messages(self):

@@ -50,7 +50,7 @@ def normalize_panel(sheet_name: str) -> str:
 def load_patches(patches_path: Path | None) -> dict[str, dict[str, object]]:
     if patches_path is None or not patches_path.exists():
         return {}
-    with open(patches_path, "r", encoding="utf-8") as f:
+    with open(patches_path, encoding="utf-8") as f:
         return json.loads(f.read())
 
 
@@ -177,7 +177,7 @@ def _process_excel_file(
         print(f"Warning: no sheets in {xlsx_path.name}", file=sys.stderr)
         return None
 
-    sheet_name = list(sheets.keys())[0]
+    sheet_name = next(iter(sheets.keys()))
     df = sheets[sheet_name]
     panel = normalize_panel(sheet_name)
 

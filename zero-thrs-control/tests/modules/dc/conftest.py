@@ -102,7 +102,7 @@ def simulation_inputs() -> DcSimulationInputs:
     )
 
 
-@fixture()
+@fixture
 def control(simulation: DcSimulation) -> DcControl:
     return DcControl(DcParameters(), simulation.time)
 
@@ -112,7 +112,7 @@ def alarms() -> DcAlarms:
     return DcAlarms()
 
 
-@fixture()
+@fixture
 def runner(
     control: DcControl,
     simulation: DcSimulation,

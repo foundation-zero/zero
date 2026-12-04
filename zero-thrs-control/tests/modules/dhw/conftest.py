@@ -132,7 +132,7 @@ def parameters() -> DhwParameters:
     )
 
 
-@fixture()
+@fixture
 def runner(
     control: DhwControl,
     simulation: DhwSimulation,
