@@ -30,7 +30,11 @@ export const atpxValue =
   (data) =>
     data?.atpx?.processed?.[field]?.atprocessor0?.value;
 
-/** The Conning display's data, read at once and then every second. */
+/**
+ * The Conning display's data, read at once and then every second. A failed read keeps the last
+ * data, so a dropped request doesn't blank the display; a value that stops coming in still turns
+ * unknown once its topic's TTL runs out.
+ */
 export function useConningData(): ShallowRef<QueryConningData | undefined> {
   const data = shallowRef<QueryConningData>();
   // A tick while a read is still running is skipped, so a late answer can't replace a newer one.
@@ -47,7 +51,7 @@ export function useConningData(): ShallowRef<QueryConningData | undefined> {
       )
       .toPromise()
       .finally(() => (reading = false));
-    data.value = result.data;
+    if (result.data) data.value = result.data;
   };
 
   useIntervalFn(refresh, REFRESH_INTERVAL, { immediateCallback: true });
