@@ -1,7 +1,8 @@
 from collections.abc import Callable
 from dataclasses import dataclass
 from datetime import UTC, datetime
-from typing import Annotated, Any, Literal, Self, cast, override
+from types import NoneType, UnionType
+from typing import Annotated, Any, Literal, Self, cast, get_args, override
 
 from pydantic import BaseModel, ConfigDict, Field, ValidationInfo, model_validator
 from pydantic.alias_generators import to_pascal
@@ -161,6 +162,9 @@ def initial_component(component: Any, stamped_at: datetime) -> Any:
                     for field_name, field in component.model_fields.items()
                 }
             )
+    if isinstance(component, UnionType) and NoneType in get_args(component):
+        # An optional component, such as a device that may not be read yet
+        return None
     return zero_for_unit(unit_for_annotation(component))
 
 
@@ -222,11 +226,21 @@ type SpecialComponentType = Literal["valve"]
 type ComponentType = BaseComponentType | SpecialComponentType | None
 
 
+class TopicOverride(BaseModel):
+    """Where a component's topic differs from the module's; a part left None keeps
+    the module's. `command_suffix` replaces the suffix of the topics that have one,
+    the Commands."""
+
+    prefix: str | None = None
+    path: str | None = None
+    command_suffix: str | None = None
+
+
 class BaseMeta(BaseModel):
     component_type: BaseComponentType | None = None
     yard_tag: str = ""
     included_in_fmu: bool = True
-    topic_override: str | None = None
+    topic_override: TopicOverride | None = None
 
 
 class ValveMeta(BaseMeta):
@@ -253,11 +267,13 @@ def valve_meta(**kwargs: Any):
     return Field(json_schema_extra=computed_meta(**kwargs))
 
 
-def get_topic(field: FieldInfo | ComputedFieldInfo) -> str | None:
+def get_topic_override(field: FieldInfo | ComputedFieldInfo) -> TopicOverride:
     if not field.json_schema_extra or not isinstance(field.json_schema_extra, dict):
-        return None
+        return TopicOverride()
 
-    return field.json_schema_extra.get("topic_override")  # pyrefly: ignore[bad-return]
+    return TopicOverride.model_validate(
+        field.json_schema_extra.get("topic_override") or {}
+    )
 
 
 def get_component_type(

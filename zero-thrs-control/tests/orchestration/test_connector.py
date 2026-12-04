@@ -18,6 +18,7 @@ from thrs.input_output.base import (
     CombinedValues,
     Stamped,
     ThrsValues,
+    TopicOverride,
     component_meta,
     computed_meta,
 )
@@ -46,16 +47,29 @@ from thrs.orchestration.module import ModuleDescription
 class ValuesWithTopics(ThrsValues):
     go_with_the: FlowSensor
     go_with_the_topic: Annotated[
-        FlowSensor, component_meta(topic_override="flow-topic")
+        FlowSensor, component_meta(topic_override=TopicOverride(path="flow-topic"))
     ]
 
-    @computed_field(json_schema_extra=computed_meta(topic_override="flow-delta"))
+    @computed_field(
+        json_schema_extra=computed_meta(topic_override=TopicOverride(path="flow-delta"))
+    )
     @property
     def flow_delta(self) -> TemperatureDelta:
         return TemperatureDelta.from_temperature_sensors(
             temperature_supply=self.go_with_the.temperature,
             temperature_return=self.go_with_the_topic.temperature,
         )
+
+
+class ValuesWithOwnDevice(ThrsValues):
+    flow: Annotated[
+        FlowSensor,
+        component_meta(
+            topic_override=TopicOverride(
+                prefix="device", path="flow", command_suffix="set"
+            )
+        ),
+    ]
 
 
 class ValuesWithOptional(ThrsValues):
@@ -171,6 +185,13 @@ class TestPartialMqttMapping:
             "base/module/go-with-the",
             "base/flow-topic",
         }
+
+    def test_override_prefix_and_command_suffix(self):
+        values = PartialMqttMapping(ValuesWithOwnDevice, "base", "module")
+        commands = PartialMqttMapping(ValuesWithOwnDevice, "base", "module", "Command")
+
+        assert values.receive_topics() == {"device/flow"}
+        assert commands.receive_topics() == {"device/flow/set"}
 
     def test_builder(self):
         mapping = PartialMqttMapping(SimpleInOut, "base", "module")

@@ -38,6 +38,9 @@ BOOSTING_SOURCES: tuple[BoostingSource, ...] = (
     "boosting_high_temperature",
     "boosting_heatpump",
 )
+# zero-termodinamica's bridge reads the heat pump every 10 s: after three missed
+# reads the heat pump counts as unavailable.
+HEATPUMP_READING_MAX_AGE = timedelta(seconds=30)
 
 
 class Tank:
@@ -539,8 +542,13 @@ class _DhwStateMachine(StateChart["DhwControl"]):
         boosting_high_temperature.from_(
             idle, boosting_heatpump, cond="_ht_boosting_available"
         )
+        # Only starting waits for a recent reading: leaving because the bridge went
+        # quiet would stop the water pump while the heat pump, out of its reach,
+        # may still run.
         | boosting_heatpump.from_(
-            idle, boosting_high_temperature, cond="_heatpump_boosting_available"
+            idle,
+            boosting_high_temperature,
+            cond="_heatpump_available and _heatpump_boosting_available",
         )
         | idle.from_(boosting_heatpump, cond="not _heatpump_boosting_available")
         | idle.from_(boosting_high_temperature, cond="not _ht_boosting_available")
@@ -705,6 +713,13 @@ class DhwControl(
             self._tanks_controller.boost_candidate("boosting_heatpump") is not None
             and self._parameters.heatpump_boosting_enabled
             and not self._ht_boosting_available(sensor_values)
+        )
+
+    def _heatpump_available(self, sensor_values: DhwSensorValues) -> bool:
+        heatpump = sensor_values.dhw_heatpump
+        return (
+            heatpump is not None
+            and self._time() - heatpump.on.timestamp <= HEATPUMP_READING_MAX_AGE
         )
 
     @property

@@ -14,7 +14,7 @@ from pydantic import TypeAdapter
 from pydantic.fields import ComputedFieldInfo, FieldInfo
 
 from thrs.control.state import AutomationMode
-from thrs.input_output.base import CombinedValues, ThrsValues, get_topic
+from thrs.input_output.base import CombinedValues, ThrsValues, get_topic_override
 from thrs.input_output.definitions.wire_context import (
     AMCS_RECEIVE_CONTEXT,
     AMCS_WRITE_CONTEXT,
@@ -110,7 +110,7 @@ class PartialMqttMapping[M: ThrsValues](MqttMapping[M]):
         self._cls = message_type
         self._topic_prefix = topic_prefix
         self._module_prefix = module_name
-        self._topic_suffix_str = f"/{topic_suffix}" if topic_suffix else ""
+        self._topic_suffix = topic_suffix
         self._only_computed_fields = only_computed_fields
         self._context = context
         self._subscribe_topics = {
@@ -155,7 +155,14 @@ class PartialMqttMapping[M: ThrsValues](MqttMapping[M]):
         }
 
     def _topic(self, key: str, field: FieldInfo | ComputedFieldInfo) -> str:
-        return f"{self._topic_prefix}/{(get_topic(field) or f'{self._module_prefix}/{hyphenize(key)}')}{self._topic_suffix_str}"
+        override = get_topic_override(field)
+        prefix = override.prefix or self._topic_prefix
+        path = override.path or f"{self._module_prefix}/{hyphenize(key)}"
+        suffix = self._topic_suffix
+        if suffix and override.command_suffix:
+            suffix = override.command_suffix
+        topic = f"{prefix}/{path}"
+        return f"{topic}/{suffix}" if suffix else topic
 
     def subscribe_topics(self) -> set[str]:
         return set(self._subscribe_topics.keys())
@@ -498,7 +505,7 @@ class SimulationChannels[
 
         control_values_mapping = ModuleMqttMapping[CombinedValues](
             control_values_clss,
-            PartialMqttMapping,
+            partial(PartialMqttMapping, context=AMCS_WRITE_CONTEXT),
             config.mqtt_devices_topic_prefix,
             config.mqtt_control_topic_suffix,
             initial=initial_control_values,

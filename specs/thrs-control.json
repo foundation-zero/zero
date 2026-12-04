@@ -4815,7 +4815,11 @@
             "$ref": "#/components/schemas/HeatPump",
             "component_type": "heatpump",
             "included_in_fmu": true,
-            "topic_override": null,
+            "topic_override": {
+              "command_suffix": "set",
+              "path": "heat-pump",
+              "prefix": "termodinamica"
+            },
             "valve_type": null,
             "yard_tag": "50001035"
           },
