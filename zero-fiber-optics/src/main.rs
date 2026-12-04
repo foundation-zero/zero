@@ -69,7 +69,7 @@ async fn main() -> Result<()> {
             let app_config =
                 AppConfig::load().context("Failed to load application configuration")?;
             let topic_map = TopicMap::new();
-            let schema = asyncapi::build_schema(&config, &app_config.mqtt_prefix, &topic_map);
+            let schema = asyncapi::build_schema(&config, &app_config.mqtt_prefix, &topic_map)?;
             println!("{}", serde_json::to_string_pretty(&schema)?);
         }
         Commands::Run => {
