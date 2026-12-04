@@ -50,10 +50,10 @@ class ManagedTopicMapping(BaseModel):
 
 
 class MarpowerVectorGenerator:
-    def __init__(self, vector_path: Path):
+    def __init__(self, vector_path: Path) -> None:
         self._vector_path = vector_path / "processing/process_0_consts.vrl"
 
-    def generate(self, io_result: IOResult):
+    def generate(self, io_result: IOResult) -> None:
         """Generate the VRL file for the given topics."""
         topics = io_result.topics
         managed_topics, invalid_managed_topics, other_topics = extract_managed_topics(

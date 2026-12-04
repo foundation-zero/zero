@@ -19,7 +19,7 @@ class ModbusWriteError(Exception):
 
 
 class ModbusWriter:
-    def __init__(self, modbus: ModbusClient):
+    def __init__(self, modbus: ModbusClient) -> None:
         self._modbus = modbus
 
     def write(self, unit_id: int, writes: list[RegisterWrite]) -> None:

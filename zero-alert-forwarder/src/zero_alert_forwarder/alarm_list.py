@@ -41,7 +41,7 @@ def alarm_key(alert: Alert) -> AlarmKey:
 class AlarmList:
     """Every alarm that is active, or that changed within the recent window."""
 
-    def __init__(self, min_priority: AlertPriority, recent_window: timedelta):
+    def __init__(self, min_priority: AlertPriority, recent_window: timedelta) -> None:
         self._min_rank = min_priority.rank
         self._recent_window = recent_window
         self._alarms: dict[AlarmKey, Alarm] = {}

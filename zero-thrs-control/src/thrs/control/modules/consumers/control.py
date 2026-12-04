@@ -82,7 +82,7 @@ class ConsumersControl(
             ConsumersControllerState.initial(timestamp),
         )
 
-    def _control_flow_distribution(self, sensor_values: ConsumersSensorValues):
+    def _control_flow_distribution(self, sensor_values: ConsumersSensorValues) -> None:
         actives = [
             self._parameters.dhw_enabled,
             self._parameters.adsorption_enabled,
@@ -120,7 +120,7 @@ class ConsumersControl(
         self,
         switch_valve: Valve,
         enabled: bool,
-    ):
+    ) -> None:
         if enabled:
             if switch_valve.setpoint.value != Valve.OPEN:
                 switch_valve.setpoint = Stamped(
@@ -161,7 +161,7 @@ class ConsumersControl(
     def parameters(self) -> ConsumersParameters:
         return self._parameters
 
-    def update_parameters(self, parameters: ConsumersParameters):
+    def update_parameters(self, parameters: ConsumersParameters) -> None:
         self._parameters = parameters
 
 

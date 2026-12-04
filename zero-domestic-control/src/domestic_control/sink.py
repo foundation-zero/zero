@@ -19,7 +19,7 @@ type SinkMessage = Message | Model
 
 
 class Sink(Protocol):
-    async def send(self, message: SinkMessage): ...
+    async def send(self, message: SinkMessage) -> None: ...
 
 
 class BeginSink(Protocol):
@@ -32,11 +32,11 @@ class CompositeSink:
     This sink allows sending messages to multiple sinks, with support for transactional sinks that require a begin context. The begin sinks are entered before any messages are sent, ensuring that all sinks operate within the same transaction if needed.
     """
 
-    def __init__(self, begin_sinks: list[BeginSink], sinks: list[Sink]):
+    def __init__(self, begin_sinks: list[BeginSink], sinks: list[Sink]) -> None:
         self._begin_sinks = begin_sinks
         self._sinks = sinks
 
-    async def send(self, message: SinkMessage):
+    async def send(self, message: SinkMessage) -> None:
         async with AsyncExitStack() as stack:
             for begin_sink in self._begin_sinks:
                 await stack.enter_async_context(begin_sink.send_begin(message))
@@ -46,7 +46,7 @@ class CompositeSink:
 
 
 class PostgresSink(BeginSink):
-    def __init__(self, engine: AsyncEngine):
+    def __init__(self, engine: AsyncEngine) -> None:
         self._engine = engine
 
     @asynccontextmanager
@@ -67,6 +67,6 @@ class PostgresSink(BeginSink):
                 await session.exec(stmt)
                 yield
 
-    async def send(self, message: SinkMessage):
+    async def send(self, message: SinkMessage) -> None:
         async with self.send_begin(message):
             pass

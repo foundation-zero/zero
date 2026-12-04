@@ -1,3 +1,4 @@
+from collections.abc import Iterator
 from pathlib import Path
 from typing import Any
 
@@ -25,11 +26,11 @@ _DATA_TYPES = {
 
 
 class MarpowerReader(ReaderBase):
-    def __init__(self):
+    def __init__(self) -> None:
         self.topic_prefix = ""
 
     @staticmethod
-    def _read_headers(workbook: Worksheet):
+    def _read_headers(workbook: Worksheet) -> Iterator[str]:
         """Determine the header starting from the first non-empty row of the Excel sheet"""
         last_main_header = None
         for col in workbook.columns:
@@ -45,7 +46,7 @@ class MarpowerReader(ReaderBase):
             yield " ".join(header for header in headers if header is not None)
 
     @staticmethod
-    def _normalize_marpower_io_list(df: pl.DataFrame):
+    def _normalize_marpower_io_list(df: pl.DataFrame) -> pl.DataFrame:
         """Normalize the IO list by renaming columns and filtering out unnecessary rows"""
         renamed_df = df.rename(lambda c: c.replace(" ", "_").lower())
         filter_df = (
@@ -128,7 +129,7 @@ class MarpowerReader(ReaderBase):
         )
 
     @classmethod
-    def _read_bordered_column(cls, ws: Worksheet, col: int):
+    def _read_bordered_column(cls, ws: Worksheet, col: int) -> Iterator[str | None]:
         """Read a column from the Excel sheet, returning only the values with borders"""
         last_val = None
         for cell in next(ws.iter_cols(col, col, 3)):

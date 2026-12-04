@@ -15,14 +15,14 @@ def validate_type(type: str) -> GeneratorType:
 
 
 class FnGenerator[T](Generator[T]):
-    def __init__(self, fn: Callable[[], T]):
+    def __init__(self, fn: Callable[[], T]) -> None:
         self._fn = fn
 
     def gen(self, *args: object, **kwargs: object) -> T:
         return self._fn(*args, **kwargs)
 
 
-def ensure_bounds(lt: int | float, gt: int | float):
+def ensure_bounds(lt: int | float, gt: int | float) -> None:
     if lt >= gt:
         raise ValueError(f"Lower bound must be less than upper bound: {lt} >= {gt}")
 

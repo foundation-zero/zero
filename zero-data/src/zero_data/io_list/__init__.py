@@ -10,7 +10,7 @@ def read_io_list(
     type: Source,
     cache_dir: Path | None = None,
 ) -> IOResult:
-    def cache(reader: ReaderBase):
+    def cache(reader: ReaderBase) -> CachedReader | ReaderBase:
         return reader if cache_dir is None else CachedReader(reader, cache_dir)
 
     if type == "marpower":

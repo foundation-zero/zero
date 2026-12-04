@@ -44,7 +44,7 @@ class Simulation[
         simulation_inputs: I,
         start_time: datetime,
         tick_duration: timedelta,
-    ):
+    ) -> None:
         self._start_time = start_time
         self._ticks = 0
         self._tick_duration = tick_duration
@@ -61,7 +61,7 @@ class Simulation[
     def tick_duration(self) -> timedelta:
         return self._tick_duration
 
-    def time(self):
+    def time(self) -> datetime:
         return self._start_time + self._ticks * self._tick_duration
 
     def tick(self, control_values: C) -> SimulationResult[S, C, I, O]:
@@ -89,7 +89,7 @@ class Simulation[
             raw=raw,
         )
 
-    def update_simulation_inputs(self, simulation_inputs: I):
+    def update_simulation_inputs(self, simulation_inputs: I) -> None:
         self._simulation_inputs = simulation_inputs
 
 
@@ -111,7 +111,7 @@ class SimulationUnit[
         self,
         simulation: Simulation[S, CombinedValues, I, O],
         channels: SimulationChannels[I, O],
-    ):
+    ) -> None:
         self._simulation = simulation
         self._channels = channels
 
@@ -146,10 +146,10 @@ class SimulationUnit[
     def tick_duration(self) -> timedelta:
         return self._simulation.tick_duration
 
-    def time(self):
+    def time(self) -> datetime:
         return self._simulation.time()
 
-    def sync_simulation_inputs(self):
+    def sync_simulation_inputs(self) -> None:
         simulation_inputs = self._channels.get_simulation_inputs()
         if simulation_inputs is not None:
             self._simulation.update_simulation_inputs(simulation_inputs)

@@ -100,7 +100,9 @@ class CalculatedTemperature(ThrsValues):
     temperature: Stamped[OptionalCelsius]
 
     @classmethod
-    def from_max_temperature(cls, sensors: list[TemperatureSensor]):
+    def from_max_temperature(
+        cls, sensors: list[TemperatureSensor]
+    ) -> CalculatedTemperature:
         max_sensor = max(sensors, key=lambda sensor: sensor.temperature.value)
 
         return CalculatedTemperature(
@@ -116,7 +118,7 @@ class CalculatedTemperature(ThrsValues):
         weights: Sequence[Stamped[Ratio | LMin]],
         sensors: Sequence[TemperatureSensor],
         default_if_zero_weight: Celsius | None = None,
-    ):
+    ) -> CalculatedTemperature:
         stamps = [sensor.temperature for sensor in sensors]
 
         return CalculatedTemperature(
@@ -132,7 +134,7 @@ class CalculatedFlow(ThrsValues):
     flow: Stamped[LMin]
 
     @classmethod
-    def from_sensors(cls, sensors: list[FlowSensor]):
+    def from_sensors(cls, sensors: list[FlowSensor]) -> CalculatedFlow:
         flows = [sensor.flow for sensor in sensors]
         total_flow = sum(flow.value for flow in flows)
 
@@ -149,7 +151,7 @@ class CalculatedFlow(ThrsValues):
         weights: Sequence[Stamped[Ratio | LMin]],
         sensors: Sequence[FlowSensor | Self],
         default_if_zero_weight: LMin,
-    ):
+    ) -> CalculatedFlow:
         stamps = [sensor.flow for sensor in sensors]
 
         return CalculatedFlow(
@@ -164,7 +166,7 @@ class CalculatedFlow(ThrsValues):
     def from_summed_sensors(
         cls,
         *sensors: FlowSensor | Self,
-    ):
+    ) -> CalculatedFlow:
         stamps = [sensor.flow for sensor in sensors]
 
         return CalculatedFlow(
@@ -246,7 +248,7 @@ class HeatTransferDevice(ThrsValues):
         temperature_supply_source: str,
         temperature_return_source: str,
         heat_transfer_conversion: float,
-    ):
+    ) -> HeatTransferDevice:
         """
         Calculate heat transfer device for seawater exchangers where a mix valve determines the ratio that actually passed the heat exchanger.
 

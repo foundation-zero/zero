@@ -1,5 +1,5 @@
 import operator
-from collections.abc import Callable, Iterable
+from collections.abc import Callable, Iterable, Iterator
 from datetime import datetime
 from itertools import groupby as _groupby
 from typing import Any, cast, overload
@@ -13,7 +13,9 @@ from thrs.input_output.base import (
 from thrs.input_output.definitions.units import unit_for_annotation, unit_meta
 
 
-def groupby[T](iterable: Iterable[T], key: Callable[[T], str]):
+def groupby[T](
+    iterable: Iterable[T], key: Callable[[T], str]
+) -> Iterator[tuple[str, Iterator[T]]]:
 
     data = sorted(iterable, key=key)
     return _groupby(data, key)
@@ -85,7 +87,7 @@ def extract_non_fmu_values(
     def _lookup_values(
         simulation_input: ThrsValues,
         sensor_component_field: FieldInfo | ComputedFieldInfo,
-    ):
+    ) -> dict[str, Any]:
         component_type = _field_type(sensor_component_field)
         component_excluded = not included_in_fmu(sensor_component_field)
         return {
@@ -155,7 +157,7 @@ def build_outputs_from_fmu(
 
     # first part is the component name, second part is the field name, third (if any) is the unit
     # ignore third, build dict of dict of first part and second part
-    def _split_component_field(key: str):
+    def _split_component_field(key: str) -> tuple[str, str]:
         component, field, *_ = key.split("__")
         return component, field
 

@@ -47,7 +47,7 @@ class Fmu:
     def __init__(
         self,
         file: str,
-    ):
+    ) -> None:
         self._model_description = read_model_description(file)
 
         file_path = Path(file).resolve()
@@ -88,7 +88,7 @@ class Fmu:
             if var.causality == "output"
         ]
 
-    def initialize(self, inputs: dict[str, Any]):
+    def initialize(self, inputs: dict[str, Any]) -> FMU2Slave:
         fmu = FMU2Slave(
             guid=self._model_description.guid,
             unzipDirectory=self._temp_unzip_dir,
@@ -149,5 +149,5 @@ class Fmu:
         )
 
     @property
-    def solver_time(self):
+    def solver_time(self) -> float:
         return self._time

@@ -40,7 +40,7 @@ class ModuleDescription[
         control: Callable[[P, Callable[[], datetime]], Control[S, C, P, M, CS]],
         controller_state_cls: type[CS],
         alarms: Callable[[], BaseAlarms[S, C, CS]],
-    ):
+    ) -> None:
         self.sensor_values_cls = sensor_values_cls
         self.control_values_cls = control_values_cls
         self.parameters_cls = parameters_cls
@@ -64,7 +64,7 @@ class Module[
         time_fn: Callable[[], datetime],
         parameters: P | None = None,
         automation_mode: ControlModes = "manual",
-    ):
+    ) -> None:
         """Starts with the given parameters, or the defaults, and automation mode."""
         self._name = name
         self._control = Switching(
@@ -79,7 +79,7 @@ class Module[
         channels.on_first_actuated_control_values(self._control.update_manual_controls)
 
     @property
-    def name(self):
+    def name(self) -> str:
         return self._name
 
     async def sync_control_channels_state(self) -> S | None:

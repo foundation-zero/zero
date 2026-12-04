@@ -2,6 +2,7 @@ import asyncio
 import logging
 import re
 from asyncio import TaskGroup
+from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
 from datetime import datetime
 from typing import Literal, assert_never
@@ -131,10 +132,10 @@ def id_to_room_id(id: str) -> str:
 
 
 class Hass:
-    def __init__(self, client: HassClient):
+    def __init__(self, client: HassClient) -> None:
         self._client = client
 
-    async def set_lighting_group(self, lighting_group: LightingGroup):
+    async def set_lighting_group(self, lighting_group: LightingGroup) -> None:
         self.validate_lighting_group_ids([lighting_group.id])
         number = await self._client.async_get_domain("input_number")
         if number is None:
@@ -150,7 +151,7 @@ class Hass:
             entity_id=f"input_number.{id_to_hass_id(lighting_group.id)}",
         )
 
-    async def set_lighting_group_all(self, level: float):
+    async def set_lighting_group_all(self, level: float) -> None:
         async with TaskGroup() as tg:
             for lighting_group_id in _LIGHT_GROUP_IDS.keys():
                 tg.create_task(
@@ -163,7 +164,7 @@ class Hass:
                     )
                 )
 
-    async def set_blind(self, blind: Blind):
+    async def set_blind(self, blind: Blind) -> None:
         self.validate_blind_group_ids([blind.id])
         cover = await self._client.async_get_domain("cover")
         if cover is None:
@@ -176,17 +177,17 @@ class Hass:
             position=blind.level * 100, entity_id=f"cover.{id_to_hass_id(blind.id)}"
         )
 
-    def validate_lighting_group_ids(self, ids: list[str]):
+    def validate_lighting_group_ids(self, ids: list[str]) -> None:
         if invalid := set(ids) - set(_LIGHT_GROUP_IDS):
             raise ValueError(f"unknown lighting group IDs {invalid}")
 
-    def validate_blind_group_ids(self, ids: list[str]):
+    def validate_blind_group_ids(self, ids: list[str]) -> None:
         if invalid := set(ids) - set(_BLIND_IDS):
             raise ValueError(f"unknown blind group IDs {invalid}")
 
     @asynccontextmanager
     @staticmethod
-    async def init_from_settings(settings: Settings):
+    async def init_from_settings(settings: Settings) -> AsyncIterator[Hass]:
         client = HassClient(
             settings.home_assistant_url, settings.home_assistant_token, use_async=True
         )
@@ -208,7 +209,7 @@ class InputNumberChanged(BaseModel):
     new_state: InputNumberChangedState
 
     @property
-    def id(self):
+    def id(self) -> str | None:
         return hass_id_to_id(self.entity_id, "light_group")
 
 
@@ -230,17 +231,17 @@ class CoverChanged(BaseModel):
     new_state: CoverChangeState
 
     @property
-    def id(self):
+    def id(self) -> str | None:
         return hass_id_to_id(self.entity_id, "blinds")
 
 
 class HassControl:
-    def __init__(self, hass: HassWsClient, data: Sink):
+    def __init__(self, hass: HassWsClient, data: Sink) -> None:
         self._hass = hass
         self._data = data
 
     # _run is wrapped into run_in_executor to avoid blocking the event loop
-    def _run(self, loop: asyncio.AbstractEventLoop):
+    def _run(self, loop: asyncio.AbstractEventLoop) -> None:
         with self._hass.listen_events("state_changed") as events:
             for event in events:
                 event_data = event.data
@@ -284,6 +285,6 @@ class HassControl:
                         )
                         loop.create_task(self._data.send(blind_msg))
 
-    async def run(self):
+    async def run(self) -> None:
         loop = asyncio.get_event_loop()
         await loop.run_in_executor(None, self._run, loop)

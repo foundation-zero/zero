@@ -1,5 +1,5 @@
 from functools import reduce
-from typing import Any, Callable, ClassVar, cast, get_type_hints
+from typing import Any, Callable, ClassVar, Self, cast, get_type_hints
 
 import generator.gen as gen
 from annotated_types import Ge, Le
@@ -104,7 +104,7 @@ class LoadsModel(BaseModel):
             return base
 
     @classmethod
-    def class_display_name(cls):
+    def class_display_name(cls) -> str:
         return camel_to_title(cls.__name__)
 
     @classmethod
@@ -131,5 +131,5 @@ class LoadsModel(BaseModel):
             return str(tp)
 
     @classmethod
-    def parse_message_payload(cls, payload: str | bytes):
+    def parse_message_payload(cls, payload: str | bytes) -> Self:
         return cls.model_validate_json(payload)

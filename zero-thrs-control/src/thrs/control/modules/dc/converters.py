@@ -138,7 +138,7 @@ class ConvertersControl(
     def parameters(self) -> ConvertersParameters:
         return self._parameters
 
-    def update_parameters(self, parameters: ConvertersParameters):
+    def update_parameters(self, parameters: ConvertersParameters) -> None:
         self._parameters = parameters
 
     @property
@@ -151,23 +151,23 @@ class ConvertersControl(
             ConvertersControllerState.initial(self._time()),
         )
 
-    def _close_circuit(self):
+    def _close_circuit(self) -> None:
         self._current_values.mix.setpoint = Stamped(
             value=Valve.MIXING_B_TO_AB, timestamp=self._time()
         )
 
-    def _enable_controllers(self):
+    def _enable_controllers(self) -> None:
         self._pump_controller.enable()
         self._warmup_mix_controller.enable()
 
-    def _disable_controllers(self):
+    def _disable_controllers(self) -> None:
         self._pump_controller.disable()
         self._warmup_mix_controller.disable()
 
-    def _activate_pump(self, sensor_values: ConvertersSensorValues):
+    def _activate_pump(self, sensor_values: ConvertersSensorValues) -> None:
         self._current_values.pump.on = Stamped(value=True, timestamp=self._time())
 
-    def _deactivate_pump(self, sensor_values: ConvertersSensorValues):
+    def _deactivate_pump(self, sensor_values: ConvertersSensorValues) -> None:
         self._current_values.pump.on = Stamped(value=False, timestamp=self._time())
 
     def _converter_active(self, sensor_values: ConvertersSensorValues) -> bool:
@@ -189,7 +189,7 @@ class ConvertersControl(
             ),
         )
 
-    def _control_warmup_mix(self, sensor_values: ConvertersSensorValues):
+    def _control_warmup_mix(self, sensor_values: ConvertersSensorValues) -> None:
         self._current_values.mix.setpoint = Stamped(
             value=self._warmup_mix_controller(
                 sensor_values.max_return_temperature_active_components
@@ -197,7 +197,7 @@ class ConvertersControl(
             timestamp=self._time(),
         )
 
-    def _control_flow(self, sensor_values: ConvertersSensorValues):
+    def _control_flow(self, sensor_values: ConvertersSensorValues) -> None:
         # Control flow based on switch valves to prevent pumping against closed
         # valves, as well as having insufficient flow during the closing of valves
         # (when components are already inactive). Assuming possible flow is
@@ -211,7 +211,7 @@ class ConvertersControl(
             timestamp=self._time(),
         )
 
-    def _control_switch_valves(self, sensor_values: ConvertersSensorValues):
+    def _control_switch_valves(self, sensor_values: ConvertersSensorValues) -> None:
         for switch, converter in zip(
             self._current_values.switches, sensor_values.converters, strict=False
         ):
