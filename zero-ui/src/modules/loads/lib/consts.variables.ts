@@ -2,8 +2,6 @@ export const VARIABLE_IDS = [
   "a2-tack-load",
   "aft-winch-ps-load",
   "aft-winch-sb-load",
-  "awa",
-  "aws",
   "blade-adjuster-load",
   "blade-adjuster-relative-position",
   "blade-cunningham-load",
