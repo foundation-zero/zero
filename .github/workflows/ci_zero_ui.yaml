@@ -52,6 +52,7 @@ jobs:
           persist-credentials: false
 
       - uses: pnpm/setup@731dfb6463bbd11c11fd0ee11fe00ed0e36d48a1 # v3
+        # zizmor: ignore[cache-poisoning] only this test job uses the cache; the Cloudflare build turns it off.
         with:
           working-directory: zero-ui
           runtime: node@24
@@ -221,8 +222,7 @@ jobs:
         with:
           working-directory: zero-ui
           runtime: node@24
-          cache: true
-          cache-dependency-path: zero-ui/pnpm-lock.yaml
+          cache: false
       - name: Build
         run: pnpm build
         working-directory: zero-ui

@@ -38,6 +38,7 @@ jobs:
       # Toolchain and components come from zero-battery-cells/rust-toolchain.toml.
       - name: Set up Rust
         uses: actions-rust-lang/setup-rust-toolchain@a188e68d0fd2bd36ad51dccb2b07ba6e75105f30 # v2
+        # zizmor: ignore[cache-poisoning] only this test job uses the cache; the image is built in job_docker_push without it.
         with:
           rust-src-dir: zero-battery-cells
           cache-workspaces: zero-battery-cells
