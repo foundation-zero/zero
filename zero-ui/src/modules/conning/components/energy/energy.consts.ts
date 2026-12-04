@@ -1,6 +1,7 @@
 import { getField } from "@/modules/thrapp/mimics/providers";
 import { SensorComponentType } from "@/modules/thrapp/types/thrs";
 import { RiCheckLine } from "@remixicon/vue";
+import { BATTERY_BANK_PACKS } from "../../graphql/queries";
 import { demoFrom, demoNumber, demoState, withDemo } from "../../lib/demo.utils";
 import { withLive } from "../../lib/live.utils";
 import {
@@ -22,8 +23,14 @@ import {
  */
 const WATTHOUR = 3600; // J
 
-/** The battery bank as designed: 4.8 MWh, of which the lowest 15% is kept in reserve. */
-export const BATTERY_CAPACITY = 4.8e6 * WATTHOUR;
+/**
+ * The battery banks' nominal capacity, from the yard's documents: 22 packs of three 80 kWh strings,
+ * 5.28 MWh, where the design has 4.8 MWh. The lowest 15% is kept in reserve.
+ */
+const STRING_CAPACITY = 80e3 * WATTHOUR;
+export const BATTERY_CAPACITY =
+  Object.values(BATTERY_BANK_PACKS).reduce((strings, packs) => strings + packs * 3, 0) *
+  STRING_CAPACITY;
 export const BATTERY_RESERVE = 0.15;
 
 /** The heat storage as designed: 80 kWh, of which the lowest 12% is kept in reserve. */
