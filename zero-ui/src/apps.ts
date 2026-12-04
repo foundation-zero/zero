@@ -13,7 +13,12 @@ export const enum ZeroApps {
   fiberOptics = "fiberOptics",
 }
 
-const DEFAULT_INCLUDED_APPS: ZeroApps[] = [ZeroApps.loads, ZeroApps.thrs, ZeroApps.domestic];
+const DEFAULT_INCLUDED_APPS: ZeroApps[] = [
+  ZeroApps.loads,
+  ZeroApps.fiberOptics,
+  ZeroApps.thrs,
+  ZeroApps.domestic,
+];
 
 const VALID_APPS = new Set<ZeroApps>([
   ZeroApps.thrsim,
