@@ -2,7 +2,6 @@ from datetime import UTC, datetime, timedelta
 
 import pytest
 from pydantic import ValidationError
-from pytest import fixture
 
 from tests.helpers.simulation_inputs import simulator_input_field_setters
 from thrs.control.modules.adsorption.control import AdsorptionControl
@@ -16,7 +15,7 @@ from thrs.simulation.fmu import Fmu
 from thrs.simulation.models.fmu_paths import adsorption_path
 
 
-@fixture(
+@pytest.fixture(
     params=list(simulator_input_field_setters(AdsorptionSimulationInputs, ignore=[]))
 )
 def incorrect_simulation_inputs(

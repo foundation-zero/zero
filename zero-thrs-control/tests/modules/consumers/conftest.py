@@ -1,6 +1,6 @@
 from datetime import UTC, datetime, timedelta
 
-from pytest import fixture
+import pytest
 
 from tests.helpers.simulation_runner import SimulationTestRunner
 from thrs.control.modules.consumers.control import ConsumersAlarms, ConsumersControl
@@ -39,7 +39,7 @@ type ConsumersRunner = SimulationTestRunner[
 ]
 
 
-@fixture
+@pytest.fixture
 def parameters() -> ConsumersParameters:
     return ConsumersParameters(
         dhw_enabled=True,
@@ -49,14 +49,14 @@ def parameters() -> ConsumersParameters:
     )
 
 
-@fixture
+@pytest.fixture
 def control(
     parameters: ConsumersParameters, simulation: ConsumersSimulation
 ) -> ConsumersControl:
     return ConsumersControl(parameters, simulation.time)
 
 
-@fixture
+@pytest.fixture
 def simulation_inputs() -> ConsumersSimulationInputs:
     return ConsumersSimulationInputs(
         consumers_adsorption_supply=Boundary(
@@ -74,7 +74,7 @@ def simulation_inputs() -> ConsumersSimulationInputs:
     )
 
 
-@fixture
+@pytest.fixture
 def simulation(
     consumers_fmu: Fmu, simulation_inputs: ConsumersSimulationInputs
 ) -> ConsumersSimulation:
@@ -88,12 +88,12 @@ def simulation(
     )
 
 
-@fixture
+@pytest.fixture
 def alarms() -> ConsumersAlarms:
     return ConsumersAlarms()
 
 
-@fixture
+@pytest.fixture
 def runner(
     control: ConsumersControl,
     simulation: ConsumersSimulation,

@@ -66,7 +66,7 @@ class Simulation[
         return self._start_time + self._ticks * self._tick_duration
 
     def tick(self, control_values: C) -> SimulationResult[S, C, I, O]:
-        logging.debug("Running simulation tick")
+        logger.debug("Running simulation tick")
         time = self.time()
 
         simulation_inputs = self._simulation_inputs

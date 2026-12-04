@@ -2,7 +2,6 @@ from datetime import UTC, datetime, timedelta
 from typing import Any
 
 import pytest
-from pytest import fixture
 
 from tests.helpers.simulation_inputs import simulator_input_field_setters
 from tests.modules.high_temperature.conftest import HighTemperatureSimulation
@@ -20,7 +19,7 @@ from thrs.orchestration.simulation import Simulation
 from thrs.simulation.fmu import Fmu
 
 
-@fixture(
+@pytest.fixture(
     params=list(
         simulator_input_field_setters(
             HighTemperatureSimulationInputs,

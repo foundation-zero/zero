@@ -1,7 +1,7 @@
 from datetime import timedelta
 from pathlib import Path
 
-from pytest import approx
+import pytest
 
 from thrs.simulation.fmu import Fmu
 
@@ -15,11 +15,11 @@ def test_fmu():
     with Fmu(_TEST_FMU_PATH) as fmu:
         outputs = fmu.tick({"r": 1.0}, timedelta(seconds=1))
         assert outputs["T_Raum_degC"] > -271.15
-        assert fmu.solver_time == approx(1)
+        assert fmu.solver_time == pytest.approx(1)
 
         outputs = fmu.tick({"r": 1.0}, timedelta(seconds=2))
         assert outputs["T_Raum_degC"] > -271.15
-        assert fmu.solver_time == approx(3)
+        assert fmu.solver_time == pytest.approx(3)
 
 
 def test_reentered_fmu_starts_from_the_state_of_a_fresh_one():

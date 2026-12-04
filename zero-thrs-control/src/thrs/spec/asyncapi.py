@@ -3,7 +3,7 @@
 Channels are recorded from the runtime's own channel wiring, so the document cannot drift from it.
 """
 
-from logging import warning
+import logging
 from typing import Any, override
 
 from asyncapi3 import AsyncAPI3
@@ -34,6 +34,8 @@ from thrs.input_output.base import ThrsValues
 from thrs.orchestration.config import Config
 from thrs.runtime.descriptions.simulation import Mode
 from thrs.spec.recording_connector import TopicMapping, collect_topics
+
+logger = logging.getLogger(__name__)
 
 CHANNEL_TTL = "1h"
 
@@ -141,12 +143,12 @@ def _build_asyncapi(
         )
 
         if channel_key in channels:
-            warning(
+            logger.warning(
                 "Channel id %s is already taken, this should not happen", channel_key
             )
 
         if operation_key in operations:
-            warning(
+            logger.warning(
                 "Operation id %s is already taken, this should not happen",
                 operation_key,
             )

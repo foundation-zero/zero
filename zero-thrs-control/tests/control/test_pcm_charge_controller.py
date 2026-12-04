@@ -1,7 +1,7 @@
 from collections.abc import Callable
 from datetime import UTC, datetime, timedelta
 
-from pytest import approx
+import pytest
 
 from thrs.control.controllers import PcmChargeController
 from thrs.input_output.base import Stamped
@@ -109,8 +109,8 @@ def test_converged_hot_inlet_anchors_full():
 
     _charge(clock, controller, PURGE_SECONDS + DWELL_SECONDS)
 
-    assert controller.values().charge.value == approx(1.0)
-    assert controller.values().energy.value == approx(PCM_MODULE_CAPACITY)
+    assert controller.values().charge.value == pytest.approx(1.0)
+    assert controller.values().energy.value == pytest.approx(PCM_MODULE_CAPACITY)
     assert controller.values().charge_status.value == PcmChargeStatus.FULL.value
 
 
@@ -120,7 +120,7 @@ def test_converged_cold_inlet_anchors_empty():
 
     _discharge(clock, controller, PURGE_SECONDS + DWELL_SECONDS)
 
-    assert controller.values().charge.value == approx(0.0)
+    assert controller.values().charge.value == pytest.approx(0.0)
     assert controller.values().charge_status.value == PcmChargeStatus.EMPTY.value
 
 
@@ -202,7 +202,7 @@ def test_same_dt_anchors_with_a_large_drive():
         seconds=PURGE_SECONDS + DWELL_SECONDS,
     )
 
-    assert controller.values().charge.value == approx(1.0)
+    assert controller.values().charge.value == pytest.approx(1.0)
 
 
 def test_unknown_inlet_is_not_integrated():
@@ -213,7 +213,7 @@ def test_unknown_inlet_is_not_integrated():
     _discharge(clock, controller, PURGE_SECONDS + DWELL_SECONDS)
     _feed(controller, clock, _single(inlet=None, outlet=60.0), seconds=600)
 
-    assert controller.values().energy.value == approx(0.0)
+    assert controller.values().energy.value == pytest.approx(0.0)
 
 
 def test_unknown_inlet_restarts_the_purge():
@@ -224,7 +224,7 @@ def test_unknown_inlet_restarts_the_purge():
     _feed(controller, clock, _single(inlet=None, outlet=60.0), seconds=60)
     _feed(controller, clock, _single(inlet=70.0, outlet=60.0), seconds=60)
 
-    assert controller.values().energy.value == approx(0.0)
+    assert controller.values().energy.value == pytest.approx(0.0)
 
 
 def test_a_gap_in_the_data_restarts_the_purge():
@@ -235,7 +235,7 @@ def test_a_gap_in_the_data_restarts_the_purge():
     _feed(controller, clock, _single(inlet=70.0, outlet=60.0), seconds=600, step=600)
     _feed(controller, clock, _single(inlet=70.0, outlet=60.0), seconds=60)
 
-    assert controller.values().energy.value == approx(0.0)
+    assert controller.values().energy.value == pytest.approx(0.0)
 
 
 def test_energy_is_integrated_between_anchors():
@@ -246,7 +246,7 @@ def test_energy_is_integrated_between_anchors():
     _feed(controller, clock, _single(inlet=70.0, outlet=60.0), seconds=600)
 
     power = FLOW * 10.0 * GLYCOL_20_HEAT_TRANSFER_CONVERSION
-    assert controller.values().energy.value == approx(power * 600)
+    assert controller.values().energy.value == pytest.approx(power * 600)
 
 
 def test_standby_loss_applies_while_idle():
@@ -256,7 +256,7 @@ def test_standby_loss_applies_while_idle():
     _charge(clock, controller, PURGE_SECONDS + DWELL_SECONDS)
     _feed(controller, clock, _single(inlet=20.0, outlet=20.0, flow=0.0), seconds=3600)
 
-    assert controller.values().energy.value == approx(
+    assert controller.values().energy.value == pytest.approx(
         PCM_MODULE_CAPACITY - PCM_STANDBY_LOSS * 3600
     )
 
@@ -268,7 +268,7 @@ def test_a_gap_in_the_data_is_not_integrated():
     _discharge(clock, controller, PURGE_SECONDS + DWELL_SECONDS)
     _feed(controller, clock, _single(inlet=70.0, outlet=60.0), seconds=600, step=600)
 
-    assert controller.values().energy.value == approx(0.0)
+    assert controller.values().energy.value == pytest.approx(0.0)
 
 
 def test_energy_is_clamped_to_capacity():
@@ -278,7 +278,7 @@ def test_energy_is_clamped_to_capacity():
     _charge(clock, controller, PURGE_SECONDS + DWELL_SECONDS)
     _feed(controller, clock, _single(inlet=70.0, outlet=60.0), seconds=7200)
 
-    assert controller.values().energy.value == approx(PCM_MODULE_CAPACITY)
+    assert controller.values().energy.value == pytest.approx(PCM_MODULE_CAPACITY)
 
 
 def test_freshwater_circuit_discharges_module1():
@@ -295,7 +295,7 @@ def test_freshwater_circuit_discharges_module1():
         )
 
     _feed(controller, clock, circuits, seconds=PURGE_SECONDS + DWELL_SECONDS)
-    assert controller.values().charge.value == approx(1.0)
+    assert controller.values().charge.value == pytest.approx(1.0)
 
     def freshwater_draw(timestamp: datetime) -> tuple[sensor.HeatTransferDevice, ...]:
         return (
@@ -326,7 +326,7 @@ def test_heating_element_charges_a_module_with_nothing_flowing():
         heating=True,
     )
 
-    assert controller.values().energy.value == approx(
+    assert controller.values().energy.value == pytest.approx(
         (PCM_HEATING_ELEMENT_POWER - PCM_STANDBY_LOSS) * 600
     )
 
@@ -362,7 +362,7 @@ def test_heating_element_adds_to_the_hydronic_balance():
     )
 
     water = FLOW * 10.0 * GLYCOL_20_HEAT_TRANSFER_CONVERSION
-    assert controller.values().energy.value == approx(
+    assert controller.values().energy.value == pytest.approx(
         (water + PCM_HEATING_ELEMENT_POWER) * 600
     )
 
@@ -380,7 +380,7 @@ def test_modules_without_an_element_ignore_the_heating_flag():
         heating=True,
     )
 
-    assert controller.values().energy.value == approx(0.0)
+    assert controller.values().energy.value == pytest.approx(0.0)
 
 
 def test_circuits_that_disagree_do_not_anchor():
@@ -472,5 +472,5 @@ def test_integrated_capacity_alone_does_not_anchor_status_full():
     _feed(controller, clock, _single(inlet=70.0, outlet=60.0), seconds=20000)
 
     values = controller.values()
-    assert values.charge.value == approx(1.0)
+    assert values.charge.value == pytest.approx(1.0)
     assert values.charge_status.value == PcmChargeStatus.INTERMEDIATE.value

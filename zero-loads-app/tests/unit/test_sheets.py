@@ -108,7 +108,8 @@ def test_plc_reference_problems_compare_with_the_registry(
     if problem is None:
         assert problems == []
     else:
-        assert len(problems) == 1 and problem in problems[0], problems
+        assert len(problems) == 1, problems
+        assert problem in problems[0], problems
 
 
 def test_plc_reference_problems_skip_loads_not_from_the_plc_and_unknown_names():

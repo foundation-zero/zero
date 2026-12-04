@@ -4,6 +4,8 @@ from dataclasses import dataclass
 
 from pyModbusTCP.client import ModbusClient
 
+logger = logging.getLogger(__name__)
+
 
 @dataclass
 class AddressRange:
@@ -30,7 +32,7 @@ class ModbusRoomInterface:
         self._room_indices = room_indices
 
     def _read(self, room: str, address_range: AddressRange) -> float:
-        logging.debug(f"Reading {address_range} for room {room}")
+        logger.debug(f"Reading {address_range} for room {room}")
         address = address_range.address_for_room(room, self._room_indices)
         result = self._client.read_holding_registers(address, 1)
         if result is None:
@@ -39,7 +41,7 @@ class ModbusRoomInterface:
         return address_range.scale_to_real(result[0])
 
     def _write(self, room: str, address_range: AddressRange, value: float) -> None:
-        logging.debug(f"Writing {value} to {address_range} for room {room}")
+        logger.debug(f"Writing {value} to {address_range} for room {room}")
         address = address_range.address_for_room(room, self._room_indices)
         modbus_value = address_range.scale_to_modbus(value)
         result = self._client.write_single_register(address, modbus_value)

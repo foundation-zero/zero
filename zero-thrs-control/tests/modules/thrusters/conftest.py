@@ -1,7 +1,7 @@
 from datetime import UTC, datetime, timedelta
 from unittest.mock import Mock
 
-from pytest import fixture
+import pytest
 
 from tests.helpers.simulation_runner import SimulationTestRunner
 from thrs.control.modules.thrusters.control import ThrustersAlarms, ThrustersControl
@@ -46,7 +46,7 @@ type ThrustersRunner = SimulationTestRunner[
 ]
 
 
-@fixture
+@pytest.fixture
 def simulation_inputs() -> ThrustersSimulationInputs:
     return ThrustersSimulationInputs(
         thrusters_thruster_aft=Thruster(heat_flow=Stamped.stamp(9000)),
@@ -60,12 +60,12 @@ def simulation_inputs() -> ThrustersSimulationInputs:
     )
 
 
-@fixture
+@pytest.fixture
 def control(simulation: ThrustersSimulation, postgres_db: Mock) -> ThrustersControl:
     return ThrustersControl(ThrustersParameters(), simulation.time)
 
 
-@fixture
+@pytest.fixture
 def simulation(
     thrusters_fmu: Fmu, simulation_inputs: ThrustersSimulationInputs
 ) -> ThrustersSimulation:
@@ -79,12 +79,12 @@ def simulation(
     )
 
 
-@fixture
+@pytest.fixture
 def alarms() -> ThrustersAlarms:
     return ThrustersAlarms()
 
 
-@fixture
+@pytest.fixture
 def runner(
     control: ThrustersControl,
     simulation: ThrustersSimulation,

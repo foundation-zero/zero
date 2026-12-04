@@ -597,7 +597,7 @@ class MqttConnector:
         payloads = mapping.split_to_topics(value)
         async with TaskGroup() as tg:
             for topic, payload in payloads.items():
-                logging.debug("Publishing on %s", topic)
+                logger.debug("Publishing on %s", topic)
                 tg.create_task(
                     self._mqtt_client.publish(topic, payload, qos=qos, retain=retain)
                 )

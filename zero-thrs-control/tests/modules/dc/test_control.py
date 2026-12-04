@@ -1,4 +1,4 @@
-from pytest import approx
+import pytest
 
 from tests.modules.dc.conftest import DcRunner
 from thrs.control.modules.dc.control import DcControl
@@ -25,7 +25,7 @@ def test_all_idle(
     assert isinstance(sensor_values, DcSensorValues)
     for _, sensor in sensor_values:
         if isinstance(sensor, FlowSensor):
-            assert sensor.flow.value == approx(0.0, abs=0.01)
+            assert sensor.flow.value == pytest.approx(0.0, abs=0.01)
 
 
 def test_only_brightloops_aft(
@@ -42,10 +42,10 @@ def test_only_brightloops_aft(
     assert control.mode.ugrids.is_idle
 
     assert isinstance(sensor_values, DcSensorValues)
-    assert sensor_values.dc_flow_aft1.flow.value == approx(5, abs=0.1)
-    assert sensor_values.dc_flow_aft2.flow.value == approx(5, abs=0.1)
-    assert sensor_values.dc_flow_aft3.flow.value == approx(5, abs=0.1)
-    assert sensor_values.dc_flow_aft4.flow.value == approx(5, abs=0.1)
+    assert sensor_values.dc_flow_aft1.flow.value == pytest.approx(5, abs=0.1)
+    assert sensor_values.dc_flow_aft2.flow.value == pytest.approx(5, abs=0.1)
+    assert sensor_values.dc_flow_aft3.flow.value == pytest.approx(5, abs=0.1)
+    assert sensor_values.dc_flow_aft4.flow.value == pytest.approx(5, abs=0.1)
     assert (
         sensor_values.dc_temperature_aft1_return.temperature.value
         > sensor_values.dc_temperature_aft_supply.temperature.value
@@ -69,10 +69,10 @@ def test_only_one_brightloop(
     assert control.mode.ugrids.is_idle
 
     assert isinstance(sensor_values, DcSensorValues)
-    assert sensor_values.dc_flow_aft1.flow.value == approx(5, abs=0.1)
-    assert sensor_values.dc_flow_aft2.flow.value == approx(0, abs=0.1)
-    assert sensor_values.dc_flow_aft3.flow.value == approx(0, abs=0.1)
-    assert sensor_values.dc_flow_aft4.flow.value == approx(0, abs=0.1)
+    assert sensor_values.dc_flow_aft1.flow.value == pytest.approx(5, abs=0.1)
+    assert sensor_values.dc_flow_aft2.flow.value == pytest.approx(0, abs=0.1)
+    assert sensor_values.dc_flow_aft3.flow.value == pytest.approx(0, abs=0.1)
+    assert sensor_values.dc_flow_aft4.flow.value == pytest.approx(0, abs=0.1)
     assert (
         sensor_values.dc_temperature_aft1_return.temperature.value
         > sensor_values.dc_temperature_aft_supply.temperature.value
@@ -128,7 +128,9 @@ def test_recovery(control: DcControl, runner: DcRunner):
         > sensor_values.dc_temperature_ugrid_supply.temperature.value
     )
 
-    assert sensor_values.dc_temperature_recovery.temperature.value == approx(45, abs=1)
+    assert sensor_values.dc_temperature_recovery.temperature.value == pytest.approx(
+        45, abs=1
+    )
 
 
 def test_heat_dump(control: DcControl, runner: DcRunner):
@@ -144,5 +146,9 @@ def test_heat_dump(control: DcControl, runner: DcRunner):
     sensor_values, *_ = runner.run(960)
 
     assert isinstance(sensor_values, DcSensorValues)
-    assert sensor_values.dc_temperature_recovery.temperature.value == approx(50, abs=1)
-    assert sensor_values.dc_temperature_supply.temperature.value == approx(45, abs=1)
+    assert sensor_values.dc_temperature_recovery.temperature.value == pytest.approx(
+        50, abs=1
+    )
+    assert sensor_values.dc_temperature_supply.temperature.value == pytest.approx(
+        45, abs=1
+    )

@@ -3,7 +3,6 @@ from datetime import UTC, datetime, timedelta
 import pytest
 from fmpy.fmi1 import FMICallException
 from pydantic import ValidationError
-from pytest import fixture
 
 from tests.helpers.collector import PolarsCollector
 from tests.helpers.simulation_inputs import simulator_input_field_setters
@@ -37,7 +36,7 @@ def test_simulation(
     assert result["time"].len() == 20
 
 
-@fixture(
+@pytest.fixture(
     params=list(
         simulator_input_field_setters(
             DhwSimulationInputs,

@@ -4,7 +4,6 @@ from collections.abc import AsyncIterator
 
 import pytest
 from aiomqtt import Client as MqttClient
-from pytest import fixture
 
 from generator import DataGenerator, GeneratorConfig, create_generator, gen
 from generator.base import Generator, JSONGenerator
@@ -16,8 +15,8 @@ async def _mqtt_client(settings: Settings) -> AsyncIterator[MqttClient]:
         yield client
 
 
-mqtt_client_send = fixture(_mqtt_client)
-mqtt_client_receive = fixture(_mqtt_client)
+mqtt_client_send = pytest.fixture(_mqtt_client)
+mqtt_client_receive = pytest.fixture(_mqtt_client)
 
 
 @pytest.mark.asyncio
