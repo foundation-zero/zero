@@ -4,7 +4,7 @@ from typing import Callable, cast
 
 from pydantic.fields import FieldInfo
 
-from loads.sensors import LoadsModel, at, fiber_optic, sail_system
+from loads.sensors import LoadsModel, fiber_optic, sail_system
 from loads.sensors.units import VariableMeta
 from loads.util import camel_to_kebab, hyphenize
 
@@ -224,7 +224,6 @@ SAIL_SYSTEM_MODELS: list[type[LoadsModel]] = [
     sail_system.StaysailSheetFeederSb,
     sail_system.StaysailStayAdjuster,
 ]
-AT_MODELS = [at.ApparentWindSpeed, at.ApparentWindAngle]
 FIBER_OPTIC_MODELS = [fiber_optic.FiberOptic]
 
 _SAIL_SYSTEM_VARIABLES: dict[str, VariableDefinition] = {
@@ -239,34 +238,7 @@ _FIBER_OPTIC_VARIABLES: dict[str, VariableDefinition] = {
 }
 
 
-def _build_at_variable_definitions(model: type[LoadsModel]) -> VariableDefinition:
-    field_info = model.model_fields["value"]
-    variable_meta = model.extract_variable_meta("value", field_info.metadata)
-
-    if not variable_meta or not variable_meta.name or not variable_meta.unit:
-        raise ValueError(f"No valid VariableMeta found for A+T model {model.__name__}")
-
-    return VariableDefinition(
-        id=variable_meta.name,
-        name=model.class_display_name(),
-        topic=model.TOPIC,
-        payload_key=_payload_key(field_info),
-        get_actual=lambda model_instance: model_instance.value,  # pyrefly: ignore[missing-attribute]
-        unit=variable_meta.unit,
-        scale_min=variable_meta.scale_min,
-        scale_max=variable_meta.scale_max,
-        scale_min_label=variable_meta.scale_min_label,
-        scale_max_label=variable_meta.scale_max_label,
-    )
-
-
-_AT_VARIABLES: dict[str, VariableDefinition] = {
-    variable.id: variable
-    for model in AT_MODELS
-    for variable in [_build_at_variable_definitions(model)]
-}
-
-VARIABLES = {**_SAIL_SYSTEM_VARIABLES, **_AT_VARIABLES, **_FIBER_OPTIC_VARIABLES}
+VARIABLES = {**_SAIL_SYSTEM_VARIABLES, **_FIBER_OPTIC_VARIABLES}
 ALARMS = {
     alarm.id: alarm
     for model in SAIL_SYSTEM_MODELS

@@ -1,6 +1,5 @@
 from .messaging import (
     MessagingModule,
-    at_sensors,
     fiber_optic_sensors,
     sail_system_sensors,
 )
@@ -12,7 +11,6 @@ __all__ = [
     "VARIABLES",
     "MessagingModule",
     "VariableDefinition",
-    "at_sensors",
     "fiber_optic_sensors",
     "sail_system_sensors",
 ]
