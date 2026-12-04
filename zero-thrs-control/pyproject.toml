@@ -55,6 +55,12 @@ test = [
 
 [tool.pytest.ini_options]
 strict = true
+filterwarnings = [
+  "error",
+  # asyncapi3's models name a field "schema", which shadows a pydantic attribute.
+  'ignore:Field name "schema" in "MultiFormatSchema" shadows:UserWarning',
+  'ignore:Field name "schema" in "GooglePubSubMessageBindings" shadows:UserWarning',
+]
 asyncio_default_fixture_loop_scope = "function"
 asyncio_mode = "auto"
 testpaths = ["tests"]
