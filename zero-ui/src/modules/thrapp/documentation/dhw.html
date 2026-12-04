@@ -80,9 +80,9 @@ stateDiagram-v2
   [*] --> idle
   idle --> ht : HT boosting is enabled,<br/>a tank needs boosting outside its HT stall lockout,<br/>DHW is flowing to the consumers, and their supply<br/>exceeds that tank by more than ht_boosting_minimum_delta
   ht --> idle : no tank left that HT may boost,<br/>the supply margin is lost, or DHW flow stops
-  ht --> hp : high-temperature boosting becomes unavailable,<br/>heatpump boosting is enabled, the heatpump<br/>has been read, and a tank needs boosting<br/>outside its heatpump stall lockout
+  ht --> hp : high-temperature boosting becomes unavailable,<br/>heatpump boosting is enabled, the heatpump<br/>is available, and a tank needs boosting<br/>outside its heatpump stall lockout
   hp --> ht : high-temperature boosting<br/>becomes available
-  idle --> hp : heatpump boosting is enabled,<br/>high-temperature boosting is unavailable,<br/>the heatpump has been read, and a tank needs<br/>boosting outside its heatpump stall lockout
+  idle --> hp : heatpump boosting is enabled,<br/>high-temperature boosting is unavailable,<br/>the heatpump is available, and a tank needs<br/>boosting outside its heatpump stall lockout
   hp --> idle : no tank left that the heatpump may boost,<br/>or heatpump boosting is disabled
 
   class idle Idle
@@ -93,8 +93,8 @@ stateDiagram-v2
 </figure>
 <p>
   The high-temperature loop is the preferred source and the heatpump the fallback: heatpump boosting
-  is available only once the heatpump has been read and while high-temperature boosting is not, and
-  the module moves directly between the two. High-temperature boosting takes over from the heatpump
+  runs only while high-temperature boosting is not, and starts only when the heatpump is available.
+  The module moves directly between the two. High-temperature boosting takes over from the heatpump
   once its conditions hold for the tank the heatpump is boosting; other tanks count only once that
   tank is done or locked out.
 </p>
@@ -392,7 +392,7 @@ stateDiagram-v2
 <p
   class="version"
   data-module="dhw"
-  data-facts="e5e6080"
+  data-facts="edde216"
 >
-  Control version e5e6080 · 2026-12-04
+  Control version edde216 · 2026-12-08
 </p>

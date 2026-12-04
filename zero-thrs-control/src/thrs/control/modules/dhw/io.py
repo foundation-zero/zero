@@ -254,7 +254,7 @@ class DhwSensorValues(AmcsModeSensorValues):
         )
 
     # None until zero-termodinamica's bridge has read the heat pump; boosting with
-    # it waits for that, the rest of DHW does not.
+    # it needs a recent reading, the rest of DHW does not.
     dhw_heatpump: Annotated[
         sensor.Heatpump | None,
         component_meta(
