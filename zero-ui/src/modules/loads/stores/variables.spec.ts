@@ -162,6 +162,24 @@ describe("loads variables store", () => {
   });
 
   it.each([
+    { awa: -95, selectedAWA: AWA.Downwind },
+    { awa: -30, selectedAWA: AWA.Upwind },
+    { awa: 180, selectedAWA: AWA.Downwind },
+    { awa: -180, selectedAWA: AWA.Downwind },
+  ])("locks the AWA range on either tack (AWA $awa)", async ({ awa, selectedAWA }) => {
+    const store = useVariablesStore();
+    store.setAWA(AWA.Reaching);
+    respondWithWind(awa, 12);
+    store.startPolling();
+    await vi.advanceTimersByTimeAsync(0);
+    store.stopPolling();
+
+    store.lockWindConditions();
+
+    expect(store.selectedAWA).toBe(selectedAWA);
+  });
+
+  it.each([
     { awa: null, aws: 12, selectedAWA: AWA.Reaching, selectedAWS: "aws_10_15" },
     { awa: 95, aws: null, selectedAWA: AWA.Downwind, selectedAWS: "aws_20_25" },
   ])(

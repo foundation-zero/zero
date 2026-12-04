@@ -284,7 +284,9 @@ export const useVariablesStore = defineStore("loads-variables", () => {
 
   const lockWindConditions = () => {
     if (currentAWA.value !== undefined) {
-      selectedAWA.value = findInRange(currentAWA.value, AWA_VALUES)?.id ?? selectedAWA.value;
+      // AWA is negative with the wind from port; the tack has a selector of its own.
+      selectedAWA.value =
+        findInRange(Math.abs(currentAWA.value), AWA_VALUES)?.id ?? selectedAWA.value;
     }
     if (currentAWS.value !== undefined) {
       selectedAWS.value = findInRange(currentAWS.value, AWS_VALUES)?.id ?? selectedAWS.value;
