@@ -77,6 +77,14 @@
       "matchStrings": ["just-version: \"(?<currentValue>[0-9.]+)\""],
       "depNameTemplate": "casey/just",
       "datasourceTemplate": "github-releases"
+    },
+    {
+      "customType": "regex",
+      "description": "Tool versions in justfiles, each under a `# renovate: datasource=… depName=…` comment",
+      "managerFilePatterns": ["/(^|/)justfile$/"],
+      "matchStrings": [
+        "# renovate: datasource=(?<datasource>\\S+) depName=(?<depName>\\S+)\\n\\w+ := \"(?<currentValue>[^\"]+)\""
+      ]
     }
   ]
 }

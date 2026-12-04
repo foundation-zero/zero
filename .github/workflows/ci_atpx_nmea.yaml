@@ -55,6 +55,7 @@ jobs:
           node-version: "24"
           package-manager-cache: false
       - run: npm install -g @asyncapi/cli@6.0.2
+        # zizmor: ignore[adhoc-packages] only the CLI itself is pinned; it validates the committed spec and nothing it installs is published.
         working-directory: zero-atpx-nmea
       - name: AsyncAPI CLI validation
         run: asyncapi validate asyncapi.json
