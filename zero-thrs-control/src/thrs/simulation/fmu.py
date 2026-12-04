@@ -100,11 +100,15 @@ class Fmu:
             self._time = 0.0
             try:
                 instance.terminate()
+            except Exception:
+                # A body that failed often leaves the FMU unable to terminate; its
+                # own error is the one to report.
+                if value is None:
+                    raise
+                logger.exception("Terminating the FMU failed after an earlier error")
             finally:
                 instance.freeInstance()
-        if value:
-            raise value
-        return True
+        return False
 
     def tick(
         self,
