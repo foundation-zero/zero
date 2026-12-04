@@ -4,6 +4,10 @@ set shell := ["bash", "-euo", "pipefail", "-c"]
 actionlint_version := "1.7.12.25"
 # renovate: datasource=pypi depName=zizmor
 zizmor_version := "1.33.1"
+# renovate: datasource=pypi depName=hadolint-py
+hadolint_version := "2.15.1.3"
+# renovate: datasource=pypi depName=shellcheck-py
+shellcheck_version := "0.11.0.1"
 
 # Generate the AsyncAPI specs of all services into ./specs, continuing past a failing service
 generate_specs:
@@ -81,9 +85,17 @@ check:
     @just run-all check
 
 # Run every repository-wide lint (those outside the services)
-lint_repo: lint_workflows
+lint_repo: lint_workflows lint_dockerfiles lint_shell
 
 # Lint the GitHub workflows and actions: actionlint for errors, zizmor for security findings
 lint_workflows:
     uvx --from actionlint-py=={{ actionlint_version }} actionlint
     uvx zizmor@{{ zizmor_version }} --min-severity medium .github
+
+# Lint every Dockerfile with hadolint (configured in .hadolint.yaml)
+lint_dockerfiles:
+    git ls-files -z '*Dockerfile' | xargs -0 -r uvx --from hadolint-py=={{ hadolint_version }} hadolint
+
+# Lint every shell script with shellcheck
+lint_shell:
+    git ls-files -z '*.sh' | xargs -0 -r uvx --from shellcheck-py=={{ shellcheck_version }} shellcheck
