@@ -1,6 +1,9 @@
 import { getField } from "@/modules/thrapp/mimics/providers";
 import { SensorComponentType } from "@/modules/thrapp/types/thrs";
+import type { RingSwitch } from "../../../graphql/queries";
 import { demoState, withDemo } from "../../../lib/demo.utils";
+import { withLive } from "../../../lib/live.utils";
+import { couplingClosed } from "../../../lib/marpower.utils";
 import type { RingCouplingPlace } from "./power-ring.types";
 
 /**
@@ -59,19 +62,22 @@ export const RING_COUPLING = {
 } as const;
 
 /**
- * Whether a coupling is closed (true) or open (false). Not served yet (ZERO-2782): each coupling has
- * its own placeholder source. Like the Conning's other placeholders it borrows a THRS sensor field
- * type, which nothing reads; only its demo value is shown.
+ * Whether a coupling is closed (true) or open (false), live from its switch in MarPower. Each
+ * coupling has its own placeholder source. Like the Conning's other placeholders it borrows a THRS
+ * sensor field type, which nothing reads.
  */
-const couplingSource = (states: boolean[]) =>
-  withDemo(
-    getField(SensorComponentType.Temperature, "thrusters", "placeholder"),
-    demoState(states),
+const couplingSource = (coupling: RingSwitch, states: boolean[]) =>
+  withLive(
+    withDemo(
+      getField(SensorComponentType.Temperature, "thrusters", "placeholder"),
+      demoState(states),
+    ),
+    couplingClosed(coupling),
   );
 
 /** The demo keeps most couplings closed, and opens and closes the two amidships. */
-const alwaysClosed = () => couplingSource([true]);
-const sometimesOpen = () => couplingSource([true, false]);
+const alwaysClosed = (coupling: RingSwitch) => couplingSource(coupling, [true]);
+const sometimesOpen = (coupling: RingSwitch) => couplingSource(coupling, [true, false]);
 
 /** Where a coupling's top left corner goes for its centre line to lie on a rail of the ring. */
 const { rails } = POWER_RING;
@@ -81,36 +87,36 @@ const bow = POWER_RING.y + rails.top - RING_COUPLING.centre;
 const stern = POWER_RING.y + rails.bottom - RING_COUPLING.centre;
 
 /**
- * The ring's eight couplings (MDC CPL 01–08 on the single line), named by where they sit, with the
- * top left corner of each at `x`, `y` and its state's `source`. Those in the sides stand upright;
+ * The ring's eight couplings (MDC CPL 01–08 on the single line, `=05.71`–`=05.78`), named by where
+ * they sit, with the top left corner of each at `x`, `y` and its state's `source`. Those in the sides stand upright;
  * the two across the bow and the stern lie on their side.
  */
 export const RING_COUPLINGS = [
-  { coupling: "bow", x: 258, y: bow, orientation: "horizontal", source: alwaysClosed() },
-  { coupling: "portFwd", x: port, y: 260.1, orientation: "vertical", source: alwaysClosed() },
-  { coupling: "portMid", x: port, y: 477.72, orientation: "vertical", source: sometimesOpen() },
-  { coupling: "portAft", x: port, y: 645.26, orientation: "vertical", source: alwaysClosed() },
-  { coupling: "stern", x: 258, y: stern, orientation: "horizontal", source: alwaysClosed() },
+  { coupling: "bow", x: 258, y: bow, orientation: "horizontal", source: alwaysClosed(77) },
+  { coupling: "portFwd", x: port, y: 260.1, orientation: "vertical", source: alwaysClosed(76) },
+  { coupling: "portMid", x: port, y: 477.72, orientation: "vertical", source: sometimesOpen(75) },
+  { coupling: "portAft", x: port, y: 645.26, orientation: "vertical", source: alwaysClosed(74) },
+  { coupling: "stern", x: 258, y: stern, orientation: "horizontal", source: alwaysClosed(73) },
   {
     coupling: "starboardAft",
     x: starboard,
     y: 645.26,
     orientation: "vertical",
-    source: alwaysClosed(),
+    source: alwaysClosed(72),
   },
   {
     coupling: "starboardMid",
     x: starboard,
     y: 478.37,
     orientation: "vertical",
-    source: sometimesOpen(),
+    source: sometimesOpen(71),
   },
   {
     coupling: "starboardFwd",
     x: starboard,
     y: 258.11,
     orientation: "vertical",
-    source: alwaysClosed(),
+    source: alwaysClosed(78),
   },
 ] as const satisfies readonly RingCouplingPlace[];
 

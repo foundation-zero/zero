@@ -17,6 +17,43 @@ export const ATPX_FIELDS = [
   "airTempDegc",
 ] as const;
 
+/** The main battery banks, `=05.41`–`=05.46`, with their number of packs of three strings. */
+export const BATTERY_BANK_PACKS = { 41: 4, 42: 3, 43: 3, 44: 4, 45: 4, 46: 4 } as const;
+
+/** A pack's state of charge (%), whether it charges or discharges, and its strings' energy (kWh). */
+export const BATTERY_PACK_FIELDS = [
+  "stateOfCharge",
+  "charging",
+  "disCharging",
+  "energy1",
+  "energy2",
+  "energy3",
+] as const;
+
+/** The ring's couplings, `=05.71`–`=05.78` (MDC CPL 01–08). */
+export const RING_SWITCHES = [71, 72, 73, 74, 75, 76, 77, 78] as const;
+
+/** The solar arrays' DC/DC converters: the owners bimini's, and the main bimini's two. */
+export const SOLAR_CONVERTERS = ["_04_31T101", "_04_32T101", "_04_32T102"] as const;
+
+/** The thrusters' drives, two to each: their power (kW) and whether they are enabled. */
+export const THRUSTER_DRIVES = ["pcsFwdAra1", "pcsFwdAra2", "pcsAftAra1", "pcsAftAra2"] as const;
+
+export const batteryPackName = (bank: keyof typeof BATTERY_BANK_PACKS, pack: number) =>
+  `_05_${bank}_${pack}`;
+
+export type RingSwitch = (typeof RING_SWITCHES)[number];
+
+export const ringSwitchName = (coupling: RingSwitch) => `_05_${coupling}Q101`;
+
+const BATTERY_PACK_NAMES = Object.entries(BATTERY_BANK_PACKS).flatMap(([bank, packs]) =>
+  Array.from({ length: packs }, (_, index) =>
+    batteryPackName(Number(bank) as keyof typeof BATTERY_BANK_PACKS, index + 1),
+  ),
+);
+
+const values = (fields: readonly string[]) => fields.map((field) => `${field} { value }`).join(" ");
+
 /**
  * Everything the Conning display reads live from the MQTT GraphQL API, in one request. A value
  * older than its topic's TTL comes back as null.
@@ -26,6 +63,26 @@ export const CONNING_DATA = gql`
     atpx {
       processed {
         ${ATPX_FIELDS.map((field) => `${field} { atprocessor0 { value } }`).join("\n")}
+      }
+    }
+    marpower {
+      _45Battery {
+        pack {
+          ${BATTERY_PACK_NAMES.map((pack) => `${pack} { ${values(BATTERY_PACK_FIELDS)} }`).join("\n")}
+        }
+      }
+      _45Dc700V {
+        dcSwitch {
+          ${RING_SWITCHES.map((coupling) => `${ringSwitchName(coupling)} { closed { value } }`).join("\n")}
+        }
+      }
+      _45Solar {
+        dcDcConverter {
+          ${SOLAR_CONVERTERS.map((converter) => `${converter} { hvdcPower { value } }`).join("\n")}
+        }
+      }
+      _150000Propulsion {
+        ${THRUSTER_DRIVES.map((drive) => `${drive} { ${values(["power", "vpEnable"])} }`).join("\n")}
       }
     }
   }

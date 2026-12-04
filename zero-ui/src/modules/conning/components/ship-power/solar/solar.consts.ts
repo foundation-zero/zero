@@ -1,6 +1,9 @@
 import { getField } from "@/modules/thrapp/mimics/providers";
 import { SensorComponentType } from "@/modules/thrapp/types/thrs";
+import type { SolarConverter } from "../../../graphql/queries.types";
 import { demoNumber, withDemo } from "../../../lib/demo.utils";
+import { withLive } from "../../../lib/live.utils";
+import { solarPower } from "../../../lib/marpower.utils";
 import { POWER_RING } from "../power-ring/power-ring.consts";
 import type { SolarArrayPlace, SolarBiminiPlace } from "./solar.types";
 
@@ -38,12 +41,16 @@ export const SOLAR_ICON = {
 } as const;
 
 /**
- * A solar array's power. Not served yet (ZERO-2782): each array has its own placeholder source,
- * with a demo value up to the most it can give. The biminis carry PVT panels, so the placeholder
- * borrows the PVT sensor, whose default field is its power.
+ * A solar array's power, live from its DC/DC converter in MarPower: `=04.31-T101` for the owners
+ * bimini (PV.SYS.01) and `=04.32-T101/T102` for the main bimini (PV.SYS.02). Each array
+ * has its own placeholder source, with a demo value up to the most it can give. The biminis carry
+ * PVT panels, so the placeholder borrows the PVT sensor, whose default field is its power.
  */
-const powerSource = (peakPower: number) =>
-  withDemo(getField(SensorComponentType.Pvt, "pvt", "placeholder"), demoNumber(0, peakPower));
+const powerSource = (converter: SolarConverter, peakPower: number) =>
+  withLive(
+    withDemo(getField(SensorComponentType.Pvt, "pvt", "placeholder"), demoNumber(0, peakPower)),
+    solarPower(converter),
+  );
 
 /** Where the stubs leave the ring, along its bottom. */
 const RING_BOTTOM = POWER_RING.y + POWER_RING.rails.bottom;
@@ -62,7 +69,7 @@ const OWNERS_ARRAY = {
   ],
   label: { x: 193.33, y: 930.49 },
   chip: { x: 193.33, y: 965.4 },
-  power: powerSource(4.8e3),
+  power: powerSource("_04_31T101", 4.8e3),
 } as const satisfies SolarArrayPlace;
 
 const MAIN_AFT_ARRAY = {
@@ -77,7 +84,7 @@ const MAIN_AFT_ARRAY = {
   ],
   label: { x: 369.5, y: 936.84 },
   chip: { x: 369.5, y: 966.39 },
-  power: powerSource(MAIN_ARRAY_PEAK_POWER),
+  power: powerSource("_04_32T102", MAIN_ARRAY_PEAK_POWER),
 } as const satisfies SolarArrayPlace;
 
 const MAIN_FWD_ARRAY = {
@@ -92,7 +99,8 @@ const MAIN_FWD_ARRAY = {
   ],
   label: { x: 448.95, y: 935.84 },
   chip: { x: 448.95, y: 965.4 },
-  power: powerSource(MAIN_ARRAY_PEAK_POWER),
+  // TODO: confirm with the yard that T101 takes the forward half; the documents don't say.
+  power: powerSource("_04_32T101", MAIN_ARRAY_PEAK_POWER),
 } as const satisfies SolarArrayPlace;
 
 /**
