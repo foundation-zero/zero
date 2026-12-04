@@ -39,13 +39,11 @@ export const SOLAR_ICON = {
 
 /**
  * A solar array's power. Not served yet (ZERO-2782): each array has its own placeholder source,
- * with a demo value up to the most it can give.
+ * with a demo value up to the most it can give. The biminis carry PVT panels, so the placeholder
+ * borrows the PVT sensor, whose default field is its power.
  */
 const powerSource = (peakPower: number) =>
-  withDemo(
-    getField(SensorComponentType.Ugrid, "dcAcInverter", "placeholder"),
-    demoNumber(0, peakPower),
-  );
+  withDemo(getField(SensorComponentType.Pvt, "pvt", "placeholder"), demoNumber(0, peakPower));
 
 /** Where the stubs leave the ring, along its bottom. */
 const RING_BOTTOM = POWER_RING.y + POWER_RING.rails.bottom;
