@@ -89,6 +89,12 @@ describe("ThrusterDial", () => {
     );
   });
 
+  test("slides the sheen once every two turns of the propeller", () => {
+    const sheen = mountDial(ThrusterMode.Propulsion).get(".level-bar-sheen");
+
+    expect((sheen.element as HTMLElement).style.animationDuration).toBe("3.4s");
+  });
+
   test("slides no sheen over the fill of a thruster that is off", () => {
     expect(mountDial(ThrusterMode.Off).find(".level-bar-sheen").exists()).toBe(false);
   });

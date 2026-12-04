@@ -167,3 +167,6 @@ export const THRUSTER_DIAL_TONES: Record<ThrusterMode, ThrusterDialTone> = {
  * steps, so it speeds up with the power without changing speed at every reading.
  */
 export const PROPELLER_HALF_TURNS = [1.2, 0.85, 0.6, 0.42, 0.3] as const;
+
+/** How many half turns of the propeller the sheen takes to slide once over a thruster's fill. */
+export const SHEEN_HALF_TURNS = 4;

@@ -4,12 +4,14 @@ import type { LevelBarFlow, LevelBarOrientation } from "./level-bar.types";
 /**
  * A light band sliding over a fill, towards full while charging and towards empty while
  * discharging; nothing while idle. Put it in a positioned fill that clips it. `subtle` makes it
- * fainter and slower, for a fill much larger than a bar's.
+ * fainter and slower, for a fill much larger than a bar's. `duration` sets how long one slide takes,
+ * in seconds, to keep pace with something else that moves.
  */
 const props = defineProps<{
   orientation: LevelBarOrientation;
   flow: LevelBarFlow;
   subtle?: boolean;
+  duration?: number;
 }>();
 </script>
 
@@ -22,6 +24,7 @@ const props = defineProps<{
       `level-bar-sheen--${props.flow}`,
       { 'level-bar-sheen--subtle': props.subtle },
     ]"
+    :style="props.duration === undefined ? undefined : { animationDuration: `${props.duration}s` }"
   />
 </template>
 
