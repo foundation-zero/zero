@@ -74,7 +74,7 @@ impl PipelineConfig {
 
 /// Read one environment variable, failing when it is unset.
 fn env_string(name: &str) -> Result<String> {
-    std::env::var(name).with_context(|| format!("Environment variable {} is required", name))
+    std::env::var(name).with_context(|| format!("Environment variable {name} is required"))
 }
 
 /// Read one environment variable, treating unset or empty as absent.
@@ -104,7 +104,7 @@ mod tests {
         config.mqtt_username = Some("user".to_string());
         assert_eq!(config.credentials(), None);
 
-        config.mqtt_password = Some("".to_string());
+        config.mqtt_password = Some(String::new());
         assert_eq!(config.credentials(), None);
 
         config.mqtt_password = Some("pass".to_string());
