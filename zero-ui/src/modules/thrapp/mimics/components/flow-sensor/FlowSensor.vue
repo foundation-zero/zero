@@ -1,6 +1,4 @@
 <script setup lang="ts">
-import { MimicComponentBaseProps } from "..";
-import MimicComponent from "../MimicComponent.vue";
 import {
   FLOW_SENSOR_BASE_ORIENTATION,
   FLOW_SENSOR_BODY_FILL,
@@ -8,6 +6,8 @@ import {
   FLOW_SENSOR_MARK_COLOR,
   FLOW_SENSOR_WIDTH,
 } from ".";
+import { MimicComponentBaseProps } from "..";
+import MimicComponent from "../MimicComponent.vue";
 
 withDefaults(defineProps<MimicComponentBaseProps>(), {
   orientation: FLOW_SENSOR_BASE_ORIENTATION,

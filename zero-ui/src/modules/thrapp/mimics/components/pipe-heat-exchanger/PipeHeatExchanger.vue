@@ -1,7 +1,5 @@
 <script setup lang="ts">
 import { computed } from "vue";
-import { MimicComponentBaseProps } from "..";
-import MimicComponent from "../MimicComponent.vue";
 import {
   PIPE_HEAT_EXCHANGER_BASE_ORIENTATION,
   PIPE_HEAT_EXCHANGER_FILL_COLORS,
@@ -11,6 +9,8 @@ import {
   PipeHeatExchangerProps,
   PipeHeatExchangerState,
 } from ".";
+import { MimicComponentBaseProps } from "..";
+import MimicComponent from "../MimicComponent.vue";
 
 const props = withDefaults(defineProps<PipeHeatExchangerProps & MimicComponentBaseProps>(), {
   orientation: PIPE_HEAT_EXCHANGER_BASE_ORIENTATION,

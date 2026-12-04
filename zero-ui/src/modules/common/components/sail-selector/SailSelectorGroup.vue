@@ -24,7 +24,7 @@ const { variant } = injectSailSelectorContext();
 
 [data-slot="sail-selector-group"][data-variant="default"] > [data-slot="sail-selector-position"] {
   &:nth-of-type(n + 2) {
-    @apply border-inverse-border-subtle border-t;
+    @apply border-t border-inverse-border-subtle;
   }
 
   &:last-of-type {

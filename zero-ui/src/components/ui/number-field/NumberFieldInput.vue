@@ -17,7 +17,7 @@ useAutoFocus<HTMLInputElement>(useTemplateRef("input"), props.autofocus);
     data-slot="input"
     :class="
       cn(
-        'border-border placeholder:text-muted-foreground focus-visible:ring-brand flex h-9 w-full rounded-md border bg-transparent py-1 text-center text-sm shadow-sm transition-all focus-visible:ring-1 focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-50',
+        'flex h-9 w-full rounded-md border border-border bg-transparent py-1 text-center text-sm shadow-sm transition-all placeholder:text-muted-foreground focus-visible:ring-1 focus-visible:ring-brand focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-50',
         props.class,
       )
     "

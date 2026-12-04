@@ -1,6 +1,6 @@
 <script setup lang="ts">
-import { tScoped } from "@common/lib/utils";
 import { SensorValue } from "@/modules/thrapp/mimics/providers";
+import { tScoped } from "@common/lib/utils";
 import { computed } from "vue";
 import { useBatteryChargingState } from "../../energy";
 import { LevelBar } from "../../level-bar";
@@ -22,7 +22,7 @@ const scale = computed(() => BATTERY_BANK_SCALES[chargingState.value ?? "idle"])
 <template>
   <div class="flex flex-col items-center gap-[7px]">
     <span
-      class="text-border text-sm leading-2.5 font-medium"
+      class="text-sm leading-2.5 font-medium text-border"
       aria-hidden="true"
     >
       100
@@ -38,7 +38,7 @@ const scale = computed(() => BATTERY_BANK_SCALES[chargingState.value ?? "idle"])
       />
     </SensorValue>
     <span
-      class="text-border text-sm leading-2.5 font-medium"
+      class="text-sm leading-2.5 font-medium text-border"
       aria-hidden="true"
     >
       0

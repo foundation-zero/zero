@@ -27,11 +27,11 @@ const parts: TupleIndices<PID>[] = [0, 1, 2];
 </script>
 
 <template>
-  <div class="text-muted-foreground bg-dull border-border rounded-xs border">
+  <div class="rounded-xs border border-border bg-dull text-muted-foreground">
     <Table class="overflow-hidden">
       <TableHeader>
         <TableRow>
-          <TableHead class="text-foreground font-medium">{{ t("table.tuning") }}</TableHead>
+          <TableHead class="font-medium text-foreground">{{ t("table.tuning") }}</TableHead>
           <TableHead class="w-38 border-l text-center">
             {{ t("table.actual") }}
             <small class="font-light">{{ t("table.actualDescription") }}</small>

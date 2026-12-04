@@ -27,7 +27,10 @@ export const getCustomField = <Module extends keyof ThrsDefinitions>(
 
 export const getField = <
   Type extends
-    SensorComponentType | ControlComponentType | ParametersType | ControllerStateComponentType,
+    | SensorComponentType
+    | ControlComponentType
+    | ParametersType
+    | ControllerStateComponentType,
   Section extends "sensorValues" | "controlValues" | "parameters" | "controllerState" =
     Type extends SensorComponentType
       ? "sensorValues"
@@ -126,14 +129,20 @@ export const injectFieldValueField = <T extends string = string>() =>
 
 export const provideFieldValueSource = <
   T extends
-    SensorComponentType | ControlComponentType | ParametersType | ControllerStateComponentType,
+    | SensorComponentType
+    | ControlComponentType
+    | ParametersType
+    | ControllerStateComponentType,
 >(
   value: ModuleField<T>,
 ) => provide("FieldValueSource", value);
 
 export const injectFieldValueSource = <
   T extends
-    SensorComponentType | ControlComponentType | ParametersType | ControllerStateComponentType,
+    | SensorComponentType
+    | ControlComponentType
+    | ParametersType
+    | ControllerStateComponentType,
 >(
   fallback?: ModuleField<T>,
 ) => inject<ModuleField<T> | undefined>("FieldValueSource", fallback);

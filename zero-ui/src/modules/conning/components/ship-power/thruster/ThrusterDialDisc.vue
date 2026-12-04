@@ -9,7 +9,7 @@ const diameter = toDialPercent(dial.disc.radius * 2);
 
 <template>
   <div
-    class="bg-muted absolute overflow-hidden rounded-full"
+    class="absolute overflow-hidden rounded-full bg-muted"
     :style="{ left: offset, top: offset, width: diameter, height: diameter }"
   >
     <slot />

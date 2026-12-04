@@ -28,8 +28,8 @@ const state = getComponentState();
   <CircuitBox :state="state">
     <CircuitBoxTitle class="gap-1 py-1">
       <span class="flex max-w-full flex-nowrap">
-        <RiArrowUpLine class="text-muted-foreground size-3" />
-        <RiArrowDownLine class="text-muted-foreground size-3" />
+        <RiArrowUpLine class="size-3 text-muted-foreground" />
+        <RiArrowDownLine class="size-3 text-muted-foreground" />
       </span>
       {{ custom.circuitName }}
     </CircuitBoxTitle>

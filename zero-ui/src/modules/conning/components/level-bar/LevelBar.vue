@@ -1,8 +1,7 @@
 <script setup lang="ts">
-import LevelBarSheen from "./LevelBarSheen.vue";
+import { getFieldValue } from "@/modules/thrapp/mimics/providers";
 import { cn } from "@common/lib/utils";
 import { computed, type HTMLAttributes } from "vue";
-import { getFieldValue } from "@/modules/thrapp/mimics/providers";
 import {
   LEVEL_BAR_GAP,
   LEVEL_BAR_ORIENTATIONS,
@@ -16,6 +15,7 @@ import type {
   LevelBarSize,
 } from "./level-bar.types";
 import { getLevelBarSegments } from "./level-bar.utils";
+import LevelBarSheen from "./LevelBarSheen.vue";
 
 /**
  * A level from 0 to 1, filling from the left or, `vertical`, from the bottom; the part below
@@ -72,7 +72,7 @@ const fillStyle = computed(() => ({
     :aria-valuemax="isMeasured ? 100 : undefined"
     :class="
       cn(
-        'level-bar-track border-border relative overflow-hidden rounded-full',
+        'level-bar-track relative overflow-hidden rounded-full border-border',
         axis.track,
         '[--level-bar-hatch:var(--color-neutral-grey-500)] dark:[--level-bar-hatch:var(--color-neutral-grey-300)]',
         LEVEL_BAR_SIZES[props.orientation][props.size],

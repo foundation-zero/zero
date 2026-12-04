@@ -1,7 +1,4 @@
 <script setup lang="ts">
-import { MimicComponentBaseProps } from "..";
-import MimicComponent from "../MimicComponent.vue";
-import ManualFlowMarker from "./ManualFlowMarker.vue";
 import {
   MANUAL_VALVE_BASE_ORIENTATION,
   MANUAL_VALVE_BORDER_COLOR,
@@ -13,6 +10,9 @@ import {
   ManualValveProps,
   ManualValveType,
 } from ".";
+import { MimicComponentBaseProps } from "..";
+import MimicComponent from "../MimicComponent.vue";
+import ManualFlowMarker from "./ManualFlowMarker.vue";
 
 withDefaults(defineProps<ManualValveProps & MimicComponentBaseProps>(), {
   valveType: ManualValveType.Switch,

@@ -31,15 +31,15 @@ const transform = computed(() =>
       :d="connection.line"
       stroke-width="2"
       stroke-linecap="square"
-      class="group-data-[charging-state=charging]:stroke-energy-generation-medium group-data-[charging-state=discharging]:stroke-energy-consumption-medium fill-none"
+      class="fill-none group-data-[charging-state=charging]:stroke-energy-generation-medium group-data-[charging-state=discharging]:stroke-energy-consumption-medium"
     />
     <path
       :d="connection.supplying"
-      class="group-data-[charging-state=discharging]:fill-energy-consumption-medium stroke-none"
+      class="stroke-none group-data-[charging-state=discharging]:fill-energy-consumption-medium"
     />
     <path
       :d="connection.charging"
-      class="group-data-[charging-state=charging]:fill-energy-generation-medium stroke-none"
+      class="stroke-none group-data-[charging-state=charging]:fill-energy-generation-medium"
     />
   </g>
 </template>

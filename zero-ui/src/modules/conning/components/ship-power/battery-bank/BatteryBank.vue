@@ -2,8 +2,8 @@
 import { cn } from "@common/lib/utils";
 import type { HTMLAttributes } from "vue";
 import { provideRegion } from "../../../lib/conning.utils";
-import BatteryFullIcon from "./BatteryFullIcon.vue";
 import type { BatteryBankPlace } from "./battery-bank.types";
+import BatteryFullIcon from "./BatteryFullIcon.vue";
 
 /**
  * A battery bank's card on the widget, its top left corner at `x`, `y`, named by its
@@ -21,13 +21,13 @@ const titleId = provideRegion();
     :aria-labelledby="titleId"
     :class="
       cn(
-        'bg-background absolute flex w-13 flex-col items-center gap-2 rounded-2xl px-2 py-4 backdrop-blur-[24px]',
+        'absolute flex w-13 flex-col items-center gap-2 rounded-2xl bg-background px-2 py-4 backdrop-blur-[24px]',
         props.class,
       )
     "
     :style="{ left: `${props.x}px`, top: `${props.y}px` }"
   >
-    <BatteryFullIcon class="text-brand size-5" />
+    <BatteryFullIcon class="size-5 text-brand" />
     <slot />
   </section>
 </template>

@@ -1,7 +1,7 @@
 <script setup lang="ts" generic="Value">
-import { useDemoMode } from "@common/lib/demo";
 import { DerivedValue, SensorValue, type ModuleField } from "@/modules/thrapp/mimics/providers";
 import type { SensorComponentType } from "@/modules/thrapp/types/thrs";
+import { useDemoMode } from "@common/lib/demo";
 
 /**
  * A value that is served live: the renderers inside show `value`, or, in demo mode, the demo value

@@ -14,12 +14,12 @@ const { t } = useI18n();
   <div
     :class="
       cn(
-        'bg-background flex w-fit min-w-56 flex-col gap-2 rounded-md border p-3 pt-4.5',
+        'flex w-fit min-w-56 flex-col gap-2 rounded-md border bg-background p-3 pt-4.5',
         props.class,
       )
     "
   >
-    <h2 class="font-ui! border-border-subtle border-b pb-1.5 text-base leading-4! font-medium">
+    <h2 class="border-b border-border-subtle pb-1.5 font-ui! text-base leading-4! font-medium">
       {{ t("thrapp.labels.view") }}
     </h2>
     <LayerFilterOptions :options="options" />

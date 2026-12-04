@@ -9,7 +9,7 @@ import { POWER_RING as ring } from "./power-ring.consts";
     :transform="`translate(${ring.x} ${ring.y})`"
     stroke-linecap="square"
     stroke-linejoin="round"
-    class="stroke-muted-foreground fill-none"
+    class="fill-none stroke-muted-foreground"
   >
     <path
       v-for="(line, index) in ring.lines"

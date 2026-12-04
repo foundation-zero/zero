@@ -14,10 +14,10 @@ const { integer, decimal } = separateDecimals(value);
     <span class="font-headers font-bold uppercase">
       {{ integer }}
     </span>
-    <span class="font-headers text-r3xs ml-[0.15em] font-light">
+    <span class="ml-[0.15em] font-headers text-r3xs font-light">
       {{ decimal }}
     </span>
-    <span class="font-headers text-rxs absolute top-[-0.10em] right-[0.05em] pt-1 font-thin">
+    <span class="absolute top-[-0.10em] right-[0.05em] pt-1 font-headers text-rxs font-thin">
       &deg;
     </span>
   </span>
