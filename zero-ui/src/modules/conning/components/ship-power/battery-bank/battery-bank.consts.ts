@@ -24,8 +24,9 @@ const bankSources = () => ({
  * The six main battery banks, `=05.41`–`=05.46` (M BAT CONV 01–06 on the single line), with their
  * number of 80 kWh battery strings. Each card's top left corner is at `x`, `y`; its connection to
  * the ring at `connection`, pointing towards the ring on the bank's `side`; its dashed `line` from
- * beside the card to the hull. Bank 41's starts level with bank 44's: in the design it starts above
- * its card.
+ * beside the card to the hull, or to the corner of the line it `joins`, which carries both on to the
+ * hull. Unlike the design, bank 41's line starts level with bank 44's, beside its card rather than
+ * above it, and the aft banks' lines join the amidships ones' instead of running just beside them.
  */
 export const BATTERY_BANKS = [
   {
@@ -67,10 +68,10 @@ export const BATTERY_BANKS = [
     connection: { x: 53.45, y: 828.15 },
     line: [
       [58.78, 820.18],
-      [139.91, 820.18],
-      [139.91, 681.44],
-      [248.94, 681.44],
+      [139.71, 820.18],
+      [139.71, 681.22],
     ],
+    joins: 41,
     ...bankSources(),
   },
   {
@@ -112,10 +113,10 @@ export const BATTERY_BANKS = [
     connection: { x: 511, y: 828.15 },
     line: [
       [532.46, 820.18],
-      [468.22, 820.18],
-      [468.22, 681.44],
-      [342.3, 681.44],
+      [473.88, 820.18],
+      [473.88, 681.22],
     ],
+    joins: 44,
     ...bankSources(),
   },
 ] as const satisfies readonly BatteryBankPlace[];

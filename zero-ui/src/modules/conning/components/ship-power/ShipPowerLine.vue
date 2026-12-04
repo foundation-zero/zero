@@ -6,9 +6,9 @@ import { toSvgPoints } from "./ship-power.utils";
 
 /**
  * A dashed line through `points`, from a battery bank or a solar array to the boat, ending in a dot
- * on the hull.
+ * on the hull. A line that `joins` another, which carries it on to the hull, ends without one.
  */
-const props = defineProps<{ points: readonly ShipPowerPoint[] }>();
+const props = defineProps<{ points: readonly ShipPowerPoint[]; joins?: boolean }>();
 
 const end = computed(() => props.points[props.points.length - 1]);
 </script>
@@ -23,7 +23,7 @@ const end = computed(() => props.points[props.points.length - 1]);
       fill="none"
     />
     <circle
-      v-if="end"
+      v-if="end && !props.joins"
       :cx="end[0]"
       :cy="end[1]"
       :r="line.dotRadius"

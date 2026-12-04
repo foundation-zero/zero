@@ -152,9 +152,10 @@ const DataProvider = computed(() => (isDemo.value ? ConningDemoProvider : MockPr
             </SensorValue>
           </SolarBimini>
           <ShipPowerLine
-            v-for="{ bank, line } in BATTERY_BANKS"
-            :key="bank"
-            :points="line"
+            v-for="place in BATTERY_BANKS"
+            :key="place.bank"
+            :points="place.line"
+            :joins="'joins' in place"
           />
           <SolarArray
             v-for="{ array, icon, stub, line } in SOLAR_ARRAYS"

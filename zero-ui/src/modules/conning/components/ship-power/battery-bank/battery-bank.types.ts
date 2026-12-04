@@ -14,6 +14,7 @@ export interface BatteryBankPlace {
   y: number;
   connection: { x: number; y: number };
   line: readonly ShipPowerPoint[];
+  joins?: number;
   stateOfCharge: ModuleField<SensorComponentType>;
   chargingState: ModuleField<SensorComponentType>;
 }

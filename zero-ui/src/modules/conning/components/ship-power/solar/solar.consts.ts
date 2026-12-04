@@ -1,6 +1,7 @@
 import { getField } from "@/modules/thrapp/mimics/providers";
 import { SensorComponentType } from "@/modules/thrapp/types/thrs";
 import { demoNumber, withDemo } from "../../../lib/demo.utils";
+import { POWER_RING } from "../power-ring/power-ring.consts";
 import type { SolarArrayPlace, SolarBiminiPlace } from "./solar.types";
 
 /**
@@ -46,6 +47,9 @@ const powerSource = (peakPower: number) =>
     demoNumber(0, peakPower),
   );
 
+/** Where the stubs leave the ring, along its bottom. */
+const RING_BOTTOM = POWER_RING.y + POWER_RING.rails.bottom;
+
 /** The main bimini's 19.5 kW, split evenly over its two converters. */
 const MAIN_ARRAY_PEAK_POWER = 19.5e3 / 2;
 
@@ -53,7 +57,7 @@ const OWNERS_ARRAY = {
   array: "owners",
   peakPower: 4.8e3,
   icon: { x: 169.33, y: 888.76 },
-  stub: { x: 192.46, from: 881.8, to: 898.72 },
+  stub: { x: 192.46, from: RING_BOTTOM, to: 898.72 },
   line: [
     [192.46, 750.42],
     [272.05, 750.42],
@@ -68,7 +72,7 @@ const MAIN_AFT_ARRAY = {
   part: { y: 69.31, height: 69.31 },
   peakPower: MAIN_ARRAY_PEAK_POWER,
   icon: { x: 345.5, y: 889.76 },
-  stub: { x: 369.5, from: 882.79, to: 899.71 },
+  stub: { x: 369.5, from: RING_BOTTOM, to: 899.71 },
   line: [
     [369.5, 612.49],
     [341.64, 612.49],
@@ -83,7 +87,7 @@ const MAIN_FWD_ARRAY = {
   part: { y: 0, height: 69.31 },
   peakPower: MAIN_ARRAY_PEAK_POWER,
   icon: { x: 424.95, y: 888.76 },
-  stub: { x: 448.95, from: 881.8, to: 898.72 },
+  stub: { x: 448.95, from: RING_BOTTOM, to: 898.72 },
   line: [
     [448.95, 548.91],
     [341.64, 548.91],

@@ -76,6 +76,32 @@ describe("ShipPowerLine", () => {
     expect(wrapper.get("circle").attributes()).toMatchObject({ cx: "20", cy: "0" });
   });
 
+  test("ends a line that joins another without a dot", () => {
+    const wrapper = mount(() =>
+      h("svg", [
+        h(ShipPowerLine, {
+          points: [
+            [0, 0],
+            [10, 0],
+          ],
+          joins: true,
+        }),
+      ]),
+    );
+
+    expect(wrapper.find("circle").exists()).toBe(false);
+  });
+
+  test.each(
+    BATTERY_BANKS.flatMap((bank) =>
+      "joins" in bank ? [[bank.bank, bank.joins, bank.line] as const] : [],
+    ),
+  )("ends bank %i's line on a corner of bank %i's", (_, joins, line) => {
+    const joined = BATTERY_BANKS.find((bank) => bank.bank === joins)!;
+
+    expect(joined.line).toContainEqual(line[line.length - 1]);
+  });
+
   test.each(BATTERY_BANKS.map((bank) => [bank.bank, bank]))(
     "starts bank %i's line beside its card",
     (_, { y, line: [[, start]] }) => {

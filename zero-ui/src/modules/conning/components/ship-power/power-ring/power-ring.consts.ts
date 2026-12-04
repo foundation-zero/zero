@@ -7,37 +7,52 @@ import type { RingCouplingPlace } from "./power-ring.types";
  * The 700 VDC ring round the boat, as drawn in the design ("Ring of boat"), with its top left corner
  * at `x`, `y`: the ring itself, broken where the couplings sit, the two lines crossing over the
  * boat, and the buses across it fore and aft. The stubs down to the solar arrays come with those.
+ * Its sides run along the `rails`, which the couplings sit on, and break off at each coupling's
+ * ends, where its leads take over; in the design they drift by up to a unit from one segment to the
+ * next, and run on into some couplings.
  */
 export const POWER_RING = {
   x: 81.11,
   y: 18.44,
+  rails: { port: 2.21, starboard: 428.02, top: 2.52, bottom: 863.41 },
   lines: [
-    { width: 2, path: "M1.52197 559.37H427.825" },
-    { width: 2, path: "M1.52197 237.825H427.825" },
+    { width: 2, path: "M2.21 559.37H428.02" },
+    { width: 2, path: "M2.21 237.825H428.02" },
     {
       width: 2,
-      path: "M427.627 313.542V315.664C427.627 322.96 422.691 329.333 415.626 331.156L14.3201 434.739C7.25518 436.563 2.31885 442.935 2.31885 450.231V514.539",
+      path: "M428.02 319.32C428.02 326.62 423.084 332.99 416.019 334.82L14.211 434.739C7.146 436.563 2.21 442.935 2.21 450.231V459.28",
     },
     {
       width: 2,
-      path: "M2.31885 322.375V322.819C2.31885 330.088 7.2195 336.444 14.25 338.293L416.101 443.958C423.132 445.807 428.032 452.163 428.032 459.432V515.868",
+      path: "M2.21 321.31V322.819C2.21 330.088 7.111 336.444 14.141 338.293L416.089 443.958C423.12 445.807 428.02 452.163 428.02 459.432V459.93",
     },
     {
       width: 3,
-      path: "M246.295 1.81104H412.02C420.857 1.81104 428.02 8.97448 428.02 17.811V246.558",
+      path: "M256.54 2.52H412.02C420.857 2.52 428.02 9.684 428.02 18.52V239.67",
     },
     {
       width: 3,
-      path: "M246.295 863.125H412.02C420.857 863.125 428.02 855.961 428.02 847.125V696.869",
+      path: "M256.54 863.41H412.02C420.857 863.41 428.02 856.246 428.02 847.41V706.47",
     },
-    { width: 3, path: "M183.934 1.5H18.2095C9.37291 1.5 2.20947 8.66344 2.20947 17.5V249.073" },
+    { width: 3, path: "M176.89 2.52H18.21C9.373 2.52 2.21 9.684 2.21 18.52V241.66" },
     {
       width: 3,
-      path: "M183.934 863.747H18.2095C9.37291 863.747 2.20947 856.583 2.20947 847.747V696.868",
+      path: "M176.89 863.41H18.21C9.373 863.41 2.21 856.246 2.21 847.41V706.47",
     },
-    { width: 3, path: "M1.50635 636.084L1.97457 528.459" },
-    { width: 3, path: "M429.229 636.082L428.236 529.347" },
+    { width: 3, path: "M2.21 626.82V538.93" },
+    { width: 3, path: "M428.02 626.82V539.58" },
   ],
+} as const;
+
+/** A coupling drawn upright: 40.78 × 79.65, its contacts on the vertical centre line. */
+export const RING_COUPLING = {
+  width: 40.78,
+  height: 79.65,
+  centre: 20.96,
+  contacts: { top: 18.69, bottom: 59.41, radius: 3.47 },
+  /** Where the blade swings to when the coupling is open. */
+  openBlade: 33.6,
+  box: { y: 9.55, height: 59 },
 } as const;
 
 /**
@@ -55,32 +70,46 @@ const couplingSource = (states: boolean[]) =>
 const alwaysClosed = () => couplingSource([true]);
 const sometimesOpen = () => couplingSource([true, false]);
 
+/** Where a coupling's top left corner goes for its centre line to lie on a rail of the ring. */
+const { rails } = POWER_RING;
+const port = POWER_RING.x + rails.port - RING_COUPLING.centre;
+const starboard = POWER_RING.x + rails.starboard - RING_COUPLING.centre;
+const bow = POWER_RING.y + rails.top - RING_COUPLING.centre;
+const stern = POWER_RING.y + rails.bottom - RING_COUPLING.centre;
+
 /**
  * The ring's eight couplings (MDC CPL 01–08 on the single line), named by where they sit, with the
  * top left corner of each at `x`, `y` and its state's `source`. Those in the sides stand upright;
  * the two across the bow and the stern lie on their side.
  */
 export const RING_COUPLINGS = [
-  { coupling: "bow", x: 258, y: 0, orientation: "horizontal", source: alwaysClosed() },
-  { coupling: "portFwd", x: 62, y: 260.1, orientation: "vertical", source: alwaysClosed() },
-  { coupling: "portMid", x: 62, y: 477.72, orientation: "vertical", source: sometimesOpen() },
-  { coupling: "portAft", x: 62, y: 645.26, orientation: "vertical", source: alwaysClosed() },
-  { coupling: "stern", x: 258, y: 860.89, orientation: "horizontal", source: alwaysClosed() },
-  { coupling: "starboardAft", x: 488, y: 645.26, orientation: "vertical", source: alwaysClosed() },
-  { coupling: "starboardMid", x: 488, y: 478.37, orientation: "vertical", source: sometimesOpen() },
-  { coupling: "starboardFwd", x: 488, y: 258.11, orientation: "vertical", source: alwaysClosed() },
+  { coupling: "bow", x: 258, y: bow, orientation: "horizontal", source: alwaysClosed() },
+  { coupling: "portFwd", x: port, y: 260.1, orientation: "vertical", source: alwaysClosed() },
+  { coupling: "portMid", x: port, y: 477.72, orientation: "vertical", source: sometimesOpen() },
+  { coupling: "portAft", x: port, y: 645.26, orientation: "vertical", source: alwaysClosed() },
+  { coupling: "stern", x: 258, y: stern, orientation: "horizontal", source: alwaysClosed() },
+  {
+    coupling: "starboardAft",
+    x: starboard,
+    y: 645.26,
+    orientation: "vertical",
+    source: alwaysClosed(),
+  },
+  {
+    coupling: "starboardMid",
+    x: starboard,
+    y: 478.37,
+    orientation: "vertical",
+    source: sometimesOpen(),
+  },
+  {
+    coupling: "starboardFwd",
+    x: starboard,
+    y: 258.11,
+    orientation: "vertical",
+    source: alwaysClosed(),
+  },
 ] as const satisfies readonly RingCouplingPlace[];
-
-/** A coupling drawn upright: 40.78 × 79.65, its contacts on the vertical centre line. */
-export const RING_COUPLING = {
-  width: 40.78,
-  height: 79.65,
-  centre: 20.96,
-  contacts: { top: 18.69, bottom: 59.41, radius: 3.47 },
-  /** Where the blade swings to when the coupling is open. */
-  openBlade: 33.6,
-  box: { y: 9.55, height: 59 },
-} as const;
 
 /** The ring's bus segments' names, as in the design, at the top left of each. */
 export const RING_SEGMENT_LABELS = [
