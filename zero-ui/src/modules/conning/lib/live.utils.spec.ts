@@ -45,6 +45,21 @@ describe("useConningData", () => {
     await vi.advanceTimersByTimeAsync(1000);
     expect(atpxValue("headingDegt")(data.value)).toBe(180);
   });
+
+  it("skips a tick while the previous read is still running", async () => {
+    let answer!: (data: unknown) => void;
+    vi.mocked(mqttGraphqlClient.query).mockReturnValue({
+      toPromise: () => new Promise((resolve) => (answer = (data) => resolve({ data }))),
+    } as never);
+    const data = scope.run(useConningData)!;
+
+    await vi.advanceTimersByTimeAsync(2000);
+    expect(mqttGraphqlClient.query).toHaveBeenCalledOnce();
+
+    answer(atpx(90));
+    await vi.advanceTimersByTimeAsync(0);
+    expect(atpxValue("headingDegt")(data.value)).toBe(90);
+  });
 });
 
 describe("atpxValue", () => {

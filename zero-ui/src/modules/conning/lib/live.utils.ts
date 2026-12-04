@@ -33,15 +33,20 @@ export const atpxValue =
 /** The Conning display's data, read at once and then every second. */
 export function useConningData(): ShallowRef<QueryConningData | undefined> {
   const data = shallowRef<QueryConningData>();
+  // A tick while a read is still running is skipped, so a late answer can't replace a newer one.
+  let reading = false;
 
   const refresh = async () => {
+    if (reading) return;
+    reading = true;
     const result = await mqttGraphqlClient
       .query<QueryConningData>(
         CONNING_DATA,
         {},
         { ...mqttGraphqlContext, requestPolicy: "network-only" },
       )
-      .toPromise();
+      .toPromise()
+      .finally(() => (reading = false));
     data.value = result.data;
   };
 
