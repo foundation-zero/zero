@@ -63,7 +63,7 @@ jobs:
 
           if [ -n "$tags" ]; then
             echo "::error::Target commit $SHA already has tag(s); refusing to create another release tag."
-            echo "$tags" | sed 's/^/- /'
+            while IFS= read -r tag; do echo "- $tag"; done <<< "$tags"
             exit 1
           fi
 
