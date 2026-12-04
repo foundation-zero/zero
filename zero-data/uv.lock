@@ -2836,7 +2836,7 @@ dev = [
 ]
 test = [
     { name = "freezegun", specifier = ">=1.5.5,<2" },
-    { name = "pytest", specifier = ">=9.1.1,<10" },
+    { name = "pytest", specifier = "~=9.2.0" },
     { name = "pytest-asyncio", specifier = ">=1.5,<1.6" },
     { name = "pytest-cov", specifier = ">=7.0.0,<8" },
     { name = "pytest-env", specifier = ">=1.1.5,<2" },
