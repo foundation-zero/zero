@@ -124,6 +124,11 @@
         "active": "running",
         "idle": "idle",
         "unknown": "unknown"
+      },
+      "solarArrays": {
+        "owners": "Solar owners",
+        "aft": "Solar AFT",
+        "fwd": "Solar FWD"
       }
     }
   }

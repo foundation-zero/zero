@@ -6,7 +6,7 @@ import type { RingCouplingPlace } from "./power-ring.types";
 /**
  * The 700 VDC ring round the boat, as drawn in the design ("Ring of boat"), with its top left corner
  * at `x`, `y`: the ring itself, broken where the couplings sit, the two lines crossing over the
- * boat, and the buses across it fore and aft. The stubs down to the solar sources come with those.
+ * boat, and the buses across it fore and aft. The stubs down to the solar arrays come with those.
  */
 export const POWER_RING = {
   x: 81.11,

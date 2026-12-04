@@ -7,4 +7,5 @@ export { default as ShipPower } from "./ShipPower.vue";
 export { default as ShipPowerChip } from "./ShipPowerChip.vue";
 export { default as ShipPowerDrawing } from "./ShipPowerDrawing.vue";
 export { default as ShipPowerLabel } from "./ShipPowerLabel.vue";
+export * from "./solar";
 export * from "./thruster";
