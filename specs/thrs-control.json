@@ -4680,28 +4680,39 @@
       "DcParameters": {
         "properties": {
           "MaximumSupplyTemperature": {
-            "$ref": "#/components/schemas/thrs__input_output__definitions__units__Celsius__1",
-            "default": 63
+            "$ref": "#/components/schemas/thrs__input_output__definitions__units__Celsius__4",
+            "default": 63,
+            "description": "Highest water temperature sent to the converter groups. Above it, the heat dump valve sends ring water through the seawater heat exchanger."
           },
           "RecoveryTemperature": {
-            "$ref": "#/components/schemas/thrs__input_output__definitions__units__Celsius__1",
-            "default": 60
+            "$ref": "#/components/schemas/thrs__input_output__definitions__units__Celsius__4",
+            "default": 60,
+            "description": "Water temperature the recovery mix valve holds for the DHW heat exchanger. Below the maximum supply temperature, and the warmup temperature at least 1 K below it."
           },
           "BrightloopFlowSetpoint": {
-            "$ref": "#/components/schemas/LMin",
-            "default": 5
+            "$ref": "#/components/schemas/thrs__input_output__definitions__units__LMin__2",
+            "default": 5,
+            "description": "Water flow through each open brightloop branch. The pump runs for this flow times the number of open switch valves."
           },
           "UgridFlowSetpoint": {
-            "$ref": "#/components/schemas/LMin",
-            "default": 15
+            "$ref": "#/components/schemas/thrs__input_output__definitions__units__LMin__2",
+            "default": 15,
+            "description": "Water flow through each open µGrid branch. The pump runs for this flow times the number of open switch valves."
           },
-          "BrightloopReturnTemperature": {
-            "$ref": "#/components/schemas/thrs__input_output__definitions__units__Celsius__1",
-            "default": 60
+          "WarmupTemperature": {
+            "$ref": "#/components/schemas/thrs__input_output__definitions__units__Celsius__5",
+            "default": 55,
+            "description": "The temperature at which a converter group releases its water to recovery. It is the setpoint of each group's mix valve PID, on the hottest return temperature of the group's converters with flow. Below it, the valve sends more of the group's own return water back to its converters so they warm up. Once the returns run above it, the valve is fully open to the ring. Keep it at least 1 K below the recovery temperature, or the group mix and recovery mix valves fight over the same temperature."
           },
-          "UgridReturnTemperature": {
-            "$ref": "#/components/schemas/thrs__input_output__definitions__units__Celsius__1",
-            "default": 60
+          "IdleMixPosition": {
+            "$ref": "#/components/schemas/ValvePosition",
+            "default": 0.2,
+            "description": "Position of a group's mix valve while none of its converters runs or is in its run-on: 0 sends all of the group's water back into the group, 1 all to the ring."
+          },
+          "ConverterRunOn": {
+            "$ref": "#/components/schemas/thrs__input_output__definitions__units__Seconds__2",
+            "default": 60,
+            "description": "How long a converter keeps its flow after it stops: its switch valve stays open and the group pump keeps running."
           },
           "HeatDumpTuning": {
             "$ref": "#/components/schemas/Tuning",
@@ -4992,7 +5003,7 @@
             "type": "boolean"
           },
           "HeatpumpFlowSetpoint": {
-            "$ref": "#/components/schemas/LMin",
+            "$ref": "#/components/schemas/thrs__input_output__definitions__units__LMin__1",
             "default": 25
           },
           "HeatpumpTemperatureSetpoint": {
@@ -5000,7 +5011,7 @@
             "default": 65
           },
           "HtBoostingFlowSetpoint": {
-            "$ref": "#/components/schemas/LMin",
+            "$ref": "#/components/schemas/thrs__input_output__definitions__units__LMin__1",
             "default": 10
           },
           "MinimumTankTemperature": {
@@ -5265,11 +5276,11 @@
             "default": 50
           },
           "ShorepowerFlowSetpoint": {
-            "$ref": "#/components/schemas/LMin",
+            "$ref": "#/components/schemas/thrs__input_output__definitions__units__LMin__1",
             "default": 20
           },
           "PropulsionDrivesFlowSetpoint": {
-            "$ref": "#/components/schemas/LMin",
+            "$ref": "#/components/schemas/thrs__input_output__definitions__units__LMin__1",
             "default": 30
           },
           "PumpTuning": {
@@ -5483,10 +5494,6 @@
         ],
         "title": "HvacExchanger",
         "type": "object"
-      },
-      "LMin": {
-        "type": "number",
-        "x-quantity": "flow"
       },
       "OnOff": {
         "type": "boolean"
@@ -5746,11 +5753,11 @@
       "PcmParameters": {
         "properties": {
           "PcmDischargeFlow": {
-            "$ref": "#/components/schemas/LMin",
+            "$ref": "#/components/schemas/thrs__input_output__definitions__units__LMin__1",
             "default": 5
           },
           "PcmChargeFlow": {
-            "$ref": "#/components/schemas/LMin",
+            "$ref": "#/components/schemas/thrs__input_output__definitions__units__LMin__1",
             "default": 5
           },
           "MinimumChargingTemperature": {
@@ -6433,7 +6440,7 @@
           "Value": {
             "anyOf": [
               {
-                "$ref": "#/components/schemas/LMin"
+                "$ref": "#/components/schemas/thrs__input_output__definitions__units__LMin__1"
               },
               {
                 "type": "null"
@@ -6545,7 +6552,7 @@
       "Stamped_LMin_": {
         "properties": {
           "Value": {
-            "$ref": "#/components/schemas/LMin"
+            "$ref": "#/components/schemas/thrs__input_output__definitions__units__LMin__1"
           },
           "TimeStamp": {
             "format": "date-time",
@@ -8026,7 +8033,7 @@
             "default": 38
           },
           "CoolingFlow": {
-            "$ref": "#/components/schemas/LMin",
+            "$ref": "#/components/schemas/thrs__input_output__definitions__units__LMin__1",
             "default": 25
           },
           "RecoveryTemperature": {
@@ -8038,11 +8045,11 @@
             "default": 60
           },
           "ThrustersMinimumFlow": {
-            "$ref": "#/components/schemas/LMin",
+            "$ref": "#/components/schemas/thrs__input_output__definitions__units__LMin__1",
             "default": 5
           },
           "ThrustersMaximumFlow": {
-            "$ref": "#/components/schemas/LMin",
+            "$ref": "#/components/schemas/thrs__input_output__definitions__units__LMin__1",
             "default": 30
           },
           "PumpTuning": {
@@ -8307,6 +8314,26 @@
         "minimum": 65,
         "type": "number",
         "x-quantity": "temperature"
+      },
+      "thrs__input_output__definitions__units__Celsius__4": {
+        "maximum": 65,
+        "minimum": 40,
+        "type": "number",
+        "x-quantity": "temperature"
+      },
+      "thrs__input_output__definitions__units__Celsius__5": {
+        "minimum": 20,
+        "type": "number",
+        "x-quantity": "temperature"
+      },
+      "thrs__input_output__definitions__units__LMin__1": {
+        "type": "number",
+        "x-quantity": "flow"
+      },
+      "thrs__input_output__definitions__units__LMin__2": {
+        "minimum": 0,
+        "type": "number",
+        "x-quantity": "flow"
       },
       "thrs__input_output__definitions__units__Liter__1": {
         "minimum": 0,

@@ -220,7 +220,6 @@ class DcSensorValues(AmcsModeSensorValues):
         sensor.PressureSensor,
         component_meta(yard_tag="50001097-09", component_type="pressure_sensor"),
     ]
-    # TODO: confirm that yard tag and battery system both ascend (45002073 is 05_41)
     dc_brightloop_aft1_converter1: Annotated[
         sensor.BrightloopConverter,
         component_meta(
@@ -529,19 +528,19 @@ class DcSensorValues(AmcsModeSensorValues):
     dc_ugrid1: Annotated[
         sensor.Ugrid,
         component_meta(
-            yard_tag="45002081",
+            yard_tag="45002082",
             component_type="ugrid",
             included_in_fmu=False,
-            topic_override="45-dc-ac/inverter/05-11-u101",
+            topic_override="45-dc-ac/inverter/05-12-u101",
         ),
     ]
     dc_ugrid2: Annotated[
         sensor.Ugrid,
         component_meta(
-            yard_tag="45002082",
+            yard_tag="45002081",
             component_type="ugrid",
             included_in_fmu=False,
-            topic_override="45-dc-ac/inverter/05-12-u101",
+            topic_override="45-dc-ac/inverter/05-11-u101",
         ),
     ]
 
