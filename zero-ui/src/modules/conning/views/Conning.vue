@@ -19,7 +19,7 @@ import { MastBaseLoads } from "../components/mast-base-loads";
 import { SailSet, StationInCommand, WeatherConditions } from "../components/sailing";
 import { useAtpxGauges } from "../lib/atpx.utils";
 import { PvtGroupModes } from "../components/pvt";
-import { SectionPlaceholder } from "../components/section-placeholder";
+import { ShipHull, ShipPower, ShipPowerDrawing } from "../components/ship-power";
 import { THRUSTERS, ThrusterReadings } from "../components/thrusters";
 
 const t = tScoped("conning.sections");
@@ -68,7 +68,14 @@ const DataProvider = computed(() => (isDemo.value ? ConningDemoProvider : MockPr
         </ConningCard>
       </div>
 
-      <SectionPlaceholder :title="t('ship')" />
+      <ShipPower
+        role="region"
+        :aria-label="t('ship')"
+      >
+        <ShipPowerDrawing>
+          <ShipHull />
+        </ShipPowerDrawing>
+      </ShipPower>
 
       <div class="flex flex-col gap-4">
         <ConningCard class="gap-6">
