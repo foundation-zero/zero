@@ -5,11 +5,13 @@ import type { SolarBiminiPlace } from "./solar.types";
 
 /**
  * How strongly a bimini's panels show at an array's `power`: the more of its `peakPower` it gives,
- * the stronger. Faintest while the power is unknown.
+ * the stronger. Faintest while the power is unknown or not a number.
  */
 export function getSolarPanelOpacity(power: unknown, peakPower: number): number {
   const share =
-    typeof power === "number" && peakPower > 0 ? Math.min(Math.max(power / peakPower, 0), 1) : 0;
+    typeof power === "number" && Number.isFinite(power) && peakPower > 0
+      ? Math.min(Math.max(power / peakPower, 0), 1)
+      : 0;
   return SOLAR_PANEL_OPACITY.min + share * (SOLAR_PANEL_OPACITY.max - SOLAR_PANEL_OPACITY.min);
 }
 

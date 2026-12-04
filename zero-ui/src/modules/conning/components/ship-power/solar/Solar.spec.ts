@@ -64,6 +64,7 @@ describe("SolarBimini", () => {
 describe("getSolarPanelOpacity", () => {
   test.each([
     [undefined, SOLAR_PANEL_OPACITY.min],
+    [NaN, SOLAR_PANEL_OPACITY.min],
     [-1e3, SOLAR_PANEL_OPACITY.min],
     [2.5e3, 0.2],
     [20e3, SOLAR_PANEL_OPACITY.max],

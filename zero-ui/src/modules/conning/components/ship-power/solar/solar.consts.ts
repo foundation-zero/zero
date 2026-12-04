@@ -57,13 +57,13 @@ const OWNERS_ARRAY = {
   array: "owners",
   peakPower: 4.8e3,
   icon: { x: 169.33, y: 888.76 },
-  stub: { x: 192.46, from: RING_BOTTOM, to: 898.72 },
+  stub: { x: 193.33, from: RING_BOTTOM, to: 898.72 },
   line: [
-    [192.46, 750.42],
+    [193.33, 750.42],
     [272.05, 750.42],
   ],
-  label: { x: 193, y: 930.49 },
-  chip: { x: 191.5, y: 965.4 },
+  label: { x: 193.33, y: 930.49 },
+  chip: { x: 193.33, y: 965.4 },
   power: powerSource(4.8e3),
 } as const satisfies SolarArrayPlace;
 
@@ -98,7 +98,7 @@ const MAIN_FWD_ARRAY = {
 } as const satisfies SolarArrayPlace;
 
 /**
- * The three solar arrays, from port to starboard along the bottom: the owners bimini's (4.8 kW),
+ * The three solar arrays, from port to starboard along the bottom, each centred on its icon: the owners bimini's (4.8 kW),
  * and the main bimini's aft and forward halves, each on its own converter. Each `line` runs on from
  * the top of its stub, on the ring, to the side of the bimini it comes from.
  */

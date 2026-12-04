@@ -8,8 +8,8 @@ import type { RingCouplingPlace } from "./power-ring.types";
  * at `x`, `y`: the ring itself, broken where the couplings sit, the two lines crossing over the
  * boat, and the buses across it fore and aft. The stubs down to the solar arrays come with those.
  * Its sides run along the `rails`, which the couplings sit on, and break off at the edges of each
- * coupling's box, where its leads take over; in the design they drift by up to a unit from one segment to the
- * next, and run on into some couplings.
+ * coupling's box, where its leads take over; in the design they drift by up to a unit from one
+ * segment to the next, and run on into some couplings.
  */
 export const POWER_RING = {
   x: 81.11,

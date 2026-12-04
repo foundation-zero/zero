@@ -155,7 +155,7 @@ const DataProvider = computed(() => (isDemo.value ? ConningDemoProvider : MockPr
             v-for="place in BATTERY_BANKS"
             :key="place.bank"
             :points="place.line"
-            :joins="'joins' in place"
+            :joins="place.joins !== undefined"
           />
           <SolarArray
             v-for="{ array, icon, stub, line } in SOLAR_ARRAYS"

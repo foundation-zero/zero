@@ -18,8 +18,8 @@ export interface SolarBiminiPlace {
 
 /**
  * A solar array: its converter's icon at the bottom, with the stub up to the ring and the dashed
- * line on from there to its bimini, its name above the chip with its power, the part of its bimini it covers
- * (all of it without a `part`), the most power it gives, and the source of its power.
+ * line on from there to its bimini, its name above the chip with its power, the part of its bimini
+ * it covers (all of it without a `part`), the most power it gives, and the source of its power.
  */
 export interface SolarArrayPlace {
   array: "owners" | "aft" | "fwd";

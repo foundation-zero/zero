@@ -1,4 +1,5 @@
 import { SHIP_POWER } from "./ship-power.consts";
+import type { ShipPowerPoint } from "./ship-power.types";
 
 /**
  * How much the widget is scaled to fit a space: as large as it can be without being wider or taller
@@ -10,5 +11,5 @@ export function getShipPowerScale(width: number, height: number): number {
 }
 
 /** A line's points as SVG `points`. */
-export const toSvgPoints = (points: readonly (readonly number[])[]) =>
+export const toSvgPoints = (points: readonly ShipPowerPoint[]) =>
   points.map(([x, y]) => `${x},${y}`).join(" ");

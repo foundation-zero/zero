@@ -94,7 +94,7 @@ describe("ShipPowerLine", () => {
 
   test.each(
     BATTERY_BANKS.flatMap((bank) =>
-      "joins" in bank ? [[bank.bank, bank.joins, bank.line] as const] : [],
+      bank.joins === undefined ? [] : [[bank.bank, bank.joins, bank.line] as const],
     ),
   )("ends bank %i's line on a corner of bank %i's", (_, joins, line) => {
     const joined = BATTERY_BANKS.find((bank) => bank.bank === joins)!;
