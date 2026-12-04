@@ -24,4 +24,21 @@ describe("LevelBar", () => {
     expect(segments).toHaveLength(2);
     expect((segments[0].element as HTMLElement).style.width).toBe("0%");
   });
+
+  test("fills a vertical bar from the bottom, a horizontal one from the left", () => {
+    const fillOf = (orientation: "horizontal" | "vertical") =>
+      (
+        mount(LevelBar, { props: { level: 0.26, orientation } }).findAll("div")[2]
+          .element as HTMLElement
+      ).style;
+
+    expect([fillOf("vertical").bottom, fillOf("vertical").height]).toEqual([
+      "calc(0% + 0px)",
+      "calc(26% - 0px)",
+    ]);
+    expect([fillOf("horizontal").left, fillOf("horizontal").width]).toEqual([
+      "calc(0% + 0px)",
+      "calc(26% - 0px)",
+    ]);
+  });
 });
