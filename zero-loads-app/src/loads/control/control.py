@@ -1,7 +1,7 @@
 import logging
 from asyncio import Future
 from contextlib import asynccontextmanager
-from typing import Coroutine
+from typing import Any, Coroutine
 
 from aiomqtt import Client
 from aiomqtt import Client as MqttClient
@@ -20,7 +20,7 @@ class Control:
     def __init__(self, mqtt_client: Client):
         self._mqtt_client = mqtt_client
         self._sensor_input: SensorInput | None = None
-        self._first_message: Future = Future()
+        self._first_message: Future[SensorInput] = Future()
 
     @asynccontextmanager
     @staticmethod
@@ -34,7 +34,7 @@ class Control:
         ) as mqtt_client:
             yield Control(mqtt_client=mqtt_client)
 
-    async def run(self) -> Coroutine:
+    async def run(self) -> Coroutine[Any, Any, None]:
         await self._mqtt_client.subscribe("loads/sensor_input", qos=1)
 
         async def _run(self):

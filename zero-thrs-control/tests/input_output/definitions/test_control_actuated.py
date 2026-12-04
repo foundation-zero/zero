@@ -12,7 +12,7 @@ from thrs.input_output.definitions.wire_context import (
 )
 
 
-def _stamped(value: float | bool) -> dict:
+def _stamped(value: float | bool) -> dict[str, float | bool | str]:
     return {"Value": value, "TimeStamp": "2026-01-01T00:00:00Z"}
 
 

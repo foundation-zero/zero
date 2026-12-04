@@ -60,7 +60,7 @@ def heat_pump_writes(message: HeatPumpSet, slave: int) -> list[RegisterWrite]:
     ]
 
 
-def modbus_commands(topics: list[ModbusTopic]) -> list[ModbusCommand[Any]]:
+def modbus_commands(topics: list[ModbusTopic[Any]]) -> list[ModbusCommand[Any]]:
     """Commands for the bridges among ``topics``, on the units they read from."""
     heat_pump = next((t for t in topics if t.topic == HEAT_PUMP_TOPIC), None)
     if heat_pump is None:

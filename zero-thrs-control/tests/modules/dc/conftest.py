@@ -5,11 +5,16 @@ from pytest import fixture
 from tests.helpers.simulation_runner import SimulationTestRunner
 from thrs.control.modules.dc.control import DcAlarms, DcControl
 from thrs.control.modules.dc.io import (
+    DcControlValues,
     DcSensorValues,
     DcSimulationInputs,
     DcSimulationOutputs,
 )
-from thrs.control.modules.dc.state import DcParameters
+from thrs.control.modules.dc.state import (
+    DcControllerState,
+    DcControlMode,
+    DcParameters,
+)
 from thrs.input_output.base import Stamped
 from thrs.input_output.definitions.simulation import (
     ActiveHeatSource,
@@ -20,6 +25,16 @@ from thrs.input_output.definitions.system import AmcsMode, AmcsModeStatus
 from thrs.orchestration.simulation import Simulation
 from thrs.simulation.fmu import Fmu
 from thrs.simulation.models.fmu_paths import dc_path
+
+type DcRunner = SimulationTestRunner[
+    DcSensorValues,
+    DcControlValues,
+    DcSimulationInputs,
+    DcSimulationOutputs,
+    DcParameters,
+    DcControlMode,
+    DcControllerState,
+]
 
 SEAWATER_TEMPERATURE = 20
 
@@ -94,7 +109,7 @@ def alarms() -> DcAlarms:
 @fixture()
 def runner(
     control: DcControl, simulation, simulation_inputs, alarms: DcAlarms
-) -> SimulationTestRunner:
+) -> DcRunner:
     return SimulationTestRunner(simulation, simulation_inputs, control, alarms)
 
 

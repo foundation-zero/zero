@@ -20,7 +20,7 @@ class GreptimeLog(SQLModel, ABC):
     def room_column(cls) -> Any: ...
 
     @classmethod
-    def extra_columns(cls) -> list:
+    def extra_columns(cls) -> list[Any]:
         return []
 
     @classmethod
@@ -107,7 +107,7 @@ class BlindsLog(GreptimeLog, table=True):
 
     @override
     @classmethod
-    def extra_columns(cls) -> list:
+    def extra_columns(cls) -> list[Any]:
         return [cls.id]
 
 
@@ -124,5 +124,5 @@ class LightingGroupsLog(GreptimeLog, table=True):
 
     @override
     @classmethod
-    def extra_columns(cls) -> list:
+    def extra_columns(cls) -> list[Any]:
         return [cls.id]

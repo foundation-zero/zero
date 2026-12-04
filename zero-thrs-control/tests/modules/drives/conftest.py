@@ -5,11 +5,16 @@ from pytest import fixture
 from tests.helpers.simulation_runner import SimulationTestRunner
 from thrs.control.modules.drives.control import DrivesAlarms, DrivesControl
 from thrs.control.modules.drives.io import (
+    DrivesControlValues,
     DrivesSensorValues,
     DrivesSimulationInputs,
     DrivesSimulationOutputs,
 )
-from thrs.control.modules.drives.state import DrivesParameters
+from thrs.control.modules.drives.state import (
+    DrivesControllerState,
+    DrivesControlMode,
+    DrivesParameters,
+)
 from thrs.input_output.base import Stamped
 from thrs.input_output.definitions.simulation import (
     ActiveHeatSource,
@@ -21,6 +26,16 @@ from thrs.input_output.definitions.system import AmcsMode, AmcsModeStatus
 from thrs.orchestration.simulation import Simulation
 from thrs.simulation.fmu import Fmu
 from thrs.simulation.models.fmu_paths import drives_path
+
+type DrivesRunner = SimulationTestRunner[
+    DrivesSensorValues,
+    DrivesControlValues,
+    DrivesSimulationInputs,
+    DrivesSimulationOutputs,
+    DrivesParameters,
+    DrivesControlMode,
+    DrivesControllerState,
+]
 
 SEAWATER_TEMPERATURE = 20
 
@@ -114,7 +129,7 @@ def runner(
     simulation,
     simulation_inputs_all_drives_active,
     alarms: DrivesAlarms,
-) -> SimulationTestRunner:
+) -> DrivesRunner:
     return SimulationTestRunner(
         simulation, simulation_inputs_all_drives_active, control, alarms
     )

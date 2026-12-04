@@ -33,6 +33,13 @@ from thrs.orchestration.simulation import Simulation
 from thrs.simulation.fmu import Fmu
 from thrs.simulation.models.fmu_paths import dhw_path
 
+type DhwSimulation = Simulation[
+    DhwSensorValues,
+    DhwControlValues,
+    DhwSimulationInputs,
+    DhwSimulationOutputs,
+]
+
 type DhwRunner = SimulationTestRunner[
     DhwSensorValues,
     DhwControlValues,

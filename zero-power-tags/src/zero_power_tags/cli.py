@@ -143,7 +143,7 @@ def stub_ports(
 
 def local_topic_groups(
     settings: PowerTagsSettings, specs: list[BridgeSpec], base_port: int
-) -> list[tuple[list[ModbusTopic], int]]:
+) -> list[tuple[list[ModbusTopic[BaseModel]], int]]:
     """One `(topics, port)` group per panel, ready for the local stub servers."""
     ports = stub_ports(settings, specs, base_port)
     return [(spec.topics, ports[spec.panel]) for spec in specs]

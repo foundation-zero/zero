@@ -1,7 +1,7 @@
 import logging
 from collections.abc import Callable, Mapping
 from datetime import datetime
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, Any
 
 from thrs.classes.control import Control
 from thrs.control.state import AutomationMode, ControlModes, ControlState
@@ -54,7 +54,7 @@ class Module[
     C: AmcsHeartbeatControlValues,
     P: ThrsValues,
     M: ThrsValues,
-    CS: ControlState,
+    CS: ControlState[Any, Any, Any],
 ]:
     def __init__(
         self,

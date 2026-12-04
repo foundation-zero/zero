@@ -390,7 +390,7 @@ def test_buffer_size_must_be_positive(size: int):
 
 def test_from_address_applies_modbus_timeout(monkeypatch):
     """A sub-second cadence caps each read so a stalled gateway can't overrun."""
-    captured: dict = {}
+    captured: dict[str, Any] = {}
 
     def fake_client(host, port, **kwargs):
         captured.update(host=host, port=port, kwargs=kwargs)
@@ -406,7 +406,7 @@ def test_from_address_applies_modbus_timeout(monkeypatch):
 
 def test_from_address_omits_timeout_by_default(monkeypatch):
     """Without an explicit timeout we leave pyModbusTCP's own default in place."""
-    captured: dict = {}
+    captured: dict[str, Any] = {}
 
     def fake_client(host, port, **kwargs):
         captured.update(kwargs=kwargs)
@@ -482,7 +482,7 @@ _SWITCH = ModbusCommand(
 
 
 def _command_bridge(modbus: MagicMock, writer: ModbusWriter | None) -> ModbusBridge:
-    topics: list[ModbusTopic] = [
+    topics: list[ModbusTopic[Any]] = [
         AnnotationModbusTopic(topic="test/first", model=_First),
         AnnotationModbusTopic(topic="test/second", model=_Second),
     ]

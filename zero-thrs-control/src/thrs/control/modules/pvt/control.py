@@ -245,7 +245,7 @@ class PvtControl(
         return (self._current_values, controller_state)
 
 
-class PvtAlarms(BaseAlarms):
+class PvtAlarms(BaseAlarms[PvtSensorValues, PvtControlValues, PvtControllerState]):
     pass
 
 

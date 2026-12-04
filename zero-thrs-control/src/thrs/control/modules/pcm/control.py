@@ -453,7 +453,7 @@ class PcmControl(
         self._current_values.pcm_pump.on = Stamped(value=False, timestamp=self._time())
 
 
-class PcmAlarms(BaseAlarms):
+class PcmAlarms(BaseAlarms[PcmSensorValues, PcmControlValues, PcmControllerState]):
     pass
 
 

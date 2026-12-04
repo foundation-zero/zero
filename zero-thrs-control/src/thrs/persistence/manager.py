@@ -1,5 +1,6 @@
 import logging
 from datetime import datetime, timedelta
+from typing import Any
 
 from thrs.control.state import ControlState
 from thrs.persistence.engine import PersistentEngine
@@ -39,7 +40,9 @@ class PersistManager:
         )
         return snapshot
 
-    async def persist(self, module_name: str, controller_state: ControlState) -> bool:
+    async def persist(
+        self, module_name: str, controller_state: ControlState[Any, Any, Any]
+    ) -> bool:
         """Write the configuration in a module's controller state if it changed or the
         heartbeat expired. Returns whether a write was performed. Raises if the
         persistence engine fails."""

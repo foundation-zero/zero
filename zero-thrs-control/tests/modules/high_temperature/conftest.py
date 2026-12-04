@@ -1,4 +1,5 @@
 from datetime import UTC, datetime, timedelta
+from typing import Any
 
 from pytest import fixture
 
@@ -60,7 +61,7 @@ def simulation_inputs():
 
 
 @fixture
-def modules() -> dict[str, ModuleDescription]:
+def modules() -> dict[str, ModuleDescription[Any, Any, Any, Any, Any]]:
     return {
         "thrusters": THRUSTERS_MODULE_DESCRIPTION,
         "pvt": PVT_MODULE_DESCRIPTION,

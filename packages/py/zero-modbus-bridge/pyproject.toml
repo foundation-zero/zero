@@ -52,6 +52,7 @@ missing-override-decorator = "error"
 implicit-any-attribute = "error"
 implicit-any-empty-container = "error"
 implicit-any-lambda = "error"
+implicit-any-type-argument = "error"
 
 [tool.pytest.ini_options]
 asyncio_default_fixture_loop_scope = "function"

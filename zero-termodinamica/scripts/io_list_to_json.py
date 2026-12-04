@@ -4,6 +4,7 @@ import json
 import re
 from collections import Counter
 from pathlib import Path
+from typing import Any
 
 import polars as pl
 from zero_modbus_bridge.io import extract_modbus_fields
@@ -56,8 +57,8 @@ def topic_name(room: str) -> str:
 
 
 def _ac_topic_dict(
-    reg_split: str, room: str, fields: list[dict], topic_prefix: str
-) -> dict:
+    reg_split: str, room: str, fields: list[dict[str, Any]], topic_prefix: str
+) -> dict[str, Any]:
     return {
         "topic": f"{topic_prefix}/{topic_name(room)}",
         "model": "air_conditioning_room",
@@ -66,7 +67,9 @@ def _ac_topic_dict(
     }
 
 
-def select_nested_ac_topics(df: pl.DataFrame, topic_prefix: str) -> list[dict]:
+def select_nested_ac_topics(
+    df: pl.DataFrame, topic_prefix: str
+) -> list[dict[str, Any]]:
     """Return AC room topic dicts from the Excel frame."""
     print(f"Select reg split: topic {topic_prefix} received {df.shape[0]} rows")
     split_rows = df.filter(
@@ -101,7 +104,7 @@ def select_nested_ac_topics(df: pl.DataFrame, topic_prefix: str) -> list[dict]:
         .sort("reg_split", "address")
     )
 
-    result: list[dict] = []
+    result: list[dict[str, Any]] = []
     for name, data in splits.group_by("reg_split"):
         reg_split = str(name[0])
         if reg_split not in REG_ROOM_MAPPING:
@@ -127,7 +130,7 @@ def load_ac_misc_topic(
     topic: str,
     register_name_filter: list[str],
     field_name_strip: list[str],
-) -> dict:
+) -> dict[str, Any]:
     misc_rows = (
         df.filter(pl.col("register_name").str.contains_any(register_name_filter))
         .with_columns(
@@ -204,7 +207,7 @@ HEAT_PUMP_UNIT = (35, 2)
 COLD_ROOM_UNITS = {"fridge": (36, 2), "freezer": (37, 3)}
 
 
-def select_ventilation_topics(df: pl.DataFrame, bridge: str) -> list[dict]:
+def select_ventilation_topics(df: pl.DataFrame, bridge: str) -> list[dict[str, Any]]:
     """Return a topic dict per populated DVS air handler slot on one bridge."""
     slots = (
         df.filter(pl.col("register_name").str.contains(r"^REG_SPLIT_\d\d_READ_"))
@@ -252,7 +255,7 @@ def select_ventilation_topics(df: pl.DataFrame, bridge: str) -> list[dict]:
     ]
 
 
-def slave_unit_topic(topic: str, model_key: str, slave: int) -> dict:
+def slave_unit_topic(topic: str, model_key: str, slave: int) -> dict[str, Any]:
     """Topic dict for a unit wired as one slave of the base register map.
 
     Its registers, scales and descriptions come from the model.
@@ -285,7 +288,7 @@ def _read_sheet(excel_path: Path, sheet_name: str, **kwargs) -> pl.DataFrame:
     )
 
 
-def load_ac_topics(excel_path: Path) -> list[dict]:
+def load_ac_topics(excel_path: Path) -> list[dict[str, Any]]:
     df = _read_sheet(excel_path, "AC")
     return [
         *select_nested_ac_topics(df, topic_prefix="termodinamica/ac"),
@@ -302,7 +305,7 @@ def load_ac_topics(excel_path: Path) -> list[dict]:
     ]
 
 
-def load_modbus_data(excel_path: Path) -> list[dict]:
+def load_modbus_data(excel_path: Path) -> list[dict[str, Any]]:
     # The Vent sheet has three title rows above its header.
     ventilation_df = _read_sheet(
         excel_path, "Vent", read_options={"header_row": 3}
@@ -337,7 +340,7 @@ def load_modbus_data(excel_path: Path) -> list[dict]:
     ]
 
 
-def check_unique_topics(modbus_data: list[dict]) -> None:
+def check_unique_topics(modbus_data: list[dict[str, Any]]) -> None:
     counts = Counter(topic["topic"] for unit in modbus_data for topic in unit["topics"])
     if duplicates := [topic for topic, count in counts.items() if count > 1]:
         raise ValueError(f"Rooms share a topic: {sorted(duplicates)}")

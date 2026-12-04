@@ -345,7 +345,9 @@ class DrivesControl(
         )
 
 
-class DrivesAlarms(BaseAlarms):
+class DrivesAlarms(
+    BaseAlarms[DrivesSensorValues, DrivesControlValues, DrivesControllerState]
+):
     pass
 
 

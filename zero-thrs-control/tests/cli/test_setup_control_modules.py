@@ -6,13 +6,13 @@ from pydantic import ValidationError
 
 from tests.helpers.modules import (
     CONFIGURABLE_MODULE_DESCRIPTION,
+    ConfigurableModule,
     ConfigurableParameters,
 )
 from thrs.cli.setup import setup_control_modules
 from thrs.control.state import AutomationMode
 from thrs.orchestration.comms import MqttConnector
 from thrs.orchestration.config import Config
-from thrs.orchestration.module import Module
 from thrs.persistence.engine import InMemoryPersistentEngine
 from thrs.persistence.manager import PersistManager
 from thrs.persistence.module_snapshot import ModulePersistenceSnapshot
@@ -23,7 +23,7 @@ DEFAULTS = ConfigurableParameters()
 async def build_module(
     settings: Config,
     stored: ModulePersistenceSnapshot | None = None,
-) -> Module:
+) -> ConfigurableModule:
     store = InMemoryPersistentEngine({"test": stored} if stored is not None else {})
     [module] = await setup_control_modules(
         MqttConnector(mock.AsyncMock()),

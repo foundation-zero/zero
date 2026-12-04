@@ -3,8 +3,7 @@ from datetime import datetime, timedelta
 import pytest
 from pytest import approx
 
-from tests.helpers.simulation_runner import SimulationTestRunner
-from tests.modules.dhw.conftest import DhwRunner
+from tests.modules.dhw.conftest import DhwRunner, DhwSimulation
 from thrs.control.modules.dhw.control import DhwControl, TanksController
 from thrs.control.modules.dhw.io import (
     DhwSensorValues,
@@ -13,13 +12,12 @@ from thrs.control.modules.dhw.io import (
 from thrs.control.modules.dhw.state import DhwParameters
 from thrs.input_output.base import Stamped
 from thrs.input_output.definitions.units import TankState
-from thrs.orchestration.simulation import Simulation
 
 
 async def test_filling_flow(
     control: DhwControl,
     runner,
-    simulation: Simulation,
+    simulation: DhwSimulation,
     simulation_inputs: DhwSimulationInputs,
 ):
     # start run with flow through drives and dc, no consumption
@@ -76,7 +74,7 @@ def test_controller_state_carries_parameters_and_mode(runner, control: DhwContro
 def test_filling_level(
     control: DhwControl,
     runner: DhwRunner,
-    simulation: Simulation,
+    simulation: DhwSimulation,
     simulation_inputs,
     overpressure,
 ):
@@ -118,8 +116,8 @@ def test_filling_level(
 
 def test_boosting_transitions(
     control: DhwControl,
-    runner: SimulationTestRunner,
-    simulation: Simulation,
+    runner: DhwRunner,
+    simulation: DhwSimulation,
     simulation_inputs: DhwSimulationInputs,
 ):
     # all tanks full and ht available
@@ -183,8 +181,8 @@ def test_boosting_transitions(
 
 def test_boosting_falls_back_to_heatpump_when_ht_disabled(
     control: DhwControl,
-    runner: SimulationTestRunner,
-    simulation: Simulation,
+    runner: DhwRunner,
+    simulation: DhwSimulation,
     simulation_inputs: DhwSimulationInputs,
 ):
     # all tanks full and ht available, but ht boosting is not permitted
@@ -217,8 +215,8 @@ def test_boosting_falls_back_to_heatpump_when_ht_disabled(
 
 def test_boosting_stays_idle_when_all_sources_disabled(
     control: DhwControl,
-    runner: SimulationTestRunner,
-    simulation: Simulation,
+    runner: DhwRunner,
+    simulation: DhwSimulation,
     simulation_inputs: DhwSimulationInputs,
 ):
     # all tanks full and ht available, so boosting starts from high temperature
@@ -268,8 +266,8 @@ def test_boosting_stays_idle_when_all_sources_disabled(
 
 def test_boosting_tank_reports_needs_boost_while_unauthorised(
     control: DhwControl,
-    runner: SimulationTestRunner,
-    simulation: Simulation,
+    runner: DhwRunner,
+    simulation: DhwSimulation,
     simulation_inputs: DhwSimulationInputs,
 ):
     # tanks fill up and need a boost, but no source is permitted to supply it
@@ -303,8 +301,8 @@ def test_boosting_tank_reports_needs_boost_while_unauthorised(
 
 def test_boosting_pump_held_until_boosting_loop_open(
     control: DhwControl,
-    runner: SimulationTestRunner,
-    simulation: Simulation,
+    runner: DhwRunner,
+    simulation: DhwSimulation,
     simulation_inputs: DhwSimulationInputs,
 ):
     control.update_parameters(

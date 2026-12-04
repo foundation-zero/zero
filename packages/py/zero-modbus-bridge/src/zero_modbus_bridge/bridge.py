@@ -41,7 +41,7 @@ class ModbusBridge:
         self,
         reader: ModbusReader,
         publisher: TopicPublisher,
-        topics: list[ModbusTopic],
+        topics: list[ModbusTopic[Any]],
         probe_interval: float = 10.0,
         *,
         buffer_size: int,
@@ -93,7 +93,7 @@ class ModbusBridge:
     def from_settings(
         modbus_settings: ModbusSettings,
         broker: MQTTBroker,
-        topics: list[ModbusTopic],
+        topics: list[ModbusTopic[Any]],
         *,
         buffer_size: int,
     ) -> "ModbusBridge":
@@ -114,7 +114,7 @@ class ModbusBridge:
         host: str,
         port: int,
         publisher: TopicPublisher,
-        topics: list[ModbusTopic],
+        topics: list[ModbusTopic[Any]],
         probe_interval: float = 10.0,
         *,
         modbus_timeout: float | None = None,
@@ -145,7 +145,7 @@ class ModbusBridge:
             self._modbus_thread, call, *args
         )
 
-    async def write(self, command: ModbusCommand, message: BaseModel) -> None:
+    async def write(self, command: ModbusCommand[Any], message: BaseModel) -> None:
         """Write a validated command message to its unit.
 
         A failed write is logged, not retried: the sender sees the state that

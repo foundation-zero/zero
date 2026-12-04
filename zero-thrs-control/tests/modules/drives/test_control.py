@@ -1,6 +1,6 @@
 from pytest import approx
 
-from tests.helpers.simulation_runner import SimulationTestRunner
+from tests.modules.drives.conftest import DrivesRunner
 from thrs.control.modules.drives.control import DrivesControl
 from thrs.control.modules.drives.io import DrivesSensorValues, DrivesSimulationInputs
 from thrs.control.modules.drives.state import DrivesParameters
@@ -9,7 +9,7 @@ from thrs.input_output.definitions.control import Valve
 
 def test_idle(
     control: DrivesControl,
-    runner: SimulationTestRunner,
+    runner: DrivesRunner,
     simulation_inputs_inactive: DrivesSimulationInputs,
 ):
     runner.update_simulation_inputs(simulation_inputs_inactive)
@@ -29,7 +29,7 @@ def test_idle(
 
 def test_propulsion_all_active(
     control: DrivesControl,
-    runner: SimulationTestRunner,
+    runner: DrivesRunner,
     simulation_inputs_all_drives_active: DrivesSimulationInputs,
 ):
     runner.update_simulation_inputs(simulation_inputs_all_drives_active)
@@ -63,7 +63,7 @@ def test_propulsion_all_active(
 
 def test_shorepower(
     control: DrivesControl,
-    runner: SimulationTestRunner,
+    runner: DrivesRunner,
     simulation_inputs_shorepower: DrivesSimulationInputs,
 ):
     runner.update_simulation_inputs(simulation_inputs_shorepower)
@@ -82,7 +82,7 @@ def test_shorepower(
 
 def test_heat_dump(
     control: DrivesControl,
-    runner: SimulationTestRunner,
+    runner: DrivesRunner,
     simulation_inputs_shorepower: DrivesSimulationInputs,
 ):
     runner.update_simulation_inputs(simulation_inputs_shorepower)
@@ -107,7 +107,7 @@ def test_heat_dump(
 
 def test_heat_recovery(
     control: DrivesControl,
-    runner: SimulationTestRunner,
+    runner: DrivesRunner,
     simulation_inputs_shorepower: DrivesSimulationInputs,
 ):
     runner.update_simulation_inputs(simulation_inputs_shorepower)
@@ -132,7 +132,7 @@ def test_heat_recovery(
 
 def test_flow_balancing(
     control: DrivesControl,
-    runner: SimulationTestRunner,
+    runner: DrivesRunner,
     simulation_inputs_all_drives_active: DrivesSimulationInputs,
 ):
     runner.update_simulation_inputs(simulation_inputs_all_drives_active)

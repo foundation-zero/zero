@@ -107,7 +107,7 @@ class RecordingConnector(MqttConnector):
         self._config = config
 
     @override
-    def _register_listener(self, receiver: MqttReceiveMapping) -> None:
+    def _register_listener(self, receiver: MqttReceiveMapping[Any]) -> None:
         for topic, payload, component_type, yard_tag in _describe_mapping(
             self._config, receiver
         ):
@@ -123,7 +123,7 @@ class RecordingConnector(MqttConnector):
 
     @override
     def _create_publisher(
-        self, sender: MqttSendMapping, qos: int = 1, retain: bool = False
+        self, sender: MqttSendMapping[Any], qos: int = 1, retain: bool = False
     ):
         for topic, payload, component_type, yard_tag in _describe_mapping(
             self._config, sender

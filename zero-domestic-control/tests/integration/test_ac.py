@@ -1,6 +1,7 @@
 import asyncio
 import json
 from asyncio import TaskGroup, create_task
+from typing import Any
 
 from aiomqtt import Client as MqttClient
 from aiomqtt import Message
@@ -167,7 +168,7 @@ async def test_setting_setpoints(
         receive.cancel()
 
 
-def _pick_json(message: bytes, fields: list[str]) -> dict:
+def _pick_json(message: bytes, fields: list[str]) -> dict[str, Any]:
     """Pick specific fields from a JSON message."""
     data = json.loads(message)
     picked_data = {key: value for key, value in data.items() if key in fields}

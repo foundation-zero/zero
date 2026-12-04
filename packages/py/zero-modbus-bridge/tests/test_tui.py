@@ -35,7 +35,7 @@ class SensorModel(BaseModel):
     ]
 
 
-def _sensor_topic(start_register: int = 100) -> AnnotationModbusTopic:
+def _sensor_topic(start_register: int = 100) -> AnnotationModbusTopic[SensorModel]:
     return AnnotationModbusTopic(
         topic="test/sensor", model=SensorModel, start_register=start_register, unit_id=3
     )
@@ -163,7 +163,7 @@ async def test_tui_edit_rejects_invalid_value(monkeypatch: pytest.MonkeyPatch):
 
 
 async def test_tui_scrolls_cursor_past_the_fold():
-    topics: list[ModbusTopic] = [
+    topics: list[ModbusTopic[SensorModel]] = [
         _sensor_topic(start_register=1000 + index * 10) for index in range(46)
     ]
     handler = MultiUnitDataHandler(topics)

@@ -1,7 +1,8 @@
-from typing import cast
+from typing import Any, cast
 from unittest import mock
 
 from tests.helpers.modules import ConfigurableControllerState, ConfigurableParameters
+from tests.orchestration.simples import SimpleInOut
 from thrs.orchestration.module import Module
 from thrs.persistence.engine import (
     InMemoryPersistentEngine,
@@ -29,10 +30,12 @@ def make_module(name: str, setpoint: float = 50.0) -> mock.AsyncMock:
 
 def make_runner(
     modules: list[mock.AsyncMock], store: InMemoryPersistentEngine
-) -> ControlRunner:
+) -> ControlRunner[SimpleInOut]:
     persistence = PersistManager(store)
     return ControlRunner(
-        cast(list[Module], modules), mock.Mock(spec=Liveness), persistence
+        cast(list[Module[Any, Any, Any, Any, Any]], modules),
+        mock.Mock(spec=Liveness),
+        persistence,
     )
 
 
@@ -65,7 +68,9 @@ async def test_control_runner_runs_with_persistence_disabled():
     module = make_module("dhw")
     persistence = PersistManager(NoopPersistentEngine())
     runner = ControlRunner(
-        cast(list[Module], [module]), mock.Mock(spec=Liveness), persistence
+        cast(list[Module[Any, Any, Any, Any, Any]], [module]),
+        mock.Mock(spec=Liveness),
+        persistence,
     )
 
     await runner.tick()
