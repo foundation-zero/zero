@@ -1,6 +1,7 @@
 import asyncio
 import json
 from asyncio import TaskGroup, create_task
+from collections.abc import AsyncIterator
 from typing import Any
 
 from aiomqtt import Client as MqttClient
@@ -17,17 +18,17 @@ from domestic_control.services.stubs.ac import AcStub
 
 
 @fixture
-def settings():
+def settings() -> Settings:
     return Settings()
 
 
-async def _mqtt_client(settings):
+async def _mqtt_client(settings: Settings) -> AsyncIterator[MqttClient]:
     async with MqttClient(settings.mqtt_host, settings.mqtt_port) as client:
         yield client
 
 
 @fixture
-async def modbus_client(settings):
+async def modbus_client(settings: Settings) -> ModbusClient:
     return ModbusClient(
         host=settings.air_conditioning_host,
         port=settings.air_conditioning_port,
@@ -40,7 +41,9 @@ mqtt_client2 = fixture(_mqtt_client)
 mqtt_client3 = fixture(_mqtt_client)
 
 
-async def test_control_receive(settings, mqtt_client, mqtt_client2):
+async def test_control_receive(
+    settings: Settings, mqtt_client: MqttClient, mqtt_client2: MqttClient
+):
     """Test that the ControlSend messages reach ControlReceive"""
     control_send = ControlSend(mqtt_client)
     control_receive = ControlReceive(mqtt_client2)
@@ -57,7 +60,11 @@ async def test_control_receive(settings, mqtt_client, mqtt_client2):
 
 
 async def test_termodinamica_adjustment_forwarded_to_thrs(
-    settings, modbus_client, mqtt_client, mqtt_client2, mqtt_client3
+    settings: Settings,
+    modbus_client: ModbusClient,
+    mqtt_client: MqttClient,
+    mqtt_client2: MqttClient,
+    mqtt_client3: MqttClient,
 ):
     """Test that the AC adjustments are forwarded to THRS and domestic/ac topics"""
     stub = AcStub(settings.air_conditioning_host, settings.air_conditioning_port)
@@ -103,7 +110,11 @@ async def test_termodinamica_adjustment_forwarded_to_thrs(
 
 
 async def test_setting_setpoints(
-    settings, modbus_client, mqtt_client, mqtt_client2, mqtt_client3
+    settings: Settings,
+    modbus_client: ModbusClient,
+    mqtt_client: MqttClient,
+    mqtt_client2: MqttClient,
+    mqtt_client3: MqttClient,
 ):
     """Test that the setpoint is set correctly in AC and sent to THRS and domestic/ac topics"""
     stub = AcStub(settings.air_conditioning_host, settings.air_conditioning_port)
@@ -176,7 +187,11 @@ def _pick_json(message: bytes, fields: list[str]) -> dict[str, Any]:
 
 
 async def test_multiple_mutations(
-    settings: Settings, modbus_client, mqtt_client, mqtt_client2, mqtt_client3
+    settings: Settings,
+    modbus_client: ModbusClient,
+    mqtt_client: MqttClient,
+    mqtt_client2: MqttClient,
+    mqtt_client3: MqttClient,
 ):
     """When multiple mutations are made simultaneously to Termodinamica, test if they are forwarded correctly and not overwritten."""
     stub = AcStub(settings.air_conditioning_host, settings.air_conditioning_port)

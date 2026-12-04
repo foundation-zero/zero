@@ -1,3 +1,4 @@
+from collections.abc import Generator
 from datetime import UTC, datetime, timedelta
 
 from pytest import fixture
@@ -45,7 +46,7 @@ type PvtRunner = SimulationTestRunner[
 
 
 @fixture
-def simulation_inputs():
+def simulation_inputs() -> PvtSimulationInputs:
     return PvtSimulationInputs(
         pvt_main_fwd=HeatSource(heat_flow=Stamped.stamp(16000)),
         pvt_main_aft=HeatSource(heat_flow=Stamped.stamp(16000)),
@@ -59,12 +60,12 @@ def simulation_inputs():
 
 
 @fixture
-def control(simulation):
+def control(simulation: PvtSimulation) -> PvtControl:
     return PvtControl(PvtParameters(), simulation.time)
 
 
 @fixture
-def simulation(simulation_inputs):
+def simulation(simulation_inputs: PvtSimulationInputs) -> Generator[PvtSimulation]:
     with Fmu(pvt_path) as fmu:
         yield Simulation(
             PvtSensorValues,

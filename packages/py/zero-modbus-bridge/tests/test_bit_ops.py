@@ -76,7 +76,7 @@ def test_int16_to_uint16_round_trip():
         (1, ModbusField(register=1), 1),
     ],
 )
-def test_to_raw_is_the_inverse_of_reading(value, field, raw):
+def test_to_raw_is_the_inverse_of_reading(value: float, field: ModbusField, raw: int):
     assert to_raw(value, field) == raw
     assert (
         apply_modbus_field(
@@ -94,6 +94,6 @@ def test_to_raw_is_the_inverse_of_reading(value, field, raw):
         (1.0, ModbusField(register=1, data_type="float32")),
     ],
 )
-def test_to_raw_rejects_what_doesnt_fit(value, field):
+def test_to_raw_rejects_what_doesnt_fit(value: float, field: ModbusField):
     with pytest.raises(ValueError):
         to_raw(value, field)

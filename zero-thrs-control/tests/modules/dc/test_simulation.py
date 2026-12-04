@@ -4,6 +4,8 @@ import pytest
 from pytest import fixture
 
 from tests.helpers.simulation_inputs import simulator_input_field_setters
+from tests.modules.dc.conftest import DcSimulation
+from thrs.control.modules.dc.control import DcControl
 from thrs.control.modules.dc.io import (
     DcControlValues,
     DcSensorValues,
@@ -16,18 +18,20 @@ from thrs.simulation.models.fmu_paths import dc_path
 
 
 @fixture(params=list(simulator_input_field_setters(DcSimulationInputs)))
-def incorrect_simulation_inputs(simulation_inputs, request):
+def incorrect_simulation_inputs(
+    simulation_inputs: DcSimulationInputs, request: pytest.FixtureRequest
+) -> DcSimulationInputs:
     request.param(simulation_inputs, -9e7)
     return simulation_inputs
 
 
-def test_simulation_step(control, simulation):
+def test_simulation_step(control: DcControl, simulation: DcSimulation):
     result = simulation.tick(control.initial()[0])
 
     assert isinstance(result.simulation_outputs, DcSimulationOutputs)
 
 
-def test_dc_simulation_inputs(incorrect_simulation_inputs):
+def test_dc_simulation_inputs(incorrect_simulation_inputs: DcSimulationInputs):
     with Fmu(dc_path) as fmu:
         simulation = Simulation(
             DcSensorValues,

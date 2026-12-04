@@ -177,7 +177,7 @@ def initial_field(field: FieldInfo, stamped_at: datetime) -> Any:
 def _factory[R, **P](
     cls: Callable[P, Any],
 ) -> Callable[[Callable[P, R]], Callable[P, R]]:
-    def inner(func):
+    def inner(func: Callable[P, R]) -> Callable[P, R]:
         return func
 
     return inner
@@ -239,17 +239,17 @@ class ComponentMeta(ValveMeta):
 
 
 @_factory(BaseMeta)
-def computed_meta(**kwargs):
+def computed_meta(**kwargs: Any):
     return ComponentMeta(**kwargs).model_dump()
 
 
 @_factory(BaseMeta)
-def component_meta(**kwargs):
+def component_meta(**kwargs: Any):
     return Field(json_schema_extra=computed_meta(**kwargs))
 
 
 @_factory(ValveMeta)
-def valve_meta(**kwargs):
+def valve_meta(**kwargs: Any):
     return Field(json_schema_extra=computed_meta(**kwargs))
 
 
@@ -287,7 +287,7 @@ class FieldMeta(BaseModel):
     initial_value: Any | None = None
 
 
-def field_meta(*args, **kwargs):
+def field_meta(*args: Any, **kwargs: Any):
     return Field(
         json_schema_extra=FieldMeta(*args, **kwargs).model_dump(exclude_none=True)
     )

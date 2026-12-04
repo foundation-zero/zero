@@ -1,3 +1,4 @@
+from collections.abc import Generator
 from datetime import UTC, datetime, timedelta
 
 from pytest import fixture
@@ -41,7 +42,7 @@ type ConsumersRunner = SimulationTestRunner[
 
 
 @fixture
-def parameters():
+def parameters() -> ConsumersParameters:
     return ConsumersParameters(
         dhw_enabled=True,
         dhw_flow_ratio_setpoint=0.33,
@@ -51,12 +52,14 @@ def parameters():
 
 
 @fixture
-def control(parameters, simulation):
+def control(
+    parameters: ConsumersParameters, simulation: ConsumersSimulation
+) -> ConsumersControl:
     return ConsumersControl(parameters, simulation.time)
 
 
 @fixture
-def simulation_inputs():
+def simulation_inputs() -> ConsumersSimulationInputs:
     return ConsumersSimulationInputs(
         consumers_adsorption_supply=Boundary(
             temperature=Stamped.stamp(60),
@@ -74,7 +77,9 @@ def simulation_inputs():
 
 
 @fixture
-def simulation(simulation_inputs):
+def simulation(
+    simulation_inputs: ConsumersSimulationInputs,
+) -> Generator[ConsumersSimulation]:
     with Fmu(consumers_path) as fmu:
         yield Simulation(
             ConsumersSensorValues,

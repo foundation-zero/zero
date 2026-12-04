@@ -43,7 +43,13 @@ def test_heat_transfer_device_heat_in_watts():
         "All unknown",
     ),
 )
-def test_heat_transfer_device_from_sensors(temp_in, temp_out, flow, delta_t, heat):
+def test_heat_transfer_device_from_sensors(
+    temp_in: int | None,
+    temp_out: int | None,
+    flow: int | None,
+    delta_t: int | None,
+    heat: float | None,
+):
     pcm = sensor.HeatTransferDevice.from_sensors(
         temperature_supply=Stamped.stamp(temp_in),
         temperature_return=Stamped.stamp(temp_out),
@@ -100,7 +106,14 @@ def test_heat_transfer_device_from_sensors(temp_in, temp_out, flow, delta_t, hea
     ],
 )
 def test_heat_transfer_device_from_sensors_with_mix_valve(
-    temp_in, temp_out, flow, position_rel, delta_t, heat, flow_return, temp_out_return
+    temp_in: int | None,
+    temp_out: int | None,
+    flow: int | None,
+    position_rel: float,
+    delta_t: int | None,
+    heat: float | None,
+    flow_return: int | None,
+    temp_out_return: int | None,
 ):
     pcm = sensor.HeatTransferDevice.from_sensors_with_mix_valve(
         temperature_supply=Stamped.stamp(temp_in),

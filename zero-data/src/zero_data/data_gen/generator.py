@@ -51,7 +51,7 @@ class Generator(BaseGenerator, ABC):
     def get_topic(self, topic: IOTopic) -> str:
         return topic.topic
 
-    def serialize_message(self, message) -> str | bytes:
+    def serialize_message(self, message: dict[str, Any]) -> str | bytes:
         return json.dumps(message)
 
     async def send_messages(self, client: Client) -> None:

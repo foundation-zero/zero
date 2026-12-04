@@ -37,7 +37,7 @@ class AtpxGenerator(BaseGenerator):
         self._field_ids = field_ids
         self._topic_prefix = topic_prefix
 
-    def serialize_message(self, message) -> str:
+    def serialize_message(self, message: float) -> str:
         return str(message)
 
     def _generate_value(self) -> float:

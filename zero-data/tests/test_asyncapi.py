@@ -105,7 +105,7 @@ def test_every_field_is_a_stamped_value_of_its_data_type(
         (ComponentType.PUMP, "CC_ControlMode", "PumpControlMode"),
     ],
 )
-def test_enum_fields_have_named_values(component, field, enum):
+def test_enum_fields_have_named_values(component: ComponentType, field: str, enum: str):
     topic = ManagedTopic(
         "500000-thrs",
         "dhw",
@@ -132,7 +132,9 @@ def test_enum_fields_have_named_values(component, field, enum):
     ("component", "field"),
     [(ComponentType.PUMP, "Mode"), (ComponentType.AMCS_MODE, "CC_ControlMode")],
 )
-def test_enum_fields_of_other_components_stay_integers(component, field):
+def test_enum_fields_of_other_components_stay_integers(
+    component: ComponentType, field: str
+):
     topic = ManagedTopic(
         "500000-thrs",
         "dhw",
@@ -158,7 +160,7 @@ def test_enum_fields_of_other_components_stay_integers(component, field):
         ("dhw-flowcontrol-aft", ValveType.FLOW_CONTROL),
     ],
 )
-def test_valves_carry_their_valve_type(technical_name, valve_type):
+def test_valves_carry_their_valve_type(technical_name: str, valve_type: ValveType):
     address = f"marpower/500000-thrs/dhw/{technical_name}"
     topic = extract_parts(IOTopic(address, [IOValue("PositionRel", "REAL")]))
 
@@ -338,7 +340,9 @@ def test_document_does_not_depend_on_io_list_order(io_result: IOResult):
     assert build_asyncapi(reversed_result) == build_asyncapi(io_result)
 
 
-def test_fields_whose_graphql_names_collide_are_both_left_out(caplog):
+def test_fields_whose_graphql_names_collide_are_both_left_out(
+    caplog: pytest.LogCaptureFixture,
+):
     topic = IOTopic(
         "marpower/280000-hydraulic-sail/hydraulics",
         [
@@ -364,7 +368,9 @@ def valve(technical_name: str, fields: list[IOValue]) -> ManagedTopic:
     )
 
 
-def test_a_component_schema_has_the_fields_of_all_its_topics(caplog):
+def test_a_component_schema_has_the_fields_of_all_its_topics(
+    caplog: pytest.LogCaptureFixture,
+):
     schemas = extract_schemas(
         [
             valve("dc-switch-aft1", [IOValue("Position", "REAL")]),
@@ -390,7 +396,9 @@ def test_no_schema_has_two_fields_with_one_graphql_name(document: dict[str, Any]
         assert len(words) == len(set(words)), name
 
 
-def test_fields_named_differently_by_topics_of_a_component_are_both_left_out(caplog):
+def test_fields_named_differently_by_topics_of_a_component_are_both_left_out(
+    caplog: pytest.LogCaptureFixture,
+):
     schemas = extract_schemas(
         [
             valve("dc-mix-exchanger", [IOValue("TC_DesiredTemperature", "REAL")]),
@@ -426,5 +434,5 @@ def bridge_name(words: tuple[str, ...]) -> str:
         ("TC_Desired_Temperature", "tcDesiredTemperature"),
     ],
 )
-def test_graphql_words_split_a_key_as_the_bridge_does(raw, graphql_name):
+def test_graphql_words_split_a_key_as_the_bridge_does(raw: str, graphql_name: str):
     assert bridge_name(graphql_words(raw)) == graphql_name

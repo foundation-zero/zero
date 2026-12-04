@@ -27,6 +27,7 @@ from thrs.control.modules.drives.control import DRIVES_MODULE_DESCRIPTION
 from thrs.control.modules.pcm.control import PCM_MODULE_DESCRIPTION
 from thrs.control.modules.pvt.control import PVT_MODULE_DESCRIPTION
 from thrs.control.modules.thrusters.control import THRUSTERS_MODULE_DESCRIPTION
+from thrs.input_output.base import ThrsValues
 from thrs.orchestration.comms import MqttConnector
 from thrs.orchestration.config import Config
 from thrs.orchestration.module import Module, ModuleDescription
@@ -45,7 +46,7 @@ ALL_MODULE_DESCRIPTIONS: dict[str, ModuleDescription[Any, Any, Any, Any, Any]] =
 }
 
 
-def _mutate(value):
+def _mutate(value: object):
     """Nudge a single scalar value to something different, without knowing the
     field's semantics up front - validity against the model is checked by the
     caller, which discards nudges that don't hold up."""
@@ -64,7 +65,7 @@ def _mutate(value):
     return value
 
 
-def _changed_from_defaults(parameters_cls):
+def _changed_from_defaults(parameters_cls: type[ThrsValues]):
     """Build an instance of `parameters_cls` that differs from its hardcoded
     defaults in at least one field.
 

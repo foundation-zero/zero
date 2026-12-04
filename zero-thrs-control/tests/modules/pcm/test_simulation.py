@@ -36,7 +36,9 @@ def simulation_inputs(simulation_inputs: PcmSimulationInputs) -> PcmSimulationIn
         )
     )
 )
-def incorrect_simulation_inputs(simulation_inputs, request):
+def incorrect_simulation_inputs(
+    simulation_inputs: PcmSimulationInputs, request: pytest.FixtureRequest
+) -> PcmSimulationInputs:
     request.param(simulation_inputs, -9e7)
     return simulation_inputs
 

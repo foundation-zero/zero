@@ -102,7 +102,7 @@ async def _dummy_publish(_value):
 class RecordingConnector(MqttConnector):
     """Fake MqttConnector that records what the *Channels constructors register."""
 
-    def __init__(self, config) -> None:
+    def __init__(self, config: Config) -> None:
         self.topics: list[TopicMapping] = []
         self._config = config
 

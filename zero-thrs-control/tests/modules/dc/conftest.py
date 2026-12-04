@@ -1,3 +1,4 @@
+from collections.abc import Generator
 from datetime import UTC, datetime, timedelta
 
 from pytest import fixture
@@ -26,6 +27,13 @@ from thrs.orchestration.simulation import Simulation
 from thrs.simulation.fmu import Fmu
 from thrs.simulation.models.fmu_paths import dc_path
 
+type DcSimulation = Simulation[
+    DcSensorValues,
+    DcControlValues,
+    DcSimulationInputs,
+    DcSimulationOutputs,
+]
+
 type DcRunner = SimulationTestRunner[
     DcSensorValues,
     DcControlValues,
@@ -40,7 +48,7 @@ SEAWATER_TEMPERATURE = 20
 
 
 @fixture
-def simulation_inputs_inactive():
+def simulation_inputs_inactive() -> DcSimulationInputs:
     return DcSimulationInputs(
         dc_brightloop_fwd1=ActiveHeatSource(heat_flow=Stamped.stamp(0)),
         dc_brightloop_fwd2=ActiveHeatSource(heat_flow=Stamped.stamp(0)),
@@ -59,7 +67,7 @@ def simulation_inputs_inactive():
 
 
 @fixture
-def simulation_inputs_brightloops_aft_active():
+def simulation_inputs_brightloops_aft_active() -> DcSimulationInputs:
     return DcSimulationInputs(
         dc_brightloop_fwd1=ActiveHeatSource(heat_flow=Stamped.stamp(0)),
         dc_brightloop_fwd2=ActiveHeatSource(heat_flow=Stamped.stamp(0)),
@@ -78,7 +86,7 @@ def simulation_inputs_brightloops_aft_active():
 
 
 @fixture
-def simulation_inputs():
+def simulation_inputs() -> DcSimulationInputs:
     return DcSimulationInputs(
         dc_brightloop_fwd1=ActiveHeatSource(heat_flow=Stamped.stamp(500)),
         dc_brightloop_fwd2=ActiveHeatSource(heat_flow=Stamped.stamp(500)),
@@ -97,7 +105,7 @@ def simulation_inputs():
 
 
 @fixture()
-def control(simulation) -> DcControl:
+def control(simulation: DcSimulation) -> DcControl:
     return DcControl(DcParameters(), simulation.time)
 
 
@@ -108,13 +116,18 @@ def alarms() -> DcAlarms:
 
 @fixture()
 def runner(
-    control: DcControl, simulation, simulation_inputs, alarms: DcAlarms
+    control: DcControl,
+    simulation: DcSimulation,
+    simulation_inputs: DcSimulationInputs,
+    alarms: DcAlarms,
 ) -> DcRunner:
     return SimulationTestRunner(simulation, simulation_inputs, control, alarms)
 
 
 @fixture
-def simulation(simulation_inputs):
+def simulation(
+    simulation_inputs: DcSimulationInputs,
+) -> Generator[DcSimulation]:
     with Fmu(dc_path) as fmu:
         yield Simulation(
             DcSensorValues,

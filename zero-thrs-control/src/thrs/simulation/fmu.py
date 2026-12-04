@@ -61,7 +61,7 @@ class Fmu:
             if var.causality == "output"
         ]
 
-    def _extract_fmu_contents(self, file):
+    def _extract_fmu_contents(self, file: str):
         file_path = Path(file).resolve()
         file_key = b64encode(file_path.as_posix().encode()).decode().replace("=", "")
         cache_root = Path(gettempdir()) / "thrs_fmu_cache"

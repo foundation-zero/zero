@@ -11,9 +11,9 @@ from typing import Annotated, Awaitable, Callable, ParamSpec, TypeVar, assert_ne
 
 import strawberry
 from aiomqtt import Client as MqttClient
-from fastapi import Depends, FastAPI, Request
+from fastapi import Depends, FastAPI, Request, Response
 from sqlalchemy import TextClause, text
-from sqlalchemy.ext.asyncio import create_async_engine
+from sqlalchemy.ext.asyncio import AsyncEngine, create_async_engine
 from strawberry.dataloader import DataLoader
 from strawberry.experimental.pydantic.conversion_types import (
     StrawberryTypeFromPydantic,
@@ -55,7 +55,7 @@ logger = logging.getLogger(__name__)
 
 
 class LogDataLoader:
-    def __init__(self, engine):
+    def __init__(self, engine: AsyncEngine):
         self._engine = engine
         self._loaders = {}
 
@@ -189,7 +189,7 @@ def log_field[T: GreptimeLog](
 ]:
     @strawberry.field(graphql_type=list[gmodel])
     async def resolver(
-        self,
+        self: "Query",
         info: strawberry.Info[MyContext],
         room_id: strawberry.ID,
         period: TimePeriod,
@@ -466,7 +466,9 @@ app.include_router(
 
 
 @app.middleware("http")
-async def log_request(request: Request, call_next):
+async def log_request(
+    request: Request, call_next: Callable[[Request], Awaitable[Response]]
+):
     body = (await request.body()).decode("utf-8")
     clean_body = body.replace("\n", "").replace("\r", "").strip()
     logger.info(f"Request: {clean_body}")

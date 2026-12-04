@@ -16,7 +16,7 @@ from thrs.input_output.definitions.units import TankState
 
 async def test_filling_flow(
     control: DhwControl,
-    runner,
+    runner: DhwRunner,
     simulation: DhwSimulation,
     simulation_inputs: DhwSimulationInputs,
 ):
@@ -31,6 +31,7 @@ async def test_filling_flow(
     runner.update_simulation_inputs(simulation_inputs_no_consumption)
 
     sensor_values, _control_values, controller_state = runner.run(30)
+    assert isinstance(sensor_values, DhwSensorValues)
 
     # filling flows
     assert controller_state.dhw_drives_flow_controller.enabled
@@ -59,7 +60,9 @@ async def test_filling_flow(
     assert sensor_values.dhw_flow_dc.flow.value > 0.1
 
 
-def test_controller_state_carries_parameters_and_mode(runner, control: DhwControl):
+def test_controller_state_carries_parameters_and_mode(
+    runner: DhwRunner, control: DhwControl
+):
     control.update_parameters(
         control.parameters.model_copy(update={"minimum_tank_level": 2})
     )
@@ -75,8 +78,8 @@ def test_filling_level(
     control: DhwControl,
     runner: DhwRunner,
     simulation: DhwSimulation,
-    simulation_inputs,
-    overpressure,
+    simulation_inputs: DhwSimulationInputs,
+    overpressure: float,
 ):
     # start run with flow through drives and dc, no consumption
     simulation_inputs_no_consumption = simulation_inputs.model_copy(

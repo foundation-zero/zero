@@ -20,7 +20,7 @@ SimpleInputsDf = dataframify(SimpleInputs)
 
 
 @pytest.fixture
-def valid_dataframe():
+def valid_dataframe() -> pl.DataFrame:
     return pl.DataFrame(
         {
             "time": pl.datetime_range(
@@ -57,7 +57,7 @@ def test_dataframe():
     }
 
 
-def test_valid_inputs(valid_dataframe):
+def test_valid_inputs(valid_dataframe: pl.DataFrame):
     inputs = SimpleInputsDf(
         a={"heat_flow": Stamped.stamp(1.0)},
         b={"heat_flow": StampedDf.stamp(valid_dataframe)},
@@ -76,7 +76,7 @@ def test_invalid_inputs():
         StampedDf.stamp(invalid_dataframe)
 
 
-def test_inputs_selection(valid_dataframe):
+def test_inputs_selection(valid_dataframe: pl.DataFrame):
     inputs = SimpleInputsDf(
         a={"heat_flow": Stamped.stamp(1.0)},
         b={"heat_flow": StampedDf.stamp(valid_dataframe)},

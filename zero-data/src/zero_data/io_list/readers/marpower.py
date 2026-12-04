@@ -3,6 +3,7 @@ from typing import Any
 
 import polars as pl
 from openpyxl import load_workbook
+from openpyxl.worksheet.worksheet import Worksheet
 
 from ..base import ReaderBase
 from ..types import IOResult, IOTopic, IOValue
@@ -28,7 +29,7 @@ class MarpowerReader(ReaderBase):
         self.topic_prefix = ""
 
     @staticmethod
-    def _read_headers(workbook):
+    def _read_headers(workbook: Worksheet):
         """Determine the header starting from the first non-empty row of the Excel sheet"""
         last_main_header = None
         for col in workbook.columns:
@@ -127,7 +128,7 @@ class MarpowerReader(ReaderBase):
         )
 
     @classmethod
-    def _read_bordered_column(cls, ws, col: int):
+    def _read_bordered_column(cls, ws: Worksheet, col: int):
         """Read a column from the Excel sheet, returning only the values with borders"""
         last_val = None
         for cell in next(ws.iter_cols(col, col, 3)):

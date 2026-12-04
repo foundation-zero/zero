@@ -20,7 +20,7 @@ class _Session:
     def __init__(self, row: SimpleNamespace | None) -> None:
         self._row = row
 
-    async def get(self, *args, **kwargs) -> SimpleNamespace | None:
+    async def get(self, *args: object, **kwargs: object) -> SimpleNamespace | None:
         return self._row
 
 
@@ -34,7 +34,7 @@ class _SessionFactory:
     async def __aenter__(self) -> _Session:
         return _Session(self._row)
 
-    async def __aexit__(self, *exc_info):
+    async def __aexit__(self, *exc_info: object):
         return False
 
 

@@ -25,7 +25,7 @@ class MarpowerGenerator(Generator):
         return topic.topic
 
     @override
-    def serialize_message(self, message) -> bytes:
+    def serialize_message(self, message: dict[str, Any]) -> bytes:
         return TypeAdapter(dict[str, dict[str, Any]]).dump_json(message, by_alias=True)
 
     @override

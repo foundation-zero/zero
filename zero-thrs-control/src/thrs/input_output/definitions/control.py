@@ -1,7 +1,11 @@
 from datetime import UTC, datetime
-from typing import Annotated, Any, ClassVar
+from typing import Annotated, Any, ClassVar, Self
 
 from pydantic import (
+    ModelWrapValidatorHandler,
+    SerializationInfo,
+    SerializerFunctionWrapHandler,
+    ValidationInfo,
     field_validator,
     model_serializer,
     model_validator,
@@ -24,7 +28,12 @@ from thrs.input_output.definitions.wire_context import is_actuated, is_commanded
 class Pump(ThrsValues):
     @model_validator(mode="wrap")
     @classmethod
-    def _read_actuated(cls, values: Any, handler, info):
+    def _read_actuated(
+        cls,
+        values: Any,
+        handler: ModelWrapValidatorHandler[Self],
+        info: ValidationInfo,
+    ):
         if not isinstance(values, dict):
             return handler(values)
 
@@ -46,7 +55,9 @@ class Pump(ThrsValues):
         return handler(values)
 
     @model_serializer(mode="wrap")
-    def _write_actuated(self, handler, info):
+    def _write_actuated(
+        self, handler: SerializerFunctionWrapHandler, info: SerializationInfo
+    ):
         data = handler(self)
         if is_actuated(info.context):
             for key, actuated_key in (
@@ -102,7 +113,12 @@ class Valve(ThrsValues):
 
     @model_validator(mode="wrap")
     @classmethod
-    def _read_actuated(cls, values: Any, handler, info):
+    def _read_actuated(
+        cls,
+        values: Any,
+        handler: ModelWrapValidatorHandler[Self],
+        info: ValidationInfo,
+    ):
         if not isinstance(values, dict):
             return handler(values)
 
@@ -119,7 +135,9 @@ class Valve(ThrsValues):
         return handler(values)
 
     @model_serializer(mode="wrap")
-    def _write_actuated(self, handler, info):
+    def _write_actuated(
+        self, handler: SerializerFunctionWrapHandler, info: SerializationInfo
+    ):
         data = handler(self)
         if is_actuated(info.context):
             for key in ("Setpoint", "setpoint"):

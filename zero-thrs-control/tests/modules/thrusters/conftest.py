@@ -1,4 +1,6 @@
+from collections.abc import Generator
 from datetime import UTC, datetime, timedelta
+from unittest.mock import Mock
 
 from pytest import fixture
 
@@ -47,7 +49,7 @@ type ThrustersRunner = SimulationTestRunner[
 
 
 @fixture
-def simulation_inputs():
+def simulation_inputs() -> ThrustersSimulationInputs:
     return ThrustersSimulationInputs(
         thrusters_thruster_aft=Thruster(heat_flow=Stamped.stamp(9000)),
         thrusters_thruster_fwd=Thruster(heat_flow=Stamped.stamp(4300)),
@@ -61,12 +63,14 @@ def simulation_inputs():
 
 
 @fixture
-def control(simulation, postgres_db):
+def control(simulation: ThrustersSimulation, postgres_db: Mock) -> ThrustersControl:
     return ThrustersControl(ThrustersParameters(), simulation.time)
 
 
 @fixture
-def simulation(fmu, simulation_inputs) -> ThrustersSimulation:
+def simulation(
+    fmu: Fmu, simulation_inputs: ThrustersSimulationInputs
+) -> ThrustersSimulation:
     return Simulation(
         ThrustersSensorValues,
         ThrustersSimulationOutputs,
@@ -78,7 +82,7 @@ def simulation(fmu, simulation_inputs) -> ThrustersSimulation:
 
 
 @fixture
-def fmu():
+def fmu() -> Generator[Fmu]:
     with Fmu(thrusters_path) as fmu:
         yield fmu
 

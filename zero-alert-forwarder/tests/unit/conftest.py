@@ -1,4 +1,5 @@
 from datetime import UTC, datetime
+from typing import Any
 
 from zero_alert_forwarder.alert import Alert, AlertPriority, AlertUpdate
 
@@ -7,7 +8,7 @@ def make_alert(
     id: int = 1,
     priority: AlertPriority = AlertPriority.ALARM,
     update: AlertUpdate = AlertUpdate.ACTIVATED,
-    **fields,
+    **fields: Any,
 ) -> Alert:
     return Alert(
         id=id,

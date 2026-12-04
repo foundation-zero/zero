@@ -196,7 +196,9 @@ def control() -> Callable[[CombinedValues], tuple[CombinedValues, CombinedValues
         )
     )
 )
-def incorrect_simulation_inputs(simulation_inputs, request):
+def incorrect_simulation_inputs(
+    simulation_inputs: ThrsSimulationInputs, request: pytest.FixtureRequest
+) -> ThrsSimulationInputs:
     request.param(simulation_inputs, -9e7)
     return simulation_inputs
 
@@ -216,7 +218,9 @@ def thrs_sensor_values() -> ModuleClassMap:
 
 
 def test_thrs_simulation_inputs(
-    control, thrs_sensor_values, incorrect_simulation_inputs
+    control: Callable[[CombinedValues], tuple[CombinedValues, CombinedValues]],
+    thrs_sensor_values: ModuleClassMap,
+    incorrect_simulation_inputs: ThrsSimulationInputs,
 ):
     with CoSimulationMaster(participants) as fmu:
         simulation = Simulation(
@@ -234,7 +238,9 @@ def test_thrs_simulation_inputs(
 
 
 def test_thrs_cosimulation_coupling_routes_previous_outputs(
-    control, thrs_sensor_values, simulation_inputs
+    control: Callable[[CombinedValues], tuple[CombinedValues, CombinedValues]],
+    thrs_sensor_values: ModuleClassMap,
+    simulation_inputs: ThrsSimulationInputs,
 ):
     mock_fmus = [
         MockFmu(

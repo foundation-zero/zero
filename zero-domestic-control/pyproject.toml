@@ -45,6 +45,9 @@ type-ignore-unknown-tag-behavior = "no-effect"
 # The import root, so modules are named as they are imported, and local stubs for
 # pyModbusTCP.
 search-path = ["src", "typings"]
+# The pyModbusTCP stubs are generated: imports resolve through them, but they
+# aren't checked as project code.
+project-excludes = ["typings/**"]
 
 [tool.pyrefly.errors]
 invalid-abstract-method = "error"
@@ -59,6 +62,7 @@ implicit-any-attribute = "error"
 implicit-any-empty-container = "error"
 implicit-any-lambda = "error"
 implicit-any-type-argument = "error"
+implicit-any-parameter = "error"
 
 [tool.pytest.ini_options]
 asyncio_default_fixture_loop_scope = "function"
