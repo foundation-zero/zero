@@ -58,7 +58,10 @@ const { labels, actions } = useTranslations();
           />
         </template>
       </Partials.ListItem>
-      <Partials.ExchangeCircuit :source="source" />
+      <Partials.ExchangeCircuit
+        :source="source"
+        :inverted="custom.inverted"
+      />
     </TooltipList>
   </MimicTooltip>
 </template>

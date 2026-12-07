@@ -22,10 +22,12 @@ const props = withDefaults(
     heatExchange?: boolean;
     // A heat source generates the heat it gives to the circuit; other devices exchange it.
     heatLabel?: "heatExchange" | "heatGeneration";
+    inverted?: boolean;
   }>(),
   {
     heatExchange: true,
     heatLabel: "heatExchange",
+    inverted: false,
   },
 );
 
@@ -63,7 +65,7 @@ const medium = computed(() =>
   </SensorValue>
   <SensorValue
     :source="source"
-    field="temperatureSupply"
+    :field="inverted ? 'temperatureReturn' : 'temperatureSupply'"
   >
     <Partials.ListItem size="sm">
       {{ items("incomingTemperature") }}
@@ -74,7 +76,7 @@ const medium = computed(() =>
   </SensorValue>
   <SensorValue
     :source="source"
-    field="temperatureReturn"
+    :field="inverted ? 'temperatureSupply' : 'temperatureReturn'"
   >
     <Partials.ListItem size="sm">
       {{ items("outgoingTemperature") }}

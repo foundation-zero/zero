@@ -18,7 +18,6 @@ const circuit = computed(() =>
       y="211"
       width="196"
       height="212"
-      inverted
       v-bind="circuit"
     />
   </g>

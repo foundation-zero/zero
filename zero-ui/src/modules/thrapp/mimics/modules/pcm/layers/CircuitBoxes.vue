@@ -23,7 +23,6 @@ const exchangeCircuits = getTooltipContexts(MimicComponentType.ExchangeCircuit, 
     force-height
     height="193"
     v-bind="circuits['pcm:pvt']"
-    inverted
   >
     <template #fromIcon>
       <RiArrowUpLine class="size-3 text-muted-foreground" />
@@ -38,7 +37,6 @@ const exchangeCircuits = getTooltipContexts(MimicComponentType.ExchangeCircuit, 
     force-height
     height="193"
     v-bind="circuits['pcm:thrusters']"
-    inverted
   >
     <template #fromIcon>
       <RiArrowUpLine class="size-3 text-muted-foreground" />
@@ -53,7 +51,6 @@ const exchangeCircuits = getTooltipContexts(MimicComponentType.ExchangeCircuit, 
     force-height
     height="168"
     v-bind="circuits['pcm:freshwater']"
-    inverted
   >
     <template #fromIcon>
       <RiArrowRightLine class="size-3 text-muted-foreground" />

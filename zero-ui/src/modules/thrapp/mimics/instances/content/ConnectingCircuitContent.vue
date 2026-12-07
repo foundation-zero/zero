@@ -16,8 +16,7 @@ import {
 import { getMimicDataProvider } from "../../providers";
 
 defineProps<
-  MimicComponentInstanceProps &
-    TooltipComponentContext<MimicComponentType.ConnectingCircuit> & { inverted?: boolean }
+  MimicComponentInstanceProps & TooltipComponentContext<MimicComponentType.ConnectingCircuit>
 >();
 
 const { getComponentState } = getMimicDataProvider();
@@ -50,13 +49,13 @@ const state = getComponentState();
       <ValueListTemperatureItem
         class="text-xs"
         :source="source"
-        :field="!inverted ? 'temperatureSupply' : 'temperatureReturn'"
+        :field="custom.inverted ? 'temperatureReturn' : 'temperatureSupply'"
         temperature-label="in"
       />
       <ValueListTemperatureItem
         class="text-xs"
         :source="source"
-        :field="!inverted ? 'temperatureReturn' : 'temperatureSupply'"
+        :field="custom.inverted ? 'temperatureSupply' : 'temperatureReturn'"
         temperature-label="out"
       />
       <ValueListFlowItem :source="source" />

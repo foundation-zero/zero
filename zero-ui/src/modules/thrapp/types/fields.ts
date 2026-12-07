@@ -341,6 +341,9 @@ export type CustomFieldDefinitions = CustomFields<{
     modeModule?: keyof ControlStatus["modules"];
     /** Only show the modes of these targets of `modeModule`, e.g. one PVT group. */
     modeTargets?: (PvtGroup | DcConverterGroup)[];
+    /** Its source's supply and return are named from the other module's side, so it comes in
+     * at the return and goes out at the supply. */
+    inverted?: boolean;
   };
   [MimicComponentType.FreshwaterCircuit]: {
     width?: number | string;
