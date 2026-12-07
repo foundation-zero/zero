@@ -101,8 +101,6 @@ describe("ExchangeCircuitPartial", () => {
 
   it("explains the heat with its formula unless given a description", () => {
     expect(heatDescription({})).toBe("heatExchange");
-    expect(heatDescription({ heatDescription: "pcmFreshwaterHeat" })).toBe(
-      "pcmFreshwaterHeat",
-    );
+    expect(heatDescription({ heatDescription: "pcmFreshwaterHeat" })).toBe("pcmFreshwaterHeat");
   });
 });
