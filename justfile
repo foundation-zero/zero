@@ -9,7 +9,7 @@ hadolint_version := "2.15.1.3"
 # renovate: datasource=pypi depName=shellcheck-py
 shellcheck_version := "0.11.0.1"
 # renovate: datasource=github-releases depName=helm/helm
-helm_version := "v4.3.2"
+helm_version := "v4.3.3"
 # The Kubernetes version kubeconform validates the charts against, bumped by hand. The
 # charts render only core objects (Deployment, Service, ConfigMap, Secret,
 # PersistentVolumeClaim, PriorityClass), which are stable across versions.
