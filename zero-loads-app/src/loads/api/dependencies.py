@@ -15,8 +15,7 @@ from strawberry.dataloader import DataLoader
 from loads.config import settings
 from loads.registry import (
     ALARMS,
-    VARIABLES,
-    fiber_optic_sensors,
+    SENSOR_VARIABLES,
     sail_system_sensors,
 )
 
@@ -57,8 +56,8 @@ async def lifespan(app: FastAPI) -> AsyncGenerator[None]:
     ) as mqtt:
         messaging = Messaging(
             mqtt_client=mqtt,
-            modules=[sail_system_sensors, fiber_optic_sensors],
-            variable_definitions=VARIABLES,
+            modules=[sail_system_sensors],
+            variable_definitions=SENSOR_VARIABLES,
             alarm_definitions=ALARMS,
             max_message_age=timedelta(seconds=settings.mqtt_max_message_age_s),
         )

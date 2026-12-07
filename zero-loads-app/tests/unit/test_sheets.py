@@ -115,7 +115,7 @@ def test_plc_reference_problems_compare_with_the_registry(
 def test_plc_reference_problems_skip_loads_not_from_the_plc_and_unknown_names():
     max_loads_csv = (
         f"{MAX_LOADS_HEADER}"
-        "fiber-optic-main-v1-ps,,,,,n/a\n"
+        "main-sheet-load,,,,,n/a\n"
         "main-sheet-lod,,,,,FE205_MainSheetCaptiveWinch.i_blockLoad\n"
     )
 

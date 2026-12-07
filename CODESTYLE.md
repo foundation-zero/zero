@@ -546,7 +546,7 @@ Every service has a `Dockerfile` in its project directory.
 | `data` | data-gen, dbt-gen, grafana |
 | `data-collection` | vector-atpx, vector-process, greptimedb |
 | `domestic` | domestic-control-api, domestic-control-control, domestic-control-stub |
-| `loads` | loads-api, loads-fiber-optic-sensors-stub, loads-sail-system-sensors-stub |
+| `loads` | loads-api, loads-sail-system-sensors-stub |
 | `loads-dev` | loads-conditions-stub |
 | `thrs` | mqtt-graphql, thrs-control-thrusters |
 | `thrs-extra` | thrs-control-{high_temperature,pvt,pcm,consumers,dhw} |

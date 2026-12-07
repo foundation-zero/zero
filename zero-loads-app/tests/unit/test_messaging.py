@@ -4,7 +4,7 @@ from unittest.mock import MagicMock
 import pytest
 
 from loads.api.messaging import Messaging
-from loads.registry import ALARMS, VARIABLES, sail_system_sensors
+from loads.registry import ALARMS, SENSOR_VARIABLES, sail_system_sensors
 from loads.sensors.sail_system import MainHalyard
 
 MAX_MESSAGE_AGE = timedelta(seconds=30)
@@ -29,7 +29,7 @@ def messaging(clock: FakeClock) -> Messaging:
     return Messaging(
         mqtt_client=MagicMock(),
         modules=[sail_system_sensors],
-        variable_definitions=VARIABLES,
+        variable_definitions=SENSOR_VARIABLES,
         alarm_definitions=ALARMS,
         max_message_age=MAX_MESSAGE_AGE,
         clock=clock,
@@ -72,7 +72,7 @@ async def test_lookup_survives_expiry_between_reads():
     messaging = Messaging(
         mqtt_client=MagicMock(),
         modules=[sail_system_sensors],
-        variable_definitions=VARIABLES,
+        variable_definitions=SENSOR_VARIABLES,
         alarm_definitions=ALARMS,
         max_message_age=MAX_MESSAGE_AGE,
         clock=lambda: next(times, 100.0),

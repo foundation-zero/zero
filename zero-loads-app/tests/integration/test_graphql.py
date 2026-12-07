@@ -1,8 +1,6 @@
 import asyncio
-import json
 from collections.abc import Callable
 from contextlib import AbstractContextManager
-from pathlib import Path
 from typing import TYPE_CHECKING
 from unittest.mock import Mock
 
@@ -12,7 +10,6 @@ from httpx import AsyncClient
 
 from loads.api.dependencies import get_messaging
 from loads.registry.registry import VARIABLES
-from loads.sensors.fiber_optic import FiberOptic
 from loads.sensors.sail_system import MainCheckstay, PrimaryWinchPs
 
 if TYPE_CHECKING:
@@ -853,12 +850,9 @@ async def test_active_alarms(async_client: AsyncClient, mqtt_client_send: MqttCl
 
 
 @pytest.mark.asyncio
-async def test_fiber_optics_actual(
-    async_client: AsyncClient, mqtt_client_send: MqttClient
+async def test_rigging_loads_have_a_definition(
+    async_client: AsyncClient,
 ):
-    fo_payload = json.loads((Path(__file__).parent / "fo.json").read_text())
-    await mqtt_client_send.publish(FiberOptic.TOPIC, json.dumps(fo_payload))
-    await asyncio.sleep(0.1)
     response = await async_client.post(
         "/graphql",
         json={
@@ -872,10 +866,6 @@ async def test_fiber_optics_actual(
                         id
                         name
                         unit
-                    }
-                    actual {
-                        id
-                        value
                     }
                 }
             }
@@ -894,10 +884,6 @@ async def test_fiber_optics_actual(
                         "name": "V1 PT",
                         "unit": "tonne",
                     },
-                    "actual": {
-                        "id": "fiber-optic-main-v1-ps",
-                        "value": fo_payload["mm-rigging-load-v1-port"],
-                    },
                 },
                 {
                     "id": "fiber-optic-mizzen-forestay",
@@ -905,10 +891,6 @@ async def test_fiber_optics_actual(
                         "id": "fiber-optic-mizzen-forestay",
                         "name": "Forestay",
                         "unit": "tonne",
-                    },
-                    "actual": {
-                        "id": "fiber-optic-mizzen-forestay",
-                        "value": fo_payload["mz-rigging-load-forestay"],
                     },
                 },
             ]

@@ -10,7 +10,7 @@ from aiomqtt import Client as MqttClient
 from aiomqtt import Message
 from pydantic import ValidationError
 
-from loads.registry import AlarmDefinition, MessagingModule, VariableDefinition
+from loads.registry import AlarmDefinition, MessagingModule, SensorVariable
 from loads.sensors import LoadsModel
 
 logger = logging.getLogger(__name__)
@@ -62,7 +62,7 @@ class Messaging:
         self,
         mqtt_client: MqttClient,
         modules: list[MessagingModule],
-        variable_definitions: dict[str, VariableDefinition],
+        variable_definitions: dict[str, SensorVariable],
         alarm_definitions: dict[str, AlarmDefinition],
         max_message_age: timedelta,
         clock: Callable[[], float] = time.monotonic,
@@ -146,5 +146,5 @@ class Messaging:
     def get_alarm_threshold_for(self, alarm_id: str) -> float | None:
         return self._get_alarm_value(alarm_id, lambda alarm: alarm.get_threshold)
 
-    def get_variable_definition(self, variable: str) -> VariableDefinition | None:
+    def get_variable_definition(self, variable: str) -> SensorVariable | None:
         return self._variable_definitions.get(variable)

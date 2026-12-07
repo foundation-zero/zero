@@ -10,9 +10,11 @@ not obvious from the code: where the data comes from and how to look at live dat
   names, the max loads (lower and upper warning and alarm thresholds), the PLC reference of every
   load and the SailPack mapping with its purchases. It is edited in meetings with the rigging and
   naval team, so code follows the sheet, not the other way round.
-- **The registry** (`src/loads/registry/registry.py`, built from the models in
-  `src/loads/sensors/`) defines which variables the app reads and from which MQTT topic and payload
-  path. That path must match the sheet's PLC reference.
+- **The registry** (`src/loads/registry/registry.py`) defines the variables. A `SensorVariable`,
+  built from the models in `src/loads/sensors/`, is one the app reads itself, from an MQTT topic and
+  payload path that must match the sheet's PLC reference. The rigging loads fiber optics measures are
+  plain `VariableDefinition`s (PLC reference `n/a` in the sheet): the dashboards read their actuals
+  from the MQTT GraphQL API.
 - **The SailPack load cases** (`src/sailpack/load_cases/*.htm`) give the target loads. Every load
   case is modelled on port tack; the starboard tack is a ps↔sb mirror.
 
