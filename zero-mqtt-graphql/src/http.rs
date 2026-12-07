@@ -1,10 +1,11 @@
-use async_graphql::{dynamic::Schema, http::GraphiQLSource};
+use async_graphql::{dynamic::Schema, http::GraphiQLSource, parser::types::OperationType};
+use async_graphql_axum::{GraphQLRequest, GraphQLResponse};
 use axum::{
-    Json, Router,
+    Router,
     extract::Extension,
-    http::StatusCode,
-    response::Html,
-    routing::{get, post},
+    http::{HeaderValue, Method, StatusCode, header},
+    response::{Html, IntoResponse, Response},
+    routing::get,
 };
 use log::warn;
 use tower_http::cors::{Any, CorsLayer};
@@ -19,7 +20,7 @@ pub fn router(schema: Schema) -> Router {
 
     Router::new()
         .route("/", get(graphql_playground))
-        .route("/graphql", post(graphql_handler))
+        .route("/graphql", get(graphql_handler).post(graphql_handler))
         .route("/health", get(health))
         .layer(cors)
         .layer(Extension(schema))
@@ -27,13 +28,38 @@ pub fn router(schema: Schema) -> Router {
 
 async fn graphql_handler(
     Extension(schema): Extension<Schema>,
-    Json(request): Json<async_graphql::Request>,
-) -> Result<Json<async_graphql::Response>, StatusCode> {
+    method: Method,
+    request: GraphQLRequest,
+) -> Response {
+    let mut request = request.into_inner();
+    let is_post = method == Method::POST;
+    // Only a POST may publish to MQTT: a link or a prefetch sends a GET.
+    if !is_post && has_mutation(&mut request) {
+        return (StatusCode::METHOD_NOT_ALLOWED, [(header::ALLOW, "POST")]).into_response();
+    }
     let response = schema.execute(request).await;
     if response.is_err() {
         warn!("GraphQL errors: {:?}", response.errors);
     }
-    Ok(Json(response))
+    let mut response = GraphQLResponse::from(response).into_response();
+    // A GET answer may be cached by default, but it holds live values.
+    if !is_post {
+        response
+            .headers_mut()
+            .insert(header::CACHE_CONTROL, HeaderValue::from_static("no-store"));
+    }
+    response
+}
+
+/// Whether the document holds a mutation, whichever operation the request
+/// selects.
+fn has_mutation(request: &mut async_graphql::Request) -> bool {
+    request.parsed_query().is_ok_and(|document| {
+        document
+            .operations
+            .iter()
+            .any(|(_, operation)| operation.node.ty == OperationType::Mutation)
+    })
 }
 
 /// URLs the async-graphql GraphiQL page leaves unpinned, pinned to match its
@@ -79,9 +105,113 @@ async fn health() -> &'static str {
 mod tests {
     use super::*;
     use crate::http::router;
-    use async_graphql::dynamic::{Field, FieldFuture, Object, TypeRef};
-    use axum::http::StatusCode;
+    use async_graphql::Value;
+    use async_graphql::dynamic::{Field, FieldFuture, InputValue, Object, TypeRef};
+    use axum::body::Body;
+    use axum::http::{HeaderMap, Request, StatusCode};
+    use std::sync::Arc;
+    use std::sync::atomic::{AtomicBool, Ordering};
     use tower::ServiceExt;
+
+    /// A schema with the query `echo(value)` and the mutation `set`, which
+    /// raises `published`.
+    fn schema(published: &Arc<AtomicBool>) -> Schema {
+        let published = published.clone();
+        let echo = Field::new("echo", TypeRef::named(TypeRef::STRING), |ctx| {
+            FieldFuture::new(async move {
+                let value = ctx.args.try_get("value")?.string()?.to_owned();
+                Ok(Some(Value::from(value)))
+            })
+        })
+        .argument(InputValue::new("value", TypeRef::named_nn(TypeRef::STRING)));
+        let set = Field::new("set", TypeRef::named(TypeRef::BOOLEAN), move |_| {
+            let published = published.clone();
+            FieldFuture::new(async move {
+                published.store(true, Ordering::SeqCst);
+                Ok(Some(Value::from(true)))
+            })
+        });
+        Schema::build("Query", Some("Mutation"), None)
+            .register(Object::new("Query").field(echo))
+            .register(Object::new("Mutation").field(set))
+            .finish()
+            .unwrap()
+    }
+
+    /// The status, headers and body the API answers `request` with.
+    async fn answer(schema: Schema, request: Request<Body>) -> (StatusCode, HeaderMap, String) {
+        let response = router(schema).oneshot(request).await.unwrap();
+        let status = response.status();
+        let headers = response.headers().clone();
+        let body = axum::body::to_bytes(response.into_body(), usize::MAX)
+            .await
+            .unwrap();
+        (status, headers, String::from_utf8(body.to_vec()).unwrap())
+    }
+
+    fn get_request(uri: &str) -> Request<Body> {
+        Request::builder().uri(uri).body(Body::empty()).unwrap()
+    }
+
+    #[tokio::test]
+    #[test_log::test]
+    async fn test_query_over_get() {
+        let published = Arc::new(AtomicBool::new(false));
+
+        // {echo(value:"hi")}
+        let request = get_request("/graphql?query=%7Becho(value%3A%22hi%22)%7D");
+        let (status, headers, body) = answer(schema(&published), request).await;
+
+        assert_eq!(status, StatusCode::OK);
+        assert_eq!(headers[header::CACHE_CONTROL], "no-store");
+        assert_eq!(body, r#"{"data":{"echo":"hi"}}"#);
+    }
+
+    #[tokio::test]
+    #[test_log::test]
+    async fn test_query_with_variables_over_get() {
+        let published = Arc::new(AtomicBool::new(false));
+
+        // query($value:String!){echo(value:$value)} with {"value":"hi"}
+        let request = get_request(
+            "/graphql?query=query(%24value%3AString!)%7Becho(value%3A%24value)%7D\
+             &variables=%7B%22value%22%3A%22hi%22%7D",
+        );
+        let (status, headers, body) = answer(schema(&published), request).await;
+
+        assert_eq!(status, StatusCode::OK);
+        assert_eq!(headers[header::CACHE_CONTROL], "no-store");
+        assert_eq!(body, r#"{"data":{"echo":"hi"}}"#);
+    }
+
+    #[tokio::test]
+    #[test_log::test]
+    async fn test_mutation_over_get_is_refused() {
+        let published = Arc::new(AtomicBool::new(false));
+
+        let request = get_request("/graphql?query=mutation%7Bset%7D");
+        let (status, headers, _) = answer(schema(&published), request).await;
+
+        assert_eq!(status, StatusCode::METHOD_NOT_ALLOWED);
+        assert_eq!(headers[header::ALLOW], "POST");
+        assert!(!published.load(Ordering::SeqCst));
+    }
+
+    #[tokio::test]
+    #[test_log::test]
+    async fn test_mutation_over_post() {
+        let published = Arc::new(AtomicBool::new(false));
+
+        let request = Request::post("/graphql")
+            .header("content-type", "application/json")
+            .body(Body::from(r#"{"query":"mutation{set}"}"#))
+            .unwrap();
+        let (status, _, body) = answer(schema(&published), request).await;
+
+        assert_eq!(status, StatusCode::OK);
+        assert_eq!(body, r#"{"data":{"set":true}}"#);
+        assert!(published.load(Ordering::SeqCst));
+    }
 
     #[tokio::test]
     #[test_log::test]
