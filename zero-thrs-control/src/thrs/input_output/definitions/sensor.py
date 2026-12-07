@@ -2,7 +2,7 @@ from collections.abc import Sequence
 from datetime import UTC, datetime
 from typing import Annotated, Self, cast
 
-from pydantic import Field, ValidationInfo, field_validator
+from pydantic import AfterValidator, Field, field_validator
 
 from thrs.input_output.base import Stamped, StampedWithSource, ThrsValues, field_meta
 from thrs.input_output.definitions import control
@@ -394,22 +394,32 @@ class Thruster(ThrsValues):
     active: Stamped[OnOff]
 
 
-def _without_disabled_reading(
-    temp_power_stage: Stamped[Celsius | None], info: ValidationInfo
+# The power stage reports 198 °C when it has no reading, running or not.
+NO_READING_POWER_STAGE_TEMPERATURE: Celsius = 150
+
+
+def _valid_reading(
+    temp_power_stage: Stamped[Celsius | None],
 ) -> Stamped[Celsius | None]:
-    # The power stage reports 198 °C while the unit is disabled
-    active = info.data.get("active")
-    if active is None or active.value:
+    if (
+        temp_power_stage.value is None
+        or temp_power_stage.value < NO_READING_POWER_STAGE_TEMPERATURE
+    ):
         return temp_power_stage
     return Stamped(value=None, timestamp=temp_power_stage.timestamp)
 
 
+# Not a `type` alias: pydantic unwraps a plain `Annotated` so that `field.annotation` is the
+# `Stamped` class, which `initial_component` needs to build the field's initial value.
+PowerStageTemperature = Annotated[
+    Stamped[Celsius | None], AfterValidator(_valid_reading)
+]
+
+
 class PropulsionDrive(ThrsValues):
     active: Annotated[Stamped[OnOff], Field(alias="VpEnable")]
-    temp_power_stage: Stamped[Celsius | None]
+    temp_power_stage: PowerStageTemperature
     power: Stamped[Watt]
-
-    _temp_power_stage = field_validator("temp_power_stage")(_without_disabled_reading)
 
 
 class ShorePowerConverter(ThrsValues):
@@ -534,10 +544,8 @@ class BrightloopGroup(ThrsValues):
 
 class Ugrid(ThrsValues):
     active: Annotated[Stamped[OnOff], Field(alias="Running")]
-    temp_power_stage: Stamped[Celsius | None]
+    temp_power_stage: PowerStageTemperature
     power: Annotated[Stamped[Watt], Field(alias="PvPower")]
-
-    _temp_power_stage = field_validator("temp_power_stage")(_without_disabled_reading)
 
 
 class UgridGroup(ThrsValues):
