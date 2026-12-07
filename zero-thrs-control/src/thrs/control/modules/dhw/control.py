@@ -43,6 +43,19 @@ BOOSTING_SOURCES: tuple[BoostingSource, ...] = (
 _HEATPUMP_READING_MAX_AGE = timedelta(seconds=30)
 
 
+def _heatpump_reading_age(
+    sensor_values: DhwSensorValues, now: datetime
+) -> timedelta | None:
+    """How old the heat pump's reading is, or None before the first one."""
+    heatpump = sensor_values.dhw_heatpump
+    return None if heatpump is None else now - heatpump.on.timestamp
+
+
+def _heatpump_read_recently(sensor_values: DhwSensorValues, now: datetime) -> bool:
+    age = _heatpump_reading_age(sensor_values, now)
+    return age is not None and age <= _HEATPUMP_READING_MAX_AGE
+
+
 class Tank:
     def __init__(
         self,
@@ -718,11 +731,7 @@ class DhwControl(
         )
 
     def _heatpump_available(self, sensor_values: DhwSensorValues) -> bool:
-        heatpump = sensor_values.dhw_heatpump
-        return (
-            heatpump is not None
-            and self._time() - heatpump.on.timestamp <= _HEATPUMP_READING_MAX_AGE
-        )
+        return _heatpump_read_recently(sensor_values, self._time())
 
     @property
     def _boosting_source(self) -> BoostingSource | None:
@@ -1025,6 +1034,10 @@ class DhwControl(
 
 
 class DhwAlarms(BaseAlarms[DhwSensorValues, DhwControlValues, DhwControllerState]):
+    def __init__(self, time_fn: Callable[[], datetime]) -> None:
+        super().__init__(time_fn)
+        self._first_checked: datetime | None = None
+
     @staticmethod
     def _check_tank_temperature(
         tank_number: int,
@@ -1046,6 +1059,30 @@ class DhwAlarms(BaseAlarms[DhwSensorValues, DhwControlValues, DhwControllerState
     ) -> str | None:
         if level > maximum:
             return f"Tank {tank_number} level sensor {yard_tag} at {level:.1f}L, above maximum {maximum}L"
+        return None
+
+    @alarm("Heatpump reading stale", severity=Severity.WARNING)
+    def check_heatpump_reading_stale(
+        self,
+        sensor_values: DhwSensorValues,
+        control_values: DhwControlValues,
+        controller_state: DhwControllerState,
+    ) -> str | None:
+        now = self._time()
+        # DHW starts with its first Sensor values: the bridge gets 30 s from there
+        if self._first_checked is None:
+            self._first_checked = now
+        if (
+            not controller_state.parameters.heatpump_boosting_enabled
+            or _heatpump_read_recently(sensor_values, now)
+        ):
+            return None
+        age = _heatpump_reading_age(sensor_values, now)
+        if age is not None:
+            return f"Heatpump last read {age.total_seconds():.0f} s ago"
+        running = now - self._first_checked
+        if running > _HEATPUMP_READING_MAX_AGE:
+            return f"Heatpump not read since DHW started {running.total_seconds():.0f} s ago"
         return None
 
     @alarm("Tank in use below minimum temperature", severity=Severity.WARNING)
