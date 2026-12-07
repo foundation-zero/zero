@@ -41,13 +41,13 @@ const { t } = useI18n();
         </span>
       </span>
       <span
-        class="label text-foreground mt-(--splash-tile-pad) text-center text-(length:--splash-label) leading-(--splash-label-line) font-semibold"
+        class="label mt-(--splash-tile-pad) text-center text-(length:--splash-label) leading-(--splash-label-line) font-semibold text-foreground"
       >
         {{ name }}
       </span>
       <span
         v-if="!to"
-        class="text-muted-foreground text-center text-(length:--splash-status) leading-(--splash-status-line)"
+        class="text-center text-(length:--splash-status) leading-(--splash-status-line) text-muted-foreground"
       >
         {{ t("views.splash.comingSoon") }}
       </span>

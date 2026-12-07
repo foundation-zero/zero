@@ -1,3 +1,4 @@
+import AtmosphericPressure from "./AtmosphericPressureRenderer.vue";
 import Auto from "./AutoRenderer.vue";
 import BoilerTankControllerMode from "./BoilerTankControllerModeRenderer.vue";
 import BoilerTankMode from "./BoilerTankModeRenderer.vue";
@@ -34,6 +35,7 @@ import Temperature from "./TemperatureRenderer.vue";
 import ThreeWayValveState from "./ThreeWayValveStateRenderer.vue";
 import ThrusterModePill from "./ThrusterModePillRenderer.vue";
 import TimeRemaining from "./TimeRemainingRenderer.vue";
+import Tonnes from "./TonnesRenderer.vue";
 import Torque from "./TorqueRenderer.vue";
 import ValveState from "./ValveStateRenderer.vue";
 
@@ -98,6 +100,9 @@ export const FieldRenderer = {
   get Pressure() {
     return Pressure;
   },
+  get AtmosphericPressure() {
+    return AtmosphericPressure;
+  },
   get Energy() {
     return Energy;
   },
@@ -148,6 +153,9 @@ export const FieldRenderer = {
   },
   get Knots() {
     return Knots;
+  },
+  get Tonnes() {
+    return Tonnes;
   },
   get RelativeBearing() {
     return RelativeBearing;

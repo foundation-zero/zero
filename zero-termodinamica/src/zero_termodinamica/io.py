@@ -1,7 +1,7 @@
 import json
 import os
 from pathlib import Path
-from typing import Annotated
+from typing import Annotated, Any
 
 from pydantic import BaseModel, Field
 from zero_modbus_bridge.io import AnnotationModbusTopic, ModbusField, ModbusTopic
@@ -185,7 +185,7 @@ MODEL_REGISTRY: dict[str, type[BaseModel]] = {
 }
 
 
-def _parse_topic(t: dict, unit_id: int) -> ModbusTopic:
+def _parse_topic(t: dict[str, Any], unit_id: int) -> ModbusTopic[BaseModel]:
     """Build a ModbusTopic from a JSON bridge entry, validating model key."""
     model_key = t.get("model", "")
     if model_key not in MODEL_REGISTRY:
@@ -211,7 +211,7 @@ def _parse_topic(t: dict, unit_id: int) -> ModbusTopic:
     )
 
 
-def read_modbus_topics() -> list[ModbusTopic]:
+def read_modbus_topics() -> list[ModbusTopic[Any]]:
     json_path = os.environ.get(
         "MODBUS_BRIDGES_PATH",
         str(Path(__file__).parent / "../../modbus_bridges.json"),

@@ -52,6 +52,10 @@ _Avoid_: AMCS mode; `CC_ControlMode` (a Setpoint of a pump)
 A part of a module's values with its own MQTT topic: a valve, pump or sensor, but also the AMCS mode or the Heartbeat. Most stand for one device on board.
 _Avoid_: Device (the physical thing; in code only the topic root, `mqtt_devices_topic_prefix`)
 
+**µGrid**:
+One of the two DC/AC microgrid converters, AFT (05-11-u101) and FWD (05-12-u101), whose cooling loop the dc module controls. Names in code write it `ugrid` (`Ugrid`, `dc_ugrid1`), since µ is not ASCII.
+_Avoid_: U-Grid, uGrid (in text)
+
 **Control values**:
 A Control module's values for its components, as sent to the AMCS in Commands. They come in three kinds of one shape: what its Automatic control computes, sent while automatic; the Manual values, sent while manual; and the Actuated values, which the AMCS reports back.
 In code, `*ControlValues`, for example `PcmControlValues`; Manual and Actuated values have the same type.

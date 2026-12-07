@@ -1,5 +1,5 @@
 from datetime import UTC, datetime
-from typing import Literal, Self, cast
+from typing import Literal, Self, cast, override
 
 from thrs.input_output.base import ThrsValues, initial_field
 
@@ -11,6 +11,7 @@ class AutomationMode(ThrsValues):
 
 
 class ControlMode(ThrsValues):
+    @override
     def __str__(self):
         values = [
             getattr(self, field_name)
@@ -35,6 +36,7 @@ class ControlState[C: ThrsValues, P: ThrsValues, M: ThrsValues](ThrsValues):
     control_mode: M | None = None
     parameters: P
 
+    @override
     @classmethod
     def initial(cls, timestamp: datetime | None = None) -> Self:
         """The module's controllers at their initial values, stamped at `timestamp`

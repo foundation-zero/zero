@@ -42,9 +42,10 @@ dev = [
     "pyrefly~=1.5",
     "xlsxwriter>=3.2,<4",
     "pypdfium2>=5.14,<6",
+    "types-seaborn>=0.13.2,<0.14",
 ]
 test = [
-    "pytest>=9.1.1,<10",
+    "pytest~=9.2.0",
     "pytest-asyncio>=1.5,<1.6",
     "pytest-env>=1.1.5,<2",
     "httpx>=0.29,<0.30",
@@ -65,8 +66,23 @@ generator = { path = "../packages/py/zero-generator", editable = true }
 [tool.pyrefly]
 project-includes = ["**/*.py*", "**/*.ipynb"]
 type-ignore-unknown-tag-behavior = "no-effect"
-# The import root, so modules are named as they are imported.
-search-path = ["src"]
+preset = "strict"
+# The import root first, so modules are named as they are imported; the
+# integration tests import their fixtures' types from `tests.integration.conftest`.
+search-path = ["src", "."]
+
+# On top of the strict preset.
+[tool.pyrefly.errors]
+invalid-abstract-method = "error"
+implicit-abstract-class = "error"
+invalid-cast = "error"
+implicit-reexport = "error"
+non-exhaustive-match-open-type = "error"
+no-any-return-implicit = "error"
+unnecessary-type-conversion = "error"
+untyped-import = "error"
+implicitly-defined-attribute = "error"
+missing-super-call = "error"
 
 [tool.pytest.ini_options]
 asyncio_default_fixture_loop_scope = "function"

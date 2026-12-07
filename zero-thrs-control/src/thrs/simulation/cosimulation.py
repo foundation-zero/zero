@@ -5,7 +5,7 @@ from contextlib import ExitStack
 from dataclasses import dataclass
 from datetime import timedelta
 from functools import reduce
-from typing import Any, Self
+from typing import Any, Self, override
 
 from thrs.input_output.base import ThrsValues
 from thrs.input_output.fmu_mapping import build_fmu_key_mapping
@@ -102,7 +102,7 @@ class CoSimulationMaster(ExitStack, FmuLike):
         }
 
     def _compile_couplings(self):
-        def _src_fmu_key(coupling):
+        def _src_fmu_key(coupling: Coupling):
             src_fmu_key = self.total_fmu_key_output_mapping.get(
                 (
                     coupling.src_component,
@@ -125,6 +125,7 @@ class CoSimulationMaster(ExitStack, FmuLike):
             for participant in self._participants
         ]
 
+    @override
     def __enter__(self) -> Self:
         super().__enter__()
 

@@ -43,11 +43,11 @@ pub fn pack_name(list_id: u16) -> Option<&'static str> {
 pub fn list_id(pack: &str) -> Result<u16> {
     let digits: String = pack.chars().filter(char::is_ascii_digit).collect();
     if digits.is_empty() {
-        bail!("pack '{}' contains no list id digits", pack);
+        bail!("pack '{pack}' contains no list id digits");
     }
     digits
         .parse()
-        .with_context(|| format!("pack '{}' does not map to a numeric list id", pack))
+        .with_context(|| format!("pack '{pack}' does not map to a numeric list id"))
 }
 
 /// Parse the optional `OWN_LIST_IDS` JSON array.
@@ -64,7 +64,7 @@ pub fn parse_owned_list_ids(raw: &str) -> Result<Vec<u16>> {
 pub fn validate_owned_coverage(owned: &[u16]) -> Result<()> {
     for list_id in owned {
         if pack_name(*list_id).is_none() {
-            bail!("owned list {} is not a known list id", list_id);
+            bail!("owned list {list_id} is not a known list id");
         }
     }
     Ok(())

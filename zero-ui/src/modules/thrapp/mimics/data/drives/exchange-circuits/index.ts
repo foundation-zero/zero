@@ -24,10 +24,10 @@ export const DRIVES_EXCHANGE_CIRCUIT_DATA = toFieldsMap({
   [MimicComponentType.ConnectingCircuit]: {
     shorepower: toConnectingCircuit(
       {
-        custom: { circuitName: "Drives shorepower", modeModule: "drives" },
+        custom: { circuitName: "Drives shore power", modeModule: "drives" },
         source: getField(SensorComponentType.HeatTransferDevice, "drives", "drivesShorepowerHeat"),
       },
-      { componentType: "Shorepower loop" },
+      { componentType: "Shore power loop" },
     ),
   },
 });

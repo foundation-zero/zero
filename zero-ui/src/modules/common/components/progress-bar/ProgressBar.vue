@@ -8,8 +8,8 @@ defineProps<{ pending?: boolean; progress?: number }>();
     :class="{ 'opacity-0': !pending, 'opacity-100': pending || progress }"
   >
     <div
-      class="bg-primary h-full"
-      :class="{ 'left-right animate-progress w-full origin-[0%_50%]': pending }"
+      class="h-full bg-primary"
+      :class="{ 'left-right w-full origin-[0%_50%] animate-progress': pending }"
       :style="{ width: progress !== undefined ? `${progress}%` : undefined }"
     ></div>
   </div>

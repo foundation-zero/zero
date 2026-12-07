@@ -17,7 +17,7 @@ from pydantic import BaseModel, ConfigDict
 from zero_data.greptime.config import PROJECT_ROOT
 
 VECTOR_DIR = PROJECT_ROOT.parent / "vector"
-VECTOR_IMAGE = "timberio/vector:0.55.0-debian"
+VECTOR_IMAGE = "timberio/vector:0.63.0-debian"
 MAPPING_FIELDS = ("old_topic", "old_key", "new_topic", "new_key")
 
 VectorEvent = dict[str, object]

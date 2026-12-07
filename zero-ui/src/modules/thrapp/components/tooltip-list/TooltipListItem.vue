@@ -20,9 +20,9 @@ const props = withDefaults(
       cn(
         'flex items-center justify-between gap-x-2.5 last-of-type:pb-2',
         {
-          'text-muted-foreground bg-dull px-4 py-1 text-sm first-of-type:pt-2 last-of-type:mb-2 has-[+_[data-item-default]]:pb-2 [&+_[data-item-default]]:pt-2':
+          'bg-dull px-4 py-1 text-sm text-muted-foreground first-of-type:pt-2 last-of-type:mb-2 has-[+_[data-item-default]]:pb-2 [&+_[data-item-default]]:pt-2':
             props.size === 'sm',
-          'text-foreground py-2 text-base first-of-type:pt-3! last-of-type:pb-3 [&+_[data-item-default]]:pt-1 [&+_[data-item-sm]]:pt-2':
+          'py-2 text-base text-foreground first-of-type:pt-3! last-of-type:pb-3 [&+_[data-item-default]]:pt-1 [&+_[data-item-sm]]:pt-2':
             props.size === 'default',
         },
         props.class,

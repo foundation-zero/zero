@@ -12,7 +12,7 @@ const titleId = provideRegion();
 <template>
   <section
     :aria-labelledby="titleId"
-    :class="cn('border-border-subtle flex flex-col rounded-md border px-2 py-0.75', props.class)"
+    :class="cn('flex flex-col rounded-md border border-border-subtle px-2 py-0.75', props.class)"
   >
     <slot />
   </section>

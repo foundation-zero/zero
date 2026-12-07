@@ -418,8 +418,8 @@
     "dc700VShoreConverter:_07_11Tbc1B": "PowerConverter/drives:shorepower-1b",
     "dc700VShoreConverter:_07_12Tbc1A": "PowerConverter/drives:shorepower-2a",
     "dc700VShoreConverter:_07_12Tbc1B": "PowerConverter/drives:shorepower-2b",
-    "dcAcConverter:_05_11U101": "PowerConverter/dc:ugrid-1",
-    "dcAcConverter:_05_12U101": "PowerConverter/dc:ugrid-2",
+    "dcAcInverter:_05_11U101": "PowerConverter/dc:ugrid-1",
+    "dcAcInverter:_05_12U101": "PowerConverter/dc:ugrid-2",
     "dcConverters": "ExchangeCircuit/dhw:dcConverters",
     "dhw": "ExchangeCircuit/pcm:dhw",
     "dhw:dhwAdsorptionExchanger": "HeatExchanger/1004",
@@ -1243,7 +1243,7 @@
           "title": "Connecting circuit",
           "technicalName": "dc-aft-heat",
           "mqttTopic": ".../dc-aft-heat",
-          "componentType": "DC/DC group 1 loop",
+          "componentType": "Brightloops AFT loop",
           "yardTag": "dc:aft"
         }
       },
@@ -1262,7 +1262,7 @@
           "title": "Connecting circuit",
           "technicalName": "dc-fwd-heat",
           "mqttTopic": ".../dc-fwd-heat",
-          "componentType": "DC/DC group 2 loop",
+          "componentType": "Brightloops FWD loop",
           "yardTag": "dc:fwd"
         }
       },
@@ -1281,13 +1281,13 @@
           "title": "Connecting circuit",
           "technicalName": "dc-ugrid-heat",
           "mqttTopic": ".../dc-ugrid-heat",
-          "componentType": "DC/AC group 1 loop",
+          "componentType": "µGrids loop",
           "yardTag": "dc:ugrid"
         }
       },
       "drives:shorepower": {
         "custom": {
-          "circuitName": "Drives shorepower",
+          "circuitName": "Drives shore power",
           "modeModule": "drives"
         },
         "source": [
@@ -1300,7 +1300,7 @@
           "title": "Connecting circuit",
           "technicalName": "drives-shorepower-heat",
           "mqttTopic": ".../drives-shorepower-heat",
-          "componentType": "Shorepower loop",
+          "componentType": "Shore power loop",
           "yardTag": "drives:shorepower"
         }
       },
@@ -1512,8 +1512,8 @@
           null
         ],
         "tooltip": {
-          "componentType": "DC converter",
-          "title": "group1",
+          "componentType": "DC/DC converters",
+          "title": "Brightloops AFT",
           "technicalName": "dc-brightloop-aft",
           "mqttTopic": "dc-brightloop-aft",
           "yardTag": "dc:aft"
@@ -1553,8 +1553,8 @@
           null
         ],
         "tooltip": {
-          "componentType": "DC converter",
-          "title": "group3",
+          "componentType": "DC/DC converters",
+          "title": "Brightloops FWD",
           "technicalName": "dc-brightloop-fwd",
           "mqttTopic": "dc-brightloop-fwd",
           "yardTag": "dc:fwd"
@@ -1565,13 +1565,13 @@
           "converters": [
             [
               "sensor:ugrid",
-              "dcAcConverter",
+              "dcAcInverter",
               "_05_11U101",
               null
             ],
             [
               "sensor:ugrid",
-              "dcAcConverter",
+              "dcAcInverter",
               "_05_12U101",
               null
             ]
@@ -1594,8 +1594,8 @@
           null
         ],
         "tooltip": {
-          "componentType": "DC converter",
-          "title": "group2",
+          "componentType": "DC/AC inverters",
+          "title": "µGrids",
           "technicalName": "dc-ugrids",
           "mqttTopic": "dc-ugrids",
           "yardTag": "dc:ugrid"
@@ -5838,7 +5838,7 @@
           ]
         },
         "tooltip": {
-          "title": "Heat battery 1",
+          "title": "Flextherm 1",
           "yardTag": "1049",
           "technicalName": "pcm-heat-module-1",
           "mqttTopic": ".../pcm-heat-module-1",
@@ -5869,7 +5869,7 @@
           ]
         },
         "tooltip": {
-          "title": "Heat battery 2",
+          "title": "Flextherm 2",
           "yardTag": "1050",
           "technicalName": "pcm-heat-module-2",
           "mqttTopic": ".../pcm-heat-module-2",
@@ -5900,7 +5900,7 @@
           ]
         },
         "tooltip": {
-          "title": "Heat battery 3",
+          "title": "Flextherm 3",
           "yardTag": "1051",
           "technicalName": "pcm-heat-module-3",
           "mqttTopic": ".../pcm-heat-module-3",
@@ -5931,7 +5931,7 @@
           ]
         },
         "tooltip": {
-          "title": "Heat battery 4",
+          "title": "Flextherm 4",
           "yardTag": "1052",
           "technicalName": "pcm-heat-module-4",
           "mqttTopic": ".../pcm-heat-module-4",
@@ -5941,11 +5941,39 @@
     },
     "PowerConverter": {
       "dc:aft-1": {
+        "custom": {
+          "converters": [
+            [
+              "sensor:brightloopConverter",
+              "batteryPack",
+              "_05_44_1",
+              null
+            ],
+            [
+              "sensor:brightloopConverter",
+              "batteryPack",
+              "_05_44_2",
+              null
+            ],
+            [
+              "sensor:brightloopConverter",
+              "batteryPack",
+              "_05_44_3",
+              null
+            ],
+            [
+              "sensor:brightloopConverter",
+              "batteryPack",
+              "_05_44_4",
+              null
+            ]
+          ]
+        },
         "sensors": {
           "heatTransfer": [
             "sensor:heatTransferDevice",
             "dc",
-            "placeholder",
+            "dcBrightloopAft1Heat",
             null
           ]
         },
@@ -5960,15 +5988,37 @@
           "yardTag": "45002076",
           "technicalName": "dc-brightloop-aft-1",
           "mqttTopic": ".../dc-brightloop-aft-1",
-          "componentType": "DC converter"
+          "componentType": "DC/DC converter"
         }
       },
       "dc:aft-2": {
+        "custom": {
+          "converters": [
+            [
+              "sensor:brightloopConverter",
+              "batteryPack",
+              "_05_43_1",
+              null
+            ],
+            [
+              "sensor:brightloopConverter",
+              "batteryPack",
+              "_05_43_2",
+              null
+            ],
+            [
+              "sensor:brightloopConverter",
+              "batteryPack",
+              "_05_43_3",
+              null
+            ]
+          ]
+        },
         "sensors": {
           "heatTransfer": [
             "sensor:heatTransferDevice",
             "dc",
-            "placeholder",
+            "dcBrightloopAft2Heat",
             null
           ]
         },
@@ -5983,15 +6033,37 @@
           "yardTag": "45002075",
           "technicalName": "dc-brightloop-aft-2",
           "mqttTopic": ".../dc-brightloop-aft-2",
-          "componentType": "DC converter"
+          "componentType": "DC/DC converter"
         }
       },
       "dc:aft-3": {
+        "custom": {
+          "converters": [
+            [
+              "sensor:brightloopConverter",
+              "batteryPack",
+              "_05_42_1",
+              null
+            ],
+            [
+              "sensor:brightloopConverter",
+              "batteryPack",
+              "_05_42_2",
+              null
+            ],
+            [
+              "sensor:brightloopConverter",
+              "batteryPack",
+              "_05_42_3",
+              null
+            ]
+          ]
+        },
         "sensors": {
           "heatTransfer": [
             "sensor:heatTransferDevice",
             "dc",
-            "placeholder",
+            "dcBrightloopAft3Heat",
             null
           ]
         },
@@ -6006,15 +6078,43 @@
           "yardTag": "45002074",
           "technicalName": "dc-brightloop-aft-3",
           "mqttTopic": ".../dc-brightloop-aft-3",
-          "componentType": "DC converter"
+          "componentType": "DC/DC converter"
         }
       },
       "dc:aft-4": {
+        "custom": {
+          "converters": [
+            [
+              "sensor:brightloopConverter",
+              "batteryPack",
+              "_05_41_1",
+              null
+            ],
+            [
+              "sensor:brightloopConverter",
+              "batteryPack",
+              "_05_41_2",
+              null
+            ],
+            [
+              "sensor:brightloopConverter",
+              "batteryPack",
+              "_05_41_3",
+              null
+            ],
+            [
+              "sensor:brightloopConverter",
+              "batteryPack",
+              "_05_41_4",
+              null
+            ]
+          ]
+        },
         "sensors": {
           "heatTransfer": [
             "sensor:heatTransferDevice",
             "dc",
-            "placeholder",
+            "dcBrightloopAft4Heat",
             null
           ]
         },
@@ -6029,15 +6129,43 @@
           "yardTag": "45002073",
           "technicalName": "dc-brightloop-aft-4",
           "mqttTopic": ".../dc-brightloop-aft-4",
-          "componentType": "DC converter"
+          "componentType": "DC/DC converter"
         }
       },
       "dc:fwd-1": {
+        "custom": {
+          "converters": [
+            [
+              "sensor:brightloopConverter",
+              "batteryPack",
+              "_05_46_1",
+              null
+            ],
+            [
+              "sensor:brightloopConverter",
+              "batteryPack",
+              "_05_46_2",
+              null
+            ],
+            [
+              "sensor:brightloopConverter",
+              "batteryPack",
+              "_05_46_3",
+              null
+            ],
+            [
+              "sensor:brightloopConverter",
+              "batteryPack",
+              "_05_46_4",
+              null
+            ]
+          ]
+        },
         "sensors": {
           "heatTransfer": [
             "sensor:heatTransferDevice",
             "dc",
-            "placeholder",
+            "dcBrightloopFwd1Heat",
             null
           ]
         },
@@ -6052,15 +6180,43 @@
           "yardTag": "45002078",
           "technicalName": "dc-brightloop-fwd-1",
           "mqttTopic": ".../dc-brightloop-fwd-1",
-          "componentType": "DC converter"
+          "componentType": "DC/DC converter"
         }
       },
       "dc:fwd-2": {
+        "custom": {
+          "converters": [
+            [
+              "sensor:brightloopConverter",
+              "batteryPack",
+              "_05_45_1",
+              null
+            ],
+            [
+              "sensor:brightloopConverter",
+              "batteryPack",
+              "_05_45_2",
+              null
+            ],
+            [
+              "sensor:brightloopConverter",
+              "batteryPack",
+              "_05_45_3",
+              null
+            ],
+            [
+              "sensor:brightloopConverter",
+              "batteryPack",
+              "_05_45_4",
+              null
+            ]
+          ]
+        },
         "sensors": {
           "heatTransfer": [
             "sensor:heatTransferDevice",
             "dc",
-            "placeholder",
+            "dcBrightloopFwd2Heat",
             null
           ]
         },
@@ -6075,7 +6231,7 @@
           "yardTag": "45002077",
           "technicalName": "dc-brightloop-fwd-2",
           "mqttTopic": ".../dc-brightloop-fwd-2",
-          "componentType": "DC converter"
+          "componentType": "DC/DC converter"
         }
       },
       "dc:ugrid-1": {
@@ -6083,22 +6239,22 @@
           "heatTransfer": [
             "sensor:heatTransferDevice",
             "dc",
-            "placeholder",
+            "dcUgrid1Heat",
             null
           ]
         },
         "source": [
           "sensor:ugrid",
-          "dcAcConverter",
+          "dcAcInverter",
           "_05_11U101",
           null
         ],
         "tooltip": {
-          "title": "U-Grid 1",
-          "yardTag": "45002082",
-          "technicalName": "05-11-u-101",
-          "mqttTopic": ".../05-11-u-101",
-          "componentType": "DC converter"
+          "title": "µGrid AFT",
+          "yardTag": "45002081",
+          "technicalName": "05-11-u101",
+          "mqttTopic": ".../05-11-u101",
+          "componentType": "DC/AC inverter"
         }
       },
       "dc:ugrid-2": {
@@ -6106,33 +6262,25 @@
           "heatTransfer": [
             "sensor:heatTransferDevice",
             "dc",
-            "placeholder",
+            "dcUgrid2Heat",
             null
           ]
         },
         "source": [
           "sensor:ugrid",
-          "dcAcConverter",
+          "dcAcInverter",
           "_05_12U101",
           null
         ],
         "tooltip": {
-          "title": "U-Grid 2",
-          "yardTag": "45002081",
-          "technicalName": "05-12-u-101",
-          "mqttTopic": ".../05-12-u-101",
-          "componentType": "DC converter"
+          "title": "µGrid FWD",
+          "yardTag": "45002082",
+          "technicalName": "05-12-u101",
+          "mqttTopic": ".../05-12-u101",
+          "componentType": "DC/AC inverter"
         }
       },
       "drives:shorepower-1a": {
-        "sensors": {
-          "heatTransfer": [
-            "sensor:heatTransferDevice",
-            "drives",
-            "placeholder",
-            null
-          ]
-        },
         "source": [
           "sensor:shorePowerConverter",
           "dc700VShoreConverter",
@@ -6140,22 +6288,14 @@
           null
         ],
         "tooltip": {
-          "title": "Shore power converter 1A",
+          "title": "ESI 1A",
           "yardTag": "45002001",
           "technicalName": "07-11-tbc-1-a",
           "mqttTopic": ".../07-11-tbc-1-a",
-          "componentType": "Shorepower converter"
+          "componentType": "Shore power converter"
         }
       },
       "drives:shorepower-1b": {
-        "sensors": {
-          "heatTransfer": [
-            "sensor:heatTransferDevice",
-            "drives",
-            "placeholder",
-            null
-          ]
-        },
         "source": [
           "sensor:shorePowerConverter",
           "dc700VShoreConverter",
@@ -6163,22 +6303,14 @@
           null
         ],
         "tooltip": {
-          "title": "Shore power converter 1B",
+          "title": "ESI 1B",
           "yardTag": "45002001",
           "technicalName": "07-11-tbc-1-b",
           "mqttTopic": ".../07-11-tbc-1-b",
-          "componentType": "Shorepower converter"
+          "componentType": "Shore power converter"
         }
       },
       "drives:shorepower-2a": {
-        "sensors": {
-          "heatTransfer": [
-            "sensor:heatTransferDevice",
-            "drives",
-            "placeholder",
-            null
-          ]
-        },
         "source": [
           "sensor:shorePowerConverter",
           "dc700VShoreConverter",
@@ -6186,22 +6318,14 @@
           null
         ],
         "tooltip": {
-          "title": "Shore power converter 2A",
+          "title": "ESI 2A",
           "yardTag": "45002001",
           "technicalName": "07-12-tbc-1-a",
           "mqttTopic": ".../07-12-tbc-1-a",
-          "componentType": "Shorepower converter"
+          "componentType": "Shore power converter"
         }
       },
       "drives:shorepower-2b": {
-        "sensors": {
-          "heatTransfer": [
-            "sensor:heatTransferDevice",
-            "drives",
-            "placeholder",
-            null
-          ]
-        },
         "source": [
           "sensor:shorePowerConverter",
           "dc700VShoreConverter",
@@ -6209,11 +6333,11 @@
           null
         ],
         "tooltip": {
-          "title": "Shore power converter 2B",
+          "title": "ESI 2B",
           "yardTag": "45002001",
           "technicalName": "07-12-tbc-1-b",
           "mqttTopic": ".../07-12-tbc-1-b",
-          "componentType": "Shorepower converter"
+          "componentType": "Shore power converter"
         }
       }
     },
@@ -6727,7 +6851,7 @@
           null
         ],
         "tooltip": {
-          "title": "propdrive",
+          "title": "Aradex AFT 1",
           "yardTag": "45002079",
           "technicalName": "pcs-aft-ara-1",
           "mqttTopic": ".../pcs-aft-ara-1"
@@ -6749,7 +6873,7 @@
           null
         ],
         "tooltip": {
-          "title": "propdrive",
+          "title": "Aradex AFT 2",
           "yardTag": "45002079",
           "technicalName": "pcs-aft-ara-2",
           "mqttTopic": ".../pcs-aft-ara-2"
@@ -6771,7 +6895,7 @@
           null
         ],
         "tooltip": {
-          "title": "propdrive",
+          "title": "Aradex FWD 1",
           "yardTag": "45002080",
           "technicalName": "pcs-fwd-ara-1",
           "mqttTopic": ".../pcs-fwd-ara-1"
@@ -6793,7 +6917,7 @@
           null
         ],
         "tooltip": {
-          "title": "propdrive",
+          "title": "Aradex FWD 2",
           "yardTag": "45002080",
           "technicalName": "pcs-fwd-ara-2",
           "mqttTopic": ".../pcs-fwd-ara-2"
@@ -7919,11 +8043,11 @@
           null
         ],
         "tooltip": {
-          "title": "shorepower",
+          "title": "ESIs",
           "yardTag": "45002001",
           "technicalName": "drives-shorepower",
           "mqttTopic": ".../drives-shorepower",
-          "componentType": "Shorepower converter"
+          "componentType": "Shore power converters"
         }
       }
     },

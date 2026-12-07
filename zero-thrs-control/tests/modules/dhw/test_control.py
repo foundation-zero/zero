@@ -3,7 +3,7 @@ from datetime import datetime, timedelta
 import pytest
 from pytest import approx
 
-from tests.helpers.simulation_runner import SimulationTestRunner
+from tests.modules.dhw.conftest import DhwRunner, DhwSimulation
 from thrs.control.modules.dhw.control import DhwControl, TanksController
 from thrs.control.modules.dhw.io import (
     DhwSensorValues,
@@ -12,13 +12,12 @@ from thrs.control.modules.dhw.io import (
 from thrs.control.modules.dhw.state import DhwParameters
 from thrs.input_output.base import Stamped
 from thrs.input_output.definitions.units import TankState
-from thrs.orchestration.simulation import Simulation
 
 
 async def test_filling_flow(
     control: DhwControl,
-    runner,
-    simulation: Simulation,
+    runner: DhwRunner,
+    simulation: DhwSimulation,
     simulation_inputs: DhwSimulationInputs,
 ):
     # start run with flow through drives and dc, no consumption
@@ -32,6 +31,7 @@ async def test_filling_flow(
     runner.update_simulation_inputs(simulation_inputs_no_consumption)
 
     sensor_values, _control_values, controller_state = runner.run(30)
+    assert isinstance(sensor_values, DhwSensorValues)
 
     # filling flows
     assert controller_state.dhw_drives_flow_controller.enabled
@@ -60,7 +60,9 @@ async def test_filling_flow(
     assert sensor_values.dhw_flow_dc.flow.value > 0.1
 
 
-def test_controller_state_carries_parameters_and_mode(runner, control: DhwControl):
+def test_controller_state_carries_parameters_and_mode(
+    runner: DhwRunner, control: DhwControl
+):
     control.update_parameters(
         control.parameters.model_copy(update={"minimum_tank_level": 2})
     )
@@ -73,7 +75,11 @@ def test_controller_state_carries_parameters_and_mode(runner, control: DhwContro
 
 @pytest.mark.parametrize("overpressure", [0.1, 0.2, 0.3, 0.5])
 def test_filling_level(
-    control: DhwControl, runner, simulation: Simulation, simulation_inputs, overpressure
+    control: DhwControl,
+    runner: DhwRunner,
+    simulation: DhwSimulation,
+    simulation_inputs: DhwSimulationInputs,
+    overpressure: float,
 ):
     # start run with flow through drives and dc, no consumption
     simulation_inputs_no_consumption = simulation_inputs.model_copy(
@@ -113,8 +119,8 @@ def test_filling_level(
 
 def test_boosting_transitions(
     control: DhwControl,
-    runner: SimulationTestRunner,
-    simulation: Simulation,
+    runner: DhwRunner,
+    simulation: DhwSimulation,
     simulation_inputs: DhwSimulationInputs,
 ):
     # all tanks full and ht available
@@ -178,8 +184,8 @@ def test_boosting_transitions(
 
 def test_boosting_falls_back_to_heatpump_when_ht_disabled(
     control: DhwControl,
-    runner: SimulationTestRunner,
-    simulation: Simulation,
+    runner: DhwRunner,
+    simulation: DhwSimulation,
     simulation_inputs: DhwSimulationInputs,
 ):
     # all tanks full and ht available, but ht boosting is not permitted
@@ -212,8 +218,8 @@ def test_boosting_falls_back_to_heatpump_when_ht_disabled(
 
 def test_boosting_stays_idle_when_all_sources_disabled(
     control: DhwControl,
-    runner: SimulationTestRunner,
-    simulation: Simulation,
+    runner: DhwRunner,
+    simulation: DhwSimulation,
     simulation_inputs: DhwSimulationInputs,
 ):
     # all tanks full and ht available, so boosting starts from high temperature
@@ -263,8 +269,8 @@ def test_boosting_stays_idle_when_all_sources_disabled(
 
 def test_boosting_tank_reports_needs_boost_while_unauthorised(
     control: DhwControl,
-    runner: SimulationTestRunner,
-    simulation: Simulation,
+    runner: DhwRunner,
+    simulation: DhwSimulation,
     simulation_inputs: DhwSimulationInputs,
 ):
     # tanks fill up and need a boost, but no source is permitted to supply it
@@ -298,8 +304,8 @@ def test_boosting_tank_reports_needs_boost_while_unauthorised(
 
 def test_boosting_pump_held_until_boosting_loop_open(
     control: DhwControl,
-    runner: SimulationTestRunner,
-    simulation: Simulation,
+    runner: DhwRunner,
+    simulation: DhwSimulation,
     simulation_inputs: DhwSimulationInputs,
 ):
     control.update_parameters(

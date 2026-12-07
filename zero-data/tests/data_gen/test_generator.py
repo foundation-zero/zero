@@ -84,12 +84,20 @@ def test_marpower_generator_picks_named_values_for_enum_fields():
         "marpower/500000-thrs/dhw/dhw-pump-boiler",
         [IOValue("CC_ControlMode", "INTEGER"), IOValue("Starts", "INTEGER")],
     )
-    gen = MarpowerGenerator(1, MQTTConfig(host="mocked", port=1885), [mode, pump])
+    converter = IOTopic(
+        "marpower/45-solar/dc-dc-converter/04-31-t101", [IOValue("Mode", "INTEGER")]
+    )
+    gen = MarpowerGenerator(
+        1, MQTTConfig(host="mocked", port=1885), [mode, pump, converter]
+    )
     random.seed(1)
 
     messages = [
         gen.generate_message(topic) for _ in range(50) for topic in (mode, pump)
     ]
+    converter_modes = {
+        gen.generate_message(converter)["Mode"]["Value"] for _ in range(50)
+    }
 
     modes = {message["Mode"]["Value"] for message in messages if "Mode" in message}
     control_modes = {
@@ -100,8 +108,9 @@ def test_marpower_generator_picks_named_values_for_enum_fields():
     starts = {message["Starts"]["Value"] for message in messages if "Starts" in message}
     assert modes <= set(AmcsMode)
     assert control_modes <= set(PumpControlMode)
-    # Other integers stay random.
+    # Other integers stay random, also a field of the same name on another component.
     assert not starts <= {1, 3, 4}
+    assert not converter_modes <= set(AmcsMode)
 
 
 async def test_context_manager_async():

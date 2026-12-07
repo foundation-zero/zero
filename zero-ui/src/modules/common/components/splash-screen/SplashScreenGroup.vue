@@ -22,11 +22,11 @@ const headingId = useId();
     >
       <h2
         :id="headingId"
-        class="font-headers text-foreground text-(length:--splash-group-name) leading-7 font-semibold"
+        class="font-headers text-(length:--splash-group-name) leading-7 font-semibold text-foreground"
       >
         {{ name }}
       </h2>
-      <span class="text-muted-foreground text-(length:--splash-group-count) leading-8">{{
+      <span class="text-(length:--splash-group-count) leading-8 text-muted-foreground">{{
         count
       }}</span>
       <span class="rule absolute inset-x-0 bottom-0 h-px" />

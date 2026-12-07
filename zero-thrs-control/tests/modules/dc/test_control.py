@@ -1,6 +1,6 @@
 from pytest import approx
 
-from tests.helpers.simulation_runner import SimulationTestRunner
+from tests.modules.dc.conftest import DcRunner
 from thrs.control.modules.dc.control import DcControl
 from thrs.control.modules.dc.io import DcSensorValues, DcSimulationInputs
 from thrs.control.modules.dc.state import DcParameters
@@ -11,7 +11,7 @@ from thrs.input_output.definitions.simulation import ActiveHeatSource
 
 def test_all_idle(
     control: DcControl,
-    runner: SimulationTestRunner,
+    runner: DcRunner,
     simulation_inputs_inactive: DcSimulationInputs,
 ):
     runner.update_simulation_inputs(simulation_inputs_inactive)
@@ -30,7 +30,7 @@ def test_all_idle(
 
 def test_only_brightloops_aft(
     control: DcControl,
-    runner: SimulationTestRunner,
+    runner: DcRunner,
     simulation_inputs_brightloops_aft_active: DcSimulationInputs,
 ):
     runner.update_simulation_inputs(simulation_inputs_brightloops_aft_active)
@@ -54,7 +54,7 @@ def test_only_brightloops_aft(
 
 def test_only_one_brightloop(
     control: DcControl,
-    runner: SimulationTestRunner,
+    runner: DcRunner,
     simulation_inputs_inactive: DcSimulationInputs,
 ):
     simulation_inputs_aft1_active = simulation_inputs_inactive.model_copy(
@@ -79,7 +79,7 @@ def test_only_one_brightloop(
     )
 
 
-def test_recovery(control: DcControl, runner: SimulationTestRunner):
+def test_recovery(control: DcControl, runner: DcRunner):
     control.update_parameters(
         DcParameters(
             recovery_temperature=45,
@@ -131,7 +131,7 @@ def test_recovery(control: DcControl, runner: SimulationTestRunner):
     assert sensor_values.dc_temperature_recovery.temperature.value == approx(45, abs=1)
 
 
-def test_heat_dump(control: DcControl, runner: SimulationTestRunner):
+def test_heat_dump(control: DcControl, runner: DcRunner):
     control.update_parameters(
         DcParameters(
             recovery_temperature=50,

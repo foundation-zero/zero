@@ -51,7 +51,7 @@ watch(alarmsStatus, (newStatus) => {
         v-for="alarm in activeAlarms"
         :key="alarm.id"
         data-slot="alert"
-        class="bg-background border-destructive-dull text-foreground grid gap-2 rounded-md border px-6 py-4"
+        class="grid gap-2 rounded-md border border-destructive-dull bg-background px-6 py-4 text-foreground"
       >
         <header class="flex items-center gap-3 text-xl font-bold">
           {{ alarm.name }}

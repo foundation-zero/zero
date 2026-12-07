@@ -106,7 +106,7 @@ Use `PcmInstance` in a mimic layer when the card needs the standard tooltip inte
 ```vue
 <PcmInstance
   :layout="PcmLayout.LeftRight"
-  :tooltip="{ title: 'Heat battery 1', yardTag: '1049' }"
+  :tooltip="{ title: 'Flextherm 1', yardTag: '1049' }"
   charging-label="Charging"
   fill-label="Full"
   heat-power="+5 kW"

@@ -66,7 +66,7 @@ def compare_modelica_names(
     return missing_in_py, missing_in_sheet
 
 
-def compare_fmu_to_classes(filename, classes: list[type[ThrsValues]]):
+def compare_fmu_to_classes(filename: str, classes: list[type[ThrsValues]]):
     model_description = fmpy.read_model_description(filename)
 
     fmu_keys = {

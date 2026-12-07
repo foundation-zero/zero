@@ -18,7 +18,7 @@ class StampedDf[T](ThrsValues):
 
     @field_validator("value", mode="before")
     @classmethod
-    def validate_field(cls, value):
+    def validate_field(cls, value: object):
         if isinstance(value, pl.DataFrame):
             expected_schema = [
                 {
@@ -52,10 +52,10 @@ class SimulationValues(ThrsValues):
     def get_values_at_time(self, time: datetime) -> Self:
         SelectedInputsModel = self.__class__.original  # noqa: N806  # pyrefly: ignore[missing-attribute]
 
-        def _component(component_name, component):
+        def _component(component_name: str, component: FieldInfo):
             component_value = getattr(self, component_name)
 
-            def _field_value(field_name):
+            def _field_value(field_name: str):
                 value = getattr(component_value, field_name).value
 
                 if isinstance(value, pl.DataFrame):
@@ -110,10 +110,10 @@ class SimulationValues(ThrsValues):
         return SelectedInputsModel(**values)
 
 
-_dataframed_dataclasses = {}
+_dataframed_dataclasses: dict[type[ThrsValues], type] = {}
 
 
-def _component_with_metadata(field, component):
+def _component_with_metadata(field: FieldInfo, component: type):
     # Preserve the original field metadata (like included_in_fmu) from the parent class
     if getattr(field, "json_schema_extra", None):
         info = FieldInfo.from_annotation(

@@ -1,9 +1,9 @@
 import { createContext } from "reka-ui";
 import type { Ref } from "vue";
-import type { PropertyListVariant } from "./property-list.types";
+import type { PropertyListSize, PropertyListVariant } from "./property-list.types";
 
-type PropertyListContext = { variant: Ref<PropertyListVariant> };
+type PropertyListContext = { variant: Ref<PropertyListVariant>; size: Ref<PropertyListSize> };
 
-/** A list tells its lines and labels its variant, so the variant is set once, on the list. */
+/** A list tells its parts its variant and size, so both are set once, on the list. */
 export const [injectPropertyListContext, providePropertyListContext] =
   createContext<PropertyListContext>("PropertyList");

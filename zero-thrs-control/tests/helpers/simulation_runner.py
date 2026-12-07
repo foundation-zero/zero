@@ -14,8 +14,7 @@ from thrs.control.state import ControlMode
 from thrs.input_output.alarms import BaseAlarms
 from thrs.input_output.base import CombinedValues, ThrsValues
 from thrs.input_output.fmu_mapping import build_fmu_key_mapping
-from thrs.orchestration.comms import SimulationChannels
-from thrs.orchestration.simulation import Simulation, SimulationUnit
+from thrs.orchestration.simulation import Simulation
 from thrs.simulation.io_mapping import flatten_model_values
 
 # The collector also keeps what the FMU does not exchange.
@@ -115,7 +114,7 @@ class _CombinedControlAdapter[
 
 
 class _CombinedAlarmsAdapter:
-    def __init__(self, alarms: Mapping[str, BaseAlarms]):
+    def __init__(self, alarms: Mapping[str, BaseAlarms[Any, Any, Any]]):
         self._alarms = alarms
 
     def check(
@@ -154,25 +153,26 @@ class SimulationTestRunner[
         simulation_inputs: I,
         control: Control[S, C, P, M, CS]
         | Mapping[str, Control[Any, Any, Any, Any, Any]],
-        alarms: BaseAlarms | Mapping[str, BaseAlarms],
+        alarms: BaseAlarms[S, C, CS] | Mapping[str, BaseAlarms[Any, Any, Any]],
     ):
         if isinstance(control, Mapping):
-            combined_control = cast(Control, _CombinedControlAdapter(control))
+            combined_control = cast(
+                Control[S, C, P, M, CS], _CombinedControlAdapter(control)
+            )
             combined_alarms = cast(
-                BaseAlarms,
-                _CombinedAlarmsAdapter(cast(Mapping[str, BaseAlarms], alarms)),
+                BaseAlarms[S, C, CS],
+                _CombinedAlarmsAdapter(
+                    cast(Mapping[str, BaseAlarms[Any, Any, Any]], alarms)
+                ),
             )
             self._control = combined_control
             self._alarms = combined_alarms
         else:
             self._control = control
-            self._alarms = cast(BaseAlarms, alarms)
+            self._alarms = cast(BaseAlarms[S, C, CS], alarms)
 
         self._control_values, self._controller_state = self._control.initial()
         self._simulation_inputs = simulation_inputs
-        self._simulation_module = SimulationUnit(
-            simulation, cast(SimulationChannels, None)
-        )
         self._simulation = simulation
         self._modes: list[M] = [cast(M, self._control.mode)]
         self._simulation_outputs: O | None = None
@@ -184,12 +184,12 @@ class SimulationTestRunner[
     def update_simulation_inputs(self, simulation_inputs: I):
         self._simulation_inputs = simulation_inputs
 
-    def tick(self, collector: Collector | None = None) -> tuple[S, C, CS]:
+    def tick(self, collector: Collector[object] | None = None) -> tuple[S, C, CS]:
         sensor_values, control_values, controller_state = self._tick(collector)
         # Controls return their internal values; a copy keeps test mutations out of them.
         return sensor_values, deepcopy(control_values), deepcopy(controller_state)
 
-    def _tick(self, collector: Collector | None) -> tuple[S, C, CS]:
+    def _tick(self, collector: Collector[object] | None) -> tuple[S, C, CS]:
         if isinstance(self._simulation_inputs, SimulationValues):
             simulation_inputs = self._simulation_inputs.get_values_at_time(
                 self._simulation.time()
@@ -198,7 +198,7 @@ class SimulationTestRunner[
             simulation_inputs = self._simulation_inputs
         self._simulation.update_simulation_inputs(simulation_inputs)
 
-        result = self._simulation_module.execute_simulation_tick(self._control_values)
+        result = self._simulation.tick(self._control_values)
         self._simulation_outputs = result.simulation_outputs
 
         self._alarms.check(
@@ -228,7 +228,7 @@ class SimulationTestRunner[
         return result.sensor_values, self._control_values, self._controller_state
 
     def run(
-        self, n_ticks: int, collector: Collector | None = None
+        self, n_ticks: int, collector: Collector[object] | None = None
     ) -> tuple[S | None, C, CS]:
         sensor_values = None
         for _ in range(n_ticks):
@@ -241,7 +241,7 @@ class SimulationTestRunner[
         )
 
     def ticks_for(
-        self, duration: timedelta, collector: Collector | None = None
+        self, duration: timedelta, collector: Collector[object] | None = None
     ) -> Iterator[tuple[S, C, CS]]:
         end = self._simulation.time() + duration
         while self._simulation.time() < end:
@@ -252,7 +252,7 @@ class SimulationTestRunner[
         condition: Callable[[S, C, CS], bool],
         within: timedelta,
         check: Callable[[S, C, CS], None] | None = None,
-        collector: Collector | None = None,
+        collector: Collector[object] | None = None,
     ) -> tuple[S, C, CS]:
         """Runs until `condition` holds, calling `check` on every tick on the way."""
         start = self._simulation.time()
@@ -272,7 +272,7 @@ class SimulationTestRunner[
         condition: Callable[[S, C, CS], bool],
         stable_for: timedelta,
         within: timedelta,
-        collector: Collector | None = None,
+        collector: Collector[object] | None = None,
     ) -> tuple[S, C, CS]:
         """Runs until `condition` has held on every tick for `stable_for`."""
         window = deque(maxlen=ceil(stable_for / self._simulation.tick_duration))

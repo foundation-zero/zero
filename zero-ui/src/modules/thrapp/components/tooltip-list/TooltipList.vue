@@ -8,7 +8,7 @@ const props = defineProps<{
 </script>
 
 <template>
-  <ul :class="cn('border-border-subtle grid border-b', props.class)">
+  <ul :class="cn('grid border-b border-border-subtle', props.class)">
     <slot />
   </ul>
 </template>

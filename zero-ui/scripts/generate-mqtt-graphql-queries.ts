@@ -43,7 +43,7 @@ const THRS_SYSTEM = "thrs";
 /**
  * The devices thrapp shows, by zero-data's system and module (`true`: every module). THRS's own,
  * the fresh water and seawater sensors its circuits connect to, and the drives and converters it
- * cools.
+ * cools (a battery pack is a Brightloop's converter).
  */
 const SHOWN: Record<string, true | string[]> = {
   [THRS_SYSTEM]: true,
@@ -51,7 +51,8 @@ const SHOWN: Record<string, true | string[]> = {
   sea_water: ["cold"],
   propulsion: ["drive"],
   dc_700v: ["shore-converter"],
-  dc_ac: ["converter"],
+  dc_ac: ["inverter"],
+  battery: ["pack"],
 };
 
 const isShown = (channelKey: string): boolean => {
@@ -78,6 +79,7 @@ const SENSOR_TYPES: Record<string, keyof typeof Thrs.SensorComponentType> = {
   calculated_flow: "CalculatedFlow",
   calculated_temperature: "CalculatedTemperature",
   brightloop: "Brightloop",
+  battery_pack: "BrightloopConverter",
   brightloop_group: "BrightloopGroup",
   ugrid_group: "UgridGroup",
   shore_power_group: "ShorePowerGroup",
@@ -148,6 +150,14 @@ const SENSOR_FIELDS: Record<string, string[]> = {
   HeatTransferDevice: ["temperatureSupply", "temperatureReturn", "flow", "heat", "deltaT"],
   CalculatedFlow: ["flow"],
   Brightloop: ["active", "maxChannelTemperature", "power"],
+  BrightloopConverter: [
+    "active",
+    "cell01Temperature1",
+    "cell01Temperature2",
+    "cell02Temperature1",
+    "cell02Temperature2",
+    "power",
+  ],
   BrightloopGroup: ["anyActive", "maxChannelTemperature", "totalPower"],
   UgridGroup: ["anyActive", "maxTempPowerStage", "totalPower"],
   ShorePowerGroup: [
@@ -189,6 +199,7 @@ const SENSOR_KEYS: Record<string, Record<string, string>> = {
   PropulsionDrive: { active: "VpEnable" },
   ShorePowerConverter: { active: "Online", power: "EsiAcBusActivePower3Phase" },
   Ugrid: { active: "Running", power: "PvPower" },
+  BrightloopConverter: { active: "Running", power: "PvPower" },
 };
 
 // ============================================================================
@@ -249,7 +260,7 @@ const VALVE_TYPES: Record<string, keyof typeof Thrs.ValveType> = {
 };
 
 const valveType = (type: unknown): keyof typeof Thrs.ValveType =>
-  VALVE_TYPES[`${type}`] ?? "Unknown";
+  VALVE_TYPES[String(type)] ?? "Unknown";
 
 // ============================================================================
 // AsyncAPI
@@ -544,7 +555,7 @@ const addControlValues = (context: ModuleContext): void => {
   for (const [property, actuator] of Object.entries(
     payload(thrsControl, channel)?.properties ?? {},
   )) {
-    const control = CONTROL_TYPES[`${actuator.component_type}`];
+    const control = CONTROL_TYPES[String(actuator.component_type)];
     // Not an actuator, such as `external_available`.
     if (!control) continue;
     const key = graphqlName(property);
@@ -554,7 +565,7 @@ const addControlValues = (context: ModuleContext): void => {
       topic: channel.address,
       path: [...path, key],
       payload: resolve(thrsControl, actuator),
-      componentType: `${actuator.component_type}`,
+      componentType: String(actuator.component_type),
     };
     const entry = {
       key,
@@ -835,10 +846,14 @@ const main = (): void => {
   }
   write(generate(readSpec("marpower.json"), readSpec("thrs-control.json")));
   // Format like the rest of the code, so a regeneration only differs where the Specs do.
-  execSync(`pnpm eslint --fix ${DEFINITIONS_OUTPUT} ${QUERIES_OUTPUT}`, {
-    cwd: ZERO_UI,
-    stdio: "inherit",
-  });
+  const outputs = `${DEFINITIONS_OUTPUT} ${QUERIES_OUTPUT}`;
+  execSync(
+    `pnpm oxlint --fix ${outputs} && pnpm eslint --fix ${outputs} && pnpm oxfmt ${outputs}`,
+    {
+      cwd: ZERO_UI,
+      stdio: "inherit",
+    },
+  );
   console.log(
     `Wrote ${path.relative(ZERO_UI, DEFINITIONS_OUTPUT)} and ${path.relative(ZERO_UI, QUERIES_OUTPUT)}.`,
   );

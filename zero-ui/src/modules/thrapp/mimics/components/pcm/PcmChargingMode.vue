@@ -13,7 +13,7 @@ const t = tScoped("thrapp.mimics.pcm.modes");
 
 <template>
   <span
-    class="text-inverse-foreground w-fit rounded-lg px-2 text-sm font-medium"
+    class="w-fit rounded-lg px-2 text-sm font-medium text-inverse-foreground"
     :style="{ backgroundColor: color }"
   >
     <Placeholder v-if="!mode" />

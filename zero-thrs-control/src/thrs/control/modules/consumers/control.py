@@ -40,9 +40,6 @@ class ConsumersControl(
         self._time = time_fn
         self._current_values = ConsumersControlValues.initial(self._time())
 
-        self._init_controllers()
-
-    def _init_controllers(self):
         self._dhw_flow_controller = PidController[Ratio, LMin](
             self._current_values.consumers_flowcontrol_dhw.setpoint.value,
             0.0,
@@ -168,7 +165,9 @@ class ConsumersControl(
         self._parameters = parameters
 
 
-class ConsumersAlarms(BaseAlarms):
+class ConsumersAlarms(
+    BaseAlarms[ConsumersSensorValues, ConsumersControlValues, ConsumersControllerState]
+):
     pass
 
 

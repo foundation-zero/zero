@@ -23,8 +23,8 @@ const forwardedProps = useForwardProps(delegatedProps);
     :class="
       cn(
         `h-9 px-4 py-2 has-[>svg]:px-3`,
-        `focus-visible:border-ring focus-visible:ring-ring/50 aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 aria-invalid:border-destructive inline-flex shrink-0 cursor-pointer items-center justify-between gap-2 rounded-md text-sm font-medium whitespace-nowrap transition-all outline-none focus-visible:ring-[3px] disabled:pointer-events-none [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4`,
-        'bg-inverse text-inverse-foreground hover:bg-inverse-muted active:bg-brand data-[state=open]:bg-brand data-[state=open]:text-brand-foreground disabled:bg-disabled disabled:text-disabled-foreground shadow-xs',
+        `inline-flex shrink-0 cursor-pointer items-center justify-between gap-2 rounded-md text-sm font-medium whitespace-nowrap transition-all outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 disabled:pointer-events-none aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4`,
+        'data-[state=open]:text-brand-foreground bg-inverse text-inverse-foreground shadow-xs hover:bg-inverse-muted active:bg-brand disabled:bg-disabled disabled:text-disabled-foreground data-[state=open]:bg-brand',
         props.class,
       )
     "

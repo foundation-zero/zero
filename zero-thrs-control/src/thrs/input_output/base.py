@@ -1,7 +1,7 @@
 from collections.abc import Callable
 from dataclasses import dataclass
 from datetime import UTC, datetime
-from typing import Annotated, Any, Literal, Self, cast
+from typing import Annotated, Any, Literal, Self, cast, override
 
 from pydantic import BaseModel, ConfigDict, Field, ValidationInfo, model_validator
 from pydantic.alias_generators import to_pascal
@@ -60,7 +60,9 @@ class ThrsValues(BaseModel):
 
     @classmethod
     def yard_tag(cls, field_name: str) -> str:
-        return cast(dict, cls.model_fields[field_name].json_schema_extra)["yard_tag"]
+        return cast(dict[str, Any], cls.model_fields[field_name].json_schema_extra)[
+            "yard_tag"
+        ]
 
 
 def _stamped_schema(schema: dict[str, Any]) -> None:
@@ -112,6 +114,7 @@ class Stamped[T](ThrsValues):
 class StampedWithSource[T](Stamped[T]):
     source: str
 
+    @override
     @staticmethod
     def stamp[V](value: V, source: str) -> StampedWithSource[V]:  # pyrefly: ignore[bad-override]
         return StampedWithSource(
@@ -127,6 +130,7 @@ class StampedWithSource[T](Stamped[T]):
             value=original.value, timestamp=original.timestamp, source=source
         )
 
+    @override
     @staticmethod
     def combine[V](  # pyrefly: ignore[bad-override]
         *stamped: Stamped[Any], value: V, source: str
@@ -173,7 +177,7 @@ def initial_field(field: FieldInfo, stamped_at: datetime) -> Any:
 def _factory[R, **P](
     cls: Callable[P, Any],
 ) -> Callable[[Callable[P, R]], Callable[P, R]]:
-    def inner(func):
+    def inner(func: Callable[P, R]) -> Callable[P, R]:
         return func
 
     return inner
@@ -235,17 +239,17 @@ class ComponentMeta(ValveMeta):
 
 
 @_factory(BaseMeta)
-def computed_meta(**kwargs):
+def computed_meta(**kwargs: Any):
     return ComponentMeta(**kwargs).model_dump()
 
 
 @_factory(BaseMeta)
-def component_meta(**kwargs):
+def component_meta(**kwargs: Any):
     return Field(json_schema_extra=computed_meta(**kwargs))
 
 
 @_factory(ValveMeta)
-def valve_meta(**kwargs):
+def valve_meta(**kwargs: Any):
     return Field(json_schema_extra=computed_meta(**kwargs))
 
 
@@ -283,7 +287,7 @@ class FieldMeta(BaseModel):
     initial_value: Any | None = None
 
 
-def field_meta(*args, **kwargs):
+def field_meta(*args: Any, **kwargs: Any):
     return Field(
         json_schema_extra=FieldMeta(*args, **kwargs).model_dump(exclude_none=True)
     )

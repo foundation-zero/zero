@@ -1,16 +1,14 @@
 import logging
-import shutil
-from base64 import b64encode
 from collections.abc import Callable, Iterable
 from datetime import timedelta
 from pathlib import Path
-from tempfile import TemporaryDirectory, gettempdir
+from tempfile import TemporaryDirectory
 from types import TracebackType
 from typing import Any, Protocol, Self, runtime_checkable
 
-from fmpy import extract, read_model_description
+from fmpy import extract
 from fmpy.fmi2 import FMU2Slave
-from fmpy.model_description import ModelDescription
+from fmpy.model_description import ModelDescription, read_model_description
 
 
 @runtime_checkable
@@ -50,7 +48,16 @@ class Fmu:
     ):
         self._model_description = read_model_description(file)
 
-        self._extract_fmu_contents(file)
+        # Each instance extracts the .fmu itself and loads its binaries from there: it
+        # never locks another's, and no process (e.g. a pytest worker) can read an
+        # extraction another is still writing.
+        self._temp_dir = TemporaryDirectory(
+            prefix=f"fmu_instance_{Path(file).stem}_",
+            ignore_cleanup_errors=True,
+        )
+        self._temp_unzip_dir = self._temp_dir.name
+
+        extract(file, self._temp_unzip_dir)
 
         self._fmu_instance: FMU2Slave | None = None
         self._var_mapper = _var_mapper(self._model_description)
@@ -60,36 +67,6 @@ class Fmu:
             for var in self._model_description.modelVariables
             if var.causality == "output"
         ]
-
-    def _extract_fmu_contents(self, file):
-        file_path = Path(file).resolve()
-        file_key = b64encode(file_path.as_posix().encode()).decode().replace("=", "")
-        cache_root = Path(gettempdir()) / "thrs_fmu_cache"
-        cache_root.mkdir(parents=True, exist_ok=True)
-        self._cached_unzip_dir = cache_root / f"fmu_{file_key}"
-
-        if (
-            not self._cached_unzip_dir.exists()
-            or file_path.stat().st_mtime > self._cached_unzip_dir.stat().st_mtime
-        ):
-            if self._cached_unzip_dir.exists():
-                shutil.rmtree(self._cached_unzip_dir, ignore_errors=True)
-
-            extract(file_path, self._cached_unzip_dir)
-
-        # The cache is shared by every process (e.g. pytest workers), so each instance
-        # loads its binaries from a private copy and never locks another's.
-        self._temp_dir = TemporaryDirectory(
-            prefix=f"fmu_instance_{file_key}_",
-            ignore_cleanup_errors=True,
-        )
-        self._temp_unzip_dir = self._temp_dir.name
-
-        shutil.copytree(
-            self._cached_unzip_dir,
-            self._temp_unzip_dir,
-            dirs_exist_ok=True,
-        )
 
     def initialize(self, inputs: dict[str, Any]):
         fmu = FMU2Slave(

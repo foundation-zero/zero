@@ -31,7 +31,7 @@ domestic_control = "domestic_control.__main__:run"
 dev = ["ruff>=0.17.2,<0.18", "python-dotenv>=1.1.0,<2", "pyrefly~=1.5"]
 test = [
     "httpx>=0.29,<0.30",
-    "pytest>=9.1.1,<10",
+    "pytest~=9.2.0",
     "pytest-asyncio>=1.5,<1.6",
     "pytest-cov>=7.1.0,<8",
     "pytest-env>=1.1.5,<2",
@@ -42,9 +42,26 @@ test = [
 [tool.pyrefly]
 project-includes = ["**/*.py*", "**/*.ipynb"]
 type-ignore-unknown-tag-behavior = "no-effect"
+preset = "strict"
 # The import root, so modules are named as they are imported, and local stubs for
 # pyModbusTCP.
 search-path = ["src", "typings"]
+# The pyModbusTCP stubs are generated: imports resolve through them, but they
+# aren't checked as project code.
+project-excludes = ["typings/**"]
+
+# On top of the strict preset.
+[tool.pyrefly.errors]
+invalid-abstract-method = "error"
+implicit-abstract-class = "error"
+invalid-cast = "error"
+implicit-reexport = "error"
+non-exhaustive-match-open-type = "error"
+no-any-return-implicit = "error"
+unnecessary-type-conversion = "error"
+untyped-import = "error"
+implicitly-defined-attribute = "error"
+missing-super-call = "error"
 
 [tool.pytest.ini_options]
 asyncio_default_fixture_loop_scope = "function"

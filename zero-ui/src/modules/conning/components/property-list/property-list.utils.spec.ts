@@ -1,10 +1,11 @@
 import { mount } from "@vue/test-utils";
 import { describe, expect, test } from "vitest";
 import { h } from "vue";
+import type { PropertyListVariant } from "./property-list.types";
 import PropertyLabel from "./PropertyLabel.vue";
 import PropertyLine from "./PropertyLine.vue";
 import PropertyList from "./PropertyList.vue";
-import type { PropertyListVariant } from "./property-list.types";
+import PropertyValue from "./PropertyValue.vue";
 
 const mountList = (variant?: PropertyListVariant) =>
   mount(() =>
@@ -27,5 +28,19 @@ describe("PropertyList context", () => {
     expect(wrapper.get("dl").classes()).toContain("bg-dull");
     expect(wrapper.get("dl > div").classes()).toContain("h-7");
     expect(wrapper.get("dt").classes()).toContain("text-foreground");
+  });
+
+  test("tells its lines and values they are large", () => {
+    const wrapper = mount(() =>
+      h(PropertyList, { size: "lg" }, () =>
+        h(PropertyLine, () => [
+          h(PropertyLabel, () => "S.W. Temp."),
+          h(PropertyValue, () => "11 °C"),
+        ]),
+      ),
+    );
+
+    expect(wrapper.get("dl > div").classes()).toEqual(expect.arrayContaining(["h-8", "text-base"]));
+    expect(wrapper.get("dd").classes()).toContain("font-semibold");
   });
 });

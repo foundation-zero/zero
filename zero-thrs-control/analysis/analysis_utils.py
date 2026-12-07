@@ -2,10 +2,10 @@ import matplotlib.dates as mdates
 import matplotlib.pyplot as plt
 import pandas as pd
 import polars as pl
-import seaborn as sns  # pyrefly: ignore[untyped-import]
+import seaborn as sns
 
 
-def strip_names(df):
+def strip_names(df: pd.DataFrame) -> pd.DataFrame:
     return df.rename(
         columns={
             col: col.split("__")[0].split("_", 1)[-1] for col in df.columns
@@ -39,8 +39,8 @@ def plot_frames(frames: list[pd.DataFrame], path: str):
 def plot_result_by_variables(
     result: pl.DataFrame,
     variable_names: dict[str, str],
-    name_styles: dict[str, tuple],
-    control_mode_styles: dict[str, tuple],
+    name_styles: dict[str, tuple[tuple[float, float, float], str]],
+    control_mode_styles: dict[str, tuple[float, float, float]],
     selected_keys: list[tuple[list[str], str]],
     path: str,
     figure_width: float = 10,
@@ -129,8 +129,8 @@ def plot_result_by_variables(
 def plot_result_no_signal(
     result: pl.DataFrame,
     variable_names: dict[str, str],
-    name_styles: dict[str, tuple],
-    control_mode_styles: dict[str, tuple],
+    name_styles: dict[str, tuple[tuple[float, float, float], str]],
+    control_mode_styles: dict[str, tuple[float, float, float]],
     path: str,
     figure_width: float = 10,
 ):
@@ -227,8 +227,8 @@ def plot_result_no_signal(
 def plot_signal_vs_actuator(
     result: pl.DataFrame,
     variable_names: dict[str, str],
-    name_styles: dict[str, tuple],
-    control_mode_styles: dict[str, tuple],
+    name_styles: dict[str, tuple[tuple[float, float, float], str]],
+    control_mode_styles: dict[str, tuple[float, float, float]],
     path: str,
     figure_width: float = 10,
 ):

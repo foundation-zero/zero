@@ -86,14 +86,16 @@ def extract_notes(soup: BeautifulSoup) -> pl.DataFrame:
     return pl.DataFrame(result).with_columns(pl.lit("NOTES").alias("table_description"))
 
 
-def expand_header(header: list):
+def expand_header(header: list[Tag]):
     expanded_header = []
     for th in header:
-        expanded_header.extend([th.get_text(strip=True)] * int(th.get("colspan", 1)))
+        expanded_header.extend(
+            [th.get_text(strip=True)] * int(str(th.get("colspan", "1")))
+        )
     return expanded_header
 
 
-def merge_headers(headers: list[list]) -> list[str]:
+def merge_headers(headers: list[list[str]]) -> list[str]:
     if not headers:
         return []
     elif len(headers) == 1:

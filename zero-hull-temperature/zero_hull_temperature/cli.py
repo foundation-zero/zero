@@ -23,6 +23,7 @@ from zero_hull_temperature.addresses import (
     HULL_TEMPERATURE_TOPIC,
     PATH,
     TOPIC,
+    HullTemperaturesModel,
     create_publisher,
 )
 from zero_hull_temperature.bridge_relay import RelaySwitchingBridge
@@ -60,7 +61,7 @@ class ReadWithMqttCmd(ModbusSettings, MqttSettings):
 class ReadSkipMqttCmd(ModbusSettings):
     async def cli_cmd(self) -> None:
         modbus = self.modbus_client()
-        topics: list[ModbusTopic] = [HULL_TEMPERATURE_TOPIC]
+        topics: list[ModbusTopic[HullTemperaturesModel]] = [HULL_TEMPERATURE_TOPIC]
         reader = ModbusReader(modbus, topics)
         modbus.open()
         try:

@@ -98,7 +98,7 @@ def test_ugrid_group_without_running_ugrids_has_no_temperature():
 
 
 def test_brightloop_converter_parses_mqtt_payload():
-    def stamped(value: object) -> dict:
+    def stamped(value: object) -> dict[str, object]:
         return {"Value": value, "TimeStamp": "2026-10-20T14:16:28.6058779Z"}
 
     converter = sensor.BrightloopConverter.model_validate(

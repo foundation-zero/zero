@@ -1,9 +1,9 @@
 from abc import ABC, abstractmethod
 from datetime import datetime
 from itertools import groupby
-from typing import Annotated, Any
+from typing import Annotated, Any, override
 
-from sqlalchemy import TextClause, func, select
+from sqlalchemy import Row, TextClause, func, select
 from sqlalchemy.ext.asyncio import AsyncEngine
 from sqlalchemy.sql.functions import _FunctionGenerator
 from sqlmodel import Column, Field, SQLModel
@@ -20,7 +20,7 @@ class GreptimeLog(SQLModel, ABC):
     def room_column(cls) -> Any: ...
 
     @classmethod
-    def extra_columns(cls) -> list:
+    def extra_columns(cls) -> list[Any]:
         return []
 
     @classmethod
@@ -31,7 +31,7 @@ class GreptimeLog(SQLModel, ABC):
         start_time: datetime,
         end_time: datetime,
         period: TextClause,
-    ):
+    ) -> dict[str, list[Row[Any]]]:
         async with AsyncSession(engine) as session:
             operations = [
                 fun(getattr(cls, field_name)).label(field_name)
@@ -105,8 +105,9 @@ class BlindsLog(GreptimeLog, table=True):
     def room_column(cls) -> str:
         return cls.room_id
 
+    @override
     @classmethod
-    def extra_columns(cls) -> list:
+    def extra_columns(cls) -> list[Any]:
         return [cls.id]
 
 
@@ -121,6 +122,7 @@ class LightingGroupsLog(GreptimeLog, table=True):
     def room_column(cls) -> str:
         return cls.room_id
 
+    @override
     @classmethod
-    def extra_columns(cls) -> list:
+    def extra_columns(cls) -> list[Any]:
         return [cls.id]

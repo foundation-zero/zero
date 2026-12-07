@@ -40,8 +40,11 @@ const props = defineProps<TooltipComponentContext<MimicComponentType.HVAC>>();
     </TooltipList>
 
     <TooltipList>
-      <TooltipListHeader>{{ labels("heatExchange") }}</TooltipListHeader>
-      <Circuit :source="source" />
+      <TooltipListHeader>{{ labels("heatGeneration") }}</TooltipListHeader>
+      <Circuit
+        :source="source"
+        heat-label="heatGeneration"
+      />
     </TooltipList>
   </MimicTooltip>
 </template>

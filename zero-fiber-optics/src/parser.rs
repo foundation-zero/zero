@@ -86,7 +86,7 @@ fn hex_preview(bytes: &[u8]) -> String {
     bytes
         .iter()
         .take(PREVIEW_LEN)
-        .map(|byte| format!("{:02x}", byte))
+        .map(|byte| format!("{byte:02x}"))
         .collect::<Vec<_>>()
         .join(" ")
 }
@@ -110,6 +110,7 @@ fn expected_var_len(var: &Var) -> usize {
     }
 }
 
+#[expect(clippy::too_many_lines, reason = "one short arm per variable type")]
 fn parse_variable<'input, 'layout>(
     input: &'input [u8],
     var: &Var,
@@ -122,7 +123,7 @@ fn parse_variable<'input, 'layout>(
                 i,
                 vec![Variable {
                     key: layout.key(&var.name),
-                    value: VariableValue::Number(v as f64),
+                    value: VariableValue::Number(f64::from(v)),
                 }],
             ))
         }
@@ -132,7 +133,7 @@ fn parse_variable<'input, 'layout>(
                 i,
                 vec![Variable {
                     key: layout.key(&var.name),
-                    value: VariableValue::Number(apply_scaling(v as f64, var)),
+                    value: VariableValue::Number(apply_scaling(f64::from(v), var)),
                 }],
             ))
         }
@@ -142,7 +143,7 @@ fn parse_variable<'input, 'layout>(
                 i,
                 vec![Variable {
                     key: layout.key(&var.name),
-                    value: VariableValue::Number(apply_scaling(v as f64, var)),
+                    value: VariableValue::Number(apply_scaling(f64::from(v), var)),
                 }],
             ))
         }
@@ -152,7 +153,7 @@ fn parse_variable<'input, 'layout>(
                 i,
                 vec![Variable {
                     key: layout.key(&var.name),
-                    value: VariableValue::Number(apply_scaling(v as f64, var)),
+                    value: VariableValue::Number(apply_scaling(f64::from(v), var)),
                 }],
             ))
         }
@@ -162,6 +163,7 @@ fn parse_variable<'input, 'layout>(
                 i,
                 vec![Variable {
                     key: layout.key(&var.name),
+                    #[expect(clippy::cast_precision_loss, reason = "published as a JSON number")]
                     value: VariableValue::Number(apply_scaling(v as f64, var)),
                 }],
             ))
@@ -172,7 +174,7 @@ fn parse_variable<'input, 'layout>(
                 i,
                 vec![Variable {
                     key: layout.key(&var.name),
-                    value: VariableValue::Number(apply_scaling(v as f64, var)),
+                    value: VariableValue::Number(apply_scaling(f64::from(v), var)),
                 }],
             ))
         }
@@ -182,7 +184,7 @@ fn parse_variable<'input, 'layout>(
                 i,
                 vec![Variable {
                     key: layout.key(&var.name),
-                    value: VariableValue::Number(apply_scaling(v as f64, var)),
+                    value: VariableValue::Number(apply_scaling(f64::from(v), var)),
                 }],
             ))
         }
@@ -192,7 +194,7 @@ fn parse_variable<'input, 'layout>(
                 i,
                 vec![Variable {
                     key: layout.key(&var.name),
-                    value: VariableValue::Number(apply_scaling(v as f64, var)),
+                    value: VariableValue::Number(apply_scaling(f64::from(v), var)),
                 }],
             ))
         }
@@ -202,6 +204,7 @@ fn parse_variable<'input, 'layout>(
                 i,
                 vec![Variable {
                     key: layout.key(&var.name),
+                    #[expect(clippy::cast_precision_loss, reason = "published as a JSON number")]
                     value: VariableValue::Number(apply_scaling(v as f64, var)),
                 }],
             ))
@@ -212,7 +215,7 @@ fn parse_variable<'input, 'layout>(
                 i,
                 vec![Variable {
                     key: layout.key(&var.name),
-                    value: VariableValue::Number(apply_scaling(v as f64, var)),
+                    value: VariableValue::Number(apply_scaling(f64::from(v), var)),
                 }],
             ))
         }
@@ -228,15 +231,15 @@ fn parse_variable<'input, 'layout>(
         }
         "8BitBoolRegister" => {
             let (i, v) = be_u8(input)?;
-            Ok((i, expand_bit_register(v as u64, 8, var, layout)))
+            Ok((i, expand_bit_register(u64::from(v), 8, var, layout)))
         }
         "16BitBoolRegister" => {
             let (i, v) = be_u16(input)?;
-            Ok((i, expand_bit_register(v as u64, 16, var, layout)))
+            Ok((i, expand_bit_register(u64::from(v), 16, var, layout)))
         }
         "32BitBoolRegister" => {
             let (i, v) = be_u32(input)?;
-            Ok((i, expand_bit_register(v as u64, 32, var, layout)))
+            Ok((i, expand_bit_register(u64::from(v), 32, var, layout)))
         }
         _ => Err(nom::Err::Error(nom::error::Error::new(
             input,
@@ -254,6 +257,7 @@ fn expand_bit_register<'layout>(
 ) -> Vec<Variable<'layout>> {
     let mut results = vec![Variable {
         key: layout.key(&var.name),
+        #[expect(clippy::cast_precision_loss, reason = "published as a JSON number")]
         value: VariableValue::Number(val as f64),
     }];
     for bit_def in &var.bits {
@@ -300,11 +304,11 @@ mod tests {
         let value = &vars
             .iter()
             .find(|v| v.key == name)
-            .unwrap_or_else(|| panic!("variable '{}' not found", name))
+            .unwrap_or_else(|| panic!("variable '{name}' not found"))
             .value;
         match value {
             VariableValue::Number(v) => *v,
-            VariableValue::Boolean(_) => panic!("variable '{}' is not numeric", name),
+            VariableValue::Boolean(_) => panic!("variable '{name}' is not numeric"),
         }
     }
 
@@ -312,11 +316,11 @@ mod tests {
         let value = &vars
             .iter()
             .find(|v| v.key == name)
-            .unwrap_or_else(|| panic!("variable '{}' not found", name))
+            .unwrap_or_else(|| panic!("variable '{name}' not found"))
             .value;
         match value {
             VariableValue::Boolean(v) => *v,
-            VariableValue::Number(_) => panic!("variable '{}' is not boolean", name),
+            VariableValue::Number(_) => panic!("variable '{name}' is not boolean"),
         }
     }
 
@@ -375,7 +379,7 @@ mod tests {
         assert_eq!(expected_packet_len(&port), data.len());
 
         let (rest, values) = parse_packet(data, &port, &layout).unwrap();
-        assert!(rest.is_empty());
+        assert_eq!(rest, b"");
         assert_eq!(find_number(&values, "Counter"), 65536.0);
         assert_eq!(find_number(&values, "Tilt"), -2.0);
         assert_eq!(find_number(&values, "Torque"), -10000.0);

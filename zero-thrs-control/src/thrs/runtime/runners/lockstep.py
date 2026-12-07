@@ -1,3 +1,5 @@
+from typing import Any
+
 from thrs.input_output.base import CombinedValues, ThrsValues
 from thrs.orchestration.module import Module
 from thrs.orchestration.simulation import SimulationUnit
@@ -14,8 +16,8 @@ class LockstepRunner[
 
     def __init__(
         self,
-        control_modules: list[Module],
-        simulation_module: SimulationUnit[S, CombinedValues, I, O],
+        control_modules: list[Module[Any, Any, Any, Any, Any]],
+        simulation_module: SimulationUnit[S, I, O],
         persistence: PersistManager,
     ) -> None:
         self.control_modules = control_modules

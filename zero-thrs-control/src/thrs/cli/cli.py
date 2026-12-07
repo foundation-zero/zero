@@ -1,7 +1,7 @@
 import logging
 from datetime import UTC, datetime
 from pathlib import Path
-from typing import Annotated
+from typing import Annotated, Any
 
 from aiomqtt import Client as MqttClient
 from pydantic import BaseModel, Field
@@ -21,6 +21,7 @@ from thrs.cli.setup import (
     setup_persistence_manager,
     setup_simulation_module,
 )
+from thrs.input_output.base import CombinedValues, ThrsValues
 from thrs.orchestration.comms import DirectivesChannels, MqttConnector
 from thrs.orchestration.config import Config
 from thrs.orchestration.module import Module
@@ -67,7 +68,9 @@ class ControlCmd(BaseSettings):
         ) as mqtt_client:
             connector = MqttConnector(mqtt_client)
 
-            control_modules: list[Module] = await setup_control_modules(
+            control_modules: list[
+                Module[Any, Any, Any, Any, Any]
+            ] = await setup_control_modules(
                 connector,
                 settings,
                 control_mode.control_modules,
@@ -106,7 +109,9 @@ class SimulationCmd(BaseSettings):
             if simulation_mode.simulation_description is None:
                 raise ValueError("simulation must be defined for simulation mode")
 
-            simulation_module: SimulationUnit = setup_simulation_module(
+            simulation_module: SimulationUnit[
+                CombinedValues, ThrsValues, ThrsValues
+            ] = setup_simulation_module(
                 connector,
                 settings,
                 simulation_mode.control_modules,
@@ -137,11 +142,13 @@ class LockstepCmd(BaseSettings):
                 f"Simulation must be defined for lockstep mode. Chosen mode '{self.mode}' has no simulation description."
             )
 
-        simulation_module: SimulationUnit = setup_simulation_module(
-            connector,
-            settings,
-            mode.control_modules,
-            mode.simulation_description,
+        simulation_module: SimulationUnit[CombinedValues, ThrsValues, ThrsValues] = (
+            setup_simulation_module(
+                connector,
+                settings,
+                mode.control_modules,
+                mode.simulation_description,
+            )
         )
 
         database = setup_database(settings, self.module_persistence)
@@ -152,7 +159,9 @@ class LockstepCmd(BaseSettings):
             self.allow_boot_without_persistence_having_active_postgres,
         )
 
-        control_modules: list[Module] = await setup_control_modules(
+        control_modules: list[
+            Module[Any, Any, Any, Any, Any]
+        ] = await setup_control_modules(
             connector,
             settings,
             mode.control_modules,

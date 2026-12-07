@@ -70,8 +70,8 @@ class PidController[ActuatorUnit: float, MeasurementUnit: float]:
             time_fn=lambda: time_fn().timestamp(),
         )
         self._initial = initial
-        self._pid_result = None
-        self._measurement = None
+        self._pid_result: ActuatorUnit | None = None
+        self._measurement: MeasurementUnit | None = None
         self._time = time_fn
 
     def _sync_parameters(self):
@@ -247,6 +247,7 @@ class FlowDistributionController:
         self._flow_balance_controller = FlowBalanceController(
             valves, valve_controllers, time_fn
         )
+        self._ratios: list[Ratio | None] = [None] * len(valve_controllers)
 
     def set_active_valves(self, actives: list[bool]):
         self._flow_balance_controller.set_active_valves(actives)

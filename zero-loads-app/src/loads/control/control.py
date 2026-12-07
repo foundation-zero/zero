@@ -1,7 +1,7 @@
 import logging
 from asyncio import Future
 from contextlib import asynccontextmanager
-from typing import Coroutine
+from typing import Any, Coroutine
 
 from aiomqtt import Client
 from aiomqtt import Client as MqttClient
@@ -20,7 +20,7 @@ class Control:
     def __init__(self, mqtt_client: Client):
         self._mqtt_client = mqtt_client
         self._sensor_input: SensorInput | None = None
-        self._first_message: Future = Future()
+        self._first_message: Future[SensorInput] = Future()
 
     @asynccontextmanager
     @staticmethod
@@ -34,10 +34,10 @@ class Control:
         ) as mqtt_client:
             yield Control(mqtt_client=mqtt_client)
 
-    async def run(self) -> Coroutine:
+    async def run(self) -> Coroutine[Any, Any, None]:
         await self._mqtt_client.subscribe("loads/sensor_input", qos=1)
 
-        async def _run(self):
+        async def _run(self: Control):
             async for message in self._mqtt_client.messages:
                 if message.topic.matches("loads/sensor_input"):
                     self._sensor_input = self._parse_message(message, SensorInput)
@@ -72,9 +72,7 @@ class Control:
         """Placeholder: Determine sea state based on conditions"""
         return "wet"
 
-    def _parse_message(
-        self, message: MqttMessage, model: type[Conditions]
-    ) -> Conditions:
+    def _parse_message[M: Message](self, message: MqttMessage, model: type[M]) -> M:
         """Parse an incoming MQTT message into the specified model"""
         if not isinstance(message.payload, (str, bytes)):
             raise ValueError(f"Expected string or bytes, got {type(message.payload)}")

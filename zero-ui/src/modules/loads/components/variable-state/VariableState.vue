@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import AnimatedNumber from "@/modules/common/components/animated-number/AnimatedNumber.vue";
 import { cn, formatInt, useFixed } from "@/modules/common/lib/utils";
 import { reactiveOmit } from "@vueuse/core";
 import { PrimitiveProps } from "reka-ui";
@@ -6,7 +7,6 @@ import { computed, HTMLAttributes, provide, toRef } from "vue";
 import { VariableStateVariants, variableStateVariants } from ".";
 import { formatLoadFn } from "../../lib/utils";
 import { VariableState, VariableUnit } from "../../types";
-import AnimatedNumber from "@/modules/common/components/animated-number/AnimatedNumber.vue";
 
 type VariableStateProps = PrimitiveProps & {
   value?: number | null;

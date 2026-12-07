@@ -740,7 +740,7 @@ dev = [
     { name = "ruff", specifier = ">=0.9.5,<1.0.0" },
 ]
 test = [
-    { name = "pytest", specifier = ">=9.1.1,<9.2.0" },
+    { name = "pytest", specifier = "~=9.2.0" },
     { name = "pytest-asyncio", specifier = ">=1.5.0,<1.6.0" },
     { name = "pytest-cov", specifier = ">=7.1.0,<8" },
     { name = "pytest-mock", specifier = ">=3.14.0,<4.0.0" },
@@ -1384,6 +1384,7 @@ dev = [
     { name = "python-dotenv" },
     { name = "ruff" },
     { name = "seaborn" },
+    { name = "types-seaborn" },
     { name = "xlsxwriter" },
 ]
 test = [
@@ -1430,13 +1431,14 @@ dev = [
     { name = "python-dotenv", specifier = ">=1.1.0,<2" },
     { name = "ruff", specifier = ">=0.17.2,<0.18" },
     { name = "seaborn", specifier = ">=0.13.2,<0.14" },
+    { name = "types-seaborn", specifier = ">=0.13.2,<0.14" },
     { name = "xlsxwriter", specifier = ">=3.2,<4" },
 ]
 test = [
     { name = "asgi-lifespan", specifier = ">=2.1.0,<3.0.0" },
     { name = "factory-boy", specifier = ">=3.3.3,<4" },
     { name = "httpx", specifier = ">=0.29,<0.30" },
-    { name = "pytest", specifier = ">=9.1.1,<10" },
+    { name = "pytest", specifier = "~=9.2.0" },
     { name = "pytest-asyncio", specifier = ">=1.5,<1.6" },
     { name = "pytest-cov", specifier = ">=7.1.0,<8" },
     { name = "pytest-env", specifier = ">=1.1.5,<2" },
@@ -1855,6 +1857,18 @@ wheels = [
     { url = "https://files.pythonhosted.org/packages/4b/1a/01d622913e6a65d447eb9a42d1ed71d2a50c4244de24091128aaab023875/pandas-3.1.1-cp315-cp315t-musllinux_1_2_x86_64.whl", hash = "sha256:daf86c882e376ae2a8a459b2f769258d2b6d75e09f6327440cf6eb8d425c5ceb", size = 12913291, upload-time = "2026-11-04T15:07:54.651Z" },
     { url = "https://files.pythonhosted.org/packages/69/73/76b46776b10c6ff7c2037e3748eeb713df8391a34b7768efa81a08c2a77a/pandas-3.1.1-cp315-cp315t-win_amd64.whl", hash = "sha256:f89fb8e88cc5791995cc076c526eac605adc157b6ac6cc619a33ddd0b8bf5871", size = 11273592, upload-time = "2026-11-04T15:07:57.141Z" },
     { url = "https://files.pythonhosted.org/packages/08/ab/cce173d73200410f06306a89dbbb5f2125bd64f66ca5eff393d53d813288/pandas-3.1.1-cp315-cp315t-win_arm64.whl", hash = "sha256:4e6f9a3036fc6a40c5ba00efe4092a45844212bdb6a63eda4ad5a5a4c8da45eb", size = 10604158, upload-time = "2026-11-04T15:07:59.733Z" },
+]
+
+[[package]]
+name = "pandas-stubs"
+version = "3.1.2.261202"
+source = { registry = "https://pypi.org/simple" }
+dependencies = [
+    { name = "numpy" },
+]
+sdist = { url = "https://files.pythonhosted.org/packages/b0/31/dcfb313334a0f528a40ae33db05ddb2b5e5eb55002f2393418fb5dd3868a/pandas_stubs-3.1.2.261202.tar.gz", hash = "sha256:56bcb00b225e9226d7541b0db94f6644af1874a7b520624f038725e919f8eb49", size = 123201, upload-time = "2026-12-02T23:34:18.548Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/bd/b7/dd19b78bd7425b317571f01b3beb154dfbe492b92b41dfac17863c989a34/pandas_stubs-3.1.2.261202-py3-none-any.whl", hash = "sha256:062b0a108edc34b058e05b0cd3a6a9ee5d61be2648574b7d9ab4ebf546dffec5", size = 182517, upload-time = "2026-12-02T23:34:17.422Z" },
 ]
 
 [[package]]
@@ -2915,6 +2929,20 @@ dependencies = [
 sdist = { url = "https://files.pythonhosted.org/packages/f4/8f/4583099c74623e04610d9df01ff58a9217935e88fdbd4b14167ebe99c134/typer-0.29.3.tar.gz", hash = "sha256:8189a53bb9684dc551e0b61e71904b323214884f2eb14bfe71aa859ae980d10a", size = 205982, upload-time = "2026-11-26T08:20:50.693Z" }
 wheels = [
     { url = "https://files.pythonhosted.org/packages/d9/43/a3e7ce867dc4fa852f4223ada99d29bc9ba5faf32496b63ec587cd10a0d7/typer-0.29.3-py3-none-any.whl", hash = "sha256:1fd37275046faecc86caa2e0e313978c10db71533fc0fe1a48f4e03a60efc23c", size = 121082, upload-time = "2026-11-26T08:20:49.527Z" },
+]
+
+[[package]]
+name = "types-seaborn"
+version = "0.13.2.20261122"
+source = { registry = "https://pypi.org/simple" }
+dependencies = [
+    { name = "matplotlib" },
+    { name = "numpy" },
+    { name = "pandas-stubs" },
+]
+sdist = { url = "https://files.pythonhosted.org/packages/d0/dc/04fa76fb65fa3f97a6d76471dc678cdfc1e3a7d2a7b8fcee6d7295afb374/types_seaborn-0.13.2.20261122.tar.gz", hash = "sha256:3d55878eb5343b21041ff063ff21012fcfeb4d3d854fa90a9ef42788ec3e3b20", size = 30359, upload-time = "2026-11-22T09:01:12.146Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/8d/58/5a7a71bf5a4acf1249c984d6b5325d6833a90fb374e3746200603eddf623/types_seaborn-0.13.2.20261122-py3-none-any.whl", hash = "sha256:01c572852cb14d293f9f3f9e0213c18f79a4fa77a8bb9cbe44f6ace35d62995c", size = 41139, upload-time = "2026-11-22T09:01:11.131Z" },
 ]
 
 [[package]]

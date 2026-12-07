@@ -4,7 +4,7 @@ import { RiAlertLine } from "@remixicon/vue";
 
 <template>
   <div
-    class="text-muted-foreground border-border-subtle flex items-center gap-4 rounded-md border p-4 lg:gap-6 lg:p-6"
+    class="flex items-center gap-4 rounded-md border border-border-subtle p-4 text-muted-foreground lg:gap-6 lg:p-6"
   >
     <RiAlertLine
       stroke-width="2"

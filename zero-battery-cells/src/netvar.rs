@@ -51,18 +51,16 @@ impl std::fmt::Display for NetvarError {
             NetvarError::TooShort { actual } => {
                 write!(
                     formatter,
-                    "expected at least {} header bytes, received {}",
-                    HEADER_LEN, actual
+                    "expected at least {HEADER_LEN} header bytes, received {actual}"
                 )
             }
             NetvarError::LengthMismatch { declared, actual } => {
                 write!(
                     formatter,
-                    "declared length {} does not match received {} bytes",
-                    declared, actual
+                    "declared length {declared} does not match received {actual} bytes"
                 )
             }
-            NetvarError::Nom(message) => write!(formatter, "header parse error: {}", message),
+            NetvarError::Nom(message) => write!(formatter, "header parse error: {message}"),
         }
     }
 }

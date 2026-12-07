@@ -1,7 +1,9 @@
 import logging
 import time
 from collections.abc import Sequence
+from typing import override
 
+from pydantic import BaseModel
 from pyModbusTCP.constants import EXP_NONE, EXP_SLAVE_DEVICE_FAILURE
 from pyModbusTCP.server import DataHandler, ModbusServer
 
@@ -18,7 +20,9 @@ def _resolve_register(field: ModbusField, start: int) -> int:
     raise ValueError("ModbusField has neither register nor offset")
 
 
-def _iter_fields(topics: list[ModbusTopic]) -> list[tuple[int, ModbusField]]:
+def _iter_fields(
+    topics: Sequence[ModbusTopic[BaseModel]],
+) -> list[tuple[int, ModbusField]]:
     """Flatten all fields from every topic into ``(register, ModbusField)`` pairs."""
     topic_fields = [
         (
@@ -38,7 +42,7 @@ def _iter_fields(topics: list[ModbusTopic]) -> list[tuple[int, ModbusField]]:
 class MultiUnitDataHandler(DataHandler):
     def __init__(
         self,
-        data: list[ModbusTopic],
+        data: Sequence[ModbusTopic[BaseModel]],
         default_value: int = 0,
         float_default: float | None = None,
     ):
@@ -52,7 +56,7 @@ class MultiUnitDataHandler(DataHandler):
 
     def _init_topic(
         self,
-        topic: ModbusTopic,
+        topic: ModbusTopic[BaseModel],
         default_value: int,
         float_default: float | None,
     ) -> None:
@@ -113,7 +117,8 @@ class MultiUnitDataHandler(DataHandler):
         self.data[unit_id][address] = low
         self.data[unit_id][address + 1] = high
 
-    def read_h_regs(self, address: int, count: int, srv_info):
+    @override
+    def read_h_regs(self, address: int, count: int, srv_info: ModbusServer.ServerInfo):
         unit_id = srv_info.recv_frame.mbap.unit_id
         if unit_id not in self.data:
             logging.warning("Unit ID %s not found", unit_id)
@@ -141,7 +146,10 @@ class MultiUnitDataHandler(DataHandler):
         values = [unit_registers[register] for register in registers]
         return DataHandler.Return(EXP_NONE, data=values)
 
-    def write_h_regs(self, address: int, words_l: list[int], srv_info):
+    @override
+    def write_h_regs(
+        self, address: int, words_l: list[int], srv_info: ModbusServer.ServerInfo
+    ):
         """Store written registers of a known unit, also ones no topic reads.
 
         Commands often write registers (selection, set points) that are only
@@ -160,7 +168,8 @@ class MultiUnitDataHandler(DataHandler):
                 pair[:] = [self.data[unit_id][start], self.data[unit_id][start + 1]]
         return DataHandler.Return(EXP_NONE)
 
-    def read_coils(self, address: int, count: int, srv_info):
+    @override
+    def read_coils(self, address: int, count: int, srv_info: ModbusServer.ServerInfo):
         unit_id = srv_info.recv_frame.mbap.unit_id
         if unit_id not in self._coils:
             logging.warning("Unit ID %s not found for coils", unit_id)
@@ -192,7 +201,7 @@ class Stub:
     @staticmethod
     def from_settings(
         modbus_settings: ModbusSettings,
-        modbus_data: list[ModbusTopic],
+        modbus_data: Sequence[ModbusTopic[BaseModel]],
         default_value: int = 0,
         float_default: float | None = None,
     ) -> "Stub":
@@ -205,7 +214,7 @@ class Stub:
 
     @staticmethod
     def from_topic_groups(
-        topic_groups: Sequence[tuple[Sequence[ModbusTopic], int]],
+        topic_groups: Sequence[tuple[Sequence[ModbusTopic[BaseModel]], int]],
         bind_host: str = "0.0.0.0",
         default_value: int = 0,
         float_default: float | None = None,

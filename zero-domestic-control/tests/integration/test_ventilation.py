@@ -1,6 +1,8 @@
 import asyncio
 import json
 from asyncio import TaskGroup, create_task
+from collections.abc import AsyncIterator
+from typing import Any
 
 from aiomqtt import Client as MqttClient
 from pyModbusTCP.client import ModbusClient
@@ -18,17 +20,17 @@ from domestic_control.services.ventilation import (
 
 
 @fixture
-def settings():
+def settings() -> Settings:
     return Settings()
 
 
-async def _mqtt_client(settings):
+async def _mqtt_client(settings: Settings) -> AsyncIterator[MqttClient]:
     async with MqttClient(settings.mqtt_host, settings.mqtt_port) as client:
         yield client
 
 
 @fixture
-async def modbus_client(settings):
+async def modbus_client(settings: Settings) -> ModbusClient:
     return ModbusClient(
         host=settings.ventilation_host,
         port=settings.ventilation_port,
@@ -41,7 +43,9 @@ mqtt_client2 = fixture(_mqtt_client)
 mqtt_client3 = fixture(_mqtt_client)
 
 
-async def test_control_receive(settings, mqtt_client, mqtt_client2):
+async def test_control_receive(
+    settings: Settings, mqtt_client: MqttClient, mqtt_client2: MqttClient
+):
     """Test that the ControlSend messages reach ControlReceive."""
     control_send = ControlSend(mqtt_client)
     control_receive = ControlReceive(mqtt_client2)
@@ -58,7 +62,11 @@ async def test_control_receive(settings, mqtt_client, mqtt_client2):
 
 
 async def test_ventilation_adjustment_forwarded_to_data_collection(
-    settings, modbus_client, mqtt_client, mqtt_client2, mqtt_client3
+    settings: Settings,
+    modbus_client: ModbusClient,
+    mqtt_client: MqttClient,
+    mqtt_client2: MqttClient,
+    mqtt_client3: MqttClient,
 ):
     """Test that ventilation adjustments are forwarded to domestic/ventilation."""
     stub = VentilationStub(settings.ventilation_host, settings.ventilation_port)
@@ -98,7 +106,11 @@ async def test_ventilation_adjustment_forwarded_to_data_collection(
 
 
 async def test_setting_setpoints(
-    settings, modbus_client, mqtt_client, mqtt_client2, mqtt_client3
+    settings: Settings,
+    modbus_client: ModbusClient,
+    mqtt_client: MqttClient,
+    mqtt_client2: MqttClient,
+    mqtt_client3: MqttClient,
 ):
     """Test that the setpoint is set correctly in ventilation and sent to domestic/ventilation."""
     stub = VentilationStub(settings.ventilation_host, settings.ventilation_port)
@@ -139,7 +151,7 @@ async def test_setting_setpoints(
         receive.cancel()
 
 
-def _pick_json(message: str, fields: list[str]) -> dict:
+def _pick_json(message: bytes, fields: list[str]) -> dict[str, Any]:
     """Pick specific fields from a JSON message."""
     data = json.loads(message)
     picked_data = {key: value for key, value in data.items() if key in fields}
@@ -147,7 +159,11 @@ def _pick_json(message: str, fields: list[str]) -> dict:
 
 
 async def test_multiple_mutations(
-    settings: Settings, modbus_client, mqtt_client, mqtt_client2, mqtt_client3
+    settings: Settings,
+    modbus_client: ModbusClient,
+    mqtt_client: MqttClient,
+    mqtt_client2: MqttClient,
+    mqtt_client3: MqttClient,
 ):
     """When multiple mutations are made simultaneously to ventilation, test if they are forwarded correctly and not overwritten."""
     stub = VentilationStub(settings.ventilation_host, settings.ventilation_port)

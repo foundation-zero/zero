@@ -14,9 +14,9 @@ describe("findTooltipContext", () => {
   });
 
   it("finds a field by the module it is read from, not the mimic data that shows it", () => {
-    // The dc data shows the U-Grids, but they are read from the dcAcConverter module.
+    // The dc data shows the µGrids, but they are read from the dcAcInverter module.
     const contexts = findTooltipContext(
-      getField(SensorComponentType.Ugrid, "dcAcConverter", "_05_11U101"),
+      getField(SensorComponentType.Ugrid, "dcAcInverter", "_05_11U101"),
     );
 
     expect(contexts.map(({ type, registerField }) => [type, registerField])).toEqual([

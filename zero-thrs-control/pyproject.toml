@@ -41,6 +41,7 @@ analysis = [
   "pyside6~=6.12.0",
   "python-statemachine[diagrams]>=3.2.2,<4",
   "seaborn~=0.13.2",
+  "types-seaborn~=0.13.2",
 ]
 test = [
   "polars~=2.2.0",
@@ -80,6 +81,7 @@ exclude_also = [
 [tool.pyrefly]
 project-includes = ["**/*.py*", "**/*.ipynb"]
 type-ignore-unknown-tag-behavior = "no-effect"
+preset = "strict"
 # Notebooks written against APIs that no longer exist.
 project-excludes = [
   "analysis/old_notebooks/paper_figures.ipynb",
@@ -89,6 +91,19 @@ project-excludes = [
 # notebooks import `tests.helpers` and `analysis` from the project root; the manual
 # skill's scripts import each other from their own directory.
 search-path = ["src", ".", "docs/skills/thrs-module-manual/scripts"]
+
+# On top of the strict preset.
+[tool.pyrefly.errors]
+invalid-abstract-method = "error"
+implicit-abstract-class = "error"
+invalid-cast = "error"
+implicit-reexport = "error"
+non-exhaustive-match-open-type = "error"
+no-any-return-implicit = "error"
+unnecessary-type-conversion = "error"
+untyped-import = "error"
+implicitly-defined-attribute = "error"
+missing-super-call = "error"
 
 [tool.ruff]
 fix = true

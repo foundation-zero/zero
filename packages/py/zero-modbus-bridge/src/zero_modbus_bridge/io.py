@@ -1,9 +1,9 @@
 """I/O types for Modbus bridges."""
 
 from decimal import Decimal
-from typing import Any, Callable, Literal, get_type_hints
+from typing import Any, Callable, Literal, get_type_hints, override
 
-from pydantic import BaseModel, Field, PrivateAttr
+from pydantic import BaseModel, Field, PrivateAttr, model_validator
 
 RawModbusValue = int | float | bool | None
 RegisterValue = tuple[int | None, RawModbusValue]
@@ -67,7 +67,7 @@ class ModbusTopic[T: BaseModel](BaseModel):
         which returns the JSON payload as a string.
     """
 
-    model_config = {"arbitrary_types_allowed": True}
+    model_config = {"arbitrary_types_allowed": True, "frozen": True}
 
     topic: str
     model: type[T]
@@ -87,17 +87,28 @@ class ModbusTopic[T: BaseModel](BaseModel):
 class AnnotationModbusTopic[T: BaseModel](ModbusTopic[T]):
     """Annotation-driven topic: fields and converter derive from ``model``."""
 
+    @model_validator(mode="before")
+    @classmethod
+    def _fields_from_annotations(cls, data: Any) -> Any:
+        # Before validation, as a frozen topic can't set its fields afterwards.
+        if isinstance(data, dict) and isinstance(data.get("model"), type):
+            annotated = extract_modbus_fields(data["model"])
+            if annotated:
+                return {**data, "fields": list(annotated.values())}
+        return data
+
+    @override
     def model_post_init(self, __context: Any) -> None:
         annotation_items = list(extract_modbus_fields(self.model).items())
 
         if annotation_items:
-            self.fields = [field for _, field in annotation_items]
             self._converter = build_annotation_converter(
                 self.model,
                 annotation_items,
                 self.extra_fields,
             )
 
+    @override
     @property
     def converter(self) -> TopicConverter[T]:
         if self._converter is None:
@@ -110,13 +121,15 @@ class AnnotationModbusTopic[T: BaseModel](ModbusTopic[T]):
 class ConverterModbusTopic[T: BaseModel](ModbusTopic[T]):
     """Converter-driven topic: caller provides ``fields`` and ``converter``."""
 
-    def __init__(self, **data: Any) -> None:
-        converter = data.pop("converter", None)
+    def __init__(
+        self, *, converter: TopicConverter[T] | None = None, **data: Any
+    ) -> None:
         super().__init__(**data)
         if converter is None:
             raise ValueError("ConverterModbusTopic requires fields and converter")
         self._converter = converter
 
+    @override
     @property
     def converter(self) -> TopicConverter[T]:
         if self._converter is None:  # unreachable: enforced in __init__
@@ -124,7 +137,7 @@ class ConverterModbusTopic[T: BaseModel](ModbusTopic[T]):
         return self._converter
 
 
-def _find_modbus_field(hint) -> ModbusField | None:
+def _find_modbus_field(hint: object) -> ModbusField | None:
     if hasattr(hint, "__metadata__"):
         for meta in hint.__metadata__:
             if isinstance(meta, ModbusField):
@@ -167,7 +180,7 @@ def build_annotation_converter[T: BaseModel](
     model: type[T],
     annotation_fields: list[tuple[str, ModbusField]],
     extra_fields: dict[str, Any],
-) -> TopicConverter:
+) -> TopicConverter[T]:
     """Create a converter that maps raw register values into model JSON."""
 
     def converter(values: list[RegisterValue]) -> T:

@@ -1,4 +1,5 @@
 from enum import Enum
+from typing import Any
 from unittest.mock import Mock
 
 import pytest
@@ -246,7 +247,7 @@ def test_build_asyncapi_stamped_numbers_are_float32():
     assert doc.components.schemas
     schemas = doc.components.schemas.root
 
-    def value(name: str) -> dict:
+    def value(name: str) -> dict[str, Any]:
         return schemas[name].model_dump(by_alias=True, exclude_none=True)["properties"][
             "Value"
         ]
@@ -274,7 +275,9 @@ def test_build_asyncapi_topics_are_sorted():
     assert channel_keys == ["a_topic", "m_topic", "z_topic"]
 
 
-def _resolved(schemas: dict, schema: dict) -> dict:
+def _resolved(
+    schemas: dict[str, dict[str, Any]], schema: dict[str, Any]
+) -> dict[str, Any]:
     reference = schema.get("$ref")
     if reference is None:
         return schema

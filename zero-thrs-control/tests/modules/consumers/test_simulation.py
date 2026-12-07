@@ -25,7 +25,9 @@ from thrs.input_output.definitions.units import WATER_HEAT_TRANSFER_CONVERSION
         )
     )
 )
-def incorrect_simulation_inputs(simulation_inputs, request):
+def incorrect_simulation_inputs(
+    simulation_inputs: ConsumersSimulationInputs, request: pytest.FixtureRequest
+) -> ConsumersSimulationInputs:
     request.param(simulation_inputs, -9e7)
     return simulation_inputs
 

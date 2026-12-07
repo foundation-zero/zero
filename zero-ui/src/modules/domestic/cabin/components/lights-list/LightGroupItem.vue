@@ -51,7 +51,7 @@ const commit = () => context.commit(props.control, brightness);
         class="mr-3 inline"
         size="18"
       />
-      <label class="text-md text-muted-foreground font-medium"> {{ control.name }}</label>
+      <label class="text-md font-medium text-muted-foreground"> {{ control.name }}</label>
       <ZSpacer />
       <Switch
         v-model="on"

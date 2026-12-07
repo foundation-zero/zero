@@ -63,9 +63,6 @@ class DcControl(
         self._time = time_fn
         self._current_values = DcControlValues.initial(self._time())
 
-        self._init_controllers(parameters)
-
-    def _init_controllers(self, parameters: DcParameters):
         self._heat_dump_controller = PidController[Ratio, Celsius](
             initial=self._current_values.dc_mix_exchanger.setpoint.value,
             setpoint=lambda: self._parameters.maximum_supply_temperature,
@@ -326,7 +323,7 @@ class DcControl(
         }
 
 
-class DcAlarms(BaseAlarms):
+class DcAlarms(BaseAlarms[DcSensorValues, DcControlValues, DcControllerState]):
     pass
 
 

@@ -1,7 +1,7 @@
 import asyncio
 import json
 import logging
-from abc import abstractmethod
+from abc import ABC, abstractmethod
 from typing import Any
 
 from aiomqtt import Client
@@ -12,7 +12,7 @@ from zero_data.io_list.types import IOTopic, IOValue
 logger = logging.getLogger(__name__)
 
 
-class BaseGenerator:
+class BaseGenerator(ABC):
     """Connect/loop plumbing shared by every generator.
 
     Owns the outer interval loop and the MQTT connection; subclasses only
@@ -38,7 +38,7 @@ class BaseGenerator:
     async def send_messages(self, client: Client) -> None: ...
 
 
-class Generator(BaseGenerator):
+class Generator(BaseGenerator, ABC):
     def __init__(
         self,
         interval: int | float,
@@ -51,7 +51,7 @@ class Generator(BaseGenerator):
     def get_topic(self, topic: IOTopic) -> str:
         return topic.topic
 
-    def serialize_message(self, message) -> str | bytes:
+    def serialize_message(self, message: dict[str, Any]) -> str | bytes:
         return json.dumps(message)
 
     async def send_messages(self, client: Client) -> None:

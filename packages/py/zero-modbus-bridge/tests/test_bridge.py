@@ -1,7 +1,7 @@
 import asyncio
 import threading
 from datetime import UTC, datetime
-from typing import Annotated
+from typing import Annotated, Any, override
 from unittest.mock import AsyncMock, MagicMock
 
 import pytest
@@ -20,7 +20,7 @@ from zero_modbus_bridge.io import AnnotationModbusTopic, ModbusField, ModbusTopi
 from zero_modbus_bridge.publisher import MqttPublisher
 from zero_modbus_bridge.reader import ModbusReader
 from zero_modbus_bridge.settings import ModbusSettings
-from zero_modbus_bridge.writer import ModbusWriter
+from zero_modbus_bridge.writer import ModbusWriter, RegisterWrite
 
 
 @pytest.mark.asyncio
@@ -124,7 +124,7 @@ async def test_bridge_initialization_registers_publishers():
 
 
 @pytest.mark.asyncio
-async def test_bridge_run_calls_run_once_before_sleep(monkeypatch):
+async def test_bridge_run_calls_run_once_before_sleep(monkeypatch: pytest.MonkeyPatch):
     mock_broker = MagicMock()
     mock_broker.publisher.return_value = MagicMock()
     topic = AnnotationModbusTopic(topic="test/r", model=FloatModel)
@@ -136,7 +136,7 @@ async def test_bridge_run_calls_run_once_before_sleep(monkeypatch):
         probe_interval=10,
         buffer_size=10,
     )
-    bridge.run_once = AsyncMock(side_effect=RuntimeError("stop"))
+    bridge.run_once = AsyncMock(side_effect=RuntimeError("stop"))  # pyrefly: ignore[method-assign]
     sleep_mock = AsyncMock()
     monkeypatch.setattr("zero_modbus_bridge.bridge.asyncio.sleep", sleep_mock)
 
@@ -148,7 +148,9 @@ async def test_bridge_run_calls_run_once_before_sleep(monkeypatch):
 
 
 @pytest.mark.asyncio
-async def test_bridge_run_compensates_for_run_once_duration(monkeypatch):
+async def test_bridge_run_compensates_for_run_once_duration(
+    monkeypatch: pytest.MonkeyPatch,
+):
     mock_modbus = MagicMock(host="127.0.0.1", port=502, is_open=True)
     mock_broker = MagicMock()
     mock_broker.publisher.return_value = MagicMock()
@@ -157,7 +159,7 @@ async def test_bridge_run_compensates_for_run_once_duration(monkeypatch):
     bridge = ModbusBridge(
         mock_modbus, mock_broker, [topic], probe_interval=1.0, buffer_size=10
     )
-    bridge.run_once = AsyncMock(side_effect=[None, RuntimeError("stop")])
+    bridge.run_once = AsyncMock(side_effect=[None, RuntimeError("stop")])  # pyrefly: ignore[method-assign]
     sleep_mock = AsyncMock()
     loop_mock = MagicMock()
     loop_mock.time = MagicMock(side_effect=[100.0, 100.4])
@@ -176,7 +178,7 @@ async def test_bridge_run_compensates_for_run_once_duration(monkeypatch):
     assert await_args.args[0] == pytest.approx(0.6)
 
 
-def _reader_yielding(topic: str, payload) -> MagicMock:
+def _reader_yielding(topic: str, payload: BaseModel) -> MagicMock:
     reader = MagicMock()
     reader.ensure_open.return_value = True
     reader.read_all.return_value = [(topic, payload)]
@@ -201,7 +203,7 @@ def _bridge(
 ) -> tuple[ModbusBridge, MagicMock]:
     reader = MagicMock()
     reader.ensure_open.return_value = True
-    reader.read_all.return_value = []
+    reader.read_all.return_value = list[tuple[str, Any]]()
     return ModbusBridge(reader, publisher, [], buffer_size=buffer_size), reader
 
 
@@ -245,6 +247,7 @@ async def test_failed_publish_is_buffered_and_replayed_in_order(error: Exception
 @pytest.mark.asyncio
 async def test_partial_flush_keeps_order_and_never_resends():
     class FailsAfterTwo(RecordingPublisher):
+        @override
         async def publish(
             self, topic: str, payload: BaseModel, read_at: datetime
         ) -> None:
@@ -387,11 +390,11 @@ def test_buffer_size_must_be_positive(size: int):
         _bridge(RecordingPublisher(), buffer_size=size)
 
 
-def test_from_address_applies_modbus_timeout(monkeypatch):
+def test_from_address_applies_modbus_timeout(monkeypatch: pytest.MonkeyPatch):
     """A sub-second cadence caps each read so a stalled gateway can't overrun."""
-    captured: dict = {}
+    captured: dict[str, Any] = {}
 
-    def fake_client(host, port, **kwargs):
+    def fake_client(host: str, port: int, **kwargs: bool | float) -> MagicMock:
         captured.update(host=host, port=port, kwargs=kwargs)
         return MagicMock()
 
@@ -403,11 +406,11 @@ def test_from_address_applies_modbus_timeout(monkeypatch):
     assert captured["kwargs"]["timeout"] == 0.5
 
 
-def test_from_address_omits_timeout_by_default(monkeypatch):
+def test_from_address_omits_timeout_by_default(monkeypatch: pytest.MonkeyPatch):
     """Without an explicit timeout we leave pyModbusTCP's own default in place."""
-    captured: dict = {}
+    captured: dict[str, Any] = {}
 
-    def fake_client(host, port, **kwargs):
+    def fake_client(host: str, port: int, **kwargs: bool | float) -> MagicMock:
         captured.update(kwargs=kwargs)
         return MagicMock()
 
@@ -468,16 +471,20 @@ class _Switch(BaseModel):
     on: bool
 
 
+def _switch_writes(message: _Switch) -> list[RegisterWrite]:
+    return [(30, int(message.on))]
+
+
 _SWITCH = ModbusCommand(
     topic="test/switch/set",
     model=_Switch,
     unit_id=7,
-    to_writes=lambda message: [(30, int(message.on))],
+    to_writes=_switch_writes,
 )
 
 
 def _command_bridge(modbus: MagicMock, writer: ModbusWriter | None) -> ModbusBridge:
-    topics: list[ModbusTopic] = [
+    topics: list[ModbusTopic[BaseModel]] = [
         AnnotationModbusTopic(topic="test/first", model=_First),
         AnnotationModbusTopic(topic="test/second", model=_Second),
     ]
@@ -500,7 +507,7 @@ async def test_write_sends_command_to_its_unit():
 
 
 @pytest.mark.asyncio
-async def test_failed_write_is_logged_not_raised(caplog):
+async def test_failed_write_is_logged_not_raised(caplog: pytest.LogCaptureFixture):
     modbus = MagicMock(is_open=True)
     modbus.write_single_register.return_value = None
 

@@ -30,7 +30,7 @@ class LoadsModel(BaseModel):
     TOPIC: ClassVar[str]
 
     @classmethod
-    def make_generator(cls) -> Generator:
+    def make_generator(cls) -> Generator[str]:
         return JSONGenerator(
             {
                 str(
@@ -52,7 +52,7 @@ class LoadsModel(BaseModel):
         )
 
     @classmethod
-    def _create_generator(cls, base_type: Any, meta: list[Any]) -> Generator:
+    def _create_generator(cls, base_type: Any, meta: list[Any]) -> Generator[object]:
         """Create a data generator based on the type and constraints."""
 
         minimum = cls.extract_minimum(meta)
@@ -83,7 +83,9 @@ class LoadsModel(BaseModel):
         return next((cast(float, m.le) for m in meta if isinstance(m, Le)), None)
 
     @staticmethod
-    def _extract_inverse_scaling_conversion(meta: list[Any]) -> Callable | None:
+    def _extract_inverse_scaling_conversion(
+        meta: list[Any],
+    ) -> Callable[[float], int] | None:
         for m in meta:
             if isinstance(m, ScalingMeta):
                 return m.inverse_conversion
@@ -115,7 +117,7 @@ class LoadsModel(BaseModel):
         )
 
     @staticmethod
-    def extract_scaling_conversion(meta: list[Any]) -> Callable | None:
+    def extract_scaling_conversion(meta: list[Any]) -> Callable[[int], float] | None:
         for m in meta:
             if isinstance(m, ScalingMeta):
                 return m.conversion

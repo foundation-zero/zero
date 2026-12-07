@@ -6,7 +6,7 @@ from zero_data.io_list.readers.sail_system import SailSystemReader
 from zero_data.io_list.types import IOTopic, IOValue
 
 
-def get_test_file_path(case_name):
+def get_test_file_path(case_name: str):
     return Path(__file__).parent / f"../../io_lists/test/sailsystem_{case_name}.xml"
 
 

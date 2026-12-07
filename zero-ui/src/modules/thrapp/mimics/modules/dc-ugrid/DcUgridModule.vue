@@ -9,7 +9,7 @@ import Pipes from "../dc-converter-pair/layers/Pipes.vue";
 import SwitchValves from "../dc-converter-pair/layers/SwitchValves.vue";
 import TemperatureSensors from "../dc-converter-pair/layers/TemperatureSensors.vue";
 
-// DC/AC group 1: U-Grids 2 and 1. Drawn with the converter pair's layers, like the other DC groups,
+// µGrids: µGrid FWD and µGrid AFT. Drawn with the converter pair's layers, like the other DC groups,
 // so switching between them keeps every pipe, sensor and valve in place.
 const FIELDS: DcConverterPairFields = {
   converters: ["dc:ugrid-2", "dc:ugrid-1"],

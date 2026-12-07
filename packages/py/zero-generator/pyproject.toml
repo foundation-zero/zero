@@ -12,7 +12,7 @@ dependencies = ["aiomqtt>=2.4.0,<3.0.0", "pydantic-settings>=2.11.0,<3.0.0"]
 [dependency-groups]
 dev = ["pyrefly~=1.5", "ruff>=0.9.5,<1.0.0"]
 test = [
-    "pytest>=9.1.1,<9.2.0",
+    "pytest~=9.2.0",
     "pytest-asyncio>=1.5.0,<1.6.0",
     "pytest-cov>=7.1.0,<8",
     "pytest-mock>=3.14.0,<4.0.0",
@@ -24,8 +24,22 @@ default-groups = ["dev", "test"]
 [tool.pyrefly]
 project-includes = ["**/*.py*", "**/*.ipynb"]
 type-ignore-unknown-tag-behavior = "no-effect"
+preset = "strict"
 # The import root, so modules are named as they are imported.
 search-path = ["src"]
+
+# On top of the strict preset.
+[tool.pyrefly.errors]
+invalid-abstract-method = "error"
+implicit-abstract-class = "error"
+invalid-cast = "error"
+implicit-reexport = "error"
+non-exhaustive-match-open-type = "error"
+no-any-return-implicit = "error"
+unnecessary-type-conversion = "error"
+untyped-import = "error"
+implicitly-defined-attribute = "error"
+missing-super-call = "error"
 
 [tool.pytest.ini_options]
 asyncio_default_fixture_loop_scope = "function"

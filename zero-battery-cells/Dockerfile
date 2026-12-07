@@ -1,4 +1,4 @@
-FROM --platform=$BUILDPLATFORM rust:1.100.1-trixie@sha256:a3bc561ec852be20425a44271bb91b77669b42e6a46e6798b3e1d4d7f4666674 AS builder
+FROM --platform=$BUILDPLATFORM rust:1.100.1-trixie@sha256:6dcfb310c01d394058c01a3ab1ce8aea6a6c2b837ec4a8d0ce388251d7abcfc5 AS builder
 
 WORKDIR /app
 
@@ -6,10 +6,10 @@ ARG TARGETARCH
 
 RUN apt-get update && \
   if [ "$TARGETARCH" = "arm64" ]; then \
-  apt-get install -y gcc-aarch64-linux-gnu && \
+  apt-get install -y --no-install-recommends gcc-aarch64-linux-gnu libc6-dev-arm64-cross && \
   rustup target add aarch64-unknown-linux-gnu; \
   elif [ "$TARGETARCH" = "amd64" ]; then \
-  apt-get install -y gcc-x86-64-linux-gnu && \
+  apt-get install -y --no-install-recommends gcc-x86-64-linux-gnu libc6-dev-amd64-cross && \
   rustup target add x86_64-unknown-linux-gnu; \
   fi
 

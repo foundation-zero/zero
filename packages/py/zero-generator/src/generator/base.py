@@ -9,13 +9,13 @@ class Generator[T](Protocol):
     def gen(self) -> T: ...
 
 
-class JSONGenerator(Generator):
+class JSONGenerator(Generator[str]):
     """
     Wrapper around other Generator instances that expose Generator interface itself.
     Produces JSON values
     """
 
-    def __init__(self, values: dict[str, Generator]):
+    def __init__(self, values: dict[str, Generator[object]]):
         self.values = values
 
     def gen(self):
@@ -28,4 +28,4 @@ class JSONGenerator(Generator):
 class GeneratorConfig:
     topic: str
     interval: int
-    generator: Generator
+    generator: Generator[str]

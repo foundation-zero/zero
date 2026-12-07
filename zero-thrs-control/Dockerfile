@@ -1,9 +1,9 @@
-FROM ghcr.io/astral-sh/uv:python3.15-trixie-slim@sha256:4293845b089f4edea0dec16e1293ca170c53525b22c159b5d01f851109dbf8c8 AS builder
+FROM ghcr.io/astral-sh/uv:python3.15-trixie-slim@sha256:5adee0041109ab30b5afbcef1c48d0b6a833365289434e95a404668d4d0a60ff AS builder
 ENV UV_COMPILE_BYTECODE=1 UV_LINK_MODE=copy
 ENV UV_NO_DEFAULT_GROUPS=1
 ENV UV_PYTHON_DOWNLOADS=0
 
-RUN apt-get update && apt-get install -y git && rm -rf /var/lib/apt/lists/*
+RUN apt-get update && apt-get install -y --no-install-recommends ca-certificates git && rm -rf /var/lib/apt/lists/*
 
 WORKDIR /app
 
@@ -39,7 +39,7 @@ WORKDIR /app
 FROM prod-base AS fmu_compile
 
 RUN apt-get update && \
-    apt-get install -y ca-certificates curl gnupg build-essential && \
+    apt-get install -y --no-install-recommends ca-certificates curl gnupg build-essential && \
     rm -rf /var/lib/apt/lists/*
 
 

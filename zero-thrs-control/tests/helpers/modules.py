@@ -1,3 +1,4 @@
+from collections.abc import Callable
 from datetime import datetime
 from unittest import mock
 
@@ -40,7 +41,7 @@ class ConfigurableControl(
     def __init__(
         self,
         parameters: ConfigurableParameters,
-        time_fn=None,
+        time_fn: Callable[[], datetime] | None = None,
     ) -> None:
         self._parameters = parameters
         self._time_fn = time_fn or datetime.now

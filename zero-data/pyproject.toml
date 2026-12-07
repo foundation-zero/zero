@@ -46,7 +46,7 @@ dev = [
 ]
 test = [
     "freezegun>=1.5.5,<2",
-    "pytest>=9.1.1,<10",
+    "pytest~=9.2.0",
     "pytest-asyncio>=1.5,<1.6",
     "pytest-env>=1.1.5,<2",
     "pytest-mock>=3.14.0,<4",
@@ -56,9 +56,30 @@ test = [
 [tool.pyrefly]
 project-includes = ["**/*.py*", "**/*.ipynb"]
 type-ignore-unknown-tag-behavior = "no-effect"
+preset = "strict"
 # The import root first, so modules are named as they are imported; the greptime
 # tests import their helpers as `tests.greptime.conftest`.
 search-path = ["src", "."]
+
+# On top of the strict preset.
+[tool.pyrefly.errors]
+invalid-abstract-method = "error"
+implicit-abstract-class = "error"
+invalid-cast = "error"
+implicit-reexport = "error"
+non-exhaustive-match-open-type = "error"
+no-any-return-implicit = "error"
+unnecessary-type-conversion = "error"
+untyped-import = "error"
+implicitly-defined-attribute = "error"
+missing-super-call = "error"
+
+# marimo writes the notebook's cell signatures itself on every save.
+[[tool.pyrefly.sub-config]]
+matches = "notebooks/energy_report.py"
+
+[tool.pyrefly.sub-config.errors]
+implicit-any-parameter = "ignore"
 
 [tool.uv]
 default-groups = ["dev", "test"]

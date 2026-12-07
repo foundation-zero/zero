@@ -5,11 +5,16 @@ from pytest import fixture
 from tests.helpers.simulation_runner import SimulationTestRunner
 from thrs.control.modules.dc.control import DcAlarms, DcControl
 from thrs.control.modules.dc.io import (
+    DcControlValues,
     DcSensorValues,
     DcSimulationInputs,
     DcSimulationOutputs,
 )
-from thrs.control.modules.dc.state import DcParameters
+from thrs.control.modules.dc.state import (
+    DcControllerState,
+    DcControlMode,
+    DcParameters,
+)
 from thrs.input_output.base import Stamped
 from thrs.input_output.definitions.simulation import (
     ActiveHeatSource,
@@ -19,13 +24,29 @@ from thrs.input_output.definitions.simulation import (
 from thrs.input_output.definitions.system import AmcsMode, AmcsModeStatus
 from thrs.orchestration.simulation import Simulation
 from thrs.simulation.fmu import Fmu
-from thrs.simulation.models.fmu_paths import dc_path
+
+type DcSimulation = Simulation[
+    DcSensorValues,
+    DcControlValues,
+    DcSimulationInputs,
+    DcSimulationOutputs,
+]
+
+type DcRunner = SimulationTestRunner[
+    DcSensorValues,
+    DcControlValues,
+    DcSimulationInputs,
+    DcSimulationOutputs,
+    DcParameters,
+    DcControlMode,
+    DcControllerState,
+]
 
 SEAWATER_TEMPERATURE = 20
 
 
 @fixture
-def simulation_inputs_inactive():
+def simulation_inputs_inactive() -> DcSimulationInputs:
     return DcSimulationInputs(
         dc_brightloop_fwd1=ActiveHeatSource(heat_flow=Stamped.stamp(0)),
         dc_brightloop_fwd2=ActiveHeatSource(heat_flow=Stamped.stamp(0)),
@@ -44,7 +65,7 @@ def simulation_inputs_inactive():
 
 
 @fixture
-def simulation_inputs_brightloops_aft_active():
+def simulation_inputs_brightloops_aft_active() -> DcSimulationInputs:
     return DcSimulationInputs(
         dc_brightloop_fwd1=ActiveHeatSource(heat_flow=Stamped.stamp(0)),
         dc_brightloop_fwd2=ActiveHeatSource(heat_flow=Stamped.stamp(0)),
@@ -63,7 +84,7 @@ def simulation_inputs_brightloops_aft_active():
 
 
 @fixture
-def simulation_inputs():
+def simulation_inputs() -> DcSimulationInputs:
     return DcSimulationInputs(
         dc_brightloop_fwd1=ActiveHeatSource(heat_flow=Stamped.stamp(500)),
         dc_brightloop_fwd2=ActiveHeatSource(heat_flow=Stamped.stamp(500)),
@@ -82,7 +103,7 @@ def simulation_inputs():
 
 
 @fixture()
-def control(simulation) -> DcControl:
+def control(simulation: DcSimulation) -> DcControl:
     return DcControl(DcParameters(), simulation.time)
 
 
@@ -93,19 +114,21 @@ def alarms() -> DcAlarms:
 
 @fixture()
 def runner(
-    control: DcControl, simulation, simulation_inputs, alarms: DcAlarms
-) -> SimulationTestRunner:
+    control: DcControl,
+    simulation: DcSimulation,
+    simulation_inputs: DcSimulationInputs,
+    alarms: DcAlarms,
+) -> DcRunner:
     return SimulationTestRunner(simulation, simulation_inputs, control, alarms)
 
 
 @fixture
-def simulation(simulation_inputs):
-    with Fmu(dc_path) as fmu:
-        yield Simulation(
-            DcSensorValues,
-            DcSimulationOutputs,
-            fmu,
-            simulation_inputs,
-            datetime.now(UTC),
-            timedelta(seconds=1),
-        )
+def simulation(dc_fmu: Fmu, simulation_inputs: DcSimulationInputs) -> DcSimulation:
+    return Simulation(
+        DcSensorValues,
+        DcSimulationOutputs,
+        dc_fmu,
+        simulation_inputs,
+        datetime.now(UTC),
+        timedelta(seconds=1),
+    )

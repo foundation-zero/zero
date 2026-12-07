@@ -1,4 +1,4 @@
-from abc import abstractmethod
+from abc import ABC, abstractmethod
 from datetime import datetime
 from typing import Annotated, Literal
 
@@ -7,13 +7,13 @@ from pydantic import AwareDatetime, Field
 from thrs.input_output.base import ThrsValues
 
 
-class IncomingMessage(ThrsValues):
+class IncomingMessage(ThrsValues, ABC):
     @staticmethod
     @abstractmethod
     def subscribe_topic() -> str: ...
 
 
-class OutgoingMessage(ThrsValues):
+class OutgoingMessage(ThrsValues, ABC):
     @staticmethod
     @abstractmethod
     def subscribe_topic() -> str: ...

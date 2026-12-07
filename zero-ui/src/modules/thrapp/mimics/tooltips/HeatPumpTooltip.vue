@@ -65,8 +65,11 @@ const props = defineProps<TooltipComponentContext<MimicComponentType.HeatPump>>(
     </TooltipList>
 
     <TooltipList>
-      <TooltipListHeader>{{ labels("heatExchange") }}</TooltipListHeader>
-      <Partials.ExchangeCircuit :source="sensors.heatTransfer" />
+      <TooltipListHeader>{{ labels("heatGeneration") }}</TooltipListHeader>
+      <Partials.ExchangeCircuit
+        :source="sensors.heatTransfer"
+        heat-label="heatGeneration"
+      />
     </TooltipList>
 
     <TooltipList v-if="custom.controller">

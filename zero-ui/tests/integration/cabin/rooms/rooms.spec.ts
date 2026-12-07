@@ -32,15 +32,15 @@ test.describe("Rooms", () => {
     });
 
     test("shows the current room", async ({ roomsPage }) => {
-      await expect(roomsPage.title).toHaveText(dutchCabin.name);
+      await expect(roomsPage.title).toHaveText(dutchCabin.name!);
     });
 
     test("shows the correct state of the audio system", async ({ roomsPage }) => {
-      roomsPage.updateRoom(dutchCabin, { amplifier: { on: false } });
+      roomsPage.updateRoom(dutchCabin, { amplifier: { ...dutchCabin.amplifier!, on: false } });
 
       await expect(roomsPage.audioSystemToggle).toHaveAttribute("data-state", "unchecked");
 
-      roomsPage.updateRoom(dutchCabin, { amplifier: { on: true } });
+      roomsPage.updateRoom(dutchCabin, { amplifier: { ...dutchCabin.amplifier!, on: true } });
 
       await expect(roomsPage.audioSystemToggle).toHaveAttribute("data-state", "checked");
     });

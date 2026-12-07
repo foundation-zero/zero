@@ -54,8 +54,8 @@ class Tank:
         self._boosting_supply_valve = boosting_supply_valve
         self._boosting_return_valve = boosting_return_valve
         self._enabled = enabled
-        self._temperature = None
-        self._level = None
+        self._temperature: Celsius | None = None
+        self._level: Liter | None = None
 
     @property
     def level(self) -> Liter | None:
@@ -572,9 +572,6 @@ class DhwControl(
         # the initial control values.
         self._state: str = _DhwStateMachine.idle.value
         self._state_machine = _DhwStateMachine(model=self, state_field="_state")
-        self._init_controllers()
-
-    def _init_controllers(self):
         self._pump_flow_controller = PidController[Ratio, LMin](
             self._current_values.dhw_pump.dutypoint.value,
             self._boosting_flow_setpoint,
@@ -1010,7 +1007,7 @@ class DhwControl(
             self._pump_flow_controller.disable()
 
 
-class DhwAlarms(BaseAlarms):
+class DhwAlarms(BaseAlarms[DhwSensorValues, DhwControlValues, DhwControllerState]):
     @staticmethod
     def _check_tank_temperature(
         tank_number: int,

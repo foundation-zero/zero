@@ -2,16 +2,20 @@
 import { cn } from "@common/lib/utils";
 import { toRef, type HTMLAttributes } from "vue";
 import { PROPERTY_LIST_VARIANTS } from "./property-list.consts";
-import type { PropertyListVariant } from "./property-list.types";
+import type { PropertyListSize, PropertyListVariant } from "./property-list.types";
 import { providePropertyListContext } from "./property-list.utils";
 
 /** Lines of labels and their values, as a description list. */
 const props = withDefaults(
-  defineProps<{ variant?: PropertyListVariant; class?: HTMLAttributes["class"] }>(),
-  { variant: "outlined", class: undefined },
+  defineProps<{
+    variant?: PropertyListVariant;
+    size?: PropertyListSize;
+    class?: HTMLAttributes["class"];
+  }>(),
+  { variant: "outlined", size: "default", class: undefined },
 );
 
-providePropertyListContext({ variant: toRef(props, "variant") });
+providePropertyListContext({ variant: toRef(props, "variant"), size: toRef(props, "size") });
 </script>
 
 <template>

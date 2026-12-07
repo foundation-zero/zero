@@ -4,18 +4,18 @@ import { Popover } from "@/components/ui/popover";
 import PopoverContent from "@/components/ui/popover/PopoverContent.vue";
 import PopoverTrigger from "@/components/ui/popover/PopoverTrigger.vue";
 import { cn } from "@/modules/common/lib/utils";
-import { HTMLAttributes, toRefs } from "vue";
-import { useI18n } from "vue-i18n";
-import { SailId } from "../lib/consts.sails";
-import { useVariablesStore } from "../stores/variables";
-import { PositionId } from "../types";
 import {
   SailSelector,
   SailSelectorGroup,
   SailSelectorGroupLabel,
   SailSelectorItem,
   SailSelectorPosition,
-} from "./sail-selector";
+} from "@common/components/sail-selector";
+import { HTMLAttributes, toRefs } from "vue";
+import { useI18n } from "vue-i18n";
+import { SailId } from "../lib/consts.sails";
+import { useVariablesStore } from "../stores/variables";
+import { PositionId } from "../types";
 
 const { t } = useI18n();
 

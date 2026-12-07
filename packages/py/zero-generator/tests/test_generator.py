@@ -1,5 +1,6 @@
 import asyncio
 import json
+from collections.abc import AsyncIterator
 
 import pytest
 from aiomqtt import Client as MqttClient
@@ -8,9 +9,10 @@ from pytest import fixture
 import generator.gen as gen
 from generator import DataGenerator, GeneratorConfig, create_generator
 from generator.base import Generator, JSONGenerator
+from generator.config import Settings
 
 
-async def _mqtt_client(settings):
+async def _mqtt_client(settings: Settings) -> AsyncIterator[MqttClient]:
     async with MqttClient(settings.mqtt_host, settings.mqtt_port) as client:
         yield client
 
@@ -20,7 +22,7 @@ mqtt_client_receive = fixture(_mqtt_client)
 
 
 @pytest.mark.asyncio
-async def test_generator(mqtt_client_send, mqtt_client_receive):
+async def test_generator(mqtt_client_send: MqttClient, mqtt_client_receive: MqttClient):
     received_messages = []
     await mqtt_client_receive.subscribe("test", qos=1)
 
@@ -63,7 +65,7 @@ async def test_generator(mqtt_client_send, mqtt_client_receive):
 
 
 def test_create_generator():
-    test: dict[gen.GeneratorType, Generator] = {
+    test: dict[gen.GeneratorType, Generator[object]] = {
         "int": gen.int_(),
         "float": gen.float_(),
         "str": gen.str_(),

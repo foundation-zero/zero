@@ -4,6 +4,7 @@ import asyncio
 from collections.abc import AsyncGenerator, Callable
 from contextlib import asynccontextmanager
 from datetime import UTC, datetime, timedelta
+from typing import override
 from unittest.mock import AsyncMock, MagicMock, Mock
 
 import pytest
@@ -16,6 +17,7 @@ from thrs.runtime.loop import (
     Request,
 )
 from thrs.runtime.messages import SimulationStatus
+from thrs.runtime.runners.base import Runner
 
 START = datetime(2026, 11, 13, 10, tzinfo=UTC)
 PAUSE = Request("available", 1.0, None)
@@ -54,13 +56,16 @@ def make_runner(clock: Clock, block_after_first_call: bool = False):
 
 
 class RecordingHooks(DirectiveHandling):
-    def __init__(self) -> None:
+    # A fake: DirectiveHandling's own __init__ needs directive channels.
+    def __init__(self) -> None:  # pyrefly: ignore[missing-super-call]
         self.calls: list[str] = []
         self._recorded = asyncio.Condition()
 
+    @override
     def register(self, loop: ControllableLoop) -> None:
         pass
 
+    @override
     async def send_status(self, loop: ControllableLoop, status: SimulationStatus):
         self.calls.append(status)
         async with self._recorded:
@@ -77,7 +82,7 @@ class RecordingHooks(DirectiveHandling):
 
 
 @asynccontextmanager
-async def looping(loop: Loop, runner) -> AsyncGenerator[None]:
+async def looping(loop: Loop, runner: Runner) -> AsyncGenerator[None]:
     loop_task = asyncio.create_task(loop.loop(runner))
     try:
         yield

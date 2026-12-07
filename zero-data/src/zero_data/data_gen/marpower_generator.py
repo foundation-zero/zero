@@ -1,12 +1,13 @@
 import random
 from datetime import UTC, datetime
-from typing import Annotated, Any
+from typing import Annotated, Any, override
 
 from pydantic import BaseModel, ConfigDict, Field, TypeAdapter
 from pydantic.alias_generators import to_pascal
 
 from zero_data.data_gen import Generator
-from zero_data.io_list.enums import ENUMS
+from zero_data.io_list.enums import field_enum
+from zero_data.io_list.managed_topics import ComponentType, ManagedTopic, extract_parts
 from zero_data.io_list.types import IOTopic, IOValue
 
 
@@ -19,20 +20,41 @@ class MarpowerStruct[T](BaseModel):
 
 
 class MarpowerGenerator(Generator):
+    @override
     def get_topic(self, topic: IOTopic) -> str:
         return topic.topic
 
-    def serialize_message(self, message) -> bytes:
+    @override
+    def serialize_message(self, message: dict[str, Any]) -> bytes:
         return TypeAdapter(dict[str, dict[str, Any]]).dump_json(message, by_alias=True)
 
-    def generate_random_value(self, field: IOValue) -> Any:
-        if enum := ENUMS.get(field.name):
+    @override
+    def generate_message(self, topic: IOTopic) -> dict[str, Any]:
+        parts = extract_parts(topic)
+        component = parts.component if isinstance(parts, ManagedTopic) else None
+        return {
+            field.name: self.generate_random_value(field, component)
+            for field in topic.fields
+        }
+
+    def generate_random_value(
+        self, field: IOValue, component: ComponentType | None = None
+    ) -> Any:
+        if component and (enum := field_enum(component, field.name)):
             message = self._generate_marpower_struct(random.choice(list(enum)).value)
         else:
             message = self._random_message(field.data_type)
         return message.model_dump(by_alias=True)
 
-    def _random_message(self, data_type: str) -> MarpowerStruct:
+    def _random_message(
+        self, data_type: str
+    ) -> (
+        MarpowerStruct[bool]
+        | MarpowerStruct[float]
+        | MarpowerStruct[int]
+        | MarpowerStruct[datetime]
+        | MarpowerStruct[str]
+    ):
         """Generate a random value based on the data type."""
         match data_type:
             case "BOOLEAN":
@@ -55,7 +77,8 @@ class MarpowerGenerator(Generator):
                 return self._generate_marpower_struct(
                     "".join(random.choices("abcdefghijklmnopqrstuvwxyz", k=10))
                 )
-        raise KeyError(f"Unknown type: {data_type}")
+            case _:
+                raise KeyError(f"Unknown type: {data_type}")
 
     def _generate_marpower_struct[T](self, value: T) -> MarpowerStruct[T]:
         return MarpowerStruct(

@@ -20,7 +20,6 @@ from thrs.input_output.definitions.simulation import Boundary
 from thrs.input_output.definitions.system import AmcsMode, AmcsModeStatus
 from thrs.orchestration.simulation import Simulation
 from thrs.simulation.fmu import Fmu
-from thrs.simulation.models.fmu_paths import consumers_path
 
 type ConsumersSimulation = Simulation[
     ConsumersSensorValues,
@@ -41,7 +40,7 @@ type ConsumersRunner = SimulationTestRunner[
 
 
 @fixture
-def parameters():
+def parameters() -> ConsumersParameters:
     return ConsumersParameters(
         dhw_enabled=True,
         dhw_flow_ratio_setpoint=0.33,
@@ -51,12 +50,14 @@ def parameters():
 
 
 @fixture
-def control(parameters, simulation):
+def control(
+    parameters: ConsumersParameters, simulation: ConsumersSimulation
+) -> ConsumersControl:
     return ConsumersControl(parameters, simulation.time)
 
 
 @fixture
-def simulation_inputs():
+def simulation_inputs() -> ConsumersSimulationInputs:
     return ConsumersSimulationInputs(
         consumers_adsorption_supply=Boundary(
             temperature=Stamped.stamp(60),
@@ -74,16 +75,17 @@ def simulation_inputs():
 
 
 @fixture
-def simulation(simulation_inputs):
-    with Fmu(consumers_path) as fmu:
-        yield Simulation(
-            ConsumersSensorValues,
-            ConsumersSimulationOutputs,
-            fmu,
-            simulation_inputs,
-            datetime.now(UTC),
-            timedelta(seconds=1),
-        )
+def simulation(
+    consumers_fmu: Fmu, simulation_inputs: ConsumersSimulationInputs
+) -> ConsumersSimulation:
+    return Simulation(
+        ConsumersSensorValues,
+        ConsumersSimulationOutputs,
+        consumers_fmu,
+        simulation_inputs,
+        datetime.now(UTC),
+        timedelta(seconds=1),
+    )
 
 
 @fixture

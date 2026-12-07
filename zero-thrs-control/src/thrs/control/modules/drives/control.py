@@ -69,9 +69,6 @@ class DrivesControl(
         # the initial control values, and _deactivate_pump needs an active pump.
         self._state: str = _DrivesStateMachine.idle.value
         self._state_machine = _DrivesStateMachine(model=self, state_field="_state")
-        self._init_controllers()
-
-    def _init_controllers(self):
         self._heat_dump_controller = PidController[Ratio, Celsius](
             initial=self._current_values.drives_mix_exchanger.setpoint.value,
             setpoint=lambda: (
@@ -345,7 +342,9 @@ class DrivesControl(
         )
 
 
-class DrivesAlarms(BaseAlarms):
+class DrivesAlarms(
+    BaseAlarms[DrivesSensorValues, DrivesControlValues, DrivesControllerState]
+):
     pass
 
 

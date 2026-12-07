@@ -1,6 +1,7 @@
 """Modbus reader: yields model instances from annotated topics."""
 
 import logging
+from collections.abc import Sequence
 from typing import Any, Iterator
 
 from pydantic import BaseModel
@@ -20,7 +21,7 @@ class ModbusReader:
     ``AnnotationModbusTopic.model_post_init``.
     """
 
-    def __init__(self, modbus: ModbusClient, topics: list[ModbusTopic]):
+    def __init__(self, modbus: ModbusClient, topics: Sequence[ModbusTopic[BaseModel]]):
         self._modbus = modbus
         self._topics = topics
 
@@ -63,9 +64,9 @@ class ModbusReader:
         values = [(reg, raw) for reg, raw in reads]
         return topic.converter(values)
 
-    def _read_normalized(
+    def _read_normalized[T: BaseModel](
         self,
-        topic: ModbusTopic,
+        topic: ModbusTopic[T],
         fields: list[ModbusField],
     ) -> list[tuple[int | None, int | float | bool | None]]:
         reads: list[tuple[int | None, int | float | bool | None]] = []

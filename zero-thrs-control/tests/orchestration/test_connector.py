@@ -1,4 +1,5 @@
 import json
+from collections.abc import AsyncIterator
 from typing import Annotated
 from unittest import mock
 
@@ -34,9 +35,11 @@ from thrs.orchestration.comms import (
     MergedModuleMqttMapping,
     ModuleMqttMapping,
     MqttConnector,
+    MqttReceiveMapping,
     PartialMqttMapping,
     SimulationChannels,
 )
+from thrs.orchestration.config import Config
 from thrs.orchestration.module import ModuleDescription
 
 
@@ -289,18 +292,20 @@ class TestDirectMqttMappingAutoclear:
 
 
 class TestControlChannelsAutoclear:
-    def test_command_channels_consume(self, settings):
-        listeners: list = []
+    def test_command_channels_consume(self, settings: Config):
+        listeners: list[MqttReceiveMapping[object]] = []
         connector = mock.Mock()
         connector._register_listener.side_effect = listeners.append
-        connector._create_publisher.side_effect = lambda _mapping, *args, **kwargs: (
-            mock.AsyncMock()
-        )
+
+        def create_publisher(*_args: object, **_kwargs: object) -> mock.AsyncMock:
+            return mock.AsyncMock()
+
+        connector._create_publisher.side_effect = create_publisher
         description = ModuleDescription(
             SimpleInOut,
             SimpleInOut,
             SimpleParameters,
-            lambda *_args, **_kwargs: mock.Mock(),
+            lambda _parameters, _time: mock.Mock(),
             SimpleControllerState,
             mock.Mock,
         )
@@ -344,13 +349,15 @@ class TestControlChannelsPublishQos:
         ("qos_kwargs", "expected_qos"),
         [({}, 1), ({"publish_qos": 0}, 0)],
     )
-    def test_publishers_use_publish_qos(self, settings, qos_kwargs, expected_qos):
+    def test_publishers_use_publish_qos(
+        self, settings: Config, qos_kwargs: dict[str, int], expected_qos: int
+    ):
         connector = mock.Mock()
         description = ModuleDescription(
             SimpleInOut,
             SimpleInOut,
             SimpleParameters,
-            lambda *_args, **_kwargs: mock.Mock(),
+            lambda _parameters, _time: mock.Mock(),
             SimpleControllerState,
             mock.Mock,
         )
@@ -364,7 +371,7 @@ class TestControlChannelsPublishQos:
 
 
 class TestSimulationChannels:
-    def test_control_values_start_at_the_initial_values(self, settings):
+    def test_control_values_start_at_the_initial_values(self, settings: Config):
         initial = CombinedValues(values={"module1": SimpleInOut.initial()})
 
         channels = SimulationChannels(
@@ -480,7 +487,7 @@ class TestCombinedMqttMapping:
 
 
 @pytest.fixture
-async def mqtt_client(settings):
+async def mqtt_client(settings: Config) -> AsyncIterator[Client]:
     async with Client(settings.mqtt_host, settings.mqtt_port) as client:
         yield client
 
@@ -515,7 +522,9 @@ def combined_values(sensor1: FlowSensor, sensor2: FlowSensor):
     )
 
 
-async def test_mqtt_connector_dispatches_only_received_topics(mock_mqtt_client):
+async def test_mqtt_connector_dispatches_only_received_topics(
+    mock_mqtt_client: mock.AsyncMock,
+):
     connector = MqttConnector(mock_mqtt_client)
     mapping = PartialMqttMapping(ValuesWithTopics, "base", "module")
     connector._register_listener(mapping)
@@ -545,7 +554,7 @@ async def test_mqtt_connector_raises_pending_publishes_warning_threshold():
     assert client.pending_calls_threshold == PENDING_PUBLISHES_WARNING_THRESHOLD
 
 
-async def test_mqtt_connector_publisher_uses_mapping(mock_mqtt_client):
+async def test_mqtt_connector_publisher_uses_mapping(mock_mqtt_client: mock.AsyncMock):
     connector = MqttConnector(mock_mqtt_client)
     publisher = connector._create_publisher(
         ModuleMqttMapping(

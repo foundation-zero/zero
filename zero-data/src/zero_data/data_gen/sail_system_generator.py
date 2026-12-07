@@ -31,7 +31,8 @@ class SailSystemGenerator(Generator):
                 return random.randint(0, 2000)
             case "REAL":
                 return random.normalvariate(mu=10, sigma=1.0)
-        raise KeyError(f"Unknown type: {field.data_type}")
+            case _:
+                raise KeyError(f"Unknown type: {field.data_type}")
 
     def _parse_struct_fields(self, struct_type: str) -> list[tuple[str, str]]:
         """Parse STRUCT<name type, ...> into [(name, type)] pairs, handling nesting."""

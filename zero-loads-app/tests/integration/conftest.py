@@ -1,3 +1,4 @@
+from collections.abc import AsyncIterator
 from typing import Any, cast
 from uuid import uuid4
 
@@ -7,9 +8,10 @@ from asgi_lifespan import LifespanManager
 from factory.base import DictFactory
 from factory.declarations import LazyFunction, Sequence
 from httpx import ASGITransport, AsyncClient
-from psycopg import connect
+from psycopg import Connection, connect
 from pytest import fixture
 from pytest_postgresql import factories
+from pytest_postgresql.executors import NoopExecutor
 from sqlalchemy import bindparam, select, text
 from sqlalchemy.dialects.postgresql import ARRAY, TEXT
 
@@ -94,7 +96,7 @@ integration_postgresql = factories.postgresql(
 
 
 @fixture(scope="session")
-def zero_db(integration_admin_noproc):
+def zero_db(integration_admin_noproc: NoopExecutor) -> ExistingDatabaseRef:
     return ExistingDatabaseRef(
         host=integration_admin_noproc.host,
         port=str(integration_admin_noproc.port),
@@ -106,7 +108,7 @@ def zero_db(integration_admin_noproc):
 
 
 @fixture
-def integration_db_name(integration_postgresql):
+def integration_db_name(integration_postgresql: Connection) -> str:
     return integration_postgresql.info.dbname
 
 
@@ -123,7 +125,7 @@ def configure_integration_db(integration_db_name: str):
     monkeypatch.undo()
 
 
-async def _mqtt_client(settings):
+async def _mqtt_client(settings: Settings) -> AsyncIterator[MqttClient]:
     async with MqttClient(settings.mqtt_host, settings.mqtt_port) as client:
         yield client
 
@@ -134,7 +136,7 @@ mqtt_client_external = fixture(_mqtt_client)
 
 
 @fixture
-async def sessionmanager(settings: Settings):
+async def sessionmanager(settings: Settings) -> AsyncIterator[SessionManager]:
     manager = SessionManager()
     manager.initialize(settings.pg_url)
     yield manager
@@ -150,9 +152,13 @@ async def reset_mutable_tables(sessionmanager: SessionManager):
         await connection.execute(text("DELETE FROM loads.load_cases"))
 
 
+def _case_name(n: int) -> str:
+    return f"it-case-{n}"
+
+
 class LoadCaseFactory(DictFactory):
     id = LazyFunction(lambda: str(uuid4()))
-    name = Sequence(lambda n: f"it-case-{n}")
+    name = Sequence(_case_name)
     awa = 20.0
     aws = 22.0
     sail_set_id = 1
@@ -169,8 +175,8 @@ class ReferenceValueFactory(DictFactory):
     load_case_id = LazyFunction(lambda: str(uuid4()))
     variable_id = "main-sheet-load"
     tack = "port"
-    alarm_low = None
-    warning_low = None
+    alarm_low: float | None = None
+    warning_low: float | None = None
     target = 9.6
     warning_high = 13.5
     alarm_high = 15.0
@@ -186,7 +192,7 @@ class ScenarioFactory:
             result = await session.execute(
                 select(SailSetsCombined.id).where(SailSetsCombined.sails == sails_param)
             )
-            sail_set_id = result.scalar_one_or_none()
+            sail_set_id = cast(int | None, result.scalar_one_or_none())
             if sail_set_id is None:
                 raise ValueError(f"No sail_set found for sails={sorted(sails)}")
             return sail_set_id
@@ -198,7 +204,7 @@ class ScenarioFactory:
                     AwsRanges.aws_range == text(f"'{aws_range}'::numrange")
                 )
             )
-            aws_range_id = result.scalar_one_or_none()
+            aws_range_id = cast(int | None, result.scalar_one_or_none())
             if aws_range_id is None:
                 raise ValueError(f"No aws_range found for range={aws_range}")
             return aws_range_id
@@ -408,7 +414,7 @@ def scenario_factory(sessionmanager: SessionManager) -> ScenarioFactory:
 
 
 @fixture
-async def clear_retained_sensor_topics(settings: Settings):
+async def clear_retained_sensor_topics(settings: Settings) -> None:
     async with MqttClient(settings.mqtt_host, settings.mqtt_port) as client:
         topics = {
             *at_sensors.topics,
@@ -420,7 +426,9 @@ async def clear_retained_sensor_topics(settings: Settings):
 
 
 @fixture
-async def async_client(clear_retained_sensor_topics):
+async def async_client(
+    clear_retained_sensor_topics: None,
+) -> AsyncIterator[AsyncClient]:
     if api_dependencies.sessionmanager._engine is not None:
         await api_dependencies.sessionmanager.close()
 

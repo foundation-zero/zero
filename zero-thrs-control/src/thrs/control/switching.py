@@ -1,5 +1,6 @@
 import logging
 from collections.abc import Callable
+from typing import Any
 
 from thrs.classes.control import Control
 from thrs.control.state import AutomationMode, ControlModes, ControlState
@@ -14,7 +15,7 @@ class Switching[
     ControlValues: ThrsValues,
     ControlParameters: ThrsValues,
     ControlMode: ThrsValues,
-    ControllerState: ControlState,
+    ControllerState: ControlState[Any, Any, Any],
 ]:
     def __init__(
         self,

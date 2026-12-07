@@ -58,7 +58,7 @@ pub fn build_schema(config: &UdpChannels, prefix: &str, topic_map: &TopicMap) ->
                 messages: Some(IndexMap::from([(
                     message_id.clone(),
                     MessageRef::Reference {
-                        reference: format!("#/components/messages/{}", message_id),
+                        reference: format!("#/components/messages/{message_id}"),
                     },
                 )])),
                 parameters: None,
@@ -107,10 +107,10 @@ fn receive_operation(topic: &str, message_name: &str) -> Operation {
     Operation {
         action: OperationAction::Receive,
         channel: ChannelRef {
-            reference: format!("#/channels/{}", topic),
+            reference: format!("#/channels/{topic}"),
         },
         messages: Some(vec![MessageRef::Reference {
-            reference: format!("#/components/messages/{}", message_name),
+            reference: format!("#/components/messages/{message_name}"),
         }]),
         bindings: None,
     }
@@ -157,26 +157,26 @@ fn object_schema(
 }
 
 fn payload_description(units: Option<&str>) -> Option<String> {
-    units.map(|value| format!("Units: {}", value))
+    units.map(|value| format!("Units: {value}"))
 }
 
 fn message_name(channel: &str, variable: &str) -> String {
-    let raw = format!("{}_{}", channel, variable);
+    let raw = format!("{channel}_{variable}");
     raw.chars()
         .map(|ch| if ch.is_ascii_alphanumeric() { ch } else { '_' })
         .collect()
 }
 
 fn operation_name(action: &str, channel: &str, variable: &str) -> String {
-    message_name(&format!("{}_{}", action, channel), variable)
+    message_name(&format!("{action}_{channel}"), variable)
 }
 
 fn var_type_to_schema_type(var_type: &str) -> &'static str {
     match var_type {
         "CounterU32" | "SignedInt8" | "SignedInt16" | "SignedInt32" | "SignedInt64"
-        | "UnSignedInt8" | "UnSignedInt16" | "UnSignedInt32" | "UnSignedInt64" => "integer",
+        | "UnSignedInt8" | "UnSignedInt16" | "UnSignedInt32" | "UnSignedInt64"
+        | "8BitBoolRegister" | "16BitBoolRegister" | "32BitBoolRegister" => "integer",
         "Float" | "Double" => "number",
-        "8BitBoolRegister" | "16BitBoolRegister" | "32BitBoolRegister" => "integer",
         _ => "string",
     }
 }

@@ -61,7 +61,7 @@ class MqttSendMapping[M](Protocol):
     def split_to_topics(self, model: M) -> dict[str, str]: ...
 
 
-class MqttMapping[M](MqttReceiveMapping[M], MqttSendMapping[M]):
+class MqttMapping[M](MqttReceiveMapping[M], MqttSendMapping[M], Protocol):
     """Mapping between a model and MQTT topics to send and receive messages"""
 
 
@@ -77,7 +77,7 @@ class MappingForModule[M](Protocol):
     ) -> MqttMapping[M]: ...
 
 
-def _mappings_by_topic[R: MqttReceiveMapping](
+def _mappings_by_topic[R: MqttReceiveMapping[object]](
     mappings: Iterable[R],
 ) -> dict[str, list[R]]:
     mappings_by_topic: defaultdict[str, list[R]] = defaultdict(list)
@@ -194,7 +194,7 @@ class DirectMqttMapping[M: ThrsValues](
         self._cls = cls
         self._adapter: TypeAdapter[M] = TypeAdapter(cls)
         self._topic = f"{topic}{f'/{topic_suffix}' if topic_suffix else ''}"
-        self._value = None
+        self._value: M | None = None
         self._hooks: list[Callable[[M], None]] = []
         self._autoclear = autoclear
 
@@ -258,7 +258,7 @@ class ModuleMqttMapping[T: CombinedValues](MqttReceiveMapping[T]):
     def __init__(
         self,
         clss: ModuleClassMap,
-        sub_mapping: MappingForModule,
+        sub_mapping: MappingForModule[ThrsValues],
         topic_prefix: str = "",
         topic_suffix: str | None = None,
         allow_incomplete: bool = False,
@@ -345,7 +345,7 @@ class MergedModuleMqttMapping(MqttSendMapping[tuple[CombinedValues, CombinedValu
         self,
         merged: dict[str, dict[str, object]],
         values: CombinedValues,
-        mapping: ModuleMqttMapping,
+        mapping: ModuleMqttMapping[CombinedValues],
     ) -> None:
         for topic, payload in mapping.split_to_topics(values).items():
             merged[topic].update(json.loads(payload))
@@ -496,7 +496,7 @@ class SimulationChannels[
             f"{config.mqtt_simulator_topic_prefix}/{SIMULATION_OUTPUTS_TOPIC}"
         )
 
-        control_values_mapping = ModuleMqttMapping(
+        control_values_mapping = ModuleMqttMapping[CombinedValues](
             control_values_clss,
             PartialMqttMapping,
             config.mqtt_devices_topic_prefix,

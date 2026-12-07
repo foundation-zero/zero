@@ -126,7 +126,7 @@ class BridgeSpec(BaseModel):
     """
 
     panel: str
-    topics: list[ModbusTopic]
+    topics: list[ModbusTopic]  # pyrefly: ignore[implicit-any-type-argument]
 
 
 def modbus_env(panel: str, field: Literal["HOST", "PORT"]) -> str:
@@ -155,14 +155,14 @@ def read_modbus_bridge_specs() -> list[BridgeSpec]:
     ]
 
 
-def _extra_fields(topic_raw: dict) -> dict[str, Any]:
+def _extra_fields(topic_raw: dict[str, Any]) -> dict[str, Any]:
     raw = topic_raw.get("extra_fields", {})
     if isinstance(raw, list):
         return {ef["field_name"]: ef["value"] for ef in raw}
     return raw
 
 
-def parse_topic(t: dict, panel: str) -> ModbusTopic:
+def parse_topic(t: dict[str, Any], panel: str) -> ModbusTopic[BaseModel]:
     """Build a ModbusTopic from a JSON topic entry; each breaker is its own slave.
 
     The register layout (absolute addresses) and engineering units are carried

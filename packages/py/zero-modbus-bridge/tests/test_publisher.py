@@ -3,12 +3,12 @@ from unittest.mock import AsyncMock, MagicMock
 
 import pytest
 from faststream.mqtt import MQTTBroker
+from faststream.mqtt.publisher.usecase import MQTTPublisher
 from pydantic import BaseModel, Field
 
 from tests.conftest import FloatModel
 from zero_modbus_bridge.io import AnnotationModbusTopic
 from zero_modbus_bridge.publisher import (
-    MQTTPublisher,
     MqttPublisher,
     ParametrizedMQTTPublisher,
     timestamped_body,

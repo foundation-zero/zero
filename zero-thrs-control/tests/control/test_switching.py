@@ -3,6 +3,7 @@ from unittest import mock
 
 import pytest
 
+from tests.control.conftest import MakeSwitching, SimpleSwitching
 from tests.orchestration.simples import (
     SimpleControllerState,
     SimpleInOut,
@@ -16,7 +17,7 @@ from thrs.control.state import AutomationMode
 from thrs.control.switching import Switching
 
 
-def test_switching_control(switching):
+def test_switching_control(switching: MakeSwitching):
     switching_control = switching(manual_flow=42.0)
 
     controller_state = switching_control.idle_state()
@@ -51,7 +52,9 @@ def test_switching_control(switching):
     [(7.0, 7.0), (None, 1.0)],
 )
 def test_non_advisory_forces_manual_and_tracks_actuated(
-    switching, actuated_flow, expected_flow
+    switching: MakeSwitching,
+    actuated_flow: float | None,
+    expected_flow: float,
 ):
     switching_control = switching(manual_flow=1.0)
     switching_control.switch_mode(AutomationMode(mode="automatic"))
@@ -66,7 +69,7 @@ def test_non_advisory_forces_manual_and_tracks_actuated(
     assert switching_control.manual_controls.go_with_the.flow.value == expected_flow
 
 
-def test_advisory_restore_does_not_auto_engage(switching):
+def test_advisory_restore_does_not_auto_engage(switching: MakeSwitching):
     """Actuated control values are not applied when in advisory mode"""
     switching_control = switching(manual_flow=1.0)
     control_values, controller_state = switching_control.control(
@@ -77,7 +80,7 @@ def test_advisory_restore_does_not_auto_engage(switching):
     assert control_values.go_with_the.flow.value == 1.0
 
 
-def _mock_switching(automatic: mock.Mock) -> tuple[Switching, mock.Mock]:
+def _mock_switching(automatic: mock.Mock) -> tuple[SimpleSwitching, mock.Mock]:
     """A switching control whose automatic control is always `automatic`, and the
     factory that builds it, to count the builds."""
     automatic.initial.return_value = (
@@ -134,7 +137,7 @@ def test_manual_to_automatic_rebuilds_and_returns_first_control_tick():
     assert automatic.control.call_count == 2
 
 
-def test_manual_to_automatic_ignores_manual(switching):
+def test_manual_to_automatic_ignores_manual(switching: MakeSwitching):
     switching_control = switching(manual_flow=99.0)
 
     switching_control.switch_mode(AutomationMode(mode="automatic"))
@@ -146,7 +149,7 @@ def test_manual_to_automatic_ignores_manual(switching):
     assert switching_control.manual_controls.go_with_the.flow.value == 99.0
 
 
-def test_automatic_to_manual_snaps_to_actuated(switching):
+def test_automatic_to_manual_snaps_to_actuated(switching: MakeSwitching):
     switching_control = switching(manual_flow=1.0)
     switching_control.switch_mode(AutomationMode(mode="automatic"))
     switching_control.control(simple_advisory_values(flow=8.0))
@@ -167,7 +170,7 @@ def test_automatic_to_manual_snaps_to_actuated(switching):
     assert control_values.go_with_the.flow.value == 6.0
 
 
-def test_manual_stays_isolated_from_actuated(switching):
+def test_manual_stays_isolated_from_actuated(switching: MakeSwitching):
     switching_control = switching(manual_flow=1.0)
     for actuated_flow in (7.0, 8.0):
         control_values, _ = switching_control.control(
@@ -178,7 +181,7 @@ def test_manual_stays_isolated_from_actuated(switching):
     assert switching_control.manual_controls.go_with_the.flow.value == 1.0
 
 
-def test_non_advisory_staying_keeps_echoing(switching):
+def test_non_advisory_staying_keeps_echoing(switching: MakeSwitching):
     switching_control = switching(manual_flow=1.0)
     for expected_flow in (6.0, 7.0):
         control_values, _ = switching_control.control(
@@ -191,7 +194,9 @@ def test_non_advisory_staying_keeps_echoing(switching):
 
 @pytest.mark.parametrize("start_automatic", [True, False])
 def test_advisory_disable_logs_warning_on_falling_edge_only(
-    switching, caplog, start_automatic
+    switching: MakeSwitching,
+    caplog: pytest.LogCaptureFixture,
+    start_automatic: bool,
 ):
     switching_control = switching(manual_flow=1.0)
     switching_control.control(simple_advisory_values(flow=1.0))
@@ -220,7 +225,9 @@ def test_advisory_disable_logs_warning_on_falling_edge_only(
     assert caplog.records == []
 
 
-def test_idle_state_has_the_mode_once_the_automatic_control_runs(switching):
+def test_idle_state_has_the_mode_once_the_automatic_control_runs(
+    switching: MakeSwitching,
+):
     switching_control = switching()
     switching_control.switch_mode(AutomationMode(mode="automatic"))
     # Not run yet: no mode, as while manual.

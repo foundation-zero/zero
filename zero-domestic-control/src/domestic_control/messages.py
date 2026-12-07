@@ -1,7 +1,7 @@
-from typing import Annotated, ClassVar
+from typing import Annotated, Any, ClassVar
 
 from aiomqtt import Topic, Wildcard
-from pydantic import BaseModel, model_validator
+from pydantic import BaseModel, ValidationInfo, model_validator
 from sqlmodel import Field, SQLModel
 
 
@@ -22,7 +22,7 @@ class TopicMessageMixin:
 
     @model_validator(mode="before")
     @classmethod
-    def _id_from_context(cls, values, info):
+    def _id_from_context(cls, values: Any, info: ValidationInfo):
         if "id" not in values and isinstance(info.context, dict):
             values["id"] = info.context.get("id")
         return values

@@ -4,6 +4,7 @@ from asyncio import (
     create_task,
     get_running_loop,
 )
+from typing import override
 
 from pyModbusTCP.server import DataBank, ModbusServer
 
@@ -14,8 +15,13 @@ from domestic_control.services.ac.constants import (
 
 
 class AcDataBank(DataBank):
+    @override
     def on_holding_registers_change(
-        self, address, from_value, to_value, srv_info
+        self,
+        address: int,
+        from_value: int,
+        to_value: int,
+        srv_info: ModbusServer.ServerInfo,
     ) -> None:
         logging.debug(f"Stub: adress: {address}, from: {from_value}, to: {to_value}")
         if address >= TEMPERATURE_SETPOINT_START_ADDRESS.start and address < (
@@ -34,7 +40,7 @@ class AcDataBank(DataBank):
 class AcStub:
     """Stub for a Termodinamica AC Modbus TCP control system"""
 
-    def __init__(self, host, port):
+    def __init__(self, host: str, port: int):
         self._server = ModbusServer(host=host, port=port, data_bank=AcDataBank())
         self._host = host
         self._port = port

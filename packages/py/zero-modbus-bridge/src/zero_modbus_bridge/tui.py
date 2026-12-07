@@ -8,7 +8,7 @@ Development helper for the services that read from Modbus gateways
 import logging
 from collections.abc import Sequence
 from dataclasses import dataclass
-from typing import Literal, cast
+from typing import Literal, cast, override
 
 from pydantic import BaseModel
 from textual.app import App, ComposeResult
@@ -50,7 +50,7 @@ class FieldRow(BaseModel):
     unit: str | None = None
 
 
-def _register_of(topic: ModbusTopic, field: ModbusField) -> int:
+def _register_of(topic: ModbusTopic[BaseModel], field: ModbusField) -> int:
     if field.offset is not None:
         return topic.start_register + field.offset
     if field.register is not None:
@@ -58,7 +58,7 @@ def _register_of(topic: ModbusTopic, field: ModbusField) -> int:
     raise ValueError("ModbusField has neither register nor offset")
 
 
-def _field_unit(topic: ModbusTopic, name: str) -> str | None:
+def _field_unit(topic: ModbusTopic[BaseModel], name: str) -> str | None:
     field = topic.model.model_fields.get(name)
     if field is None:
         return None
@@ -70,7 +70,7 @@ def _field_unit(topic: ModbusTopic, name: str) -> str | None:
 
 
 def _editable_row(
-    topic: ModbusTopic, names: list[str], index: int, field: ModbusField
+    topic: ModbusTopic[BaseModel], names: list[str], index: int, field: ModbusField
 ) -> FieldRow:
     """One editable row; converter-driven fields fall back to the register label.
 
@@ -90,7 +90,7 @@ def _editable_row(
     )
 
 
-def _topic_rows(topic: ModbusTopic) -> list[FieldRow]:
+def _topic_rows(topic: ModbusTopic[BaseModel]) -> list[FieldRow]:
     """Editable rows for one topic; coil/bool fields are skipped."""
     names = list(extract_modbus_fields(topic.model))
     return [
@@ -100,7 +100,7 @@ def _topic_rows(topic: ModbusTopic) -> list[FieldRow]:
     ]
 
 
-def build_rows(topics: Sequence[ModbusTopic]) -> list[FieldRow]:
+def build_rows(topics: Sequence[ModbusTopic[BaseModel]]) -> list[FieldRow]:
     """Flatten a topic group into editable field rows.
 
     Annotation-driven topics name rows after the model field; converter-driven
@@ -157,6 +157,7 @@ class EditScreen(ModalScreen[str | None]):
         self._row = row
         self._current = current
 
+    @override
     def compose(self) -> ComposeResult:
         unit = f" [{self._row.unit}]" if self._row.unit else ""
         yield Label(
@@ -171,7 +172,7 @@ class EditScreen(ModalScreen[str | None]):
         self.dismiss(event.value)
 
 
-class StubTui(App):
+class StubTui(App[None]):
     """Textual app rendering one tab per stub server."""
 
     TITLE = "Modbus Stub"
@@ -198,6 +199,7 @@ class StubTui(App):
         self._filter = ""
         self._editing: tuple[int, int] = (0, 0)
 
+    @override
     def compose(self) -> ComposeResult:
         yield Header()
         yield Input(placeholder="Filter (/ to focus)", id="filter")
@@ -214,7 +216,7 @@ class StubTui(App):
             table.add_columns("Unit", "Topic", "Name", "Reg", "Type", "Value", "Unit")
             self._render_tab(index)
 
-    def _table(self, index: int) -> DataTable:
+    def _table(self, index: int) -> DataTable[str]:
         return self.query_one(f"#table-{index}", DataTable)
 
     def _active_index(self) -> int:
@@ -294,7 +296,7 @@ class StubTui(App):
 
 
 def run_tui(
-    topic_groups: Sequence[tuple[Sequence[ModbusTopic], int]],
+    topic_groups: Sequence[tuple[Sequence[ModbusTopic[BaseModel]], int]],
     bind_host: str = "0.0.0.0",
     default_value: int = 0,
     float_default: float | None = None,

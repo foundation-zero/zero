@@ -304,7 +304,7 @@ if (!fs.existsSync(filePath)) {
 
 const { converted, skipped } = convertFile(filePath);
 
-execSync(`npx prettier --write "${filePath}"`, { stdio: "inherit" });
+execSync(`pnpm oxfmt "${filePath}"`, { stdio: "inherit" });
 
 console.log(
   `Converted ${converted} arrow path(s) to <line> in ${path.relative(process.cwd(), filePath)}`,

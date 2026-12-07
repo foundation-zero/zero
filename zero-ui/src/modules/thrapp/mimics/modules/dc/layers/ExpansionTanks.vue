@@ -1,13 +1,13 @@
 <script setup lang="ts">
 import { MimicComponentType } from "@/modules/thrapp/types";
+import { LayerFilterOption } from "../../../components/layer-filter/layer-filter.provider";
+import LayerFilter from "../../../components/layer-filter/LayerFilter.vue";
 import { getTooltipContexts } from "../../../data";
 import {
   ExpansionTankInstance,
   ExpansionValveInstance,
   TagLabelInstance,
 } from "../../../instances";
-import LayerFilter from "../../../components/layer-filter/LayerFilter.vue";
-import { LayerFilterOption } from "../../../components/layer-filter/layer-filter.provider";
 
 const expansionTanks = getTooltipContexts(MimicComponentType.ExpansionTank, ["1040-05"]);
 const expansionValves = getTooltipContexts(MimicComponentType.ExpansionValve, ["1041-06"]);
