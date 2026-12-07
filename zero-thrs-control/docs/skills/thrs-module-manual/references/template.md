@@ -211,6 +211,9 @@ Rules:
   35 characters; one that runs past two lines is two actions or too wordy: split
   or rephrase it. "Hold the return at `recovery_temperature` with the pump"
   beats "enable pump flow control, so the pump / holds the return…".
+- **An action that depends on another machine names that machine's mode**:
+  "stop the pump, unless shore power is in Recovery", not "while no pod needs
+  flow".
 - A line must not end in a colon; keep the source valid Mermaid, so it still
   reads as a state diagram anywhere else it is pasted.
 - **Characters the font carries.** The cards are set in Inter: letters, digits,
