@@ -4,6 +4,8 @@ import { createUseQueryFake } from "@tests/lib/urql";
 import { useQuery } from "@urql/vue";
 import { setActivePinia } from "pinia";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { APPARENT_WIND } from "../graphql/queries/atpx";
+import { RIGGING_LOADS } from "../graphql/queries/fiber-optics";
 import { VARIABLE_ACTUALS, VARIABLE_DEFINITIONS } from "../graphql/queries/variables";
 import { DASHBOARDS, DashboardType, OVERVIEW } from "../lib/consts.dashboards";
 import { SailId } from "../lib/consts.sails";
@@ -37,6 +39,9 @@ const respondWithWind = (awa: number | null, aws: number | null) =>
         },
       }),
   } as never);
+
+const mqttGraphqlCalls = (query: unknown) =>
+  vi.mocked(mqttGraphqlClient.query).mock.calls.filter(([sent]) => sent === query).length;
 
 const sailSelection = (selection: Partial<SailSelection>): SailSelection => ({
   [PositionId.Main]: null,
@@ -130,20 +135,42 @@ describe("loads variables store", () => {
     });
   });
 
-  it("reads the actuals and the apparent wind when polling starts, then every 5 s", async () => {
+  it("reads the rigging loads from fiber optics", async () => {
+    vi.mocked(mqttGraphqlClient.query).mockReturnValue({
+      toPromise: () =>
+        Promise.resolve({ data: { fiberOptics: { values: { mmRiggingLoadV1Port: 31 } } } }),
+    } as never);
+    const store = useVariablesStore();
+    queries.resultOf<QueryVariableDefinition>(VARIABLE_DEFINITIONS).data.value = {
+      variables: [{ id: "fiber-optic-main-v1-ps", variable: { name: "V1 PT" } }],
+    } as unknown as QueryVariableDefinition;
+
+    store.startPolling();
+    await vi.advanceTimersByTimeAsync(0);
+    store.stopPolling();
+
+    expect(store.variables.find(({ id }) => id === "fiber-optic-main-v1-ps")?.actual).toEqual({
+      id: "fiber-optic-main-v1-ps",
+      value: 31,
+    });
+  });
+
+  it("reads the actuals, the apparent wind and the rigging loads when polling starts, then every 5 s", async () => {
     const store = useVariablesStore();
     respondWithWind(95, 12);
 
     store.startPolling();
     await vi.advanceTimersByTimeAsync(0);
     expect(queries.resultOf(VARIABLE_ACTUALS).executeQuery.mock.calls.length).toBe(1);
-    expect(vi.mocked(mqttGraphqlClient.query).mock.calls.length).toBe(1);
+    expect(mqttGraphqlCalls(APPARENT_WIND)).toBe(1);
+    expect(mqttGraphqlCalls(RIGGING_LOADS)).toBe(1);
     expect(store.currentAWA).toBe(95);
     expect(store.currentAWS).toBe(12);
 
     await vi.advanceTimersByTimeAsync(5000);
     expect(queries.resultOf(VARIABLE_ACTUALS).executeQuery.mock.calls.length).toBe(2);
-    expect(vi.mocked(mqttGraphqlClient.query).mock.calls.length).toBe(2);
+    expect(mqttGraphqlCalls(APPARENT_WIND)).toBe(2);
+    expect(mqttGraphqlCalls(RIGGING_LOADS)).toBe(2);
 
     store.stopPolling();
   });

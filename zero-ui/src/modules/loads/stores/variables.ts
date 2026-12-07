@@ -25,6 +25,7 @@ import {
 } from "../lib/consts.dashboards";
 import { POSITIONS_WITH_SAILS, SailId, SAILS } from "../lib/consts.sails";
 import { VARIABLE_IDS } from "../lib/consts.variables";
+import { isRiggingLoad, useRiggingLoads } from "../lib/fiber-optics.utils";
 import { findInRange, unique } from "../lib/utils";
 import {
   AWA,
@@ -213,7 +214,7 @@ export const useVariablesStore = defineStore("loads-variables", () => {
   const { data: actuals, executeQuery: updateActuals } = useQuery<QueryVariableActual>({
     query: VARIABLE_ACTUALS,
     variables: computed(() => ({
-      variables: currentVariables.value,
+      variables: currentVariables.value.filter((id) => !isRiggingLoad(id)),
     })),
     requestPolicy: "network-only",
     context: LOADS_CONTEXT,
@@ -234,6 +235,8 @@ export const useVariablesStore = defineStore("loads-variables", () => {
 
   const selectedLoadCase = computed(() => referenceValues.value?.loadCase ?? null);
 
+  const { actualOf: riggingLoadActual, refresh: refreshRiggingLoads } = useRiggingLoads();
+
   const variables = computed<MaybeVariable[]>(() => {
     if (!definitions.value) {
       return [];
@@ -241,12 +244,14 @@ export const useVariablesStore = defineStore("loads-variables", () => {
 
     return currentVariables.value.map<MaybeVariable>((varId) => {
       const definition = definitions.value?.variables.find((def) => def.id === varId);
-      const actual = actuals.value?.variables.find((act) => act.id === varId);
+      const actual = isRiggingLoad(varId)
+        ? riggingLoadActual(varId)
+        : actuals.value?.variables.find((act) => act.id === varId)?.actual;
       const reference = referenceValues.value?.variables.find((ref) => ref.id === varId);
       return {
         id: varId,
         variable: definition?.variable,
-        actual: actual?.actual,
+        actual,
         reference: reference?.reference,
       };
     });
@@ -258,6 +263,7 @@ export const useVariablesStore = defineStore("loads-variables", () => {
     () => {
       updateActuals();
       void refreshApparentWind();
+      void refreshRiggingLoads();
     },
     UPDATE_INTERVAL_MS,
     {

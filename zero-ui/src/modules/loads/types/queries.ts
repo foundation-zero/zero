@@ -1,5 +1,6 @@
 import { Alarm, Sail, Variable } from ".";
 import { SailId } from "../lib/consts.sails";
+import type { RiggingLoadField } from "../lib/fiber-optics.utils";
 
 export type QueryVariables<T extends keyof Variable> = {
   variables: Pick<Variable, "id" | T>[];
@@ -39,4 +40,9 @@ export type QueryApparentWind = {
       appWindSpeedKts: AtpxValue;
     } | null;
   } | null;
+};
+
+/** The rigging loads fiber optics measures; null once the adapter has sent none for 30 s. */
+export type QueryRiggingLoads = {
+  fiberOptics: { values: Record<RiggingLoadField, number | null> | null } | null;
 };
