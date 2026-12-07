@@ -202,6 +202,12 @@ def test_flow_meters_that_measure_only_a_flow_have_their_own_schema():
             "Drive",
             {"VpEnable", "TempPowerStage", "Power"},
         ),
+        (
+            "propulsion.pcs.pcs-fwd",
+            "marpower/150000-propulsion/pcs-fwd",
+            "Pcs",
+            {"PropellorSailingMode"},
+        ),
     ],
 )
 def test_extra_devices_are_named_by_the_proposal_at_their_address(
