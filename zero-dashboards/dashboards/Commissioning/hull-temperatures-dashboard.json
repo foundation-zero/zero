@@ -104,7 +104,7 @@
                         },
                         "pluginVersion": "2.1.4",
                         "queryType": "table",
-                        "rawSql": "SELECT\n    to_unixtime(now()) - to_unixtime(timestamp) AS updated,\n    timestamp                   AS time,\n    \"temperatures__94455001-35\" AS temp_35,\n    \"temperatures__94455001-34\" AS temp_34,\n    \"temperatures__94455001-32\" AS temp_32,\n    \"temperatures__94455001-33\" AS temp_33,\n    \"temperatures__94455001-28\" AS temp_28,\n    \"temperatures__94455001-29\" AS temp_29,\n    \"temperatures__94455001-24\" AS temp_24,\n    \"temperatures__94455001-25\" AS temp_25,\n    \"temperatures__94455001-36\" AS temp_36,\n    \"temperatures__94455001-37\" AS temp_37,\n    \"temperatures__94455001-22\" AS temp_22,\n    \"temperatures__94455001-23\" AS temp_23,\n    \"temperatures__94455001-18\" AS temp_18,\n    \"temperatures__94455001-19\" AS temp_19,\n    \"temperatures__94455001-14\" AS temp_14,\n    \"temperatures__94455001-15\" AS temp_15,\n    \"temperatures__94455001-8\" AS temp_8,\n    \"temperatures__94455001-9\" AS temp_9,\n    \"temperatures__94455001-10\" AS temp_10,\n    \"temperatures__94455001-11\" AS temp_11,\n    \"temperatures__94455001-1\" AS temp_1\nFROM public.hull_temperature__temperatures\nWHERE timestamp > now() - INTERVAL '$live_window'\nORDER BY timestamp DESC\nLIMIT 1;"
+                        "rawSql": "SELECT\n    to_unixtime(now()) - to_unixtime(timestamp) AS updated,\n    timestamp                   AS time,\n    CASE WHEN \"temperatures__94455001-35\" < 1000 THEN \"temperatures__94455001-35\" END AS temp_35,\n    CASE WHEN \"temperatures__94455001-34\" < 1000 THEN \"temperatures__94455001-34\" END AS temp_34,\n    CASE WHEN \"temperatures__94455001-32\" < 1000 THEN \"temperatures__94455001-32\" END AS temp_32,\n    CASE WHEN \"temperatures__94455001-33\" < 1000 THEN \"temperatures__94455001-33\" END AS temp_33,\n    CASE WHEN \"temperatures__94455001-28\" < 1000 THEN \"temperatures__94455001-28\" END AS temp_28,\n    CASE WHEN \"temperatures__94455001-29\" < 1000 THEN \"temperatures__94455001-29\" END AS temp_29,\n    CASE WHEN \"temperatures__94455001-24\" < 1000 THEN \"temperatures__94455001-24\" END AS temp_24,\n    CASE WHEN \"temperatures__94455001-25\" < 1000 THEN \"temperatures__94455001-25\" END AS temp_25,\n    CASE WHEN \"temperatures__94455001-36\" < 1000 THEN \"temperatures__94455001-36\" END AS temp_36,\n    CASE WHEN \"temperatures__94455001-37\" < 1000 THEN \"temperatures__94455001-37\" END AS temp_37,\n    CASE WHEN \"temperatures__94455001-22\" < 1000 THEN \"temperatures__94455001-22\" END AS temp_22,\n    CASE WHEN \"temperatures__94455001-23\" < 1000 THEN \"temperatures__94455001-23\" END AS temp_23,\n    CASE WHEN \"temperatures__94455001-18\" < 1000 THEN \"temperatures__94455001-18\" END AS temp_18,\n    CASE WHEN \"temperatures__94455001-19\" < 1000 THEN \"temperatures__94455001-19\" END AS temp_19,\n    CASE WHEN \"temperatures__94455001-14\" < 1000 THEN \"temperatures__94455001-14\" END AS temp_14,\n    CASE WHEN \"temperatures__94455001-15\" < 1000 THEN \"temperatures__94455001-15\" END AS temp_15,\n    CASE WHEN \"temperatures__94455001-8\" < 1000 THEN \"temperatures__94455001-8\" END AS temp_8,\n    CASE WHEN \"temperatures__94455001-9\" < 1000 THEN \"temperatures__94455001-9\" END AS temp_9,\n    CASE WHEN \"temperatures__94455001-10\" < 1000 THEN \"temperatures__94455001-10\" END AS temp_10,\n    CASE WHEN \"temperatures__94455001-11\" < 1000 THEN \"temperatures__94455001-11\" END AS temp_11,\n    CASE WHEN \"temperatures__94455001-1\" < 1000 THEN \"temperatures__94455001-1\" END AS temp_1\nFROM public.hull_temperature__temperatures\nWHERE timestamp > now() - INTERVAL '$live_window'\nORDER BY timestamp DESC\nLIMIT 1;"
                       }
                     },
                     "refId": "A",
@@ -177,7 +177,7 @@
                         "vertical": "top"
                       },
                       "links": [],
-                      "name": "temp_46",
+                      "name": "temp_32",
                       "placement": {
                         "height": 25,
                         "left": 475,
@@ -215,7 +215,7 @@
                         "vertical": "top"
                       },
                       "links": [],
-                      "name": "temp_46 label",
+                      "name": "temp_32 label",
                       "placement": {
                         "height": 23,
                         "left": 465,
@@ -256,7 +256,7 @@
                         "vertical": "top"
                       },
                       "links": [],
-                      "name": "temp_45",
+                      "name": "temp_28",
                       "placement": {
                         "height": 25,
                         "left": 475,
@@ -293,7 +293,7 @@
                         "vertical": "top"
                       },
                       "links": [],
-                      "name": "temp_45 label",
+                      "name": "temp_28 label",
                       "placement": {
                         "height": 23,
                         "left": 465,
@@ -335,7 +335,7 @@
                         "vertical": "top"
                       },
                       "links": [],
-                      "name": "temp_44",
+                      "name": "temp_33",
                       "placement": {
                         "height": 25,
                         "left": 475,
@@ -373,7 +373,7 @@
                         "vertical": "top"
                       },
                       "links": [],
-                      "name": "temp_44 label",
+                      "name": "temp_33 label",
                       "placement": {
                         "height": 23,
                         "left": 465,
@@ -414,7 +414,7 @@
                         "vertical": "top"
                       },
                       "links": [],
-                      "name": "temp_42",
+                      "name": "temp_23",
                       "placement": {
                         "height": 25,
                         "left": 869,
@@ -451,7 +451,7 @@
                         "vertical": "top"
                       },
                       "links": [],
-                      "name": "temp_42 label",
+                      "name": "temp_23 label",
                       "placement": {
                         "height": 23,
                         "left": 860,
@@ -493,7 +493,7 @@
                         "vertical": "top"
                       },
                       "links": [],
-                      "name": "temp_41",
+                      "name": "temp_19",
                       "placement": {
                         "height": 25,
                         "left": 870,
@@ -530,7 +530,7 @@
                         "vertical": "top"
                       },
                       "links": [],
-                      "name": "temp_41 label",
+                      "name": "temp_19 label",
                       "placement": {
                         "height": 23,
                         "left": 860,
@@ -571,7 +571,7 @@
                         "vertical": "top"
                       },
                       "links": [],
-                      "name": "temp_40",
+                      "name": "temp_14",
                       "placement": {
                         "height": 25,
                         "left": 1253,
@@ -608,7 +608,7 @@
                         "vertical": "top"
                       },
                       "links": [],
-                      "name": "temp_40 label",
+                      "name": "temp_14 label",
                       "placement": {
                         "height": 23,
                         "left": 1243,
@@ -650,7 +650,7 @@
                         "vertical": "top"
                       },
                       "links": [],
-                      "name": "temp_39",
+                      "name": "temp_8",
                       "placement": {
                         "height": 25,
                         "left": 1253,
@@ -687,7 +687,7 @@
                         "vertical": "top"
                       },
                       "links": [],
-                      "name": "temp_39 label",
+                      "name": "temp_8 label",
                       "placement": {
                         "height": 23,
                         "left": 1243,
@@ -729,7 +729,7 @@
                         "vertical": "top"
                       },
                       "links": [],
-                      "name": "temp_38",
+                      "name": "temp_1",
                       "placement": {
                         "height": 25,
                         "left": 1471,
@@ -767,7 +767,7 @@
                         "vertical": "top"
                       },
                       "links": [],
-                      "name": "temp_38 label",
+                      "name": "temp_1 label",
                       "placement": {
                         "height": 23,
                         "left": 1461,
@@ -846,7 +846,7 @@
                         "vertical": "top"
                       },
                       "links": [],
-                      "name": "Element 18",
+                      "name": "temp_29",
                       "placement": {
                         "height": 25,
                         "left": 475,
@@ -925,7 +925,7 @@
                         "vertical": "top"
                       },
                       "links": [],
-                      "name": "Element 20",
+                      "name": "temp_22",
                       "placement": {
                         "height": 25,
                         "left": 869,
@@ -1040,7 +1040,7 @@
                         "vertical": "top"
                       },
                       "links": [],
-                      "name": "Element 23",
+                      "name": "temp_18",
                       "placement": {
                         "height": 25,
                         "left": 870,
@@ -1082,7 +1082,7 @@
                         "vertical": "top"
                       },
                       "links": [],
-                      "name": "Element 24",
+                      "name": "temp_15",
                       "placement": {
                         "height": 25,
                         "left": 1253,
@@ -1160,7 +1160,7 @@
                         "vertical": "top"
                       },
                       "links": [],
-                      "name": "Element 26",
+                      "name": "temp_9",
                       "placement": {
                         "height": 25,
                         "left": 1253,
@@ -1239,7 +1239,7 @@
                         "vertical": "top"
                       },
                       "links": [],
-                      "name": "Element 34",
+                      "name": "temp_35",
                       "placement": {
                         "height": 25,
                         "left": 196,
@@ -1317,7 +1317,7 @@
                         "vertical": "top"
                       },
                       "links": [],
-                      "name": "Element 36",
+                      "name": "temp_34",
                       "placement": {
                         "height": 25,
                         "left": 196,
@@ -1395,7 +1395,7 @@
                         "vertical": "top"
                       },
                       "links": [],
-                      "name": "Element 38",
+                      "name": "temp_24",
                       "placement": {
                         "height": 25,
                         "left": 515,
@@ -1474,7 +1474,7 @@
                         "vertical": "top"
                       },
                       "links": [],
-                      "name": "Element 40",
+                      "name": "temp_36",
                       "placement": {
                         "height": 25,
                         "left": 768,
@@ -1553,7 +1553,7 @@
                         "vertical": "top"
                       },
                       "links": [],
-                      "name": "Element 42",
+                      "name": "temp_10",
                       "placement": {
                         "height": 25,
                         "left": 1214,
@@ -1630,7 +1630,7 @@
                         "vertical": "top"
                       },
                       "links": [],
-                      "name": "Element 44",
+                      "name": "temp_25",
                       "placement": {
                         "height": 25,
                         "left": 605,
@@ -1709,7 +1709,7 @@
                         "vertical": "top"
                       },
                       "links": [],
-                      "name": "Element 46",
+                      "name": "temp_37",
                       "placement": {
                         "height": 25,
                         "left": 855,
@@ -1789,7 +1789,7 @@
                         "vertical": "top"
                       },
                       "links": [],
-                      "name": "Element 48",
+                      "name": "temp_11",
                       "placement": {
                         "height": 25,
                         "left": 1304,
@@ -2687,7 +2687,7 @@
             }
           },
           "transparent": true,
-          "description": "Latest temperatures within the live window ($live_window), independent of the selected time range; '-' when a sensor published nothing in that window. Updated: seconds since the latest message. The trend below follows the time range.",
+          "description": "Latest temperatures within the live window ($live_window), independent of the selected time range; '-' when a sensor published nothing in that window. Updated: seconds since the latest message. The trend below follows the time range. A PT-100 that reads 1000 °C or more is open-circuit and left out.",
           "id": 2
         }
       },
@@ -2727,7 +2727,7 @@
                         },
                         "pluginVersion": "2.1.4",
                         "queryType": "table",
-                        "rawSql": "SELECT\r\n    timestamp                   AS time,\r\n    \"temperatures__94455001-37\" AS temp_37,\r\n    CASE WHEN ${hide_invalid} THEN NULL ELSE \"temperatures__94455001-36\" END AS temp_36,\r\n    \"temperatures__94455001-35\" AS temp_35,\r\n    \"temperatures__94455001-34\" AS temp_34,\r\n    CASE WHEN ${hide_invalid} THEN NULL ELSE \"temperatures__94455001-1\" END AS temp_1,\r\n    \r\n-- OUTER temperatures\r\n    \"temperatures__94455001-32\" AS temp_out_32,\r\n    \"temperatures__94455001-28\" AS temp_out_28,\r\n    \"temperatures__94455001-24\" AS temp_out_24,\r\n    \"temperatures__94455001-22\" AS temp_out_22,\r\n    CASE WHEN ${hide_invalid} THEN NULL ELSE \"temperatures__94455001-19\" END AS temp_out_19,\r\n    \"temperatures__94455001-14\" AS temp_out_14,\r\n    \"temperatures__94455001-10\" AS temp_out_10,\r\n    \"temperatures__94455001-8\"  AS temp_out_8,\r\n\r\n-- INNER temperatures\r\n    \"temperatures__94455001-33\" AS temp_in_33,\r\n    \"temperatures__94455001-29\" AS temp_in_29,\r\n    \"temperatures__94455001-25\" AS temp_in_25,\r\n    \"temperatures__94455001-23\" AS temp_in_23,\r\n    \"temperatures__94455001-18\" AS temp_in_18,\r\n    CASE WHEN ${hide_invalid} THEN NULL ELSE \"temperatures__94455001-15\" END AS temp_in_15,\r\n    \"temperatures__94455001-11\" AS temp_in_11,\r\n    CASE WHEN ${hide_invalid} THEN NULL ELSE \"temperatures__94455001-9\" END AS temp_in_9\r\nFROM public.hull_temperature__temperatures\r\nWHERE $__timeFilter(timestamp)"
+                        "rawSql": "WITH g AS (\n  SELECT unnest(generate_series(date_bin('$__interval', CAST($__fromTime AS TIMESTAMP), TIMESTAMP '1970-01-01'), CAST($__toTime AS TIMESTAMP), CAST(concat($__interval_ms, ' milliseconds') AS INTERVAL))) AS time\n),\nq AS (\nSELECT date_bin('$__interval', timestamp, TIMESTAMP '1970-01-01') AS time,\n  avg(CASE WHEN \"temperatures__94455001-37\" < 1000 THEN \"temperatures__94455001-37\" END) AS temp_37,\n  avg(CASE WHEN \"temperatures__94455001-36\" < 1000 THEN \"temperatures__94455001-36\" END) AS temp_36,\n  avg(CASE WHEN \"temperatures__94455001-35\" < 1000 THEN \"temperatures__94455001-35\" END) AS temp_35,\n  avg(CASE WHEN \"temperatures__94455001-34\" < 1000 THEN \"temperatures__94455001-34\" END) AS temp_34,\n  avg(CASE WHEN \"temperatures__94455001-1\" < 1000 THEN \"temperatures__94455001-1\" END) AS temp_1,\n  avg(CASE WHEN \"temperatures__94455001-32\" < 1000 THEN \"temperatures__94455001-32\" END) AS temp_out_32,\n  avg(CASE WHEN \"temperatures__94455001-28\" < 1000 THEN \"temperatures__94455001-28\" END) AS temp_out_28,\n  avg(CASE WHEN \"temperatures__94455001-24\" < 1000 THEN \"temperatures__94455001-24\" END) AS temp_out_24,\n  avg(CASE WHEN \"temperatures__94455001-22\" < 1000 THEN \"temperatures__94455001-22\" END) AS temp_out_22,\n  avg(CASE WHEN \"temperatures__94455001-19\" < 1000 THEN \"temperatures__94455001-19\" END) AS temp_out_19,\n  avg(CASE WHEN \"temperatures__94455001-14\" < 1000 THEN \"temperatures__94455001-14\" END) AS temp_out_14,\n  avg(CASE WHEN \"temperatures__94455001-10\" < 1000 THEN \"temperatures__94455001-10\" END) AS temp_out_10,\n  avg(CASE WHEN \"temperatures__94455001-8\" < 1000 THEN \"temperatures__94455001-8\" END) AS temp_out_8,\n  avg(CASE WHEN \"temperatures__94455001-33\" < 1000 THEN \"temperatures__94455001-33\" END) AS temp_in_33,\n  avg(CASE WHEN \"temperatures__94455001-29\" < 1000 THEN \"temperatures__94455001-29\" END) AS temp_in_29,\n  avg(CASE WHEN \"temperatures__94455001-25\" < 1000 THEN \"temperatures__94455001-25\" END) AS temp_in_25,\n  avg(CASE WHEN \"temperatures__94455001-23\" < 1000 THEN \"temperatures__94455001-23\" END) AS temp_in_23,\n  avg(CASE WHEN \"temperatures__94455001-18\" < 1000 THEN \"temperatures__94455001-18\" END) AS temp_in_18,\n  avg(CASE WHEN \"temperatures__94455001-15\" < 1000 THEN \"temperatures__94455001-15\" END) AS temp_in_15,\n  avg(CASE WHEN \"temperatures__94455001-11\" < 1000 THEN \"temperatures__94455001-11\" END) AS temp_in_11,\n  avg(CASE WHEN \"temperatures__94455001-9\" < 1000 THEN \"temperatures__94455001-9\" END) AS temp_in_9\nFROM public.hull_temperature__temperatures\nWHERE $__timeFilter(timestamp)\nGROUP BY 1\n),\nj AS (\n  SELECT g.time, q.temp_37, q.temp_36, q.temp_35, q.temp_34, q.temp_1, q.temp_out_32, q.temp_out_28, q.temp_out_24, q.temp_out_22, q.temp_out_19, q.temp_out_14, q.temp_out_10, q.temp_out_8, q.temp_in_33, q.temp_in_29, q.temp_in_25, q.temp_in_23, q.temp_in_18, q.temp_in_15, q.temp_in_11, q.temp_in_9 FROM g LEFT JOIN q ON q.time = g.time\n),\nk AS (\n  SELECT time,\n  CASE WHEN time > CAST($__toTime AS TIMESTAMP) - CAST(concat($__interval_ms, ' milliseconds') AS INTERVAL) THEN coalesce(temp_37, LAG(temp_37) OVER (ORDER BY time)) WHEN time < CAST($__fromTime AS TIMESTAMP) THEN coalesce(temp_37, LEAD(temp_37) OVER (ORDER BY time)) ELSE temp_37 END AS temp_37,\n  CASE WHEN time > CAST($__toTime AS TIMESTAMP) - CAST(concat($__interval_ms, ' milliseconds') AS INTERVAL) THEN coalesce(temp_36, LAG(temp_36) OVER (ORDER BY time)) WHEN time < CAST($__fromTime AS TIMESTAMP) THEN coalesce(temp_36, LEAD(temp_36) OVER (ORDER BY time)) ELSE temp_36 END AS temp_36,\n  CASE WHEN time > CAST($__toTime AS TIMESTAMP) - CAST(concat($__interval_ms, ' milliseconds') AS INTERVAL) THEN coalesce(temp_35, LAG(temp_35) OVER (ORDER BY time)) WHEN time < CAST($__fromTime AS TIMESTAMP) THEN coalesce(temp_35, LEAD(temp_35) OVER (ORDER BY time)) ELSE temp_35 END AS temp_35,\n  CASE WHEN time > CAST($__toTime AS TIMESTAMP) - CAST(concat($__interval_ms, ' milliseconds') AS INTERVAL) THEN coalesce(temp_34, LAG(temp_34) OVER (ORDER BY time)) WHEN time < CAST($__fromTime AS TIMESTAMP) THEN coalesce(temp_34, LEAD(temp_34) OVER (ORDER BY time)) ELSE temp_34 END AS temp_34,\n  CASE WHEN time > CAST($__toTime AS TIMESTAMP) - CAST(concat($__interval_ms, ' milliseconds') AS INTERVAL) THEN coalesce(temp_1, LAG(temp_1) OVER (ORDER BY time)) WHEN time < CAST($__fromTime AS TIMESTAMP) THEN coalesce(temp_1, LEAD(temp_1) OVER (ORDER BY time)) ELSE temp_1 END AS temp_1,\n  CASE WHEN time > CAST($__toTime AS TIMESTAMP) - CAST(concat($__interval_ms, ' milliseconds') AS INTERVAL) THEN coalesce(temp_out_32, LAG(temp_out_32) OVER (ORDER BY time)) WHEN time < CAST($__fromTime AS TIMESTAMP) THEN coalesce(temp_out_32, LEAD(temp_out_32) OVER (ORDER BY time)) ELSE temp_out_32 END AS temp_out_32,\n  CASE WHEN time > CAST($__toTime AS TIMESTAMP) - CAST(concat($__interval_ms, ' milliseconds') AS INTERVAL) THEN coalesce(temp_out_28, LAG(temp_out_28) OVER (ORDER BY time)) WHEN time < CAST($__fromTime AS TIMESTAMP) THEN coalesce(temp_out_28, LEAD(temp_out_28) OVER (ORDER BY time)) ELSE temp_out_28 END AS temp_out_28,\n  CASE WHEN time > CAST($__toTime AS TIMESTAMP) - CAST(concat($__interval_ms, ' milliseconds') AS INTERVAL) THEN coalesce(temp_out_24, LAG(temp_out_24) OVER (ORDER BY time)) WHEN time < CAST($__fromTime AS TIMESTAMP) THEN coalesce(temp_out_24, LEAD(temp_out_24) OVER (ORDER BY time)) ELSE temp_out_24 END AS temp_out_24,\n  CASE WHEN time > CAST($__toTime AS TIMESTAMP) - CAST(concat($__interval_ms, ' milliseconds') AS INTERVAL) THEN coalesce(temp_out_22, LAG(temp_out_22) OVER (ORDER BY time)) WHEN time < CAST($__fromTime AS TIMESTAMP) THEN coalesce(temp_out_22, LEAD(temp_out_22) OVER (ORDER BY time)) ELSE temp_out_22 END AS temp_out_22,\n  CASE WHEN time > CAST($__toTime AS TIMESTAMP) - CAST(concat($__interval_ms, ' milliseconds') AS INTERVAL) THEN coalesce(temp_out_19, LAG(temp_out_19) OVER (ORDER BY time)) WHEN time < CAST($__fromTime AS TIMESTAMP) THEN coalesce(temp_out_19, LEAD(temp_out_19) OVER (ORDER BY time)) ELSE temp_out_19 END AS temp_out_19,\n  CASE WHEN time > CAST($__toTime AS TIMESTAMP) - CAST(concat($__interval_ms, ' milliseconds') AS INTERVAL) THEN coalesce(temp_out_14, LAG(temp_out_14) OVER (ORDER BY time)) WHEN time < CAST($__fromTime AS TIMESTAMP) THEN coalesce(temp_out_14, LEAD(temp_out_14) OVER (ORDER BY time)) ELSE temp_out_14 END AS temp_out_14,\n  CASE WHEN time > CAST($__toTime AS TIMESTAMP) - CAST(concat($__interval_ms, ' milliseconds') AS INTERVAL) THEN coalesce(temp_out_10, LAG(temp_out_10) OVER (ORDER BY time)) WHEN time < CAST($__fromTime AS TIMESTAMP) THEN coalesce(temp_out_10, LEAD(temp_out_10) OVER (ORDER BY time)) ELSE temp_out_10 END AS temp_out_10,\n  CASE WHEN time > CAST($__toTime AS TIMESTAMP) - CAST(concat($__interval_ms, ' milliseconds') AS INTERVAL) THEN coalesce(temp_out_8, LAG(temp_out_8) OVER (ORDER BY time)) WHEN time < CAST($__fromTime AS TIMESTAMP) THEN coalesce(temp_out_8, LEAD(temp_out_8) OVER (ORDER BY time)) ELSE temp_out_8 END AS temp_out_8,\n  CASE WHEN time > CAST($__toTime AS TIMESTAMP) - CAST(concat($__interval_ms, ' milliseconds') AS INTERVAL) THEN coalesce(temp_in_33, LAG(temp_in_33) OVER (ORDER BY time)) WHEN time < CAST($__fromTime AS TIMESTAMP) THEN coalesce(temp_in_33, LEAD(temp_in_33) OVER (ORDER BY time)) ELSE temp_in_33 END AS temp_in_33,\n  CASE WHEN time > CAST($__toTime AS TIMESTAMP) - CAST(concat($__interval_ms, ' milliseconds') AS INTERVAL) THEN coalesce(temp_in_29, LAG(temp_in_29) OVER (ORDER BY time)) WHEN time < CAST($__fromTime AS TIMESTAMP) THEN coalesce(temp_in_29, LEAD(temp_in_29) OVER (ORDER BY time)) ELSE temp_in_29 END AS temp_in_29,\n  CASE WHEN time > CAST($__toTime AS TIMESTAMP) - CAST(concat($__interval_ms, ' milliseconds') AS INTERVAL) THEN coalesce(temp_in_25, LAG(temp_in_25) OVER (ORDER BY time)) WHEN time < CAST($__fromTime AS TIMESTAMP) THEN coalesce(temp_in_25, LEAD(temp_in_25) OVER (ORDER BY time)) ELSE temp_in_25 END AS temp_in_25,\n  CASE WHEN time > CAST($__toTime AS TIMESTAMP) - CAST(concat($__interval_ms, ' milliseconds') AS INTERVAL) THEN coalesce(temp_in_23, LAG(temp_in_23) OVER (ORDER BY time)) WHEN time < CAST($__fromTime AS TIMESTAMP) THEN coalesce(temp_in_23, LEAD(temp_in_23) OVER (ORDER BY time)) ELSE temp_in_23 END AS temp_in_23,\n  CASE WHEN time > CAST($__toTime AS TIMESTAMP) - CAST(concat($__interval_ms, ' milliseconds') AS INTERVAL) THEN coalesce(temp_in_18, LAG(temp_in_18) OVER (ORDER BY time)) WHEN time < CAST($__fromTime AS TIMESTAMP) THEN coalesce(temp_in_18, LEAD(temp_in_18) OVER (ORDER BY time)) ELSE temp_in_18 END AS temp_in_18,\n  CASE WHEN time > CAST($__toTime AS TIMESTAMP) - CAST(concat($__interval_ms, ' milliseconds') AS INTERVAL) THEN coalesce(temp_in_15, LAG(temp_in_15) OVER (ORDER BY time)) WHEN time < CAST($__fromTime AS TIMESTAMP) THEN coalesce(temp_in_15, LEAD(temp_in_15) OVER (ORDER BY time)) ELSE temp_in_15 END AS temp_in_15,\n  CASE WHEN time > CAST($__toTime AS TIMESTAMP) - CAST(concat($__interval_ms, ' milliseconds') AS INTERVAL) THEN coalesce(temp_in_11, LAG(temp_in_11) OVER (ORDER BY time)) WHEN time < CAST($__fromTime AS TIMESTAMP) THEN coalesce(temp_in_11, LEAD(temp_in_11) OVER (ORDER BY time)) ELSE temp_in_11 END AS temp_in_11,\n  CASE WHEN time > CAST($__toTime AS TIMESTAMP) - CAST(concat($__interval_ms, ' milliseconds') AS INTERVAL) THEN coalesce(temp_in_9, LAG(temp_in_9) OVER (ORDER BY time)) WHEN time < CAST($__fromTime AS TIMESTAMP) THEN coalesce(temp_in_9, LEAD(temp_in_9) OVER (ORDER BY time)) ELSE temp_in_9 END AS temp_in_9\n  FROM j\n)\nSELECT time, temp_37, temp_36, temp_35, temp_34, temp_1, temp_out_32, temp_out_28, temp_out_24, temp_out_22, temp_out_19, temp_out_14, temp_out_10, temp_out_8, temp_in_33, temp_in_29, temp_in_25, temp_in_23, temp_in_18, temp_in_15, temp_in_11, temp_in_9 FROM k\nUNION ALL\nSELECT CAST($__toTime AS TIMESTAMP) AS time, last_value(temp_37 ORDER BY time) AS temp_37, last_value(temp_36 ORDER BY time) AS temp_36, last_value(temp_35 ORDER BY time) AS temp_35, last_value(temp_34 ORDER BY time) AS temp_34, last_value(temp_1 ORDER BY time) AS temp_1, last_value(temp_out_32 ORDER BY time) AS temp_out_32, last_value(temp_out_28 ORDER BY time) AS temp_out_28, last_value(temp_out_24 ORDER BY time) AS temp_out_24, last_value(temp_out_22 ORDER BY time) AS temp_out_22, last_value(temp_out_19 ORDER BY time) AS temp_out_19, last_value(temp_out_14 ORDER BY time) AS temp_out_14, last_value(temp_out_10 ORDER BY time) AS temp_out_10, last_value(temp_out_8 ORDER BY time) AS temp_out_8, last_value(temp_in_33 ORDER BY time) AS temp_in_33, last_value(temp_in_29 ORDER BY time) AS temp_in_29, last_value(temp_in_25 ORDER BY time) AS temp_in_25, last_value(temp_in_23 ORDER BY time) AS temp_in_23, last_value(temp_in_18 ORDER BY time) AS temp_in_18, last_value(temp_in_15 ORDER BY time) AS temp_in_15, last_value(temp_in_11 ORDER BY time) AS temp_in_11, last_value(temp_in_9 ORDER BY time) AS temp_in_9 FROM k\nORDER BY 1"
                       }
                     },
                     "refId": "A",
@@ -2767,7 +2767,9 @@
                   }
                 }
               ],
-              "queryOptions": {}
+              "queryOptions": {
+                "interval": "1m"
+              }
             }
           },
           "vizConfig": {
@@ -2823,7 +2825,6 @@
                       "tooltip": false,
                       "viz": false
                     },
-                    "insertNulls": 3600000,
                     "lineInterpolation": "linear",
                     "lineWidth": 1,
                     "pointSize": 5,
@@ -2832,7 +2833,7 @@
                     },
                     "showPoints": "always",
                     "showValues": false,
-                    "spanNulls": 3600000,
+                    "spanNulls": false,
                     "stacking": {
                       "group": "A",
                       "mode": "none"
@@ -2841,7 +2842,8 @@
                       "mode": "off"
                     }
                   },
-                  "fieldMinMax": false
+                  "fieldMinMax": false,
+                  "unit": "celsius"
                 },
                 "overrides": [
                   {
@@ -3162,7 +3164,8 @@
                 ]
               }
             }
-          }
+          },
+          "description": "A PT-100 that reads 1000 °C or more is open-circuit and left out. A break in a line: no value received in that interval."
         }
       },
       "panel-4": {
@@ -3200,7 +3203,7 @@
                         },
                         "pluginVersion": "2.1.4",
                         "queryType": "table",
-                        "rawSql": "SELECT\n    to_unixtime(now()) - to_unixtime(timestamp) AS updated,\n    timestamp                   AS time,\n    \"temperatures__94455001-30\" AS temp_30,\n    \"temperatures__94455001-31\" AS temp_31,\n    \"temperatures__94455001-26\" AS temp_26,\n    \"temperatures__94455001-27\" AS temp_27,\n    \"temperatures__94455001-20\" AS temp_20,\n    \"temperatures__94455001-21\" AS temp_21,\n    \"temperatures__94455001-16\" AS temp_16,\n    \"temperatures__94455001-17\" AS temp_17,\n    \"temperatures__94455001-12\" AS temp_12,\n    \"temperatures__94455001-13\" AS temp_13,\n    \"temperatures__94455001-6\" AS temp_6,\n    \"temperatures__94455001-7\" AS temp_7,\n    \"temperatures__94455001-4\" AS temp_4,\n    \"temperatures__94455001-5\" AS temp_5,\n    \"temperatures__94455001-2\" AS temp_2,\n    \"temperatures__94455001-3\" AS temp_3\nFROM public.hull_temperature__temperatures\nWHERE timestamp > now() - INTERVAL '$live_window'\nORDER BY timestamp DESC\nLIMIT 1;"
+                        "rawSql": "SELECT\n    to_unixtime(now()) - to_unixtime(timestamp) AS updated,\n    timestamp                   AS time,\n    CASE WHEN \"temperatures__94455001-30\" < 1000 THEN \"temperatures__94455001-30\" END AS temp_30,\n    CASE WHEN \"temperatures__94455001-31\" < 1000 THEN \"temperatures__94455001-31\" END AS temp_31,\n    CASE WHEN \"temperatures__94455001-26\" < 1000 THEN \"temperatures__94455001-26\" END AS temp_26,\n    CASE WHEN \"temperatures__94455001-27\" < 1000 THEN \"temperatures__94455001-27\" END AS temp_27,\n    CASE WHEN \"temperatures__94455001-20\" < 1000 THEN \"temperatures__94455001-20\" END AS temp_20,\n    CASE WHEN \"temperatures__94455001-21\" < 1000 THEN \"temperatures__94455001-21\" END AS temp_21,\n    CASE WHEN \"temperatures__94455001-16\" < 1000 THEN \"temperatures__94455001-16\" END AS temp_16,\n    CASE WHEN \"temperatures__94455001-17\" < 1000 THEN \"temperatures__94455001-17\" END AS temp_17,\n    CASE WHEN \"temperatures__94455001-12\" < 1000 THEN \"temperatures__94455001-12\" END AS temp_12,\n    CASE WHEN \"temperatures__94455001-13\" < 1000 THEN \"temperatures__94455001-13\" END AS temp_13,\n    CASE WHEN \"temperatures__94455001-6\" < 1000 THEN \"temperatures__94455001-6\" END AS temp_6,\n    CASE WHEN \"temperatures__94455001-7\" < 1000 THEN \"temperatures__94455001-7\" END AS temp_7,\n    CASE WHEN \"temperatures__94455001-4\" < 1000 THEN \"temperatures__94455001-4\" END AS temp_4,\n    CASE WHEN \"temperatures__94455001-5\" < 1000 THEN \"temperatures__94455001-5\" END AS temp_5,\n    CASE WHEN \"temperatures__94455001-2\" < 1000 THEN \"temperatures__94455001-2\" END AS temp_2,\n    CASE WHEN \"temperatures__94455001-3\" < 1000 THEN \"temperatures__94455001-3\" END AS temp_3\nFROM public.hull_temperature__temperatures\nWHERE timestamp > now() - INTERVAL '$live_window'\nORDER BY timestamp DESC\nLIMIT 1;"
                       }
                     },
                     "refId": "A",
@@ -3272,7 +3275,7 @@
                         "vertical": "top"
                       },
                       "links": [],
-                      "name": "temp_46",
+                      "name": "temp_30",
                       "placement": {
                         "height": 25,
                         "left": 482,
@@ -3309,7 +3312,7 @@
                         "vertical": "top"
                       },
                       "links": [],
-                      "name": "temp_46 label",
+                      "name": "temp_30 label",
                       "placement": {
                         "height": 23,
                         "left": 472,
@@ -3350,7 +3353,7 @@
                         "vertical": "top"
                       },
                       "links": [],
-                      "name": "temp_45",
+                      "name": "temp_26",
                       "placement": {
                         "height": 25,
                         "left": 482,
@@ -3387,7 +3390,7 @@
                         "vertical": "top"
                       },
                       "links": [],
-                      "name": "temp_45 label",
+                      "name": "temp_26 label",
                       "placement": {
                         "height": 23,
                         "left": 472,
@@ -3428,7 +3431,7 @@
                         "vertical": "top"
                       },
                       "links": [],
-                      "name": "temp_44",
+                      "name": "temp_31",
                       "placement": {
                         "height": 25,
                         "left": 482,
@@ -3465,7 +3468,7 @@
                         "vertical": "top"
                       },
                       "links": [],
-                      "name": "temp_44 label",
+                      "name": "temp_31 label",
                       "placement": {
                         "height": 23,
                         "left": 472,
@@ -3506,7 +3509,7 @@
                         "vertical": "top"
                       },
                       "links": [],
-                      "name": "temp_42",
+                      "name": "temp_21",
                       "placement": {
                         "height": 25,
                         "left": 871,
@@ -3543,7 +3546,7 @@
                         "vertical": "top"
                       },
                       "links": [],
-                      "name": "temp_42 label",
+                      "name": "temp_21 label",
                       "placement": {
                         "height": 23,
                         "left": 861,
@@ -3585,7 +3588,7 @@
                         "vertical": "top"
                       },
                       "links": [],
-                      "name": "temp_41",
+                      "name": "temp_17",
                       "placement": {
                         "height": 25,
                         "left": 871,
@@ -3622,7 +3625,7 @@
                         "vertical": "top"
                       },
                       "links": [],
-                      "name": "temp_41 label",
+                      "name": "temp_17 label",
                       "placement": {
                         "height": 23,
                         "left": 861,
@@ -3663,7 +3666,7 @@
                         "vertical": "top"
                       },
                       "links": [],
-                      "name": "temp_40",
+                      "name": "temp_12",
                       "placement": {
                         "height": 25,
                         "left": 1260,
@@ -3700,7 +3703,7 @@
                         "vertical": "top"
                       },
                       "links": [],
-                      "name": "temp_40 label",
+                      "name": "temp_12 label",
                       "placement": {
                         "height": 23,
                         "left": 1250,
@@ -3741,7 +3744,7 @@
                         "vertical": "top"
                       },
                       "links": [],
-                      "name": "temp_39",
+                      "name": "temp_6",
                       "placement": {
                         "height": 25,
                         "left": 1260,
@@ -3778,7 +3781,7 @@
                         "vertical": "top"
                       },
                       "links": [],
-                      "name": "temp_39 label",
+                      "name": "temp_6 label",
                       "placement": {
                         "height": 23,
                         "left": 1250,
@@ -3819,7 +3822,7 @@
                         "vertical": "top"
                       },
                       "links": [],
-                      "name": "temp_38",
+                      "name": "temp_4",
                       "placement": {
                         "height": 25,
                         "left": 1464,
@@ -3857,7 +3860,7 @@
                         "vertical": "top"
                       },
                       "links": [],
-                      "name": "temp_38 label",
+                      "name": "temp_4 label",
                       "placement": {
                         "height": 23,
                         "left": 1454,
@@ -3936,7 +3939,7 @@
                         "vertical": "top"
                       },
                       "links": [],
-                      "name": "Element 18",
+                      "name": "temp_27",
                       "placement": {
                         "height": 25,
                         "left": 482,
@@ -4014,7 +4017,7 @@
                         "vertical": "top"
                       },
                       "links": [],
-                      "name": "Element 20",
+                      "name": "temp_20",
                       "placement": {
                         "height": 25,
                         "left": 871,
@@ -4128,7 +4131,7 @@
                         "vertical": "top"
                       },
                       "links": [],
-                      "name": "Element 23",
+                      "name": "temp_16",
                       "placement": {
                         "height": 25,
                         "left": 871,
@@ -4170,7 +4173,7 @@
                         "vertical": "top"
                       },
                       "links": [],
-                      "name": "Element 24",
+                      "name": "temp_13",
                       "placement": {
                         "height": 25,
                         "left": 1260,
@@ -4247,7 +4250,7 @@
                         "vertical": "top"
                       },
                       "links": [],
-                      "name": "Element 26",
+                      "name": "temp_7",
                       "placement": {
                         "height": 25,
                         "left": 1260,
@@ -4325,7 +4328,7 @@
                         "vertical": "top"
                       },
                       "links": [],
-                      "name": "Element 28",
+                      "name": "temp_5",
                       "placement": {
                         "height": 25,
                         "left": 1464,
@@ -4403,7 +4406,7 @@
                         "vertical": "top"
                       },
                       "links": [],
-                      "name": "Element 30",
+                      "name": "temp_2",
                       "placement": {
                         "height": 25,
                         "left": 1464,
@@ -4481,7 +4484,7 @@
                         "vertical": "top"
                       },
                       "links": [],
-                      "name": "Element 32",
+                      "name": "temp_3",
                       "placement": {
                         "height": 25,
                         "left": 1464,
@@ -5215,7 +5218,7 @@
             }
           },
           "transparent": true,
-          "description": "Latest temperatures within the live window ($live_window), independent of the selected time range; '-' when a sensor published nothing in that window. Updated: seconds since the latest message. The trend below follows the time range.",
+          "description": "Latest temperatures within the live window ($live_window), independent of the selected time range; '-' when a sensor published nothing in that window. Updated: seconds since the latest message. The trend below follows the time range. A PT-100 that reads 1000 °C or more is open-circuit and left out.",
           "id": 4
         }
       },
@@ -5255,7 +5258,7 @@
                         },
                         "pluginVersion": "2.1.4",
                         "queryType": "table",
-                        "rawSql": "SELECT\r\n    timestamp                   AS time,\r\n    \"temperatures__94455001-30\" AS temp_out_30,\r\n    \"temperatures__94455001-26\" AS temp_out_26,\r\n    \"temperatures__94455001-20\" AS temp_out_20,\r\n    \"temperatures__94455001-16\" AS temp_out_16,\r\n    \"temperatures__94455001-12\" AS temp_out_12,\r\n    \"temperatures__94455001-6\"  AS temp_out_6,\r\n    \"temperatures__94455001-4\"  AS temp_out_4,\r\n    \"temperatures__94455001-2\"  AS temp_out_2,\r\n    \"temperatures__94455001-31\" AS temp_in_31,\r\n    \"temperatures__94455001-27\" AS temp_in_27,\r\n    \"temperatures__94455001-21\" AS temp_in_21,\r\n    \"temperatures__94455001-17\" AS temp_in_17,\r\n    \"temperatures__94455001-13\" AS temp_in_13,\r\n    CASE WHEN ${hide_invalid} THEN NULL ELSE \"temperatures__94455001-7\" END AS temp_in_7,\r\n    \"temperatures__94455001-5\"  AS temp_in_5,\r\n    \"temperatures__94455001-3\"  AS temp_in_3\r\nFROM public.hull_temperature__temperatures\r\nWHERE $__timeFilter(timestamp)"
+                        "rawSql": "WITH g AS (\n  SELECT unnest(generate_series(date_bin('$__interval', CAST($__fromTime AS TIMESTAMP), TIMESTAMP '1970-01-01'), CAST($__toTime AS TIMESTAMP), CAST(concat($__interval_ms, ' milliseconds') AS INTERVAL))) AS time\n),\nq AS (\nSELECT date_bin('$__interval', timestamp, TIMESTAMP '1970-01-01') AS time,\n  avg(CASE WHEN \"temperatures__94455001-30\" < 1000 THEN \"temperatures__94455001-30\" END) AS temp_out_30,\n  avg(CASE WHEN \"temperatures__94455001-26\" < 1000 THEN \"temperatures__94455001-26\" END) AS temp_out_26,\n  avg(CASE WHEN \"temperatures__94455001-20\" < 1000 THEN \"temperatures__94455001-20\" END) AS temp_out_20,\n  avg(CASE WHEN \"temperatures__94455001-16\" < 1000 THEN \"temperatures__94455001-16\" END) AS temp_out_16,\n  avg(CASE WHEN \"temperatures__94455001-12\" < 1000 THEN \"temperatures__94455001-12\" END) AS temp_out_12,\n  avg(CASE WHEN \"temperatures__94455001-6\" < 1000 THEN \"temperatures__94455001-6\" END) AS temp_out_6,\n  avg(CASE WHEN \"temperatures__94455001-4\" < 1000 THEN \"temperatures__94455001-4\" END) AS temp_out_4,\n  avg(CASE WHEN \"temperatures__94455001-2\" < 1000 THEN \"temperatures__94455001-2\" END) AS temp_out_2,\n  avg(CASE WHEN \"temperatures__94455001-31\" < 1000 THEN \"temperatures__94455001-31\" END) AS temp_in_31,\n  avg(CASE WHEN \"temperatures__94455001-27\" < 1000 THEN \"temperatures__94455001-27\" END) AS temp_in_27,\n  avg(CASE WHEN \"temperatures__94455001-21\" < 1000 THEN \"temperatures__94455001-21\" END) AS temp_in_21,\n  avg(CASE WHEN \"temperatures__94455001-17\" < 1000 THEN \"temperatures__94455001-17\" END) AS temp_in_17,\n  avg(CASE WHEN \"temperatures__94455001-13\" < 1000 THEN \"temperatures__94455001-13\" END) AS temp_in_13,\n  avg(CASE WHEN \"temperatures__94455001-7\" < 1000 THEN \"temperatures__94455001-7\" END) AS temp_in_7,\n  avg(CASE WHEN \"temperatures__94455001-5\" < 1000 THEN \"temperatures__94455001-5\" END) AS temp_in_5,\n  avg(CASE WHEN \"temperatures__94455001-3\" < 1000 THEN \"temperatures__94455001-3\" END) AS temp_in_3\nFROM public.hull_temperature__temperatures\nWHERE $__timeFilter(timestamp)\nGROUP BY 1\n),\nj AS (\n  SELECT g.time, q.temp_out_30, q.temp_out_26, q.temp_out_20, q.temp_out_16, q.temp_out_12, q.temp_out_6, q.temp_out_4, q.temp_out_2, q.temp_in_31, q.temp_in_27, q.temp_in_21, q.temp_in_17, q.temp_in_13, q.temp_in_7, q.temp_in_5, q.temp_in_3 FROM g LEFT JOIN q ON q.time = g.time\n),\nk AS (\n  SELECT time,\n  CASE WHEN time > CAST($__toTime AS TIMESTAMP) - CAST(concat($__interval_ms, ' milliseconds') AS INTERVAL) THEN coalesce(temp_out_30, LAG(temp_out_30) OVER (ORDER BY time)) WHEN time < CAST($__fromTime AS TIMESTAMP) THEN coalesce(temp_out_30, LEAD(temp_out_30) OVER (ORDER BY time)) ELSE temp_out_30 END AS temp_out_30,\n  CASE WHEN time > CAST($__toTime AS TIMESTAMP) - CAST(concat($__interval_ms, ' milliseconds') AS INTERVAL) THEN coalesce(temp_out_26, LAG(temp_out_26) OVER (ORDER BY time)) WHEN time < CAST($__fromTime AS TIMESTAMP) THEN coalesce(temp_out_26, LEAD(temp_out_26) OVER (ORDER BY time)) ELSE temp_out_26 END AS temp_out_26,\n  CASE WHEN time > CAST($__toTime AS TIMESTAMP) - CAST(concat($__interval_ms, ' milliseconds') AS INTERVAL) THEN coalesce(temp_out_20, LAG(temp_out_20) OVER (ORDER BY time)) WHEN time < CAST($__fromTime AS TIMESTAMP) THEN coalesce(temp_out_20, LEAD(temp_out_20) OVER (ORDER BY time)) ELSE temp_out_20 END AS temp_out_20,\n  CASE WHEN time > CAST($__toTime AS TIMESTAMP) - CAST(concat($__interval_ms, ' milliseconds') AS INTERVAL) THEN coalesce(temp_out_16, LAG(temp_out_16) OVER (ORDER BY time)) WHEN time < CAST($__fromTime AS TIMESTAMP) THEN coalesce(temp_out_16, LEAD(temp_out_16) OVER (ORDER BY time)) ELSE temp_out_16 END AS temp_out_16,\n  CASE WHEN time > CAST($__toTime AS TIMESTAMP) - CAST(concat($__interval_ms, ' milliseconds') AS INTERVAL) THEN coalesce(temp_out_12, LAG(temp_out_12) OVER (ORDER BY time)) WHEN time < CAST($__fromTime AS TIMESTAMP) THEN coalesce(temp_out_12, LEAD(temp_out_12) OVER (ORDER BY time)) ELSE temp_out_12 END AS temp_out_12,\n  CASE WHEN time > CAST($__toTime AS TIMESTAMP) - CAST(concat($__interval_ms, ' milliseconds') AS INTERVAL) THEN coalesce(temp_out_6, LAG(temp_out_6) OVER (ORDER BY time)) WHEN time < CAST($__fromTime AS TIMESTAMP) THEN coalesce(temp_out_6, LEAD(temp_out_6) OVER (ORDER BY time)) ELSE temp_out_6 END AS temp_out_6,\n  CASE WHEN time > CAST($__toTime AS TIMESTAMP) - CAST(concat($__interval_ms, ' milliseconds') AS INTERVAL) THEN coalesce(temp_out_4, LAG(temp_out_4) OVER (ORDER BY time)) WHEN time < CAST($__fromTime AS TIMESTAMP) THEN coalesce(temp_out_4, LEAD(temp_out_4) OVER (ORDER BY time)) ELSE temp_out_4 END AS temp_out_4,\n  CASE WHEN time > CAST($__toTime AS TIMESTAMP) - CAST(concat($__interval_ms, ' milliseconds') AS INTERVAL) THEN coalesce(temp_out_2, LAG(temp_out_2) OVER (ORDER BY time)) WHEN time < CAST($__fromTime AS TIMESTAMP) THEN coalesce(temp_out_2, LEAD(temp_out_2) OVER (ORDER BY time)) ELSE temp_out_2 END AS temp_out_2,\n  CASE WHEN time > CAST($__toTime AS TIMESTAMP) - CAST(concat($__interval_ms, ' milliseconds') AS INTERVAL) THEN coalesce(temp_in_31, LAG(temp_in_31) OVER (ORDER BY time)) WHEN time < CAST($__fromTime AS TIMESTAMP) THEN coalesce(temp_in_31, LEAD(temp_in_31) OVER (ORDER BY time)) ELSE temp_in_31 END AS temp_in_31,\n  CASE WHEN time > CAST($__toTime AS TIMESTAMP) - CAST(concat($__interval_ms, ' milliseconds') AS INTERVAL) THEN coalesce(temp_in_27, LAG(temp_in_27) OVER (ORDER BY time)) WHEN time < CAST($__fromTime AS TIMESTAMP) THEN coalesce(temp_in_27, LEAD(temp_in_27) OVER (ORDER BY time)) ELSE temp_in_27 END AS temp_in_27,\n  CASE WHEN time > CAST($__toTime AS TIMESTAMP) - CAST(concat($__interval_ms, ' milliseconds') AS INTERVAL) THEN coalesce(temp_in_21, LAG(temp_in_21) OVER (ORDER BY time)) WHEN time < CAST($__fromTime AS TIMESTAMP) THEN coalesce(temp_in_21, LEAD(temp_in_21) OVER (ORDER BY time)) ELSE temp_in_21 END AS temp_in_21,\n  CASE WHEN time > CAST($__toTime AS TIMESTAMP) - CAST(concat($__interval_ms, ' milliseconds') AS INTERVAL) THEN coalesce(temp_in_17, LAG(temp_in_17) OVER (ORDER BY time)) WHEN time < CAST($__fromTime AS TIMESTAMP) THEN coalesce(temp_in_17, LEAD(temp_in_17) OVER (ORDER BY time)) ELSE temp_in_17 END AS temp_in_17,\n  CASE WHEN time > CAST($__toTime AS TIMESTAMP) - CAST(concat($__interval_ms, ' milliseconds') AS INTERVAL) THEN coalesce(temp_in_13, LAG(temp_in_13) OVER (ORDER BY time)) WHEN time < CAST($__fromTime AS TIMESTAMP) THEN coalesce(temp_in_13, LEAD(temp_in_13) OVER (ORDER BY time)) ELSE temp_in_13 END AS temp_in_13,\n  CASE WHEN time > CAST($__toTime AS TIMESTAMP) - CAST(concat($__interval_ms, ' milliseconds') AS INTERVAL) THEN coalesce(temp_in_7, LAG(temp_in_7) OVER (ORDER BY time)) WHEN time < CAST($__fromTime AS TIMESTAMP) THEN coalesce(temp_in_7, LEAD(temp_in_7) OVER (ORDER BY time)) ELSE temp_in_7 END AS temp_in_7,\n  CASE WHEN time > CAST($__toTime AS TIMESTAMP) - CAST(concat($__interval_ms, ' milliseconds') AS INTERVAL) THEN coalesce(temp_in_5, LAG(temp_in_5) OVER (ORDER BY time)) WHEN time < CAST($__fromTime AS TIMESTAMP) THEN coalesce(temp_in_5, LEAD(temp_in_5) OVER (ORDER BY time)) ELSE temp_in_5 END AS temp_in_5,\n  CASE WHEN time > CAST($__toTime AS TIMESTAMP) - CAST(concat($__interval_ms, ' milliseconds') AS INTERVAL) THEN coalesce(temp_in_3, LAG(temp_in_3) OVER (ORDER BY time)) WHEN time < CAST($__fromTime AS TIMESTAMP) THEN coalesce(temp_in_3, LEAD(temp_in_3) OVER (ORDER BY time)) ELSE temp_in_3 END AS temp_in_3\n  FROM j\n)\nSELECT time, temp_out_30, temp_out_26, temp_out_20, temp_out_16, temp_out_12, temp_out_6, temp_out_4, temp_out_2, temp_in_31, temp_in_27, temp_in_21, temp_in_17, temp_in_13, temp_in_7, temp_in_5, temp_in_3 FROM k\nUNION ALL\nSELECT CAST($__toTime AS TIMESTAMP) AS time, last_value(temp_out_30 ORDER BY time) AS temp_out_30, last_value(temp_out_26 ORDER BY time) AS temp_out_26, last_value(temp_out_20 ORDER BY time) AS temp_out_20, last_value(temp_out_16 ORDER BY time) AS temp_out_16, last_value(temp_out_12 ORDER BY time) AS temp_out_12, last_value(temp_out_6 ORDER BY time) AS temp_out_6, last_value(temp_out_4 ORDER BY time) AS temp_out_4, last_value(temp_out_2 ORDER BY time) AS temp_out_2, last_value(temp_in_31 ORDER BY time) AS temp_in_31, last_value(temp_in_27 ORDER BY time) AS temp_in_27, last_value(temp_in_21 ORDER BY time) AS temp_in_21, last_value(temp_in_17 ORDER BY time) AS temp_in_17, last_value(temp_in_13 ORDER BY time) AS temp_in_13, last_value(temp_in_7 ORDER BY time) AS temp_in_7, last_value(temp_in_5 ORDER BY time) AS temp_in_5, last_value(temp_in_3 ORDER BY time) AS temp_in_3 FROM k\nORDER BY 1"
                       }
                     },
                     "refId": "A",
@@ -5285,7 +5288,9 @@
                   }
                 }
               ],
-              "queryOptions": {}
+              "queryOptions": {
+                "interval": "1m"
+              }
             }
           },
           "vizConfig": {
@@ -5341,7 +5346,6 @@
                       "tooltip": false,
                       "viz": false
                     },
-                    "insertNulls": 3600000,
                     "lineInterpolation": "linear",
                     "lineWidth": 1,
                     "pointSize": 5,
@@ -5350,7 +5354,7 @@
                     },
                     "showPoints": "always",
                     "showValues": false,
-                    "spanNulls": 3600000,
+                    "spanNulls": false,
                     "stacking": {
                       "group": "A",
                       "mode": "none"
@@ -5359,7 +5363,8 @@
                       "mode": "off"
                     }
                   },
-                  "fieldMinMax": false
+                  "fieldMinMax": false,
+                  "unit": "celsius"
                 },
                 "overrides": [
                   {
@@ -5605,7 +5610,8 @@
                 ]
               }
             }
-          }
+          },
+          "description": "A PT-100 that reads 1000 °C or more is open-circuit and left out. A break in a line: no value received in that interval."
         }
       },
       "panel-6": {
@@ -5643,7 +5649,7 @@
                         },
                         "pluginVersion": "2.1.4",
                         "queryType": "table",
-                        "rawSql": "SELECT\n    to_unixtime(now()) - to_unixtime(timestamp) AS updated,\n    timestamp                   AS time,\n    \"temperatures__94455001-46\" AS temp_46,\n    \"temperatures__94455001-45\" AS temp_45,\n    \"temperatures__94455001-44\" AS temp_44,\n    \"temperatures__94455001-43\" AS temp_43,\n    \"temperatures__94455001-42\" AS temp_42,\n    \"temperatures__94455001-41\" AS temp_41,\n    \"temperatures__94455001-40\" AS temp_40,\n    \"temperatures__94455001-39\" AS temp_39,\n    \"temperatures__94455001-38\" AS temp_38\nFROM public.hull_temperature__temperatures\nWHERE timestamp > now() - INTERVAL '$live_window'\nORDER BY timestamp DESC\nLIMIT 1;"
+                        "rawSql": "SELECT\n    to_unixtime(now()) - to_unixtime(timestamp) AS updated,\n    timestamp                   AS time,\n    CASE WHEN \"temperatures__94455001-46\" < 1000 THEN \"temperatures__94455001-46\" END AS temp_46,\n    CASE WHEN \"temperatures__94455001-45\" < 1000 THEN \"temperatures__94455001-45\" END AS temp_45,\n    CASE WHEN \"temperatures__94455001-44\" < 1000 THEN \"temperatures__94455001-44\" END AS temp_44,\n    CASE WHEN \"temperatures__94455001-43\" < 1000 THEN \"temperatures__94455001-43\" END AS temp_43,\n    CASE WHEN \"temperatures__94455001-42\" < 1000 THEN \"temperatures__94455001-42\" END AS temp_42,\n    CASE WHEN \"temperatures__94455001-41\" < 1000 THEN \"temperatures__94455001-41\" END AS temp_41,\n    CASE WHEN \"temperatures__94455001-40\" < 1000 THEN \"temperatures__94455001-40\" END AS temp_40,\n    CASE WHEN \"temperatures__94455001-39\" < 1000 THEN \"temperatures__94455001-39\" END AS temp_39,\n    CASE WHEN \"temperatures__94455001-38\" < 1000 THEN \"temperatures__94455001-38\" END AS temp_38\nFROM public.hull_temperature__temperatures\nWHERE timestamp > now() - INTERVAL '$live_window'\nORDER BY timestamp DESC\nLIMIT 1;"
                       }
                     },
                     "refId": "A",
@@ -6862,7 +6868,7 @@
             }
           },
           "transparent": true,
-          "description": "Latest temperatures within the live window ($live_window), independent of the selected time range; '-' when a sensor published nothing in that window. Updated: seconds since the latest message. The trend below follows the time range.",
+          "description": "Latest temperatures within the live window ($live_window), independent of the selected time range; '-' when a sensor published nothing in that window. Updated: seconds since the latest message. The trend below follows the time range. A PT-100 that reads 1000 °C or more is open-circuit and left out.",
           "id": 6
         }
       },
@@ -6902,7 +6908,7 @@
                         },
                         "pluginVersion": "2.1.4",
                         "queryType": "table",
-                        "rawSql": "SELECT\r\n    timestamp                   AS time,\r\n    \"temperatures__94455001-46\" AS temp_46,\r\n    \"temperatures__94455001-45\" AS temp_45,\r\n    \"temperatures__94455001-44\" AS temp_44,\r\n    \"temperatures__94455001-43\" AS temp_43,\r\n    \"temperatures__94455001-42\" AS temp_42,\r\n    \"temperatures__94455001-41\" AS temp_41,\r\n    \"temperatures__94455001-40\" AS temp_40,\r\n    \"temperatures__94455001-39\" AS temp_39,\r\n    \"temperatures__94455001-38\" AS temp_38\r\nFROM public.hull_temperature__temperatures\r\nWHERE $__timeFilter(timestamp)"
+                        "rawSql": "WITH g AS (\n  SELECT unnest(generate_series(date_bin('$__interval', CAST($__fromTime AS TIMESTAMP), TIMESTAMP '1970-01-01'), CAST($__toTime AS TIMESTAMP), CAST(concat($__interval_ms, ' milliseconds') AS INTERVAL))) AS time\n),\nq AS (\nSELECT date_bin('$__interval', timestamp, TIMESTAMP '1970-01-01') AS time,\n  avg(CASE WHEN \"temperatures__94455001-46\" < 1000 THEN \"temperatures__94455001-46\" END) AS temp_46,\n  avg(CASE WHEN \"temperatures__94455001-45\" < 1000 THEN \"temperatures__94455001-45\" END) AS temp_45,\n  avg(CASE WHEN \"temperatures__94455001-44\" < 1000 THEN \"temperatures__94455001-44\" END) AS temp_44,\n  avg(CASE WHEN \"temperatures__94455001-43\" < 1000 THEN \"temperatures__94455001-43\" END) AS temp_43,\n  avg(CASE WHEN \"temperatures__94455001-42\" < 1000 THEN \"temperatures__94455001-42\" END) AS temp_42,\n  avg(CASE WHEN \"temperatures__94455001-41\" < 1000 THEN \"temperatures__94455001-41\" END) AS temp_41,\n  avg(CASE WHEN \"temperatures__94455001-40\" < 1000 THEN \"temperatures__94455001-40\" END) AS temp_40,\n  avg(CASE WHEN \"temperatures__94455001-39\" < 1000 THEN \"temperatures__94455001-39\" END) AS temp_39,\n  avg(CASE WHEN \"temperatures__94455001-38\" < 1000 THEN \"temperatures__94455001-38\" END) AS temp_38\nFROM public.hull_temperature__temperatures\nWHERE $__timeFilter(timestamp)\nGROUP BY 1\n),\nj AS (\n  SELECT g.time, q.temp_46, q.temp_45, q.temp_44, q.temp_43, q.temp_42, q.temp_41, q.temp_40, q.temp_39, q.temp_38 FROM g LEFT JOIN q ON q.time = g.time\n),\nk AS (\n  SELECT time,\n  CASE WHEN time > CAST($__toTime AS TIMESTAMP) - CAST(concat($__interval_ms, ' milliseconds') AS INTERVAL) THEN coalesce(temp_46, LAG(temp_46) OVER (ORDER BY time)) WHEN time < CAST($__fromTime AS TIMESTAMP) THEN coalesce(temp_46, LEAD(temp_46) OVER (ORDER BY time)) ELSE temp_46 END AS temp_46,\n  CASE WHEN time > CAST($__toTime AS TIMESTAMP) - CAST(concat($__interval_ms, ' milliseconds') AS INTERVAL) THEN coalesce(temp_45, LAG(temp_45) OVER (ORDER BY time)) WHEN time < CAST($__fromTime AS TIMESTAMP) THEN coalesce(temp_45, LEAD(temp_45) OVER (ORDER BY time)) ELSE temp_45 END AS temp_45,\n  CASE WHEN time > CAST($__toTime AS TIMESTAMP) - CAST(concat($__interval_ms, ' milliseconds') AS INTERVAL) THEN coalesce(temp_44, LAG(temp_44) OVER (ORDER BY time)) WHEN time < CAST($__fromTime AS TIMESTAMP) THEN coalesce(temp_44, LEAD(temp_44) OVER (ORDER BY time)) ELSE temp_44 END AS temp_44,\n  CASE WHEN time > CAST($__toTime AS TIMESTAMP) - CAST(concat($__interval_ms, ' milliseconds') AS INTERVAL) THEN coalesce(temp_43, LAG(temp_43) OVER (ORDER BY time)) WHEN time < CAST($__fromTime AS TIMESTAMP) THEN coalesce(temp_43, LEAD(temp_43) OVER (ORDER BY time)) ELSE temp_43 END AS temp_43,\n  CASE WHEN time > CAST($__toTime AS TIMESTAMP) - CAST(concat($__interval_ms, ' milliseconds') AS INTERVAL) THEN coalesce(temp_42, LAG(temp_42) OVER (ORDER BY time)) WHEN time < CAST($__fromTime AS TIMESTAMP) THEN coalesce(temp_42, LEAD(temp_42) OVER (ORDER BY time)) ELSE temp_42 END AS temp_42,\n  CASE WHEN time > CAST($__toTime AS TIMESTAMP) - CAST(concat($__interval_ms, ' milliseconds') AS INTERVAL) THEN coalesce(temp_41, LAG(temp_41) OVER (ORDER BY time)) WHEN time < CAST($__fromTime AS TIMESTAMP) THEN coalesce(temp_41, LEAD(temp_41) OVER (ORDER BY time)) ELSE temp_41 END AS temp_41,\n  CASE WHEN time > CAST($__toTime AS TIMESTAMP) - CAST(concat($__interval_ms, ' milliseconds') AS INTERVAL) THEN coalesce(temp_40, LAG(temp_40) OVER (ORDER BY time)) WHEN time < CAST($__fromTime AS TIMESTAMP) THEN coalesce(temp_40, LEAD(temp_40) OVER (ORDER BY time)) ELSE temp_40 END AS temp_40,\n  CASE WHEN time > CAST($__toTime AS TIMESTAMP) - CAST(concat($__interval_ms, ' milliseconds') AS INTERVAL) THEN coalesce(temp_39, LAG(temp_39) OVER (ORDER BY time)) WHEN time < CAST($__fromTime AS TIMESTAMP) THEN coalesce(temp_39, LEAD(temp_39) OVER (ORDER BY time)) ELSE temp_39 END AS temp_39,\n  CASE WHEN time > CAST($__toTime AS TIMESTAMP) - CAST(concat($__interval_ms, ' milliseconds') AS INTERVAL) THEN coalesce(temp_38, LAG(temp_38) OVER (ORDER BY time)) WHEN time < CAST($__fromTime AS TIMESTAMP) THEN coalesce(temp_38, LEAD(temp_38) OVER (ORDER BY time)) ELSE temp_38 END AS temp_38\n  FROM j\n)\nSELECT time, temp_46, temp_45, temp_44, temp_43, temp_42, temp_41, temp_40, temp_39, temp_38 FROM k\nUNION ALL\nSELECT CAST($__toTime AS TIMESTAMP) AS time, last_value(temp_46 ORDER BY time) AS temp_46, last_value(temp_45 ORDER BY time) AS temp_45, last_value(temp_44 ORDER BY time) AS temp_44, last_value(temp_43 ORDER BY time) AS temp_43, last_value(temp_42 ORDER BY time) AS temp_42, last_value(temp_41 ORDER BY time) AS temp_41, last_value(temp_40 ORDER BY time) AS temp_40, last_value(temp_39 ORDER BY time) AS temp_39, last_value(temp_38 ORDER BY time) AS temp_38 FROM k\nORDER BY 1"
                       }
                     },
                     "refId": "A",
@@ -6922,7 +6928,9 @@
                   }
                 }
               ],
-              "queryOptions": {}
+              "queryOptions": {
+                "interval": "1m"
+              }
             }
           },
           "vizConfig": {
@@ -6978,7 +6986,6 @@
                       "tooltip": false,
                       "viz": false
                     },
-                    "insertNulls": 3600000,
                     "lineInterpolation": "linear",
                     "lineWidth": 1,
                     "pointSize": 5,
@@ -6987,7 +6994,7 @@
                     },
                     "showPoints": "always",
                     "showValues": false,
-                    "spanNulls": 3600000,
+                    "spanNulls": false,
                     "stacking": {
                       "group": "A",
                       "mode": "none"
@@ -6996,7 +7003,8 @@
                       "mode": "off"
                     }
                   },
-                  "fieldMinMax": false
+                  "fieldMinMax": false,
+                  "unit": "celsius"
                 },
                 "overrides": [
                   {
@@ -7137,7 +7145,8 @@
                 ]
               }
             }
-          }
+          },
+          "description": "A PT-100 that reads 1000 °C or more is open-circuit and left out. A break in a line: no value received in that interval."
         }
       }
     },
@@ -7356,19 +7365,6 @@
           "hide": "dontHide",
           "skipUrlSync": false,
           "allowCustomValue": true
-        }
-      },
-      {
-        "kind": "SwitchVariable",
-        "spec": {
-          "name": "hide_invalid",
-          "current": "true",
-          "enabledValue": "true",
-          "disabledValue": "false",
-          "label": "Hide invalid sensors",
-          "hide": "dontHide",
-          "skipUrlSync": false,
-          "description": "Hide sensors that give invalid values from the graphs (to improve scaling)"
         }
       },
       {

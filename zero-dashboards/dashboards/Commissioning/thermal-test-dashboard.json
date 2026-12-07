@@ -73,7 +73,7 @@
         "kind": "Panel",
         "spec": {
           "id": 2,
-          "title": "",
+          "title": "Power consumption",
           "links": [],
           "data": {
             "kind": "QueryGroup",
@@ -105,7 +105,7 @@
                         },
                         "pluginVersion": "2.1.4",
                         "queryType": "table",
-                        "rawSql": "SELECT\n  timestamp            AS time,\n  watt_ac_compressor_1 AS watt_compressor_1,\n  watt_ac_compressor_2 AS watt_compressor_2,\n  watt_sea_water_pump  AS watt_sea_water_pump,\n  watt_ac_compressor_1 +\n  watt_ac_compressor_2 +\n  watt_sea_water_pump  AS watt_total\nFROM public.termodinamica__ac_misc\nWHERE $__timeFilter(timestamp)\n"
+                        "rawSql": "WITH g AS (\n  SELECT unnest(generate_series(date_bin('$__interval', CAST($__fromTime AS TIMESTAMP), TIMESTAMP '1970-01-01'), CAST($__toTime AS TIMESTAMP), CAST(concat($__interval_ms, ' milliseconds') AS INTERVAL))) AS time\n),\nq AS (\nSELECT date_bin('$__interval', timestamp, TIMESTAMP '1970-01-01') AS time,\n  avg(active_power_total) AS \"Compressor 1 and 2\"\nFROM public.power_tags\nWHERE $__timeFilter(timestamp) AND component = '355Q01'\nGROUP BY 1\n),\nj AS (\n  SELECT g.time, q.\"Compressor 1 and 2\" FROM g LEFT JOIN q ON q.time = g.time\n),\nk AS (\n  SELECT time,\n  CASE WHEN time > CAST($__toTime AS TIMESTAMP) - CAST(concat($__interval_ms, ' milliseconds') AS INTERVAL) THEN coalesce(\"Compressor 1 and 2\", LAG(\"Compressor 1 and 2\") OVER (ORDER BY time)) WHEN time < CAST($__fromTime AS TIMESTAMP) THEN coalesce(\"Compressor 1 and 2\", LEAD(\"Compressor 1 and 2\") OVER (ORDER BY time)) ELSE \"Compressor 1 and 2\" END AS \"Compressor 1 and 2\"\n  FROM j\n)\nSELECT time, \"Compressor 1 and 2\" FROM k\nUNION ALL\nSELECT CAST($__toTime AS TIMESTAMP) AS time, last_value(\"Compressor 1 and 2\" ORDER BY time) AS \"Compressor 1 and 2\" FROM k\nORDER BY 1"
                       }
                     },
                     "refId": "A",
@@ -131,7 +131,9 @@
                   }
                 }
               ],
-              "queryOptions": {}
+              "queryOptions": {
+                "interval": "1m"
+              }
             }
           },
           "vizConfig": {
@@ -210,7 +212,8 @@
                 "overrides": []
               }
             }
-          }
+          },
+          "description": "Power tag 355Q01 in distribution panel 10P0-3: the feed of AC compressors 1 and 2 together. The Termodinamica controller's own per-compressor and seawater pump values have been empty since 3 Jul 2026. A break in the line: no value received in that interval. A break in a line: no value received in that interval."
         }
       },
       "panel-3": {
@@ -237,7 +240,7 @@
                         "format": 1,
                         "pluginVersion": "2.1.4",
                         "queryType": "table",
-                        "rawSql": "SELECT\n  watt_ac_compressor_1   AS watt_compressor_1,\n  watt_ac_compressor_2   AS watt_compressor_2,\n  watt_sea_water_pump    AS watt_sea_water_pump,\n  watt_ac_compressor_1 +\n  watt_ac_compressor_2 +\n  watt_sea_water_pump    AS watt_total,\n  to_unixtime(now()) - to_unixtime(timestamp) AS \"Updated\"\nFROM public.termodinamica__ac_misc\nWHERE timestamp > now() - INTERVAL '$live_window'\nORDER BY timestamp DESC\nLIMIT 1"
+                        "rawSql": "SELECT active_power_total AS \"Compressor 1 and 2\",\n  to_unixtime(now()) - to_unixtime(timestamp) AS \"Updated\"\nFROM public.power_tags\nWHERE component = '355Q01' AND timestamp > now() - INTERVAL '$live_window'\nORDER BY timestamp DESC\nLIMIT 1"
                       }
                     },
                     "refId": "A",
@@ -296,11 +299,7 @@
                     "steps": [
                       {
                         "value": 0,
-                        "color": "green"
-                      },
-                      {
-                        "value": 80,
-                        "color": "red"
+                        "color": "text"
                       }
                     ]
                   },
@@ -378,7 +377,7 @@
               }
             }
           },
-          "description": "The latest value within the live window ($live_window), independent of the selected time range; empty when nothing was published in that window. Updated: seconds since the latest message.",
+          "description": "Power tag 355Q01 in distribution panel 10P0-3: the feed of AC compressors 1 and 2 together. The Termodinamica controller's own per-compressor and seawater pump values have been empty since 3 Jul 2026. The latest value within the live window ($live_window), independent of the selected time range; empty when nothing was published in that window. Updated: seconds since the latest message.",
           "id": 3
         }
       },
@@ -418,7 +417,7 @@
                         },
                         "pluginVersion": "2.1.4",
                         "queryType": "table",
-                        "rawSql": "SELECT\r\n  timestamp                      AS time,\r\n  room                           AS room,\r\n  CASE\r\n    WHEN ${hide_invalid} = FALSE OR air_temperature_in > 0\r\n    THEN air_temperature_in\r\n    ELSE NULL\r\n  END                            AS temperature\r\nFROM public.termodinamica__ac\r\nWHERE $__timeFilter(timestamp)\r\nORDER BY room"
+                        "rawSql": "WITH g AS (\n  SELECT unnest(generate_series(date_bin('$__interval', CAST($__fromTime AS TIMESTAMP), TIMESTAMP '1970-01-01'), CAST($__toTime AS TIMESTAMP), CAST(concat($__interval_ms, ' milliseconds') AS INTERVAL))) AS time\n),\nq AS (\nSELECT date_bin('$__interval', timestamp, TIMESTAMP '1970-01-01') AS time,\n  room AS room,\n  avg(CASE WHEN abs(air_temperature_in - 39.99) < 0.005 THEN NULL ELSE air_temperature_in END) AS temperature\nFROM public.termodinamica__ac\nWHERE $__timeFilter(timestamp) AND room IS NOT NULL\nGROUP BY 1, 2\n),\ns AS (\n  SELECT DISTINCT room FROM q\n),\nj AS (\n  SELECT g.time, s.room, q.temperature FROM g CROSS JOIN s\n  LEFT JOIN q ON q.time = g.time AND q.room = s.room\n),\nk AS (\n  SELECT time, room,\n  CASE WHEN time > CAST($__toTime AS TIMESTAMP) - CAST(concat($__interval_ms, ' milliseconds') AS INTERVAL) THEN coalesce(temperature, LAG(temperature) OVER (PARTITION BY room ORDER BY time)) WHEN time < CAST($__fromTime AS TIMESTAMP) THEN coalesce(temperature, LEAD(temperature) OVER (PARTITION BY room ORDER BY time)) ELSE temperature END AS temperature\n  FROM j\n)\nSELECT time, room, temperature FROM k\nUNION ALL\nSELECT CAST($__toTime AS TIMESTAMP) AS time, room, last_value(temperature ORDER BY time) AS temperature FROM k GROUP BY room\nORDER BY 2, 1"
                       }
                     },
                     "refId": "A",
@@ -457,7 +456,9 @@
                   }
                 }
               ],
-              "queryOptions": {}
+              "queryOptions": {
+                "interval": "1m"
+              }
             }
           },
           "vizConfig": {
@@ -542,7 +543,8 @@
                 "overrides": []
               }
             }
-          }
+          },
+          "description": "39.99 °C is the controller's no-reading value and is left out. Units without a room are left out. A break in a line: no value received in that interval."
         }
       },
       "panel-5": {
@@ -581,7 +583,7 @@
                         },
                         "pluginVersion": "2.1.4",
                         "queryType": "table",
-                        "rawSql": "SELECT\r\n  timestamp                            AS time,\r\n  room                                 AS room,\r\n  CASE\r\n    WHEN ${hide_invalid} = FALSE OR setpoint_room_temperature > 0\r\n    THEN setpoint_room_temperature\r\n    ELSE NULL\r\n  END                                  AS temperature\r\nFROM public.termodinamica__ac\r\nWHERE $__timeFilter(timestamp)\r\nORDER BY room"
+                        "rawSql": "WITH g AS (\n  SELECT unnest(generate_series(date_bin('$__interval', CAST($__fromTime AS TIMESTAMP), TIMESTAMP '1970-01-01'), CAST($__toTime AS TIMESTAMP), CAST(concat($__interval_ms, ' milliseconds') AS INTERVAL))) AS time\n),\nq AS (\nSELECT date_bin('$__interval', timestamp, TIMESTAMP '1970-01-01') AS time,\n  room AS room,\n  avg(nullif(setpoint_room_temperature, 0)) AS temperature\nFROM public.termodinamica__ac\nWHERE $__timeFilter(timestamp) AND room IS NOT NULL\nGROUP BY 1, 2\n),\ns AS (\n  SELECT DISTINCT room FROM q\n),\nj AS (\n  SELECT g.time, s.room, q.temperature FROM g CROSS JOIN s\n  LEFT JOIN q ON q.time = g.time AND q.room = s.room\n),\nk AS (\n  SELECT time, room,\n  CASE WHEN time > CAST($__toTime AS TIMESTAMP) - CAST(concat($__interval_ms, ' milliseconds') AS INTERVAL) THEN coalesce(temperature, LAG(temperature) OVER (PARTITION BY room ORDER BY time)) WHEN time < CAST($__fromTime AS TIMESTAMP) THEN coalesce(temperature, LEAD(temperature) OVER (PARTITION BY room ORDER BY time)) ELSE temperature END AS temperature\n  FROM j\n)\nSELECT time, room, temperature FROM k\nUNION ALL\nSELECT CAST($__toTime AS TIMESTAMP) AS time, room, last_value(temperature ORDER BY time) AS temperature FROM k GROUP BY room\nORDER BY 2, 1"
                       }
                     },
                     "refId": "A",
@@ -618,7 +620,9 @@
                   }
                 }
               ],
-              "queryOptions": {}
+              "queryOptions": {
+                "interval": "1m"
+              }
             }
           },
           "vizConfig": {
@@ -692,7 +696,8 @@
                 "overrides": []
               }
             }
-          }
+          },
+          "description": "0 means no sensor and is left out. Units without a room are left out. A break in a line: no value received in that interval."
         }
       },
       "panel-6": {
@@ -731,7 +736,7 @@
                         },
                         "pluginVersion": "2.1.4",
                         "queryType": "table",
-                        "rawSql": "SELECT\r\n  timestamp            AS time,\r\n  room                 AS room,\r\n  CASE\r\n    WHEN ${hide_invalid} = FALSE OR humidity > 0\r\n    THEN humidity\r\n    ELSE NULL\r\n  END                  AS humidity\r\nFROM public.termodinamica__ac\r\nWHERE $__timeFilter(timestamp)\r\nORDER BY room"
+                        "rawSql": "WITH g AS (\n  SELECT unnest(generate_series(date_bin('$__interval', CAST($__fromTime AS TIMESTAMP), TIMESTAMP '1970-01-01'), CAST($__toTime AS TIMESTAMP), CAST(concat($__interval_ms, ' milliseconds') AS INTERVAL))) AS time\n),\nq AS (\nSELECT date_bin('$__interval', timestamp, TIMESTAMP '1970-01-01') AS time,\n  room AS room,\n  avg(nullif(humidity, 0)) AS humidity\nFROM public.termodinamica__ac\nWHERE $__timeFilter(timestamp) AND room IS NOT NULL\nGROUP BY 1, 2\n),\ns AS (\n  SELECT DISTINCT room FROM q\n),\nj AS (\n  SELECT g.time, s.room, q.humidity FROM g CROSS JOIN s\n  LEFT JOIN q ON q.time = g.time AND q.room = s.room\n),\nk AS (\n  SELECT time, room,\n  CASE WHEN time > CAST($__toTime AS TIMESTAMP) - CAST(concat($__interval_ms, ' milliseconds') AS INTERVAL) THEN coalesce(humidity, LAG(humidity) OVER (PARTITION BY room ORDER BY time)) WHEN time < CAST($__fromTime AS TIMESTAMP) THEN coalesce(humidity, LEAD(humidity) OVER (PARTITION BY room ORDER BY time)) ELSE humidity END AS humidity\n  FROM j\n)\nSELECT time, room, humidity FROM k\nUNION ALL\nSELECT CAST($__toTime AS TIMESTAMP) AS time, room, last_value(humidity ORDER BY time) AS humidity FROM k GROUP BY room\nORDER BY 2, 1"
                       }
                     },
                     "refId": "A",
@@ -767,7 +772,9 @@
                   }
                 }
               ],
-              "queryOptions": {}
+              "queryOptions": {
+                "interval": "1m"
+              }
             }
           },
           "vizConfig": {
@@ -845,7 +852,8 @@
                 "overrides": []
               }
             }
-          }
+          },
+          "description": "0 means no sensor and is left out. Units without a room are left out. A break in a line: no value received in that interval."
         }
       },
       "panel-7": {
@@ -872,7 +880,7 @@
                         "format": 1,
                         "pluginVersion": "2.1.4",
                         "queryType": "table",
-                        "rawSql": "SELECT DISTINCT ON (room)\n  room        AS room,\n  power         AS on_off,\n  heater_power  AS heater_on_off,\n  fan_speed   AS fan_speed,\n  setpoint_room_temperature     AS temperature_setpoint,\n  air_temperature_in      AS temperature,\n  humidity,\n  status      AS status,\n  to_unixtime(now()) - to_unixtime(timestamp) AS \"Updated\"\nFROM public.termodinamica__ac\nWHERE timestamp > now() - INTERVAL '$live_window' AND room IS NOT NULL\nORDER BY room, timestamp DESC"
+                        "rawSql": "SELECT DISTINCT ON (room)\n  room        AS room,\n  power         AS on_off,\n  heater_power  AS heater_on_off,\n  fan_speed   AS fan_speed,\n  setpoint_room_temperature AS temperature_setpoint,\n  CASE WHEN abs(air_temperature_in - 39.99) < 0.005 THEN NULL ELSE air_temperature_in END AS temperature,\n  humidity,\n  status      AS status,\n  to_unixtime(now()) - to_unixtime(timestamp) AS \"Updated\"\nFROM public.termodinamica__ac\nWHERE timestamp > now() - INTERVAL '$live_window' AND room IS NOT NULL\nORDER BY room, timestamp DESC"
                       }
                     },
                     "refId": "A",
@@ -1134,12 +1142,35 @@
                         "value": 110
                       }
                     ]
+                  },
+                  {
+                    "matcher": {
+                      "id": "byRegexp",
+                      "options": "/^(Temperature setpoint|Humidity)$/"
+                    },
+                    "properties": [
+                      {
+                        "id": "mappings",
+                        "value": [
+                          {
+                            "type": "value",
+                            "options": {
+                              "0": {
+                                "index": 0,
+                                "text": "No sensor",
+                                "color": "#646464"
+                              }
+                            }
+                          }
+                        ]
+                      }
+                    ]
                   }
                 ]
               }
             }
           },
-          "description": "The latest value within the live window ($live_window), independent of the selected time range; empty when nothing was published in that window. Updated: seconds since the latest message. Lists the rooms that published in the live window.",
+          "description": "The latest value within the live window ($live_window), independent of the selected time range; empty when nothing was published in that window. Updated: seconds since the latest message. Lists the rooms that published in the live window. Temperature: 39.99 °C (no reading) is left out. Setpoint and humidity: 0 means no sensor.",
           "id": 7
         }
       }
@@ -1397,19 +1428,6 @@
           "hide": "dontHide",
           "skipUrlSync": false,
           "allowCustomValue": true
-        }
-      },
-      {
-        "kind": "SwitchVariable",
-        "spec": {
-          "name": "hide_invalid",
-          "current": "true",
-          "enabledValue": "true",
-          "disabledValue": "false",
-          "label": "Hide invalid values",
-          "hide": "dontHide",
-          "skipUrlSync": false,
-          "description": "Hide invalid sensor values from the graphs (to improve scaling)"
         }
       },
       {

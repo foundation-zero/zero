@@ -23,6 +23,17 @@ _DATA_TYPES = {
     "DateTime": "TIMESTAMP",
 }
 
+# Yard tags the workbook gets wrong, by Marpower tag: (as in the workbook, as on board).
+# Each applies only while the workbook still holds the wrong tag.
+_YARD_TAG_CORRECTIONS = {
+    "COLDWATER_CAPTAINS_CABIN_FLOW": ("25001007_12", "25001037_12"),
+    "COLDWATER_CREW_CABIN_PS_MID_FLOW": ("25001007_6", "25001037_6"),
+    "COLDWATER_CREW_CABIN_SB_FWD_FLOW": ("25001007_4", "25001037_4"),
+    "HOTWATER_CREW_CABIN_SB_AFT_FLOW": ("25001007_11", "25001037_11"),
+    "HOTWATER_CREW_CABIN_SB_MID_FLOW": ("25001007_9", "25001037_9"),
+    "GreyWaterFwd_Volume": ("34001025-03", "34001025-04"),
+}
+
 
 class MarpowerReader(ReaderBase):
     def __init__(self):
@@ -64,8 +75,18 @@ class MarpowerReader(ReaderBase):
             raise ValueError(
                 f"Missing target types in _DATA_TYPES mapping: {missing_target_types}"
             )
-        typed_df = filter_df.with_columns(
-            pl.col("target_type").replace_strict(_DATA_TYPES).alias("data_type")
+        yard_tag = pl.col("yard_tag").cast(pl.String)
+        for tag, (wrong, right) in _YARD_TAG_CORRECTIONS.items():
+            yard_tag = (
+                pl.when((pl.col("tag") == tag) & (pl.col("yard_tag") == wrong))
+                .then(pl.lit(right))
+                .otherwise(yard_tag)
+            )
+        typed_df = (
+            filter_df.with_columns(
+                pl.col("target_type").replace_strict(_DATA_TYPES).alias("data_type"),
+                yard_tag=yard_tag,
+            )
         ).with_columns(tag=pl.col("tag").str.replace_all(r"-|\.", "_"))
         return typed_df.select(
             [
