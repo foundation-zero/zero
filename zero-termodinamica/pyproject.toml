@@ -16,7 +16,7 @@ dynamic = ["version"]
 dev = [
     "ruff>=0.17.2,<0.18",
     "pyrefly~=1.5",
-    "fastexcel>=0.21,<0.22",
+    "fastexcel>=0.22,<0.23",
     "polars>=2.0.0,<3",
     "pymodbus-repl",
     "pymodbus>=3.13.1,<4",
