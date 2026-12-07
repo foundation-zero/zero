@@ -13,6 +13,8 @@ import {
   sourceRows,
   spreadLabels,
   summarise,
+  timelinePaths,
+  timelineWindow,
 } from "./thermal-flows.utils";
 
 const scenario = (flows: Scenario["flows"], electricity: Scenario["electricity"] = {}) =>
@@ -59,6 +61,7 @@ describe("summarise", () => {
     expect(s.wasteHeatUsage).toBeCloseTo(10 / 20);
     // 2 kW of the 10 kW captured goes to sea, and 2 kW leaves through the thrusters.
     expect(s.wasteHeatCapture).toBeCloseTo(8 / 12);
+    expect(s.wasteHeatLost).toBe(4);
     expect(s.balanceGap).toBe(7);
   });
 });
@@ -188,5 +191,53 @@ describe("spreadLabels", () => {
   it("keeps labels apart and inside the bounds", () => {
     expect(spreadLabels([10, 12, 14, 95], 10, 0, 100)).toEqual([10, 20, 30, 95]);
     expect(spreadLabels([90, 95, 99], 10, 0, 100)).toEqual([80, 90, 100]);
+  });
+});
+
+describe("timelineWindow", () => {
+  it("shows the last 24 hours up to now, with the cursor at now, when live", () => {
+    expect(timelineWindow("live", 13)).toEqual({
+      from: -11,
+      to: 13,
+      dataUntil: 13,
+      cursor: 13,
+      ticks: [-6, 0, 6, 12].map((at) => ({ at, label: "clock" })),
+    });
+  });
+
+  it("shows the whole of today with data until now", () => {
+    const window = timelineWindow("today", 13);
+
+    expect([window.from, window.to, window.dataUntil, window.cursor]).toEqual([0, 24, 13, 13]);
+    expect(window.ticks.map(({ at }) => at)).toEqual([0, 6, 12, 18, 24]);
+  });
+
+  it("has no cursor for the averaged ranges and ends them at now", () => {
+    const day = timelineWindow("day", 13);
+    const week = timelineWindow("week", 13);
+
+    expect(day.cursor).toBeUndefined();
+    expect(day.ticks[day.ticks.length - 1]).toEqual({ at: 13, label: "now" });
+    expect(week.from).toBe(13 - 168);
+    expect(week.ticks.filter(({ label }) => label === "day").map(({ at }) => at)).toEqual([
+      -144, -120, -96, -72, -48, -24, 0,
+    ]);
+  });
+});
+
+describe("timelinePaths", () => {
+  it("closes the area under the last point, so a partial day stops at now", () => {
+    const { line, area } = timelinePaths(
+      [
+        { x: 0, value: 0 },
+        { x: 0.5, value: 10 },
+      ],
+      100,
+      20,
+      10,
+    );
+
+    expect(line).toBe("M0.0 20.0L50.0 0.0");
+    expect(area).toBe("M0.0 20.0L50.0 0.0L50.0 20L0.0 20Z");
   });
 });

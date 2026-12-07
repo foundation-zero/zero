@@ -22,6 +22,9 @@ import {
   Segment,
   SourceRow,
   Tile,
+  TimelineTick,
+  TimelineWindow,
+  TimeRange,
 } from "./thermal-flows.types";
 
 const BUFFERS = ["pcm", "dhw"] as const;
@@ -82,6 +85,7 @@ export function summarise({ flows, electricity }: Scenario): FlowSummary {
     deliveredCop: kWe ? use / kWe : 0,
     wasteHeatUsage: capture / (capture + generation + loss || 1),
     wasteHeatCapture: gross ? (capture - captureToLoss) / gross : 0,
+    wasteHeatLost: captureToLoss + lostViaAssets,
     balanceGap: Math.ceil((unmeasured / (heatIn + fromStorage || 1)) * 100),
   };
 }
@@ -404,19 +408,49 @@ export function sliceTreemap(groups: Segment[], parts: Segment[], width: number,
   });
 }
 
-/** Area and line paths of a replay series over `hours`, scaled to `max` kW. */
-export function replayPaths(
-  values: number[],
+const CLOCK_STEP = 6;
+
+/** What the timeline shows for a time range: the hours, the ticks and where the cursor sits. */
+export function timelineWindow(range: TimeRange, now: number): TimelineWindow {
+  const span = range === "week" ? 168 : 24;
+  const from = range === "today" ? 0 : now - span;
+  const to = range === "today" ? 24 : now;
+  const step = range === "week" ? 24 : CLOCK_STEP;
+  const ticks: TimelineTick[] = [];
+  for (let at = Math.ceil(from / step) * step; at <= to; at += step) {
+    // Ticks hugging the window's open edges would collide with its first or last label.
+    if (range === "today" || (at > from && at < to)) {
+      ticks.push({ at, label: range === "week" ? "day" : "clock" });
+    }
+  }
+  if (range === "day" || range === "week") {
+    ticks.push({ at: now, label: "now" });
+  }
+  const live = range === "live" || range === "today";
+  return { from, to, dataUntil: Math.min(now, to), cursor: live ? now : undefined, ticks };
+}
+
+/** Heat in and delivered at an hour from today 00:00, from the scenario's daily or weekly profile. */
+export function profileAt({ period, replay }: Scenario, hour: number, now: number) {
+  return period === "week" ? replay(168 - (now - hour)) : replay(((hour % 24) + 24) % 24);
+}
+
+/** Area and line paths through `points` (x in [0, 1], value in kW), scaled to `max` kW. */
+export function timelinePaths(
+  points: { x: number; value: number }[],
   width: number,
   height: number,
   max: number,
 ): { line: string; area: string } {
-  const step = width / Math.max(1, values.length - 1);
-  const points = values.map(
-    (v, i) => `${(i * step).toFixed(1)} ${(height - (Math.min(v, max) / max) * height).toFixed(1)}`,
-  );
-  const line = `M${points.join("L")}`;
-  return { line, area: `${line}L${width} ${height}L0 ${height}Z` };
+  if (!points.length) {
+    return { line: "", area: "" };
+  }
+  const xy = points.map(({ x, value }) => [
+    (x * width).toFixed(1),
+    (height - (Math.min(value, max) / max) * height).toFixed(1),
+  ]);
+  const line = `M${xy.map(([x, y]) => `${x} ${y}`).join("L")}`;
+  return { line, area: `${line}L${xy[xy.length - 1][0]} ${height}L${xy[0][0]} ${height}Z` };
 }
 
 export const isOutput = (role: FlowRole) => OUTPUT_ROLES.includes(role);

@@ -49,6 +49,8 @@ export type Flow = {
 export type BufferState = {
   storedKWh: number;
   capacityKWh: number;
+  /** Share of the tanks filled with water, for the hot water tanks. */
+  waterLevel?: number;
 };
 
 export type ScenarioId = "lastWeek" | "sailing" | "sunnyAnchor" | "coldShore";
@@ -85,6 +87,8 @@ export type FlowSummary = {
   wasteHeatUsage: number;
   /** Share of the heat the capture assets give off that the system keeps. */
   wasteHeatCapture: number;
+  /** Heat the capture assets give off that goes to sea instead. */
+  wasteHeatLost: number;
   /** Unmeasured heat as a share of everything that comes in, rounded up to a whole percent. */
   balanceGap: number;
 };
@@ -142,3 +146,21 @@ export type Arc = Segment & { path: string; ring: number };
 export type Tile = Segment & { x: number; y: number; width: number; height: number };
 
 export type ExploreFlow = "in" | "out" | "both";
+
+export type TimeRange = "live" | "today" | "day" | "week";
+
+export type TimelineTick = { at: number; label: "clock" | "day" | "now" };
+
+/** The stretch of time the timeline shows, in hours from today 00:00. */
+export type TimelineWindow = {
+  from: number;
+  to: number;
+  /** Data stops here: nothing is known about the rest of today yet. */
+  dataUntil: number;
+  /** The moment the page shows; absent when the page shows an average over the window. */
+  cursor?: number;
+  ticks: TimelineTick[];
+};
+
+/** What a chart tooltip says, and where on screen the pointer entered the mark. */
+export type ChartTip = { key: string; title: string; detail?: string; x: number; y: number };

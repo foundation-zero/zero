@@ -224,3 +224,17 @@ Every configuration balances to 0.0 kW. Finding: in the real data many sources a
 ## Prototype
 
 Route `/thrs/thermal-flows`, first main tab. Code in `components/thermal-flows/`; every KPI, the Sankey, the sunburst and the treemap derive from one flow model per configuration (`SCENARIOS`), with the data toggle in the header. KPIs are recomputed from the flows, so some differ slightly from the Figma numbers (sailing waste heat capture 83.9 % instead of 86.2 %). Sources below 3 % of heat in fold into one "Other" node per role. Not yet wired to Greptime: the history resolvers in `thrs-api` live on `feature/thrs-monitoring`. Time range and replay are visual only.
+
+## Prototype at B11
+
+The prototype matches Figma frame B11 (12796:2311). These are the code pieces behind each part of the design:
+
+- **Sub header**: sticky under the navigation, with a shadow once the page scrolls under it. The view toggle is on the left; the time range and data source are on the right. The page has no title.
+- **Hero**: five equal cards (`BalanceHero`). The waste heat card shows Share and Recovered as half-circle gauges (`HeroGauge`). The water tanks show a water level bar next to the heat bar (`BufferState.waterLevel`). Formulas and caveats sit in info hovers (`InfoHint`).
+- **Heat flows card**:
+  - Bands are SVG linear gradients from the source role colour to the target role colour (stops at 8 % and 92 %).
+  - The legend includes Stored.
+  - The balance chip has no outline.
+  - In the asset view, clicking a node opens `NodeDetails`, the grouped asset modal: heat, electrical input, COP, flows in and out, and a link to the mimic.
+- **Tooltips**: chart hovers use the design-system tooltip (`ChartTooltip`), not the SVG `<title>`.
+- **Timeline** (`FlowTimeline`): follows the time range picked in the sub header (`timelineWindow`). Live and Today show a cursor at now; in Today the cursor can be dragged back to earlier today. 24 h and 7 d average over the whole range and show no cursor. The scenarios are a moment at 13:00 (`NOW_HOUR`).

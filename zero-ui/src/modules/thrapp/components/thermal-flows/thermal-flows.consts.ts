@@ -5,6 +5,7 @@ import {
   FlowRole,
   Scenario,
   ScenarioId,
+  TimeRange,
 } from "./thermal-flows.types";
 
 export const FLOW_NODES: FlowNodeDefinition[] = [
@@ -77,7 +78,10 @@ export const EXPLORE_FORMS = ["both", "sunburst", "treemap"] as const;
 
 export const VIEWS = ["asset", "module"] as const;
 
-export const TIME_RANGES = ["live", "today", "day", "week"] as const;
+export const TIME_RANGES: TimeRange[] = ["live", "today", "day", "week"];
+
+/** The fixed configurations are a moment at 13:00 today; the timeline ends there. */
+export const NOW_HOUR = 13;
 
 const daylight = (hour: number) => Math.max(0, Math.sin((Math.PI * (hour - 6.5)) / 13));
 
@@ -100,7 +104,10 @@ export const SCENARIOS: Record<ScenarioId, Scenario> = {
     ],
     // The PCM elements are not metered yet; their input is estimated from their heat at COP 1.
     electricity: { pcmElements: 20.3, dc: 0.18, shorePower: 0.21, hvac: 0.81 },
-    buffers: { pcm: { storedKWh: 21, capacityKWh: 42 }, dhw: { storedKWh: 30, capacityKWh: 48 } },
+    buffers: {
+      pcm: { storedKWh: 21, capacityKWh: 42 },
+      dhw: { storedKWh: 30, capacityKWh: 48, waterLevel: 0.92 },
+    },
     replay: (hour) => {
       const day = Math.sin((2 * Math.PI * (hour - 6)) / 24);
       const dip = Math.floor(hour / 24) % 3 === 1 ? -3 : 0;
@@ -131,7 +138,10 @@ export const SCENARIOS: Record<ScenarioId, Scenario> = {
       { source: "adsorption", target: "loss", kW: 2.4 },
     ],
     electricity: { pvt: 0.45, dc: 0.3, thrusters: 0.35, drives: 0.4, hvac: 1 },
-    buffers: { pcm: { storedKWh: 30, capacityKWh: 42 }, dhw: { storedKWh: 38, capacityKWh: 48 } },
+    buffers: {
+      pcm: { storedKWh: 30, capacityKWh: 42 },
+      dhw: { storedKWh: 38, capacityKWh: 48, waterLevel: 0.88 },
+    },
     replay: (hour) => {
       const underway = hour > 8 && hour < 18 ? 1 : 0;
       return {
@@ -158,7 +168,10 @@ export const SCENARIOS: Record<ScenarioId, Scenario> = {
       { source: "adsorption", target: "loss", kW: 3.2 },
     ],
     electricity: { pvt: 0.99, dc: 0.26, hvac: 1.53 },
-    buffers: { pcm: { storedKWh: 26, capacityKWh: 42 }, dhw: { storedKWh: 34, capacityKWh: 48 } },
+    buffers: {
+      pcm: { storedKWh: 26, capacityKWh: 42 },
+      dhw: { storedKWh: 34, capacityKWh: 48, waterLevel: 0.96 },
+    },
     replay: (hour) => {
       const showers = (hour > 6 && hour < 9 ? 5 : 0) + (hour > 18 && hour < 21 ? 4 : 0);
       return { heatIn: 3 + 29 * daylight(hour), delivered: 3 + 11 * daylight(hour) + showers };
@@ -189,7 +202,10 @@ export const SCENARIOS: Record<ScenarioId, Scenario> = {
       heatPump: 2.7,
       pcmElements: 4.1,
     },
-    buffers: { pcm: { storedKWh: 14, capacityKWh: 42 }, dhw: { storedKWh: 27, capacityKWh: 48 } },
+    buffers: {
+      pcm: { storedKWh: 14, capacityKWh: 42 },
+      dhw: { storedKWh: 27, capacityKWh: 48, waterLevel: 0.9 },
+    },
     replay: (hour) => {
       const peaks = (hour > 6 && hour < 9 ? 7 : 0) + (hour > 17 && hour < 21 ? 8 : 0);
       return { heatIn: 16 + 2 * Math.sin((2 * Math.PI * hour) / 24), delivered: 15 + peaks };

@@ -4,6 +4,7 @@ import { tScoped } from "@/modules/common/lib/utils";
 import { useElementSize } from "@vueuse/core";
 import { sumBy } from "lodash";
 import { computed, ref, useTemplateRef } from "vue";
+import ChartTooltip from "./ChartTooltip.vue";
 import JoinedToggle from "./JoinedToggle.vue";
 import {
   EXPLORE_FLOWS,
@@ -12,7 +13,7 @@ import {
   SUNBURST_SIZE,
   TREEMAP_SIZE,
 } from "./thermal-flows.consts";
-import { ExploreFlow, FlowNodeId, Scenario, Segment } from "./thermal-flows.types";
+import { Arc, ChartTip, ExploreFlow, FlowNodeId, Scenario, Segment } from "./thermal-flows.types";
 import { heatInSegments, heatOutSegments, ringArcs, sliceTreemap } from "./thermal-flows.utils";
 
 const props = defineProps<{ scenario: Scenario }>();
@@ -24,6 +25,7 @@ const t = tScoped("thrapp.views.thermalFlows");
 const flow = ref<ExploreFlow>("both");
 const form = ref<(typeof EXPLORE_FORMS)[number]>("both");
 const selected = ref<string>();
+const tip = ref<ChartTip>();
 
 const RADII: [number, number][] = [
   [72, 108],
@@ -48,15 +50,16 @@ const totalIn = computed(() => sumBy(heatIn.value[0], "kW"));
 const totalOut = computed(() => sumBy(heatOut.value[0], "kW"));
 
 const arcs = computed(() => {
+  const sideOf = (side: "in" | "out") => (arc: Arc) => ({ ...arc, side });
   if (flow.value === "in") {
-    return ringArcs(heatIn.value, -Math.PI / 2, 2 * Math.PI, RADII);
+    return ringArcs(heatIn.value, -Math.PI / 2, 2 * Math.PI, RADII).map(sideOf("in"));
   }
   if (flow.value === "out") {
-    return ringArcs(heatOut.value, -Math.PI / 2, 2 * Math.PI, RADII);
+    return ringArcs(heatOut.value, -Math.PI / 2, 2 * Math.PI, RADII).map(sideOf("out"));
   }
   return [
-    ...ringArcs(heatIn.value, Math.PI, Math.PI, RADII),
-    ...ringArcs(heatOut.value, 0, Math.PI, RADII),
+    ...ringArcs(heatIn.value, Math.PI, Math.PI, RADII).map(sideOf("in")),
+    ...ringArcs(heatOut.value, 0, Math.PI, RADII).map(sideOf("out")),
   ].map((arc, i) => ({ ...arc, key: `${i}-${arc.key}` }));
 });
 
@@ -103,6 +106,28 @@ const labelOf = ({ label }: Segment) =>
 
 const kW = (value: number) => t("kW", { value: value.toFixed(1) });
 
+const showTip = (segment: Segment, side: "in" | "out", event: MouseEvent) => {
+  const total = side === "in" ? totalIn.value : totalOut.value;
+  tip.value = {
+    key: `${side}-${segment.key}`,
+    title: labelOf(segment),
+    detail: t("explore.tip", {
+      value: kW(segment.kW),
+      share: Math.round((segment.kW / (total || 1)) * 100).toString(),
+      side: t(side === "in" ? "explore.heatIn" : "explore.heatOut").toLowerCase(),
+    }),
+    x: event.clientX,
+    y: event.clientY,
+  };
+};
+
+// The groups of each side shown, for the legend above the treemap.
+const treemapGroups = computed(() =>
+  treemaps.value.flatMap(({ side }) =>
+    (side === "in" ? heatIn : heatOut).value[0].map((group) => ({ side, group })),
+  ),
+);
+
 const select = (segment: Segment & { key: string }) => {
   const same = selected.value === segment.key;
   selected.value = same ? undefined : segment.key;
@@ -119,12 +144,9 @@ const dim = ({ nodes }: Segment) =>
 </script>
 
 <template>
-  <section class="rounded-xl border border-border-subtle bg-card p-5">
-    <header class="flex flex-wrap items-end justify-between gap-3">
-      <div>
-        <div class="text-xs text-muted-foreground uppercase">{{ t("explore.eyebrow") }}</div>
-        <h2 class="font-headers text-2xl">{{ t("explore.title") }}</h2>
-      </div>
+  <section class="rounded-xl border border-border-subtle bg-card p-6">
+    <header class="flex flex-wrap items-center justify-between gap-3">
+      <h2 class="font-headers text-xl">{{ t("explore.title") }}</h2>
       <div class="flex flex-wrap gap-2">
         <JoinedToggle
           v-model="flow"
@@ -148,7 +170,7 @@ const dim = ({ nodes }: Segment) =>
           :viewBox="`${-SUNBURST_SIZE / 2} ${-SUNBURST_SIZE / 2} ${SUNBURST_SIZE} ${SUNBURST_SIZE}`"
           class="w-72 shrink-0"
           role="group"
-          :aria-label="t('explore.hint')"
+          :aria-label="t('explore.label')"
         >
           <path
             v-for="arc in arcs"
@@ -164,9 +186,9 @@ const dim = ({ nodes }: Segment) =>
             :aria-pressed="selected === arc.key"
             @click="select(arc)"
             @keydown.enter.space.prevent="select(arc)"
-          >
-            <title>{{ labelOf(arc) }} · {{ kW(arc.kW) }}</title>
-          </path>
+            @mouseenter="(event) => showTip(arc, arc.side, event)"
+            @mouseleave="tip = undefined"
+          />
           <line
             v-if="flow === 'both'"
             :x1="-RADII[1][1] - 6"
@@ -244,7 +266,6 @@ const dim = ({ nodes }: Segment) =>
               </div>
             </template>
           </div>
-          <p class="text-attention">{{ t("explore.hint") }}</p>
           <Button
             v-if="selected"
             variant="outline"
@@ -262,7 +283,19 @@ const dim = ({ nodes }: Segment) =>
         ref="treemapBox"
         class="min-w-0 flex-1"
       >
-        <p class="mb-2 text-xs text-muted-foreground">{{ t("explore.treemapNote") }}</p>
+        <div class="mb-2 flex flex-wrap justify-end gap-x-3 gap-y-1 text-xs text-muted-foreground">
+          <span
+            v-for="{ side, group } in treemapGroups"
+            :key="`${side}-${group.key}`"
+            class="flex items-center gap-1 tabular-nums"
+          >
+            <span
+              class="size-2 rounded-xs"
+              :style="{ background: ROLE_COLOR[group.role] }"
+            />
+            {{ labelOf(group) }} · {{ kW(group.kW) }}
+          </span>
+        </div>
         <div class="flex items-center gap-2">
           <template
             v-for="(map, i) in treemaps"
@@ -291,6 +324,8 @@ const dim = ({ nodes }: Segment) =>
                 :aria-pressed="selected === `${map.side}-${tile.key}`"
                 @click="select({ ...tile, key: `${map.side}-${tile.key}` })"
                 @keydown.enter.space.prevent="select({ ...tile, key: `${map.side}-${tile.key}` })"
+                @mouseenter="(event) => showTip(tile, map.side, event)"
+                @mouseleave="tip = undefined"
               >
                 <rect
                   :x="tile.x + TILE_GAP / 2"
@@ -302,7 +337,6 @@ const dim = ({ nodes }: Segment) =>
                   :fill-opacity="dim(tile) ? 0.2 : 0.85"
                   class="transition-[fill-opacity]"
                 />
-                <title>{{ labelOf(tile) }} · {{ kW(tile.kW) }}</title>
                 <template
                   v-if="
                     tile.width >= MIN_LABELLED_TILE.width && tile.height >= MIN_LABELLED_TILE.height
@@ -331,5 +365,7 @@ const dim = ({ nodes }: Segment) =>
         </div>
       </div>
     </div>
+
+    <ChartTooltip :tip="tip" />
   </section>
 </template>
