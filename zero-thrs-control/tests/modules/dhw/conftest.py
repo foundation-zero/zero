@@ -102,8 +102,8 @@ def control(parameters: DhwParameters, simulation: DhwSimulation) -> DhwControl:
 
 
 @fixture
-def alarms() -> DhwAlarms:
-    return DhwAlarms()
+def alarms(simulation: DhwSimulation) -> DhwAlarms:
+    return DhwAlarms(simulation.time)
 
 
 @fixture

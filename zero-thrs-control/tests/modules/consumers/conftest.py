@@ -89,8 +89,8 @@ def simulation(
 
 
 @fixture
-def alarms() -> ConsumersAlarms:
-    return ConsumersAlarms()
+def alarms(simulation: ConsumersSimulation) -> ConsumersAlarms:
+    return ConsumersAlarms(simulation.time)
 
 
 @fixture

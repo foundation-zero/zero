@@ -182,8 +182,8 @@ def control(simulation: DcSimulation) -> DcControl:
 
 
 @fixture
-def alarms() -> DcAlarms:
-    return DcAlarms()
+def alarms(simulation: DcSimulation) -> DcAlarms:
+    return DcAlarms(simulation.time)
 
 
 @fixture

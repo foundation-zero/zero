@@ -146,7 +146,9 @@ After adding, renaming or removing a Parameter or a controller:
 An alarm is a method on the module's `BaseAlarms` subclass, decorated with
 `@alarm(code, severity)`, taking the Sensor values, Control values and
 Controller state and returning a message or `None`. Codes are unique per
-module.
+module. An alarm that depends on time reads the module's clock through
+`self._time()`, never `datetime.now`, so it follows simulated time in
+simulations and tests.
 
 ## Tests
 

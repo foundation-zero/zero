@@ -328,7 +328,7 @@ class TestControlChannelsAutoclear:
             SimpleParameters,
             lambda _parameters, _time: mock.Mock(),
             SimpleControllerState,
-            mock.Mock,
+            lambda _time: mock.Mock(),
         )
         channels = ControlChannels(connector, settings, "testmodule", description)
 
@@ -380,7 +380,7 @@ class TestControlChannelsPublishQos:
             SimpleParameters,
             lambda _parameters, _time: mock.Mock(),
             SimpleControllerState,
-            mock.Mock,
+            lambda _time: mock.Mock(),
         )
 
         ControlChannels(connector, settings, "testmodule", description, **qos_kwargs)

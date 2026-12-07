@@ -118,8 +118,8 @@ def simulation(pcm_fmu: Fmu, simulation_inputs: PcmSimulationInputs) -> PcmSimul
 
 
 @fixture
-def alarms() -> PcmAlarms:
-    return PcmAlarms()
+def alarms(simulation: PcmSimulation) -> PcmAlarms:
+    return PcmAlarms(simulation.time)
 
 
 @fixture
