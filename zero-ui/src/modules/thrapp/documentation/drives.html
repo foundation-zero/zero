@@ -1,0 +1,296 @@
+<h1>Drives and shore power (DRIVES)</h1>
+<p class="lede">
+  Cools the shore power converters and the four propulsion drives on one water circuit, recovering
+  their heat into the DHW exchanger and rejecting the rest to seawater.
+</p>
+
+<h2>What it does</h2>
+<p>
+  One of two redundant pumps circulates water to two consumers: the four
+  <strong>shore power converters</strong> behind their supply and return switch valves, and the
+  <strong>propulsion drives</strong>, two per pod, each behind its own switch valve with one flow
+  control valve per pod. Both can be cooled at the same time. The pumps take turns: each start uses
+  the other pump.
+</p>
+<p>
+  The return passes the <strong>recovery mix valve</strong>, which a PID controller positions to
+  send water through the DHW exchanger while the temperature ahead of the exchanger is above the
+  recovery temperature, and past it below. The <strong>heat dump mix valve</strong>, also on a PID
+  controller, then sends water through the seawater cooler while the supply is above the maximum
+  supply temperature. While shore power is on, both use the shore power temperatures, also when a
+  pod gets flow; otherwise the propulsion temperatures.
+</p>
+<p>
+  Shore power is cooled while any converter reports itself online. With only shore power on, the
+  pump holds the total converter flow at <code>shorepower_flow_setpoint</code>; the converters
+  regulate their own flow, so below <code>shorepower_minimum_flow</code> the pump runs at its
+  minimum duty point.
+</p>
+<p>
+  Propulsion follows each pod's propeller mode on the PCS. A pod in Sailing gets its switch valves
+  opened without flow. A pod in Propulsion, Maneuvering or Regeneration gets flow: the pump starts
+  and the flow control valves balance <code>propulsion_drives_flow_setpoint</code> over each pod
+  that gets flow. A pod that leaves those modes keeps its flow, also while the other pod gets flow,
+  until every drive return is less than <code>cooldown_temperature_difference</code> above its
+  supply; then its switch valves close.
+</p>
+<p>
+  Each pod's propeller oil cooler (aft 50001012, forward 50001013) sits in its supply line, ahead of
+  the two drives and the pod's manual flow bypass, so it carries the drive flow plus the bypass
+  flow. That flow is not measured, and the control does not act on the oil coolers.
+</p>
+
+<h2>Modes</h2>
+<dl class="modes">
+  <dt>Shore power</dt>
+  <dd><span data-mode="Idle">Idle</span><span data-mode="Using">Recovery</span></dd>
+  <dt>Propulsion</dt>
+  <dd>
+    <span data-mode="Idle">Idle</span><span data-mode="Active">Standby</span>
+    <span data-mode="Using">Recovery</span><span data-mode="CoolingLow">Cooldown</span>
+  </dd>
+</dl>
+
+<h2>Operating states</h2>
+<figure class="diagram">
+  <pre class="mermaid">
+stateDiagram-v2
+  direction TB
+
+  state "Shore power" as shorepower {
+    direction TB
+
+    state "Idle" as shore_idle
+    shore_idle : <b>On entry</b>
+    shore_idle : • close the shore power switch valves
+
+    state "Recovery" as shore_recovery
+    shore_recovery : <b>On entry</b>
+    shore_recovery : • open the shore power switch valves
+    shore_recovery : • start the pump
+    shore_recovery : • pump to shorepower_flow_setpoint, unless propulsion is in Recovery or Cooldown
+
+    [*] --> shore_idle
+    shore_idle --> shore_recovery : a converter online
+    shore_recovery --> shore_idle : no converter online
+  }
+
+  state "Propulsion" as propulsion {
+    direction TB
+
+    state "Idle" as idle
+    idle : <b>On entry</b>
+    idle : • close the drive switch valves
+    idle : • stop the pump, unless shore power is in Recovery
+
+    state "Standby" as standby
+    standby : <b>On entry</b>
+    standby : • open the switch valves of each pod in Sailing
+    standby : • stop the pump, unless shore power is in Recovery
+
+    state "Recovery" as recovery
+    recovery : <b>On entry</b>
+    recovery : • open the switch valves of each pod that is on or warm
+    recovery : • start the pump
+    recovery : • balance the flow over the pods that get flow
+
+    state "Cooldown" as cooldown
+    cooldown : <b>On entry</b>
+    cooldown : • keep the warm pods' switch valves open
+    cooldown : • keep the pump running
+    cooldown : • balance the flow over the warm pods
+
+    [*] --> idle
+    idle --> recovery : a pod in Propulsion,<br/>Maneuvering or Regeneration
+    standby --> recovery : a pod in Propulsion,<br/>Maneuvering or Regeneration
+    cooldown --> recovery : a pod in Propulsion,<br/>Maneuvering or Regeneration
+    idle --> standby : a pod in Sailing
+    recovery --> cooldown : no pod in Propulsion,<br/>Maneuvering or Regeneration,<br/>and a pod warm
+    recovery --> standby : no pod getting flow,<br/>and a pod in Sailing
+    cooldown --> standby : no pod warm,<br/>and a pod in Sailing
+    recovery --> idle : every pod off,<br/>and no pod warm
+    cooldown --> idle : no pod warm,<br/>and every pod off
+    standby --> idle : every pod off
+  }
+
+  class shore_idle Idle
+  class shore_recovery Using
+  class idle Idle
+  class standby Active
+  class recovery Using
+  class cooldown CoolingLow
+</pre>
+  <figcaption>
+    Shore power and propulsion run side by side; both pods share the propulsion machine. A pod gets
+    flow in Propulsion, Maneuvering or Regeneration, and while it is warm after leaving them; it is
+    warm while any of its drive returns is
+    <code>cooldown_temperature_difference</code> or more above its supply.
+  </figcaption>
+</figure>
+
+<h2 id="tuning">Tuning</h2>
+
+<h3>Temperatures</h3>
+<table class="parameters">
+  <colgroup>
+    <col class="name" />
+    <col class="default" />
+    <col />
+  </colgroup>
+  <thead>
+    <tr>
+      <th>Parameter</th>
+      <th>Default</th>
+      <th>Meaning and tuning</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>shorepower_maximum_supply_temperature</code></td>
+      <td>55 °C</td>
+      <td>
+        Highest supply temperature while shore power is on, also while a pod gets flow; above it the
+        heat dump mix valve sends water through the seawater cooler. The P&amp;ID gives 35 °C for
+        the converter inlet; on board the converters have run on a supply up to about 50 °C. Raise
+        it to recover heat at a higher temperature; lower it to give the converters more margin. At
+        most 65 °C.
+      </td>
+    </tr>
+    <tr>
+      <td><code>shorepower_recovery_temperature</code></td>
+      <td>40 °C</td>
+      <td>
+        While shore power is on, the temperature ahead of the DHW exchanger above which the recovery
+        mix valve sends water through it. A starting point: raise it to deliver warmer water to the
+        DHW exchanger; lower it to recover heat sooner, at a lower temperature. Must be below
+        <code>shorepower_maximum_supply_temperature</code>.
+      </td>
+    </tr>
+    <tr>
+      <td><code>propulsion_maximum_supply_temperature</code></td>
+      <td>60 °C</td>
+      <td>
+        Highest supply temperature with only the pods on; above it the heat dump mix valve sends
+        water through the seawater cooler. The drives need their inlet below 65 °C, the upper limit.
+      </td>
+    </tr>
+    <tr>
+      <td><code>propulsion_recovery_temperature</code></td>
+      <td>50 °C</td>
+      <td>
+        With only the pods on, the temperature ahead of the DHW exchanger above which the recovery
+        mix valve sends water through it. A starting point, moved as
+        <code>shorepower_recovery_temperature</code>. Must be below
+        <code>propulsion_maximum_supply_temperature</code>.
+      </td>
+    </tr>
+    <tr>
+      <td><code>cooldown_temperature_difference</code></td>
+      <td>1 K</td>
+      <td>
+        A pod that leaves Propulsion, Maneuvering or Regeneration keeps its flow until every drive
+        return is less than this above its supply. Keep it above the sensor offsets (about 0.3 K);
+        raise it to end cooldown sooner.
+      </td>
+    </tr>
+  </tbody>
+</table>
+
+<h3>Flows</h3>
+<table class="parameters">
+  <colgroup>
+    <col class="name" />
+    <col class="default" />
+    <col />
+  </colgroup>
+  <thead>
+    <tr>
+      <th>Parameter</th>
+      <th>Default</th>
+      <th>Meaning and tuning</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>shorepower_flow_setpoint</code></td>
+      <td>20 l/min</td>
+      <td>
+        Total converter flow the pump holds with only shore power on: 5 l/min for each of the four
+        converters, from the P&amp;ID.
+      </td>
+    </tr>
+    <tr>
+      <td><code>shorepower_minimum_flow</code></td>
+      <td>1 l/min</td>
+      <td>
+        Shore power flow below which the pump runs at its minimum duty point, since the converters
+        have closed their valves. Set it below the flow the converters draw at low load.
+      </td>
+    </tr>
+    <tr>
+      <td><code>propulsion_drives_flow_setpoint</code></td>
+      <td>30 l/min</td>
+      <td>
+        Flow through the two drives of each pod that gets flow: 15 l/min per drive, from the
+        P&amp;ID.
+      </td>
+    </tr>
+  </tbody>
+</table>
+
+<h3>Controller gains</h3>
+<table class="parameters">
+  <colgroup>
+    <col class="name" />
+    <col class="default" />
+    <col />
+  </colgroup>
+  <thead>
+    <tr>
+      <th>Parameter</th>
+      <th>Default</th>
+      <th>Meaning and tuning</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>pump_tuning</code></td>
+      <td>0.01, 0.001, 0</td>
+      <td rowspan="5">
+        Proportional, integral and derivative gains for the PID controllers, tuned during
+        commissioning.
+      </td>
+    </tr>
+    <tr>
+      <td><code>recovery_mix_tuning</code></td>
+      <td>−0.1, −0.0005, 0</td>
+    </tr>
+    <tr>
+      <td><code>heat_dump_tuning</code></td>
+      <td>0.05, 0.01, 0</td>
+    </tr>
+    <tr>
+      <td><code>aft_flow_balance_tuning</code></td>
+      <td>0.01, 0.001, 0</td>
+    </tr>
+    <tr>
+      <td><code>fwd_flow_balance_tuning</code></td>
+      <td>0.01, 0.001, 0</td>
+    </tr>
+  </tbody>
+</table>
+<p class="constraints">
+  Each recovery temperature must be below its maximum supply temperature, or the module refuses the
+  settings.
+</p>
+
+<h2>Alarms</h2>
+<p>This module raises no alarms.</p>
+
+<p
+  class="version"
+  data-module="drives"
+  data-facts="b65ef43"
+>
+  Control version b65ef43 · 2026-12-07
+</p>
