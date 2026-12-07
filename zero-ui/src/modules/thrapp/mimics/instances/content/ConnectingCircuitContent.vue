@@ -58,7 +58,10 @@ const state = getComponentState();
         :field="custom.inverted ? 'temperatureSupply' : 'temperatureReturn'"
         temperature-label="out"
       />
-      <ValueListFlowItem :source="source" />
+      <ValueListFlowItem
+        v-if="!custom.unmeasuredFlow"
+        :source="source"
+      />
       <ValueListSeparator />
     </ValueList>
   </CircuitBox>

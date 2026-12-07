@@ -1311,7 +1311,9 @@
       "pcm:freshwater": {
         "custom": {
           "circuitName": "Fresh water",
-          "inverted": true
+          "inverted": true,
+          "unmeasuredFlow": true,
+          "heatDescription": "pcmFreshwaterHeat"
         },
         "source": [
           "sensor:heatTransferDevice",

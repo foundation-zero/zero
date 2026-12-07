@@ -23,11 +23,16 @@ const props = withDefaults(
     // A heat source generates the heat it gives to the circuit; other devices exchange it.
     heatLabel?: "heatExchange" | "heatGeneration";
     inverted?: boolean;
+    showFlow?: boolean;
+    /** Explains the heat in its info tooltip, instead of the formula of `heatLabel`. */
+    heatDescription?: string;
   }>(),
   {
     heatExchange: true,
     heatLabel: "heatExchange",
     inverted: false,
+    showFlow: true,
+    heatDescription: undefined,
   },
 );
 
@@ -50,7 +55,7 @@ const medium = computed(() =>
       {{ items(heatLabel) }}
       <template #source>
         <FieldRenderer.Source no-link>{{ sources("calculated") }}</FieldRenderer.Source>
-        <SimpleInfoTooltip :description="heatLabel" />
+        <SimpleInfoTooltip :description="heatDescription ?? heatLabel" />
       </template>
     </Partials.ListItem>
   </SensorValue>
@@ -86,6 +91,7 @@ const medium = computed(() =>
     </Partials.ListItem>
   </SensorValue>
   <SensorValue
+    v-if="showFlow"
     :source="source"
     field="flow"
   >

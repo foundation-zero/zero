@@ -28,23 +28,45 @@ vi.mock("@/modules/thrapp/components/tooltip-list", () => {
     TooltipListItemValue: wrapper,
   };
 });
+vi.mock("@/modules/common/components/info-tooltip", () => ({
+  SimpleInfoTooltip: {
+    props: ["description"],
+    setup: (props: { description: string }) => () =>
+      h("i", { "data-description": props.description }),
+  },
+}));
 vi.mock("../../renderers", () => {
   const empty = { setup: () => () => null };
   return { FieldRenderer: { Auto: empty, Number: empty, Source: empty } };
 });
 
-const temperatureFields = (inverted?: boolean) => {
-  const wrapper = mount(ExchangeCircuitPartial, {
+const mountPartial = (props: {
+  inverted?: boolean;
+  showFlow?: boolean;
+  heatDescription?: string;
+}) =>
+  mount(ExchangeCircuitPartial, {
     props: {
       source: [
         "",
         "pcm",
         "pcmFreshwaterHeat",
       ] as unknown as ModuleField<SensorComponentType.HeatTransferDevice>,
-      inverted,
+      ...props,
     },
     global: { plugins: [i18n] },
   });
+
+const fields = (props: Parameters<typeof mountPartial>[0]) =>
+  mountPartial(props)
+    .findAll("[data-field]")
+    .map((item) => item.attributes("data-field"));
+
+const heatDescription = (props: Parameters<typeof mountPartial>[0]) =>
+  mountPartial(props).get("[data-description]").attributes("data-description");
+
+const temperatureFields = (inverted?: boolean) => {
+  const wrapper = mountPartial({ inverted });
 
   return Object.fromEntries(
     ["Incoming temperature", "Outgoing temperature"].map((label) => [
@@ -70,5 +92,17 @@ describe("ExchangeCircuitPartial", () => {
       "Incoming temperature": "temperatureReturn",
       "Outgoing temperature": "temperatureSupply",
     });
+  });
+
+  it("shows the flow unless told otherwise", () => {
+    expect(fields({})).toContain("flow");
+    expect(fields({ showFlow: false })).not.toContain("flow");
+  });
+
+  it("explains the heat with its formula unless given a description", () => {
+    expect(heatDescription({})).toBe("heatExchange");
+    expect(heatDescription({ heatDescription: "pcmFreshwaterHeat" })).toBe(
+      "pcmFreshwaterHeat",
+    );
   });
 });
