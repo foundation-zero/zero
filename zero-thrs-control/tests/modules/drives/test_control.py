@@ -288,12 +288,21 @@ def test_shorepower_and_a_running_pod_are_cooled_at_the_same_time(
         )
     )
 
-    _, control_values, _ = runner.run_until_stable(
+    _, control_values, controller_state = runner.run_until_stable(
         lambda s, *_: _aft_flow(s) > 5 and s.drives_flow_shorepower.flow.value > 5,
         stable_for=timedelta(minutes=1),
         within=timedelta(minutes=5),
     )
 
+    # The FMU models no pressures, so its converters don't limit their own flow and
+    # the flows it reaches say little: assert that the pump serves the pods.
+    assert controller_state.drives_aft_flow_controller.enabled.value
+    assert controller_state.drives_aft_flow_controller.target.value == 30
+    assert controller_state.drives_pump_controller_propulsion.enabled.value
+    assert not controller_state.drives_pump_controller_shorepower.enabled.value
+    assert (
+        control_values.drives_flowcontrol_propdrive_fwd.setpoint.value == Valve.CLOSED
+    )
     assert _shorepower_switches(control_values) == [Valve.OPEN, Valve.OPEN]
     assert _aft_switches(control_values) == [Valve.OPEN, Valve.OPEN]
     assert runner.mode_transitions(_shorepower) == ["idle", "recovery"]
