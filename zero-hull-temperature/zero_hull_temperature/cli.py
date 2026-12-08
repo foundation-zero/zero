@@ -94,8 +94,8 @@ class StubCmd(ModbusSettings, MqttSettings):
             if self.seconds == -1:
                 await task
             else:
-                await asyncio.sleep(self.seconds)
-                task.cancel()
+                with contextlib.suppress(TimeoutError):
+                    await asyncio.wait_for(task, self.seconds)
 
 
 class TuiCmd(ModbusSettings):
