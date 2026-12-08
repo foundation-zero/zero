@@ -27,7 +27,7 @@ type Client = zero_aiomqtt.Client | aiomqtt.Client
 class DropWhileDown:
     """Drops publishes that fail with an ``MqttError``; none is sent later.
 
-    Warns once per outage: a publish that succeeds ends the outage.
+    Warns once per outage per sender: a publish that succeeds ends the outage.
     """
 
     def __init__(self) -> None:
