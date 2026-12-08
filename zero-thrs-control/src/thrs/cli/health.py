@@ -5,6 +5,7 @@ from collections.abc import AsyncGenerator, Callable
 from contextlib import asynccontextmanager, suppress
 
 HEALTH_PORT = 8080
+READ_TIMEOUT_SECONDS = 5
 
 _CONNECTED = b"HTTP/1.1 204 No Content\r\nConnection: close\r\n\r\n"
 _NOT_CONNECTED = b"HTTP/1.1 503 Service Unavailable\r\nContent-Length: 0\r\nConnection: close\r\n\r\n"
@@ -20,8 +21,10 @@ async def serve_health(
     async def respond(
         reader: asyncio.StreamReader, writer: asyncio.StreamWriter
     ) -> None:
+        # TimeoutError is an OSError
         with suppress(OSError, asyncio.IncompleteReadError, asyncio.LimitOverrunError):
-            request = await reader.readuntil(b"\r\n\r\n")
+            async with asyncio.timeout(READ_TIMEOUT_SECONDS):
+                request = await reader.readuntil(b"\r\n\r\n")
             if request.split(b" ")[1:2] != [b"/health"]:
                 writer.write(_NOT_FOUND)
             else:
