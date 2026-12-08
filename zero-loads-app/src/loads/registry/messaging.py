@@ -1,5 +1,7 @@
 from typing import Sequence
 
+from generator.base import GeneratorConfig
+
 from loads.sensors import LoadsModel
 
 from .registry import FIBER_OPTIC_MODELS, SAIL_SYSTEM_MODELS
@@ -17,7 +19,7 @@ class MessagingModule:
     def topics(self) -> list[str]:
         return list(self._mapping.keys())
 
-    def gen_config(self):
+    def gen_config(self) -> list[GeneratorConfig]:
         return [model.gen_config() for model in self._models]
 
 

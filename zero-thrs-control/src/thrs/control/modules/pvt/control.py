@@ -129,13 +129,13 @@ class PvtControl(
             PvtControllerState.initial(timestamp),
         )
 
-    def update_parameters(self, parameters: PvtParameters):
+    def update_parameters(self, parameters: PvtParameters) -> None:
         self._parameters = parameters
         self._main_fwd_control.update_parameters(main_pvt_group_parameters(parameters))
         self._main_aft_control.update_parameters(aft_pvt_group_parameters(parameters))
         self._owners_control.update_parameters(owners_pvt_group_parameters(parameters))
 
-    def _control_heat_dump(self, sensor_values: PvtSensorValues):
+    def _control_heat_dump(self, sensor_values: PvtSensorValues) -> None:
         self._current_values.pvt_mix_exchanger.setpoint = Stamped(
             value=self._heat_dump_controller(
                 sensor_values.pvt_temperature_supply.temperature.value
@@ -148,7 +148,7 @@ class PvtControl(
         main_fwd_control_values: PvtGroupControlValues,
         main_aft_control_values: PvtGroupControlValues,
         owners_control_values: PvtGroupControlValues,
-    ):
+    ) -> None:
         self._current_values.pvt_pump_main_fwd = main_fwd_control_values.pump
         self._current_values.pvt_mix_main_fwd = main_fwd_control_values.mix
 

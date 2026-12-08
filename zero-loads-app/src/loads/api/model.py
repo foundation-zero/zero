@@ -3,7 +3,7 @@ from collections import defaultdict
 from itertools import combinations
 from typing import Literal, Sequence
 
-from sqlalchemy import Column, Subquery, cast, literal, or_, select, text
+from sqlalchemy import Column, Select, Subquery, cast, literal, or_, select, text
 from sqlalchemy.dialects.postgresql import ARRAY, TEXT, insert
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.sql.expression import ColumnElement
@@ -264,7 +264,7 @@ async def set_loads_reference_values(
     awa_ranges: list[AwaRange],
     aws_ranges: list[AwsRange],
     session: AsyncSession,
-):
+) -> None:
     """Insert or update reference values for a variable across multiple sail sets and conditions."""
 
     thresholds = await get_thresholds(session, [reference_value.id])
@@ -393,7 +393,7 @@ def create_sail_set_subq(sailset: Sequence[str]) -> ScalarSelect[int]:
     )
 
 
-def create_load_case_mapping_subq(case: CaseInput):
+def create_load_case_mapping_subq(case: CaseInput) -> Select[tuple[str]]:
     """Create query for a load-case mapping matching current ranges and sail set."""
     return (
         select(LoadCaseMappings.load_case_id)

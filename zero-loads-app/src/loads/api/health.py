@@ -10,7 +10,7 @@ router = APIRouter(tags=["health"])
 
 
 @router.get("/live")
-async def live():
+async def live() -> dict[str, str]:
     return {"status": "alive"}
 
 
@@ -18,7 +18,7 @@ async def live():
 async def ready(
     sessionmanager: Annotated[SessionManager, Depends(get_sessionmanager)],
     response: Response,
-):
+) -> dict[str, str]:
     try:
         async with sessionmanager.session() as session:
             await session.execute(text("SELECT 1"))

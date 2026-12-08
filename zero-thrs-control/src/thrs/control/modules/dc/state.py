@@ -1,4 +1,4 @@
-from typing import Annotated
+from typing import Annotated, Self
 
 from pydantic import Field, model_validator
 
@@ -85,7 +85,7 @@ class DcParameters(ThrsValues):
     ugrids_pump_tuning: Tuning = (0.01, 0.001, 0)
 
     @model_validator(mode="after")
-    def check_recovery_below_maximum_supply(self):
+    def check_recovery_below_maximum_supply(self) -> Self:
         if self.recovery_temperature >= self.maximum_supply_temperature:
             raise ValueError(
                 "Recovery temperature must be below the maximum supply temperature"
@@ -93,7 +93,7 @@ class DcParameters(ThrsValues):
         return self
 
     @model_validator(mode="after")
-    def check_warmup_below_recovery(self):
+    def check_warmup_below_recovery(self) -> Self:
         # Closer to the recovery temperature, the group mix and the recovery mix
         # both hold the same temperature and work against each other.
         highest_warmup_temperature = self.recovery_temperature - MINIMUM_WARMUP_GAP

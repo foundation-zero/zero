@@ -61,7 +61,7 @@ async def _run_all_generators(
     interval: float,
     excluded_io_list_names: list[str] | None = None,
     cache_dir: Path | None = None,
-):
+) -> None:
     """Run all data generators concurrently."""
     excluded_set: set[str] = set(excluded_io_list_names or [])
 
@@ -93,7 +93,7 @@ def generate_data(
     excluded_io_list_names: list[str] | None = None,
     cache_dir: Path | None = None,
     interval: float = DEFAULT_PUBLISH_INTERVAL_SECONDS,
-):
+) -> None:
     """Generate data for all IO lists."""
     logger.info("Generating data for all IO lists")
     if excluded_io_list_names:

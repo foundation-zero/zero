@@ -2,6 +2,7 @@ import logging
 import os
 import sys
 from asyncio import TaskGroup
+from collections.abc import AsyncGenerator, AsyncIterator
 from contextlib import asynccontextmanager
 from dataclasses import dataclass
 from datetime import datetime, timedelta, timezone
@@ -64,7 +65,7 @@ logger = logging.getLogger(__name__)
 
 
 class LogDataLoader:
-    def __init__(self, engine: AsyncEngine):
+    def __init__(self, engine: AsyncEngine) -> None:
         self._engine = engine
         self._loaders: dict[
             tuple[type[GreptimeLog], "TimePeriod"], DataLoader[str, list[Row[Any]]]
@@ -105,11 +106,11 @@ class MyContext(BaseContext):
     log_data_loader: LogDataLoader
 
 
-def log_data_loader(request: Request):
+def log_data_loader(request: Request) -> LogDataLoader:
     return LogDataLoader(request.app.state.greptime_engine)
 
 
-async def mqtt_client():
+async def mqtt_client() -> AsyncIterator[MqttClient]:
     async with MqttClient(settings.mqtt_host, settings.mqtt_port) as client:
         yield client
 
@@ -117,7 +118,7 @@ async def mqtt_client():
 async def data_collection(
     request: Request,
     mqtt_client: Annotated[MqttClient, Depends(mqtt_client)],
-):
+) -> AsyncIterator[CompositeSink]:
     yield CompositeSink(
         begin_sinks=[PostgresSink(request.app.state.postgres_engine)],
         sinks=[
@@ -126,7 +127,7 @@ async def data_collection(
     )
 
 
-async def hass_client():
+async def hass_client() -> AsyncIterator[Hass]:
     async with Hass.init_from_settings(settings) as hass:
         yield hass
 
@@ -134,15 +135,19 @@ async def hass_client():
 async def av(
     mqtt_client: Annotated[MqttClient, Depends(mqtt_client)],
     data_collection: Annotated[Sink, Depends(data_collection)],
-):
+) -> AsyncIterator[Av]:
     yield Av(Gude(mqtt_client), data_collection)
 
 
-async def ac(mqtt_client: Annotated[MqttClient, Depends(mqtt_client)]):
+async def ac(
+    mqtt_client: Annotated[MqttClient, Depends(mqtt_client)],
+) -> AsyncIterator[Ac]:
     yield Ac(ControlSend(mqtt_client))
 
 
-async def ventilation(mqtt_client: Annotated[MqttClient, Depends(mqtt_client)]):
+async def ventilation(
+    mqtt_client: Annotated[MqttClient, Depends(mqtt_client)],
+) -> AsyncIterator[Ventilation]:
     yield Ventilation(ControlSend(mqtt_client))
 
 
@@ -450,7 +455,7 @@ schema = strawberry.Schema(
 
 
 @asynccontextmanager
-async def lifespan(app: FastAPI):
+async def lifespan(app: FastAPI) -> AsyncGenerator[None]:
     """Manage application lifecycle including database engines and sinks."""
     # Startup
 
@@ -478,7 +483,7 @@ app.include_router(
 @app.middleware("http")
 async def log_request(
     request: Request, call_next: Callable[[Request], Awaitable[Response]]
-):
+) -> Response:
     body = (await request.body()).decode("utf-8")
     clean_body = body.replace("\n", "").replace("\r", "").strip()
     logger.info(f"Request: {clean_body}")

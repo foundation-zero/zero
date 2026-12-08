@@ -1,5 +1,6 @@
 import logging
 from asyncio import Future
+from collections.abc import AsyncGenerator
 from contextlib import asynccontextmanager
 from typing import Any, Coroutine
 
@@ -17,14 +18,14 @@ logger = logging.getLogger("control")
 class Control:
     """Control process ingesting sensor data via MQTT and outputting the conditions to MQTT"""
 
-    def __init__(self, mqtt_client: Client):
+    def __init__(self, mqtt_client: Client) -> None:
         self._mqtt_client = mqtt_client
         self._sensor_input: SensorInput | None = None
         self._first_message: Future[SensorInput] = Future()
 
     @asynccontextmanager
     @staticmethod
-    async def init_from_settings(settings: Settings):
+    async def init_from_settings(settings: Settings) -> AsyncGenerator[Control]:
         async with MqttClient(
             settings.mqtt_host,
             settings.mqtt_port,
@@ -37,7 +38,7 @@ class Control:
     async def run(self) -> Coroutine[Any, Any, None]:
         await self._mqtt_client.subscribe("loads/sensor_input", qos=1)
 
-        async def _run(self: Control):
+        async def _run(self: Control) -> None:
             async for message in self._mqtt_client.messages:
                 if message.topic.matches("loads/sensor_input"):
                     self._sensor_input = self._parse_message(message, SensorInput)
@@ -64,7 +65,7 @@ class Control:
         else:
             raise ValueError("self._sensor_input is None. Cannot determine conditions.")
 
-    async def wait_for_values(self):
+    async def wait_for_values(self) -> SensorInput:
         """Wait until the first message has been received"""
         return await self._first_message
 
@@ -78,7 +79,7 @@ class Control:
             raise ValueError(f"Expected string or bytes, got {type(message.payload)}")
         return model.model_validate_json(message.payload)
 
-    async def _send_mqtt_message(self, message: Message):
+    async def _send_mqtt_message(self, message: Message) -> None:
         logging.info(f"Publishing messages to topic {message.TOPIC}")
         await self._mqtt_client.publish(
             message.TOPIC,

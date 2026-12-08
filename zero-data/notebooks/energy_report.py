@@ -18,7 +18,7 @@ def _():
 
 
 @app.cell
-def _(mo):
+def _(mo) -> None:
     mo.md(
         """
         # Domestic energy report
@@ -226,7 +226,7 @@ def _(
 
 
 @app.cell
-def _(energy, mo, timeseries):
+def _(energy, mo, timeseries) -> None:
     total_kwh = energy["energy_kwh"].sum()
     total_power = timeseries.groupby("time")["avg_power_w"].sum()
     peak_kw = total_power.max() / 1000
@@ -279,7 +279,7 @@ def _(classify, group_by, timeseries):
 
 
 @app.cell
-def _(energy, group_by, mo, px):
+def _(energy, group_by, mo, px) -> None:
     _top = energy.nlargest(15, "energy_kwh").sort_values("energy_kwh")
     _fig = px.bar(
         _top,
@@ -297,7 +297,7 @@ def _(energy, group_by, mo, px):
 
 
 @app.cell
-def _(group_by, group_energy, mo, px):
+def _(group_by, group_energy, mo, px) -> None:
     _fig = px.bar(
         group_energy,
         x="energy_kwh",
@@ -313,7 +313,7 @@ def _(group_by, group_energy, mo, px):
 
 
 @app.cell
-def _(daily_by_group, group_by, mo, px):
+def _(daily_by_group, group_by, mo, px) -> None:
     _fig = px.bar(
         daily_by_group,
         x="day",
@@ -331,7 +331,7 @@ def _(daily_by_group, group_by, mo, px):
 
 
 @app.cell
-def _(group_by, group_power, mo, px):
+def _(group_by, group_power, mo, px) -> None:
     _fig = px.line(
         group_power,
         x="time",
@@ -348,7 +348,7 @@ def _(group_by, group_power, mo, px):
 
 
 @app.cell
-def _(UNCLASSIFIED, classify, energy, group_by, mo):
+def _(UNCLASSIFIED, classify, energy, group_by, mo) -> None:
     _breakdown = (
         classify(energy, group_by.value)
         .groupby("group", as_index=False)["energy_kwh"]

@@ -58,7 +58,7 @@ class PollingAlertSource:
         history: History | None = None,
         history_window: timedelta = timedelta(0),
         history_timeout: timedelta = timedelta(seconds=60),
-    ):
+    ) -> None:
         self._tables = tables
         self._interval = interval
         self._now = now

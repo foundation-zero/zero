@@ -54,6 +54,14 @@ missing-super-call = "error"
 unreachable = "error"
 unknown-return-type = "error"
 untyped-function-decorator = "error"
+unannotated-return = "error"
+
+# A test function returns nothing; `-> None` on each one would only add noise.
+[[tool.pyrefly.sub-config]]
+matches = "tests/**"
+
+[tool.pyrefly.sub-config.errors]
+unannotated-return = "ignore"
 
 [tool.pytest.ini_options]
 asyncio_default_fixture_loop_scope = "function"

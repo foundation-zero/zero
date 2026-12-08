@@ -71,7 +71,7 @@ async def _run_data_generator(
     settings: GeneratorSettings,
     id: str,
     modules: list[MessagingModule] | MessagingModule,
-):
+) -> None:
     async with DataGenerator.init_from_settings(settings, id) as data_gen:
         configs: list[GeneratorConfig] = [
             config for module in ensure_list(modules) for config in module.gen_config()

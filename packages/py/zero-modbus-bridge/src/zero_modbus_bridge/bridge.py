@@ -46,7 +46,7 @@ class ModbusBridge:
         *,
         buffer_size: int,
         writer: ModbusWriter | None = None,
-    ):
+    ) -> None:
         """``writer`` executes commands; it may share the reader's client, as all
         Modbus I/O runs on one thread.
 

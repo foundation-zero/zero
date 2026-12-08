@@ -23,7 +23,7 @@ class ModelBuilder[T](ABC):
     """
 
     @abstractmethod
-    def input(self, field: str, json: str | bytes): ...
+    def input(self, field: str, json: str | bytes) -> None: ...
 
     @abstractmethod
     def result(self) -> T | None: ...
@@ -43,7 +43,7 @@ class PartialModelBuilder[T: ThrsValues](ModelBuilder[T]):
         cls: type[T],
         validation_context: WireContext | None = None,
         initial: T | None = None,
-    ):
+    ) -> None:
         self._cls = cls
         self._validation_context = validation_context
         self._value: T | None = initial
@@ -55,7 +55,7 @@ class PartialModelBuilder[T: ThrsValues](ModelBuilder[T]):
         }
         self._on_complete: list[Callable[[T], object]] = []
 
-    def input(self, field: str, json: str | bytes):
+    def input(self, field: str, json: str | bytes) -> None:
         value = self._fields[field].validate_json(
             json, context=self._validation_context
         )

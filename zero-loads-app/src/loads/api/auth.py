@@ -5,7 +5,7 @@ from loads.config import Settings
 SUPPORTED_ROLES = {"captain", "engineer", "first_officer", "crew", "guest"}
 
 
-async def generate_jwt(settings: Settings, *_args, roles: str, jwt_secret: str):
+async def generate_jwt(settings: Settings, *_args, roles: str, jwt_secret: str) -> None:
     unique_roles = set(roles.split(","))
     roles_list = list(unique_roles)
 

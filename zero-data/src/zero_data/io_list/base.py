@@ -11,7 +11,7 @@ class ReaderBase(ABC):
     def read_io_list(self, paths: list[Path]) -> IOResult: ...
 
     @staticmethod
-    def convert_value(val: object):
+    def convert_value(val: object) -> str | None:
         if val is None:
             return None
         elif isinstance(val, str):

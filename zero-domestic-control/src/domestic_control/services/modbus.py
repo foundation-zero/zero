@@ -25,7 +25,7 @@ class AddressRange:
 class ModbusRoomInterface:
     """Shared Modbus read/write helpers for room-based services."""
 
-    def __init__(self, client: ModbusClient, room_indices: Mapping[str, int]):
+    def __init__(self, client: ModbusClient, room_indices: Mapping[str, int]) -> None:
         self._client = client
         self._room_indices = room_indices
 

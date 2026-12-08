@@ -35,7 +35,7 @@ class VentilationDataBank(DataBank):
 class VentilationStub:
     """Stub for a Ventilation Modbus TCP control system"""
 
-    def __init__(self, host: str, port: int):
+    def __init__(self, host: str, port: int) -> None:
         self._server = ModbusServer(
             host=host, port=port, data_bank=VentilationDataBank()
         )
@@ -43,13 +43,13 @@ class VentilationStub:
         self._port = port
 
     def _start_server(self) -> Task[None]:
-        async def _start():
+        async def _start() -> None:
             await get_running_loop().run_in_executor(None, self._server.start)
 
         server_run = create_task(_start())
         server_run.add_done_callback(lambda _: self._server.stop())
         return server_run
 
-    async def run(self):
+    async def run(self) -> None:
         logging.info(f"Starting Ventilation stub on {self._host}:{self._port}")
         await self._start_server()

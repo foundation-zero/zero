@@ -1,7 +1,7 @@
 import logging
 import sys
 from asyncio import Task, create_task
-from collections.abc import Sequence
+from collections.abc import AsyncGenerator, Sequence
 from contextlib import asynccontextmanager
 from datetime import timedelta
 from itertools import groupby
@@ -45,7 +45,7 @@ sessionmanager = SessionManager()
 
 
 @asynccontextmanager
-async def lifespan(app: FastAPI):
+async def lifespan(app: FastAPI) -> AsyncGenerator[None]:
     """Function that handles startup and shutdown events (https://fastapi.tiangolo.com/advanced/events/)"""
     sessionmanager.initialize(settings.pg_url)
     async with MqttClient(
@@ -64,7 +64,7 @@ async def lifespan(app: FastAPI):
         )
         run_task = create_task(await messaging.run())
 
-        def _finish(task: Task[None]):
+        def _finish(task: Task[None]) -> None:
             if err := task.exception():
                 logger.critical("Messaging failed", exc_info=err)
                 sys.exit(1)

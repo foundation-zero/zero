@@ -66,7 +66,7 @@ class RecoveringClient(zmqtt.MQTTClient):
         clock: Callable[[], float] = time.monotonic,
         exit_process: Callable[[str], NoReturn] = exit_with_reason,
         **kwargs: Any,
-    ):
+    ) -> None:
         super().__init__(**kwargs)
         self._reconnect = replace(self._reconnect, retry_refusal=self._retry_refusal)
         self._name = name
@@ -120,7 +120,7 @@ class RecoveringClient(zmqtt.MQTTClient):
 class RecoveringBroker(MQTTBroker):
     """FastStream broker on a ``RecoveringClient``."""
 
-    def __init__(self, url: str, *, name: str = "mqtt", **kwargs: Any):
+    def __init__(self, url: str, *, name: str = "mqtt", **kwargs: Any) -> None:
         super().__init__(url, **kwargs)
         self._name = name
 

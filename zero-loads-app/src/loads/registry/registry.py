@@ -59,7 +59,9 @@ def _actual_variable_ids_by_name(model: type[LoadsModel]) -> dict[str, str]:
 def _build_loads_model_variable_definitions(
     model: type[LoadsModel],
 ) -> list[VariableDefinition]:
-    def _variable_definition(field: str, field_info: FieldInfo, meta: VariableMeta):
+    def _variable_definition(
+        field: str, field_info: FieldInfo, meta: VariableMeta
+    ) -> VariableDefinition:
         return VariableDefinition(
             id=_variable_id(model, field, meta),
             name=model.field_display_name(field, field_info.metadata),

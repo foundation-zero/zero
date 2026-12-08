@@ -1,4 +1,5 @@
 from asyncio import TaskGroup
+from collections.abc import AsyncGenerator
 from contextlib import asynccontextmanager
 from typing import NamedTuple
 
@@ -23,7 +24,7 @@ class Stub:
         mqtt_client: MqttClient,
         air_conditioning_settings: ServiceSettings,
         ventilation_settings: ServiceSettings,
-    ):
+    ) -> None:
         self._av_stub = AvStub(mqtt_client)
         self._ac_stub = AcStub(
             host=air_conditioning_settings.host, port=air_conditioning_settings.port
@@ -32,7 +33,7 @@ class Stub:
             host=ventilation_settings.host, port=ventilation_settings.port
         )
 
-    async def run(self):
+    async def run(self) -> None:
         async with TaskGroup() as tg:
             tg.create_task(await self._av_stub.run())
             tg.create_task(self._ac_stub.run())
@@ -40,7 +41,7 @@ class Stub:
 
     @staticmethod
     @asynccontextmanager
-    async def from_settings(settings: Settings):
+    async def from_settings(settings: Settings) -> AsyncGenerator[Stub]:
         async with MqttClient(settings.mqtt_host) as mqtt_client:
             yield Stub(
                 mqtt_client,
