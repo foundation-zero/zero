@@ -62,7 +62,9 @@ _Avoid_: Heat Storage
 The photovoltaic-thermal panels on the biminis, which make electricity and heat. Its parts are
 PVT Main Bimini and PVT Owners Bimini.
 _Source_: zero-thrs-control glossary (module `pvt`)
-_Avoid_: Pvt, PVT Main (without Bimini)
+_Decided_: Main Bimini and Owners Bimini replace the yard's "FWD Bimini" and "AFT Bimini"
+(energy recovery diagram 9450001); chosen by the product owner, 2026-12.
+_Avoid_: Pvt, PVT Main (without Bimini), FWD Bimini, AFT Bimini
 
 **Thrusters**:
 The module that cools the AFT and FWD thrusters and recovers their heat.
@@ -194,44 +196,66 @@ _Avoid_: Shore Converter, Shore Power Converter
 Type of the drives that power the propulsion. Brand Aradex.
 _Source_: product owner, 2026-12 (naming example)
 
+The names below are the mimic legend's, in Title Case. The legend's name wins over the yard
+documents, which call several of these devices otherwise (listed under _Avoid_).
+
 **Switch Valve** and **3-Way Switch Valve**:
 Two kinds of valve: a switch valve opens or closes (Open, Transient, Closed); a 3-way switch valve
 sends the flow one way or the other (A–AB, B–AB).
-_Source_: product owner, 2026-12
+_Decided_: the legend's names; chosen by the product owner, 2026-12.
+_Avoid_: 2 Way Valve, 3 Way Valve (yard documents)
 
-**Mix Valve** and **3-Way Mix Valve**:
-Two kinds of valve that mix two flows to a set ratio.
-_Source_: product owner, 2026-12
+**3-Way Mix Valve**:
+A valve that mixes two flows to a set ratio. Every mix valve on board is 3-way.
+_Decided_: the legend's name; chosen by the product owner, 2026-12.
+_Avoid_: Mix Valve (on its own), Mixing Valve (yard documents)
 
 **Flow Control Valve**:
 A valve whose position sets a flow.
-_Source_: manual skill vocabulary
+_Source_: mimic legend
 _Avoid_: Flow-Control Valve
 
-**Manual Valve**:
-A hand-operated valve. "Manual" in a device's name always means hand-operated, never the Manual
+**Manual Switch Valve**, **Manual 3-Way Valve**, **Manual Flow Valve**, **Manual Flow Control Valve**, **Manual Pump**:
+Hand-operated devices. "Manual" in a device's name always means hand-operated, never the Manual
 Automation Mode.
-_Source_: manual skill vocabulary
+_Source_: mimic legend
+_Avoid_: Ball Valve (yard documents)
 
-**Heat Exchanger**:
-A device that passes heat from one circuit to another without mixing them.
-_Source_: this glossary
+**Check Valve**:
+A valve that lets the flow pass one way only.
+_Decided_: the legend's name; chosen by the product owner, 2026-12.
+_Avoid_: Non Return Valve (yard documents), Checkvalve
+
+**Expansion Tank** and **Expansion Valve**:
+Support components that keep a circuit's pressure.
+_Decided_: the legend's names; chosen by the product owner, 2026-12.
+_Avoid_: Expansion Vessel (yard documents)
+
+**Heat Exchanger** and **Pipe Heat Exchanger**:
+Devices that pass heat from one circuit to another without mixing them.
+_Source_: mimic legend
 _Avoid_: HEX, Exchanger
 
-**Heat Pump**:
-_Source_: this glossary
-_Avoid_: Heatpump
+**Heatpump**:
+_Decided_: one word, as the yard's part list writes it; chosen by the product owner, 2026-12.
+_Avoid_: Heat Pump
 
-**Tank**:
-A Domestic Hot Water tank: Tank 1 (AFT), Tank 2 (MID) and Tank 3 (FWD).
-_Source_: this glossary
-_Avoid_: Boiler, Boiler Tank
+**Boiler Tank** and **Tank**:
+Boiler Tank is the Type, as the legend names the asset; each one is an Instance named Tank 1
+(AFT), Tank 2 (MID) or Tank 3 (FWD).
+_Source_: mimic legend; product owner, 2026-12
+_Avoid_: Boiler (on its own), Hotwater Tank, Buffer Tank (yard documents)
 
-**Pump**, **Check Valve**, **Expansion Tank**, **Air Trap Vessel**, **Pyranometer**:
-_Source_: this glossary; the yard documents
+**Asset Types** in the legend:
+Adsorption Chiller, DC Converters, HVAC, PCM Heat Battery, Propulsion Cooler, Propulsion Drive,
+PVT, Shore Power Converter, Thruster. The legend writes them as "Asset - <Type>".
+_Source_: mimic legend
+
+**Pump**, **Air Trap Vessel**, **Pyranometer**, **Pressure Gauge**:
+_Source_: mimic legend
 
 **Temperature Sensor**, **Flow Sensor**, **Pressure Sensor**, **Level Sensor**, **Level Switch**:
-_Source_: this glossary
+_Source_: mimic legend
 
 ### Data
 
