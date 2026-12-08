@@ -6,6 +6,9 @@ import { WindCondition, WindConditionLabel, WindConditionValue } from ".";
 const { t } = useI18n();
 
 defineProps<{ awa?: number; aws?: number }>();
+
+// A missing value shows as a dash, so it can't pass for calm.
+const format = (value: number | undefined) => (value === undefined ? "–" : formatInt(value));
 </script>
 
 <template>
@@ -14,13 +17,12 @@ defineProps<{ awa?: number; aws?: number }>();
   >
     <WindCondition>
       <WindConditionLabel>{{ t("loads.components.awaSelector.short") }}:</WindConditionLabel>
-      <WindConditionValue>{{ awa ? formatInt(awa) : 0 }}&deg;</WindConditionValue>
+      <WindConditionValue>{{ format(awa) }}&deg;</WindConditionValue>
     </WindCondition>
     <WindCondition>
       <WindConditionLabel>{{ t("loads.components.awsSelector.short") }}:</WindConditionLabel>
       <WindConditionValue
-        >{{ aws ? formatInt(aws) : 0 }}
-        {{ t("loads.components.awsSelector.unit") }}</WindConditionValue
+        >{{ format(aws) }} {{ t("loads.components.awsSelector.unit") }}</WindConditionValue
       >
     </WindCondition>
   </div>

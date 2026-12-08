@@ -363,21 +363,6 @@ services:
       vernemq:
         condition: service_healthy
 
-  loads-at-sensors-stub:
-    command: at-sensors-stub
-    build:
-      context: .
-      dockerfile: ./zero-loads-app/Dockerfile
-      cache_from:
-        - type=registry,ref=europe-west1-docker.pkg.dev/common-449414/buildcache/zero-loads-app:main
-    profiles:
-      - loads
-    environment:
-      <<: *app_env
-    depends_on:
-      vernemq:
-        condition: service_healthy
-
   loads-fiber-optic-sensors-stub:
     command: fiber-optic-sensors-stub
     build:
@@ -515,9 +500,9 @@ services:
     profiles:
       - data-collection
     environment:
-      # loads-at-sensors-stub publishes mocked ATPX data (including NMEA
-      # sentences) to vernemq locally; in production ATPX_MQTT_HOST points at
-      # A+T's onboard MQTT broker instead.
+      # data-gen publishes mocked ATPX data (including NMEA sentences) to
+      # vernemq locally; in production ATPX_MQTT_HOST points at A+T's onboard
+      # MQTT broker instead.
       ATPX_MQTT_HOST: vernemq
       ATPX_MQTT_PORT: "1883"
       MQTT_HOST: vernemq

@@ -16,7 +16,6 @@ from loads.config import settings
 from loads.registry import (
     ALARMS,
     VARIABLES,
-    at_sensors,
     fiber_optic_sensors,
     sail_system_sensors,
 )
@@ -58,7 +57,7 @@ async def lifespan(app: FastAPI):
     ) as mqtt:
         messaging = Messaging(
             mqtt_client=mqtt,
-            modules=[sail_system_sensors, at_sensors, fiber_optic_sensors],
+            modules=[sail_system_sensors, fiber_optic_sensors],
             variable_definitions=VARIABLES,
             alarm_definitions=ALARMS,
             max_message_age=timedelta(seconds=settings.mqtt_max_message_age_s),

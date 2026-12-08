@@ -1,8 +1,9 @@
+import { mqttGraphqlClient } from "@/modules/thrapp/graphql/client";
 import { createTestingPinia } from "@pinia/testing";
 import { createUseQueryFake } from "@tests/lib/urql";
 import { useQuery } from "@urql/vue";
 import { setActivePinia } from "pinia";
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { VARIABLE_ACTUALS, VARIABLE_DEFINITIONS } from "../graphql/queries/variables";
 import { DASHBOARDS, DashboardType, OVERVIEW } from "../lib/consts.dashboards";
 import { SailId } from "../lib/consts.sails";
@@ -15,7 +16,27 @@ vi.mock(import("@urql/vue"), async (importOriginal) => ({
   useQuery: vi.fn(),
 }));
 
+vi.mock("@/modules/thrapp/graphql/client", () => ({
+  mqttGraphqlClient: { query: vi.fn() },
+  mqttGraphqlContext: {},
+}));
+
 const queries = createUseQueryFake();
+
+const respondWithWind = (awa: number | null, aws: number | null) =>
+  vi.mocked(mqttGraphqlClient.query).mockReturnValue({
+    toPromise: () =>
+      Promise.resolve({
+        data: {
+          atpx: {
+            processed: {
+              appWindAngle: { atprocessor0: awa === null ? null : { value: awa } },
+              appWindSpeedKts: { atprocessor0: aws === null ? null : { value: aws } },
+            },
+          },
+        },
+      }),
+  } as never);
 
 const sailSelection = (selection: Partial<SailSelection>): SailSelection => ({
   [PositionId.Main]: null,
@@ -31,7 +52,13 @@ describe("loads variables store", () => {
     localStorage.clear();
     queries.reset();
     vi.mocked(useQuery).mockImplementation(queries.useQuery);
+    vi.mocked(mqttGraphqlClient.query).mockReset();
+    vi.useFakeTimers();
     setActivePinia(createTestingPinia({ stubActions: false }));
+  });
+
+  afterEach(() => {
+    vi.useRealTimers();
   });
 
   it("falls back to the overview when the stored dashboard no longer exists", () => {
@@ -73,14 +100,13 @@ describe("loads variables store", () => {
     });
   });
 
-  it("always queries wind conditions, plus the overhoist of each mast lock it shows", () => {
+  it("queries the overhoist of each mast lock it shows", () => {
     const store = useVariablesStore();
     const withMastLocks = DASHBOARDS.find((dashboard) =>
       dashboard.groups.some((group) => group.variables.some(([id]) => id === "mast-lock-main-1")),
     )!;
     store.setDashboard(withMastLocks.id);
 
-    expect(store.currentVariables).toEqual(expect.arrayContaining(["awa", "aws"]));
     expect(store.currentVariables).toContain("mast-overhoist-main-1");
     // boom locks have no overhoist counterpart
     expect(store.currentVariables).toContain("mast-lock-main-boom-1");
@@ -90,32 +116,87 @@ describe("loads variables store", () => {
   it("combines definitions and actuals per variable", () => {
     const store = useVariablesStore();
     queries.resultOf<QueryVariableDefinition>(VARIABLE_DEFINITIONS).data.value = {
-      variables: [{ id: "aws", variable: { name: "AWS" } }],
+      variables: [{ id: "main-sheet-load", variable: { name: "Main sheet" } }],
     } as unknown as QueryVariableDefinition;
     queries.resultOf<QueryVariableActual>(VARIABLE_ACTUALS).data.value = {
-      variables: [{ id: "aws", actual: { value: 12 } }],
+      variables: [{ id: "main-sheet-load", actual: { value: 12 } }],
     } as unknown as QueryVariableActual;
 
-    expect(store.variables.find(({ id }) => id === "aws")).toEqual({
-      id: "aws",
-      variable: { name: "AWS" },
+    expect(store.variables.find(({ id }) => id === "main-sheet-load")).toEqual({
+      id: "main-sheet-load",
+      variable: { name: "Main sheet" },
       actual: { value: 12 },
       reference: undefined,
     });
   });
 
-  it("locks the wind range to the current wind conditions", () => {
+  it("reads the actuals and the apparent wind when polling starts, then every 5 s", async () => {
     const store = useVariablesStore();
-    queries.resultOf<QueryVariableActual>(VARIABLE_ACTUALS).data.value = {
-      variables: [
-        { id: "awa", actual: { value: 95 } },
-        { id: "aws", actual: { value: 12 } },
-      ],
-    } as unknown as QueryVariableActual;
+    respondWithWind(95, 12);
+
+    store.startPolling();
+    await vi.advanceTimersByTimeAsync(0);
+    expect(queries.resultOf(VARIABLE_ACTUALS).executeQuery.mock.calls.length).toBe(1);
+    expect(vi.mocked(mqttGraphqlClient.query).mock.calls.length).toBe(1);
+    expect(store.currentAWA).toBe(95);
+    expect(store.currentAWS).toBe(12);
+
+    await vi.advanceTimersByTimeAsync(5000);
+    expect(queries.resultOf(VARIABLE_ACTUALS).executeQuery.mock.calls.length).toBe(2);
+    expect(vi.mocked(mqttGraphqlClient.query).mock.calls.length).toBe(2);
+
+    store.stopPolling();
+  });
+
+  it("locks the wind range to the current wind conditions", async () => {
+    const store = useVariablesStore();
+    respondWithWind(95, 12);
+    store.startPolling();
+    await vi.advanceTimersByTimeAsync(0);
+    store.stopPolling();
 
     store.lockWindConditions();
 
     expect(store.selectedAWA).toBe(AWA.Downwind);
     expect(store.selectedAWS).toBe("aws_10_15");
   });
+
+  it.each([
+    { awa: -95, selectedAWA: AWA.Downwind },
+    { awa: -30, selectedAWA: AWA.Upwind },
+    { awa: 180, selectedAWA: AWA.Downwind },
+    { awa: -180, selectedAWA: AWA.Downwind },
+  ])("locks the AWA range on either tack (AWA $awa)", async ({ awa, selectedAWA }) => {
+    const store = useVariablesStore();
+    store.setAWA(AWA.Reaching);
+    respondWithWind(awa, 12);
+    store.startPolling();
+    await vi.advanceTimersByTimeAsync(0);
+    store.stopPolling();
+
+    store.lockWindConditions();
+
+    expect(store.selectedAWA).toBe(selectedAWA);
+  });
+
+  it.each([
+    { awa: null, aws: 12, selectedAWA: AWA.Reaching, selectedAWS: "aws_10_15" },
+    { awa: 95, aws: null, selectedAWA: AWA.Downwind, selectedAWS: "aws_20_25" },
+  ])(
+    "leaves a selector as it is when its value is missing (AWA $awa, AWS $aws)",
+    async ({ awa, aws, selectedAWA, selectedAWS }) => {
+      const store = useVariablesStore();
+      store.setAWA(AWA.Reaching);
+      store.setAWS("aws_20_25");
+      respondWithWind(awa, aws);
+      store.startPolling();
+      await vi.advanceTimersByTimeAsync(0);
+      store.stopPolling();
+
+      store.lockWindConditions();
+
+      expect(store.selectedAWA).toBe(selectedAWA);
+      expect(store.selectedAWS).toBe(selectedAWS);
+    },
+  );
 });

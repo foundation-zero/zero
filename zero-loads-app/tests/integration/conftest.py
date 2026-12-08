@@ -27,7 +27,7 @@ from loads.api.schema import (
     Thresholds,
 )
 from loads.config import Settings
-from loads.registry import at_sensors, fiber_optic_sensors, sail_system_sensors
+from loads.registry import fiber_optic_sensors, sail_system_sensors
 
 _INTEGRATION_SETTINGS = Settings()
 
@@ -417,7 +417,6 @@ def scenario_factory(sessionmanager: SessionManager) -> ScenarioFactory:
 async def clear_retained_sensor_topics(settings: Settings) -> None:
     async with MqttClient(settings.mqtt_host, settings.mqtt_port) as client:
         topics = {
-            *at_sensors.topics,
             *fiber_optic_sensors.topics,
             *sail_system_sensors.topics,
         }
