@@ -156,7 +156,7 @@ class DrivesSensorValues(AmcsModeSensorValues):
             yard_tag="15001001",
             component_type="pcs",
             included_in_fmu=False,
-            topic_override="150000-propulsion/pcs-aft",
+            topic_override=TopicOverride(path="150000-propulsion/pcs-aft"),
         ),
     ]
     drives_pcs_fwd: Annotated[
@@ -165,7 +165,7 @@ class DrivesSensorValues(AmcsModeSensorValues):
             yard_tag="15001002",
             component_type="pcs",
             included_in_fmu=False,
-            topic_override="150000-propulsion/pcs-fwd",
+            topic_override=TopicOverride(path="150000-propulsion/pcs-fwd"),
         ),
     ]
     drives_propdrive_aft1: Annotated[
