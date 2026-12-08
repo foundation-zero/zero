@@ -57,7 +57,8 @@ class Client:
     ``async with`` returns at once and connects in the background, retrying
     with exponential backoff up to ``backoff_cap`` seconds. Subscriptions are
     remembered and sent again on every connect; ``messages`` carries on across
-    reconnects. ``publish`` raises ``aiomqtt.MqttError`` while disconnected.
+    reconnects. ``subscribe`` and ``unsubscribe`` return ``None`` when they
+    cannot reach the broker. ``publish`` raises ``aiomqtt.MqttError`` while disconnected.
     A broker that keeps refusing the connection (CONNACK refused) for
     ``refusal_limit`` seconds ends the process; one that is unreachable is
     retried for as long as it takes. Other arguments go to ``aiomqtt.Client``.
@@ -149,7 +150,7 @@ class Client:
     ) -> tuple[int, ...] | list[ReasonCode] | None:
         """Subscribe now if connected and again on every connect.
 
-        Returns the broker's answer, or ``None`` while disconnected.
+        Returns the broker's answer, or ``None`` when it cannot be reached.
         """
         self._running_task()
         async with self._subscriptions_lock:
@@ -161,9 +162,13 @@ class Client:
             }
             if self._client is None:
                 return None
-            return await self._client.subscribe(
-                topic, qos, options, properties, timeout=timeout
-            )
+            try:
+                return await self._client.subscribe(
+                    topic, qos, options, properties, timeout=timeout
+                )
+            except aiomqtt.MqttError as error:
+                logger.debug(f"Subscribing on the next connect: {error}")
+                return None
 
     async def unsubscribe(
         self,
@@ -178,8 +183,12 @@ class Client:
         async with self._subscriptions_lock:
             for name in [topic] if isinstance(topic, str) else topic:
                 self._subscriptions.pop(name, None)
-            if self._client is not None:
+            if self._client is None:
+                return
+            try:
                 await self._client.unsubscribe(topic, properties, timeout=timeout)
+            except aiomqtt.MqttError as error:
+                logger.debug(f"Not subscribed again on the next connect: {error}")
 
     async def publish(  # noqa: PLR0913 (aiomqtt's own arguments)
         self,
