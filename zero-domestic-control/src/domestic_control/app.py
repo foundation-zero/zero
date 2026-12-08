@@ -27,7 +27,6 @@ from strawberry.experimental.pydantic.conversion_types import (
 from strawberry.fastapi import BaseContext, GraphQLRouter
 from strawberry.schema.config import StrawberryConfig
 from strawberry.types.field import StrawberryField
-from zero_aiomqtt import new_client
 
 from domestic_control.config import Settings
 from domestic_control.history import (
@@ -109,7 +108,7 @@ def log_data_loader(request: Request) -> LogDataLoader:
 
 
 async def mqtt_client() -> AsyncIterator[MqttClient]:
-    async with new_client(settings.mqtt_host, port=settings.mqtt_port) as client:
+    async with MqttClient(settings.mqtt_host, settings.mqtt_port) as client:
         yield client
 
 

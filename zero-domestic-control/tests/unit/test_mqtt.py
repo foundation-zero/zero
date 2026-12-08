@@ -1,11 +1,11 @@
-import asyncio
+import logging
 
 import pytest
 from aiomqtt import MqttError
 from pytest_mock import MockerFixture
 
 from domestic_control.messages import Message
-from domestic_control.mqtt import send_message, unwrap_mqtt_errors
+from domestic_control.mqtt import DataCollection, send_message
 
 
 class MessageWithIdInTopic(Message):
@@ -32,18 +32,21 @@ async def test_message_without_id_in_topic(mocker: MockerFixture):
     mqtt_mock.publish.assert_called_with("test", '{"id":"1","value":1}', qos=1)
 
 
-async def test_unwrap_mqtt_errors_raises_the_first_nested_mqtt_error():
-    error = MqttError("lost")
+async def test_data_collection_drops_messages_with_one_warning_per_outage(
+    mocker: MockerFixture, caplog: pytest.LogCaptureFixture
+):
+    mqtt_mock = mocker.AsyncMock()
+    data = DataCollection(mqtt_mock)
+    message = MessageWithoutIdInTopic(id="1", value=1)
 
-    async def fail() -> None:
-        raise error
+    with caplog.at_level(logging.WARNING):
+        mqtt_mock.publish.side_effect = MqttError("Not connected")
+        await data.send(message)
+        await data.send(message)
+        mqtt_mock.publish.side_effect = None
+        await data.send(message)
+        mqtt_mock.publish.side_effect = MqttError("Not connected")
+        await data.send(message)
 
-    async def fail_in_group() -> None:
-        async with asyncio.TaskGroup() as tg:
-            tg.create_task(fail())
-
-    with pytest.raises(MqttError) as raised:
-        async with unwrap_mqtt_errors(), asyncio.TaskGroup() as tg:
-            tg.create_task(fail_in_group())
-
-    assert raised.value is error
+    assert mqtt_mock.publish.await_count == 4
+    assert len(caplog.records) == 2
