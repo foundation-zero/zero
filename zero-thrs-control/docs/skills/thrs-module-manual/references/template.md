@@ -134,7 +134,7 @@ Notes:
 - Leave out the `<p class="version">` line at the end; `just manual` adds
   it, and replaces it when you refresh a manual.
 - Escape `<`, `>` and `&` in prose as `&lt;`, `&gt;`, `&amp;`. Inside the
-  Mermaid block, `-->` and `<br/>` are fine as they are.
+  diagram block, `-->` and `<br/>` are fine as they are.
 
 ### Mode badges
 
@@ -206,22 +206,19 @@ Rules:
   — the label the mimic shows for that mode, such as "Not Boosting". Under it,
   a `<b>On entry</b>` line, then one `• ` bullet per action, then the same for
   `<b>On exit</b>`. Leave out a heading with no actions under it.
-- **One action per bullet, one line per bullet.** Physical actions — "open the
-  charging valves", not `_set_valves_to_charging`. Text never wraps (the
-  diagram styling turns Mermaid's wrapping off), so a bullet that needs a second line
-  is two actions or too wordy: split or rephrase it. "Hold the return at
-  `recovery_temperature` with the pump" beats "enable pump flow control, so the
-  pump / holds the return…".
-- A line must not end in a colon — Mermaid rejects it, and the render in step 5
-  fails.
-- **Characters the fonts carry.** Bullets and edge labels are set in Inter:
-  letters, digits, punctuation and symbols such as `°C`, `%`, `≥` and `→`. State
-  names are set in Urbanist, which has far fewer: keep them to letters, digits
-  and spaces. A character the font lacks, such as an emoji, `✓` or a Greek
-  letter in a state name, is drawn in a fallback font and overflows its box, so
-  the render in step 5 fails on it.
+- **One action per bullet.** Physical actions — "open the charging valves", not
+  `_set_valves_to_charging`. The cards are narrow, so a bullet wraps after about
+  35 characters; one that runs past two lines is two actions or too wordy: split
+  or rephrase it. "Hold the return at `recovery_temperature` with the pump"
+  beats "enable pump flow control, so the pump / holds the return…".
+- A line must not end in a colon; keep the source valid Mermaid, so it still
+  reads as a state diagram anywhere else it is pasted.
+- **Characters the font carries.** The cards are set in Inter: letters, digits,
+  punctuation and symbols such as `°C`, `%`, `≥` and `→`. A character it lacks,
+  such as an emoji or `✓`, is drawn in a fallback font and overflows its box, so
+  the drawing in step 5 fails on it.
 - **Edge label**: the real condition, naming the parameter it compares against.
-  Never a method name or a lambda. Mermaid does not wrap it, so break it yourself
+  Never a method name or a lambda. Labels do not wrap, so break them yourself
   with `<br/>` — only between phrases, at "and" / "or" or after a comma, never
   inside one. Lines of up to about 60 characters are fine.
 - A parameter name in a bullet or label, like every parameter name in the
@@ -234,7 +231,13 @@ Rules:
   mode badge name as in *Mode badges* above. Do not add `classDef` styles; the
   front-end colours each state from its mode.
 - Leave unreachable states out entirely.
-- `direction LR`: states read left to right, in the order the module moves
-  through them. The front-end gives the diagram the full page width, so a wide
-  figure is fine there; the PDF scales it to the page width, and the reader
-  zooms in.
+- **Declare the states in the order the module moves through them.** They are
+  drawn left to right in that order, the start state first; `direction LR` is
+  kept for anyone reading the source but does not change the drawing. The
+  Documentation tab scrolls a wide figure; the PDF shrinks it to the page width.
+- **Only this syntax**: `state "…" as id`, `id : …` lines, `[*] --> id` once,
+  `a --> b : …`, `class ids Mode`, `direction` and `%%` comments. Anything else —
+  a composite state (`state x { … }`), a note, an arrow into `[*]`, an arrow
+  from a state to itself, or two arrows between the same states in the same
+  direction — the cards cannot draw, and step 5 fails on it. Put such detail in
+  the prose or the caption instead.

@@ -69,7 +69,7 @@
 /* State diagram */
 
 .manual.manual-app figure.diagram {
-  @apply mt-4 mb-8 rounded-sm border-foreground/10 bg-muted bg-none px-6 py-8;
+  @apply mt-4 mb-8 overflow-x-auto rounded-sm border-foreground/10 bg-muted bg-none px-6 py-8;
 }
 
 .manual.manual-app figure.diagram figcaption {
@@ -160,6 +160,12 @@
 .manual.manual-app.printed figure.diagram,
 .manual.manual-app.printed .constraints {
   @apply break-inside-avoid;
+}
+
+/* The state cards are drawn at their full width, which the screen scrolls; on
+   paper a wider figure shrinks to the page. */
+.manual.manual-app.printed figure.diagram > svg {
+  @apply h-auto max-w-full;
 }
 
 .manual.manual-app.printed table.parameters col.name {

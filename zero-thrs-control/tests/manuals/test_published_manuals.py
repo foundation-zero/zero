@@ -37,10 +37,28 @@ def test_published_diagram_matches_manual(manual: Path, scripts: None):
     manual_diagram = importlib.import_module("manual_diagram")
 
     assert manual_diagram.is_diagram_current(manual), (
-        f"{manual.stem}.svg does not match {manual.name}'s Mermaid block: it is "
+        f"{manual.stem}.svg does not match {manual.name}'s diagram block: it is "
         f"missing, out of date, or left over from a removed diagram. Render it with `just manual {manual.stem}` and publish it with "
         f"`just manual_publish {manual.stem}`."
     )
+
+
+@pytest.mark.parametrize(
+    "manual", sorted(MANUALS.glob("*.html")), ids=lambda path: path.stem
+)
+def test_published_diagram_is_one_the_state_cards_draw(manual: Path, scripts: None):
+    manual_diagram = importlib.import_module("manual_diagram")
+    state_diagram = importlib.import_module("state_diagram")
+
+    if (source := manual_diagram.diagram_source(manual.read_text())) is None:
+        return
+    try:
+        state_diagram.read_state_diagram(source)
+    except state_diagram.UnsupportedDiagramError as unsupported:
+        pytest.fail(
+            f"The state cards cannot draw {manual.name}'s diagram: it has {unsupported}. "
+            "Keep to the syntax in the thrs-module-manual skill's references/template.md."
+        )
 
 
 @pytest.mark.parametrize(

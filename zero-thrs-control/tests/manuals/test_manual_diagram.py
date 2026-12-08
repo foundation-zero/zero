@@ -1,5 +1,4 @@
 import base64
-import hashlib
 import importlib
 import io
 import re
@@ -59,19 +58,6 @@ def test_manual_without_a_diagram_is_current_only_without_an_svg(
     assert not manual_diagram.is_diagram_current(page)
 
 
-def test_verified_mermaid_rejects_any_other_script(
-    manual_diagram: ModuleType, monkeypatch: pytest.MonkeyPatch
-):
-    script = b"window.mermaid = {};"
-    monkeypatch.setattr(
-        manual_diagram, "MERMAID_SHA256", hashlib.sha256(script).hexdigest()
-    )
-
-    assert manual_diagram.verified_mermaid(script) == "window.mermaid = {};"
-    with pytest.raises(SystemExit):
-        manual_diagram.verified_mermaid(b"window.mermaid = null;")
-
-
 def test_diagram_is_not_current_when_missing_or_unstamped(
     manual_diagram: ModuleType, tmp_path: Path
 ):
@@ -83,45 +69,36 @@ def test_diagram_is_not_current_when_missing_or_unstamped(
     assert not manual_diagram.is_diagram_current(page)
 
 
-@pytest.mark.parametrize("stylesheet_name", ["DIAGRAM_CSS", "BASE_CSS"])
-def test_diagram_is_not_current_after_a_stylesheet_change(
+@pytest.mark.parametrize(
+    "drawn_from",
+    ["MANUAL_DIAGRAM", "STATE_DIAGRAM", "STATE_CARDS", "DIAGRAM_CSS", "BASE_CSS"],
+)
+def test_diagram_is_not_current_after_a_change_to_what_draws_it(
     manual_diagram: ModuleType,
     tmp_path: Path,
     monkeypatch: pytest.MonkeyPatch,
-    stylesheet_name: str,
+    drawn_from: str,
 ):
-    stylesheet = tmp_path / "stylesheet.css"
-    stylesheet.write_text(".node rect { rx: 12px; }")
-    monkeypatch.setattr(manual_diagram, stylesheet_name, stylesheet)
+    file = tmp_path / "drawn-from"
+    file.write_text(".state { border-radius: 12px; }")
+    monkeypatch.setattr(manual_diagram, drawn_from, file)
     page = tmp_path / "dhw.html"
     page.write_text(manual(SOURCE))
     (tmp_path / "dhw.svg").write_text(manual_diagram.stamp_diagram(SVG, SOURCE))
 
-    stylesheet.write_text(".node rect { rx: 4px; }")
+    file.write_text(".state { border-radius: 4px; }")
 
     assert not manual_diagram.is_diagram_current(page)
 
 
-@pytest.mark.parametrize(
-    ("setting", "changed"),
-    [
-        ("MERMAID_SHA256", "0" * 64),
-        ("RENDER_DIAGRAM", 'async ({ source }) => mermaid.render("d", source)'),
-        ("SCREEN", {"width": 1024, "height": 900}),
-    ],
-)
-def test_diagram_is_not_current_after_a_renderer_change(
-    manual_diagram: ModuleType,
-    tmp_path: Path,
-    monkeypatch: pytest.MonkeyPatch,
-    setting: str,
-    changed: str | dict[str, int],
+def test_diagram_is_not_current_after_a_viewport_change(
+    manual_diagram: ModuleType, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ):
     page = tmp_path / "dhw.html"
     page.write_text(manual(SOURCE))
     (tmp_path / "dhw.svg").write_text(manual_diagram.stamp_diagram(SVG, SOURCE))
 
-    monkeypatch.setattr(manual_diagram, setting, changed)
+    monkeypatch.setattr(manual_diagram, "SCREEN", {"width": 1024, "height": 900})
 
     assert not manual_diagram.is_diagram_current(page)
 
@@ -164,8 +141,9 @@ def test_embedded_fonts_cover_every_character_of_the_diagram(
     svg = manual_diagram.with_embedded_fonts(SVG, source)
 
     fonts = re.findall(r"base64,([A-Za-z0-9+/=]+)", svg)
+    drawn = "idle--> boosting: supply > 5 °C•"
     assert svg.startswith('<svg id="manual-diagram" width="100%"><style>@font-face')
     assert len(fonts) == len(manual_diagram.EMBEDDED_FONTS)
     for font in fonts:
         characters = manual_diagram.font_characters(io.BytesIO(base64.b64decode(font)))
-        assert set(map(ord, "idle--> boosting: supply > 5 °C")) <= characters
+        assert set(map(ord, drawn)) <= characters

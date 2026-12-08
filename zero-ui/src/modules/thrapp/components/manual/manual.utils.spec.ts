@@ -23,16 +23,15 @@ describe("paintModes", () => {
     expect(unknown.style.backgroundColor).toBe("");
   });
 
-  it("outlines each diagram state in its mode's color", () => {
+  it("outlines each state card in its mode's color", () => {
     const root = document.createElement("article");
-    root.innerHTML = `<svg><g class="node Boosting"><rect /></g><g class="node"><rect /></g></svg>`;
+    root.innerHTML = `<div data-mode-outline="Boosting"></div><div data-mode-outline="Unknown"></div>`;
 
     paintModes(root);
 
-    const [boosting, plain] = root.querySelectorAll<SVGElement>("rect");
-    expect(boosting.style.stroke).toBe(MODE_COLORS[ModeBadgeMode.Boosting]);
-    expect(boosting.style.strokeWidth).toBe("2px");
-    expect(plain.style.stroke).toBe("");
+    const [boosting, unknown] = root.querySelectorAll<HTMLElement>("[data-mode-outline]");
+    expect(boosting.style.borderColor).toBe(MODE_COLORS[ModeBadgeMode.Boosting]);
+    expect(unknown.style.borderColor).toBe("");
   });
 });
 
