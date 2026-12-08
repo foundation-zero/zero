@@ -43,6 +43,7 @@ class FakeConnection:
         self.hangs = hangs
         self.subscribe_error = subscribe_error
         self.subscribe_gate = subscribe_gate
+        self.unsubscribe_error: Exception | None = None
         self.exit_error: Exception | None = None
         self.exited = False
         self.subscribed: list[tuple[SubscribeTopic, int, SubscribeOptions | None]] = []
@@ -94,6 +95,8 @@ class FakeConnection:
         self, topic: str | list[str], *_args: object, **_kwargs: object
     ) -> None:
         self.unsubscribed.append(topic)
+        if self.unsubscribe_error is not None:
+            raise self.unsubscribe_error
 
     async def publish(
         self,
@@ -288,6 +291,35 @@ async def test_unsubscribe_while_resubscribing_waits_for_the_replay():
 
     assert connection.subscribed == [("a", 0, None), ("b", 0, None)]
     assert connection.unsubscribed == ["b"]
+
+
+async def test_a_failed_subscribe_is_sent_on_the_next_connect():
+    first, second = FakeConnection(), FakeConnection()
+    harness = Harness(FakeBroker(first, second))
+
+    async with harness.client as client:
+        await until(lambda: client.connected)
+        first.subscribe_error = LOST
+        assert await client.subscribe("a") is None
+        first.drop()
+        await until(lambda: bool(second.subscribed))
+
+    assert second.subscribed == [("a", 0, None)]
+
+
+async def test_a_failed_unsubscribe_is_not_subscribed_again():
+    first, second = FakeConnection(), FakeConnection()
+    harness = Harness(FakeBroker(first, second))
+
+    async with harness.client as client:
+        await client.subscribe([("a", 0), ("b", 0)])
+        await until(lambda: client.connected)
+        first.unsubscribe_error = LOST
+        await client.unsubscribe("a")
+        first.drop()
+        await until(lambda: bool(second.subscribed))
+
+    assert second.subscribed == [("b", 0, None)]
 
 
 async def test_messages_carry_on_across_reconnects():

@@ -34,7 +34,7 @@ async with Client(settings.mqtt_host, port=settings.mqtt_port) as client:
 
 Differences from aiomqtt 3:
 
-- `subscribe` while disconnected is remembered and returns `None`; aiomqtt 3
-  raises.
+- `subscribe` while disconnected, or when the send fails, is remembered and
+  returns `None`; aiomqtt 3 raises.
 - `publish` while disconnected raises `MqttError`; aiomqtt 3 raises `ConnectError`.
 - `messages` is an attribute, as in aiomqtt 2; in aiomqtt 3 it is a method.
