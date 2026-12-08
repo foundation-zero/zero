@@ -255,7 +255,7 @@ then what you gain and give up by moving it.
 and exchanger flow setpoints usually come from a datasheet, not from a control
 trade-off, and inventing a trade-off for them is worse than saying nothing:
 
-> `heatpump_flow_setpoint` — 25 l/min. Boosting loop flow from the heatpump, set
+> `heatpump_flow_setpoint` — 25 L/min. Boosting loop flow from the heatpump, set
 > by the heatpump's rated flow.
 
 The reason in that example came from the user; the code only has the value.
@@ -277,7 +277,7 @@ from the panel.
 ### Ask about what the code cannot tell you
 
 A parameter's *value* is in the code; the *reason for that value* often is not.
-Whether 25 l/min is a heat-exchanger rating, a commissioning result or an
+Whether 25 L/min is a heat-exchanger rating, a commissioning result or an
 arbitrary starting point changes what the manual should say, and nothing in the
 module distinguishes them.
 

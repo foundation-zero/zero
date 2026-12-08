@@ -32,7 +32,7 @@ from thrs.input_output.definitions.units import unit_meta
 UNITS: dict[str, str] = {
     "C": "°C",
     "K": "K",
-    "l_min": "l/min",
+    "l_min": "L/min",
     "ratio": "0\u20131",
     "Bar": "bar",
     "Watt": "W",
