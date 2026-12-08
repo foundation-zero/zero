@@ -14,11 +14,12 @@ const currentParameters = computed(() => PARAMETERS[currentDefinition.value]);
 const { activeQuery } = storeToRefs(useThrsHistory());
 watchEffect(() => (activeQuery.value = currentParameters.value?.query));
 
-// A manual's parameter link opens this page with `?parameter=<field>` to select it.
+// A manual's parameter link opens this page with `?parameter=<field>` to select it,
+// again when it opens another module's page with the same field.
 const route = useRoute();
 const page = useTemplateRef<HTMLElement>("page");
 watch(
-  [() => route.query.parameter, page],
+  [() => route.query.parameter, page, currentDefinition],
   ([field, root], _, onCleanup) => {
     if (typeof field === "string" && root) onCleanup(selectParameter(root, field));
   },
