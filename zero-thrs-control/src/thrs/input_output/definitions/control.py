@@ -24,10 +24,10 @@ from thrs.input_output.definitions.units import (
 )
 from thrs.input_output.definitions.wire_context import is_actuated, is_commanded
 
-_MINIMUM_DUTYPOINT: Ratio = 0.1
-
 
 class Pump(ThrsValues):
+    MINIMUM_DUTYPOINT: ClassVar = 0.1
+
     @model_validator(mode="wrap")
     @classmethod
     def _read_actuated(
@@ -75,7 +75,7 @@ class Pump(ThrsValues):
                         data[actuated_key] = value
         return data
 
-    dutypoint: Annotated[Stamped[Ratio], field_meta(initial_value=0.1)]
+    dutypoint: Annotated[Stamped[Ratio], field_meta(initial_value=MINIMUM_DUTYPOINT)]
     on: Stamped[OnOff]
     control_mode: Annotated[
         Stamped[PumpControlMode | None], field_meta(included_in_fmu=False)
@@ -84,8 +84,8 @@ class Pump(ThrsValues):
     @field_validator("dutypoint")
     @classmethod
     def validate_dutypoint(cls, dutypoint: Stamped[Ratio]) -> Stamped[Ratio]:
-        if dutypoint.value < _MINIMUM_DUTYPOINT:
-            raise ValueError(f"Pump dutypoint cannot be set < {_MINIMUM_DUTYPOINT}")
+        if dutypoint.value < cls.MINIMUM_DUTYPOINT:
+            raise ValueError(f"Pump dutypoint cannot be set < {cls.MINIMUM_DUTYPOINT}")
         return dutypoint
 
 

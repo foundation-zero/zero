@@ -23,8 +23,6 @@ from thrs.input_output.definitions.control import Pump, Valve
 from thrs.input_output.definitions.units import Celsius, LMin, Ratio
 from thrs.orchestration.module import ModuleDescription
 
-PUMP_MINIMUM_DUTYPOINT: Ratio = 0.1
-
 
 class _ShorepowerStateMachine(StateChart["DrivesControl"]):
     """Each event takes the first of its transitions whose condition holds."""
@@ -107,7 +105,7 @@ class DrivesControl(
             setpoint=lambda: self._parameters.shorepower_flow_setpoint,
             tuning=lambda: self._parameters.pump_tuning,
             time_fn=self._time,
-            output_limits=(PUMP_MINIMUM_DUTYPOINT, 1),
+            output_limits=(Pump.MINIMUM_DUTYPOINT, 1),
         )
 
         self._pump_controller_propulsion = PidController[Ratio, LMin](
@@ -115,7 +113,7 @@ class DrivesControl(
             setpoint=0,  # Overwritten by the flow balance controller
             tuning=lambda: self._parameters.pump_tuning,
             time_fn=self._time,
-            output_limits=(PUMP_MINIMUM_DUTYPOINT, 1),
+            output_limits=(Pump.MINIMUM_DUTYPOINT, 1),
         )
 
         self._aft_flow_controller = PidController[Ratio, LMin](
@@ -266,7 +264,7 @@ class DrivesControl(
         if flow < self._parameters.shorepower_minimum_flow:
             if self._pump_controller_shorepower.enabled():
                 self._pump_controller_shorepower.disable()
-            dutypoint = PUMP_MINIMUM_DUTYPOINT
+            dutypoint = Pump.MINIMUM_DUTYPOINT
         else:
             if not self._pump_controller_shorepower.enabled():
                 self._pump_controller_shorepower.enable()

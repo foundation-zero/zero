@@ -6218,15 +6218,18 @@
           },
           "MainFwdMinimumPumpDutypoint": {
             "$ref": "#/components/schemas/Dutypoint",
-            "default": 0.3
+            "default": 0.3,
+            "ge": 0.1
           },
           "MainAftMinimumPumpDutypoint": {
             "$ref": "#/components/schemas/Dutypoint",
-            "default": 0.3
+            "default": 0.3,
+            "ge": 0.1
           },
           "OwnersMinimumPumpDutypoint": {
             "$ref": "#/components/schemas/Dutypoint",
-            "default": 0.4
+            "default": 0.4,
+            "ge": 0.1
           },
           "HeatDumpTuning": {
             "$ref": "#/components/schemas/Tuning",

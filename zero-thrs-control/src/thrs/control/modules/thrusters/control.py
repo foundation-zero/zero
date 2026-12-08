@@ -123,7 +123,7 @@ class ThrustersControl(
             0,  # Gets overridden by flow balance controller
             lambda: self._parameters.pump_tuning,
             self._time,
-            output_limits=(0.1, 1),
+            output_limits=(Pump.MINIMUM_DUTYPOINT, 1),
         )
 
         self._aft_recovery_temperature_controller = PidController[LMin, Celsius](

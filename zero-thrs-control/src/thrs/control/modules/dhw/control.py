@@ -15,7 +15,7 @@ from thrs.control.modules.dhw.state import (
 )
 from thrs.input_output.alarms import BaseAlarms, Severity, alarm
 from thrs.input_output.base import Stamped
-from thrs.input_output.definitions.control import Valve
+from thrs.input_output.definitions.control import Pump, Valve
 from thrs.input_output.definitions.controllers import (
     TanksControllerValues,
 )
@@ -1009,7 +1009,7 @@ class DhwControl(
     def _deactivate_pump(self, sensor_values: DhwSensorValues) -> None:
         self._current_values.dhw_pump.on = Stamped(value=False, timestamp=self._time())
         self._current_values.dhw_pump.dutypoint = Stamped(
-            value=0.1, timestamp=self._time()
+            value=Pump.MINIMUM_DUTYPOINT, timestamp=self._time()
         )
 
     def _activate_heatpump(self, sensor_values: DhwSensorValues) -> None:
