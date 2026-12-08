@@ -1,7 +1,8 @@
 import logging
-from collections.abc import AsyncIterable
+from collections.abc import AsyncGenerator, AsyncIterable
+from contextlib import asynccontextmanager
 
-from aiomqtt import Client
+from aiomqtt import Client, MqttError
 from aiomqtt import Message as MqttMessage
 
 from domestic_control.messages import (
@@ -18,6 +19,24 @@ from domestic_control.messages import (
 logger = logging.getLogger(__name__)
 
 type OutgoingMessage = Message | Model
+
+
+def _first_leaf(group: BaseExceptionGroup[MqttError]) -> MqttError:
+    first = group.exceptions[0]
+    return _first_leaf(first) if isinstance(first, BaseExceptionGroup) else first
+
+
+@asynccontextmanager
+async def unwrap_mqtt_errors() -> AsyncGenerator[None]:
+    """Raise the first ``MqttError`` out of task groups' exception groups.
+
+    The ``Reconnector`` runs a session again on an ``MqttError``, not on a
+    group of them.
+    """
+    try:
+        yield
+    except* MqttError as group:
+        raise _first_leaf(group) from group
 
 
 async def send_message(mqtt: Client, message: OutgoingMessage) -> None:
