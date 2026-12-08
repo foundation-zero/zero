@@ -40,12 +40,13 @@ class FakeTime:
 
 
 class Harness:
-    def __init__(self, *, refusal_limit: float = 90) -> None:
+    def __init__(self, *, refusal_limit: float = 90, backoff_cap: float = 30) -> None:
         self.time = FakeTime()
         self.exit_reasons: list[str] = []
         self.connected_during_pass: list[bool] = []
         self.reconnector = Reconnector(
             refusal_limit=refusal_limit,
+            backoff_cap=backoff_cap,
             sleep=self.time.sleep,
             clock=self.time.clock,
             exit_process=self._exit,
@@ -263,6 +264,20 @@ async def test_mqtt_error_while_cancelling_ends_the_run():
 
 async def test_new_client_defaults_keepalive_to_15_s():
     assert new_client("broker")._keepalive == KEEPALIVE_SECONDS
+
+
+async def test_new_client_rejects_a_persistent_session():
+    with pytest.raises(ValueError, match="persistent session"):
+        new_client("broker", clean_session=False)
+
+
+async def test_backoff_never_exceeds_a_cap_below_one_second():
+    harness = Harness(backoff_cap=0.1)
+    session = harness.session(UNREACHABLE, None, UNREACHABLE, None)
+
+    await harness.reconnector.run(session)
+
+    assert harness.time.sleeps == [0.1, 0.1, 0.1]
 
 
 async def test_new_client_keepalive_can_be_overridden():
