@@ -39,3 +39,4 @@ allow_attributes_without_reason = "warn"
 [dev-dependencies]
 tower = { version = "=0.5.3", features = ["util"] }
 test-log = "=0.2.21"
+tokio-tungstenite = "0.29"
