@@ -99,6 +99,12 @@ unannotated-return = "ignore"
 default-groups = ["dev", "test"]
 
 [tool.pytest.ini_options]
+strict = true
+filterwarnings = [
+  "error",
+  # openpyxl warns about the IO-list workbooks, which carry no default style.
+  "ignore:Workbook contains no default style:UserWarning:openpyxl",
+]
 asyncio_default_fixture_loop_scope = "function"
 asyncio_mode = "auto"
 testpaths = ["tests"]

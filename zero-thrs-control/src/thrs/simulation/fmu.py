@@ -1,8 +1,10 @@
 import logging
+import shutil
+import weakref
 from collections.abc import Callable, Iterable
 from datetime import timedelta
 from pathlib import Path
-from tempfile import TemporaryDirectory
+from tempfile import mkdtemp
 from types import TracebackType
 from typing import Any, Protocol, Self, runtime_checkable
 
@@ -51,11 +53,9 @@ class Fmu:
         # Each instance extracts the .fmu itself and loads its binaries from there: it
         # never locks another's, and no process (e.g. a pytest worker) can read an
         # extraction another is still writing.
-        self._temp_dir = TemporaryDirectory(
-            prefix=f"fmu_instance_{Path(file).stem}_",
-            ignore_cleanup_errors=True,
-        )
-        self._temp_unzip_dir = self._temp_dir.name
+        self._temp_unzip_dir = mkdtemp(prefix=f"fmu_instance_{Path(file).stem}_")
+        # The extraction lives as long as this Fmu, which is entered many times.
+        weakref.finalize(self, shutil.rmtree, self._temp_unzip_dir, ignore_errors=True)
 
         extract(file, self._temp_unzip_dir)
 
@@ -77,10 +77,15 @@ class Fmu:
             else None,
         )
         fmu.instantiate()
-        fmu.setupExperiment(tolerance=1e-6, startTime=0.0)
-        fmu.enterInitializationMode()
-        fmu.setReal(self._var_mapper(inputs.keys()), list(inputs.values()))
-        fmu.exitInitializationMode()
+        try:
+            fmu.setupExperiment(tolerance=1e-6, startTime=0.0)
+            fmu.enterInitializationMode()
+            fmu.setReal(self._var_mapper(inputs.keys()), list(inputs.values()))
+            fmu.exitInitializationMode()
+        except BaseException:
+            # Not stored in _fmu_instance yet, so no exit would free it.
+            fmu.freeInstance()
+            raise
         return fmu
 
     def __enter__(self) -> Self:
@@ -93,13 +98,22 @@ class Fmu:
         traceback: TracebackType | None,
     ) -> bool:
         if self._fmu_instance:
-            self._fmu_instance.terminate()
-            self._fmu_instance.freeInstance()
+            # Reset first: the next `with` must start a fresh instance even when
+            # terminating this one fails.
+            instance = self._fmu_instance
             self._fmu_instance = None
             self._time = 0.0
-        if value:
-            raise value
-        return True
+            try:
+                instance.terminate()
+            except Exception:
+                # A body that failed often leaves the FMU unable to terminate; its
+                # own error is the one to report.
+                if value is None:
+                    raise
+                logger.exception("Terminating the FMU failed after an earlier error")
+            finally:
+                instance.freeInstance()
+        return False
 
     def tick(
         self,
