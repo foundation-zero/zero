@@ -12,22 +12,34 @@ and reviews cite.
 
 ## Voice
 
-> **Draft v1.** The voice is still to be refined with the product owner. Change this section, not
-> the rules below, when it is.
+**Calm, precise, discreet.** A technical core with a quiet premium finish, as befits a superyacht:
+exact like a well-kept engine log, composed and unhurried like the yacht itself. The interface
+states what is, in the fewest words that are still exact, and never performs: no enthusiasm, no
+apology, no salesmanship. Terse is fine on a label; in a sentence, terse never turns curt.
 
-Calm, precise and plain, like a well-kept engine log. The interface states what is, in the fewest
-words that are still exact, and never performs: no enthusiasm, no apology, no salesmanship.
+It follows **marine industry practice** for operator messages: one term for one thing, always the
+same (as in the IMO Standard Marine Communication Phrases); full words, not contractions; alerts
+that lead with their priority and what is affected (as in the IMO alert management guidance). When
+a choice of wording is open, the phrasing a ship's officer would expect on a bridge or engine-room
+console wins.
 
-It speaks to two readers:
+It speaks to its readers in two registers:
 
 - **Labels, values and states** speak to the **engineer**: short, technical, the number with its
   unit, the system's own terms.
 - **Explanations** (tooltips, descriptions, empty states, errors, confirmations) also speak to the
   **owners' team**: they understand them without reading a P&ID. An explanation says what happened,
-  what it means for the yacht and what to do.
+  what it means for the yacht and what to do. Where the code backs it, it also says what it means
+  for comfort or energy: `Boosting from the heat pump, which uses less energy than the electric
+  heater.`
 
 Messages about configuration and connectivity speak to **IT**, and may name the setting or service
 involved.
+
+**Who is addressed.** The app reports on the yacht, not on the user: status is impersonal
+(`No access to this page.`), and "you" appears only where the user has to act. Instructions are
+plain imperatives (`Check the AMCS.`), never softened (`The AMCS may need checking.`) and never
+padded with "please".
 
 ## Rules
 
@@ -86,7 +98,15 @@ fields in the list to show their values.`
 ### copy-tone: no performance
 
 No `please`, `sorry`, `oops`, exclamation marks, `successfully`, `simply`, `just`, `easily`, jokes
-or metaphors. A confirmation states the new fact: `Automation mode set to manual.`
+or metaphors, and no contractions (`is not`, not `isn't`). A confirmation states the new fact:
+`Automation mode set to manual.`
+
+### copy-alert: alerts lead with priority and place
+
+An alert or alarm text names what is affected and the condition, most specific first, in the
+glossary's words: `Tank 1 temperature high`, not `Warning: high temperature detected`. Its priority
+(alarm, warning, caution) is shown by the alert's own severity, not repeated as a word in the text.
+The same condition is worded the same way on every component that can have it.
 
 ### copy-explain: explanations without a P&ID
 
