@@ -5875,28 +5875,28 @@
       "PcsMode": {
         "oneOf": [
           {
-            "const": "off",
+            "const": 0,
             "title": "OFF"
           },
           {
-            "const": "sailing",
+            "const": 1,
             "title": "SAILING"
           },
           {
-            "const": "maneuvering",
-            "title": "MANEUVERING"
-          },
-          {
-            "const": "propulsion",
+            "const": 2,
             "title": "PROPULSION"
           },
           {
-            "const": "regeneration",
+            "const": 3,
+            "title": "MANEUVERING"
+          },
+          {
+            "const": 4,
             "title": "REGENERATION"
           }
         ],
         "title": "PcsMode",
-        "type": "string"
+        "type": "integer"
       },
       "PidControllerValues": {
         "properties": {

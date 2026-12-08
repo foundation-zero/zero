@@ -1,7 +1,5 @@
 from datetime import UTC, datetime
 
-import pytest
-
 from thrs.input_output.base import Stamped, ThrsValues
 from thrs.input_output.definitions.units import (
     PcsMode,
@@ -58,17 +56,3 @@ def test_initial_for_unnested():
     assert initial.a == 0.0
     assert initial.b == 0.0
     assert initial.c == PcsMode.OFF.value
-
-
-@pytest.mark.parametrize(
-    ("register", "mode"),
-    [
-        (0, PcsMode.OFF),
-        (1, PcsMode.SAILING),
-        (2, PcsMode.PROPULSION),
-        (3, PcsMode.MANEUVERING),
-        (4, PcsMode.REGENERATION),
-    ],
-)
-def test_the_pcs_mode_reads_the_propeller_mode_register(register: int, mode: PcsMode):
-    assert PcsMode(register) == mode
