@@ -16,7 +16,7 @@ dynamic = ["version"]
 
 [dependency-groups]
 dev = [
-    "ruff>=0.17.2,<0.18",
+    "ruff~=0.17.6",
     "pyrefly~=1.5",
     "fastexcel>=0.22,<0.23",
     "polars>=2.0.0,<3",
