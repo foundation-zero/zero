@@ -273,7 +273,8 @@ services:
   domestic-control-api:
     command: api
     build:
-      context: ./zero-domestic-control
+      context: .
+      dockerfile: zero-domestic-control/Dockerfile
     ports:
       - 127.0.0.1:5100:5100
     profiles:
@@ -307,7 +308,8 @@ services:
   domestic-control-control:
     command: control
     build:
-      context: ./zero-domestic-control
+      context: .
+      dockerfile: zero-domestic-control/Dockerfile
     profiles:
       - domestic
     depends_on:
@@ -323,7 +325,8 @@ services:
   domestic-control-stub:
     command: stub
     build:
-      context: ./zero-domestic-control
+      context: .
+      dockerfile: zero-domestic-control/Dockerfile
     profiles:
       - domestic
     depends_on:
