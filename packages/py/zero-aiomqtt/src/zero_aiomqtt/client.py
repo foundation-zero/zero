@@ -5,6 +5,7 @@ is stable.
 """
 
 import asyncio
+import contextlib
 import logging
 import os
 import time
@@ -136,7 +137,8 @@ class Client:
         """Disconnect and stop reconnecting."""
         task = self._running_task()
         task.cancel()
-        await asyncio.wait([task])
+        with contextlib.suppress(asyncio.CancelledError):
+            await task
 
     async def subscribe(
         self,
@@ -203,7 +205,7 @@ class Client:
     ) -> None:
         """Publish, or raise ``aiomqtt.MqttError`` while disconnected."""
         self._running_task()
-        if self._client is None:
+        if self._client is None or not self._connected:
             raise aiomqtt.MqttError("Not connected to the MQTT broker")
         await self._client.publish(
             topic, payload, qos, retain, properties, timeout=timeout

@@ -225,6 +225,17 @@ async def test_a_drop_while_resubscribing_reconnects_at_once():
     assert second.subscribed == [("a", 0, None)]
 
 
+async def test_publish_raises_while_resubscribing():
+    unanswered = FakeConnection(subscribe_gate=asyncio.Event())
+    harness = Harness(FakeBroker(unanswered))
+
+    async with harness.client as client:
+        await client.subscribe("a")
+        await until(lambda: bool(unanswered.subscribed))
+        with pytest.raises(aiomqtt.MqttError, match="Not connected"):
+            await client.publish("b")
+
+
 async def test_a_failed_resubscribe_reconnects():
     refused = FakeConnection(subscribe_error=aiomqtt.MqttError("Could not subscribe"))
     harness = Harness(FakeBroker(refused, FakeConnection()))
