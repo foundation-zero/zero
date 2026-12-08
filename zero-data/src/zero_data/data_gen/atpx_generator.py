@@ -11,7 +11,7 @@ field for each reporting source every cycle — no grouping or merge windows.
 import logging
 import random
 
-from aiomqtt import Client
+from zero_aiomqtt import Client
 
 from zero_data.config import MQTTConfig
 from zero_data.data_gen.generator import BaseGenerator
