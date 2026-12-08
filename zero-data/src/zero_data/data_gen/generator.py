@@ -4,7 +4,8 @@ import logging
 from abc import ABC, abstractmethod
 from typing import Any
 
-from aiomqtt import Client
+from aiomqtt import MqttError
+from zero_aiomqtt import Client
 
 from zero_data.config import MQTTConfig
 from zero_data.io_list.types import IOTopic, IOValue
@@ -24,15 +25,27 @@ class BaseGenerator(ABC):
     def __init__(self, interval: float, mqtt_config: MQTTConfig) -> None:
         self.interval: int | float = interval
         self.mqtt_config: MQTTConfig = mqtt_config
+        self._broker_down = False
 
     async def run(self) -> None:
         """Run the generator, sending messages at regular intervals."""
         async with Client(self.mqtt_config.host, port=self.mqtt_config.port) as client:
             while True:
                 sleep_task = asyncio.sleep(self.interval)
-                send_task = self.send_messages(client)
+                send_task = self._send_round(client)
 
                 await asyncio.gather(send_task, sleep_task)
+
+    async def _send_round(self, client: Client) -> None:
+        """Send one round, or skip it while the broker is down."""
+        try:
+            await self.send_messages(client)
+        except MqttError as error:
+            if not self._broker_down:
+                logger.warning(f"Skipping rounds until MQTT is back: {error}")
+            self._broker_down = True
+        else:
+            self._broker_down = False
 
     @abstractmethod
     async def send_messages(self, client: Client) -> None: ...

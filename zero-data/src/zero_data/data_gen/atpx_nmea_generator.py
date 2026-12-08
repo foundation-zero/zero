@@ -12,7 +12,7 @@ import random
 from collections.abc import Callable
 from dataclasses import dataclass
 
-from aiomqtt import Client
+from zero_aiomqtt import Client
 
 from zero_data.config import MQTTConfig
 from zero_data.data_gen.generator import BaseGenerator

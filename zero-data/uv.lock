@@ -2759,6 +2759,27 @@ wheels = [
 ]
 
 [[package]]
+name = "zero-aiomqtt"
+source = { editable = "../packages/py/zero-aiomqtt" }
+dependencies = [
+    { name = "aiomqtt" },
+]
+
+[package.metadata]
+requires-dist = [{ name = "aiomqtt", specifier = ">=2.5.1,<3.0.0" }]
+
+[package.metadata.requires-dev]
+dev = [
+    { name = "pyrefly", specifier = "~=1.5" },
+    { name = "ruff", specifier = "~=0.17.6" },
+]
+test = [
+    { name = "pytest", specifier = "~=9.2.0" },
+    { name = "pytest-asyncio", specifier = ">=1.1.0,<2" },
+    { name = "pytest-cov", specifier = ">=7.1.0,<8" },
+]
+
+[[package]]
 name = "zero-data"
 source = { editable = "." }
 default-groups = ["dev", "test"]
@@ -2773,6 +2794,7 @@ dependencies = [
     { name = "pydantic" },
     { name = "pydantic-settings" },
     { name = "stringcase" },
+    { name = "zero-aiomqtt" },
 ]
 
 [package.dev-dependencies]
@@ -2814,6 +2836,7 @@ requires-dist = [
     { name = "pydantic", specifier = ">=2.11.7,<3.0.0" },
     { name = "pydantic-settings", specifier = ">=2.7.1,<3.0.0" },
     { name = "stringcase", specifier = "~=1.2.0" },
+    { name = "zero-aiomqtt", editable = "../packages/py/zero-aiomqtt" },
 ]
 
 [package.metadata.requires-dev]

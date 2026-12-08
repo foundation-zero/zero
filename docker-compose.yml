@@ -124,7 +124,8 @@ services:
   # ---- data ----
   data-gen:
     build:
-      context: ./zero-data
+      context: .
+      dockerfile: zero-data/Dockerfile
     command: python -m zero_data generate-data
     profiles:
       - data
@@ -138,7 +139,8 @@ services:
 
   dbt-gen:
     build:
-      context: ./zero-data
+      context: .
+      dockerfile: zero-data/Dockerfile
     command: python -m zero_data generate-dbt
     profiles:
       - data
