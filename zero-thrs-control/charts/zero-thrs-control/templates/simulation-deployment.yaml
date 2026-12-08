@@ -70,6 +70,12 @@ spec:
           volumeMounts:
             - mountPath: /tmp
               name: tmp-volume
+          ports:
+            - name: http
+              containerPort: 8080
+              protocol: TCP
+          readinessProbe:
+            {{- include "zero-thrs-control.readinessProbe" . | nindent 12 }}
           livenessProbe:
             {{- include "zero-thrs-control.livenessProbe" .Values.livenessPath | nindent 12 }}
       volumes:

@@ -74,3 +74,16 @@ exec:
 initialDelaySeconds: 30
 periodSeconds: 5
 {{- end }}
+
+{{/*
+Readiness: /health returns 204 while MQTT is connected, 503 otherwise. The
+liveness probe checks the control loop's heartbeat instead, which keeps ticking
+while the broker is away (docs/adr/0001-dependency-outages.md).
+*/}}
+{{- define "zero-thrs-control.readinessProbe" -}}
+httpGet:
+  path: /health
+  port: http
+periodSeconds: 10
+timeoutSeconds: 5
+{{- end }}
