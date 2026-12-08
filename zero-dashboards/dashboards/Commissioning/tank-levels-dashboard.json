@@ -345,7 +345,7 @@
               ]
             }
           },
-          "description": "A break in a line: no value received in that interval. Tank 1 FR43 SB is 25004025_1 and Tank 2 FR45 SB is 25004025_2 (FD p.131, IO list). Marpower calls tank 1 clean and tank 2 dirty; the FD (p.90) says the opposite, so the names leave it out.",
+          "description": "A break in a line: no value received in that interval. Tank 1 FR43 SB (25004025_1) is the clean tank and Tank 2 FR45 SB (25004025_2) the dirty one, as in the IO list and the technical water description 9425902-1: the Puro unit fills tank 1 and is fed from tank 2. The AMCS FD (p.90) has clean and dirty the other way round.",
           "id": 11,
           "links": [],
           "title": "Technical water tanks",
@@ -415,7 +415,7 @@
                     "properties": [
                       {
                         "id": "displayName",
-                        "value": "Tank 1 FR43 SB"
+                        "value": "Tank 1 FR43 SB clean"
                       }
                     ]
                   },
@@ -427,7 +427,7 @@
                     "properties": [
                       {
                         "id": "displayName",
-                        "value": "Tank 2 FR45 SB"
+                        "value": "Tank 2 FR45 SB dirty"
                       }
                     ]
                   }
@@ -1338,7 +1338,7 @@
                         "pluginVersion": "2.1.4",
                         "queryType": "table",
                         "rawQuery": true,
-                        "rawSql": "WITH g0 AS (\n  SELECT\n    max(CASE WHEN k = 'clean-level' THEN v END) AS v1,\n    max(CASE WHEN k = 'clean-level' THEN ts END) AS t1,\n    max(CASE WHEN k = 'dirty-level' THEN v END) AS v2,\n    max(CASE WHEN k = 'dirty-level' THEN ts END) AS t2\n  FROM (\n    SELECT technical_name AS k, last_value(CASE WHEN level__is_valid THEN level__value END ORDER BY timestamp) AS v, max(timestamp) AS ts\n    FROM public.marpower__tech_water__level_sensors\n    WHERE timestamp > now() - INTERVAL '$live_window' \n    GROUP BY technical_name\n  ) AS x\n),\nm AS (\n  SELECT mqtt_json_path, max(yard_tag) AS yard_tag FROM public.marpower__io_metadata\n  WHERE mqtt_topic = 'marpower/250000-techwater' GROUP BY mqtt_json_path\n)\nSELECT s.signal AS \"Signal\",\n  coalesce(s.tag, m.yard_tag) AS \"Tag\",\n  CASE s.n\n    WHEN 1 THEN round(g0.v1, 0)\n    WHEN 2 THEN round(g0.v2, 0)\n  END AS \"Level\",\n  to_unixtime(now()) - to_unixtime(CASE s.n\n    WHEN 1 THEN g0.t1\n    WHEN 2 THEN g0.t2\n  END) AS \"Updated\"\nFROM (VALUES\n  (1, 'Tank 1 FR43 SB [L]', 'tank1_level', arrow_cast(NULL, 'Utf8')),\n  (2, 'Tank 2 FR45 SB [L]', 'tank2_level', '25004025_2')\n) AS s(n, signal, path, tag)\nLEFT JOIN g0 ON true\nLEFT JOIN m ON m.mqtt_json_path = s.path\nORDER BY s.n"
+                        "rawSql": "WITH g0 AS (\n  SELECT\n    max(CASE WHEN k = 'clean-level' THEN v END) AS v1,\n    max(CASE WHEN k = 'clean-level' THEN ts END) AS t1,\n    max(CASE WHEN k = 'dirty-level' THEN v END) AS v2,\n    max(CASE WHEN k = 'dirty-level' THEN ts END) AS t2\n  FROM (\n    SELECT technical_name AS k, last_value(CASE WHEN level__is_valid THEN level__value END ORDER BY timestamp) AS v, max(timestamp) AS ts\n    FROM public.marpower__tech_water__level_sensors\n    WHERE timestamp > now() - INTERVAL '$live_window' \n    GROUP BY technical_name\n  ) AS x\n),\nm AS (\n  SELECT mqtt_json_path, max(yard_tag) AS yard_tag FROM public.marpower__io_metadata\n  WHERE mqtt_topic = 'marpower/250000-techwater' GROUP BY mqtt_json_path\n)\nSELECT s.signal AS \"Signal\",\n  coalesce(s.tag, m.yard_tag) AS \"Tag\",\n  CASE s.n\n    WHEN 1 THEN round(g0.v1, 0)\n    WHEN 2 THEN round(g0.v2, 0)\n  END AS \"Level\",\n  to_unixtime(now()) - to_unixtime(CASE s.n\n    WHEN 1 THEN g0.t1\n    WHEN 2 THEN g0.t2\n  END) AS \"Updated\"\nFROM (VALUES\n  (1, 'Tank 1 FR43 SB clean [L]', 'tank1_level', arrow_cast(NULL, 'Utf8')),\n  (2, 'Tank 2 FR45 SB dirty [L]', 'tank2_level', '25004025_2')\n) AS s(n, signal, path, tag)\nLEFT JOIN g0 ON true\nLEFT JOIN m ON m.mqtt_json_path = s.path\nORDER BY s.n"
                       },
                       "version": "v0"
                     },
@@ -1350,7 +1350,7 @@
               "transformations": []
             }
           },
-          "description": "The latest value within the live window ($live_window), independent of the selected time range; empty when nothing was published in that window. Updated: seconds since the latest message. Analog values are rounded to 2 decimals; units are in the signal name. Tank 1 FR43 SB is 25004025_1 and Tank 2 FR45 SB is 25004025_2 (FD p.131, IO list). Marpower calls tank 1 clean and tank 2 dirty; the FD (p.90) says the opposite, so the names leave it out.",
+          "description": "The latest value within the live window ($live_window), independent of the selected time range; empty when nothing was published in that window. Updated: seconds since the latest message. Analog values are rounded to 2 decimals; units are in the signal name. Tank 1 FR43 SB (25004025_1) is the clean tank and Tank 2 FR45 SB (25004025_2) the dirty one, as in the IO list and the technical water description 9425902-1: the Puro unit fills tank 1 and is fed from tank 2. The AMCS FD (p.90) has clean and dirty the other way round.",
           "id": 3,
           "links": [],
           "title": "Technical water",
