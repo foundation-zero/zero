@@ -7,9 +7,8 @@ What a term means in the control domain is in
 [zero-thrs-control/GLOSSARY.md](../zero-thrs-control/GLOSSARY.md), linked rather than repeated.
 
 When sources name one thing differently, the higher one wins: a *Decided* name, then the
-zero-thrs-control glossary for modes and states, then MQTT topic naming for devices
-(`zero-data/dbt/macros/marpower_device_metadata.csv`), then the yard documents, then this
-glossary. The order and how to extend this file are in the
+zero-thrs-control glossary for modes and states, then MQTT topic naming for a device's Type
+(see *Device names*), then the yard documents, then this glossary. The order and how to extend this file are in the
 [copywriting skill](docs/skills/copywriting/references/glossary.md).
 
 ## Language
@@ -45,7 +44,7 @@ _Source_: this glossary
 ### Modules and loops
 
 **Module**:
-One part of the Heat System with its own mimic, such as Domestic Hot Water or the Heat Battery.
+One part of the Heat System with its own mimic, such as Domestic Hot Water or PCM.
 _Source_: zero-thrs-control glossary
 _Avoid_: Circuit (for a module), Subsystem
 
@@ -54,11 +53,10 @@ The module that fills and heats the hot water tanks. DHW on labels where space i
 _Source_: zero-thrs-control glossary (module `dhw`)
 _Avoid_: Fresh Water System (a different system, below)
 
-**Heat Battery**:
-The module that stores heat in phase change material (PCM) and gives it back.
-_Decided_: replaces "PCM" as the module's name (UI); chosen by the product owner, 2026-12. PCM
-stays as the abbreviation for the material and on tags.
-_Avoid_: PCM (as the module's name), Heat Storage
+**PCM**:
+The module that stores heat in phase change material and gives it back.
+_Decided_: PCM is the module's name; chosen by the product owner, 2026-12.
+_Avoid_: Heat Storage
 
 **PVT**:
 The photovoltaic-thermal panels on the biminis, which make electricity and heat. Its parts are
@@ -71,22 +69,22 @@ The module that cools the AFT and FWD thrusters and recovers their heat.
 _Source_: zero-thrs-control glossary (module `thrusters`)
 
 **Drives and Shore Power**:
-The module that cools the propulsion drives and the shore converters and recovers their heat.
+The module that cools the propulsion drives and the shorepower converters and recovers their heat.
+Its part for the shorepower converters is ESIs.
 _Source_: zero-thrs-control glossary (module `drives`)
 _Avoid_: Drives & Shore Power
 
 **DC Converters**:
-The module that cools the DC/DC converters and the inverters. Its parts are DC/DC Converters AFT,
-DC/DC Converters FWD and Inverters.
+The module that cools the DC-DC converters and the DC-AC inverters. Its parts are named by brand,
+as asset boxes are: Brightloops AFT, Brightloops FWD and µGrids.
 _Source_: zero-thrs-control glossary (module `dc`)
-_Avoid_: Brightloops, µGrids (as part names)
 
 **Adsorption**:
 The module around the adsorption chiller, which makes cooling from heat, and free cooling.
 _Source_: zero-thrs-control glossary (module `adsorption`)
 
 **High Temperature Loop**:
-The loop that joins the PVT, Thrusters and Heat Battery modules.
+The loop that joins the PVT, Thrusters and PCM modules.
 _Source_: product owner, 2026-12
 _Avoid_: High Temp Loop, HT Loop
 
@@ -158,24 +156,43 @@ A Control Mode. Written as the dictionary writes it; the code keeps `Warmup`.
 _Source_: this glossary
 _Avoid_: Warmup
 
+### Device names
+
+Every device carries up to six names, each used in its own place:
+
+| Name | Comes from | Shown | DC-DC converter | Propulsion drive | DC-AC inverter | Shorepower converter |
+|---|---|---|---|---|---|---|
+| Yard tag, AMCS tag, MQTT topic | the code | as tags | | | | |
+| **Type** | the MQTT topic | as the title of its info dialog | DC-DC Converter | Propulsion Drive | DC-AC Inverter | Shorepower Converter |
+| **Brand** | the supplier | in the mimic's asset boxes | Brightloop | Aradex | µGrid | ESI |
+| **Instance** | the brand plus an addition | for one asset | Brightloop AFT | Aradex | µGrid AFT | ESI 1A |
+
+A Type is written in Title Case; a Brand keeps the supplier's own spelling (`µGrid`, never `uGrid`
+or `U-Grid`); an Instance adds position or number in the glossary's words (AFT, FWD, 1A).
+_Source_: product owner, 2026-12 (naming example)
+
 ### Devices
 
-**Inverter**:
-One of the two DC/AC inverters, AFT (05-11-u101) and FWD (05-12-u101).
-_Decided_: replaces "µGrid" and "DC/AC converter" (zero-thrs-control glossary, UI); chosen by the
-product owner, 2026-12, matching the MQTT topic naming.
-_Source_: MQTT topic naming (`inverter`)
-_Avoid_: µGrid, uGrid, U-Grid, DC/AC Converter
-
-**DC/DC Converter**:
-A converter from one DC voltage to another. Brightloop is its brand, named only in its tooltip.
+**DC-DC Converter**:
+Type of a converter from one DC voltage to another. Brand Brightloop; instances such as
+Brightloop AFT.
 _Source_: MQTT topic naming (`dc-dc-converter`)
-_Avoid_: Brightloop, Brightloops (as names)
+_Avoid_: DC/DC Converter
 
-**Shore Converter**:
-A converter that takes shore power on board. ESI is its brand, named only in its tooltip.
-_Source_: MQTT topic naming (`shore-converter`)
-_Avoid_: ESI, ESIs, Shore Power Converter
+**DC-AC Inverter**:
+Type of the two inverters between the DC and AC grids, AFT (05-11-u101) and FWD (05-12-u101).
+Brand µGrid; instances µGrid AFT and µGrid FWD.
+_Source_: MQTT topic naming (`inverter`); product owner, 2026-12
+_Avoid_: DC/AC Converter, DC/AC Inverter, Inverter (on its own as a type)
+
+**Shorepower Converter**:
+Type of a converter that takes shore power on board. Brand ESI; instances such as ESI 1A.
+_Source_: product owner, 2026-12 (naming example); MQTT topic naming (`shore-converter`)
+_Avoid_: Shore Converter, Shore Power Converter
+
+**Propulsion Drive**:
+Type of the drives that power the propulsion. Brand Aradex.
+_Source_: product owner, 2026-12 (naming example)
 
 **Switch Valve** and **3-Way Switch Valve**:
 Two kinds of valve: a switch valve opens or closes (Open, Transient, Closed); a 3-way switch valve
@@ -256,6 +273,14 @@ Capitals on labels, as marine convention writes them; "aft" and "forward" in sen
 _Source_: this glossary
 _Avoid_: Aft, Fwd., Forward (on labels)
 
+### Alarms
+
+**GEA**:
+General Engineers Alarm: a call to the engineers, activated in an emergency and revoked per
+location. Not an alert priority.
+_Source_: yard documents (electrical book 23000987, abbreviations; AMCS functional description
+52422003, §6.1.1.2)
+
 ### Abbreviations
 
 Labels keep these; an explanation writes the term out the first time it uses one.
@@ -264,6 +289,7 @@ Labels keep these; an explanation writes the term out the first time it uses one
 |---|---|
 | AMCS | Alarm, Monitoring and Control System |
 | DHW | Domestic Hot Water |
+| GEA | General Engineers Alarm |
 | HT / MT / LT | High / Medium / Low Temperature |
 | HVAC | Heating, ventilation and air conditioning |
 | PCM | Phase change material |
