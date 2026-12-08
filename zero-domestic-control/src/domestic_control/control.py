@@ -31,13 +31,26 @@ class SessionDataCollection:
     """
 
     def __init__(self) -> None:
-        self.client: MqttClient | None = None
+        self._client: MqttClient | None = None
+        self._dropped = False
+
+    @property
+    def client(self) -> MqttClient | None:
+        return self._client
+
+    @client.setter
+    def client(self, client: MqttClient | None) -> None:
+        self._client = client
+        self._dropped = False
 
     async def send(self, message: SinkMessage) -> None:
-        if self.client is None:
-            logger.warning(f"MQTT is down, not publishing {type(message).__name__}")
+        if self._client is None:
+            # Warn once per outage: Home Assistant keeps sending events.
+            log = logger.debug if self._dropped else logger.warning
+            log(f"MQTT is down, not publishing {type(message).__name__}")
+            self._dropped = True
             return
-        await send_message(self.client, message)
+        await send_message(self._client, message)
 
 
 class Control:
