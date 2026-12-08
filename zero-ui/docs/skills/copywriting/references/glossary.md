@@ -28,10 +28,10 @@ When sources name one thing differently, the higher one wins:
    reviewed PR to the glossary changes it. Never propose rewording it.
 2. **`zero-thrs-control/GLOSSARY.md`**: modes and states (Automation mode, AMCS mode, Advisory
    mode, Control mode, Setpoint, Target).
-3. **MQTT topic naming**: the functional names of devices. The `kind` and `name` columns of
-   `zero-data/dbt/macros/marpower_device_metadata.csv` give each MQTT topic its functional name
-   (`inverter`, `shore-converter`, `dc-dc-converter`); a brand (ESI, Brightloop) is not a function
-   and appears only beside it, in a tooltip.
+3. **MQTT topic naming**: a device's Type. The MQTT topic, and the `kind` column of
+   `zero-data/dbt/macros/marpower_device_metadata.csv`, give each device its functional name
+   (`DC-AC Inverter`, `DC-DC Converter`). Device names follow the glossary's *Device names*
+   pattern: Type, Brand and Instance.
 4. **Yard documents, P&IDs and tags**, through the zero-docs MCP tools: hardware the topics do not
    name.
 5. **`zero-ui/GLOSSARY.md`** itself: everything else.
