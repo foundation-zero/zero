@@ -29,7 +29,7 @@ import BoilerTankOperator from "./partials/BoilerTankOperator.vue";
 const props = defineProps<TooltipComponentContext<MimicComponentType.BoilerTank>>();
 const { sensors, parameters, custom, tooltip } = props;
 
-const { sources, labels, items, t } = useTranslations();
+const { sources, labels, items } = useTranslations();
 const levelToPercentage = (level: number) => ratioToPercentage(level / DHW_TANK_CAPACITY);
 </script>
 
@@ -67,24 +67,6 @@ const levelToPercentage = (level: number) => ratioToPercentage(level / DHW_TANK_
 
     <TooltipList>
       <TooltipListHeader>{{ labels("output") }}</TooltipListHeader>
-      <ControllerStateValue
-        :source="controllerState.controller"
-        :field="custom.tankStateField"
-      >
-        <Partials.ListItem no-source>
-          {{ items("temperature") }}
-
-          <template #value>
-            <TooltipListItemValue>
-              <FieldRenderer.BoilerTankTemperature
-                :temperature="sensors.temperature"
-                :minimum-temperature="parameters.minimumTemperature"
-              />
-            </TooltipListItemValue>
-          </template>
-        </Partials.ListItem>
-      </ControllerStateValue>
-
       <SensorValue
         :source="sensors.temperature"
         field="temperature"
@@ -99,7 +81,7 @@ const levelToPercentage = (level: number) => ratioToPercentage(level / DHW_TANK_
         field="temperature"
       >
         <Partials.ListItem size="sm">
-          {{ items("incomingTemperature") }}
+          {{ items("boostingSupplyTemperature") }}
         </Partials.ListItem>
       </SensorValue>
 
@@ -137,16 +119,17 @@ const levelToPercentage = (level: number) => ratioToPercentage(level / DHW_TANK_
         :source="sensors.level"
         field="level"
       >
-        <TooltipListItem size="sm">
-          <TooltipListItemTitle>
-            {{ items("levelSensor") }}
-            <FieldRenderer.Source />
-          </TooltipListItemTitle>
-          <TooltipListItemValue>{{ t("thrapp.labels.notEmpty") }}</TooltipListItemValue>
-        </TooltipListItem>
-
         <Partials.ListItem size="sm">
           {{ items("fill") }}
+        </Partials.ListItem>
+      </SensorValue>
+
+      <SensorValue
+        :source="sensors.levelSwitch"
+        field="empty"
+      >
+        <Partials.ListItem size="sm">
+          {{ items("levelSwitch") }}
         </Partials.ListItem>
       </SensorValue>
 

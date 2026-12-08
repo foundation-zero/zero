@@ -25,6 +25,7 @@ export default toInstance<MimicComponentType.BoilerTank>({
   sensors: {
     boostingSupply,
     level: getField(SensorComponentType.Level, "dhw", "dhwLevelTank3"),
+    levelSwitch: getField(SensorComponentType.LevelSwitch, "dhw", "dhwLevelSwitchTank3"),
     temperature: getField(SensorComponentType.Temperature, "dhw", "dhwTemperatureTank3"),
     boostSupplyValve: getField(SensorComponentType.Valve, "dhw", "dhwSwitchTank3BoostingSupply"),
     boostReturnValve: getField(SensorComponentType.Valve, "dhw", "dhwSwitchTank3BoostingReturn"),
