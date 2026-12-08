@@ -39,7 +39,7 @@ class ModuleDescription[
         parameters_cls: type[P],
         control: Callable[[P, Callable[[], datetime]], Control[S, C, P, M, CS]],
         controller_state_cls: type[CS],
-        alarms: Callable[[], BaseAlarms[S, C, CS]],
+        alarms: Callable[[Callable[[], datetime]], BaseAlarms[S, C, CS]],
     ):
         self.sensor_values_cls = sensor_values_cls
         self.control_values_cls = control_values_cls
@@ -73,7 +73,7 @@ class Module[
             name=name,
         )
         self._control.switch_mode(AutomationMode(mode=automation_mode))
-        self._alarms = description.alarms()
+        self._alarms = description.alarms(time_fn)
         self._channels = channels
         # Manual starts from what the plant actuated
         channels.on_first_actuated_control_values(self._control.update_manual_controls)

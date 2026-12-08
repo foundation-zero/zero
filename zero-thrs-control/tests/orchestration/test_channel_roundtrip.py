@@ -73,7 +73,7 @@ async def test_actuated_control_values_roundtrip(
         DemoParameters,
         lambda _parameters, _time: mock.Mock(),
         DemoControllerState,
-        mock.Mock,
+        lambda _time: mock.Mock(),
     )
 
     shared_sensor_model = SharedDemoSensorValues(

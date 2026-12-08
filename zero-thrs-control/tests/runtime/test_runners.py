@@ -59,7 +59,7 @@ def test_simulation_test_runner(thrusters_fmu: Fmu):
     )
 
     control = ThrustersControl(ThrustersParameters(), simulation.time)
-    alarms = ThrustersAlarms()
+    alarms = ThrustersAlarms(simulation.time)
 
     io_mapping = ThrsModelIoMapping(ThrustersSensorValues, ThrustersSimulationOutputs)
     collector = PolarsCollector()

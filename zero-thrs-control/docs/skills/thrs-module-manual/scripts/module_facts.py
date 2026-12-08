@@ -207,7 +207,7 @@ def build_control(description: Any) -> Any:
 
 def print_facts(description: Any, control: Any) -> None:
     describe_parameters(description.parameters_cls)
-    describe_alarms(description.alarms())
+    describe_alarms(description.alarms(datetime.now))
     describe_io(description)
     describe_modes(description, control)
     describe_state_machines(control)
@@ -224,7 +224,7 @@ def source_modules(description: Any, control: Any) -> list[ModuleType]:
     """
     owners = [
         control,
-        description.alarms(),
+        description.alarms(datetime.now),
         description.parameters_cls,
         *(sub for _, sub in state_machines(control)),
     ]

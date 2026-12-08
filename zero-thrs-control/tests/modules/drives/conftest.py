@@ -127,8 +127,8 @@ def control(simulation: DrivesSimulation) -> DrivesControl:
 
 
 @fixture
-def alarms() -> DrivesAlarms:
-    return DrivesAlarms()
+def alarms(simulation: DrivesSimulation) -> DrivesAlarms:
+    return DrivesAlarms(simulation.time)
 
 
 @fixture()

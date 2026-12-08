@@ -1,6 +1,7 @@
 from collections import Counter
 from collections.abc import Callable
 from dataclasses import dataclass
+from datetime import datetime
 from enum import Enum
 from functools import wraps
 from inspect import getmembers
@@ -20,7 +21,9 @@ class Alarm:
 
 
 class BaseAlarms[SensorValues, ControlValues, ControllerState]:
-    def __init__(self) -> None:
+    def __init__(self, time_fn: Callable[[], datetime]) -> None:
+        """Takes the module's clock, the one its control runs on."""
+        self._time = time_fn
         self._checks = getmembers(
             self, lambda f: hasattr(f, "__alarm_code__") and f.__alarm_code__
         )

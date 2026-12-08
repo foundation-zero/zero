@@ -75,8 +75,8 @@ def simulation(pvt_fmu: Fmu, simulation_inputs: PvtSimulationInputs) -> PvtSimul
 
 
 @fixture
-def alarms() -> PvtAlarms:
-    return PvtAlarms()
+def alarms(simulation: PvtSimulation) -> PvtAlarms:
+    return PvtAlarms(simulation.time)
 
 
 @fixture

@@ -386,13 +386,21 @@ stateDiagram-v2
         temperature was available to take over. Supply continues at reduced temperature.
       </td>
     </tr>
+    <tr>
+      <td>Heatpump reading stale</td>
+      <td><span data-severity="warning">warning</span></td>
+      <td>
+        Heatpump boosting is enabled, but the heatpump has not been read for 30 s, or not since DHW
+        started. Heatpump boosting does not start; check zero-termodinamica and its Modbus gateway.
+      </td>
+    </tr>
   </tbody>
 </table>
 
 <p
   class="version"
   data-module="dhw"
-  data-facts="edde216"
+  data-facts="4b733f3"
 >
-  Control version edde216 · 2026-12-08
+  Control version 4b733f3 · 2026-12-08
 </p>

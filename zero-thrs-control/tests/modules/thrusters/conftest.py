@@ -80,8 +80,8 @@ def simulation(
 
 
 @fixture
-def alarms() -> ThrustersAlarms:
-    return ThrustersAlarms()
+def alarms(simulation: ThrustersSimulation) -> ThrustersAlarms:
+    return ThrustersAlarms(simulation.time)
 
 
 @fixture

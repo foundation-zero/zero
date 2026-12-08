@@ -1,4 +1,5 @@
 import logging
+from datetime import UTC, datetime
 from unittest import mock
 
 import pytest
@@ -16,6 +17,7 @@ from tests.orchestration.simples import (
     simple_controller_state,
 )
 from thrs.control.state import AutomationMode
+from thrs.orchestration.module import Module
 
 
 async def test_module_returns_control_when_sensor_values_are_none(
@@ -527,3 +529,18 @@ async def test_tick_always_updates_heartbeat_timestamp(manual_values: SimpleInOu
     timestamps.add(control_values.external_available.since.value)
 
     assert len(timestamps) == 3
+
+
+def test_module_gives_its_alarms_its_clock(
+    mock_control: mock.Mock, mock_description: mock.Mock, mock_channels: mock.Mock
+):
+    def clock() -> datetime:
+        return datetime(2026, 1, 1, tzinfo=UTC)
+
+    mock_control.initial.return_value = (
+        simple_control_values(flow=1.0),
+        simple_controller_state(),
+    )
+    Module("test", description=mock_description, channels=mock_channels, time_fn=clock)
+
+    assert mock_description.alarms.call_args_list == [mock.call(clock)]
