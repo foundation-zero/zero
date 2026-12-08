@@ -40,15 +40,29 @@ const walk = (path) =>
         .flatMap((name) => walk(join(path, name)))
     : [path];
 
-// en.json is formatted one key per line, so the key path follows from the nesting.
+// en.json is formatted one key per line, so the key path follows from the nesting; an array of
+// strings gives one row per item, keyed by its index.
 const readI18n = (file) => {
   const stack = [];
   readFileSync(file, "utf8")
     .split("\n")
     .forEach((line, index) => {
       const open = /^\s*"([^"]+)":\s*\{\s*$/.exec(line);
+      const openArray = /^\s*"([^"]+)":\s*\[\s*$/.exec(line);
       const leaf = /^\s*"([^"]+)":\s*"((?:[^"\\]|\\.)*)",?\s*$/.exec(line);
+      const item = /^\s*"((?:[^"\\]|\\.)*)",?\s*$/.exec(line);
       if (open) stack.push(open[1]);
+      else if (openArray) stack.push(openArray[1], -1);
+      else if (item && typeof stack.at(-1) === "number") {
+        stack.push(stack.pop() + 1);
+        rows.push({
+          kind: "i18n",
+          file,
+          line: index + 1,
+          key: stack.join("."),
+          text: JSON.parse(`"${item[1]}"`),
+        });
+      } else if (/^\s*\],?\s*$/.test(line)) stack.splice(-2);
       else if (leaf)
         rows.push({
           kind: "i18n",
