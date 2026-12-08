@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { formatNumber, NumberFormatter } from "@/modules/common/lib/numbers";
 import { tScoped } from "@/modules/common/lib/utils";
 import { FieldEditor } from "@/modules/thrapp/mimics/editors";
 import { ModuleField, ParameterValueForm } from "@/modules/thrapp/mimics/providers";
@@ -10,6 +11,9 @@ const quantities = tScoped("quantities");
 const units = tScoped("units");
 
 defineProps<{ source: ModuleField<ParametersType.dT> }>();
+
+const formatDelta: NumberFormatter = (value, locale) =>
+  `${formatNumber.default(value, locale)} ${units("kelvin")}`;
 </script>
 
 <template>
@@ -24,10 +28,10 @@ defineProps<{ source: ModuleField<ParametersType.dT> }>();
       </Parameters.ListItemTitle>
       <Parameters.Quantity>
         {{ quantities("temperatureDifference") }}
-        <Parameters.Unit>{{ units("celsius") }}</Parameters.Unit>
+        <Parameters.Unit>{{ units("kelvin") }}</Parameters.Unit>
       </Parameters.Quantity>
       <FieldEditor.TemperatureDifference>
-        <FieldRenderer.DeltaT />
+        <FieldRenderer.DeltaT :format="formatDelta" />
       </FieldEditor.TemperatureDifference>
     </Parameters.ListItem>
   </ParameterValueForm>

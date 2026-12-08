@@ -213,10 +213,11 @@ A valve whose position sets a flow.
 _Source_: mimic legend
 _Avoid_: Flow-control valve
 
-**Manual switch valve**, **Manual 3-way valve**, **Manual flow valve**, **Manual flow control valve**, **Manual pump**:
+**Manual switch valve**, **Manual 3-way valve**, **Manual flow valve**, **Manual flow control valve**, **Manual pump**, **Manual pressure gauge**:
 Hand-operated devices. "Manual" in a device's name always means hand-operated, never the manual
-Automation mode.
-_Source_: mimic legend
+Automation mode. A manual pressure gauge is read by eye, beside the digital pressure sensors.
+_Source_: mimic legend; product owner, 2026-12
+_Avoid_: Manual pressure sensor, Manual valve (on its own)
 
 **Check valve**:
 A valve that lets the flow pass one way only.

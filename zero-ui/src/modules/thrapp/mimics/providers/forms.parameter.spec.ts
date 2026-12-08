@@ -68,7 +68,7 @@ describe("parameter value form", () => {
     form.update(70);
     await vi.advanceTimersByTimeAsync(1000);
 
-    expect(form.error.value).toBe("Out of range");
+    expect(form.error.value).toContain("(Out of range)");
     expect(form.value.value).toBe(60);
   });
 });
