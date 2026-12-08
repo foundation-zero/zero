@@ -1231,7 +1231,8 @@
       "dc:aft": {
         "custom": {
           "circuitName": "DC converters",
-          "modeModule": "dc"
+          "modeModule": "dc",
+          "inverted": true
         },
         "source": [
           "sensor:heatTransferDevice",
@@ -1250,7 +1251,8 @@
       "dc:fwd": {
         "custom": {
           "circuitName": "DC converters",
-          "modeModule": "dc"
+          "modeModule": "dc",
+          "inverted": true
         },
         "source": [
           "sensor:heatTransferDevice",
@@ -1269,7 +1271,8 @@
       "dc:ugrid": {
         "custom": {
           "circuitName": "DC converters",
-          "modeModule": "dc"
+          "modeModule": "dc",
+          "inverted": true
         },
         "source": [
           "sensor:heatTransferDevice",
@@ -1288,7 +1291,8 @@
       "drives:shorepower": {
         "custom": {
           "circuitName": "Drives shore power",
-          "modeModule": "drives"
+          "modeModule": "drives",
+          "inverted": true
         },
         "source": [
           "sensor:heatTransferDevice",
@@ -1306,7 +1310,10 @@
       },
       "pcm:freshwater": {
         "custom": {
-          "circuitName": "Fresh water"
+          "circuitName": "Fresh water",
+          "inverted": true,
+          "unmeasuredFlow": true,
+          "heatDescription": "pcmFreshwaterHeat"
         },
         "source": [
           "sensor:heatTransferDevice",
@@ -1325,7 +1332,8 @@
       "pcm:pvt": {
         "custom": {
           "circuitName": "PVT",
-          "modeModule": "pvt"
+          "modeModule": "pvt",
+          "inverted": true
         },
         "source": [
           "sensor:heatTransferDevice",
@@ -1344,7 +1352,8 @@
       "pcm:thrusters": {
         "custom": {
           "circuitName": "Thrusters",
-          "modeModule": "thrusters"
+          "modeModule": "thrusters",
+          "inverted": true
         },
         "source": [
           "sensor:heatTransferDevice",
@@ -1366,7 +1375,8 @@
           "modeModule": "pvt",
           "modeTargets": [
             "aft"
-          ]
+          ],
+          "inverted": true
         },
         "source": [
           "sensor:heatTransferDevice",
@@ -1388,7 +1398,8 @@
           "modeModule": "pvt",
           "modeTargets": [
             "fwd"
-          ]
+          ],
+          "inverted": true
         },
         "source": [
           "sensor:heatTransferDevice",
@@ -1410,7 +1421,8 @@
           "modeModule": "pvt",
           "modeTargets": [
             "owners"
-          ]
+          ],
+          "inverted": true
         },
         "source": [
           "sensor:heatTransferDevice",
