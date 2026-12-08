@@ -511,6 +511,14 @@ async def test_an_unexpected_error_surfaces_to_every_call():
         await client.unsubscribe("a")
 
 
+async def test_rejects_entering_an_active_client():
+    harness = Harness(FakeBroker())
+
+    async with harness.client as client:
+        with pytest.raises(aiomqtt.MqttReentrantError, match="already active"):
+            await client.__aenter__()
+
+
 async def test_works_only_inside_async_with():
     harness = Harness(FakeBroker())
 

@@ -118,6 +118,8 @@ class Client:
 
     async def __aenter__(self) -> Self:
         """Start connecting in the background and return without waiting for it."""
+        if self._task is not None and not self._task.done():
+            raise aiomqtt.MqttReentrantError("The client is already active")
         self._task = asyncio.create_task(self._keep_connected())
         return self
 
