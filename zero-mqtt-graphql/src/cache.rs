@@ -19,8 +19,15 @@ pub struct TopicCache {
     data: DashMap<String, Entry>,
     default_ttl_secs: u64,
     per_topic_ttl: TopicMap<u64>,
-    /// The topic of every insert, for listeners waiting on a value.
+    /// The topic of every insert, remove and expiry, for listeners waiting
+    /// on a value.
     updates: broadcast::Sender<String>,
+}
+
+impl Entry {
+    fn expired(&self) -> bool {
+        self.inserted.elapsed().as_secs() >= self.ttl_secs
+    }
 }
 
 impl Default for TopicCache {
@@ -29,7 +36,7 @@ impl Default for TopicCache {
     }
 }
 
-const EVICTION_INTERVAL: u64 = 30;
+const EVICTION_INTERVAL: u64 = 1;
 
 impl TopicCache {
     #[must_use]
@@ -67,7 +74,8 @@ impl TopicCache {
         let _ = self.updates.send(topic.to_string());
     }
 
-    /// Listen for the topics of inserts made after this call.
+    /// Listen for the topics of inserts, removes and expiries after this
+    /// call.
     #[must_use]
     pub fn updates(&self) -> broadcast::Receiver<String> {
         self.updates.subscribe()
@@ -80,32 +88,32 @@ impl TopicCache {
         Some(entry.value.clone())
     }
 
-    /// Borrow the live entry for `topic`, evicting it first when its TTL
-    /// has elapsed.
+    /// Borrow the live entry for `topic`, or `None` when its TTL has
+    /// elapsed. Only [`TopicCache::evict_expired`] forgets it.
     fn get_entry_if_fresh(
         &self,
         topic: &str,
     ) -> Option<dashmap::mapref::one::Ref<'_, String, Entry>> {
-        let entry = self.data.get(topic)?;
-        if entry.inserted.elapsed().as_secs() >= entry.ttl_secs {
-            drop(entry);
-            self.data.remove(topic);
-            None
-        } else {
-            Some(entry)
-        }
+        self.data.get(topic).filter(|entry| !entry.expired())
     }
 
-    /// Remove all expired entries.
+    /// Remove all expired entries, and tell the listeners about each.
     pub fn evict_expired(&self) {
         let to_remove: Vec<String> = self
             .data
             .iter()
-            .filter(|e| e.value().inserted.elapsed().as_secs() >= e.value().ttl_secs)
+            .filter(|e| e.value().expired())
             .map(|e| e.key().clone())
             .collect();
-        for key in to_remove {
-            self.data.remove(&key);
+        for topic in to_remove {
+            // Only while still expired: a message that came in since stays.
+            if self
+                .data
+                .remove_if(&topic, |_, entry| entry.expired())
+                .is_some()
+            {
+                let _ = self.updates.send(topic);
+            }
         }
     }
 }
@@ -201,15 +209,17 @@ mod tests {
     }
 
     #[test_log::test]
-    fn test_expiry_sends_no_update() {
+    fn test_only_the_sweep_sends_an_expiry_update() {
         let cache = TopicCache::with_ttl(0, TopicMap::new());
-        cache.insert("on-read", json!(1));
-        cache.insert("on-evict", json!(2));
+        cache.insert("expired", json!(1));
         let mut updates = cache.updates();
         std::thread::sleep(std::time::Duration::from_millis(10));
 
-        assert!(cache.get("on-read").is_none());
+        assert!(cache.get("expired").is_none());
+        assert_eq!(updates.try_recv(), Err(TryRecvError::Empty));
         cache.evict_expired();
+        cache.evict_expired();
+        assert_eq!(updates.try_recv(), Ok("expired".to_string()));
         assert_eq!(updates.try_recv(), Err(TryRecvError::Empty));
     }
 

@@ -280,8 +280,8 @@ impl Target {
     }
 }
 
-/// Wait until `topic` is updated or updates were missed; `false` once
-/// `deadline` passes first.
+/// Wait until `topic` is updated, cleared or expired, or updates were
+/// missed; `false` once `deadline` passes first.
 async fn next_update(updates: &mut Receiver<String>, topic: &str, deadline: Instant) -> bool {
     loop {
         match tokio::time::timeout_at(deadline, updates.recv()).await {
