@@ -1,8 +1,12 @@
+# The build context is the repository root
 *
-!uv.lock
-!pyproject.toml
-!README.md
-!src
+!zero-thrs-control/uv.lock
+!zero-thrs-control/pyproject.toml
+!zero-thrs-control/README.md
+!zero-thrs-control/src
+!packages/py
+**/.venv
+**/__pycache__
 
 # Python
 __pycache__/

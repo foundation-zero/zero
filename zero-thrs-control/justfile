@@ -62,7 +62,7 @@ format_fix:
     uv run ruff format
 
 build_fmu_compile_container:
-    docker build . --platform linux/amd64 --tag fmu_compile_image --target fmu_compile
+    docker build .. --file Dockerfile --platform linux/amd64 --tag fmu_compile_image --target fmu_compile
 
 compile_fmu_for_linux file: build_fmu_compile_container
     -docker rm fmu_compile
