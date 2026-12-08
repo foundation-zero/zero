@@ -19,15 +19,15 @@
         },
         "dhwDcFlowController": {
           "title": "DC flow controller",
-          "description": "PLACEHOLDER"
+          "description": "Sets the DC flow control valve so the water returning from the DC converters reaches the filling temperature."
         },
         "dhwDrivesFlowController": {
           "title": "Drives flow controller",
-          "description": "PLACEHOLDER"
+          "description": "Sets the drives flow control valve so the water returning from the drives and shore power converters reaches the filling temperature."
         },
         "dhwPumpFlowController": {
           "title": "Pump flow controller",
-          "description": "PLACEHOLDER"
+          "description": "Sets the boosting pump's duty point so the boosting flow reaches the HT boosting flow or the heatpump flow, depending on which source is boosting."
         },
         "thrustersHeatDumpController": {
           "title": "Heat Dump Controller",
@@ -175,7 +175,7 @@
         },
         "consumersDhwFlowController": {
           "title": "DHW flow controller",
-          "description": "PLACEHOLDER"
+          "description": "Sets the DHW flow control valve so Domestic hot water gets its share of the flow from the PCM."
         },
         "consumersBypassFlowController": {
           "title": "Bypass Flow Controller",
@@ -353,7 +353,7 @@
           "description": "Tank levels for filling, the filling temperature and the minimum positions of the flow control valves."
         },
         "boostingModeSelection": {
-          "title": "Boosting settings",
+          "title": "Boosting parameters",
           "description": "A full tank below the minimum temperature is boosted until it reaches the maximum. The stall guard stops a source that no longer heats the tank."
         },
         "boostingHeatpump": {
@@ -530,15 +530,18 @@
         "mqttTopic": "MQTT topic",
         "state": "State",
         "temperature": "Temperature",
+        "temperatureSetpoint": "Temperature setpoint",
         "currentTemperature": "Current temperature",
         "incomingTemperature": "Incoming temperature",
         "outgoingTemperature": "Outgoing temperature",
+        "supplyTemperature": "Supply temperature",
+        "returnTemperature": "Return temperature",
+        "boostingSupplyTemperature": "Boosting supply temperature",
         "minTemperature": "Minimum tank temperature",
         "maxTemperature": "Maximum tank temperature",
         "minLevel": "Minimum level",
         "maxLevel": "Maximum level",
         "filling": "Fill level",
-        "levelSensor": "Level sensor",
         "level": "Level",
         "fill": "Level",
         "capacity": "Capacity",
@@ -560,6 +563,7 @@
         "flow": "Flow",
         "heatCapacity": "Heat capacity",
         "empty": "State",
+        "levelSwitch": "Level switch",
         "pvt": "Pvt",
         "heat": "Heat",
         "charged": "Charged",
@@ -815,7 +819,7 @@
       },
       "boilerTank": {
         "title": "Asset - Boiler tank",
-        "description": "The Tank can have status in use, boosting, filling, standby and disabled. The properties are rendered based upon relevant sensor values of the asset.",
+        "description": "A tank is In use, Filling, Boosting, Needs fill, Needs boost, Standby or Disabled. Its values come from the tank's own sensors.",
         "assetTitle": "Tank"
       },
       "checkValves": {
@@ -886,8 +890,8 @@
       },
       "otherMimic": {
         "title": "Other module",
-        "description": "The properties are rendered based upon relevant circuit sensor values from the connecting circuit.",
-        "assetTitle": "Other mimic"
+        "description": "Shows the module on the other side of a heat exchanger: its mode, temperatures and flow.",
+        "assetTitle": "Other module"
       },
       "pcm": {
         "title": "Asset - PCM heat battery",

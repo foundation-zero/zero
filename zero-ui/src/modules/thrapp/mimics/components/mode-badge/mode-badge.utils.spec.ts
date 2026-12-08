@@ -122,9 +122,7 @@ describe("getModuleModes", () => {
     ]);
   });
 
-  it("falls back to the generic advisory off badge while the status is unknown", () => {
-    expect(getModuleModes("pvt", undefined, t)).toEqual([
-      { mode: ModeBadgeMode.AdvisoryOff, label: undefined },
-    ]);
+  it("shows no badge while the AMCS mode is unknown", () => {
+    expect(getModuleModes("pvt", undefined, t)).toEqual([]);
   });
 });

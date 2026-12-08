@@ -150,8 +150,9 @@ labels where space is short.
 _Source_: product owner, 2026-12
 _Avoid_: Boosting LT
 
-**Needs fill / Needs boost / Standby / In use / On temperature / Disabled**:
+**Needs fill / Needs boost / Standby / In use / Disabled**:
 A Domestic hot water tank's states, in the control's own words.
+_Avoid_: On temperature (not a state the control has)
 _Source_: zero-thrs-control glossary (manual skill vocabulary)
 
 **Warm-up**:

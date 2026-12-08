@@ -66,7 +66,7 @@ const medium = computed(() =>
     field="temperatureSupply"
   >
     <Partials.ListItem size="sm">
-      {{ items("incomingTemperature") }}
+      {{ items("supplyTemperature") }}
       <template #source>
         <FieldRenderer.Source api-only />
       </template>
@@ -77,7 +77,7 @@ const medium = computed(() =>
     field="temperatureReturn"
   >
     <Partials.ListItem size="sm">
-      {{ items("outgoingTemperature") }}
+      {{ items("returnTemperature") }}
       <template #source>
         <FieldRenderer.Source api-only />
       </template>

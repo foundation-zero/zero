@@ -62,6 +62,7 @@ export type SensorFieldDefinitions = SensorFields<{
     supplyValve: SensorComponentType.Valve;
     dischargeValve: SensorComponentType.Valve;
     boostingSupply: SensorComponentType.Temperature;
+    levelSwitch: SensorComponentType.LevelSwitch;
   };
   [MimicComponentType.Pump]: EmptyObject;
   [MimicComponentType.ManualPump]: EmptyObject;
