@@ -48,6 +48,18 @@ spec:
           image: "{{ .Values.image.repository }}:{{ .Values.image.tag | default .Chart.AppVersion }}"
           imagePullPolicy: {{ .Values.image.pullPolicy }}
           command: ["python", "-m", "domestic_control", "control"]
+          ports:
+            - name: http
+              containerPort: 8080
+              protocol: TCP
+          # Readiness: /health returns 204 while the MQTT broker is connected,
+          # 503 otherwise (docs/adr/0001-dependency-outages.md).
+          readinessProbe:
+            httpGet:
+              path: /health
+              port: http
+            periodSeconds: 10
+            timeoutSeconds: 5
           resources:
             {{- toYaml .Values.resources.control | nindent 12 }}
           env:
