@@ -82,7 +82,7 @@ in an engine room and on a cabin iPad, in light and in dark. See [PRODUCT.md](PR
 uses it and where.
 
 **Source of truth.** The Figma libraries decide what the design is:
-[Foundations](https://www.figma.com/design/zpvEN53WKjaCe5Otpl8gqM/Foundations) for colours, type,
+[Foundations](https://www.figma.com/design/zpvEN53WKjaCe5Otpl8gqM/Foundations) for colors, type,
 spacing and icons, and [Web app Library](https://www.figma.com/design/sJJva5wHcwY62tIBG4Jsd8/Web-app-Library)
 for components. The file *App screens - On board monitoring* shows finished screens as examples; it
 does not define tokens or components. This file translates the libraries into the names you type in
@@ -98,12 +98,12 @@ differences.
    value, and add an entry to `zero-ui/GAPS.md`.
 3. Stop and ask before you create a new token, component or variant. Agents do not grow the
    design system on their own.
-4. Detail lives in the VitePress docs in `zero-ui/docs/` (`pnpm docs:dev`): colours, typography,
-   components, mimic symbols. This file holds the rules; the docs hold the catalogue.
+4. Detail lives in the VitePress docs in `zero-ui/docs/` (`pnpm docs:dev`): colors, typography,
+   components, mimic symbols. This file holds the rules; the docs hold the catalog.
 
 **Key characteristics:**
 
-- Neutral greys carry the interface; colour is reserved for brand, state and the physics (heat,
+- Neutral grays carry the interface; color is reserved for brand, state and the physics (heat,
   cold, flow, energy).
 - Flat surfaces separated by tone and thin borders, not shadows.
 - Two type families: Urbanist for headings, Inter for everything else.
@@ -111,7 +111,7 @@ differences.
 
 ## Colors
 
-A cool neutral-grey interface with one steel-blue brand colour, four state colours and dedicated
+A cool neutral-grey interface with one steel-blue brand color, four state colors and dedicated
 ramps for heating, cooling, flows and energy.
 
 Use the **semantic** tokens below in components and screens. The primitive ramps (`neutral-grey-*`,
@@ -146,7 +146,7 @@ above are Foundations' **Truedark** mode. Ignore Foundations' warmer *Dark* mode
 `-muted` and `-dull` are the same hue at lower emphasis: use `-dull` for large tinted fills (alert
 backgrounds) and `-muted` for borders and secondary marks on that fill.
 
-### Physics colours
+### Physics colors
 
 | Token family | Means |
 | --- | --- |
@@ -159,17 +159,17 @@ backgrounds) and `-muted` for borders and secondary marks on that fill.
 
 **The Semantic-Only Rule.** Screens and components use semantic tokens (`bg-muted`,
 `text-destructive`). Never a hex, `rgb()`, `oklch()`, an arbitrary class (`bg-[#…]`), a primitive
-(`bg-neutral-grey-300`) or a Tailwind palette colour (`text-red-500`, `bg-white`). Exceptions: mimic
-SVGs that bind colour through `useStateColor`, and `src/assets/index.css` itself.
+(`bg-neutral-grey-300`) or a Tailwind palette color (`text-red-500`, `bg-white`). Exceptions: mimic
+SVGs that bind color through `useStateColor`, and `src/assets/index.css` itself.
 
 **The Physics Rule.** Heating red and cooling blue mean heat and cold, and nothing else. Never use
-them for brand, warnings or decoration. State colours (`warning`, `destructive`) never stand in for
+them for brand, warnings or decoration. State colors (`warning`, `destructive`) never stand in for
 heat.
 
-**The Never-Colour-Alone Rule.** A state is never carried by colour only: pair it with an icon, a
+**The Never-Color-Alone Rule.** A state is never carried by color only: pair it with an icon, a
 label or a pattern. This matters doubly on board, where panels sit in bright engine rooms.
 
-**The Both-Modes Rule.** Every screen and component is checked in light and dark. A colour that works
+**The Both-Modes Rule.** Every screen and component is checked in light and dark. A color that works
 in one mode is not assumed to work in the other.
 
 ## Typography
@@ -272,7 +272,7 @@ always have an `aria-label` and a tooltip.
 
 `<Badge>` with `default`, `secondary`, `brand`, `constructive`, `warning` or `destructive`. Module
 modes (Idle, Boosting, Recovery …) use the module-mode badges from Web app Library › Badge, mapped
-through `status-pill`; do not invent a colour per mode.
+through `status-pill`; do not invent a color per mode.
 
 ### Cards / containers
 
@@ -305,7 +305,7 @@ Every number an operator reads follows these rules:
 - **Stale is visible.** A missing, stale or offline value looks different from a live one (for
   example `text-disabled-foreground` plus an icon) and says since when. Never show `0.0`, a dash or
   a frozen number that reads as live.
-- **Setpoint vs actual.** A setpoint and an actual value are labelled apart and styled apart; they
+- **Setpoint vs actual.** A setpoint and an actual value are labeled apart and styled apart; they
   can never be mistaken for each other.
 - **Signs agree.** ΔT, heat and flow signs and arrow directions agree with each other and with the
   mimic's flow direction.
@@ -318,7 +318,7 @@ Every number an operator reads follows these rules:
 ### Charts
 
 ECharts through `vue-echarts` is the preferred library; reuse `time-based-chart` for time series.
-Another library is fine when ECharts cannot do the job; say why in the PR. Series colours come from
+Another library is fine when ECharts cannot do the job; say why in the PR. Series colors come from
 the physics and state tokens above (heat red, cooling blue, energy ramps), never from ECharts'
 default palette. One y-axis per chart. Tables use `@tanstack/vue-table` with `components/ui/table`.
 
@@ -326,25 +326,25 @@ default palette. One y-axis per chart. Tables use `@tanstack/vue-table` with `co
 
 Mimic symbols are SVG components built from Web app Library › Mimics. Follow
 `zero-ui/.github/instructions/figma-component-authoring.instructions.md` and
-`mimic-module-layer-authoring.instructions.md`; colours come from the physics tokens through
+`mimic-module-layer-authoring.instructions.md`; colors come from the physics tokens through
 `useStateColor`.
 
 ## Do's and Don'ts
 
 ### Do:
 
-- **Do** use a semantic token for every colour, and a scale step for every size, space and radius.
+- **Do** use a semantic token for every color, and a scale step for every size, space and radius.
 - **Do** reuse a component from `components/ui` or `modules/common/components` before writing markup.
 - **Do** check every screen in light and dark.
 - **Do** give every value its unit and make stale data look stale.
-- **Do** pair every state colour with an icon or a label.
+- **Do** pair every state color with an icon or a label.
 - **Do** log every Figma ↔ code difference you work around in `zero-ui/GAPS.md`.
 - **Do** say in your reply and PR which rule you broke, when you were asked to break one.
 
 ### Don't:
 
 - **Don't** write hex, `rgb()`, `oklch()`, arbitrary values (`bg-[#…]`, `p-[13px]`) or Tailwind
-  palette colours in `.vue` or `.ts` files (mimics and `index.css` excepted).
+  palette colors in `.vue` or `.ts` files (mimics and `index.css` excepted).
 - **Don't** use primitives (`bg-brand-a-600`, `text-neutral-grey-800`) in screens.
 - **Don't** use heating red or cooling blue for anything but heat and cold.
 - **Don't** add shadows, gradients or glows.
