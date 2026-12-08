@@ -47,9 +47,11 @@ ALL_MODULE_DESCRIPTIONS: dict[str, ModuleDescription[Any, Any, Any, Any, Any]] =
 
 
 def _mutate(value: object):
-    """Nudge a single scalar value to something different, without knowing the
-    field's semantics up front - validity against the model is checked by the
-    caller, which discards nudges that don't hold up."""
+    """Nudge a single scalar value to something different, without knowing the field's semantics.
+
+    Validity against the model is checked by the caller, which discards nudges
+    that don't hold up.
+    """
     if isinstance(value, bool):
         return not value
     if isinstance(value, int):
@@ -66,8 +68,7 @@ def _mutate(value: object):
 
 
 def _changed_from_defaults(parameters_cls: type[ThrsValues]):
-    """Build an instance of `parameters_cls` that differs from its hardcoded
-    defaults in at least one field.
+    """Build an instance of `parameters_cls` that differs from its hardcoded defaults in at least one field.
 
     Tries a nudge on every top-level field independently and keeps only the
     ones that still validate against the *whole* model - this safely skips

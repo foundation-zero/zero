@@ -189,7 +189,7 @@ class TestFieldTypes:
     """Spot-check that numeric fields have correct JSON types."""
 
     def _assert_type(self, props: dict[str, Any], key: str, expected_type: str) -> None:
-        """Assert a property's type is ``[expected_type, \"null\"]``."""
+        """Assert a property's type is ``[expected_type, "null"]``."""
         assert key in props, f"Missing key {key}"
         assert props[key]["type"] == [expected_type, "null"], (
             f"Expected {key}.type to be [{expected_type}, null], "
@@ -223,7 +223,7 @@ class TestFieldTypes:
     def test_all_fields_are_nullable(self, spec: dict[str, Any]) -> None:
         """Every property in every per-type schema must be nullable (NMEA fields can be empty → null).
 
-        Nullability is expressed as ``type: [T, \"null\"]`` (draft-2020-12 style)
+        Nullability is expressed as ``type: [T, "null"]`` (draft-2020-12 style)
         rather than a separate ``nullable`` keyword.
         """
         for nmea_type in documented_types():

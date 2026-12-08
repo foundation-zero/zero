@@ -62,9 +62,10 @@ async def test_control_runner_does_not_rewrite_unchanged_snapshot():
 
 
 async def test_control_runner_runs_with_persistence_disabled():
-    """`module_persistence` off in the CLI still wires up a PersistManager, backed by
-    a no-op engine - the runner never has to special-case a missing persistence
-    manager."""
+    """`module_persistence` off in the CLI still wires up a PersistManager, backed by a no-op engine.
+
+    The runner never has to special-case a missing persistence manager.
+    """
     module = make_module("dhw")
     persistence = PersistManager(NoopPersistentEngine())
     runner = ControlRunner(

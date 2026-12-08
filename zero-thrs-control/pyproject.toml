@@ -129,7 +129,7 @@ extend-exclude = [
 select = ["ALL"]
 ignore = [
   "ANN",     # pyrefly strict already checks annotations
-  "D",       # Docstrings where they help, not on every definition
+  "D1",      # Docstrings where they help, not on every definition
   "TC001",   # pydantic and strawberry read annotations at runtime
   "TC002",   # pydantic and strawberry read annotations at runtime
   "TC003",   # pydantic and strawberry read annotations at runtime
@@ -151,6 +151,9 @@ ignore = [
   "SLF001",  # TODO: fix me: private access across modules, needs public accessors
   "ERA001",  # TODO: fix me: commented-out IO definitions, keep or delete per device
 ]
+
+[tool.ruff.lint.pydocstyle]
+convention = "google"
 
 [tool.ruff.lint.per-file-ignores]
 "tests/**" = [

@@ -55,8 +55,11 @@ async def test_load_accepts_valid_automation_modes(automation_mode: str):
 
 
 async def test_load_raises_on_corrupt_automation_mode():
-    """A hand-edited or otherwise corrupt row must surface as a `ValidationError` -
-    never be silently coerced into `manual`, which would mask real data corruption."""
+    """A hand-edited or otherwise corrupt row must surface as a `ValidationError`.
+
+    It must never be silently coerced into `manual`, which would mask real data
+    corruption.
+    """
     engine = PostgresPersistentEngine(_fake_database(_stored_row("deleted-enum-value")))
 
     with pytest.raises(ValidationError):

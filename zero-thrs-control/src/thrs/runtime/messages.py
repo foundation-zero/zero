@@ -38,8 +38,11 @@ class SimulationStatusMessage(OutgoingMessage):
 
 
 class SimulationStatusSetMessage(IncomingMessage):
-    """Pause now, run at the playback rate, or step as fast as possible; running and
-    stepping until pause_at, if it is later than the simulation time."""
+    """Pause now, run at the playback rate, or step as fast as possible.
+
+    Running and stepping last until pause_at, if it is later than the
+    simulation time.
+    """
 
     status: SimulationStatus
     playback_rate: PlaybackRate = 1.0

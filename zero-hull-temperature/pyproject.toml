@@ -35,7 +35,7 @@ fix = true
 select = ["ALL"]
 ignore = [
   "ANN",     # pyrefly strict already checks annotations
-  "D",       # Docstrings where they help, not on every definition
+  "D1",      # Docstrings where they help, not on every definition
   "TC001",   # pydantic and strawberry read annotations at runtime
   "TC002",   # pydantic and strawberry read annotations at runtime
   "TC003",   # pydantic and strawberry read annotations at runtime
@@ -51,6 +51,9 @@ ignore = [
   "TRY003",  # Exception messages are written in the raise
   "PLR09",   # TODO: fix me: long signatures and functions, need parameter objects or splitting
 ]
+
+[tool.ruff.lint.pydocstyle]
+convention = "google"
 
 [tool.ruff.lint.per-file-ignores]
 "tests/**" = [

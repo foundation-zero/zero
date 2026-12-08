@@ -13,8 +13,7 @@ logger = logging.getLogger(__name__)
 
 
 class ModelBuilder[T](ABC):
-    """
-    ModelBuilders is used to build instances of a class
+    """ModelBuilders is used to build instances of a class.
 
     It accepts a class and one or more input calls. If those `input` calls give enough information
     to create a instance of that class, `result` will return an instance.
@@ -30,8 +29,7 @@ class ModelBuilder[T](ABC):
 
 
 class PartialModelBuilder[T: ThrsValues](ModelBuilder[T]):
-    """
-    ModelBuilder that handles partial input.
+    """ModelBuilder that handles partial input.
 
     Each input call is expected to set one field in the model. Given an `initial`
     model, the builder starts from it, and each input call overrides one of its
@@ -72,9 +70,11 @@ class PartialModelBuilder[T: ThrsValues](ModelBuilder[T]):
                 hook(self._value.model_copy(deep=True))
 
     def on_complete(self, hook: Callable[[T], object]) -> None:
-        """Call `hook` once with a copy of the model when it is first complete, or now
-        with a copy of the current one if it already is; a copy, so the hook can't
-        change the result."""
+        """Call `hook` once with a copy of the model when it is first complete.
+
+        If it already is, `hook` is called now with a copy of the current one; a
+        copy, so the hook can't change the result.
+        """
         if self._value is not None:
             hook(self._value.model_copy(deep=True))
         else:

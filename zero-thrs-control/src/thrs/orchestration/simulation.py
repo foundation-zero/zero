@@ -118,7 +118,6 @@ class SimulationUnit[
 
     def sync_simulation_channels_state(self) -> CombinedValues:
         """Synchronize control values and simulation inputs."""
-
         self.sync_simulation_inputs()
 
         control_values = self._channels.get_control_values()

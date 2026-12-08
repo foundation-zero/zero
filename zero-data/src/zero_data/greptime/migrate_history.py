@@ -122,8 +122,7 @@ class Greptime:
             return cursor.fetchall()
 
     def retried[T](self, action: Callable[[], T]) -> T:
-        """The action's result, trying again when Greptime drops the statement or the
-        connection is lost.
+        """The action's result, trying again when Greptime drops the statement or the connection is lost.
 
         Safe for an insert: it leaves out the timestamps a failed attempt already wrote.
         """

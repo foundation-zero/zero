@@ -15,8 +15,10 @@ class AtpxVectorGenerator:
         self._vector_path = vector_path / "processing/atpx_0_consts.vrl"
 
     def generate(self, io_result: IOResult) -> None:
-        """Write the VRL constants (atpx_0_consts.vrl) mapping field and sender
-        ids to slugified names, consumed by processing/atpx_1_parse.vrl."""
+        """Write the VRL constants (atpx_0_consts.vrl) mapping field and sender ids to slugified names.
+
+        processing/atpx_1_parse.vrl reads them.
+        """
         senders = {
             **read_senders(_SENDERS_PATH),
             **read_senders(_EXTRA_PATH),

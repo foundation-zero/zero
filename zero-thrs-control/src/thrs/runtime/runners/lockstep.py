@@ -33,6 +33,7 @@ class LockstepRunner[
 
     async def tick(self) -> None:
         """Run simulation and control in lockstep for a tick.
+
         Retrieve parameters and automation modes from the control channels, and simulation inputs from the simulation channels.
         Send control values to the simulation channels, and sensor values to the control channels.
         """

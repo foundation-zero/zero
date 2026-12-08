@@ -70,7 +70,7 @@ def test_non_advisory_forces_manual_and_tracks_actuated(
 
 
 def test_advisory_restore_does_not_auto_engage(switching: MakeSwitching):
-    """Actuated control values are not applied when in advisory mode"""
+    """Actuated control values are not applied when in advisory mode."""
     switching_control = switching(manual_flow=1.0)
     control_values, controller_state = switching_control.control(
         simple_advisory_values(flow=9.0), simple_control_values(flow=7.0)
@@ -81,8 +81,10 @@ def test_advisory_restore_does_not_auto_engage(switching: MakeSwitching):
 
 
 def _mock_switching(automatic: mock.Mock) -> tuple[SimpleSwitching, mock.Mock]:
-    """A switching control whose automatic control is always `automatic`, and the
-    factory that builds it, to count the builds."""
+    """A switching control whose automatic control is always `automatic`.
+
+    It comes with the factory that builds it, to count the builds.
+    """
     automatic.initial.return_value = (
         SimpleInOut.initial(),
         SimpleControllerState(parameters=SimpleParameters()),

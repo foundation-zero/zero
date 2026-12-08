@@ -46,7 +46,7 @@ sessionmanager = SessionManager()
 
 @asynccontextmanager
 async def lifespan(app: FastAPI) -> AsyncGenerator[None]:
-    """Function that handles startup and shutdown events (https://fastapi.tiangolo.com/advanced/events/)"""
+    """Function that handles startup and shutdown events (https://fastapi.tiangolo.com/advanced/events/)."""
     sessionmanager.initialize(settings.pg_url)
     async with MqttClient(
         settings.mqtt_host,

@@ -75,7 +75,6 @@ def _build_asyncapi(
     title: str, version: str, mode: Mode, topics: list[TopicMapping]
 ) -> AsyncAPI3:
     """The document for the registered (template, direction) groups."""
-
     payloads: list[tuple[type[ThrsValues], JsonSchemaMode]] = [
         (topic_data.payload_type, "serialization") for topic_data in topics
     ]

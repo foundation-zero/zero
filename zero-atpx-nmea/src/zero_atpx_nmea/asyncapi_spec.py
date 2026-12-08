@@ -1,5 +1,6 @@
-"""Builds the AsyncAPI 3.0.0 spec for zero-atpx-nmea: the consumer contract for
-its MQTT interface.
+"""Builds the AsyncAPI 3.0.0 spec for zero-atpx-nmea.
+
+It is the consumer contract for its MQTT interface.
 
 ``build_spec()`` returns the full AsyncAPI document (ready to serialise as
 ``asyncapi.json``) describing the raw NMEA input channel and one output channel

@@ -35,7 +35,7 @@ class VentilationDataBank(DataBank):
 
 
 class VentilationStub:
-    """Stub for a Ventilation Modbus TCP control system"""
+    """Stub for a Ventilation Modbus TCP control system."""
 
     def __init__(self, host: str, port: int) -> None:
         self._server = ModbusServer(

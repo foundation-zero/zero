@@ -140,8 +140,10 @@ class SlaveUnit(BaseModel):
 
 
 class HeatPump(SlaveUnit):
-    """The HPB. The external water pump may only stop once ``compressor_speed``
-    reads zero."""
+    """The HPB.
+
+    The external water pump may only stop once ``compressor_speed`` reads zero.
+    """
 
     water_pump_speed: Annotated[
         float | None,
@@ -161,8 +163,11 @@ class HeatPump(SlaveUnit):
 
 
 class ColdRoom(SlaveUnit):
-    """The fridge or freezer. Temperatures are signed (two's complement): the
-    fridge runs at 1..20 °C, the freezer at -5..-20 °C."""
+    """The fridge or freezer.
+
+    Temperatures are signed (two's complement): the fridge runs at 1..20 °C,
+    the freezer at -5..-20 °C.
+    """
 
     setpoint_temperature: Annotated[
         float | None,
