@@ -28,11 +28,12 @@
 </p>
 <p>
   Propulsion follows each pod's propeller mode on the PCS. A pod in Sailing gets its switch valves
-  opened without flow. A pod in Propulsion, Maneuvering or Regeneration gets flow: the pump starts
-  and the flow control valves balance <code>propulsion_drives_flow_setpoint</code> over each pod
-  that gets flow. A pod that leaves those modes keeps its flow, also while the other pod gets flow,
-  until every drive return is less than <code>cooldown_temperature_difference</code> above its
-  supply; then its switch valves close.
+  opened, but the pump does not start for it; while shore power is cooled, a little water passes
+  through it. A pod in Propulsion, Maneuvering or Regeneration gets flow: the pump starts and the
+  flow control valves balance <code>propulsion_drives_flow_setpoint</code> over each pod that gets
+  flow. A pod that leaves those modes keeps its flow, also while the other pod gets flow, until
+  every drive return is less than <code>cooldown_temperature_difference</code> above its supply;
+  then its switch valves close.
 </p>
 <p>
   Each pod's propeller oil cooler (aft 50001012, forward 50001013) sits in its supply line, ahead of
