@@ -3,6 +3,7 @@ on:
   pull_request:
     paths:
       - packages/py/zero-modbus-bridge/**
+      - packages/py/zero-aiomqtt/**
       - zero-hull-temperature/**
       - specs/hull-temperature.json
       - docker-compose.yml
@@ -17,6 +18,7 @@ on:
       - main
     paths:
       - packages/py/zero-modbus-bridge/**
+      - packages/py/zero-aiomqtt/**
       - zero-hull-temperature/**
       - specs/hull-temperature.json
       - docker-compose.yml

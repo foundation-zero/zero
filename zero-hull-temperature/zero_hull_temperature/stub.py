@@ -3,9 +3,9 @@ import json
 from collections.abc import AsyncGenerator, Coroutine
 from contextlib import asynccontextmanager
 
-from aiomqtt import Client as MqttClient
 from jsonpath_ng.parser import parse
 from pyModbusTCP.server import ModbusServer
+from zero_aiomqtt import Client as MqttClient
 from zero_modbus_bridge.settings import ModbusSettings, MqttSettings
 from zero_modbus_bridge.stub import MultiUnitDataHandler
 

@@ -1,12 +1,15 @@
+import asyncio
 import re
-from collections.abc import Awaitable, Callable
-from unittest.mock import patch
+from collections.abc import AsyncIterator, Awaitable, Callable
+from unittest.mock import AsyncMock, MagicMock, patch
 
 import pytest
+from aiomqtt import Topic
 from faststream.asgi import HttpHandler
 from faststream.mqtt import MQTTBroker
 from pydantic_settings import CliApp
 from zero_modbus_bridge.bridge import ModbusBridge
+from zero_modbus_bridge.settings import ModbusSettings
 
 from zero_hull_temperature import cli
 from zero_hull_temperature.bridge_relay import buffer_size_for
@@ -137,3 +140,45 @@ async def test_run_requires_the_gateway_for_health(monkeypatch: pytest.MonkeyPat
     [after_startup] = runs
     [bridge] = health_bridges
     assert after_startup == bridge.run
+
+
+def _mqtt_client(messages: AsyncIterator[MagicMock]) -> AsyncMock:
+    client = AsyncMock()
+    client.__aenter__.return_value = client
+    client.messages = messages
+    return client
+
+
+@pytest.mark.usefixtures("required_env")
+async def test_stub_stops_following_the_topic_after_the_given_seconds():
+    async def wait_for_messages() -> AsyncIterator[MagicMock]:
+        await asyncio.Event().wait()
+        yield MagicMock()
+
+    client = _mqtt_client(wait_for_messages())
+    with patch("zero_hull_temperature.stub.MqttClient", return_value=client):
+        await StubCmd(_env_file=None, seconds=0).cli_cmd()
+
+    assert asyncio.all_tasks() == {asyncio.current_task()}
+
+
+@pytest.mark.usefixtures("required_env")
+async def test_stub_switches_the_gateway_off_on_deactivate():
+    cmd = StubCmd(_env_file=None)
+
+    async def deactivate() -> AsyncIterator[MagicMock]:
+        yield MagicMock(
+            topic=Topic(cmd.activate_topic),
+            payload=b'{"HullTemperatureMeasurementOn": {"Value": false}}',
+        )
+
+    client = _mqtt_client(deactivate())
+    modbus = MagicMock()
+    with (
+        patch("zero_hull_temperature.stub.MqttClient", return_value=client),
+        patch.object(ModbusSettings, "modbus_server", return_value=modbus),
+    ):
+        await cmd.cli_cmd()
+
+    client.subscribe.assert_awaited_once_with(cmd.activate_topic)
+    modbus.stop.assert_called_once()
