@@ -1,7 +1,7 @@
 # Copy: Zero UI
 
 Rules for every word a user reads in zero-ui: labels, buttons, states, tooltips, descriptions, empty
-states, errors and confirmations, in every app (Heat first). Written for agents and for the team.
+states, errors and confirmations, in every app (the Heat system first). Written for agents and for the team.
 Who the readers are is in [PRODUCT.md](PRODUCT.md); how values, units and the "THRS" name are
 shown is in [DESIGN.md](DESIGN.md) (*Data values*, *Do's and Don'ts*), and applies here unchanged.
 The words themselves are in [zero-ui/GLOSSARY.md](zero-ui/GLOSSARY.md).
@@ -60,11 +60,15 @@ Every claim matches what the code and the plant do: read the component, the cont
 API before writing what happens. When the behavior is unclear, ask; never write a plausible
 consequence. "Not sent" is only written when the code shows it was not sent.
 
-### copy-case: sentence case
+### copy-case: Title Case for names, sentence case for sentences
 
-Sentence case for everything: titles, tabs, buttons, labels, states (`Not filling`, not
-`Not Filling`). Proper nouns, acronyms and tags keep their own case: AMCS, PVT, DHW, µGrid,
-`1091-01`.
+Title Case is the standard for everything that names something: app and page titles, tabs, section
+and field labels, buttons, badges, states, modes and component names (`Supply Temperature`,
+`Not Filling`, `Switch to Manual`, `Heat Exchanger`). Short words stay lowercase unless they come
+first or last: a, an, the, and, but, or, nor, for, so, yet, as, at, by, in, of, on, to, up, via,
+vs. Full sentences (explanations, tooltips, descriptions, empty states, errors, confirmations) are
+sentence case. Acronyms, units and tags keep their own case: AMCS, PVT, DHW, L/min, `1091-01`. A
+term the glossary marks with another case keeps it.
 
 ### copy-spelling: American English
 
@@ -72,16 +76,17 @@ American spelling (`color`, `authorized`, `optimize`, `labeled`). The UI is Engl
 
 ### copy-label: labels and buttons
 
-- A field or section label is a noun phrase: `Supply temperature`, `Tank selection`.
-- A button names its action as a verb and object: `Apply setpoint`, `Switch to manual`. Never
+- A field or section label is a noun phrase: `Supply Temperature`, `Tank Selection`.
+- A button names its action as a verb and object: `Apply Setpoint`, `Switch to Manual`. Never
   `OK`, `Submit`, `Yes` or `Confirm` on their own.
 - No trailing period on labels, buttons, titles, tabs and badges.
 
 ### copy-state: states and modes
 
 A state is one or two words from the glossary (`Filling`, `Standby`, `Disabled`). Paired states are
-written alike (`Filling` / `Not filling`). Modes use the glossary's names, so the Automation mode
-(`Automatic`, `Manual`) is never confused with the AMCS mode or a Control mode.
+written alike (`Filling` / `Not Filling`). Modes use the glossary's names, so the Automation mode
+(`Automatic`, `Manual`) is never confused with the AMCS mode (always prefixed: `AMCS Manual`) or a
+Control mode.
 
 ### copy-error: errors say what, so what, now what
 
@@ -104,7 +109,8 @@ or metaphors, and no contractions (`is not`, not `isn't`). A confirmation states
 ### copy-alert: alerts lead with priority and place
 
 An alert or alarm text names what is affected and the condition, most specific first, in the
-glossary's words: `Tank 1 temperature high`, not `Warning: high temperature detected`. Its priority
+glossary's words, in Title Case: `Tank 1 Temperature High`, not
+`Warning: high temperature detected`. Its priority
 (alarm, warning, caution) is shown by the alert's own severity, not repeated as a word in the text.
 The same condition is worded the same way on every component that can have it.
 

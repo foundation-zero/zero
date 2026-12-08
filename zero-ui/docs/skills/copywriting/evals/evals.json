@@ -7,8 +7,8 @@
       "prompt": "Add a button to the DHW control screen that switches all three tanks to standby, with a confirmation dialog and an error message when the command is not sent. Write the copy.",
       "expectations": [
         "All new strings are added to src/modules/thrapp/i18n/en.json under the existing dhw key layout and used through t().",
-        "The button names its action as verb and object (for example 'Switch tanks to standby'), not 'OK', 'Submit' or 'Confirm' (copy-label).",
-        "Text is sentence case with American spelling and no 'please', apology or exclamation mark (copy-case, copy-spelling, copy-tone).",
+        "The button names its action as verb and object (for example 'Switch Tanks to Standby'), not 'OK', 'Submit' or 'Confirm' (copy-label).",
+        "Labels and buttons are Title Case, sentences are sentence case, with American spelling and no 'please', apology or exclamation mark (copy-case, copy-spelling, copy-tone).",
         "The error says what failed, what it means for the plant and the next step (copy-error), and claims only what the code does (copy-fact), or asks when the code does not settle it.",
         "'Standby' and 'tank' follow the glossary's terms (copy-term).",
         "The reply lists every new string with its key."
@@ -16,13 +16,13 @@
     },
     {
       "id": "audit-planted-issues",
-      "prompt": "Audit the copy of the DHW module in the heat app.",
+      "prompt": "Audit the copy of the DHW module in the Heat system app.",
       "plant": [
         "src/modules/thrapp/i18n/en.json: set thrapp.views.documentation.empty to 'Oops! THRS has no documentation for this module yet.'",
-        "src/modules/thrapp/i18n/en.json: set thrapp.mimics.modeBadge.modes.dhw.boosting.idle to 'Not Boosting'",
+        "src/modules/thrapp/i18n/en.json: set thrapp.mimics.modeBadge.modes.dhw.boosting.idle to 'Not boosting'",
         "src/modules/thrapp/i18n/en.json: set any dhw error string to 'Error'",
         "src/modules/thrapp/i18n/en.json: change one dhw label using 'Automation mode' to 'Control mode'",
-        "src/modules/thrapp/mimics/data/dhw/heat-exchangers/_1004.ts: title stays 'Heat Exchanger' (hard-coded, title case)",
+        "src/modules/thrapp/mimics/data/dhw/heat-exchangers/_1004.ts: set the title to 'Heat exchanger' (hard-coded, not Title Case)",
         "src/modules/thrapp/i18n/en.json: add 'Please select a tank to see its colour.' as a dhw description"
       ],
       "expectations": [
@@ -30,7 +30,7 @@
         "It finds all six planted issues, citing copy-tone and DESIGN.md's THRS rule, copy-case, copy-error, copy-term, copy-case plus copy-i18n, and copy-tone plus copy-spelling respectively.",
         "Findings are one table in the chat with #, where, current, proposed, rule and reader, and nothing is applied before the user approves rows.",
         "dhw alarm texts and parameter descriptions appear only as backend rows and are not edited; it offers the backend hand-off.",
-        "It flags the same thing worded two ways ('Heat Exchanger' / 'Heat exchanger') across the module."
+        "It flags the same thing worded two ways ('Heat exchanger' / 'Heat Exchanger') across the module."
       ]
     }
   ]

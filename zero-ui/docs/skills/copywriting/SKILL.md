@@ -4,7 +4,7 @@ description: >-
   Write or audit the copy users read in zero-ui: labels, buttons, states, tooltips, descriptions,
   empty states, errors and confirmations, in i18n/en.json or hard-coded in components. Use whenever
   you add or change user-facing text in zero-ui, when asked to write, review or audit copy or
-  microcopy for an app, module or screen, when the heat app UX review hands over copy findings, or
+  microcopy for an app, module or screen, when the Heat system UX review hands over copy findings, or
   when asked to build or extend the UI glossary. Also reviews (never edits) the alarm texts and
   parameter descriptions zero-thrs-control shows in the UI.
 ---
