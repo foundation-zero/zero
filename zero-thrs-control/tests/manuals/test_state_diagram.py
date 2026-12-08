@@ -66,6 +66,22 @@ def test_reads_the_states_their_actions_and_the_transitions(state_diagram: Modul
     }
 
 
+def test_keeps_the_comparison_signs_in_a_condition(state_diagram: ModuleType):
+    diagram = state_diagram.read_state_diagram(
+        "stateDiagram-v2\n"
+        '  state "A &amp; B" as a\n'
+        "  a : • hold the supply &lt; 60 °C and &gt; 5 °C\n"
+        "  a --> b : the supply &lt; 60 °C<br/>and the return &gt; 5 °C"
+    )
+
+    assert diagram.states[0].title == "A & B"
+    assert diagram.states[0].sections[0].items == ["hold the supply < 60 °C and > 5 °C"]
+    assert diagram.transitions[0].label == [
+        "the supply < 60 °C",
+        "and the return > 5 °C",
+    ]
+
+
 def test_puts_the_initial_state_first(state_diagram: ModuleType):
     diagram = state_diagram.read_state_diagram(
         'stateDiagram-v2\n  state "A" as a\n  state "B" as b\n  [*] --> b\n  b --> a'

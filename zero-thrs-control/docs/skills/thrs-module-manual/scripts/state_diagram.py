@@ -90,7 +90,9 @@ class Edge(Transition):
 
 
 def _plain(text: str) -> str:
-    return _TAG.sub("", text).strip()
+    # The source's own markup goes first: once unescaped, a `&lt;` or `&gt;` in a
+    # condition would read as the edge of a tag.
+    return html.unescape(_TAG.sub("", text)).strip()
 
 
 def read_state_diagram(source: str) -> StateDiagram:
@@ -102,12 +104,12 @@ def read_state_diagram(source: str) -> StateDiagram:
     def declared(state_id: str) -> State:
         return states.setdefault(state_id, State(id=state_id, title=state_id))
 
-    for line in html.unescape(source).splitlines():
+    for line in source.splitlines():
         statement = line.strip()
         if _IGNORED.match(statement):
             continue
         if found := _STATE.match(statement):
-            declared(found["id"]).title = found["title"]
+            declared(found["id"]).title = _plain(found["title"])
         elif found := _TRANSITION.match(statement):
             start, end = found["start"], found["end"]
             if end == _INITIAL:
