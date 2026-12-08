@@ -19,6 +19,10 @@ from domestic_control.messages import (
 
 logger = logging.getLogger(__name__)
 
+# Seconds a publish waits for the broker's ack: a half-open broker would
+# otherwise hold each publish for aiomqtt's 10 s default.
+PUBLISH_TIMEOUT = 5
+
 type OutgoingMessage = Message | Model
 # The control pod keeps reconnecting clients; the API opens one per request.
 type Client = zero_aiomqtt.Client | aiomqtt.Client
@@ -48,7 +52,7 @@ async def send_message(mqtt: Client, message: OutgoingMessage) -> None:
     exclude = {"id"} if ":id" in message.TOPIC else set()
     payload = message.model_dump_json(exclude_none=True, exclude=exclude)
     topic = message.TOPIC.replace(":id", message.id)
-    await mqtt.publish(topic, payload, qos=1)
+    await mqtt.publish(topic, payload, qos=1, timeout=PUBLISH_TIMEOUT)
 
 
 class DataCollection:
