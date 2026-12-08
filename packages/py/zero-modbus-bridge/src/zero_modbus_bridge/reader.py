@@ -62,6 +62,7 @@ class ModbusReader:
                 logger.exception("Failed to read topic %s", topic.topic)
 
     def read_topic[T: BaseModel](self, topic: ModbusTopic[T]) -> T:
+        """Read the registers of ``topic`` and convert them to its model."""
         reads = self._read_normalized(topic, topic.fields)
         values = [(reg, raw) for reg, raw in reads]
         return topic.converter(values)

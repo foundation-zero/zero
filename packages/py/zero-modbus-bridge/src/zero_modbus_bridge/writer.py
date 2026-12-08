@@ -19,6 +19,8 @@ class ModbusWriteError(Exception):
 
 
 class ModbusWriter:
+    """Writes batches of holding registers to a unit, in order."""
+
     def __init__(self, modbus: ModbusClient) -> None:
         self._modbus = modbus
 

@@ -18,7 +18,7 @@ _broker_name: ContextVar[str | None] = ContextVar("broker_name", default=None)
 
 @contextmanager
 def log_prefix(broker_name: str) -> Generator[None]:
-    """zmqtt lines logged in this block, or by tasks started in it, start with the name."""
+    """Start the zmqtt lines logged in this block, or by tasks started in it, with the name."""
     token = _broker_name.set(broker_name)
     try:
         yield
