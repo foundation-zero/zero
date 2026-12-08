@@ -239,11 +239,32 @@ class Client:
             # From here on `subscribe` sends directly, so none falls between
             # this snapshot and the connection.
             self._client = client
-            for name, subscription in list(self._subscriptions.items()):
-                await client.subscribe(name, *subscription)
-            self._mark_connected()
-            async for message in client.messages:
-                self._messages.put_nowait(message)
+            # Read messages while resubscribing: aiomqtt notices a dropped
+            # connection only in `messages`, so a `subscribe` would wait out
+            # its timeout and asyncio would log the unread disconnect error.
+            forwarding = asyncio.ensure_future(self._forward(client.messages))
+            subscribing = asyncio.ensure_future(self._resubscribe(client))
+            try:
+                await asyncio.wait(
+                    [subscribing, forwarding], return_when=asyncio.FIRST_COMPLETED
+                )
+                if not subscribing.done():
+                    forwarding.result()  # It ends only by raising: the drop.
+                subscribing.result()
+                self._mark_connected()
+                await forwarding
+            finally:
+                subscribing.cancel()
+                forwarding.cancel()
+                await asyncio.gather(subscribing, forwarding, return_exceptions=True)
+
+    async def _resubscribe(self, client: aiomqtt.Client) -> None:
+        for name, subscription in list(self._subscriptions.items()):
+            await client.subscribe(name, *subscription)
+
+    async def _forward(self, messages: AsyncIterator[aiomqtt.Message]) -> None:
+        async for message in messages:
+            self._messages.put_nowait(message)
 
     def _mark_connected(self) -> None:
         self._connected = True
