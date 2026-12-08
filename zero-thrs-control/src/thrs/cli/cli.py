@@ -35,6 +35,10 @@ from thrs.runtime.runners.lockstep import LockstepRunner
 from thrs.runtime.runners.simulator import SimulationRunner
 from thrs.runtime.runtime import Runtime
 
+# Spec generation walks every module description; keep it off the import path
+# of the runtime commands.
+lazy from thrs.spec.asyncapi import generate_asyncapi
+
 logger: logging.Logger = logging.getLogger(__name__)
 
 
@@ -213,10 +217,6 @@ class AsyncApiCmd(BaseModel):
     ]
 
     def cli_cmd(self) -> None:
-        # Spec generation walks every module description; keep it off the
-        # import path of the runtime commands.
-        from thrs.spec.asyncapi import generate_asyncapi  # noqa: PLC0415
-
         # Hardcoded because we can't really change them on the places where it matters
         settings = Config(
             mqtt_host="",

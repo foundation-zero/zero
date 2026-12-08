@@ -20,6 +20,9 @@ from zero_modbus_bridge.io import ModbusTopic
 from zero_modbus_bridge.reader import ModbusReader
 from zero_modbus_bridge.settings import ModbusSettings, MqttSettings
 
+# textual comes with zero-modbus-bridge's optional `tui` extra
+lazy from zero_modbus_bridge.tui import run_tui
+
 from zero_hull_temperature.addresses import (
     HULL_TEMPERATURE_TOPIC,
     PATH,
@@ -99,9 +102,6 @@ class TuiCmd(ModbusSettings):
     temperature: float = 20
 
     def cli_cmd(self) -> None:
-        # textual comes with zero-modbus-bridge's optional `tui` extra
-        from zero_modbus_bridge.tui import run_tui  # noqa: PLC0415
-
         run_tui(
             [([HULL_TEMPERATURE_TOPIC], self.modbus_port)],
             bind_host=self.modbus_host,
