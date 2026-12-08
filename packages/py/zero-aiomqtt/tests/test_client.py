@@ -321,14 +321,6 @@ def test_rejects_a_backoff_cap_that_is_not_positive(cap: float):
         Client("broker", backoff_cap=cap)
 
 
-@pytest.mark.parametrize("option", ["clean_session", "clean_start"])
-def test_rejects_a_persistent_session(option: str):
-    persistent: dict[str, Any] = {option: False}
-
-    with pytest.raises(ValueError, match="persistent session"):
-        Client("broker", **persistent)
-
-
 async def test_passes_its_arguments_to_aiomqtt_with_a_15_s_keepalive():
     broker = FakeBroker(FakeConnection())
     harness = Harness(broker, port=8883, username="user", transport="websockets")

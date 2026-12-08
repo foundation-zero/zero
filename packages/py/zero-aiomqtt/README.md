@@ -21,9 +21,8 @@ async with Client(settings.mqtt_host, port=settings.mqtt_port) as client:
   with exponential backoff from 1 s, capped at 30 s.
 - Subscriptions are remembered and sent again on every connect; `messages`
   carries on across reconnects.
-- `publish` raises `aiomqtt.MqttError` while disconnected; nothing is queued
-  or sent later. Persistent sessions (`clean_session=False`,
-  `clean_start=False`) are refused for the same reason. The keepalive is 15 s.
+- `publish` raises `aiomqtt.MqttError` while disconnected, as aiomqtt v3
+  does; the app decides whether to drop or retry. The keepalive is 15 s.
 - `connected` says whether the client is connected; serve it from the app's
   own readiness endpoint.
 - A broker that keeps refusing the connection (a refused CONNACK, such as

@@ -80,10 +80,6 @@ class Client:
         exit_process: Callable[[str], NoReturn] = exit_with_reason,
         **kwargs: Any,
     ) -> None:
-        if kwargs.get("clean_session") is False or kwargs.get("clean_start") is False:
-            raise ValueError(
-                "A persistent session would deliver messages queued during an outage"
-            )
         if backoff_cap <= 0:
             raise ValueError(f"backoff_cap must be positive, not {backoff_cap}")
         self._hostname = hostname
