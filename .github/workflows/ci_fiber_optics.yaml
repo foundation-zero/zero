@@ -3,6 +3,7 @@ on:
   pull_request:
     paths:
       - zero-fiber-optics/**
+      - specs/fiber-optics.json
       - packages/rust/zero-readiness/**
       - .github/workflows/ci_fiber_optics.yaml
       - .github/actions/coverage-report/**
@@ -13,6 +14,7 @@ on:
       - main
     paths:
       - zero-fiber-optics/**
+      - specs/fiber-optics.json
       - packages/rust/zero-readiness/**
       - .github/workflows/ci_fiber_optics.yaml
       - .github/actions/coverage-report/**
@@ -61,6 +63,10 @@ jobs:
           name: coverage-zero-fiber-optics
           path: zero-fiber-optics/coverage.xml
           retention-days: 90
+
+      - name: Check that specs/fiber-optics.json is up to date
+        run: just check_spec
+        working-directory: zero-fiber-optics
 
   coverage:
     timeout-minutes: 5
