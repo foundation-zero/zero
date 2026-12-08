@@ -75,7 +75,7 @@ components:
 
 ## Overview
 
-Zero UI is the web front end for S/Y Zero's technical systems: the heat app, loads, domestic,
+Zero UI is the web front end for S/Y Zero's technical systems: the Heat system, loads, domestic,
 power tags and the simulators. People use it to see whether the yacht's systems are healthy and to
 change them safely. It is a working tool, not a showcase: dense, calm, legible on a 24" touch panel
 in an engine room and on a cabin iPad, in light and in dark. See [PRODUCT.md](PRODUCT.md) for who
@@ -350,5 +350,5 @@ Mimic symbols are SVG components built from Web app Library › Mimics. Follow
 - **Don't** add shadows, gradients or glows.
 - **Don't** create tokens, components or variants without being asked.
 - **Don't** use an icon set other than Remix icons.
-- **Don't** show "THRS" to users; it is "Heat" or "heat app" (route paths like `/thrs` are fine).
+- **Don't** show "THRS" to users; it is "Heat system" (route paths like `/thrs` are fine).
 - **Don't** edit DESIGN.md to allow an exception.

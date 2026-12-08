@@ -8,7 +8,7 @@
 Zero UI (`zero-ui/`) is the web front end for S/Y Zero's technical systems. It is one Vue app with
 several apps inside it, chosen per deployment with `VITE_INCLUDE_APPS` (`zero-ui/src/apps.ts`):
 
-- **Heat** (`thrapp`, route `/thrs`; formerly THRS): the thermal system, shown as mimics of the
+- **Heat system** (`thrapp`, route `/thrs`; formerly THRS): the thermal system, shown as mimics of the
   modules (domestic hot water, PVT, PCM, adsorption, thrusters, drives and shore power, DC
   converters), with their modes, control and monitoring.
 - **Loads**: sail and rig loads.
@@ -41,7 +41,7 @@ Light and dark mode are both in daily use; engine rooms are bright, the bridge a
    Clarity beats density, density beats decoration.
 2. **The plant's state is never ambiguous**: live vs stale, automatic vs manual, setpoint vs actual.
 3. **One system.** Every app looks and behaves alike; a crew member who knows one knows them all.
-4. **Users see "Heat", never "THRS".**
+4. **Users see "Heat system", never "THRS".** The simulator is the "Heat Simulator".
 5. **Measure everything.** Data is knowledge. All sensors and actuators report data, so that the
    performance of the system can be analyzed.
 6. **No concessions on comfort.** This is a high-end superyacht with no concessions on comfort.
