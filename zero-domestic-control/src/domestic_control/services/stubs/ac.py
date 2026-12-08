@@ -13,6 +13,8 @@ from domestic_control.services.ac.constants import (
     TEMPERATURE_SETPOINT_START_ADDRESS,
 )
 
+logger = logging.getLogger(__name__)
+
 
 class AcDataBank(DataBank):
     @override
@@ -23,7 +25,7 @@ class AcDataBank(DataBank):
         to_value: int,
         srv_info: ModbusServer.ServerInfo,
     ) -> None:
-        logging.debug(f"Stub: adress: {address}, from: {from_value}, to: {to_value}")
+        logger.debug(f"Stub: address: {address}, from: {from_value}, to: {to_value}")
         if (
             address >= TEMPERATURE_SETPOINT_START_ADDRESS.start
             and address < (TEMPERATURE_SETPOINT_START_ADDRESS.start + 100)
@@ -54,5 +56,5 @@ class AcStub:
         return server_run
 
     async def run(self) -> None:
-        logging.info(f"Starting Termodinamica stub on {self._host}:{self._port}")
+        logger.info(f"Starting Termodinamica stub on {self._host}:{self._port}")
         await self._start_server()

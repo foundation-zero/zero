@@ -15,6 +15,8 @@ from domestic_control.messages import (
     RoomTemperatureSetpoint,
 )
 
+logger = logging.getLogger(__name__)
+
 type OutgoingMessage = Message | Model
 
 
@@ -80,7 +82,7 @@ class ControlReceive:
 
     async def listen(self) -> None:
         for topic in _CONTROL_LISTEN_MESSAGE:
-            logging.debug(f"listening to {topic.wildcard().value}")
+            logger.debug(f"listening to {topic.wildcard().value}")
             await self._mqtt.subscribe(topic.wildcard().value, qos=1)
 
     def _parse_message(self, message: MqttMessage) -> ControlMessages | None:

@@ -148,12 +148,7 @@ ignore = [
   "SLF001",  # TODO: fix me: private access across modules, needs public accessors
   "ERA001",  # TODO: fix me: commented-out IO definitions, keep or delete per device
   "B017",    # Fixed in a follow-up PR
-  "LOG015",  # Fixed in a follow-up PR
   "PLR2004", # Fixed in a follow-up PR
-  "PT011",   # Fixed in a follow-up PR
-  "PT012",   # Fixed in a follow-up PR
-  "PT013",   # Fixed in a follow-up PR
-  "PT031",   # Fixed in a follow-up PR
   "TD004",   # Fixed in a follow-up PR
   "TRY002",  # Fixed in a follow-up PR
   "TRY004",  # Fixed in a follow-up PR
@@ -174,6 +169,12 @@ ignore = [
 ]
 "analysis/**" = [
   "S101",    # Asserts narrow simulation results for the type checker
+]
+"tests/modules/*/test_simulation.py" = [
+  "PT012",   # TODO: fix me: invalid-input tests tick in a loop inside `pytest.raises`
+]
+"tests/modules/{dc,high_temperature,thrs}/test_simulation.py" = [
+  "PT011",   # TODO: fix me: invalid-input tests accept any exception
 ]
 
 [build-system]

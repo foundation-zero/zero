@@ -2,7 +2,7 @@ from datetime import UTC, datetime, timedelta
 from types import TracebackType
 from typing import Any, Self
 
-from pytest import fixture
+import pytest
 
 from tests.helpers.simulation_runner import SimulationTestRunner
 from thrs.control.modules.pcm.control import PcmAlarms, PcmControl
@@ -85,12 +85,12 @@ class _ThrottledConsumersSwitch:
         return self._fmu.solver_time
 
 
-@fixture
+@pytest.fixture
 def control(simulation: PcmSimulation) -> PcmControl:
     return PcmControl(PcmParameters(), simulation.time)
 
 
-@fixture
+@pytest.fixture
 def simulation_inputs() -> PcmSimulationInputs:
     return PcmSimulationInputs(
         pcm_thrusters_supply=Boundary(
@@ -105,7 +105,7 @@ def simulation_inputs() -> PcmSimulationInputs:
     )
 
 
-@fixture
+@pytest.fixture
 def simulation(pcm_fmu: Fmu, simulation_inputs: PcmSimulationInputs) -> PcmSimulation:
     return Simulation(
         PcmSensorValues,
@@ -117,12 +117,12 @@ def simulation(pcm_fmu: Fmu, simulation_inputs: PcmSimulationInputs) -> PcmSimul
     )
 
 
-@fixture
+@pytest.fixture
 def alarms(simulation: PcmSimulation) -> PcmAlarms:
     return PcmAlarms(simulation.time)
 
 
-@fixture
+@pytest.fixture
 def runner(
     control: PcmControl,
     simulation: PcmSimulation,

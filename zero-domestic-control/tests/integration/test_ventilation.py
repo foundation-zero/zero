@@ -4,9 +4,9 @@ from asyncio import TaskGroup, create_task
 from collections.abc import AsyncIterator
 from typing import Any
 
+import pytest
 from aiomqtt import Client as MqttClient
 from pyModbusTCP.client import ModbusClient
-from pytest import fixture
 
 from domestic_control.config import Settings
 from domestic_control.messages import RoomCo2Setpoint
@@ -19,7 +19,7 @@ from domestic_control.services.ventilation import (
 )
 
 
-@fixture
+@pytest.fixture
 def settings() -> Settings:
     return Settings()
 
@@ -29,7 +29,7 @@ async def _mqtt_client(settings: Settings) -> AsyncIterator[MqttClient]:
         yield client
 
 
-@fixture
+@pytest.fixture
 async def modbus_client(settings: Settings) -> ModbusClient:
     return ModbusClient(
         host=settings.ventilation_host,
@@ -38,9 +38,9 @@ async def modbus_client(settings: Settings) -> ModbusClient:
     )
 
 
-mqtt_client = fixture(_mqtt_client)
-mqtt_client2 = fixture(_mqtt_client)
-mqtt_client3 = fixture(_mqtt_client)
+mqtt_client = pytest.fixture(_mqtt_client)
+mqtt_client2 = pytest.fixture(_mqtt_client)
+mqtt_client3 = pytest.fixture(_mqtt_client)
 
 
 async def test_control_receive(

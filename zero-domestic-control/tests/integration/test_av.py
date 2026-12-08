@@ -8,7 +8,6 @@ import pytest
 from aiomqtt import Client as MqttClient
 from fastapi import FastAPI
 from fastapi.testclient import TestClient
-from pytest import fixture
 
 from domestic_control.app import data_collection
 from domestic_control.config import Settings
@@ -24,7 +23,7 @@ from domestic_control.services.av import (
 from domestic_control.services.stubs.av import AV_STUB_TELEMETRY_INTERVAL, AvStub
 
 
-@fixture
+@pytest.fixture
 def settings() -> Settings:
     return Settings()
 
@@ -34,9 +33,9 @@ async def _mqtt_client(settings: Settings) -> AsyncIterator[MqttClient]:
         yield client
 
 
-mqtt_client = fixture(_mqtt_client)
-mqtt_client2 = fixture(_mqtt_client)
-mqtt_client3 = fixture(_mqtt_client)
+mqtt_client = pytest.fixture(_mqtt_client)
+mqtt_client2 = pytest.fixture(_mqtt_client)
+mqtt_client3 = pytest.fixture(_mqtt_client)
 
 
 async def expect_result(fn: Callable[[], object], result: object, timeout: float):

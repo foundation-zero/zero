@@ -1,7 +1,7 @@
 from datetime import UTC, datetime, timedelta
 from typing import Any
 
-from pytest import fixture
+import pytest
 
 from thrs.control.modules.consumers.control import CONSUMERS_MODULE_DESCRIPTION
 from thrs.control.modules.consumers.io import ConsumersSensorValues
@@ -36,7 +36,7 @@ type HighTemperatureSimulation = Simulation[
 ]
 
 
-@fixture
+@pytest.fixture
 def simulation_inputs() -> HighTemperatureSimulationInputs:
     return HighTemperatureSimulationInputs(
         thrusters_thruster_aft=Thruster(heat_flow=Stamped.stamp(9000)),
@@ -66,7 +66,7 @@ def simulation_inputs() -> HighTemperatureSimulationInputs:
     )
 
 
-@fixture
+@pytest.fixture
 def modules() -> dict[str, ModuleDescription[Any, Any, Any, Any, Any]]:
     return {
         "thrusters": THRUSTERS_MODULE_DESCRIPTION,
@@ -76,7 +76,7 @@ def modules() -> dict[str, ModuleDescription[Any, Any, Any, Any, Any]]:
     }
 
 
-@fixture
+@pytest.fixture
 def simulation(
     high_temperature_fmu: Fmu,
     simulation_inputs: HighTemperatureSimulationInputs,

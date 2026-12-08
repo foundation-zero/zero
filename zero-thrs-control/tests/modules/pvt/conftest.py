@@ -1,6 +1,6 @@
 from datetime import UTC, datetime, timedelta
 
-from pytest import fixture
+import pytest
 
 from tests.helpers.simulation_runner import SimulationTestRunner
 from thrs.control.modules.pvt.control import PvtAlarms, PvtControl
@@ -43,7 +43,7 @@ type PvtRunner = SimulationTestRunner[
 ]
 
 
-@fixture
+@pytest.fixture
 def simulation_inputs() -> PvtSimulationInputs:
     return PvtSimulationInputs(
         pvt_main_fwd=HeatSource(heat_flow=Stamped.stamp(16000)),
@@ -57,12 +57,12 @@ def simulation_inputs() -> PvtSimulationInputs:
     )
 
 
-@fixture
+@pytest.fixture
 def control(simulation: PvtSimulation) -> PvtControl:
     return PvtControl(PvtParameters(), simulation.time)
 
 
-@fixture
+@pytest.fixture
 def simulation(pvt_fmu: Fmu, simulation_inputs: PvtSimulationInputs) -> PvtSimulation:
     return Simulation(
         PvtSensorValues,
@@ -74,12 +74,12 @@ def simulation(pvt_fmu: Fmu, simulation_inputs: PvtSimulationInputs) -> PvtSimul
     )
 
 
-@fixture
+@pytest.fixture
 def alarms(simulation: PvtSimulation) -> PvtAlarms:
     return PvtAlarms(simulation.time)
 
 
-@fixture
+@pytest.fixture
 def runner(
     control: PvtControl,
     simulation: PvtSimulation,

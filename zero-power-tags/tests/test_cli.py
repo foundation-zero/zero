@@ -51,7 +51,10 @@ class TestConfiguredModbusPorts:
 
     def test_invalid_port_raises(self):
         settings = _settings(port_10p0_1="not-a-port")
-        with pytest.raises(ValueError):
+        with pytest.raises(
+            ValueError,
+            match=re.escape("invalid literal for int() with base 10: 'not-a-port'"),
+        ):
             configured_modbus_ports(settings, [_spec("10P0-1")])
 
 

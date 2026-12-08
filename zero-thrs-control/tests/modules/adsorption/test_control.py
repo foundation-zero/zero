@@ -1,6 +1,6 @@
 from datetime import datetime, timedelta
 
-from pytest import approx
+import pytest
 
 from tests.modules.adsorption.conftest import AdsorptionSimulation
 from thrs.control.modules.adsorption.control import AdsorptionControl
@@ -201,7 +201,7 @@ def test_waste_recovery(
 
         assert (
             result.sensor_values.adsorption_chiller.temperature_waste_out.value
-            == approx(
+            == pytest.approx(
                 control.parameters.waste_recovery_temperature_setpoint, abs=10
             )  # Very high margin due to fluctuating temperatures
         )
@@ -260,7 +260,7 @@ def test_waste_cooling(adsorption_fmu: Fmu):
 
         assert (
             result.sensor_values.adsorption_chiller.temperature_waste_in.value
-            == approx(
+            == pytest.approx(
                 control.parameters.waste_cooling_temperature_setpoint,
                 abs=12,  # Very high margin due to fluctuating temperatures
             )

@@ -1,8 +1,8 @@
 from abc import ABC
 from typing import Annotated
 
+import pytest
 from pydantic import Field
-from pytest import fixture, raises
 
 from loads.registry.registry import (
     _build_loads_model_variable_definitions,
@@ -21,7 +21,7 @@ from loads.sensors.sail_system import (
 from loads.sensors.units import VariableMeta
 
 
-@fixture
+@pytest.fixture
 def message() -> dict[str, int | bool]:
     return {
         "load": 1500,
@@ -195,7 +195,7 @@ def test_alarm_value_from_requires_a_field_with_a_unit():
         MissingPositionSensor
     )
 
-    with raises(ValueError, match="takes its value from 'position'"):
+    with pytest.raises(ValueError, match="takes its value from 'position'"):
         _build_sail_system_alarm_definitions(
             MissingPositionSensor, variable_definitions
         )

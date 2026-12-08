@@ -1,6 +1,6 @@
 from datetime import UTC, datetime, timedelta
 
-from pytest import fixture
+import pytest
 
 from thrs.control.modules.adsorption.control import AdsorptionControl
 from thrs.control.modules.adsorption.io import (
@@ -28,7 +28,7 @@ type AdsorptionSimulation = Simulation[
 ]
 
 
-@fixture
+@pytest.fixture
 def simulation_inputs() -> AdsorptionSimulationInputs:
     return AdsorptionSimulationInputs(
         adsorption_cooling_supply=TemperatureBoundary(temperature=Stamped.stamp(20.0)),
@@ -55,12 +55,12 @@ def simulation_inputs() -> AdsorptionSimulationInputs:
     )
 
 
-@fixture
+@pytest.fixture
 def control(simulation: AdsorptionSimulation) -> AdsorptionControl:
     return AdsorptionControl(AdsorptionParameters(), simulation.time)
 
 
-@fixture
+@pytest.fixture
 def simulation(
     adsorption_fmu: Fmu, simulation_inputs: AdsorptionSimulationInputs
 ) -> AdsorptionSimulation:
