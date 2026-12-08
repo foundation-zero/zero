@@ -18,6 +18,7 @@ from thrs.input_output.base import (
     CombinedValues,
     Stamped,
     ThrsValues,
+    TopicOverride,
     component_meta,
     computed_meta,
 )
@@ -46,10 +47,12 @@ from thrs.orchestration.module import ModuleDescription
 class ValuesWithTopics(ThrsValues):
     go_with_the: FlowSensor
     go_with_the_topic: Annotated[
-        FlowSensor, component_meta(topic_override="flow-topic")
+        FlowSensor, component_meta(topic_override=TopicOverride(path="flow-topic"))
     ]
 
-    @computed_field(json_schema_extra=computed_meta(topic_override="flow-delta"))
+    @computed_field(
+        json_schema_extra=computed_meta(topic_override=TopicOverride(path="flow-delta"))
+    )
     @property
     def flow_delta(self) -> TemperatureDelta:
         return TemperatureDelta.from_temperature_sensors(
@@ -58,13 +61,24 @@ class ValuesWithTopics(ThrsValues):
         )
 
 
+class ValuesWithOwnDevice(ThrsValues):
+    flow: Annotated[
+        FlowSensor,
+        component_meta(
+            topic_override=TopicOverride(
+                prefix="device", path="flow", command_suffix="set"
+            )
+        ),
+    ]
+
+
 class ValuesWithOptional(ThrsValues):
     flow: FlowSensor
     mode: SimpleMode | None = None
 
 
 class MergeSensorValues(ThrsValues):
-    pump: FlowSensor
+    pump: FlowSensor | None
     temperature: TemperatureSensor
 
 
@@ -171,6 +185,13 @@ class TestPartialMqttMapping:
             "base/module/go-with-the",
             "base/flow-topic",
         }
+
+    def test_override_prefix_and_command_suffix(self):
+        values = PartialMqttMapping(ValuesWithOwnDevice, "base", "module")
+        commands = PartialMqttMapping(ValuesWithOwnDevice, "base", "module", "Command")
+
+        assert values.receive_topics() == {"device/flow"}
+        assert commands.receive_topics() == {"device/flow/set"}
 
     def test_builder(self):
         mapping = PartialMqttMapping(SimpleInOut, "base", "module")
@@ -686,3 +707,20 @@ class TestMergedModuleMqttMapping:
         # sensor-only components keep their plain payload
         temperature_payload = json.loads(topics["base/500000-thrs/module/temperature"])
         assert set(temperature_payload) == {"Temperature"}
+
+    def test_split_to_topics_leaves_out_a_sensor_component_not_read_yet(self):
+        sensor_values = CombinedValues(
+            {
+                "module": MergeSensorValues(
+                    pump=None,
+                    temperature=TemperatureSensor(temperature=Stamped.stamp(30.0)),
+                )
+            }
+        )
+
+        topics = merged_mapping().split_to_topics(
+            (sensor_values, merged_control_values())
+        )
+
+        pump_payload = json.loads(topics["base/500000-thrs/module/pump"])
+        assert set(pump_payload) == {"CC_DutyPoint", "CC_OnOff"}

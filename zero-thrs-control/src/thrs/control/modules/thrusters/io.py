@@ -7,6 +7,7 @@ from pydantic.alias_generators import to_snake
 from thrs.input_output.base import (
     Stamped,
     ThrsValues,
+    TopicOverride,
     component_meta,
     computed_meta,
     valve_meta,
@@ -111,7 +112,7 @@ class ThrustersSensorValues(AmcsModeSensorValues):
             yard_tag="15001001",
             component_type="thruster",
             included_in_fmu=False,
-            topic_override="dummy-pcs/thruster-aft-active",
+            topic_override=TopicOverride(path="dummy-pcs/thruster-aft-active"),
         ),
     ] = sensor.Thruster(  # TODO: Remove default
         active=Stamped(value=False, timestamp=datetime.fromtimestamp(0, UTC))
@@ -146,7 +147,7 @@ class ThrustersSensorValues(AmcsModeSensorValues):
             yard_tag="15001002",
             component_type="thruster",
             included_in_fmu=False,
-            topic_override="dummy-pcs/thruster-fwd-active",
+            topic_override=TopicOverride(path="dummy-pcs/thruster-fwd-active"),
         ),
     ] = sensor.Thruster(  # TODO: Remove default
         active=Stamped(value=False, timestamp=datetime.fromtimestamp(0, UTC))
@@ -181,7 +182,7 @@ class ThrustersSensorValues(AmcsModeSensorValues):
             yard_tag="1500",
             component_type="pcs",
             included_in_fmu=False,
-            topic_override="dummy-pcs/pcs-mode",
+            topic_override=TopicOverride(path="dummy-pcs/pcs-mode"),
         ),
     ] = sensor.Pcs(  # TODO: Remove default
         mode=Stamped(value=PcsMode.OFF, timestamp=datetime.fromtimestamp(0, UTC))
@@ -276,7 +277,9 @@ class ThrustersSensorValues(AmcsModeSensorValues):
         component_meta(
             yard_tag="50001038-55",
             component_type="temperature_sensor",
-            topic_override="500000-thrs/pcm/pcm-temperature-producers-supply",
+            topic_override=TopicOverride(
+                path="500000-thrs/pcm/pcm-temperature-producers-supply"
+            ),
             included_in_fmu=False,
         ),
     ]
