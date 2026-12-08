@@ -38,11 +38,11 @@ const t = tScoped("thrapp.parameters.drives");
       >
         {{ t("items.propulsionRecoveryTemperature") }}
       </ParameterItems.Temperature>
-      <ParameterItems.Temperature
+      <ParameterItems.TemperatureDifference
         :source="getField(ParametersType.dT, 'drives', 'cooldownTemperatureDifference')"
       >
         {{ t("items.cooldownTemperatureDifference") }}
-      </ParameterItems.Temperature>
+      </ParameterItems.TemperatureDifference>
     </Parameters.List>
   </Parameters.Card>
 </template>
