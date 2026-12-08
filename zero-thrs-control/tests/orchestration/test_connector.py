@@ -1,10 +1,12 @@
 import json
+import logging
 from collections.abc import AsyncIterator
 from typing import Annotated
 from unittest import mock
 
 import pytest
-from aiomqtt import Client, Topic
+import zero_aiomqtt
+from aiomqtt import Client, MqttError, Topic
 from pydantic import computed_field
 
 from tests.orchestration.simples import (
@@ -31,6 +33,8 @@ from thrs.input_output.definitions.sensor import (
 from thrs.input_output.definitions.wire_context import WireContext
 from thrs.orchestration.comms import (
     PENDING_PUBLISHES_WARNING_THRESHOLD,
+    PUBLISH_HOLD_OFF_SECONDS,
+    PUBLISH_TIMEOUT_SECONDS,
     ControlChannels,
     DirectMqttMapping,
     MergedModuleMqttMapping,
@@ -39,6 +43,7 @@ from thrs.orchestration.comms import (
     MqttReceiveMapping,
     PartialMqttMapping,
     SimulationChannels,
+    new_mqtt_client,
 )
 from thrs.orchestration.config import Config
 from thrs.orchestration.module import ModuleDescription
@@ -575,6 +580,12 @@ async def test_mqtt_connector_raises_pending_publishes_warning_threshold():
     assert client.pending_calls_threshold == PENDING_PUBLISHES_WARNING_THRESHOLD
 
 
+async def test_new_mqtt_client_raises_pending_publishes_warning_threshold():
+    client = new_mqtt_client("localhost")
+
+    assert client.pending_calls_threshold == PENDING_PUBLISHES_WARNING_THRESHOLD
+
+
 async def test_mqtt_connector_publisher_uses_mapping(mock_mqtt_client: mock.AsyncMock):
     connector = MqttConnector(mock_mqtt_client)
     publisher = connector._create_publisher(
@@ -608,36 +619,42 @@ async def test_mqtt_connector_publisher_uses_mapping(mock_mqtt_client: mock.Asyn
             mock.ANY,
             qos=1,
             retain=False,
+            timeout=PUBLISH_TIMEOUT_SECONDS,
         ),
         mock.call(
             "devices_topic_prefix/flow-topic/Command",
             mock.ANY,
             qos=1,
             retain=False,
+            timeout=PUBLISH_TIMEOUT_SECONDS,
         ),
         mock.call(
             "devices_topic_prefix/500000-thrs/module/go-with-the/Command",
             mock.ANY,
             qos=1,
             retain=False,
+            timeout=PUBLISH_TIMEOUT_SECONDS,
         ),
         mock.call(
             "devices_topic_prefix/flow-topic/Command",
             mock.ANY,
             qos=1,
             retain=False,
+            timeout=PUBLISH_TIMEOUT_SECONDS,
         ),
         mock.call(
             "devices_topic_prefix/500000-thrs/module/go-with-the/Command",
             mock.ANY,
             qos=1,
             retain=False,
+            timeout=PUBLISH_TIMEOUT_SECONDS,
         ),
         mock.call(
             "devices_topic_prefix/flow-topic/Command",
             mock.ANY,
             qos=1,
             retain=False,
+            timeout=PUBLISH_TIMEOUT_SECONDS,
         ),
     ]
     assert mock_mqtt_client.publish.await_count == 6
@@ -724,3 +741,76 @@ class TestMergedModuleMqttMapping:
 
         pump_payload = json.loads(topics["base/500000-thrs/module/pump"])
         assert set(pump_payload) == {"CC_DutyPoint", "CC_OnOff"}
+
+
+class Clock:
+    def __init__(self) -> None:
+        self.now = 0.0
+
+    def __call__(self) -> float:
+        return self.now
+
+
+def reconnecting_client(error: str) -> mock.AsyncMock:
+    client = mock.AsyncMock(zero_aiomqtt.Client)
+    client.connected = True
+    client.publish.side_effect = MqttError(error)
+    return client
+
+
+def command_publisher(connector: MqttConnector):
+    return connector._create_publisher(
+        PartialMqttMapping(ValuesWithTopics, "base", "module", "Command")
+    )
+
+
+def values(flow: int) -> ValuesWithTopics:
+    return ValuesWithTopics(
+        go_with_the=sensor_value(flow, 0), go_with_the_topic=sensor_value(flow, 0)
+    )
+
+
+def published_flows(client: mock.AsyncMock) -> list[float]:
+    return [
+        FlowSensor.model_validate_json(call.args[1]).flow.value
+        for call in client.publish.call_args_list
+    ]
+
+
+async def test_mqtt_connector_drops_publishes_while_disconnected(
+    caplog: pytest.LogCaptureFixture,
+):
+    caplog.set_level(logging.INFO, logger="thrs.orchestration.comms")
+    client = reconnecting_client("Not connected to the MQTT broker")
+    connector = MqttConnector(client)
+    publish = command_publisher(connector)
+
+    await publish(values(1))
+    client.connected = False
+    await publish(values(2))
+    client.connected = True
+    client.publish.side_effect = None
+    await publish(values(3))
+
+    # The failed attempt of 1, none of 2, and 3 after the reconnect: nothing is sent late
+    assert published_flows(client) == [1, 1, 3, 3]
+    assert [
+        record.levelname
+        for record in caplog.records
+        if record.name == "thrs.orchestration.comms"
+    ] == ["WARNING", "INFO"]
+
+
+async def test_mqtt_connector_holds_off_after_a_timeout_on_a_connection_it_still_has():
+    client = reconnecting_client("Operation timed out")
+    clock = Clock()
+    connector = MqttConnector(client, clock=clock)
+    publish = command_publisher(connector)
+
+    await publish(values(1))
+    clock.now += PUBLISH_HOLD_OFF_SECONDS - 1
+    await publish(values(2))
+    clock.now += 1
+    await publish(values(3))
+
+    assert published_flows(client) == [1, 1, 3, 3]

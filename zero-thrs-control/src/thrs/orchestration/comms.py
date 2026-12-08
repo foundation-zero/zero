@@ -1,15 +1,19 @@
 import json
 import logging
+import time
 from asyncio import TaskGroup
 from collections import defaultdict
 from collections.abc import Awaitable, Callable, Coroutine, Iterable, Mapping
 from functools import partial
 from typing import (
+    Any,
     Protocol,
     cast,
 )
 
-from aiomqtt import Client
+import aiomqtt
+import zero_aiomqtt
+from aiomqtt import MqttError
 from pydantic import TypeAdapter
 from pydantic.fields import ComputedFieldInfo, FieldInfo
 
@@ -37,6 +41,21 @@ SIMULATION_OUTPUTS_TOPIC = "simulation-outputs"
 # Each publish fans out to one message per topic, so a single simulation tick
 # has ~350 publishes in flight; aiomqtt's default of 10 warns on every tick.
 PENDING_PUBLISHES_WARNING_THRESHOLD = 1000
+# A tick waits for its publishes, and the tick writes the liveness heartbeat that
+# the probe wants younger than 10 s: aiomqtt's default of 10 s on a silent broker
+# would stall it that long.
+PUBLISH_TIMEOUT_SECONDS = 5
+# After a failed publish the next ones are dropped at once, not each after its
+# timeout, until the client reconnects or, if it never noticed the connection
+# go, for one keepalive.
+PUBLISH_HOLD_OFF_SECONDS = zero_aiomqtt.KEEPALIVE_SECONDS
+
+
+def new_mqtt_client(hostname: str, **kwargs: Any) -> aiomqtt.Client:
+    """`aiomqtt.Client` for `zero_aiomqtt.Client(new_client=...)`, with the connector's pending threshold."""
+    client = aiomqtt.Client(hostname, **kwargs)
+    client.pending_calls_threshold = PENDING_PUBLISHES_WARNING_THRESHOLD
+    return client
 
 
 def device_module_prefix(module_name: str) -> str:
@@ -569,11 +588,24 @@ class DirectivesChannels:
 
 
 class MqttConnector:
-    def __init__(self, mqtt_client: Client) -> None:
-        mqtt_client.pending_calls_threshold = PENDING_PUBLISHES_WARNING_THRESHOLD
+    """Routes MQTT messages to the registered listeners and publishes through the client.
+
+    A publish that fails, as while the broker is away, is dropped and never sent later.
+    """
+
+    def __init__(
+        self,
+        mqtt_client: aiomqtt.Client | zero_aiomqtt.Client,
+        clock: Callable[[], float] = time.monotonic,
+    ) -> None:
+        if isinstance(mqtt_client, aiomqtt.Client):
+            mqtt_client.pending_calls_threshold = PENDING_PUBLISHES_WARNING_THRESHOLD
         self._mqtt_client = mqtt_client
         self._listeners: list[MqttReceiveMapping[object]] = []
         self._started = False
+        self._clock = clock
+        # While set, publishes are dropped until the client is connected and this time has passed
+        self._publish_again_at: float | None = None
 
     def _register_listener[T](self, receiver: MqttReceiveMapping[T]) -> None:
         if self._started:
@@ -608,13 +640,42 @@ class MqttConnector:
     async def _publish_by_mapping[T](
         self, mapping: MqttSendMapping[T], value: T, qos: int, retain: bool
     ) -> None:
+        if self._dropping_publishes():
+            return
         payloads = mapping.split_to_topics(value)
-        async with TaskGroup() as tg:
-            for topic, payload in payloads.items():
-                logger.debug("Publishing on %s", topic)
-                tg.create_task(
-                    self._mqtt_client.publish(topic, payload, qos=qos, retain=retain)
+        try:
+            async with TaskGroup() as tg:
+                for topic, payload in payloads.items():
+                    logger.debug("Publishing on %s", topic)
+                    tg.create_task(
+                        self._mqtt_client.publish(
+                            topic,
+                            payload,
+                            qos=qos,
+                            retain=retain,
+                            timeout=PUBLISH_TIMEOUT_SECONDS,
+                        )
+                    )
+        except* MqttError as group:
+            if self._publish_again_at is None:
+                logger.warning(
+                    f"Dropping MQTT publishes until the broker is back: {group.exceptions[0]}"
                 )
+            self._publish_again_at = self._clock() + PUBLISH_HOLD_OFF_SECONDS
+        else:
+            if self._publish_again_at is not None:
+                logger.info("Publishing to MQTT again")
+                self._publish_again_at = None
+
+    def _dropping_publishes(self) -> bool:
+        if self._publish_again_at is None:
+            return False
+        client = self._mqtt_client
+        if isinstance(client, zero_aiomqtt.Client) and not client.connected:
+            # The client noticed the outage: publish again as soon as it reconnects
+            self._publish_again_at = self._clock()
+            return True
+        return self._clock() < self._publish_again_at
 
     async def _start(self) -> None:
         for mapping in self._listeners:
