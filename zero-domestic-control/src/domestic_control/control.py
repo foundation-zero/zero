@@ -1,4 +1,5 @@
 from asyncio import TaskGroup
+from collections.abc import AsyncGenerator
 from contextlib import asynccontextmanager
 
 from aiomqtt import Client as MqttClient
@@ -29,7 +30,7 @@ class Control:
         av_client: MqttClient,
         ac_modbus_client: ModbusClient,
         ventilation_modbus_client: ModbusClient,
-    ):
+    ) -> None:
         self._hass_control = HassControl(hass, data_sink)
         self._av_control = AvControl(Gude(av_client), data_sink)
         self._ac_control = AcControl(
@@ -44,7 +45,7 @@ class Control:
             data_sink,
         )
 
-    async def run(self):
+    async def run(self) -> None:
         av_control = await self._av_control.run()
         ac_control = await self._ac_control.run()
         ventilation_control = await self._ventilation_control.run()
@@ -57,7 +58,7 @@ class Control:
 
     @asynccontextmanager
     @staticmethod
-    async def init_from_settings(settings: Settings):
+    async def init_from_settings(settings: Settings) -> AsyncGenerator[Control]:
         with HassClient(
             settings.home_assistant_ws_url, settings.home_assistant_token
         ) as hass:

@@ -32,7 +32,7 @@ class AtpxGenerator(BaseGenerator):
         mqtt_config: MQTTConfig,
         field_ids: list[int],
         topic_prefix: str = "atpx",
-    ):
+    ) -> None:
         super().__init__(interval, mqtt_config)
         self._field_ids = field_ids
         self._topic_prefix = topic_prefix
@@ -43,7 +43,7 @@ class AtpxGenerator(BaseGenerator):
     def _generate_value(self) -> float:
         return round(random.uniform(0.0, 100.0), 2)
 
-    async def send_messages(self, client: Client):
+    async def send_messages(self, client: Client) -> None:
         """Publish one value per field, for every source."""
         logger.info(f"Sending ATPX values for {len(self._field_ids)} fields")
         for field_id in self._field_ids:

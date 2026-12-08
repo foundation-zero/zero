@@ -19,7 +19,7 @@ from zero_data.io_list import read_io_list
 from zero_data.vector_gen import generate_vector
 
 
-def setup_logging():
+def setup_logging() -> None:
     logging.basicConfig(
         level=logging.INFO,
         format="%(asctime)s | %(levelname)-8s | %(message)s",
@@ -46,7 +46,7 @@ class GenerateDataCmd(BaseModel):
         float, Field(gt=0, description="Seconds between published values")
     ] = DEFAULT_PUBLISH_INTERVAL_SECONDS
 
-    def cli_cmd(self):
+    def cli_cmd(self) -> None:
         generate_data(
             excluded_io_list_names=self.exclude_io_lists,
             cache_dir=Path(self.cache_dir) if self.cache_dir else None,
@@ -61,7 +61,7 @@ class GenerateVectorCmd(BaseModel):
         str | None, Field(description="Directory to cache IO list results")
     ] = None
 
-    def cli_cmd(self):
+    def cli_cmd(self) -> None:
         generate_vector(Path(self.cache_dir) if self.cache_dir else None)
 
 
@@ -105,7 +105,7 @@ class GenerateAsyncapiCmd(BaseModel):
         str | None, Field(description="Directory to cache IO list results")
     ] = None
 
-    def cli_cmd(self):
+    def cli_cmd(self) -> None:
         cache_dir = Path(self.cache_dir) if self.cache_dir else None
         for source in self.source:
             spec = build_spec(source, cache_dir)
@@ -116,7 +116,7 @@ class GenerateAsyncapiCmd(BaseModel):
 class GenerateDeviceMetadataCmd(BaseModel):
     """Generate the dbt macro that loads marpower__device_metadata from its CSV"""
 
-    def cli_cmd(self):
+    def cli_cmd(self) -> None:
         generate_device_metadata()
 
 
@@ -137,11 +137,11 @@ class ZeroDataCli(BaseSettings, cli_kebab_case=True):
     generate_asyncapi: CliSubCommand[GenerateAsyncapiCmd]
     generate_device_metadata: CliSubCommand[GenerateDeviceMetadataCmd]
 
-    def cli_cmd(self):
+    def cli_cmd(self) -> None:
         CliApp.run_subcommand(self)
 
 
-def run():
+def run() -> None:
     setup_logging()
     # As PID 1, SIGTERM is ignored unless handled.
     signal.signal(signal.SIGTERM, lambda *_: signal.raise_signal(signal.SIGINT))

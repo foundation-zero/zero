@@ -152,7 +152,7 @@ class EditScreen(ModalScreen[str | None]):
         Binding("escape", "dismiss(None)", "Cancel"),
     ]
 
-    def __init__(self, row: FieldRow, current: str):
+    def __init__(self, row: FieldRow, current: str) -> None:
         super().__init__()
         self._row = row
         self._current = current
@@ -193,7 +193,7 @@ class StubTui(App[None]):
         Binding("/", "focus_filter", "Filter"),
     ]
 
-    def __init__(self, tabs: list[_ServerTab]):
+    def __init__(self, tabs: list[_ServerTab]) -> None:
         super().__init__()
         self._tabs = tabs
         self._filter = ""

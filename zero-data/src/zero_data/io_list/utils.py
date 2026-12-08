@@ -13,7 +13,7 @@ def detect_same_format(
     nested_topics = [topic for topic in topics if len(topic.topic.split("/")) >= 3]
     unnested_topics = [topic for topic in topics if len(topic.topic.split("/")) < 3]
 
-    def _nesting(topic: IOTopic):
+    def _nesting(topic: IOTopic) -> list[str]:
         """Extract the nesting from the topic."""
         return topic.topic.split("/")[:-1]
 

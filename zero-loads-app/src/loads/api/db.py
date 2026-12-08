@@ -14,17 +14,17 @@ from sqlalchemy.ext.asyncio import (
 class SessionManager:
     """Manages asynchronous DB sessions."""
 
-    def __init__(self):
+    def __init__(self) -> None:
         self._engine: AsyncEngine | None = None
         self._sessionmaker: async_sessionmaker[AsyncSession] | None = None
 
-    def initialize(self, host: str, engine_kwargs: dict[str, Any] = {}):
+    def initialize(self, host: str, engine_kwargs: dict[str, Any] = {}) -> None:
         if self._engine is not None:
             raise Exception("SessionManager already initialized")
         self._engine = create_async_engine(host, **engine_kwargs)
         self._sessionmaker = async_sessionmaker(autocommit=False, bind=self._engine)
 
-    async def close(self):
+    async def close(self) -> None:
         if self._engine is None:
             raise Exception("SessionManager is not initialized")
         engine = self._engine

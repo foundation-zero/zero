@@ -20,7 +20,7 @@ class Forwarder:
         attempts: int,
         retry_delay: timedelta,
         alarms: AlarmList | None = None,
-    ):
+    ) -> None:
         self._source = source
         self._notifier = notifier
         self._min_rank = min_priority.rank

@@ -135,7 +135,7 @@ class DrivesControl(
     def parameters(self) -> DrivesParameters:
         return self._parameters
 
-    def update_parameters(self, parameters: DrivesParameters):
+    def update_parameters(self, parameters: DrivesParameters) -> None:
         self._parameters = parameters
 
     @property
@@ -195,13 +195,13 @@ class DrivesControl(
             or sensor_values.drives_propdrive_fwd2.active.value
         )
 
-    def _enable_recovery_mix(self, sensor_values: DrivesSensorValues):
+    def _enable_recovery_mix(self, sensor_values: DrivesSensorValues) -> None:
         self._recovery_mix_controller.enable()
 
-    def _disable_recovery_mix(self, sensor_values: DrivesSensorValues):
+    def _disable_recovery_mix(self, sensor_values: DrivesSensorValues) -> None:
         self._recovery_mix_controller.disable()
 
-    def _control_recovery_mix(self, sensor_values: DrivesSensorValues):
+    def _control_recovery_mix(self, sensor_values: DrivesSensorValues) -> None:
         if self._recovery_mix_controller.enabled():
             self._current_values.drives_mix_recovery.setpoint = Stamped(
                 value=self._recovery_mix_controller(
@@ -210,13 +210,13 @@ class DrivesControl(
                 timestamp=self._time(),
             )
 
-    def _enable_heat_dump(self, sensor_values: DrivesSensorValues):
+    def _enable_heat_dump(self, sensor_values: DrivesSensorValues) -> None:
         self._heat_dump_controller.enable()
 
-    def _disable_heat_dump(self, sensor_values: DrivesSensorValues):
+    def _disable_heat_dump(self, sensor_values: DrivesSensorValues) -> None:
         self._heat_dump_controller.disable()
 
-    def _control_heat_dump(self, sensor_values: DrivesSensorValues):
+    def _control_heat_dump(self, sensor_values: DrivesSensorValues) -> None:
         if self._heat_dump_controller.enabled():
             self._current_values.drives_mix_exchanger.setpoint = Stamped(
                 value=self._heat_dump_controller(
@@ -225,13 +225,17 @@ class DrivesControl(
                 timestamp=self._time(),
             )
 
-    def _enable_pump_control_propulsion(self, sensor_values: DrivesSensorValues):
+    def _enable_pump_control_propulsion(
+        self, sensor_values: DrivesSensorValues
+    ) -> None:
         self._pump_controller_propulsion.enable()
 
-    def _disable_pump_control_propulsion(self, sensor_values: DrivesSensorValues):
+    def _disable_pump_control_propulsion(
+        self, sensor_values: DrivesSensorValues
+    ) -> None:
         self._pump_controller_propulsion.disable()
 
-    def _enable_flow_balancing(self, sensor_values: DrivesSensorValues):
+    def _enable_flow_balancing(self, sensor_values: DrivesSensorValues) -> None:
         self._flow_balance_controller.enable(
             [
                 sensor_values.drives_propdrive_aft1.active.value
@@ -241,10 +245,10 @@ class DrivesControl(
             ]
         )
 
-    def _disable_flow_balancing(self, sensor_values: DrivesSensorValues):
+    def _disable_flow_balancing(self, sensor_values: DrivesSensorValues) -> None:
         self._flow_balance_controller.disable()
 
-    def _control_flow_balance(self, sensor_values: DrivesSensorValues):
+    def _control_flow_balance(self, sensor_values: DrivesSensorValues) -> None:
         if self._flow_balance_controller.enabled:
             self._flow_balance_controller.set_pump(self._active_pump)
             self._flow_balance_controller(
@@ -256,13 +260,17 @@ class DrivesControl(
                 ]
             )
 
-    def _enable_pump_control_shorepower(self, sensor_values: DrivesSensorValues):
+    def _enable_pump_control_shorepower(
+        self, sensor_values: DrivesSensorValues
+    ) -> None:
         self._pump_controller_shorepower.enable()
 
-    def _disable_pump_control_shorepower(self, sensor_values: DrivesSensorValues):
+    def _disable_pump_control_shorepower(
+        self, sensor_values: DrivesSensorValues
+    ) -> None:
         self._pump_controller_shorepower.disable()
 
-    def _control_pump_shorepower(self, sensor_values: DrivesSensorValues):
+    def _control_pump_shorepower(self, sensor_values: DrivesSensorValues) -> None:
         if self._pump_controller_shorepower.enabled():
             self._current_values.drives_pump1.dutypoint = Stamped(
                 value=self._pump_controller_shorepower(
@@ -274,7 +282,7 @@ class DrivesControl(
                 value=True, timestamp=self._time()
             )
 
-    def _activate_pump(self, sensor_values: DrivesSensorValues):
+    def _activate_pump(self, sensor_values: DrivesSensorValues) -> None:
         if self._active_pump:
             raise Warning("A pump was already active upon selecting")
 
@@ -288,14 +296,14 @@ class DrivesControl(
 
         self._active_pump.on = Stamped(value=True, timestamp=self._time())
 
-    def _deactivate_pump(self, sensor_values: DrivesSensorValues):
+    def _deactivate_pump(self, sensor_values: DrivesSensorValues) -> None:
         if not self._active_pump:
             raise Warning("No pump active when deactivating")
 
         self._active_pump.on = Stamped(value=False, timestamp=self._time())
         self._active_pump = None
 
-    def _set_valves_to_shore_power(self, sensor_values: DrivesSensorValues):
+    def _set_valves_to_shore_power(self, sensor_values: DrivesSensorValues) -> None:
         self._current_values.drives_switch_shorepower_supply.setpoint = Stamped(
             value=Valve.OPEN, timestamp=self._time()
         )
@@ -318,7 +326,7 @@ class DrivesControl(
             value=Valve.CLOSED, timestamp=self._time()
         )
 
-    def _set_valves_to_propulsion(self, sensor_values: DrivesSensorValues):
+    def _set_valves_to_propulsion(self, sensor_values: DrivesSensorValues) -> None:
         self._current_values.drives_switch_shorepower_supply.setpoint = Stamped(
             value=Valve.CLOSED, timestamp=self._time()
         )

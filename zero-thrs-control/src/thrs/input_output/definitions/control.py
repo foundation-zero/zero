@@ -33,7 +33,7 @@ class Pump(ThrsValues):
         values: Any,
         handler: ModelWrapValidatorHandler[Self],
         info: ValidationInfo,
-    ):
+    ) -> Self:
         if not isinstance(values, dict):
             return handler(values)
 
@@ -54,8 +54,10 @@ class Pump(ThrsValues):
 
         return handler(values)
 
+    # pydantic takes a serializer's return annotation as the schema of its output: without
+    # one, the spec keeps the model's own schema.
     @model_serializer(mode="wrap")
-    def _write_actuated(
+    def _write_actuated(  # pyrefly: ignore[unannotated-return]
         self, handler: SerializerFunctionWrapHandler, info: SerializationInfo
     ):
         data = handler(self)
@@ -118,7 +120,7 @@ class Valve(ThrsValues):
         values: Any,
         handler: ModelWrapValidatorHandler[Self],
         info: ValidationInfo,
-    ):
+    ) -> Self:
         if not isinstance(values, dict):
             return handler(values)
 
@@ -134,8 +136,10 @@ class Valve(ThrsValues):
 
         return handler(values)
 
+    # pydantic takes a serializer's return annotation as the schema of its output: without
+    # one, the spec keeps the model's own schema.
     @model_serializer(mode="wrap")
-    def _write_actuated(
+    def _write_actuated(  # pyrefly: ignore[unannotated-return]
         self, handler: SerializerFunctionWrapHandler, info: SerializationInfo
     ):
         data = handler(self)
@@ -189,7 +193,7 @@ class HeatPump(ThrsValues):
         values: Any,
         handler: ModelWrapValidatorHandler[Self],
         info: ValidationInfo,
-    ):
+    ) -> Self:
         """To and from the AMCS means to and from zero-termodinamica's bridge, in
         its shape: a Command holds plain values, the actuated values come with its
         readings, stamped once for the whole message. A missing or null value
@@ -215,8 +219,10 @@ class HeatPump(ThrsValues):
             }
         )
 
+    # pydantic takes a serializer's return annotation as the schema of its output: without
+    # one, the spec keeps the model's own schema.
     @model_serializer(mode="wrap")
-    def _write_termodinamica(
+    def _write_termodinamica(  # pyrefly: ignore[unannotated-return]
         self, handler: SerializerFunctionWrapHandler, info: SerializationInfo
     ):
         if is_actuated(info.context):

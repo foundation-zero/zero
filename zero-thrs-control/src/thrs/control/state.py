@@ -12,7 +12,7 @@ class AutomationMode(ThrsValues):
 
 class ControlMode(ThrsValues):
     @override
-    def __str__(self):
+    def __str__(self) -> str:
         values = [
             getattr(self, field_name)
             if isinstance(getattr(self, field_name), str)

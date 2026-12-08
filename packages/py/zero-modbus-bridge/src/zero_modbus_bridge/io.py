@@ -33,7 +33,7 @@ class ModbusField:
         modbus_type: Literal["holding", "coil"] = "holding",
         scale_factor: float = 1.0,
         validator: Callable[[RawModbusValue], bool] | None = None,
-    ):
+    ) -> None:
         if register is not None and offset is not None:
             raise ValueError("Provide either `register` or `offset`, not both.")
         self.register = register

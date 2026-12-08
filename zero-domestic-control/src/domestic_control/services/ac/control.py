@@ -50,7 +50,7 @@ class AcControl:
         termodinamica: AcInterface,
         thrs: Thrs,
         data_collection: Sink,
-    ):
+    ) -> None:
         self._receiver = receiver
         self._control_messages: asyncio.Queue[
             RoomTemperatureSetpoint | RoomHumiditySetpoint | AcUpdate
@@ -73,7 +73,7 @@ class AcControl:
     def read_ops(self) -> Generator[Callable[[], tuple[str, AcProperty]]]:
         def _read_data(
             op: Callable[[str], float], id: str, prop: Callable[[float], AcProperty]
-        ):
+        ) -> tuple[str, AcProperty]:
             result = op(id)
             return id, prop(result)
 
@@ -93,15 +93,15 @@ class AcControl:
                 for room_id in ROOM_INDICES.keys():
                     yield partial(_read_data, op, room_id, property)
 
-    async def _receive_control_messages(self):
+    async def _receive_control_messages(self) -> None:
         async for message in self._receiver.messages:
             if not isinstance(message, RoomCo2Setpoint):
                 await self._control_messages.put(message)
 
-    async def _termodinamica_comms(self):
+    async def _termodinamica_comms(self) -> None:
         reads = self.read_ops()
 
-        async def _step():
+        async def _step() -> None:
             if not self._write_ops.empty():
                 write = await self._write_ops.get()
                 write()
@@ -123,7 +123,7 @@ class AcControl:
                 tg.create_task(_step())
                 tg.create_task(sleep(AC_CONTROL_BUS_INTERVAL))
 
-    async def _control_systems(self):
+    async def _control_systems(self) -> None:
         while True:
             message = await self._control_messages.get()
             if isinstance(message, RoomTemperatureSetpoint):
@@ -183,7 +183,7 @@ class AcControl:
         """
         await self._receiver.listen()
 
-        async def _run():
+        async def _run() -> None:
             async with TaskGroup() as tg:
                 tg.create_task(self._receive_control_messages())
                 tg.create_task(self._termodinamica_comms())

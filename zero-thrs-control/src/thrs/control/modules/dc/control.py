@@ -132,7 +132,7 @@ class DcControl(
     def parameters(self) -> DcParameters:
         return self._parameters
 
-    def update_parameters(self, parameters: DcParameters):
+    def update_parameters(self, parameters: DcParameters) -> None:
         self._parameters = parameters
         self._brightloops_aft_control.update_parameters(
             brightloops_aft_parameters(parameters)
@@ -193,7 +193,7 @@ class DcControl(
             ),
         )
 
-    def _control_heat_dump(self, sensor_values: DcSensorValues):
+    def _control_heat_dump(self, sensor_values: DcSensorValues) -> None:
         if self._heat_dump_controller.enabled():
             self._current_values.dc_mix_exchanger.setpoint = Stamped(
                 value=self._heat_dump_controller(
@@ -202,7 +202,7 @@ class DcControl(
                 timestamp=self._time(),
             )
 
-    def _control_recovery_mix(self, sensor_values: DcSensorValues):
+    def _control_recovery_mix(self, sensor_values: DcSensorValues) -> None:
         if self._recovery_mix_controller.enabled():
             self._current_values.dc_mix_recovery.setpoint = Stamped(
                 value=self._recovery_mix_controller(
@@ -216,7 +216,7 @@ class DcControl(
         brightloops_aft_control_values: ConvertersControlValues,
         brightloops_fwd_control_values: ConvertersControlValues,
         ugrids_control_values: ConvertersControlValues,
-    ):
+    ) -> None:
         self._current_values.dc_pump_aft = brightloops_aft_control_values.pump
         self._current_values.dc_pump_fwd = brightloops_fwd_control_values.pump
         self._current_values.dc_pump_ugrid = ugrids_control_values.pump

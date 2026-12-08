@@ -91,11 +91,11 @@ class AtpxNmeaGenerator(BaseGenerator):
         interval: int | float,
         mqtt_config: MQTTConfig,
         corpus: list[_NmeaSpec] = _CORPUS,
-    ):
+    ) -> None:
         super().__init__(interval, mqtt_config)
         self._corpus = corpus
 
-    async def send_messages(self, client: Client):
+    async def send_messages(self, client: Client) -> None:
         logger.info(f"Sending ATPX NMEA sentences for {len(self._corpus)} types")
         for spec in self._corpus:
             payload = _sentence(spec.body())

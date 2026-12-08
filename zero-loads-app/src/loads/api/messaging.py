@@ -24,7 +24,7 @@ class MessageReceiver[T: LoadsModel]:
         topic: str,
         max_age: timedelta,
         clock: Callable[[], float],
-    ):
+    ) -> None:
         self._cls = cls
         self._last: T | None = None
         self._received_at: float | None = None
@@ -41,16 +41,16 @@ class MessageReceiver[T: LoadsModel]:
             return None
         return self._last
 
-    async def handle(self, msg: T):
+    async def handle(self, msg: T) -> None:
         self._last = msg
         self._received_at = self._clock()
 
     @property
-    def cls(self):
+    def cls(self) -> type[T]:
         return self._cls
 
     @property
-    def topic(self):
+    def topic(self) -> str:
         return self._topic
 
 
@@ -65,7 +65,7 @@ class Messaging:
         alarm_definitions: dict[str, AlarmDefinition],
         max_message_age: timedelta,
         clock: Callable[[], float] = time.monotonic,
-    ):
+    ) -> None:
         self._mqtt_client = mqtt_client
         self._modules = modules
         self._variable_definitions = variable_definitions
@@ -84,7 +84,7 @@ class Messaging:
             for topic in topics:
                 await self._mqtt_client.subscribe(topic, qos=1)
 
-        async def _run(self: Messaging):
+        async def _run(self: Messaging) -> None:
             async for message in self._mqtt_client.messages:
                 if message.payload == b"":
                     continue

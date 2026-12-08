@@ -1,6 +1,6 @@
 import argparse
 import asyncio
-from collections import Counter
+from argparse import Namespace
 from datetime import datetime
 from pathlib import Path
 
@@ -18,7 +18,7 @@ vmq-admin session show --client_id --node --topic --topic=robustness_test_topic
 """
 
 
-async def producer(host: str, port: int):
+async def producer(host: str, port: int) -> None:
     message_number = 0
     client = aiomqtt.Client(host, port=port, identifier="test_client_producer")
     disconnected_time = None
@@ -39,7 +39,7 @@ async def producer(host: str, port: int):
             await asyncio.sleep(RECONNECT_INTERVAL)
 
 
-async def consumer(host: str, port: int):
+async def consumer(host: str, port: int) -> None:
     message_number = None
     client = aiomqtt.Client(
         host, port=port, clean_session=False, identifier="test_client_consumer"
@@ -67,7 +67,8 @@ async def consumer(host: str, port: int):
             disconnected_time = datetime.now()
             await asyncio.sleep(RECONNECT_INTERVAL)
 
-async def export_topics(host: str, port: int):
+
+async def export_topics(host: str, port: int) -> None:
     topics = dict()
     out_dir = Path("data")
     client = aiomqtt.Client(
@@ -94,15 +95,17 @@ async def export_topics(host: str, port: int):
             await asyncio.sleep(RECONNECT_INTERVAL)
 
 
-def parse_args():
+def parse_args() -> Namespace:
     parser = argparse.ArgumentParser()
-    parser.add_argument("mode", type=str, choices=["producer", "consumer", "list_topics"])
+    parser.add_argument(
+        "mode", type=str, choices=["producer", "consumer", "list_topics"]
+    )
     parser.add_argument("--host", type=str, default="localhost")
     parser.add_argument("--port", type=int, default=1883)
     return parser.parse_args()
 
 
-async def main():
+async def main() -> None:
     args = parse_args()
     if args.mode == "producer":
         await producer(args.host, args.port)

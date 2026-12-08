@@ -190,7 +190,7 @@ THRS_CALCULATED_DEVICES: dict[ComponentType, dict[str, tuple[str, ...]]] = {
 }
 
 
-def generate_controller_managed_topics():
+def generate_controller_managed_topics() -> list[ManagedTopic]:
     return [
         ManagedTopic(
             "thrs",

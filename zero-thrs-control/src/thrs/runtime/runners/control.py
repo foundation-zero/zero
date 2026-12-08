@@ -26,7 +26,7 @@ class ControlRunner[S: AmcsModeSensorValues](Runner):
         ],
         liveness: Liveness,
         persistence: PersistManager,
-    ):
+    ) -> None:
         self._modules = control_modules
         self._liveness = liveness
         self._persistence = persistence

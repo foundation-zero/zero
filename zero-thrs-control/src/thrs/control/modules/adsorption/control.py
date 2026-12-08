@@ -168,34 +168,38 @@ class AdsorptionControl(
     def _chiller_free_cooling(self, sensor_values: AdsorptionSensorValues) -> bool:
         return sensor_values.adsorption_chiller.free_cooling.value
 
-    def _disable_hot_mix(self):
+    def _disable_hot_mix(self) -> None:
         self._hot_mix_controller.disable()
 
-    def _disable_recovery_mix(self):
+    def _disable_recovery_mix(self) -> None:
         self._recovery_controller.disable()
 
-    def _disable_temperature_controllers(self, sensor_values: AdsorptionSensorValues):
+    def _disable_temperature_controllers(
+        self, sensor_values: AdsorptionSensorValues
+    ) -> None:
         self._hot_mix_controller.disable()
         self._recovery_controller.disable()
         self._waste_cooling_controller.disable()
 
-    def _enable_temperature_controllers(self, sensor_values: AdsorptionSensorValues):
+    def _enable_temperature_controllers(
+        self, sensor_values: AdsorptionSensorValues
+    ) -> None:
         self._hot_mix_controller.enable()
         self._recovery_controller.enable()
         self._waste_cooling_controller.enable()
 
-    def _set_free_cooling_setpoint(self):
+    def _set_free_cooling_setpoint(self) -> None:
         self._current_values.adsorption_chiller.cooling_setpoint = Stamped(
             value=self._parameters.adsorption_cooling_setpoint,  # TODO: should we set seawater temp = cooling setpoint?
             timestamp=self._time(),
         )
 
-    def _open_recovery_mix(self):
+    def _open_recovery_mix(self) -> None:
         self._current_values.adsorption_flowcontrol_waste.setpoint = Stamped(
             value=Valve.OPEN, timestamp=self._time()
         )
 
-    def _update_adsorption_inputs(self, sensor_values: AdsorptionSensorValues):
+    def _update_adsorption_inputs(self, sensor_values: AdsorptionSensorValues) -> None:
         self._current_values.adsorption_chiller.enable = Stamped(
             value=self._parameters.chiller_enabled, timestamp=self._time()
         )

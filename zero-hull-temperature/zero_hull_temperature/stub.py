@@ -1,5 +1,6 @@
 import asyncio
 import json
+from collections.abc import AsyncGenerator
 from contextlib import asynccontextmanager
 from typing import Coroutine
 
@@ -23,7 +24,7 @@ class Stub:
         modbus: ModbusServer,
         topic: str,
         json_path: str,
-    ):
+    ) -> None:
         self._mqtt = mqtt
         self._modbus = modbus
         self._topic = topic
@@ -37,7 +38,7 @@ class Stub:
         topic: str,
         json_path: str,
         default_temperature: float,
-    ):
+    ) -> AsyncGenerator[Stub]:
         async with MqttClient(
             mqtt_settings.mqtt_host,
             mqtt_settings.mqtt_port,
@@ -55,7 +56,7 @@ class Stub:
                 json_path,
             )
 
-    async def _check_for_enable(self):
+    async def _check_for_enable(self) -> None:
         async for message in self._mqtt.messages:
             if message.topic.matches(self._topic) and isinstance(
                 message.payload, str | bytes
@@ -76,10 +77,10 @@ class Stub:
                         await asyncio.sleep(TIME_TO_SLEEP)
                         await self.disable_modbus()
 
-    async def enable_modbus(self):
+    async def enable_modbus(self) -> None:
         self._modbus.start()
 
-    async def disable_modbus(self):
+    async def disable_modbus(self) -> None:
         self._modbus.stop()
 
     async def run(self) -> Coroutine[None, None, None]:

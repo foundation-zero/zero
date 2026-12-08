@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+from collections.abc import Awaitable, Callable
 from dataclasses import dataclass
 from types import NoneType, UnionType
 from typing import Annotated, Any, Literal, Union, get_args, get_origin, override
@@ -95,7 +96,7 @@ def _describe_mapping(
     )
 
 
-async def _dummy_publish(_value):
+async def _dummy_publish(_value) -> None:
     return None
 
 
@@ -125,7 +126,7 @@ class RecordingConnector(MqttConnector):
     @override
     def _create_publisher(
         self, sender: MqttSendMapping[Any], qos: int = 1, retain: bool = False
-    ):
+    ) -> Callable[[Any], Awaitable[None]]:
         for topic, payload, component_type, yard_tag in _describe_mapping(
             self._config, sender
         ):

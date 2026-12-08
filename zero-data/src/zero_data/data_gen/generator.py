@@ -21,7 +21,7 @@ class BaseGenerator(ABC):
     ATPX generator.
     """
 
-    def __init__(self, interval: int | float, mqtt_config: MQTTConfig):
+    def __init__(self, interval: int | float, mqtt_config: MQTTConfig) -> None:
         self.interval: int | float = interval
         self.mqtt_config: MQTTConfig = mqtt_config
 
@@ -44,7 +44,7 @@ class Generator(BaseGenerator, ABC):
         interval: int | float,
         mqtt_config: MQTTConfig,
         topics: list[IOTopic],
-    ):
+    ) -> None:
         super().__init__(interval, mqtt_config)
         self.topics: list[IOTopic] = topics
 
