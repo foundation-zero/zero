@@ -103,6 +103,11 @@ class Reconnector:
             try:
                 await session()
             except aiomqtt.MqttError as error:
+                # Cancelled while the client disconnected: aiomqtt raised its
+                # own error in place of the CancelledError.
+                task = asyncio.current_task()
+                if task is not None and task.cancelling():
+                    raise
                 self._retry_after(error)
             else:
                 return

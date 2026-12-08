@@ -237,6 +237,30 @@ async def test_cancellation_during_backoff_propagates():
         await task
 
 
+async def test_mqtt_error_while_cancelling_ends_the_run():
+    reconnector = Reconnector()
+    subscribed = asyncio.Event()
+    passes = 0
+
+    async def session() -> None:
+        nonlocal passes
+        passes += 1
+        reconnector.mark_connected()
+        subscribed.set()
+        try:
+            await asyncio.Event().wait()
+        except asyncio.CancelledError:
+            raise LOST from None
+
+    task = asyncio.create_task(reconnector.run(session))
+    await subscribed.wait()
+    task.cancel()
+
+    with pytest.raises(aiomqtt.MqttError):
+        await task
+    assert passes == 1
+
+
 async def test_new_client_defaults_keepalive_to_15_s():
     assert new_client("broker")._keepalive == KEEPALIVE_SECONDS
 
