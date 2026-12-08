@@ -3,16 +3,16 @@ from unittest.mock import MagicMock
 from domestic_control.control import Control
 
 
-def _control(*connected: bool) -> Control:
+def _control(ac: bool, ventilation: bool, av: bool, data: bool) -> Control:
     return Control(
         hass=MagicMock(),
         data_sink=MagicMock(),
-        ac_client=MagicMock(),
-        ventilation_client=MagicMock(),
-        av_client=MagicMock(),
+        ac_client=MagicMock(connected=ac),
+        ventilation_client=MagicMock(connected=ventilation),
+        av_client=MagicMock(connected=av),
+        data_client=MagicMock(connected=data),
         ac_modbus_client=MagicMock(),
         ventilation_modbus_client=MagicMock(),
-        mqtt_clients=[MagicMock(connected=state) for state in connected],
     )
 
 

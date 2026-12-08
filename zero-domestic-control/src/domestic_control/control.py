@@ -1,5 +1,5 @@
 from asyncio import TaskGroup
-from collections.abc import AsyncGenerator, Sequence
+from collections.abc import AsyncGenerator
 from contextlib import asynccontextmanager
 
 from homeassistant_api import WebsocketClient as HassClient
@@ -29,11 +29,11 @@ class Control:
         ac_client: MqttClient,
         ventilation_client: MqttClient,
         av_client: MqttClient,
+        data_client: MqttClient,
         ac_modbus_client: ModbusClient,
         ventilation_modbus_client: ModbusClient,
-        mqtt_clients: Sequence[MqttClient],
     ) -> None:
-        self._mqtt_clients = mqtt_clients
+        self._mqtt_clients = (ac_client, ventilation_client, av_client, data_client)
         self._hass_control = HassControl(hass, data_sink)
         self._av_control = AvControl(Gude(av_client), data_sink)
         self._ac_control = AcControl(
@@ -106,12 +106,7 @@ class Control:
                     av_client=av_client,
                     ac_client=ac_client,
                     ventilation_client=ventilation_client,
+                    data_client=data_client,
                     ac_modbus_client=ac_modbus_client,
                     ventilation_modbus_client=ventilation_modbus_client,
-                    mqtt_clients=[
-                        ac_client,
-                        ventilation_client,
-                        av_client,
-                        data_client,
-                    ],
                 )
