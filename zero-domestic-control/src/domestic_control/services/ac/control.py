@@ -174,10 +174,6 @@ class AcControl:
             else:
                 assert_never(message)
 
-    def _write_pending(self) -> None:
-        while not self._write_ops.empty():
-            self._write_ops.get_nowait()()
-
     async def run(self) -> Coroutine[None, None, None]:
         """Run the AcControl service.
 
@@ -187,14 +183,9 @@ class AcControl:
         await self._receiver.listen()
 
         async def _run() -> None:
-            try:
-                async with TaskGroup() as tg:
-                    tg.create_task(self._receive_control_messages())
-                    tg.create_task(self._termodinamica_comms())
-                    tg.create_task(self._control_systems())
-            finally:
-                # The setpoints may already be published, and the bus is not
-                # MQTT, so they are written even though the MQTT session ended.
-                self._write_pending()
+            async with TaskGroup() as tg:
+                tg.create_task(self._receive_control_messages())
+                tg.create_task(self._termodinamica_comms())
+                tg.create_task(self._control_systems())
 
         return _run()

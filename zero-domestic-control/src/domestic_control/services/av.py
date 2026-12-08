@@ -1,13 +1,17 @@
 import re
-from collections.abc import AsyncIterable, Coroutine
+from collections.abc import AsyncGenerator, AsyncIterable, Coroutine
+from contextlib import asynccontextmanager
 from typing import Annotated, Literal
 
 from aiomqtt import Client as MqttClient
 from aiomqtt import Message
 from pydantic import AliasChoices, BaseModel, Field
+from sqlalchemy.ext.asyncio import create_async_engine
 
+from domestic_control.config import Settings
 from domestic_control.messages import Amplifier
-from domestic_control.sink import Sink
+from domestic_control.mqtt import Client, DataCollection
+from domestic_control.sink import CompositeSink, PostgresSink, Sink
 from domestic_control.util import invert_dict
 
 FWD_PDU = "00:00:00:00:00:00"
@@ -84,7 +88,7 @@ PDU_REGEX = re.compile(r"de/gudesystems/epc/([^/]+)/device/telemetry")
 class Gude:
     """Domain representation of the Gude PDU MQTT interface."""
 
-    def __init__(self, mqtt_client: MqttClient) -> None:
+    def __init__(self, mqtt_client: Client) -> None:
         self._mqtt_client = mqtt_client
 
     async def switch(self, pdu: str, port: int, state: bool) -> None:
@@ -167,3 +171,13 @@ class AvControl:
                 await self.handle_telemetry(pdu, telemetry)
 
         return _run()
+
+    @asynccontextmanager
+    @staticmethod
+    async def init_from_settings(settings: Settings) -> AsyncGenerator[AvControl]:
+        async with MqttClient(settings.mqtt_host, settings.mqtt_port) as mqtt_client:
+            sink = CompositeSink(
+                begin_sinks=[PostgresSink(create_async_engine(settings.pg_url))],
+                sinks=[DataCollection(mqtt_client)],
+            )
+            yield AvControl(Gude(mqtt_client), sink)

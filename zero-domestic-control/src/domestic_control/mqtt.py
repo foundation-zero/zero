@@ -1,9 +1,10 @@
 import logging
-from collections.abc import AsyncGenerator, AsyncIterable
-from contextlib import asynccontextmanager
+from collections.abc import AsyncIterable, Awaitable
 
-from aiomqtt import Client, MqttError
+import aiomqtt
+import zero_aiomqtt
 from aiomqtt import Message as MqttMessage
+from aiomqtt import MqttError
 
 from domestic_control.messages import (
     Amplifier,
@@ -19,24 +20,28 @@ from domestic_control.messages import (
 logger = logging.getLogger(__name__)
 
 type OutgoingMessage = Message | Model
+# The control pod keeps reconnecting clients; the API opens one per request.
+type Client = zero_aiomqtt.Client | aiomqtt.Client
 
 
-def _first_leaf(group: BaseExceptionGroup[MqttError]) -> MqttError:
-    first = group.exceptions[0]
-    return _first_leaf(first) if isinstance(first, BaseExceptionGroup) else first
+class DropWhileDown:
+    """Drops publishes that fail with an ``MqttError``; none is sent later.
 
-
-@asynccontextmanager
-async def unwrap_mqtt_errors() -> AsyncGenerator[None]:
-    """Raise the first ``MqttError`` out of task groups' exception groups.
-
-    The ``Reconnector`` runs a session again on an ``MqttError``, not on a
-    group of them.
+    Warns once per outage: a publish that succeeds ends the outage.
     """
-    try:
-        yield
-    except* MqttError as group:
-        raise _first_leaf(group) from group
+
+    def __init__(self) -> None:
+        self._dropping = False
+
+    async def publish(self, publish: Awaitable[None], what: str) -> None:
+        try:
+            await publish
+        except MqttError as error:
+            log = logger.debug if self._dropping else logger.warning
+            log(f"MQTT is down, dropping {what}: {error}")
+            self._dropping = True
+        else:
+            self._dropping = False
 
 
 async def send_message(mqtt: Client, message: OutgoingMessage) -> None:
@@ -51,9 +56,12 @@ class DataCollection:
 
     def __init__(self, mqtt: Client) -> None:
         self._mqtt = mqtt
+        self._drop = DropWhileDown()
 
     async def send(self, message: OutgoingMessage) -> None:
-        await send_message(self._mqtt, message)
+        await self._drop.publish(
+            send_message(self._mqtt, message), type(message).__name__
+        )
 
     async def send_amplifier(self, amplifier: Amplifier) -> None:
         await self.send(amplifier)
