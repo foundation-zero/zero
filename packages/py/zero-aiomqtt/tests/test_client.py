@@ -36,13 +36,13 @@ class FakeConnection:
         *,
         connect_error: Exception | None = None,
         hangs: bool = False,
-        subscribe_hangs: bool = False,
         subscribe_error: Exception | None = None,
+        subscribe_gate: asyncio.Event | None = None,
     ) -> None:
         self.connect_error = connect_error
         self.hangs = hangs
-        self.subscribe_hangs = subscribe_hangs
         self.subscribe_error = subscribe_error
+        self.subscribe_gate = subscribe_gate
         self.exit_error: Exception | None = None
         self.exited = False
         self.subscribed: list[tuple[SubscribeTopic, int, SubscribeOptions | None]] = []
@@ -84,8 +84,8 @@ class FakeConnection:
         **_kwargs: object,
     ) -> tuple[int, ...]:
         self.subscribed.append((topic, qos, options))
-        if self.subscribe_hangs:
-            await asyncio.Event().wait()
+        if self.subscribe_gate is not None:
+            await self.subscribe_gate.wait()
         if self.subscribe_error is not None:
             raise self.subscribe_error
         return (qos,)
@@ -209,7 +209,7 @@ NO_LOCAL = SubscribeOptions(qos=1, noLocal=True)
 
 
 async def test_a_drop_while_resubscribing_reconnects_at_once():
-    unanswered = FakeConnection(subscribe_hangs=True)
+    unanswered = FakeConnection(subscribe_gate=asyncio.Event())
     second = FakeConnection()
     harness = Harness(FakeBroker(unanswered, second))
 
@@ -270,6 +270,24 @@ async def test_unsubscribe_forgets_the_subscription():
     assert first.subscribed == [("b", 0, None), ("c", 0, None)]
     assert first.unsubscribed == [["b"]]
     assert second.subscribed == [("c", 0, None)]
+
+
+async def test_unsubscribe_while_resubscribing_waits_for_the_replay():
+    gate = asyncio.Event()
+    connection = FakeConnection(subscribe_gate=gate)
+    harness = Harness(FakeBroker(connection))
+
+    async with harness.client as client:
+        await client.subscribe([("a", 0), ("b", 0)])
+        await until(lambda: bool(connection.subscribed))
+        unsubscribing = asyncio.ensure_future(client.unsubscribe("b"))
+        await asyncio.sleep(0)
+        assert not unsubscribing.done()
+        gate.set()
+        await unsubscribing
+
+    assert connection.subscribed == [("a", 0, None), ("b", 0, None)]
+    assert connection.unsubscribed == ["b"]
 
 
 async def test_messages_carry_on_across_reconnects():

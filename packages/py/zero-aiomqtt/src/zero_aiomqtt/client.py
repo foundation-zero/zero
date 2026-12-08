@@ -98,6 +98,9 @@ class Client:
         self._clock = clock
         self._exit_process = exit_process
         self._subscriptions: dict[str, _Subscription] = {}
+        # Held while the subscriptions change or are sent, so the broker ends
+        # up subscribed to exactly the remembered ones.
+        self._subscriptions_lock = asyncio.Lock()
         self._messages: asyncio.Queue[aiomqtt.Message] = asyncio.Queue()
         self._task: asyncio.Task[None] | None = None
         self._client: aiomqtt.Client | None = None
@@ -149,17 +152,18 @@ class Client:
         Returns the broker's answer, or ``None`` while disconnected.
         """
         self._running_task()
-        self._subscriptions |= {
-            name: _Subscription(topic_qos, topic_options, properties)
-            for name, (topic_qos, topic_options) in _topic_filters(
-                topic, qos, options
-            ).items()
-        }
-        if self._client is None:
-            return None
-        return await self._client.subscribe(
-            topic, qos, options, properties, timeout=timeout
-        )
+        async with self._subscriptions_lock:
+            self._subscriptions |= {
+                name: _Subscription(topic_qos, topic_options, properties)
+                for name, (topic_qos, topic_options) in _topic_filters(
+                    topic, qos, options
+                ).items()
+            }
+            if self._client is None:
+                return None
+            return await self._client.subscribe(
+                topic, qos, options, properties, timeout=timeout
+            )
 
     async def unsubscribe(
         self,
@@ -171,10 +175,11 @@ class Client:
     ) -> None:
         """Forget the subscription, and unsubscribe if connected."""
         self._running_task()
-        for name in [topic] if isinstance(topic, str) else topic:
-            self._subscriptions.pop(name, None)
-        if self._client is not None:
-            await self._client.unsubscribe(topic, properties, timeout=timeout)
+        async with self._subscriptions_lock:
+            for name in [topic] if isinstance(topic, str) else topic:
+                self._subscriptions.pop(name, None)
+            if self._client is not None:
+                await self._client.unsubscribe(topic, properties, timeout=timeout)
 
     async def publish(  # noqa: PLR0913 (aiomqtt's own arguments)
         self,
@@ -239,7 +244,7 @@ class Client:
     async def _connect_once(self) -> None:
         async with self._new_client(self._hostname, **self._client_kwargs) as client:
             # From here on `subscribe` sends directly, so none falls between
-            # this snapshot and the connection.
+            # the replay and the connection.
             self._client = client
             # Read messages while resubscribing: aiomqtt notices a dropped
             # connection only in `messages`, so a `subscribe` would wait out
@@ -261,8 +266,9 @@ class Client:
                 await asyncio.gather(subscribing, forwarding, return_exceptions=True)
 
     async def _resubscribe(self, client: aiomqtt.Client) -> None:
-        for name, subscription in list(self._subscriptions.items()):
-            await client.subscribe(name, *subscription)
+        async with self._subscriptions_lock:
+            for name, subscription in self._subscriptions.items():
+                await client.subscribe(name, *subscription)
 
     async def _forward(self, messages: AsyncIterator[aiomqtt.Message]) -> None:
         async for message in messages:
