@@ -203,8 +203,8 @@
       "title": "CO2 settings"
     },
     "unauthorised": {
-      "title": "Unauthorised",
-      "description": "You are not authorised to access this page. Please contact the administrator."
+      "title": "Unauthorized",
+      "description": "You are not authorized to access this page. Please contact the administrator."
     },
     "loads": {
       "main": {
