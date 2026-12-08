@@ -1,10 +1,5 @@
-"""Reconnect loop for aiomqtt 2.x apps."""
+"""Reconnecting stand-in for ``aiomqtt.Client`` 2.x."""
 
-from zero_aiomqtt.reconnector import (
-    KEEPALIVE_SECONDS,
-    Reconnector,
-    exit_with_reason,
-    new_client,
-)
+from zero_aiomqtt.client import KEEPALIVE_SECONDS, Client, exit_with_reason
 
-__all__ = ["KEEPALIVE_SECONDS", "Reconnector", "exit_with_reason", "new_client"]
+__all__ = ["KEEPALIVE_SECONDS", "Client", "exit_with_reason"]

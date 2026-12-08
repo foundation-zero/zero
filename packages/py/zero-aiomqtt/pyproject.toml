@@ -1,6 +1,6 @@
 [project]
 name = "zero-aiomqtt"
-description = "Reconnect loop for aiomqtt 2.x apps, until aiomqtt 3 reconnects by itself"
+description = "Reconnecting aiomqtt 2.x client, until aiomqtt 3 reconnects by itself"
 readme = "README.md"
 authors = [
     { name = "Floris Smit", email = "floris.smit@sy-zero.com" }
