@@ -18,15 +18,15 @@
           "derivative": "Derivative (D)"
         },
         "dhwDcFlowController": {
-          "title": "DC Flow Controller",
+          "title": "DC flow controller",
           "description": "PLACEHOLDER"
         },
         "dhwDrivesFlowController": {
-          "title": "Drives Flow Controller",
+          "title": "Drives flow controller",
           "description": "PLACEHOLDER"
         },
         "dhwPumpFlowController": {
-          "title": "Pump Flow Controller",
+          "title": "Pump flow controller",
           "description": "PLACEHOLDER"
         },
         "thrustersHeatDumpController": {
@@ -174,7 +174,7 @@
           "description": "PLACEHOLDER"
         },
         "consumersDhwFlowController": {
-          "title": "DHW Flow Controller",
+          "title": "DHW flow controller",
           "description": "PLACEHOLDER"
         },
         "consumersBypassFlowController": {
@@ -325,13 +325,13 @@
           "maximumTankLevel": "Maximum tank level",
           "fullTankLevel": "Full tank level",
           "fillingTemperature": "Filling temperature",
-          "minimumFlowDrives": "Minimum flow valve position - drives & shore power",
+          "minimumFlowDrives": "Minimum flow valve position - drives and shore power",
           "minimumFlowDC": "Minimum flow valve position - DC converters",
           "tank1": "Tank 1",
           "tank2": "Tank 2",
           "tank3": "Tank 3",
-          "htBoostingMinimumDelta": "HT boosting minimum delta",
-          "boostingStartupGrace": "Boosting startup grace",
+          "htBoostingMinimumDelta": "HT boosting minimum ΔT",
+          "boostingStartupGrace": "Boosting startup grace period",
           "boostingStallWindow": "Boosting stall window",
           "boostingStallLockout": "Boosting stall lockout",
           "boostingMinimumHeat": "Boosting minimum heat",
@@ -341,28 +341,28 @@
           "highTemperatureBoosting": "High temperature boosting",
           "heatpumpTemperature": "Heatpump temperature",
           "heatpumpFlow": "Heatpump flow",
-          "minimumPumpDutypoint": "Minimum pump dutypoint",
-          "boostingFlow": "Boosting flow"
+          "minimumPumpDutypoint": "Minimum pump duty point",
+          "boostingFlow": "HT boosting flow"
         },
         "tankSelection": {
           "title": "Tank selection",
-          "description": "A maximum of 1 tank can be disabled. A disabled tank will not fill or boost and all tank valves will remain closed."
+          "description": "At most one tank can be disabled. A disabled tank does not fill or boost, and its valves stay closed."
         },
         "fillingParameters": {
           "title": "Filling",
-          "description": "Settings that determine filling initiation, filling temperature and minimum flows."
+          "description": "Tank levels for filling, the filling temperature and the minimum positions of the flow control valves."
         },
         "boostingModeSelection": {
-          "title": "Boosting mode selection",
-          "description": "Determine boosting initiation, source & temperatures."
+          "title": "Boosting settings",
+          "description": "A full tank below the minimum temperature is boosted until it reaches the maximum. The stall guard stops a source that no longer heats the tank."
         },
         "boostingHeatpump": {
-          "title": "Boosting heatpump",
-          "description": "Heatpump boosting settings"
+          "title": "Heatpump boosting",
+          "description": "Parameters for boosting a tank from the heatpump."
         },
         "boostingHighTemperature": {
-          "title": "Boosting high temperature",
-          "description": "Input for high temperature boosting"
+          "title": "High temperature boosting",
+          "description": "Parameters for boosting a tank from the High temperature loop."
         }
       }
     },
@@ -380,22 +380,22 @@
     },
     "dialogs": {
       "manualMode": {
-        "warning": "Attention: Module in manual mode",
-        "title": "Switch to manual control",
-        "description": "Enter password to unlock",
-        "confirm": "OK ({count})",
+        "warning": "Attention: module in manual mode",
+        "title": "Switch to manual",
+        "description": "Enter the password. The module switches to manual 10 seconds after you confirm, unless you cancel.",
+        "confirm": "Switch to manual ({count} s)",
         "cancel": "Cancel",
         "password": "Password",
-        "advisoryDisabled": "Advisory mode off. Control through AMCS."
+        "advisoryDisabled": "Advisory mode off. The AMCS controls this module."
       },
       "advisoryModeDisabled": {
-        "title": "Advisory mode disabled",
+        "title": "Advisory mode off",
         "content": [
-          "The advisory mode for this circuit is disabled in the AMCS.",
-          "Automatic control or manual control via the heat system app is unavailable. The mimics are ‘read-only’. The controls and parameters in the heat system app are disregarded.",
-          "To enable the advisory mode, please check the AMCS systems."
+          "The AMCS is not in Advisory mode for this module.",
+          "The Heat system controls a module only when the AMCS is in Advisory mode. Until then, it cannot control this module, automatically or manually. The mimic shows values only, and the AMCS ignores the parameters and manual values set here.",
+          "Set the AMCS to Advisory mode to control via the Heat system app."
         ],
-        "action": "OK"
+        "action": "Close"
       }
     },
     "labels": {
@@ -446,24 +446,24 @@
         "PropulsionCooler": "Propulsion cooler"
       },
       "actions": {
-        "viewCircuitMimic": "Switch to circuit mimic",
-        "viewControls": "View controls",
-        "controlManually": "Switch to manual mode",
-        "controlAutomatically": "Switch to auto control",
-        "confirm": "Confirm"
+        "viewCircuitMimic": "Open module mimic",
+        "viewControls": "Open Control tab",
+        "controlManually": "Switch to manual",
+        "controlAutomatically": "Switch to automatic",
+        "confirm": "Send setpoint"
       },
       "labels": {
         "input": "Input",
         "output": "Output",
-        "controls": "Controls",
-        "viewControls": "View controls",
+        "controls": "Control",
+        "viewControls": "Open Control tab",
         "controlManually": "Control manually",
         "open": "Open",
         "closed": "Closed",
         "mode": "Mode",
         "heatExchange": "Heat exchange",
         "heatGeneration": "Heat generation",
-        "thisCircuit": "This circuit",
+        "thisCircuit": "This module",
         "exchangeCircuit": "Exchange circuit",
         "connectingCircuit": "Connecting circuit",
         "consumingCircuit": "Consuming circuit",
@@ -481,7 +481,7 @@
         "tank1": "tank 1 enabled",
         "tank2": "tank 2 enabled",
         "tank3": "tank 3 enabled",
-        "tankState": "Tanks controller",
+        "tankState": "Tank controller",
         "heatPumpController": "Heat pump controller",
         "pumpTemperatureController": "Pump temperature controller",
         "pumpFlowController": "Pump flow controller",
@@ -489,14 +489,14 @@
         "hvacController": "HVAC controller",
         "hvacHeatFlow": "HVAC heatflow",
         "freshWater": "Fresh water",
-        "glycolMix": "Glycol mix 20%"
+        "glycolMix": "Glycol mix 20 %"
       },
       "descriptions": {
-        "pidError": "Target - Measure = Error",
-        "heatExchange": "Heat exchange = Delta temperature * flow * heat capacity",
-        "heatGeneration": "Heat generation = Delta temperature * flow * heat capacity",
+        "pidError": "Error = target − actual",
+        "heatExchange": "Heat exchange = ΔT × flow × heat capacity",
+        "heatGeneration": "Heat generation = ΔT × flow × heat capacity",
         "thrustersSeawaterExchanger": "Temperature values depend on the position of the 3-way switch valves 1091-01 and 1091-02. When in position A the weighted average of 1038-01 and 1038-02 is used. When in position B, the value of 1038-30 is used.",
-        "minimumTankTemperature": "This is the minimum temperature of the tank"
+        "minimumTankTemperature": "A full tank below this temperature needs a boost."
       },
       "items": {
         "mode": "Mode",
@@ -515,34 +515,34 @@
         "energyConsumption": "Energy consumption",
         "irradiance": "Irradiance",
         "pressure": "Pressure",
-        "relativeDutyPoint": "Dutypoint",
+        "relativeDutyPoint": "Duty point",
         "onOff": "On-off",
         "error": "Error",
-        "measurement": "Measurement",
+        "measurement": "Actual",
         "actuator": "Actuator",
         "relativePosition": "Relative position",
         "absolutePosition": "Absolute position",
         "target": "Target",
         "setpoint": "Setpoint",
-        "componentType": "Component Type",
-        "tankSelector": "Tank selector",
+        "componentType": "Component type",
+        "tankSelector": "Tank controller",
         "technicalName": "Technical name",
-        "mqttTopic": "MQTT Topic",
+        "mqttTopic": "MQTT topic",
         "state": "State",
         "temperature": "Temperature",
         "currentTemperature": "Current temperature",
         "incomingTemperature": "Incoming temperature",
         "outgoingTemperature": "Outgoing temperature",
-        "minTemperature": "Min. temperature",
-        "maxTemperature": "Max. temperature",
+        "minTemperature": "Minimum tank temperature",
+        "maxTemperature": "Maximum tank temperature",
         "minLevel": "Minimum level",
         "maxLevel": "Maximum level",
-        "filling": "Filling",
+        "filling": "Fill level",
         "levelSensor": "Level sensor",
         "level": "Level",
-        "fill": "Fill",
+        "fill": "Level",
         "capacity": "Capacity",
-        "estimatedFillingTime": "Est. filling time",
+        "estimatedFillingTime": "Est. time to fill",
         "estimatedTimeToHeat": "Est. time to heat",
         "tankController": "Tank controller",
         "tank1": "Tank 1 AFT",
@@ -552,14 +552,14 @@
         "boostSupplyValve": "Boost supply valve",
         "supplyValve": "Inlet valve",
         "dischargeValve": "Outlet valve",
-        "automatedControl": "Automated control",
-        "exchanger": "Exchanger",
+        "automatedControl": "Automatic",
+        "exchanger": "Heat exchanger",
         "heatExchange": "Heat exchange",
         "heatGeneration": "Heat generation",
         "deltaTemperature": "Delta temperature",
         "flow": "Flow",
         "heatCapacity": "Heat capacity",
-        "empty": "Level",
+        "empty": "State",
         "pvt": "Pvt",
         "heat": "Heat",
         "charged": "Charged",
@@ -716,8 +716,8 @@
       },
       "modeBadge": {
         "modes": {
-          "AdvisoryOff": "Advisory off",
-          "ManualControl": "Manual control",
+          "AdvisoryOff": "Advisory mode off",
+          "ManualControl": "Manual",
           "thrusters": {
             "idle": "Idle",
             "warmup": "Warmup",
@@ -749,14 +749,14 @@
           },
           "dhw": {
             "filling": {
-              "idle": "Not Filling",
+              "idle": "Not filling",
               "filling": "Filling"
             },
             "boosting": {
-              "boosting_high_temperature": "Boosting HT",
-              "boosting_low_temperature": "Boosting LT",
-              "boosting_heatpump": "Boosting Heatpump",
-              "idle": "Not Boosting"
+              "boosting_high_temperature": "HT boosting",
+              "boosting_low_temperature": "LT boosting",
+              "boosting_heatpump": "Heatpump boosting",
+              "idle": "Not boosting"
             }
           }
         },
@@ -843,17 +843,17 @@
         "description": "(Open / Partial / Closed)"
       },
       "freshwaterCircuit": {
-        "title": "Fresh water circuit",
-        "description": "The properties are rendered based upon relevant circuit sensor values."
+        "title": "Fresh water system",
+        "description": "Shows the hot water flow and temperature to and from the fresh water system."
       },
       "heatPump": {
-        "title": "Asset - Heat pump",
-        "description": "The heat pump can have status active and inactive. The properties are rendered based upon relevant sensor values of the asset.",
+        "title": "Asset - Heatpump",
+        "description": "The heatpump is Active or Inactive. Its values come from its own sensors.",
         "assetTitle": "Heat pump"
       },
       "hvac": {
         "title": "Asset - HVAC",
-        "description": "The HVAC can have status active and inactive. The properties are rendered based upon relevant sensor values of the asset.",
+        "description": "The HVAC is Active or Inactive. Its values come from its own sensors.",
         "assetTitle": "HVAC"
       },
       "labelTag": {
@@ -867,7 +867,7 @@
         "title": "Level sensor (L)"
       },
       "levelSwitches": {
-        "title": "Level Switch (Empty / not Empty)"
+        "title": "Level switch (Empty / Not empty)"
       },
       "manualFlowControlValve": {
         "title": "Manual flow control valve"
@@ -885,7 +885,7 @@
         "title": "Manual 3-way valve"
       },
       "otherMimic": {
-        "title": "Other mimic",
+        "title": "Other module",
         "description": "The properties are rendered based upon relevant circuit sensor values from the connecting circuit.",
         "assetTitle": "Other mimic"
       },
@@ -899,7 +899,7 @@
       },
       "plateHeatExchanger": {
         "title": "Heat exchanger",
-        "description": "(Heating / Cooling / Neutral)"
+        "description": "(Heating / Cooling / Idle)"
       },
       "pressureGauges": {
         "title": "Pressure gauge"
@@ -916,7 +916,7 @@
         "description": "The properties are rendered based upon relevant sensor values of the asset."
       },
       "pumps": {
-        "title": "Pumps",
+        "title": "Pump",
         "description": "(Active / Inactive / Alarm)"
       },
       "pvt": {
@@ -964,21 +964,22 @@
     },
     "components": {
       "controlActions": {
-        "automatedControl": "Automated control",
-        "manualControl": "Manual control"
+        "automatedControl": "Automatic",
+        "manualControl": "Manual",
+        "switchFailed": "Automation mode not changed. The module stays {mode}. Try again."
       },
       "navigation": {
         "mainNavigation": "Main navigation",
-        "mimics": "Mimics",
-        "controls": "Controls",
+        "mimics": "Mimic",
+        "controls": "Control",
         "documentation": "Documentation",
         "menu": "Menu",
         "openMenu": "Open menu",
         "closeMenu": "Close menu"
       },
       "controlState": {
-        "automaticControl": "Automatic control",
-        "manualControl": "Manual control"
+        "automaticControl": "Automatic",
+        "manualControl": "Manual"
       },
       "subNavigation": {
         "module": "Module",
@@ -994,7 +995,7 @@
       "adsorption": "Adsorption",
       "dc": "DC converters",
       "dhw": "Domestic hot water",
-      "drives": "Drives & shore power",
+      "drives": "Drives and shore power",
       "pcm": "PCM",
       "pvt": "PVT",
       "pvt-main": "PVT main bimini",
@@ -1004,6 +1005,11 @@
       "dc-fwd": "Brightloops FWD",
       "drives-shorepower": "ESIs",
       "thrusters": "Thrusters"
+    },
+    "errors": {
+      "setpointNotChanged": "Setpoint not changed. The device keeps its last setpoint. Try again or check the connection. ({error})",
+      "parameterNotChanged": "Parameter not changed. The module keeps the previous value. Try again. ({error})",
+      "parametersNotReset": "Parameters not reset. The module keeps its current values. Try again. ({error})"
     }
   }
 }

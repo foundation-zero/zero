@@ -157,6 +157,8 @@ export const useAutomationStore = defineStore("automation", () => {
   // This means we need to manually provide the context to each query and mutation.
   const { client } = useClientHandle();
   const isProcessing = ref(false);
+  // The module whose last Automation mode switch failed, so the control bar can say so.
+  const failedModule = ref<string>();
 
   const controlQuery = useQuery<ControlResponse>({
     query: CONTROL_QUERY,
@@ -180,14 +182,17 @@ export const useAutomationStore = defineStore("automation", () => {
       if (isProcessing.value) return;
 
       isProcessing.value = true;
+      failedModule.value = undefined;
       let result: Maybe<OperationResult> = undefined;
 
       try {
         const input = { mode: automatic ? "AUTOMATIC" : "MANUAL" };
         result = await client.mutation(mutation, { input }, mqttGraphqlContext);
+        if (result.errors?.length) failedModule.value = module;
         await updateControl();
       } catch (error) {
         console.error("Error executing mutation:", error);
+        failedModule.value = module;
       } finally {
         isProcessing.value = false;
       }
@@ -200,5 +205,6 @@ export const useAutomationStore = defineStore("automation", () => {
     setAutomatedControl,
     control,
     isProcessing,
+    failedModule,
   };
 });

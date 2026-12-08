@@ -4,7 +4,7 @@ import { toExchangeCircuit } from "../../helpers";
 
 export default toExchangeCircuit({
   custom: {
-    circuitName: "High temperature",
+    circuitName: "High temperature loop",
     modeModule: "pcm",
   },
   source: getField(SensorComponentType.HeatTransferDevice, "consumers", "consumersDhwExchanger"),

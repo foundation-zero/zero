@@ -11,7 +11,8 @@
     "flow": "Flow",
     "position": "Position",
     "duration": "Duration",
-    "power": "Power"
+    "power": "Power",
+    "temperatureDifference": "Temperature difference"
   },
   "units": {
     "ampere": "A",
@@ -48,8 +49,9 @@
     "rpm": "rpm",
     "newtonmetre": "Nm",
     "irradiance": "W/m²",
-    "heatCapacity": "kJ/(kg⋅C)",
-    "temp": "T"
+    "heatCapacity": "kJ/(kg·K)",
+    "temp": "T",
+    "kelvin": "K"
   },
   "temperatureLabels": {
     "in": "in",
@@ -59,7 +61,7 @@
   },
   "apps": {
     "loads": "Loads",
-    "thrs": "Heat",
+    "thrs": "Heat system",
     "thrsim": "THRSIM",
     "domestic": "Domestic Control",
     "powerTags": "Power Tags",

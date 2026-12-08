@@ -1,3 +1,4 @@
+import i18n from "@/i18n";
 import { ControlledModule, DEFINITIONS } from "@/modules/thrapp/lib/consts";
 import {
   ParameterDefinition,
@@ -54,7 +55,9 @@ export const createParametersResetContext = (module: ControlledModule): Paramete
         Object.fromEntries(setpoints.map(({ field, definition }) => [field, definition.default])),
       );
     } catch (err) {
-      error.value = (err as Error).message;
+      error.value = i18n.global.t("thrapp.errors.parametersNotReset", {
+        error: (err as Error).message,
+      });
     } finally {
       isPending.value = false;
     }

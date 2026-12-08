@@ -56,7 +56,7 @@ describe("getModuleModes", () => {
 
   it("shows one unprefixed manual control badge for a single requested target", () => {
     expect(getModuleModes("pvt", automatic("pvt", null), t, ["owners"])).toEqual([
-      { mode: ModeBadgeMode.ManualControl, label: "Manual control" },
+      { mode: ModeBadgeMode.ManualControl, label: "Manual" },
     ]);
   });
 
@@ -77,18 +77,18 @@ describe("getModuleModes", () => {
     });
 
     expect(getModuleModes("dhw", control, t)).toEqual([
-      { mode: ModeBadgeMode.Boosting, label: "Boosting HT" },
+      { mode: ModeBadgeMode.Boosting, label: "HT boosting" },
       { mode: ModeBadgeMode.Filling, label: "Filling" },
     ]);
   });
 
   it("shows one manual control badge per target under manual control", () => {
     expect(getModuleModes("pvt", automatic("pvt", null), t)).toEqual([
-      { mode: ModeBadgeMode.ManualControl, label: "FWD - Manual control" },
-      { mode: ModeBadgeMode.ManualControl, label: "AFT - Manual control" },
-      { mode: ModeBadgeMode.ManualControl, label: "Owners - Manual control" },
+      { mode: ModeBadgeMode.ManualControl, label: "FWD - Manual" },
+      { mode: ModeBadgeMode.ManualControl, label: "AFT - Manual" },
+      { mode: ModeBadgeMode.ManualControl, label: "Owners - Manual" },
     ]);
-    expect(labels("thrusters", automatic("thrusters", null))).toEqual(["Manual control"]);
+    expect(labels("thrusters", automatic("thrusters", null))).toEqual(["Manual"]);
   });
 
   it("shows no badges while the control mode is unknown", () => {
@@ -111,7 +111,7 @@ describe("getModuleModes", () => {
     });
 
     expect(getModuleModes("pvt", automaticWithoutMode, t)).toEqual([]);
-    expect(labels("thrusters", manualWithStaleMode)).toEqual(["Manual control"]);
+    expect(labels("thrusters", manualWithStaleMode)).toEqual(["Manual"]);
   });
 
   it("names the AMCS mode when the advisory mode is disabled", () => {

@@ -35,5 +35,5 @@ export const parameters = {
 
 export const tooltip = (field: ModuleField<"custom">): TooltipContent =>
   fieldTooltip(field, {
-    componentType: "Hot water tank",
+    componentType: "Boiler tank",
   });

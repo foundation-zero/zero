@@ -1,3 +1,4 @@
+import i18n from "@/i18n";
 import { unstamp } from "@/modules/common/lib/utils";
 import { Unstamp } from "@/modules/common/types";
 import {
@@ -71,7 +72,9 @@ export const createFormContext = <Control extends ControlComponentType>(
       // Only the edited fields, so a field another operator set meanwhile keeps its value.
       await setControlValue(source, dirtyValues.value);
     } catch (err) {
-      error.value = (err as Error).message;
+      error.value = i18n.global.t("thrapp.errors.setpointNotChanged", {
+        error: (err as Error).message,
+      });
     } finally {
       isPending.value = false;
       undo();

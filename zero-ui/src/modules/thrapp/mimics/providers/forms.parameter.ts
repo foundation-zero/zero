@@ -1,3 +1,4 @@
+import i18n from "@/i18n";
 import { ParameterDefinitionMap, ParametersType } from "@/modules/thrapp/types/thrs";
 import { useDebounceFn } from "@vueuse/core";
 import { computed, ref, Ref } from "vue";
@@ -41,7 +42,9 @@ export const createParameterFormContext = <Parameter extends ParametersType>(
     try {
       await setParameter(source, dirtyValue.value!);
     } catch (err) {
-      error.value = (err as Error).message;
+      error.value = i18n.global.t("thrapp.errors.parameterNotChanged", {
+        error: (err as Error).message,
+      });
     } finally {
       isPending.value = false;
     }
