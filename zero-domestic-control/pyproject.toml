@@ -21,6 +21,7 @@ dependencies = [
     "strawberry-graphql[debug-server,fastapi]>=0.256.1,<1.0.0",
     "greenlet>=3.4.0,<4.0.0",
     "aiomysql>=0.3.2,<0.4.0",
+    "zero-aiomqtt",
 ]
 dynamic = ["version"]
 
@@ -163,3 +164,6 @@ packages = ["src/domestic_control"]
 
 [tool.uv]
 default-groups = ["dev", "test"]
+
+[tool.uv.sources]
+zero-aiomqtt = { path = "../packages/py/zero-aiomqtt", editable = true }
