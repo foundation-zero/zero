@@ -13,7 +13,9 @@ from pydantic_settings import (
     CliSubCommand,
     SettingsConfigDict,
 )
+from zero_aiomqtt import Client as ReconnectingMqttClient
 
+from thrs.cli.health import serve_health
 from thrs.cli.log import setup_logging
 from thrs.cli.setup import (
     setup_control_modules,
@@ -22,7 +24,11 @@ from thrs.cli.setup import (
     setup_simulation_module,
 )
 from thrs.input_output.base import CombinedValues, ThrsValues
-from thrs.orchestration.comms import DirectivesChannels, MqttConnector
+from thrs.orchestration.comms import (
+    DirectivesChannels,
+    MqttConnector,
+    new_mqtt_client,
+)
 from thrs.orchestration.config import Config
 from thrs.orchestration.module import Module
 from thrs.orchestration.simulation import SimulationUnit
@@ -63,13 +69,17 @@ class ControlCmd(BaseSettings):
             self.allow_boot_without_persistence_having_active_postgres,
         )
 
-        async with MqttClient(
-            settings.mqtt_host,
-            settings.mqtt_port,
-            identifier=settings.mqtt_control_client_id,
-            username=settings.mqtt_username,
-            password=settings.mqtt_password,
-        ) as mqtt_client:
+        async with (
+            ReconnectingMqttClient(
+                settings.mqtt_host,
+                settings.mqtt_port,
+                identifier=settings.mqtt_control_client_id,
+                username=settings.mqtt_username,
+                password=settings.mqtt_password,
+                new_client=new_mqtt_client,
+            ) as mqtt_client,
+            serve_health(lambda: mqtt_client.connected),
+        ):
             connector = MqttConnector(mqtt_client)
 
             control_modules: list[
@@ -101,13 +111,17 @@ class SimulationCmd(BaseSettings):
 
         simulation_mode = lookup_mode(self.mode)
 
-        async with MqttClient(
-            settings.mqtt_host,
-            settings.mqtt_port,
-            identifier=settings.mqtt_simulation_client_id,
-            username=settings.mqtt_username,
-            password=settings.mqtt_password,
-        ) as mqtt_client:
+        async with (
+            ReconnectingMqttClient(
+                settings.mqtt_host,
+                settings.mqtt_port,
+                identifier=settings.mqtt_simulation_client_id,
+                username=settings.mqtt_username,
+                password=settings.mqtt_password,
+                new_client=new_mqtt_client,
+            ) as mqtt_client,
+            serve_health(lambda: mqtt_client.connected),
+        ):
             connector = MqttConnector(mqtt_client=mqtt_client)
 
             if simulation_mode.simulation_description is None:
