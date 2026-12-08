@@ -11,6 +11,15 @@ use crate::graphql::{
     Leaf, TreeResolver, non_null, payload_object, payload_type_name, readable_payload,
 };
 
+/// The cached payload of `topic`, or `None` when it has none.
+pub(super) fn cached_value(
+    topic: &str,
+    cache: &TopicCache,
+) -> async_graphql::Result<Option<GraphQlValue>> {
+    let value = cache.get(topic).map(GraphQlValue::from_json).transpose()?;
+    Ok(non_null(value))
+}
+
 /// How the Query tree of Spec `spec` resolves.
 pub(super) struct QueryResolver<'a> {
     pub(super) spec: &'a str,
@@ -43,15 +52,6 @@ impl TreeResolver for QueryResolver<'_> {
             }
         }
     }
-}
-
-/// The cached payload of `topic`, or `None` when it has none.
-pub(super) fn cached_value(
-    topic: &str,
-    cache: &TopicCache,
-) -> async_graphql::Result<Option<GraphQlValue>> {
-    let value = cache.get(topic).map(GraphQlValue::from_json).transpose()?;
-    Ok(non_null(value))
 }
 
 /// The `<Topic>` query field, of the payload object type `type_name`:

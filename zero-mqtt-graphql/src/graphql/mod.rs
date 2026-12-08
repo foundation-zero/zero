@@ -76,9 +76,9 @@ mod subscriptions;
 /// returns that topic's value once it shows the input; one without returns
 /// `Boolean!`.
 ///
-/// The Subscription tree mirrors Query for its Topics: an event per MQTT
-/// message on a selected Topic, showing only that Topic (see
-/// [`subscriptions`]).
+/// The Subscription tree mirrors Query for its Topics and Groups: an event
+/// per MQTT message on a selected Topic or Member, showing only that Topic
+/// or Member (see [`subscriptions`]).
 pub fn build_schema(
     api: &Api,
     cache: &Arc<TopicCache>,
@@ -249,13 +249,13 @@ fn tree_fields(
                 let type_name = prefixed_path_type_name(prefix, &path);
                 let branch_fields =
                     tree_fields(prefix, &path, grandchildren, resolver, known_types)?;
-                let Some(branch) = object(&type_name, branch_fields) else {
+                let Some(branch_object) = object(&type_name, branch_fields) else {
                     info!("Branch '{path}' has no fields, leaving out {type_name}");
                     continue;
                 };
                 (
                     vec![resolver.branch(segment, &type_name)],
-                    vec![branch.into()],
+                    vec![branch_object.into()],
                 )
             }
             PathNode::Topic(topic) => resolver.leaf(segment, &path, topic)?,

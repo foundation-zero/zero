@@ -71,7 +71,7 @@ The nested, write part of the GraphQL API built from Receive operations, laid ou
 _Avoid_: Commands, setters
 
 **Subscription tree**:
-The nested, live part of the GraphQL API, laid out like the Query tree. A subscription first gets a snapshot of the Topics it selects, then an event per MQTT message on one of them that shows only that Topic, as cached; `null` in an event means "not in this event".
+The nested, live part of the GraphQL API, laid out like the Query tree. A subscription first gets a snapshot of the Topics it selects, then an event per MQTT message on one of them that shows only that Topic, or of a Group only that Member, as cached; `null` in an event means "not in this event". A Group's Buckets are left out.
 _Avoid_: Live query, stream
 
 **Snapshot**:

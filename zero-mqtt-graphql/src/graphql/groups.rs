@@ -9,7 +9,7 @@ use async_graphql::dynamic::{Field, FieldValue, InputValue, Object, Type, TypeRe
 use log::warn;
 use serde_json::Value as JsonValue;
 
-use crate::api_model::{GraphqlPath, GroupDef, Payload};
+use crate::api_model::{GraphqlPath, GroupDef, MetadataByTopic, Payload};
 use crate::cache::TopicCache;
 use crate::naming::{is_reserved_name, sanitize_to_graphql_name};
 
@@ -184,16 +184,9 @@ pub(super) fn register_group_queries(
     group: &GroupDef,
     cache: &Arc<TopicCache>,
 ) -> anyhow::Result<Option<(Vec<Field>, Vec<Type>)>> {
-    if payload.fields.is_empty() {
-        anyhow::bail!("topic group '{topic}' has no payload fields");
-    }
-    if is_reserved_name(query_field_name) {
-        anyhow::bail!(
-            "topic group '{topic}' resolves to a reserved query name '{query_field_name}'"
-        );
-    }
-    let Some(metadata_fields) = group_metadata_fields(topic, group)? else {
-        warn!("No metadata for this group, ignoring");
+    let Some((item_type, mut objects)) =
+        member_types(query_field_name, path, topic, payload, group)?
+    else {
         return Ok(None);
     };
     let value_meta_json = value_metadata_json(payload, group);
@@ -207,12 +200,11 @@ pub(super) fn register_group_queries(
         cache,
     );
 
-    let mut objects = build_group_objects(&name_prefix, &metadata_fields, topic, payload, group);
     objects.push(bucket_object.into());
 
     let mut fields = vec![group_query_field(
         query_field_name,
-        &format!("{name_prefix}Topic"),
+        &item_type,
         group,
         value_meta_json,
         cache.clone(),
@@ -220,6 +212,32 @@ pub(super) fn register_group_queries(
     fields.extend(bucket_fields);
 
     Ok(Some((fields, objects)))
+}
+
+/// The name of the `<Group>Topic` type that lists a Group's Members at
+/// `path`, whose last segment is `field_name`, with the object types it
+/// needs; Query and Subscription share them. `None` when the Group has no
+/// metadata to show.
+pub(super) fn member_types(
+    field_name: &str,
+    path: &GraphqlPath,
+    topic: &str,
+    payload: &Payload,
+    group: &GroupDef,
+) -> anyhow::Result<Option<(String, Vec<Type>)>> {
+    if payload.fields.is_empty() {
+        anyhow::bail!("topic group '{topic}' has no payload fields");
+    }
+    if is_reserved_name(field_name) {
+        anyhow::bail!("topic group '{topic}' resolves to a reserved query name '{field_name}'");
+    }
+    let Some(metadata_fields) = group_metadata_fields(topic, group)? else {
+        warn!("No metadata for this group, ignoring");
+        return Ok(None);
+    };
+    let name_prefix = path_type_name(path);
+    let objects = build_group_objects(&name_prefix, &metadata_fields, topic, payload, group);
+    Ok(Some((format!("{name_prefix}Topic"), objects)))
 }
 
 /// Build the grouped-by bucket schema parts: a `<stem>Buckets` list of
@@ -338,18 +356,8 @@ fn group_query_field(
             let value_meta_json = value_meta_json.clone();
             let cache = cache.clone();
             async_graphql::dynamic::FieldFuture::new(async move {
-                let rows = entries
-                    .iter()
-                    .map(|(topic, meta)| {
-                        GraphQlValue::from_json(group_row(
-                            topic,
-                            meta,
-                            &cache,
-                            Some(&value_meta_json),
-                        ))
-                    })
-                    .collect::<Result<Vec<_>, _>>()?;
-                Ok(Some(FieldValue::value(GraphQlValue::List(rows))))
+                let rows = cached_rows(&entries, &value_meta_json, &cache);
+                Ok(Some(FieldValue::value(GraphQlValue::from_json(rows)?)))
             })
         },
     )
@@ -377,9 +385,21 @@ fn bucket_rows_json(
         .collect()
 }
 
+/// Every Member of a Group as a row, with its values as cached.
+pub(super) fn cached_rows(
+    members: &MetadataByTopic,
+    value_meta_json: &JsonValue,
+    cache: &TopicCache,
+) -> JsonValue {
+    members
+        .iter()
+        .map(|(topic, meta)| group_row(topic, meta, cache, Some(value_meta_json)))
+        .collect()
+}
+
 /// Per-field descriptors for a group: camelCase GraphQL name plus every
 /// field attribute (e.g. `unit`), keyed by sanitized name.
-fn value_metadata_json(payload: &Payload, group: &GroupDef) -> JsonValue {
+pub(super) fn value_metadata_json(payload: &Payload, group: &GroupDef) -> JsonValue {
     JsonValue::Array(
         payload
             .fields
@@ -413,7 +433,7 @@ fn value_metadata_json(payload: &Payload, group: &GroupDef) -> JsonValue {
 
 /// Materialize one group row: topic + static metadata (with the live-field
 /// descriptors injected under `metadata.values` when given) + live values.
-fn group_row(
+pub(super) fn group_row(
     topic: &str,
     metadata: &BTreeMap<String, JsonValue>,
     cache: &TopicCache,
