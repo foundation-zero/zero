@@ -31,7 +31,7 @@ export type DhwAutomaticMode = { boostingMode: string; fillingMode: string };
 export type DrivesTargetAutomaticMode = { mode: DrivesMode };
 export type DrivesAutomaticMode = {
   shorepower: DrivesTargetAutomaticMode;
-  propulsion: DrivesTargetAutomaticMode;
+  drives: DrivesTargetAutomaticMode;
 };
 
 export type AutomaticMode =
@@ -80,7 +80,7 @@ const AUTOMATIC_MODE_SELECTIONS: Record<ControlledModule, string> = {
   consumers: "",
   dc: "brightloopsAft { mode } brightloopsFwd { mode } ugrids { mode }",
   dhw: "boostingMode fillingMode",
-  drives: "shorepower { mode } propulsion { mode }",
+  drives: "shorepower { mode } drives { mode }",
 };
 
 // A module's AMCS mode device is `<module>Mode`, when the generated definitions have one.

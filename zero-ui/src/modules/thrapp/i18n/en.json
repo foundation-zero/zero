@@ -786,7 +786,7 @@
           },
           "drives": {
             "shorepower": "Shore power",
-            "propulsion": "Propulsion"
+            "drives": "Propulsion drives"
           }
         },
         "amcs": {

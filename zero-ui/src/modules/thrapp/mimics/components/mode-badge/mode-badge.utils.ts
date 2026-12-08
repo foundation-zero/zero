@@ -23,7 +23,7 @@ type Translate = (key: string, values?: NamedValue) => string;
 // Modules that control several targets get one badge per target, labelled with its prefix.
 const PVT_TARGETS: PvtGroup[] = ["fwd", "aft", "owners"];
 const DC_TARGETS: DcConverterGroup[] = ["brightloopsAft", "brightloopsFwd", "ugrids"];
-const DRIVES_TARGETS: DrivesTarget[] = ["shorepower", "propulsion"];
+const DRIVES_TARGETS: DrivesTarget[] = ["shorepower", "drives"];
 const MODULE_TARGETS: Partial<Record<keyof ThrsModules, ModeTarget[]>> = {
   pvt: PVT_TARGETS,
   dc: DC_TARGETS,

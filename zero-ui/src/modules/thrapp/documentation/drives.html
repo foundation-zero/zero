@@ -44,7 +44,7 @@
 <dl class="modes">
   <dt>Shore power</dt>
   <dd><span data-mode="Idle">Idle</span><span data-mode="Using">Recovery</span></dd>
-  <dt>Propulsion</dt>
+  <dt>Propulsion drives</dt>
   <dd>
     <span data-mode="Idle">Idle</span><span data-mode="Active">Standby</span>
     <span data-mode="Using">Recovery</span><span data-mode="CoolingLow">Cooldown</span>
@@ -68,14 +68,14 @@ stateDiagram-v2
     shore_recovery : <b>On entry</b>
     shore_recovery : • open the shore power switch valves
     shore_recovery : • start the pump
-    shore_recovery : • pump to shorepower_flow_setpoint, unless propulsion is in Recovery or Cooldown
+    shore_recovery : • pump to shorepower_flow_setpoint, unless the propulsion drives are in Recovery or Cooldown
 
     [*] --> shore_idle
     shore_idle --> shore_recovery : a converter online
     shore_recovery --> shore_idle : no converter online
   }
 
-  state "Propulsion" as propulsion {
+  state "Propulsion drives" as propulsion {
     direction TB
 
     state "Idle" as idle
@@ -290,7 +290,7 @@ stateDiagram-v2
 <p
   class="version"
   data-module="drives"
-  data-facts="e6787cb"
+  data-facts="f576090"
 >
-  Control version e6787cb · 2026-12-08
+  Control version f576090 · 2026-12-08
 </p>

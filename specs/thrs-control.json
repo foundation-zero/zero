@@ -5129,13 +5129,13 @@
           "Shorepower": {
             "$ref": "#/components/schemas/ShorepowerControlMode"
           },
-          "Propulsion": {
-            "$ref": "#/components/schemas/PropulsionControlMode"
+          "Drives": {
+            "$ref": "#/components/schemas/PropulsionDrivesControlMode"
           }
         },
         "required": [
           "Shorepower",
-          "Propulsion"
+          "Drives"
         ],
         "title": "DrivesControlMode",
         "type": "object"
@@ -5939,19 +5939,6 @@
         "minimum": 0.25,
         "type": "number"
       },
-      "PropulsionControlMode": {
-        "properties": {
-          "Mode": {
-            "title": "Mode",
-            "type": "string"
-          }
-        },
-        "required": [
-          "Mode"
-        ],
-        "title": "PropulsionControlMode",
-        "type": "object"
-      },
       "PropulsionDrive": {
         "properties": {
           "HeatFlow": {
@@ -5992,6 +5979,19 @@
           "Power"
         ],
         "title": "PropulsionDrive",
+        "type": "object"
+      },
+      "PropulsionDrivesControlMode": {
+        "properties": {
+          "Mode": {
+            "title": "Mode",
+            "type": "string"
+          }
+        },
+        "required": [
+          "Mode"
+        ],
+        "title": "PropulsionDrivesControlMode",
         "type": "object"
       },
       "Pump": {

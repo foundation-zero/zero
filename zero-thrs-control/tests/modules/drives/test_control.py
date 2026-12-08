@@ -1,3 +1,4 @@
+from collections.abc import Callable
 from datetime import timedelta
 
 import pytest
@@ -10,12 +11,16 @@ from tests.modules.drives.conftest import (
     drives_inputs,
 )
 from thrs.control.modules.drives.control import DrivesControl
-from thrs.control.modules.drives.io import DrivesControlValues, DrivesSensorValues
+from thrs.control.modules.drives.io import (
+    DrivesControlValues,
+    DrivesSensorValues,
+    DrivesSimulationInputs,
+)
 from thrs.control.modules.drives.state import (
     DrivesControllerState,
     DrivesControlMode,
     DrivesParameters,
-    PropulsionControlMode,
+    PropulsionDrivesControlMode,
 )
 from thrs.input_output.base import Stamped
 from thrs.input_output.definitions.control import Pump, Valve
@@ -28,15 +33,15 @@ def _shorepower(mode: DrivesControlMode) -> str:
     return mode.shorepower.mode
 
 
-def _propulsion(mode: DrivesControlMode) -> str:
-    return mode.propulsion.mode
+def _drives(mode: DrivesControlMode) -> str:
+    return mode.drives.mode
 
 
-def _propulsion_mode(
+def _drives_mode(
     controller_state: DrivesControllerState,
-) -> PropulsionControlMode:
+) -> PropulsionDrivesControlMode:
     assert controller_state.control_mode is not None
-    return controller_state.control_mode.propulsion
+    return controller_state.control_mode.drives
 
 
 def _aft_flow(sensor_values: DrivesSensorValues) -> float:
@@ -88,6 +93,16 @@ def _aft_return_above_supply(sensor_values: DrivesSensorValues) -> float:
     )
 
 
+def _fwd_return_above_supply(sensor_values: DrivesSensorValues) -> float:
+    supply = sensor_values.drives_temperature_propdrives_fwd_supply.temperature.value
+    return max(
+        sensor_values.drives_temperature_propdrive_fwd1_return.temperature.value
+        - supply,
+        sensor_values.drives_temperature_propdrive_fwd2_return.temperature.value
+        - supply,
+    )
+
+
 def test_without_shorepower_or_a_pod_on_the_pumps_stay_off_and_the_drive_valves_closed(
     runner: DrivesRunner,
 ):
@@ -98,7 +113,7 @@ def test_without_shorepower_or_a_pod_on_the_pumps_stay_off_and_the_drive_valves_
     assert _fwd_switches(control_values) == [Valve.CLOSED, Valve.CLOSED]
     assert _shorepower_switches(control_values) == [Valve.CLOSED, Valve.CLOSED]
     assert runner.mode_transitions(_shorepower) == ["idle"]
-    assert runner.mode_transitions(_propulsion) == ["idle"]
+    assert runner.mode_transitions(_drives) == ["idle"]
 
 
 def test_shorepower_is_cooled_at_its_flow_setpoint_with_the_drive_valves_closed(
@@ -198,7 +213,7 @@ def test_drives_reading_warm_without_their_pod_on_get_no_flow(
 
     assert _pumps_on(control_values) == [False, False]
     assert _aft_switches(control_values) == [Valve.CLOSED, Valve.CLOSED]
-    assert _propulsion_mode(controller_state).is_idle
+    assert _drives_mode(controller_state).is_idle
 
 
 def test_a_sailing_pod_opens_its_drive_valves_without_running_the_pump(
@@ -212,7 +227,7 @@ def test_a_sailing_pod_opens_its_drive_valves_without_running_the_pump(
     assert control_values.drives_flowcontrol_propdrive_aft.setpoint.value == Valve.OPEN
     assert _fwd_switches(control_values) == [Valve.CLOSED, Valve.CLOSED]
     assert _pumps_on(control_values) == [False, False]
-    assert runner.mode_transitions(_propulsion) == ["idle", "standby"]
+    assert runner.mode_transitions(_drives) == ["idle", "standby"]
 
 
 @pytest.mark.parametrize("pcs_mode", RUNNING_PCS_MODES)
@@ -235,7 +250,7 @@ def test_a_running_aft_pod_is_cooled_at_its_flow_setpoint_with_the_fwd_side_clos
         control_values.drives_flowcontrol_propdrive_fwd.setpoint.value == Valve.CLOSED
     )
     assert _pumps_on(control_values) == [True, False]
-    assert runner.mode_transitions(_propulsion) == ["idle", "recovery"]
+    assert runner.mode_transitions(_drives) == ["idle", "recovery"]
 
 
 def test_two_running_pods_are_each_cooled_at_their_flow_setpoint(
@@ -259,7 +274,7 @@ def test_two_running_pods_are_each_cooled_at_their_flow_setpoint(
         within=timedelta(minutes=5),
     )
 
-    assert runner.mode_transitions(_propulsion) == ["idle", "recovery"]
+    assert runner.mode_transitions(_drives) == ["idle", "recovery"]
 
 
 def test_shorepower_and_a_running_pod_are_cooled_at_the_same_time(
@@ -282,40 +297,58 @@ def test_shorepower_and_a_running_pod_are_cooled_at_the_same_time(
     assert _shorepower_switches(control_values) == [Valve.OPEN, Valve.OPEN]
     assert _aft_switches(control_values) == [Valve.OPEN, Valve.OPEN]
     assert runner.mode_transitions(_shorepower) == ["idle", "recovery"]
-    assert runner.mode_transitions(_propulsion) == ["idle", "recovery"]
+    assert runner.mode_transitions(_drives) == ["idle", "recovery"]
 
 
+@pytest.mark.parametrize(
+    ("running", "switches", "return_above_supply"),
+    [
+        pytest.param(
+            drives_inputs(pcs_aft=PcsMode.PROPULSION, aft_drive_heat=AFT_DRIVE_HEAT),
+            _aft_switches,
+            _aft_return_above_supply,
+            id="aft",
+        ),
+        pytest.param(
+            drives_inputs(pcs_fwd=PcsMode.PROPULSION, fwd_drive_heat=FWD_DRIVE_HEAT),
+            _fwd_switches,
+            _fwd_return_above_supply,
+            id="fwd",
+        ),
+    ],
+)
 def test_a_stopped_pod_is_cooled_down_until_its_returns_are_near_its_supply(
     runner: DrivesRunner,
+    running: DrivesSimulationInputs,
+    switches: Callable[[DrivesControlValues], list[float]],
+    return_above_supply: Callable[[DrivesSensorValues], float],
 ):
-    runner.update_simulation_inputs(
-        drives_inputs(pcs_aft=PcsMode.PROPULSION, aft_drive_heat=AFT_DRIVE_HEAT)
-    )
+    runner.update_simulation_inputs(running)
     runner.run_until(
-        lambda s, *_: _aft_return_above_supply(s) > 1.5,
+        lambda s, *_: return_above_supply(s) > 1.5,
         within=timedelta(minutes=10),
     )
-    runner.update_simulation_inputs(drives_inputs(pcs_aft=PcsMode.OFF))
+    runner.update_simulation_inputs(drives_inputs())
 
     def flows_while_warm(
         sensor_values: DrivesSensorValues,
         control_values: DrivesControlValues,
         controller_state: DrivesControllerState,
     ) -> None:
-        if _propulsion_mode(controller_state).is_cooldown:
+        if _drives_mode(controller_state).is_cooldown:
             assert _pumps_on(control_values) == [True, False]
-            assert _aft_switches(control_values) == [Valve.OPEN, Valve.OPEN]
+            assert switches(control_values) == [Valve.OPEN, Valve.OPEN]
 
     sensor_values, control_values, _ = runner.run_until(
-        lambda _s, _c, cs: _propulsion_mode(cs).is_idle,
+        lambda _s, _c, cs: _drives_mode(cs).is_idle,
         within=timedelta(minutes=10),
         check=flows_while_warm,
     )
 
-    assert _aft_return_above_supply(sensor_values) < 1
+    assert return_above_supply(sensor_values) < 1
     assert _pumps_on(control_values) == [False, False]
-    assert _aft_switches(control_values) == [Valve.CLOSED, Valve.CLOSED]
-    assert runner.mode_transitions(_propulsion) == [
+    assert switches(control_values) == [Valve.CLOSED, Valve.CLOSED]
+    assert runner.mode_transitions(_drives) == [
         "idle",
         "recovery",
         "cooldown",
@@ -360,7 +393,7 @@ def test_a_pod_stopped_while_the_other_runs_keeps_its_flow_until_its_drives_cool
         control_values.drives_flowcontrol_propdrive_aft.setpoint.value == Valve.CLOSED
     )
     assert _fwd_switches(control_values) == [Valve.OPEN, Valve.OPEN]
-    assert runner.mode_transitions(_propulsion) == ["idle", "recovery"]
+    assert runner.mode_transitions(_drives) == ["idle", "recovery"]
 
 
 def test_a_sailing_pod_keeps_its_valves_open_while_the_other_pod_runs(
@@ -378,7 +411,7 @@ def test_a_sailing_pod_keeps_its_valves_open_while_the_other_pod_runs(
 
     assert _aft_switches(control_values) == [Valve.OPEN, Valve.OPEN]
     assert _fwd_switches(control_values) == [Valve.OPEN, Valve.OPEN]
-    assert runner.mode_transitions(_propulsion) == ["idle", "recovery"]
+    assert runner.mode_transitions(_drives) == ["idle", "recovery"]
 
 
 def test_a_pod_cooled_down_to_sailing_keeps_its_valves_open(runner: DrivesRunner):
@@ -393,15 +426,14 @@ def test_a_pod_cooled_down_to_sailing_keeps_its_valves_open(runner: DrivesRunner
 
     _, control_values, _ = runner.run_until(
         lambda _s, _c, cs: (
-            not _propulsion_mode(cs).is_cooldown
-            and not _propulsion_mode(cs).is_recovery
+            not _drives_mode(cs).is_cooldown and not _drives_mode(cs).is_recovery
         ),
         within=timedelta(minutes=10),
     )
 
     assert _aft_switches(control_values) == [Valve.OPEN, Valve.OPEN]
     assert _pumps_on(control_values) == [False, False]
-    assert runner.mode_transitions(_propulsion) == [
+    assert runner.mode_transitions(_drives) == [
         "idle",
         "recovery",
         "cooldown",
@@ -422,7 +454,7 @@ def test_a_pod_restarted_during_cooldown_goes_back_to_recovery(runner: DrivesRun
 
     runner.run(30)
 
-    assert runner.mode_transitions(_propulsion) == [
+    assert runner.mode_transitions(_drives) == [
         "idle",
         "recovery",
         "cooldown",

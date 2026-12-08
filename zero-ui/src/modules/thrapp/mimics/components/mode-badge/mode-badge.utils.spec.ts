@@ -70,30 +70,30 @@ describe("getModuleModes", () => {
     expect(labels("dc", control)).toEqual(["AFT - Idle", "FWD - Recovery", "µGrids - Idle"]);
   });
 
-  it("prefixes the shore power and the propulsion of the drives", () => {
+  it("prefixes the shore power and the propulsion drives", () => {
     const control = automatic("drives", {
       shorepower: { mode: DrivesMode.Recovery },
-      propulsion: { mode: DrivesMode.Cooldown },
+      drives: { mode: DrivesMode.Cooldown },
     });
 
     expect(getModuleModes("drives", control, t)).toEqual([
       { mode: ModeBadgeMode.Using, label: "Shore power - Recovery" },
-      { mode: ModeBadgeMode.CoolingLow, label: "Propulsion - Cooldown" },
+      { mode: ModeBadgeMode.CoolingLow, label: "Propulsion drives - Cooldown" },
     ]);
     expect(getModuleModes("drives", control, t, ["shorepower"])).toEqual([
       { mode: ModeBadgeMode.Using, label: "Recovery" },
     ]);
   });
 
-  it("shows a standby propulsion as active", () => {
+  it("shows standby propulsion drives as active", () => {
     const control = automatic("drives", {
       shorepower: { mode: DrivesMode.Idle },
-      propulsion: { mode: DrivesMode.Standby },
+      drives: { mode: DrivesMode.Standby },
     });
 
     expect(getModuleModes("drives", control, t)).toEqual([
       { mode: ModeBadgeMode.Idle, label: "Shore power - Idle" },
-      { mode: ModeBadgeMode.Active, label: "Propulsion - Standby" },
+      { mode: ModeBadgeMode.Active, label: "Propulsion drives - Standby" },
     ]);
   });
 

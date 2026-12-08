@@ -21,7 +21,7 @@ class ShorepowerControlMode(ControlMode):
         return self.mode == "recovery"
 
 
-class PropulsionControlMode(ControlMode):
+class PropulsionDrivesControlMode(ControlMode):
     mode: str
 
     @property
@@ -43,7 +43,7 @@ class PropulsionControlMode(ControlMode):
 
 class DrivesControlMode(ControlMode):
     shorepower: ShorepowerControlMode
-    propulsion: PropulsionControlMode
+    drives: PropulsionDrivesControlMode
 
 
 class DrivesParameters(ThrsValues):

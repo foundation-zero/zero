@@ -1,4 +1,4 @@
-from collections.abc import Callable
+from collections.abc import Callable, Sequence
 from datetime import datetime
 from typing import Literal
 
@@ -7,21 +7,36 @@ from statemachine import State, StateChart
 from thrs.classes.control import Control
 from thrs.control.controllers import FlowBalanceController, PidController
 from thrs.control.modules.drives.io import DrivesControlValues, DrivesSensorValues
-from thrs.control.modules.drives.propulsion import (
-    PropulsionControl,
-    PropulsionSideSensors,
-)
 from thrs.control.modules.drives.state import (
     DrivesControllerState,
     DrivesControlMode,
     DrivesParameters,
+    PropulsionDrivesControlMode,
     ShorepowerControlMode,
 )
 from thrs.input_output.alarms import BaseAlarms
 from thrs.input_output.base import Stamped
+from thrs.input_output.definitions import sensor
 from thrs.input_output.definitions.control import Pump, Valve
-from thrs.input_output.definitions.units import Celsius, LMin, Ratio
+from thrs.input_output.definitions.units import Celsius, LMin, PcsMode, Ratio
 from thrs.orchestration.module import ModuleDescription
+
+# Sailing keeps the switch valves open without cooling; if the pod turns out not to
+# need that, treat it as off.
+_STANDBY_PCS_MODES = {PcsMode.SAILING.value}
+_RUNNING_PCS_MODES = {
+    PcsMode.PROPULSION.value,
+    PcsMode.MANEUVERING.value,
+    PcsMode.REGENERATION.value,
+}
+
+
+def _pod_running(pcs: sensor.Pcs) -> bool:
+    return pcs.mode.value in _RUNNING_PCS_MODES
+
+
+def _pod_on(pcs: sensor.Pcs) -> bool:
+    return _pod_running(pcs) or pcs.mode.value in _STANDBY_PCS_MODES
 
 
 class _ShorepowerStateMachine(StateChart["DrivesControl"]):
@@ -35,6 +50,34 @@ class _ShorepowerStateMachine(StateChart["DrivesControl"]):
 
     check_shorepower = recovery.from_(idle, cond="_shorepower_online") | idle.from_(
         recovery, cond="not _shorepower_online"
+    )
+
+
+class _PropulsionDrivesStateMachine(StateChart["DrivesControl"]):
+    """Each event takes the first of its transitions whose condition holds."""
+
+    # An error in a guard or action raises instead of becoming an unhandled event.
+    catch_errors_as_events = False
+
+    idle = State(initial=True)
+    standby = State()
+    recovery = State()
+    cooldown = State()
+
+    check_propulsion_drives = (
+        recovery.from_(idle, standby, cooldown, cond="_any_pod_running")
+        | cooldown.from_(
+            recovery, cond="not _any_pod_running and _any_drives_need_flow"
+        )
+        | standby.from_(
+            idle, recovery, cooldown, cond="not _any_drives_need_flow and _any_pod_on"
+        )
+        | idle.from_(
+            standby,
+            recovery,
+            cooldown,
+            cond="not _any_drives_need_flow and not _any_pod_on",
+        )
     )
 
 
@@ -62,20 +105,14 @@ class DrivesControl(
         self._shorepower_state_machine = _ShorepowerStateMachine(
             model=self, state_field="_shorepower_state"
         )
-        self._propulsion = PropulsionControl(
-            [
-                [
-                    self._current_values.drives_switch_propdrive_aft1,
-                    self._current_values.drives_switch_propdrive_aft2,
-                ],
-                [
-                    self._current_values.drives_switch_propdrive_fwd1,
-                    self._current_values.drives_switch_propdrive_fwd2,
-                ],
-            ],
-            lambda: self._parameters.cooldown_temperature_difference,
-            self._time,
+        self._drives_state: str = _PropulsionDrivesStateMachine.idle.value
+        self._drives_state_machine = _PropulsionDrivesStateMachine(
+            model=self, state_field="_drives_state"
         )
+        # A pod's drives need flow while it runs, and after it stops for as long as
+        # they are still warm.
+        self._aft_drives_need_flow = False
+        self._fwd_drives_need_flow = False
         self._most_recently_active_pump: Literal["pump1", "pump2"] | None = None
         self._active_pump: Pump | None = None
         self._heat_dump_controller = PidController[Ratio, Celsius](
@@ -153,10 +190,14 @@ class DrivesControl(
         return ShorepowerControlMode(mode=self._shorepower_state)
 
     @property
+    def _drives_mode(self) -> PropulsionDrivesControlMode:
+        return PropulsionDrivesControlMode(mode=self._drives_state)
+
+    @property
     def mode(self) -> DrivesControlMode:
         return DrivesControlMode(
             shorepower=self._shorepower_mode,
-            propulsion=self._propulsion.mode,
+            drives=self._drives_mode,
         )
 
     def initial(self) -> tuple[DrivesControlValues, DrivesControllerState]:
@@ -170,25 +211,41 @@ class DrivesControl(
         self, sensor_values: DrivesSensorValues
     ) -> tuple[DrivesControlValues, DrivesControllerState]:
         self._shorepower_state_machine.check_shorepower(sensor_values)
-        self._propulsion.check(
-            [
-                PropulsionSideSensors(
-                    pcs=sensor_values.drives_pcs_aft,
-                    temperature_supply=sensor_values.drives_temperature_propdrives_aft_supply,
-                    temperature_returns=[
-                        sensor_values.drives_temperature_propdrive_aft1_return,
-                        sensor_values.drives_temperature_propdrive_aft2_return,
-                    ],
+
+        self._aft_drives_need_flow = _pod_running(sensor_values.drives_pcs_aft) or (
+            self._aft_drives_need_flow
+            and self._drives_warm(
+                sensor_values.drives_temperature_propdrives_aft_supply,
+                (
+                    sensor_values.drives_temperature_propdrive_aft1_return,
+                    sensor_values.drives_temperature_propdrive_aft2_return,
                 ),
-                PropulsionSideSensors(
-                    pcs=sensor_values.drives_pcs_fwd,
-                    temperature_supply=sensor_values.drives_temperature_propdrives_fwd_supply,
-                    temperature_returns=[
-                        sensor_values.drives_temperature_propdrive_fwd1_return,
-                        sensor_values.drives_temperature_propdrive_fwd2_return,
-                    ],
+            )
+        )
+        self._fwd_drives_need_flow = _pod_running(sensor_values.drives_pcs_fwd) or (
+            self._fwd_drives_need_flow
+            and self._drives_warm(
+                sensor_values.drives_temperature_propdrives_fwd_supply,
+                (
+                    sensor_values.drives_temperature_propdrive_fwd1_return,
+                    sensor_values.drives_temperature_propdrive_fwd2_return,
                 ),
-            ]
+            )
+        )
+        self._drives_state_machine.check_propulsion_drives(sensor_values)
+        self._set_propdrive_switches(
+            (
+                self._current_values.drives_switch_propdrive_aft1,
+                self._current_values.drives_switch_propdrive_aft2,
+            ),
+            _pod_on(sensor_values.drives_pcs_aft) or self._aft_drives_need_flow,
+        )
+        self._set_propdrive_switches(
+            (
+                self._current_values.drives_switch_propdrive_fwd1,
+                self._current_values.drives_switch_propdrive_fwd2,
+            ),
+            _pod_on(sensor_values.drives_pcs_fwd) or self._fwd_drives_need_flow,
         )
 
         self._update_circulation()
@@ -210,11 +267,11 @@ class DrivesControl(
         return (self._current_values, controller_state)
 
     @property
-    def _propulsion_flows(self) -> list[bool]:
-        return self._propulsion.sides_needing_flow
+    def _drives_flows(self) -> list[bool]:
+        return [self._aft_drives_need_flow, self._fwd_drives_need_flow]
 
     def _update_circulation(self):
-        circulating = self._shorepower_mode.is_recovery or any(self._propulsion_flows)
+        circulating = self._shorepower_mode.is_recovery or any(self._drives_flows)
         if circulating and self._active_pump is None:
             self._activate_pump()
             self._heat_dump_controller.enable()
@@ -225,7 +282,7 @@ class DrivesControl(
             self._recovery_mix_controller.disable()
 
     def _control_pump(self, sensor_values: DrivesSensorValues):
-        if any(self._propulsion_flows):
+        if any(self._drives_flows):
             self._control_pump_propulsion(sensor_values)
         else:
             self._stop_flow_balancing()
@@ -240,9 +297,9 @@ class DrivesControl(
             self._pump_controller_shorepower.disable()
 
         if self._flow_balance_controller.enabled:
-            self._flow_balance_controller.set_active_valves(self._propulsion_flows)
+            self._flow_balance_controller.set_active_valves(self._drives_flows)
         else:
-            self._flow_balance_controller.enable(self._propulsion_flows)
+            self._flow_balance_controller.enable(self._drives_flows)
 
         self._flow_balance_controller.set_pump(self._active_pump)
         self._flow_balance_controller(
@@ -303,6 +360,35 @@ class DrivesControl(
 
     def _shorepower_online(self, sensor_values: DrivesSensorValues) -> bool:
         return sensor_values.drives_shorepower.any_active.value
+
+    def _any_pod_running(self, sensor_values: DrivesSensorValues) -> bool:
+        return _pod_running(sensor_values.drives_pcs_aft) or _pod_running(
+            sensor_values.drives_pcs_fwd
+        )
+
+    def _any_pod_on(self, sensor_values: DrivesSensorValues) -> bool:
+        return _pod_on(sensor_values.drives_pcs_aft) or _pod_on(
+            sensor_values.drives_pcs_fwd
+        )
+
+    def _any_drives_need_flow(self) -> bool:
+        return any(self._drives_flows)
+
+    def _drives_warm(
+        self,
+        temperature_supply: sensor.TemperatureSensor,
+        temperature_returns: Sequence[sensor.TemperatureSensor],
+    ) -> bool:
+        return any(
+            temperature_return.temperature.value - temperature_supply.temperature.value
+            >= self._parameters.cooldown_temperature_difference
+            for temperature_return in temperature_returns
+        )
+
+    def _set_propdrive_switches(self, switches: Sequence[Valve], opened: bool):
+        setpoint = Valve.OPEN if opened else Valve.CLOSED
+        for switch in switches:
+            switch.setpoint = Stamped(value=setpoint, timestamp=self._time())
 
     def _open_shorepower_switches(self):
         self._set_shorepower_switches(Valve.OPEN)
