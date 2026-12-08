@@ -151,14 +151,18 @@ def _mqtt_client(messages: AsyncIterator[MagicMock]) -> AsyncMock:
 
 @pytest.mark.usefixtures("required_env")
 async def test_stub_stops_following_the_topic_after_the_given_seconds():
+    waiting = asyncio.Event()
+
     async def wait_for_messages() -> AsyncIterator[MagicMock]:
+        waiting.set()
         await asyncio.Event().wait()
         yield MagicMock()
 
     client = _mqtt_client(wait_for_messages())
     with patch("zero_hull_temperature.stub.MqttClient", return_value=client):
-        await StubCmd(_env_file=None, seconds=0).cli_cmd()
+        await StubCmd(_env_file=None, seconds=1).cli_cmd()
 
+    assert waiting.is_set()
     assert asyncio.all_tasks() == {asyncio.current_task()}
 
 
