@@ -16,7 +16,8 @@ from typing import (
 
 import strawberry
 from aiomqtt import Client as MqttClient
-from fastapi import Depends, FastAPI, Request, Response
+from aiomqtt import MqttError
+from fastapi import Depends, FastAPI, Request, Response, status
 from sqlalchemy import Row, TextClause, text
 from sqlalchemy.ext.asyncio import AsyncEngine, create_async_engine
 from strawberry.dataloader import DataLoader
@@ -26,6 +27,7 @@ from strawberry.experimental.pydantic.conversion_types import (
 from strawberry.fastapi import BaseContext, GraphQLRouter
 from strawberry.schema.config import StrawberryConfig
 from strawberry.types.field import StrawberryField
+from zero_aiomqtt import new_client
 
 from domestic_control.config import Settings
 from domestic_control.history import (
@@ -107,7 +109,7 @@ def log_data_loader(request: Request) -> LogDataLoader:
 
 
 async def mqtt_client() -> AsyncIterator[MqttClient]:
-    async with MqttClient(settings.mqtt_host, settings.mqtt_port) as client:
+    async with new_client(settings.mqtt_host, port=settings.mqtt_port) as client:
         yield client
 
 
@@ -471,10 +473,23 @@ app.include_router(
 )
 
 
+@app.get("/health", status_code=status.HTTP_204_NO_CONTENT)
+async def health() -> None:
+    """Readiness: the API serves without MQTT, so this checks nothing."""
+
+
+@app.exception_handler(MqttError)
+async def mqtt_unavailable(request: Request, error: MqttError) -> Response:  # noqa: ARG001 - FastAPI passes the request
+    logger.warning(f"MQTT is unavailable: {error}")
+    return Response(status_code=status.HTTP_503_SERVICE_UNAVAILABLE)
+
+
 @app.middleware("http")
 async def log_request(
     request: Request, call_next: Callable[[Request], Awaitable[Response]]
 ) -> Response:
+    if request.url.path == "/health":
+        return await call_next(request)
     body = (await request.body()).decode("utf-8")
     clean_body = body.replace("\n", "").replace("\r", "").strip()
     logger.info(f"Request: {clean_body}")
