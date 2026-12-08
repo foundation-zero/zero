@@ -32,10 +32,17 @@ class FakeConnection:
     """One connection to the fake broker, driven by the test."""
 
     def __init__(
-        self, *, connect_error: Exception | None = None, hangs: bool = False
+        self,
+        *,
+        connect_error: Exception | None = None,
+        hangs: bool = False,
+        subscribe_hangs: bool = False,
+        subscribe_error: Exception | None = None,
     ) -> None:
         self.connect_error = connect_error
         self.hangs = hangs
+        self.subscribe_hangs = subscribe_hangs
+        self.subscribe_error = subscribe_error
         self.exit_error: Exception | None = None
         self.exited = False
         self.subscribed: list[tuple[SubscribeTopic, int, SubscribeOptions | None]] = []
@@ -77,6 +84,10 @@ class FakeConnection:
         **_kwargs: object,
     ) -> tuple[int, ...]:
         self.subscribed.append((topic, qos, options))
+        if self.subscribe_hangs:
+            await asyncio.Event().wait()
+        if self.subscribe_error is not None:
+            raise self.subscribe_error
         return (qos,)
 
     async def unsubscribe(
@@ -195,6 +206,31 @@ async def test_resubscribes_after_every_connect():
 
 
 NO_LOCAL = SubscribeOptions(qos=1, noLocal=True)
+
+
+async def test_a_drop_while_resubscribing_reconnects_at_once():
+    unanswered = FakeConnection(subscribe_hangs=True)
+    second = FakeConnection()
+    harness = Harness(FakeBroker(unanswered, second))
+
+    async with harness.client as client:
+        await client.subscribe("a")
+        await until(lambda: bool(unanswered.subscribed))
+        unanswered.drop()
+        await until(lambda: client.connected)
+
+    assert second.subscribed == [("a", 0, None)]
+
+
+async def test_a_failed_resubscribe_reconnects():
+    refused = FakeConnection(subscribe_error=aiomqtt.MqttError("Could not subscribe"))
+    harness = Harness(FakeBroker(refused, FakeConnection()))
+
+    async with harness.client as client:
+        await client.subscribe("a")
+        await until(lambda: client.connected)
+
+    assert harness.sleeps == [1]
 
 
 @pytest.mark.parametrize(
