@@ -24,6 +24,10 @@ const APPS: App[] = [
     link: "/loads",
   },
   {
+    name: ZeroApps.fiberOptics,
+    link: "/fiber-optics",
+  },
+  {
     name: ZeroApps.conning,
     link: "/conning",
   },
