@@ -30,9 +30,7 @@ async def test_health_answers_whether_mqtt_is_connected(
     async with serve_health(lambda: connected, port=0) as server:
         # Each address family gets its own free port
         port = next(
-            socket.getsockname()[1]
-            for socket in server.sockets
-            if socket.family == AF_INET
+            sock.getsockname()[1] for sock in server.sockets if sock.family == AF_INET
         )
 
         assert await get(port, "/health") == status_line
@@ -43,9 +41,7 @@ async def test_health_closes_a_silent_connection(monkeypatch: pytest.MonkeyPatch
     monkeypatch.setattr(health, "READ_TIMEOUT_SECONDS", 0.01)
     async with serve_health(lambda: True, port=0) as server:
         port = next(
-            socket.getsockname()[1]
-            for socket in server.sockets
-            if socket.family == AF_INET
+            sock.getsockname()[1] for sock in server.sockets if sock.family == AF_INET
         )
         reader, writer = await asyncio.open_connection("127.0.0.1", port)
 
