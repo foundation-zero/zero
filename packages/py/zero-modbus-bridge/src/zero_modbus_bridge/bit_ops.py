@@ -5,6 +5,10 @@ import struct
 
 from zero_modbus_bridge.io import ModbusField, RawModbusValue
 
+_INT16_MIN = -0x8000
+_INT16_MAX = 0x7FFF
+_UINT16_MAX = 0xFFFF
+
 
 def lsw_registers_to_float(regs: list[int]) -> float:
     """
@@ -42,9 +46,9 @@ def to_raw(value: float, field: ModbusField) -> int:
     the field's own scale. Raises ``ValueError`` when it doesn't fit.
     """
     raw = round(value / field.scale_factor)
-    if field.data_type == "int16" and -0x8000 <= raw <= 0x7FFF:
+    if field.data_type == "int16" and _INT16_MIN <= raw <= _INT16_MAX:
         return int16_to_uint16(raw)
-    if field.data_type == "uint16" and 0 <= raw <= 0xFFFF:
+    if field.data_type == "uint16" and 0 <= raw <= _UINT16_MAX:
         return raw
     raise ValueError(f"{value} doesn't fit a {field.data_type} register")
 

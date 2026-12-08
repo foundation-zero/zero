@@ -146,8 +146,6 @@ ignore = [
   "FBT001",  # Fixed in a follow-up PR
   "FBT003",  # Fixed in a follow-up PR
   "PERF401", # Fixed in a follow-up PR
-  "PLC0415", # Fixed in a follow-up PR
-  "PLR2004", # Fixed in a follow-up PR
   "PLW1510", # Fixed in a follow-up PR
   "PTH123",  # Fixed in a follow-up PR
   "RUF001",  # Fixed in a follow-up PR
@@ -174,6 +172,9 @@ ignore = [
 ]
 "src/loads/api/types.py" = [
   "UP037",   # strawberry evaluates annotations when it declares the type
+]
+"src/loads/cli.py" = [
+  "PLC0415", # Commands import the cheat sheet and sailpack code, whose dependencies are dev-only, when run
 ]
 
 [tool.ruff.lint.pydocstyle]

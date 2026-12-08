@@ -48,7 +48,7 @@ ATTEMPTS = 5
 RETRY_WAIT = 60.0
 
 
-class MigrationFailed(Exception):
+class MigrationFailedError(Exception):
     pass
 
 
@@ -313,7 +313,7 @@ def load(
     selected = set(old_tables)
     unknown = sorted(selected - set(spec.old_tables))
     if unknown:
-        raise MigrationFailed(f"Not an old table of the spec: {unknown}")
+        raise MigrationFailedError(f"Not an old table of the spec: {unknown}")
     wanted_topics = {
         (unit.new_table, unit.new_topic)
         for unit in spec.units
@@ -619,7 +619,7 @@ def lock(greptime: Greptime, unlock: bool = False) -> Generator[None]:
                 f'SELECT "started", "host" FROM {quote_ident(LOCK_TABLE)}'
             )
         )
-        raise MigrationFailed(
+        raise MigrationFailedError(
             f"A run or drop holds the lock ({holders or 'just started'}). If it has "
             "ended, wait a minute for its last insert and start again with --unlock."
         ) from error
@@ -681,7 +681,7 @@ def run(
             )
             there = greptime.count(rows_of_the_day)
             if there != expected:
-                raise MigrationFailed(
+                raise MigrationFailedError(
                     f"{history.new_topic} holds {there} rows on {day_label(day)} "
                     f"after copying, {expected} expected"
                 )

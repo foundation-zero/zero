@@ -51,7 +51,6 @@ ignore = [
   "ARG003",  # Fixed in a follow-up PR
   "B008",    # Fixed in a follow-up PR
   "FBT001",  # Fixed in a follow-up PR
-  "N818",    # Fixed in a follow-up PR
   "SIM117",  # Fixed in a follow-up PR
   "TRY300",  # Fixed in a follow-up PR
 ]
@@ -61,6 +60,9 @@ ignore = [
   "S101",    # pytest asserts
   "PLR2004", # Expected values are written out
   "S108",    # Temporary paths for test files
+]
+"tests/unit/test_source.py" = [
+  "N818",    # A sentinel that stops a loop, not an error
 ]
 "src/zero_alert_forwarder/cli.py" = [
   "T201",    # The CLI prints its output
