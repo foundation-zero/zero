@@ -20,7 +20,6 @@ from loads.control import ConditionsStub, Control
 from loads.logging_config import setup_logging
 from loads.registry import (
     MessagingModule,
-    fiber_optic_sensors,
     sail_system_sensors,
 )
 from loads.util import ensure_list
@@ -92,19 +91,10 @@ class SailSystemSensorsStubCmd(GeneratorSettings):
         )
 
 
-class FiberOpticSensorsStubCmd(GeneratorSettings):
-    async def cli_cmd(self) -> None:
-        logger.info("Running fiber optic sensors stub...")
-        await _run_data_generator(
-            self, "fiber_optic_sensors_stub_generator", fiber_optic_sensors
-        )
-
-
 class SensorsStubCmd(GeneratorSettings):
     async def cli_cmd(self) -> None:
         messaging_modules: list[MessagingModule] = [
             sail_system_sensors,
-            fiber_optic_sensors,
         ]
 
         logger.info(
@@ -263,7 +253,6 @@ class ZeroLoads(BaseSettings, cli_kebab_case=True):
     generate_jwt: CliSubCommand[GenerateJWT]
     conditions_stub: CliSubCommand[ConditionsStubCmd]
     control: CliSubCommand[ControlCli]
-    fiber_optic_sensors_stub: CliSubCommand[FiberOpticSensorsStubCmd]
     sail_system_sensors_stub: CliSubCommand[SailSystemSensorsStubCmd]
     sensors_stub: CliSubCommand[SensorsStubCmd]
     export_seed: CliSubCommand[ExportSeedCmd]

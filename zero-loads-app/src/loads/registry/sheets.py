@@ -4,7 +4,7 @@ from dataclasses import dataclass
 
 import requests
 
-from loads.registry.registry import VARIABLES
+from loads.registry.registry import SENSOR_VARIABLES, VARIABLES
 from loads.util import camel_to_kebab
 from sailpack.max_loads import (
     THRESHOLD_COLUMNS,
@@ -126,7 +126,7 @@ def plc_reference_problems(max_loads_csv: str) -> list[str]:
             f"{variable.topic}/{variable.payload_key}",
         )
         for cells in cells_by_row
-        if (variable := VARIABLES.get(cells["variable"]))
+        if (variable := SENSOR_VARIABLES.get(cells["variable"]))
         and cells["plc_reference"] != NOT_FROM_THE_PLC
     ]
     unreferenced = [
