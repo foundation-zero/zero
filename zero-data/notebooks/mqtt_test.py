@@ -2,7 +2,7 @@ import argparse
 import asyncio
 import contextlib
 from argparse import Namespace
-from datetime import datetime
+from datetime import UTC, datetime
 from pathlib import Path
 
 import aiomqtt
@@ -30,13 +30,15 @@ async def producer(host: str, port: int) -> None:
                     await client.publish(TEST_TOPIC, payload=message_number, qos=2)
                     print(f"Published #{message_number}")
                     if disconnected_time is not None:
-                        print(f"Reconnected after {datetime.now() - disconnected_time}")
+                        print(
+                            f"Reconnected after {datetime.now(UTC) - disconnected_time}"
+                        )
                         disconnected_time = None
                     message_number += 1
 
                     await asyncio.sleep(1)
         except aiomqtt.MqttError:
-            disconnected_time = datetime.now()
+            disconnected_time = datetime.now(UTC)
             await asyncio.sleep(RECONNECT_INTERVAL)
 
 
@@ -53,7 +55,9 @@ async def consumer(host: str, port: int) -> None:
             async with client:
                 async for message in client.messages:
                     if disconnected_time is not None:
-                        print(f"Reconnected after {datetime.now() - disconnected_time}")
+                        print(
+                            f"Reconnected after {datetime.now(UTC) - disconnected_time}"
+                        )
                         disconnected_time = None
                     this_number = int(message.payload)
                     if message_number is None or message_number + 1 == this_number:
@@ -65,7 +69,7 @@ async def consumer(host: str, port: int) -> None:
                         )
                         message_number = this_number
         except aiomqtt.MqttError:
-            disconnected_time = datetime.now()
+            disconnected_time = datetime.now(UTC)
             await asyncio.sleep(RECONNECT_INTERVAL)
 
 
@@ -88,9 +92,13 @@ async def export_topics(host: str, port: int) -> None:
                     if message.topic not in topics:
                         topics[message.topic] = 0
                         (out_dir / Path(*directory)).mkdir(parents=True, exist_ok=True)
-                        with open(out_dir / Path(*directory) / file_name, "wb") as f:
-                            if type(message.payload) is bytes:
-                                f.write(message.payload)
+                        payload = (
+                            message.payload if type(message.payload) is bytes else b""
+                        )
+                        await asyncio.to_thread(
+                            (out_dir / Path(*directory) / file_name).write_bytes,
+                            payload,
+                        )
         except aiomqtt.MqttError as e:
             print(f"Disconnected ({e})")
             await asyncio.sleep(RECONNECT_INTERVAL)

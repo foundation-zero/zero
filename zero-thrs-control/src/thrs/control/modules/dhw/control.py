@@ -371,7 +371,7 @@ class TanksController:
             ),
             key=lambda tank: tank.temperature if tank.temperature is not None else 0,
             default=None,
-        )  # prioritize hottest tank for boosting #TODO this might not be want you want, as one tank might sit full for a long time (with the other two alternating)
+        )  # prioritize hottest tank for boosting # TODO: this might not be what you want, as one tank might sit full for a long time (with the other two alternating)
 
     def apply_boosting(self, source: BoostingSource | None) -> None:
         candidate = self._boost_candidates[source] if source is not None else None

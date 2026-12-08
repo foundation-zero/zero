@@ -25,6 +25,6 @@ def pytest_runtest_setup(item: pytest.Item):
         pytest.skip(f"skipping {item} because --run=unit was not specified")
 
 
-def pytest_configure(config: pytest.Config):
+def pytest_configure():
     os.environ["PG_HOST"] = "localhost"
     os.environ["MQTT_HOST"] = "localhost"

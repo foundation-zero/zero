@@ -38,9 +38,9 @@ mqtt_client2 = pytest.fixture(_mqtt_client)
 mqtt_client3 = pytest.fixture(_mqtt_client)
 
 
-async def expect_result(fn: Callable[[], object], result: object, timeout: float):
+async def expect_result(fn: Callable[[], object], result: object, within: float):
     try:
-        async with asyncio.timeout(timeout):
+        async with asyncio.timeout(within):
             while True:
                 if fn() == result:
                     return True

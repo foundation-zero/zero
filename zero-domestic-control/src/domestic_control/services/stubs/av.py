@@ -24,6 +24,10 @@ class AvPduStub:
         self._ports = dict.fromkeys(range(1, 11), False)
         self._pdu = pdu
 
+    @property
+    def pdu(self) -> str:
+        return self._pdu
+
     async def step(self) -> None:
         async with TaskGroup() as tg:
             tg.create_task(self.send_telemetry())
@@ -87,7 +91,7 @@ class AvStub:
                 raise ValueError(f"Unknown message {message.topic.value}")
 
     def _lookup_pdu(self, pdu: str) -> AvPduStub:
-        return next(stub for stub in self._pdus if stub._pdu == pdu)
+        return next(stub for stub in self._pdus if stub.pdu == pdu)
 
     def read_port(self, pdu: str, port: int) -> bool:
         return self._lookup_pdu(pdu).read_port(port)

@@ -41,9 +41,7 @@ mqtt_client2 = pytest.fixture(_mqtt_client)
 mqtt_client3 = pytest.fixture(_mqtt_client)
 
 
-async def test_control_receive(
-    settings: Settings, mqtt_client: MqttClient, mqtt_client2: MqttClient
-):
+async def test_control_receive(mqtt_client: MqttClient, mqtt_client2: MqttClient):
     """Test that the ControlSend messages reach ControlReceive"""
     control_send = ControlSend(mqtt_client)
     control_receive = ControlReceive(mqtt_client2)
@@ -185,12 +183,12 @@ def _pick_json(message: bytes, fields: list[str]) -> dict[str, Any]:
     return {key: value for key, value in data.items() if key in fields}
 
 
+@pytest.mark.usefixtures("mqtt_client3")
 async def test_multiple_mutations(
     settings: Settings,
     modbus_client: ModbusClient,
     mqtt_client: MqttClient,
     mqtt_client2: MqttClient,
-    mqtt_client3: MqttClient,
 ):
     """When multiple mutations are made simultaneously to Termodinamica, test if they are forwarded correctly and not overwritten."""
     stub = AcStub(settings.air_conditioning_host, settings.air_conditioning_port)

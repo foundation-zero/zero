@@ -686,10 +686,12 @@ def test_drop_keeps_a_table_that_still_receives_rows(
 def test_a_second_run_is_refused_while_one_holds_the_lock(
     tables: GreptimeQueries, greptime: Greptime
 ) -> None:
-    with lock(greptime):
-        with pytest.raises(MigrationFailedError, match="A run or drop holds the lock"):
-            with lock(greptime):
-                pass
+    with (
+        lock(greptime),
+        pytest.raises(MigrationFailedError, match="A run or drop holds the lock"),
+        lock(greptime),
+    ):
+        pass
 
     with lock(greptime):
         assert LOCK_TABLE in greptime.tables()
@@ -721,9 +723,11 @@ def test_drop_is_refused_while_a_run_holds_the_lock(
     spec_path.write_text(SPEC.model_dump_json())
     migrate(greptime)
 
-    with lock(greptime):
-        with pytest.raises(MigrationFailedError, match="A run or drop holds the lock"):
-            MigrateDropCmd(spec=spec_path, table=[OLD_GENERAL], execute=True).cli_cmd()
+    with (
+        lock(greptime),
+        pytest.raises(MigrationFailedError, match="A run or drop holds the lock"),
+    ):
+        MigrateDropCmd(spec=spec_path, table=[OLD_GENERAL], execute=True).cli_cmd()
     assert OLD_GENERAL in greptime.tables()
 
 

@@ -82,7 +82,7 @@ def _gather_envelope_for_type(nmea_type: str) -> dict[str, str]:
     names = [name for _, name, *_ in msg_type.fields]
     orig_name_by_env_key = (
         {name: name for name in names}
-        | {"nmea_time": name for name in names if name == "timestamp"}
+        | ({"nmea_time": "timestamp"} if "timestamp" in names else {})
         | {f"nmea_{name}": name for name in names if name in _NMEA_PREFIXED_FIELDS}
     )
 

@@ -8,11 +8,11 @@ Development helper for the services that read from Modbus gateways
 import logging
 from collections.abc import Sequence
 from dataclasses import dataclass
-from typing import Literal, cast, override
+from typing import ClassVar, Literal, cast, override
 
 from pydantic import BaseModel
 from textual.app import App, ComposeResult
-from textual.binding import Binding
+from textual.binding import Binding, BindingType
 from textual.screen import ModalScreen
 from textual.widgets import (
     DataTable,
@@ -148,7 +148,7 @@ class _ServerTab:
 class EditScreen(ModalScreen[str | None]):
     """Modal input for a single field value."""
 
-    BINDINGS = [
+    BINDINGS: ClassVar[list[BindingType]] = [
         Binding("escape", "dismiss(None)", "Cancel"),
     ]
 
@@ -188,7 +188,7 @@ class StubTui(App[None]):
     }
     """
 
-    BINDINGS = [
+    BINDINGS: ClassVar[list[BindingType]] = [
         Binding("q", "quit", "Quit"),
         Binding("/", "focus_filter", "Filter"),
     ]

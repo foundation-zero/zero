@@ -124,7 +124,7 @@ def run_vector(cases: list[dict[str, str]]) -> list[VectorEvent]:
             "-q",
             "-q",
         ]
-        output = subprocess.run(command, capture_output=True, text=True, check=True)
+        output = subprocess.run(command, capture_output=True, text=True, check=True)  # noqa: S603 - built here
     return [
         json.loads(line) for line in output.stdout.splitlines() if line.startswith("{")
     ]
