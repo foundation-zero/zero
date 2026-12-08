@@ -31,6 +31,9 @@ def new_client(hostname: str, **kwargs: Any) -> aiomqtt.Client:
     Call it inside the session, so every pass gets a new client and nothing
     queued during an outage is sent afterwards.
     """
+    if kwargs.get("clean_session") is False:
+        msg = "A persistent session would deliver messages queued during an outage"
+        raise ValueError(msg)
     kwargs.setdefault("keepalive", KEEPALIVE_SECONDS)
     return aiomqtt.Client(hostname, **kwargs)
 
@@ -76,7 +79,7 @@ class Reconnector:
         self._clock = clock
         self._exit_process = exit_process
         self._connected = False
-        self._backoff = _FIRST_BACKOFF_SECONDS
+        self._backoff = min(_FIRST_BACKOFF_SECONDS, self._backoff_cap)
         self._down_since: float | None = None
         self._refused_since: float | None = None
 
@@ -88,7 +91,7 @@ class Reconnector:
     def mark_connected(self) -> None:
         """Mark the session connected, once its clients are entered and subscribed."""
         self._connected = True
-        self._backoff = _FIRST_BACKOFF_SECONDS
+        self._backoff = min(_FIRST_BACKOFF_SECONDS, self._backoff_cap)
         self._refused_since = None
         if self._down_since is None:
             logger.info("MQTT connected")

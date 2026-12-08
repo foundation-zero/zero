@@ -27,7 +27,8 @@ await reconnector.run(session)
   backoff capped at 30 s; `mark_connected` resets the backoff. Other errors
   and cancellation propagate; `run` returns when the session returns.
 - Every pass builds new clients with `new_client`, which sets a 15 s
-  keepalive, so nothing queued during an outage is sent afterwards. A session
+  keepalive and refuses `clean_session=False`, so nothing queued during an
+  outage is sent afterwards. A session
   with several clients opens them all in one pass and reconnects them together.
 - A broker that keeps refusing the connection (a refused CONNACK, such as
   RabbitMQ's "not authorized" while it boots) for 90 s ends the process, with
