@@ -40,6 +40,9 @@ unnecessary-type-conversion = "error"
 untyped-import = "error"
 implicitly-defined-attribute = "error"
 missing-super-call = "error"
+unreachable = "error"
+unknown-return-type = "error"
+untyped-function-decorator = "error"
 
 [tool.pytest.ini_options]
 asyncio_default_fixture_loop_scope = "function"
