@@ -17,7 +17,8 @@ If you are an agent tasked with writing or modifying code, **read CODESTYLE.md f
 **[DESIGN.md](./DESIGN.md)** holds the design rules for zero-ui: tokens, components, layout and
 how data is shown. The Figma libraries are the source of truth; DESIGN.md translates them into code
 names, and [zero-ui/GAPS.md](./zero-ui/GAPS.md) lists where the code doesn't match Figma yet.
-[PRODUCT.md](./PRODUCT.md) says who uses the apps and where.
+[PRODUCT.md](./PRODUCT.md) says who uses the apps and where; [COPY.md](./COPY.md) says how their
+text is written.
 
 If you build or change UI in zero-ui, **read DESIGN.md first** and follow it. Break a rule only when
 explicitly asked, and say which one in your reply and PR.
@@ -33,13 +34,16 @@ holding a `SKILL.md` plus any scripts and references it needs:
 - [zero-thrs-control/docs/skills/thrs-control](./zero-thrs-control/docs/skills/thrs-control)
   — change a THRS control module: Control modes, controllers, Parameters,
   alarms and closed-loop tests.
+- [zero-ui/docs/skills/copywriting](./zero-ui/docs/skills/copywriting)
+  — write or audit the text users read in zero-ui (labels, states, tooltips,
+  errors) and keep the UI glossary; use whenever you add or change such text.
 - [docs/skills/comment-review](./docs/skills/comment-review)
   — review a service's comments one at a time and remove, reword or code away
   those that restate the code, prop up a workaround or have gone stale.
 
 A `SKILL.md` starts with a `description` saying when it applies. Read the ones
 that match your task before you start; commands in them are written to run from
-the service directory (`zero-thrs-control`), not from the repository root.
+the service directory (`zero-thrs-control`, `zero-ui`), not from the repository root.
 
 ## Agent skills
 

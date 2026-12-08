@@ -29,3 +29,4 @@ dist-ssr
 /playwright/.cache/
 /screenshots
 /coverage
+/.copy-review

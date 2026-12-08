@@ -1,7 +1,7 @@
 # Product: Zero UI
 
 > **Draft v1.** Enough context for agents building UI today. To be specified properly in a later
-> session. Visual rules are in [DESIGN.md](DESIGN.md); copywriting rules will get their own guide.
+> session. Visual rules are in [DESIGN.md](DESIGN.md); copywriting rules are in [COPY.md](COPY.md).
 
 ## What it is
 
