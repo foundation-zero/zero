@@ -20,6 +20,11 @@ export const thrappRoutes: RouteRecordRaw = {
   redirect: () => ({ path: "/thrs/mimics/dhw", query: {} }),
   children: [
     {
+      path: "thermal-flows",
+      name: "thrs/thermal-flows",
+      component: () => import("@/modules/thrapp/views/ThermalFlows.vue"),
+    },
+    {
       path: "mimics/:module",
       name: "thrs/mimics",
       component: () => import("@/modules/thrapp/views/Mimic.vue"),

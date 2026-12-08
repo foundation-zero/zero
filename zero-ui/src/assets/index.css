@@ -74,6 +74,17 @@
   --destructive-muted: var(--color-accent-d-400);
   --destructive-dull: var(--color-accent-d-300);
 
+  /* Roles of heat in the thermal flows page; Foundations group --thermalflows. */
+  --thermalflows-capture: var(--constructive-muted);
+  --thermalflows-generation: #c26a12;
+  --thermalflows-buffer: #6e52c2;
+  --thermalflows-buffer-foreground: #5b3fb0;
+  --thermalflows-conversion: #12857d;
+  --thermalflows-use: #1e86c2;
+  --thermalflows-loss: var(--destructive-muted);
+  --thermalflows-unmeasured: var(--color-neutral-grey-500);
+  --thermalflows-unmeasured-hatch: var(--color-neutral-grey-300);
+
   --primary: var(--color-neutral-1000);
   --primary-foreground: oklch(0.985 0 0);
 
@@ -350,6 +361,12 @@ h6 {
   --destructive-muted: var(--color-accent-d-700);
   --destructive-dull: var(--color-accent-d-900);
 
+  --thermalflows-generation: #e08a2e;
+  --thermalflows-buffer: #8b6fd6;
+  --thermalflows-buffer-foreground: #c9b8ff;
+  --thermalflows-conversion: #22a39a;
+  --thermalflows-use: #3fa7e0;
+
   --input: var(--background);
   --input-border: var(--border);
   --input-foreground: var(--foreground);
@@ -522,6 +539,16 @@ h6 {
   /* SECTION: state colours */
 
   --color-dull: var(--dull);
+
+  --color-thermalflows-capture: var(--thermalflows-capture);
+  --color-thermalflows-generation: var(--thermalflows-generation);
+  --color-thermalflows-buffer: var(--thermalflows-buffer);
+  --color-thermalflows-buffer-foreground: var(--thermalflows-buffer-foreground);
+  --color-thermalflows-conversion: var(--thermalflows-conversion);
+  --color-thermalflows-use: var(--thermalflows-use);
+  --color-thermalflows-loss: var(--thermalflows-loss);
+  --color-thermalflows-unmeasured: var(--thermalflows-unmeasured);
+  --color-thermalflows-unmeasured-hatch: var(--thermalflows-unmeasured-hatch);
 
   --color-attention: var(--attention);
   --color-attention-muted: var(--attention-muted);

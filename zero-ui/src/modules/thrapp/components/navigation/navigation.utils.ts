@@ -17,7 +17,7 @@ export const useThrappNavigation = () => {
     MAIN_TABS.map(({ name, label, views }) => ({
       name,
       label,
-      to: { name, params: { module: moduleWithView(views) } },
+      to: views ? { name, params: { module: moduleWithView(views) } } : { name },
       active: route.name === name,
     })),
   );

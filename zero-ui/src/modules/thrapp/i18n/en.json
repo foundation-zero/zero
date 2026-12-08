@@ -377,6 +377,166 @@
       "documentation": {
         "title": "Documentation",
         "empty": "No documentation for this module yet."
+      },
+      "thermalFlows": {
+        "views": {
+          "asset": "Asset based",
+          "module": "Module based",
+          "label": "View"
+        },
+        "timeRanges": {
+          "live": "Live",
+          "today": "Today",
+          "day": "24 h",
+          "week": "7 d",
+          "label": "Time range"
+        },
+        "data": "Data",
+        "scenarios": {
+          "lastWeek": "Last 7 days (real)",
+          "sailing": "Sailing (est.)",
+          "sunnyAnchor": "Sunny at anchor (est.)",
+          "coldShore": "Cold, cloudy, shore power (est.)"
+        },
+        "prototypeNote": "Prototype: the data source is a fixed set of configurations. Last 7 days is a snapshot of Greptime averages with data rules D1–D5 applied.",
+        "kW": "{value} kW",
+        "kWe": "{value} kWe",
+        "kWh": "{value} / {capacity} kWh",
+        "percent": "{value} %",
+        "cop": {
+          "title": "Heat system COP",
+          "formula": "{heat} kW heat ÷ {electricity} kWe",
+          "delivered": "Delivered COP",
+          "deliveredFormula": "{use} kW used ÷ {electricity} kWe",
+          "info": "COP is all heat into the system divided by all electrical input it takes: pumps, fans and the elements. Each asset's COP is its heat divided by its own electrical input; shared pumps are split by heat share. Delivered COP only counts heat that reaches a use. The system COP is weighted by electricity over the active assets."
+        },
+        "generation": {
+          "title": "1 · Heat generation",
+          "heat": "heat",
+          "electricity": "electricity",
+          "cop": "COP",
+          "others": "{count} more",
+          "idle": "{count} idle assets"
+        },
+        "buffer": {
+          "title": "2 · Heat buffer",
+          "info": "Heat stored in the heat battery and the water tanks. Heat capacity is estimated from temperatures.",
+          "pcm": "Heat battery",
+          "dhw": "Water tanks",
+          "heat": "Heat",
+          "waterLevel": "Water level"
+        },
+        "consumption": {
+          "title": "3 · Heat consumption"
+        },
+        "balance": {
+          "chip": "Balance within {value} %",
+          "info": "Heat in and heat out should be equal: {heatIn} kW comes in, {fromStorage} kW comes out of storage and {stored} kW is stored; {heatOut} kW goes out. The gap is the grey Unmeasured node ({unmeasured} kW), from missing sensors, sensor inaccuracy and piping losses.",
+          "scale": "Under 5 % is reliable, 5–15 % read with care, over 15 % unreliable."
+        },
+        "sankey": {
+          "title": "Heat flows",
+          "label": "Heat flows from capture and generation through the buffers to use and loss",
+          "stored": "+{value} kW",
+          "fromStorage": "−{value} kW",
+          "cop": "COP {value}",
+          "assets": "{count} assets"
+        },
+        "roles": {
+          "capture": "Capture",
+          "generation": "Generation",
+          "buffer": "Buffer",
+          "conversion": "Conversion",
+          "use": "Use",
+          "loss": "Loss",
+          "unmeasured": "Unmeasured",
+          "stored": "Stored"
+        },
+        "nodes": {
+          "pvt": "PVT panels",
+          "dc": "DC converters",
+          "thrusters": "Thrusters",
+          "drives": "Propulsion drives",
+          "shorePower": "Shore power converter",
+          "hvac": "HVAC heat recovery",
+          "heatPump": "Heat pump",
+          "pcmElements": "PCM electric elements",
+          "pcm": "Heat battery",
+          "dhw": "Water tanks",
+          "adsorption": "Adsorption chiller",
+          "cooling": "Cooling delivered",
+          "freshWater": "Fresh water heating",
+          "hotWater": "Domestic hot water",
+          "loss": "Loss to sea",
+          "unmeasured": "Unmeasured",
+          "otherCapture": "Other capture",
+          "otherGeneration": "Other generation"
+        },
+        "modules": {
+          "pvt": "PVT",
+          "dc": "DC",
+          "thrusters": "Thrusters",
+          "drives": "Drives",
+          "drives-shorepower": "Shore power",
+          "dhw": "DHW",
+          "pcm": "PCM",
+          "adsorption": "Adsorption"
+        },
+        "segments": {
+          "fromStorage": "From storage",
+          "use": "Use",
+          "stored": "Stored",
+          "loss": "Loss",
+          "unmeasured": "Unmeasured",
+          "lossVia": "Via {asset}"
+        },
+        "explore": {
+          "title": "Heat in & out",
+          "flows": {
+            "in": "Heat in",
+            "out": "Heat out",
+            "both": "In & out"
+          },
+          "forms": {
+            "both": "Sunburst + treemap",
+            "sunburst": "Sunburst",
+            "treemap": "Treemap"
+          },
+          "heatIn": "Heat in",
+          "heatOut": "Heat out",
+          "clear": "Clear selection",
+          "tip": "{value} · {share} % of {side}",
+          "label": "Select a segment to highlight its flows in the Sankey"
+        },
+        "ratio": "{value} / {capacity}",
+        "unit": {
+          "kW": "kW",
+          "kWh": "kWh"
+        },
+        "wasteHeat": {
+          "title": "Waste heat",
+          "info": "Waste heat captured from assets that would otherwise lose it. Share: captured waste heat ÷ the heat footprint (capture + generation + loss). Recovered: waste heat kept ÷ the waste heat the capture assets give off.",
+          "share": "Share",
+          "recovered": "Recovered",
+          "toSea": "{value} kW to sea"
+        },
+        "timeline": {
+          "title": "Timeline",
+          "heatIn": "Heat in",
+          "delivered": "Delivered",
+          "now": "Now"
+        },
+        "details": {
+          "active": "Active",
+          "idle": "Idle",
+          "close": "Close",
+          "heat": "Heat",
+          "electricity": "Electrical input",
+          "stored": "Stored",
+          "from": "From",
+          "to": "To",
+          "openMimic": "Open {module} mimic"
+        }
       }
     },
     "dialogs": {
@@ -976,7 +1136,8 @@
         "documentation": "Documentation",
         "menu": "Menu",
         "openMenu": "Open menu",
-        "closeMenu": "Close menu"
+        "closeMenu": "Close menu",
+        "thermalFlows": "Thermal flows"
       },
       "controlState": {
         "automaticControl": "Automatic control",
