@@ -4,6 +4,7 @@ import asyncio
 from collections.abc import Callable
 
 HEALTH_PORT = 8080
+READ_TIMEOUT_SECONDS = 5
 
 _NO_CONTENT = b"HTTP/1.1 204 No Content\r\nConnection: close\r\n\r\n"
 _UNAVAILABLE = b"HTTP/1.1 503 Service Unavailable\r\nContent-Length: 0\r\nConnection: close\r\n\r\n"
@@ -19,16 +20,19 @@ async def start_health_server(
         reader: asyncio.StreamReader, writer: asyncio.StreamWriter
     ) -> None:
         try:
-            request_line = await reader.readline()
-            # Read the headers, so closing the socket doesn't reset the connection.
-            while (await reader.readline()).strip():
-                pass
+            async with asyncio.timeout(READ_TIMEOUT_SECONDS):
+                request_line = await reader.readline()
+                # Read the headers, so closing the socket doesn't reset the connection.
+                while (await reader.readline()).strip():
+                    pass
             match request_line.split()[:2]:
                 case [b"GET", b"/health"]:
                     writer.write(_NO_CONTENT if is_ready() else _UNAVAILABLE)
                 case _:
                     writer.write(_NOT_FOUND)
             await writer.drain()
+        except TimeoutError:
+            pass
         finally:
             writer.close()
 
