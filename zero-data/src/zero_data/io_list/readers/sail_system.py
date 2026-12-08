@@ -16,8 +16,8 @@ from pathlib import Path
 
 from polars import DataFrame
 
-from ..base import ReaderBase
-from ..types import IOResult, IOTopic, IOValue
+from zero_data.io_list.base import ReaderBase
+from zero_data.io_list.types import IOResult, IOTopic, IOValue
 
 logger = logging.getLogger(__name__)
 

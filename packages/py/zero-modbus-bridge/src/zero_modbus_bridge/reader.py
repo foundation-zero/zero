@@ -1,8 +1,8 @@
 """Modbus reader: yields model instances from annotated topics."""
 
 import logging
-from collections.abc import Sequence
-from typing import Any, Iterator
+from collections.abc import Iterator, Sequence
+from typing import Any
 
 from pydantic import BaseModel
 from pyModbusTCP.client import ModbusClient

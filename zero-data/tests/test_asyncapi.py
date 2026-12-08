@@ -354,7 +354,7 @@ def test_fields_whose_graphql_names_collide_are_both_left_out(
         ],
     )
 
-    assert [field for field in served_fields(topic)] == ["Pressure", "Temperature"]
+    assert list(served_fields(topic)) == ["Pressure", "Temperature"]
     assert "Tank_Level_Sensor, Tank_level_sensor" in caplog.text
 
 

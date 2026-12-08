@@ -88,7 +88,7 @@ _CORPUS: list[_NmeaSpec] = [
 class AtpxNmeaGenerator(BaseGenerator):
     def __init__(
         self,
-        interval: int | float,
+        interval: float,
         mqtt_config: MQTTConfig,
         corpus: list[_NmeaSpec] = _CORPUS,
     ) -> None:

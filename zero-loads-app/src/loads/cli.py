@@ -124,7 +124,7 @@ class SeedPaths(BaseSettings, cli_kebab_case=True):
     )
 
 
-def _download_consistent_sheet() -> "LoadsSheet":
+def _download_consistent_sheet() -> LoadsSheet:
     from loads.registry.sheets import LoadsSheet, consistency_problems
 
     sheet = LoadsSheet.download()
@@ -138,10 +138,10 @@ def _download_consistent_sheet() -> "LoadsSheet":
 
 def _export_seed(
     paths: SeedPaths,
-    sheet: "LoadsSheet",
+    sheet: LoadsSheet,
     seed_output: Path,
     target_threshold_conflicts_output: Path,
-) -> "SeedExport":
+) -> SeedExport:
     from sailpack.export_seed import export_seed_sql
 
     return export_seed_sql(
@@ -182,7 +182,7 @@ class ExportSeedCmd(SeedPaths):
             )
 
 
-def _stale_seed_files(paths: SeedPaths, sheet: "LoadsSheet") -> list[Path]:
+def _stale_seed_files(paths: SeedPaths, sheet: LoadsSheet) -> list[Path]:
     with tempfile.TemporaryDirectory() as temp_dir:
         temp_path = Path(temp_dir)
         generated_seed = temp_path / paths.seed_output.name

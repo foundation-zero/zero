@@ -1,6 +1,7 @@
+from collections.abc import Callable
 from dataclasses import dataclass
 from operator import attrgetter
-from typing import Callable, cast
+from typing import cast
 
 from pydantic.fields import FieldInfo
 
@@ -87,7 +88,7 @@ def _lookup_variable_definition_by_id(
     variable_definitions: list[VariableDefinition], id: str
 ) -> VariableDefinition:
     try:
-        return next((vd for vd in variable_definitions if vd.id == id))
+        return next(vd for vd in variable_definitions if vd.id == id)
     except StopIteration:
         raise ValueError(f"No variable definition found for id: {id}")
 

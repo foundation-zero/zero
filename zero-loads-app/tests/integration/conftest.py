@@ -40,19 +40,21 @@ def clear_mutating_tables(
     password: str | None,
     autocommit: bool,
 ):
-    with connect(
-        host=host,
-        port=port,
-        user=user,
-        dbname=dbname,
-        password=password,
-        autocommit=autocommit,
-    ) as conn:
-        with conn.cursor() as cursor:
-            cursor.execute("DELETE FROM loads.thresholds")
-            cursor.execute("DELETE FROM loads.reference_values")
-            cursor.execute("DELETE FROM loads.load_case_mappings")
-            cursor.execute("DELETE FROM loads.load_cases")
+    with (
+        connect(
+            host=host,
+            port=port,
+            user=user,
+            dbname=dbname,
+            password=password,
+            autocommit=autocommit,
+        ) as conn,
+        conn.cursor() as cursor,
+    ):
+        cursor.execute("DELETE FROM loads.thresholds")
+        cursor.execute("DELETE FROM loads.reference_values")
+        cursor.execute("DELETE FROM loads.load_case_mappings")
+        cursor.execute("DELETE FROM loads.load_cases")
 
 
 class ExistingDatabaseRef:
@@ -431,8 +433,10 @@ async def async_client(
     if api_dependencies.sessionmanager._engine is not None:
         await api_dependencies.sessionmanager.close()
 
-    async with LifespanManager(app) as manager:
-        async with AsyncClient(
+    async with (
+        LifespanManager(app) as manager,
+        AsyncClient(
             transport=ASGITransport(app=manager.app), base_url="http://test"
-        ) as client:
-            yield client
+        ) as client,
+    ):
+        yield client

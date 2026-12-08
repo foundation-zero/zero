@@ -210,7 +210,7 @@ class StubTui(App[None]):
         yield Footer()
 
     def on_mount(self) -> None:
-        for index, tab in enumerate(self._tabs):
+        for index, _tab in enumerate(self._tabs):
             table = self._table(index)
             table.cursor_type = "row"
             table.add_columns("Unit", "Topic", "Name", "Reg", "Type", "Value", "Unit")

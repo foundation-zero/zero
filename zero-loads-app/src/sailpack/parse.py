@@ -23,7 +23,7 @@ def parse_directory(input_source: Path) -> pl.DataFrame:
 
 
 def parse_sailpack(file_path: Path) -> pl.DataFrame:
-    with open(file_path, "r", encoding="latin-1", errors="ignore") as f:
+    with open(file_path, encoding="latin-1", errors="ignore") as f:
         soup = BeautifulSoup(f, "html.parser")
 
     calc_id = (
@@ -65,22 +65,12 @@ def extract_notes(soup: BeautifulSoup) -> pl.DataFrame:
 
         if "TWS/TWA" in text:
             result.update(
-                {
-                    k: v
-                    for k, v in (
-                        part.split(":", 1) for part in text.split(" - ") if ":" in part
-                    )
-                }
+                dict(part.split(":", 1) for part in text.split(" - ") if ":" in part)
             )
 
         if "BS" in text:
             result.update(
-                {
-                    k: v
-                    for k, v in (
-                        part.split(":", 1) for part in text.split(" - ") if ":" in part
-                    )
-                }
+                dict(part.split(":", 1) for part in text.split(" - ") if ":" in part)
             )
 
     return pl.DataFrame(result).with_columns(pl.lit("NOTES").alias("table_description"))
@@ -98,15 +88,14 @@ def expand_header(header: list[Tag]) -> list[str]:
 def merge_headers(headers: list[list[str]]) -> list[str]:
     if not headers:
         return []
-    elif len(headers) == 1:
+    if len(headers) == 1:
         return headers[0]
-    elif len(headers) == 2:
+    if len(headers) == 2:
         return [
             f"{second} - {first}" if first else second
-            for first, second in zip(headers[0], headers[1])
+            for first, second in zip(headers[0], headers[1], strict=False)
         ]
-    else:
-        raise ValueError(f"More than two head rows found: {headers}")
+    raise ValueError(f"More than two head rows found: {headers}")
 
 
 def parse_tables(file_path: Path, soup: BeautifulSoup) -> list[pl.DataFrame]:

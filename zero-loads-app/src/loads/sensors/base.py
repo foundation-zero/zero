@@ -1,15 +1,14 @@
+from collections.abc import Callable
 from functools import reduce
-from typing import Any, Callable, ClassVar, Self, cast, get_type_hints
+from typing import Any, ClassVar, Self, cast, get_type_hints
 
-import generator.gen as gen
 from annotated_types import Ge, Le
-from generator import Generator, GeneratorConfig, create_generator
+from generator import Generator, GeneratorConfig, create_generator, gen
 from generator.base import JSONGenerator
 from pydantic import AliasGenerator, BaseModel, ConfigDict
 
 from loads.sensors.units import ScalingMeta, VariableMeta
-
-from ..util import camel_to_title, hyphenize, snake_to_title
+from loads.util import camel_to_title, hyphenize, snake_to_title
 
 
 class LoadsModel(BaseModel):
@@ -33,11 +32,9 @@ class LoadsModel(BaseModel):
     def make_generator(cls) -> Generator[str]:
         return JSONGenerator(
             {
-                str(
-                    field_info.validation_alias
-                    if field_info.validation_alias
-                    else field
-                ): cls._create_generator(field_info.annotation, field_info.metadata)
+                str(field_info.validation_alias or field): cls._create_generator(
+                    field_info.annotation, field_info.metadata
+                )
                 for field, field_info in cls.model_fields.items()
             },
         )
@@ -66,13 +63,12 @@ class LoadsModel(BaseModel):
             gt = inverse_conversion(maximum) if maximum else 100
         else:
             type = gen.validate_type(cls._type_name(base_type))
-            lt = minimum if minimum else 0
-            gt = maximum if maximum else 100
+            lt = minimum or 0
+            gt = maximum or 100
 
         if type in ("int", "float"):
             return create_generator(type, lt=lt, gt=gt)
-        else:
-            return create_generator(type)
+        return create_generator(type)
 
     @staticmethod
     def extract_minimum(meta: list[Any]) -> float | None:
@@ -100,8 +96,7 @@ class LoadsModel(BaseModel):
                 lambda a, b: a.override(b),
                 [base, *variable_metas],
             )
-        else:
-            return base
+        return base
 
     @classmethod
     def class_display_name(cls) -> str:

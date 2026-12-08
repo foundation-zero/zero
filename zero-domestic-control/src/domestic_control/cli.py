@@ -32,7 +32,7 @@ class GenerateJWT(Settings):
 
     async def cli_cmd(self) -> None:
         SUPPORTED_ROLES = {"user", "admin"}
-        unique_roles = set(["user"] + self.roles)
+        unique_roles = {"user", *self.roles}
         roles = list(unique_roles)
 
         if unsupported_roles := (unique_roles - SUPPORTED_ROLES):

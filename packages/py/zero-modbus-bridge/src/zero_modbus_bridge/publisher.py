@@ -86,7 +86,7 @@ class MappingPublisher:
 
     def __init__(
         self,
-        inner: "TopicPublisher",
+        inner: TopicPublisher,
         mapper: Any,
     ) -> None:
         self._inner = inner
@@ -163,7 +163,7 @@ class ParametrizedPublisherSpecification(MQTTPublisherSpecification):
 
     def __init__(
         self,
-        _outer_config: "MQTTBrokerConfig",
+        _outer_config: MQTTBrokerConfig,
         specification_config: MQTTPublisherSpecificationConfig,
         wildcard_topic: str,
     ) -> None:
@@ -173,7 +173,7 @@ class ParametrizedPublisherSpecification(MQTTPublisherSpecification):
         self._wildcard_topic = wildcard_topic
 
     @override
-    def get_schema(self) -> "dict[str, PublisherSpec]":
+    def get_schema(self) -> dict[str, PublisherSpec]:
         schema = super().get_schema()
         for publisher_spec in schema.values():
             if (
@@ -205,7 +205,7 @@ class ParametrizedMQTTPublisher(MQTTPublisher):
     def __init__(
         self,
         *,
-        broker_config: "MQTTBrokerConfig",
+        broker_config: MQTTBrokerConfig,
         template: str,
         parameters: dict[str, dict[str, Any]],
         qos: QoS = QoS.AT_LEAST_ONCE,
@@ -265,7 +265,7 @@ class ParametrizedMQTTPublisher(MQTTPublisher):
         retain: bool = False,
         description: str | None = None,
         schema: type[BaseModel] | None = None,
-    ) -> "ParametrizedMQTTPublisher":
+    ) -> ParametrizedMQTTPublisher:
         """Build the publisher and register it on ``broker``."""
         publisher = cls(
             broker_config=cast("MQTTBrokerConfig", broker.config),

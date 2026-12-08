@@ -143,6 +143,8 @@ def test_sailpack_mapping_problems_report_a_missing_purchase_column():
     )
 
     assert sailpack_mapping_problems(mapping_csv) == [
-        "SailPack mapping: Column not found in the SailPack mapping: "
-        "Purchase (sailpack : function)"
+        (
+            "SailPack mapping: Column not found in the SailPack mapping: "
+            "Purchase (sailpack : function)"
+        )
     ]

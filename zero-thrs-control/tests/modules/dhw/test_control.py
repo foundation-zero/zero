@@ -137,9 +137,8 @@ def test_boosting_transitions(
 
     sensor_values, *_ = runner.run(150)
 
-    assert isinstance(control, DhwControl) and isinstance(
-        control._tanks_controller, TanksController
-    )
+    assert isinstance(control, DhwControl)
+    assert isinstance(control._tanks_controller, TanksController)
     assert control._tanks_controller.boosting
     assert control.mode.is_boosting_high_temperature
     assert isinstance(sensor_values, DhwSensorValues)

@@ -216,7 +216,7 @@ def read_modbus_topics() -> list[ModbusTopic[Any]]:
         "MODBUS_BRIDGES_PATH",
         str(Path(__file__).parent / "../../modbus_bridges.json"),
     )
-    with open(json_path, "r", encoding="utf-8") as f:
+    with open(json_path, encoding="utf-8") as f:
         raw = json.load(f)
 
     return [_parse_topic(t, unit["unit_id"]) for unit in raw for t in unit["topics"]]

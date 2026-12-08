@@ -24,12 +24,12 @@ class AcDataBank(DataBank):
         srv_info: ModbusServer.ServerInfo,
     ) -> None:
         logging.debug(f"Stub: adress: {address}, from: {from_value}, to: {to_value}")
-        if address >= TEMPERATURE_SETPOINT_START_ADDRESS.start and address < (
-            TEMPERATURE_SETPOINT_START_ADDRESS.start + 100
-        ):
-            self.set_holding_registers(address - 100, [to_value])
-        elif address >= HUMIDITY_SETPOINT_START_ADDRESS.start and address < (
-            HUMIDITY_SETPOINT_START_ADDRESS.start + 100
+        if (
+            address >= TEMPERATURE_SETPOINT_START_ADDRESS.start
+            and address < (TEMPERATURE_SETPOINT_START_ADDRESS.start + 100)
+        ) or (
+            address >= HUMIDITY_SETPOINT_START_ADDRESS.start
+            and address < (HUMIDITY_SETPOINT_START_ADDRESS.start + 100)
         ):
             self.set_holding_registers(address - 100, [to_value])
         return super().on_holding_registers_change(

@@ -7,8 +7,8 @@ from .registry import ALARMS, VARIABLES, AlarmDefinition, VariableDefinition
 
 __all__ = [
     "ALARMS",
-    "AlarmDefinition",
     "VARIABLES",
+    "AlarmDefinition",
     "MessagingModule",
     "VariableDefinition",
     "fiber_optic_sensors",

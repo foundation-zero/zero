@@ -1,5 +1,6 @@
+from collections.abc import Callable
 from dataclasses import dataclass
-from typing import Annotated, Callable, Literal, TypeAlias
+from typing import Annotated, Literal, TypeAlias
 
 from loads.util import hyphenize
 
@@ -28,7 +29,7 @@ class VariableMeta:
     def is_alarm(self) -> bool:
         return self.type == "alarm"
 
-    def override(self, other: "VariableMeta") -> "VariableMeta":
+    def override(self, other: VariableMeta) -> VariableMeta:
         return VariableMeta(
             unit=other.unit or self.unit,
             name=other.name or self.name,
