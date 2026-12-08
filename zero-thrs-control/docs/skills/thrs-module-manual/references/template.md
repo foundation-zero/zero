@@ -224,6 +224,9 @@ Rules:
   Never a method name or a lambda. Mermaid does not wrap it, so break it yourself
   with `<br/>` — only between phrases, at "and" / "or" or after a comma, never
   inside one. Lines of up to about 60 characters are fine.
+- A parameter name in a bullet or label, like every parameter name in the
+  manual, links to that parameter on the Controls page; write it exactly as the
+  parameter is named, or the link finds nothing.
 - **Both directions get their own arrow and their own condition.**
 - **Start marker** `[*] -->` on the state the module starts in, so the eye finds
   the starting point.

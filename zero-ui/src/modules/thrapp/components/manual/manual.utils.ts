@@ -49,20 +49,69 @@ export const outlineManual = (root: HTMLElement): Array<ManualSection> =>
     return { id: heading.id, title };
   });
 
-export const parameterAnchor = (name: string) => `parameter-${name}`;
+/** The control's name for a parameter the manual names as the Python does: `tank1_enabled` is `tank1Enabled`. */
+export const parameterField = (name: string) =>
+  name.replace(/_([a-z0-9])/g, (_, next: string) => next.toUpperCase());
 
-/** Links every mention of a parameter to its row in the tuning tables. */
-export const linkParameters = (root: HTMLElement) => {
-  const rows = root.querySelectorAll<HTMLElement>("table.parameters td:first-child > code");
-  const names = new Set([...rows].map((code) => code.textContent!.trim()));
-  rows.forEach((code) => (code.id = parameterAnchor(code.textContent!.trim())));
+/** The parameters a manual documents: the names in the first column of its tuning tables. */
+export const manualParameters = (root: ParentNode) =>
+  [...root.querySelectorAll("table.parameters td:first-child > code")].map((code) =>
+    code.textContent!.trim(),
+  );
+
+/**
+ * Links every mention of a parameter, in the text and in the tuning tables, to
+ * `href(field)`. A parameter is a name listed in the first column of a tuning table.
+ */
+export const linkParameters = (root: HTMLElement, href: (field: string) => string) => {
+  const names = new Set(manualParameters(root));
 
   root.querySelectorAll<HTMLElement>("code").forEach((code) => {
     const name = code.textContent!.trim();
-    if (!names.has(name) || code.id || code.closest("a")) return;
+    if (!names.has(name) || code.closest("a")) return;
     const link = document.createElement("a");
-    link.href = `#${parameterAnchor(name)}`;
+    link.href = href(parameterField(name));
     code.replaceWith(link);
     link.append(code);
   });
+};
+
+// Every Controls page's source, read only when a manual is checked.
+const CONTROLS_SOURCES = import.meta.glob<string>("../../parameters/modules/*/**/*.vue", {
+  query: "?raw",
+  import: "default",
+});
+// A field is named in a Controls page as a string: getField(…, "pvt", "warmupTemperature").
+const QUOTED_NAME = /["'`]([a-z][A-Za-z0-9]*)["'`]/g;
+
+/** The fields a module's Controls page shows, or undefined when the module has none. */
+export const controlsFields = async (module: string) => {
+  const loads = Object.entries(CONTROLS_SOURCES)
+    .filter(([path]) => path.includes(`/parameters/modules/${module}/`))
+    .map(([, load]) => load());
+  if (loads.length === 0) return undefined;
+  const sources = await Promise.all(loads);
+  return new Set(
+    sources.flatMap((source) => [...source.matchAll(QUOTED_NAME)].map(([, name]) => name)),
+  );
+};
+
+/**
+ * The manual's parameters its module's Controls page has no row for, whose links
+ * would select nothing, each as a problem to fix. Empty when there is none.
+ */
+export const checkManual = async (html: string, module: string): Promise<Array<string>> => {
+  const fragment = document.createElement("template");
+  fragment.innerHTML = html;
+  const root = fragment.content;
+
+  const fields = await controlsFields(module);
+  const unlinked = fields
+    ? manualParameters(root).filter((name) => !fields.has(parameterField(name)))
+    : [];
+  return [...new Set(unlinked)].map(
+    (name) =>
+      `${name} has no row on the ${module} Controls page, so its link would select nothing. ` +
+      "Check the name against the control, or add the parameter to the Controls page.",
+  );
 };

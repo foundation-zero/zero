@@ -1,10 +1,12 @@
 import { MODE_COLORS, ModeBadgeMode } from "@/modules/thrapp/mimics/components/mode-badge";
 import { describe, expect, it } from "vitest";
 import {
+  checkManual,
   linkParameters,
   loadManual,
   outlineManual,
   paintModes,
+  parameterField,
   readManualStamp,
   withDiagram,
 } from "./manual.utils";
@@ -95,8 +97,16 @@ describe("outlineManual", () => {
   });
 });
 
+describe("parameterField", () => {
+  it.each([
+    ["warmup_temperature", "warmupTemperature"],
+    ["tank1_enabled", "tank1Enabled"],
+    ["main_fwd_minimum_pump_dutypoint", "mainFwdMinimumPumpDutypoint"],
+  ])("names %s %s", (name, field) => expect(parameterField(name)).toBe(field));
+});
+
 describe("linkParameters", () => {
-  it("links each mention of a parameter to its row in the tuning table", () => {
+  it("links each mention of a parameter, its own row included, to the given address", () => {
     const root = document.createElement("article");
     root.innerHTML = `
       <p>Holds <code>warmup_temperature</code>, not <code>unknown_thing</code>.</p>
@@ -104,12 +114,43 @@ describe("linkParameters", () => {
         <td><code>warmup_temperature</code></td><td>55 °C</td><td>Below <code>warmup_temperature</code>.</td>
       </tr></tbody></table>`;
 
-    linkParameters(root);
+    linkParameters(root, (field) => `/thrs/control/pvt?parameter=${field}`);
 
-    const row = root.querySelector("td > code")!;
-    expect(row.id).toBe("parameter-warmup_temperature");
-    expect(row.closest("a")).toBeNull();
     const links = [...root.querySelectorAll("a")].map((link) => link.getAttribute("href"));
-    expect(links).toEqual(["#parameter-warmup_temperature", "#parameter-warmup_temperature"]);
+    expect(links).toEqual(Array(3).fill("/thrs/control/pvt?parameter=warmupTemperature"));
+    expect(root.querySelector("p")!.textContent).toContain("unknown_thing");
+  });
+});
+
+describe("checkManual", () => {
+  const table = (name: string) =>
+    `<table class="parameters"><tbody><tr><td><code>${name}</code></td></tr></tbody></table>`;
+
+  it("finds nothing wrong when every parameter has a row on the Controls page", async () => {
+    expect(await checkManual(table("warmup_temperature"), "pvt")).toEqual([]);
+  });
+
+  it("reports a parameter its Controls page has no row for", async () => {
+    const [problem] = await checkManual(table("warmup_temprature"), "pvt");
+    expect(problem).toContain("warmup_temprature has no row on the pvt Controls page");
+  });
+
+  it("does not check links for a module without a Controls page", async () => {
+    expect(await checkManual(table("anything_at_all"), "pvt-main")).toEqual([]);
+  });
+});
+
+// Every manual published to the Documentation tab links each parameter to its row
+// on the Controls page.
+const PUBLISHED = import.meta.glob<string>("../../documentation/*.html", {
+  query: "?raw",
+  import: "default",
+  eager: true,
+});
+
+describe.each(Object.entries(PUBLISHED))("published manual %s", (path, html) => {
+  it("links every parameter to the Controls page", async () => {
+    const module = path.slice(path.lastIndexOf("/") + 1, -".html".length);
+    expect(await checkManual(html, module)).toEqual([]);
   });
 });

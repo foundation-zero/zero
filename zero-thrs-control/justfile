@@ -121,6 +121,7 @@ manual_publish module: _chromium
     cp /tmp/thrs-manuals/{{ module }}.html {{ manuals }}/{{ module }}.html
     if [ -f /tmp/thrs-manuals/{{ module }}.svg ]; then cp /tmp/thrs-manuals/{{ module }}.svg {{ manuals }}/{{ module }}.svg; else rm -f {{ manuals }}/{{ module }}.svg; fi
     cd ../zero-ui && pnpm exec oxfmt src/modules/thrapp/documentation/{{ module }}.html
+    cd ../zero-ui && pnpm exec vitest run src/modules/thrapp/components/manual/manual.utils.spec.ts
     uv run python {{ manual_scripts }}/manual_render.py pdf /tmp/thrs-manuals/{{ module }}.html
 
 _chromium:

@@ -1,7 +1,8 @@
 @reference "@/assets/index.css";
 
-/* The manual as the Documentation page shows it. These rules only apply with the
-   `manual-app` class, so the printed manual keeps the styling in manual.css. */
+/* The manual as the design has it, on top of the base styling in manual.css.
+   ManualDocument always sets `manual-app`; the printed manual adds `printed`,
+   at the end of this file. */
 
 .manual.manual-app {
   @apply text-base/8;
@@ -83,7 +84,7 @@
 
 .manual.manual-app th,
 .manual.manual-app td {
-  @apply border-0 bg-dull px-3 py-2.5;
+  @apply border-0 bg-background px-3 py-2.5 dark:bg-dull;
 }
 
 .manual.manual-app th {
@@ -104,14 +105,6 @@
 
 .manual.manual-app table.parameters td:nth-child(2) {
   @apply font-medium;
-}
-
-.manual.manual-app table.parameters td {
-  @apply transition-colors duration-700;
-}
-
-.manual.manual-app table.parameters tr[data-highlighted] td:not([rowspan]) {
-  @apply bg-brand-dull/40 duration-150;
 }
 
 @media screen and (width < 48rem) {
@@ -140,4 +133,52 @@
 
 .manual.manual-app .constraints::before {
   @apply absolute top-4.5 left-4 size-5 bg-[url(./alert-line.svg)] bg-contain bg-no-repeat content-[""];
+}
+
+/* The printed manual, on A4, as the print view lays it out. The page is scaled
+   down as a whole, so it keeps the screen's proportions. The view sets `stamped`
+   to keep the version on the page, as the crew PDF has it in its page footer. */
+
+.manual.manual-app.printed {
+  @apply [zoom:0.75];
+}
+
+/* On paper a parameter name is not a link, so it is not underlined as one. */
+.manual.manual-app.printed code {
+  @apply no-underline;
+}
+
+.manual.manual-app.printed.stamped p.version {
+  @apply mt-8 block text-xs text-muted-foreground;
+}
+
+.manual.manual-app.printed h2:has(+ figure.diagram),
+.manual.manual-app.printed h2:has(+ p + figure.diagram) {
+  @apply break-after-avoid;
+}
+
+.manual.manual-app.printed figure.diagram,
+.manual.manual-app.printed .constraints {
+  @apply break-inside-avoid;
+}
+
+.manual.manual-app.printed table.parameters col.name {
+  @apply w-[38%];
+}
+
+.manual.manual-app.printed table.parameters col.default {
+  @apply w-[17%];
+}
+
+/* On paper the table grid is drawn with borders: the screen's grid is the table's
+   background showing between cells, which Chromium paints down to the foot of the
+   page where a table breaks. */
+
+.manual.manual-app.printed table {
+  @apply border-collapse rounded-none bg-transparent;
+}
+
+.manual.manual-app.printed th,
+.manual.manual-app.printed td {
+  @apply border border-border bg-transparent;
 }

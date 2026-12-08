@@ -408,6 +408,15 @@ just manual_publish <module>
 It writes `/tmp/thrs-manuals/<module>.pdf` from the manual and its SVG, printed
 plainly in black and white by `assets/print.css`; hand it over for the crew.
 
+Before printing, it runs zero-ui's published-manual test, which CI runs too:
+**every parameter links to the Controls page.** Each name in the tuning tables
+links to that parameter on its module's Controls page, which selects it. A name
+the page has no row for would link to nothing, and the test names it. Usually it
+is misspelled — fix it against the step-1 output, then render and publish again.
+If it is spelled right, the control has a parameter the Controls page does not
+show yet; tell the user rather than renaming it, since the page needs a new row.
+Do not hand over a manual that fails it.
+
 The tab picks up every file in that directory; nothing needs registering. The
 file name is the module tab it appears under (`dhw`, `pvt`, `pcm`, `thrusters`,
 `adsorption`, `dc`, `drives`, or a mimic key such as `pvt-main`). A module with
