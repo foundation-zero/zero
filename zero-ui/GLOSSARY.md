@@ -1,29 +1,30 @@
 # Zero UI
 
-The words users read in zero-ui: the apps, the Heat System's modules and devices, its modes and
-states, and the words for its data. Labels use these terms in Title Case (`copy-case` in
-[COPY.md](../COPY.md)); sentences use them in sentence case, except where an entry says otherwise.
-What a term means in the control domain is in
-[zero-thrs-control/GLOSSARY.md](../zero-thrs-control/GLOSSARY.md), linked rather than repeated.
+The words users read in zero-ui: the apps, the Heat system's modules and devices, its modes and
+states, and the words for its data. Every term is written in sentence case, on labels and in
+sentences alike (`copy-case` in [COPY.md](../COPY.md)), unless an entry says otherwise. What a term
+means in the control domain is in [zero-thrs-control/GLOSSARY.md](../zero-thrs-control/GLOSSARY.md),
+linked rather than repeated.
 
 When sources name one thing differently, the higher one wins: a *Decided* name, then the
-zero-thrs-control glossary for modes and states, then MQTT topic naming for a device's Type
-(see *Device names*), then the yard documents, then this glossary. The order and how to extend this file are in the
+zero-thrs-control glossary for modes and states, then MQTT topic naming for a device's type (see
+*Device names*), then the mimic legend, then the yard documents, then this glossary. The order and
+how to extend this file are in the
 [copywriting skill](docs/skills/copywriting/references/glossary.md).
 
 ## Language
 
 ### Apps
 
-**Heat System**:
+**Heat system**:
 The app (`thrapp`, route `/thrs`) and the ship's thermal installation it shows, controls and
 explains.
 _Decided_: replaces "Heat", "heat app" and "heat system app" (UI); chosen by the product owner,
 2026-12.
-_Avoid_: THRS, Heat app, Heat (on its own), thermal system
+_Avoid_: THRS, Heat app, Heat (on its own), Thermal system
 
-**Heat Simulator**:
-The app that runs the Heat System's modules in simulation (`thrsim`).
+**Heat simulator**:
+The app that runs the Heat system's modules in simulation (`thrsim`).
 _Decided_: replaces "THRSIM" and "THRSim" (UI); chosen by the product owner, 2026-12.
 _Avoid_: THRSIM, THRSim, Simulation app
 
@@ -33,7 +34,7 @@ _Source_: this glossary
 _Avoid_: Diagram, Schematic
 
 **Control**:
-A module's tab for its Automation Mode, Parameters and manual values.
+A module's tab for its Automation mode, parameters and manual values.
 _Source_: this glossary
 _Avoid_: Controls
 
@@ -44,39 +45,39 @@ _Source_: this glossary
 ### Modules and loops
 
 **Module**:
-One part of the Heat System with its own mimic, such as Domestic Hot Water or PCM.
+One part of the Heat system with its own mimic, such as Domestic hot water or PCM.
 _Source_: zero-thrs-control glossary
 _Avoid_: Circuit (for a module), Subsystem
 
-**Domestic Hot Water**:
+**Domestic hot water**:
 The module that fills and heats the hot water tanks. DHW on labels where space is short.
 _Source_: zero-thrs-control glossary (module `dhw`)
-_Avoid_: Fresh Water System (a different system, below)
+_Avoid_: Fresh water system (a different system, below)
 
 **PCM**:
 The module that stores heat in phase change material and gives it back.
 _Decided_: PCM is the module's name; chosen by the product owner, 2026-12.
-_Avoid_: Heat Storage
+_Avoid_: Heat storage
 
 **PVT**:
 The photovoltaic-thermal panels on the biminis, which make electricity and heat. Its parts are
-PVT Main Bimini and PVT Owners Bimini.
+PVT main bimini and PVT owners bimini.
 _Source_: zero-thrs-control glossary (module `pvt`)
-_Decided_: Main Bimini and Owners Bimini replace the yard's "FWD Bimini" and "AFT Bimini"
-(energy recovery diagram 9450001); chosen by the product owner, 2026-12.
-_Avoid_: Pvt, PVT Main (without Bimini), FWD Bimini, AFT Bimini
+_Decided_: main bimini and owners bimini, where the yard's energy recovery diagram (9450001)
+writes "FWD Bimini" and "AFT Bimini"; chosen by the product owner, 2026-12.
+_Avoid_: Pvt, PVT main (without bimini)
 
 **Thrusters**:
 The module that cools the AFT and FWD thrusters and recovers their heat.
 _Source_: zero-thrs-control glossary (module `thrusters`)
 
-**Drives and Shore Power**:
-The module that cools the propulsion drives and the shorepower converters and recovers their heat.
-Its part for the shorepower converters is ESIs.
+**Drives and shore power**:
+The module that cools the propulsion drives and the shore power converters and recovers their
+heat. Its part for the shore power converters is ESIs.
 _Source_: zero-thrs-control glossary (module `drives`)
-_Avoid_: Drives & Shore Power
+_Avoid_: Drives & shore power
 
-**DC Converters**:
+**DC converters**:
 The module that cools the DC-DC converters and the DC-AC inverters. Its parts are named by brand,
 as asset boxes are: Brightloops AFT, Brightloops FWD and µGrids.
 _Source_: zero-thrs-control glossary (module `dc`)
@@ -85,76 +86,76 @@ _Source_: zero-thrs-control glossary (module `dc`)
 The module around the adsorption chiller, which makes cooling from heat, and free cooling.
 _Source_: zero-thrs-control glossary (module `adsorption`)
 
-**High Temperature Loop**:
+**High temperature loop**:
 The loop that joins the PVT, Thrusters and PCM modules.
 _Source_: product owner, 2026-12
-_Avoid_: High Temp Loop, HT Loop
+_Avoid_: High temp loop, HT loop
 
-**Fresh Water System**:
+**Fresh water system**:
 The pipes, valves and consuming assets, such as sinks and showers, that the hot water goes to.
-Not the Domestic Hot Water module.
+Not the Domestic hot water module.
 _Source_: product owner, 2026-12
 
-**Exchange Circuit**:
+**Exchange circuit**:
 The module on the other side of a heat exchanger.
 _Source_: product owner, 2026-12
 
-**Connecting Circuit**:
+**Connecting circuit**:
 Another module, connected to this one by pipes.
 _Source_: product owner, 2026-12
 
-**Support Components**:
+**Support components**:
 The expansion tanks and expansion valves that keep a circuit's pressure.
 _Source_: product owner, 2026-12
 
 ### Modes and states
 
-**Automation Mode**:
-Per module, whether the Heat System sends what its automatic control computes or the manual
+**Automation mode**:
+Per module, whether the Heat system sends what its automatic control computes or the manual
 values: Automatic or Manual. See *Automation mode* in the zero-thrs-control glossary.
 _Source_: zero-thrs-control glossary
-_Avoid_: Automated Control, Auto Control, Manual Control, Manual Mode, Control Mode
+_Avoid_: Automated control, Auto control, Manual control, Manual mode, Control mode
 
-**AMCS Mode**:
-Per module, which mode the AMCS is in: AMCS Local, AMCS Manual, AMCS Auto or Advisory Mode. Always
-written with "AMCS" in front, so it is never read as the Automation Mode.
+**AMCS mode**:
+Per module, which mode the AMCS is in: AMCS local, AMCS manual, AMCS auto or Advisory mode. Always
+written with "AMCS" in front, so it is never read as the Automation mode.
 _Source_: zero-thrs-control glossary
 _Avoid_: Manual, Auto (on their own)
 
-**Advisory Mode**:
-The one AMCS Mode in which the AMCS follows the Heat System. When the AMCS leaves it, the state is
-"Advisory Mode Off".
+**Advisory mode**:
+The one AMCS mode in which the AMCS follows the Heat system. When the AMCS leaves it, the state is
+"Advisory mode off".
 _Source_: zero-thrs-control glossary
-_Avoid_: External Mode, Advisory Off, Advisory Mode Disabled
+_Avoid_: External mode, Advisory off, Advisory mode disabled
 
-**Control Mode**:
+**Control mode**:
 The state a module's automatic control is in, such as Filling or Boosting; shown in the
-sub-navigation's Mode column. The Manual Automation Mode, or any AMCS Mode other than Advisory
-Mode, overrides it.
+sub-navigation's Mode column. The manual Automation mode, or any AMCS mode other than Advisory
+mode, overrides it.
 _Source_: zero-thrs-control glossary; product owner, 2026-12
-_Avoid_: AMCS Mode, Automation Mode
+_Avoid_: AMCS mode, Automation mode
 
-**Filling / Not Filling**, **Boosting / Not Boosting**:
-A Domestic Hot Water tank's Control Modes. Paired states are written alike.
+**Filling / Not filling**, **Boosting / Not boosting**:
+A Domestic hot water tank's Control modes. Paired states are written alike.
 _Source_: zero-thrs-control glossary (manual skill vocabulary)
 
-**High Temperature Boosting**:
-Heating a tank further from the High Temperature Loop. HT Boosting on labels where space is short.
+**High temperature boosting**:
+Heating a tank further from the High temperature loop. HT boosting on labels where space is short.
 _Source_: zero-thrs-control glossary
 _Avoid_: Boosting HT
 
-**Low Temperature Boosting**:
-An optional way to preheat tanks from a low temperature source. Not built yet. LT Boosting on
+**Low temperature boosting**:
+An optional way to preheat tanks from a low temperature source. Not built yet. LT boosting on
 labels where space is short.
 _Source_: product owner, 2026-12
 _Avoid_: Boosting LT
 
-**Needs Fill / Needs Boost / Standby / In Use / On Temperature / Disabled**:
-A Domestic Hot Water tank's states, in the control's own words.
+**Needs fill / Needs boost / Standby / In use / On temperature / Disabled**:
+A Domestic hot water tank's states, in the control's own words.
 _Source_: zero-thrs-control glossary (manual skill vocabulary)
 
-**Warm-Up**:
-A Control Mode. Written as the dictionary writes it; the code keeps `Warmup`.
+**Warm-up**:
+A Control mode. Written as the dictionary writes it; the code keeps `Warmup`.
 _Source_: this glossary
 _Avoid_: Warmup
 
@@ -162,99 +163,94 @@ _Avoid_: Warmup
 
 Every device carries up to six names, each used in its own place:
 
-| Name | Comes from | Shown | DC-DC converter | Propulsion drive | DC-AC inverter | Shorepower converter |
+| Name | Comes from | Shown | DC-DC converter | Propulsion drive | DC-AC inverter | Shore power converter |
 |---|---|---|---|---|---|---|
 | Yard tag, AMCS tag, MQTT topic | the code | as tags | | | | |
-| **Type** | the MQTT topic | as the title of its info dialog | DC-DC Converter | Propulsion Drive | DC-AC Inverter | Shorepower Converter |
+| **Type** | the MQTT topic and the mimic legend | as the title of its info dialog | DC-DC converter | Propulsion drive | DC-AC inverter | Shore power converter |
 | **Brand** | the supplier | in the mimic's asset boxes | Brightloop | Aradex | µGrid | ESI |
 | **Instance** | the brand plus an addition | for one asset | Brightloop AFT | Aradex | µGrid AFT | ESI 1A |
 
-A Type is written in Title Case; a Brand keeps the supplier's own spelling (`µGrid`, never `uGrid`
-or `U-Grid`); an Instance adds position or number in the glossary's words (AFT, FWD, 1A).
+A type is written in sentence case; a brand keeps the supplier's own spelling (`µGrid`, never
+`uGrid` or `U-Grid`); an instance adds position or number in the glossary's words (AFT, FWD, 1A).
 _Source_: product owner, 2026-12 (naming example)
 
 ### Devices
 
-**DC-DC Converter**:
+The names below are the mimic legend's.
+
+**DC-DC converter**:
 Type of a converter from one DC voltage to another. Brand Brightloop; instances such as
 Brightloop AFT.
 _Source_: MQTT topic naming (`dc-dc-converter`)
-_Avoid_: DC/DC Converter
+_Avoid_: DC/DC converter
 
-**DC-AC Inverter**:
+**DC-AC inverter**:
 Type of the two inverters between the DC and AC grids, AFT (05-11-u101) and FWD (05-12-u101).
 Brand µGrid; instances µGrid AFT and µGrid FWD.
 _Source_: MQTT topic naming (`inverter`); product owner, 2026-12
-_Avoid_: DC/AC Converter, DC/AC Inverter, Inverter (on its own as a type)
+_Avoid_: DC/AC converter, DC/AC inverter, Inverter (on its own as a type)
 
-**Shorepower Converter**:
+**Shore power converter**:
 Type of a converter that takes shore power on board. Brand ESI; instances such as ESI 1A.
-_Source_: product owner, 2026-12 (naming example); MQTT topic naming (`shore-converter`)
-_Avoid_: Shore Converter, Shore Power Converter
+_Source_: mimic legend; MQTT topic naming (`shore-converter`)
+_Avoid_: Shore converter, Shorepower converter
 
-**Propulsion Drive**:
+**Propulsion drive**:
 Type of the drives that power the propulsion. Brand Aradex.
-_Source_: product owner, 2026-12 (naming example)
+_Source_: mimic legend; product owner, 2026-12 (naming example)
 
-The names below are the mimic legend's, in Title Case. The legend's name wins over the yard
-documents, which call several of these devices otherwise (listed under _Avoid_).
-
-**Switch Valve** and **3-Way Switch Valve**:
+**Switch valve** and **3-way switch valve**:
 Two kinds of valve: a switch valve opens or closes (Open, Transient, Closed); a 3-way switch valve
 sends the flow one way or the other (A–AB, B–AB).
-_Decided_: the legend's names; chosen by the product owner, 2026-12.
-_Avoid_: 2 Way Valve, 3 Way Valve (yard documents)
+_Source_: mimic legend
 
-**3-Way Mix Valve**:
-A valve that mixes two flows to a set ratio. Every mix valve on board is 3-way.
-_Decided_: the legend's name; chosen by the product owner, 2026-12.
-_Avoid_: Mix Valve (on its own), Mixing Valve (yard documents)
+**Mix valve** and **3-way mix valve**:
+Two kinds of valve that mix flows to a set ratio: the standard mix valve and the 3-way mix valve.
+_Source_: mimic legend; product owner, 2026-12
 
-**Flow Control Valve**:
+**Flow control valve**:
 A valve whose position sets a flow.
 _Source_: mimic legend
-_Avoid_: Flow-Control Valve
+_Avoid_: Flow-control valve
 
-**Manual Switch Valve**, **Manual 3-Way Valve**, **Manual Flow Valve**, **Manual Flow Control Valve**, **Manual Pump**:
-Hand-operated devices. "Manual" in a device's name always means hand-operated, never the Manual
-Automation Mode.
+**Manual switch valve**, **Manual 3-way valve**, **Manual flow valve**, **Manual flow control valve**, **Manual pump**:
+Hand-operated devices. "Manual" in a device's name always means hand-operated, never the manual
+Automation mode.
 _Source_: mimic legend
-_Avoid_: Ball Valve (yard documents)
 
-**Check Valve**:
+**Check valve**:
 A valve that lets the flow pass one way only.
-_Decided_: the legend's name; chosen by the product owner, 2026-12.
-_Avoid_: Non Return Valve (yard documents), Checkvalve
+_Source_: mimic legend
+_Avoid_: Checkvalve
 
-**Expansion Tank** and **Expansion Valve**:
+**Expansion tank** and **Expansion valve**:
 Support components that keep a circuit's pressure.
-_Decided_: the legend's names; chosen by the product owner, 2026-12.
-_Avoid_: Expansion Vessel (yard documents)
+_Source_: mimic legend
 
-**Heat Exchanger** and **Pipe Heat Exchanger**:
+**Heat exchanger** and **Pipe heat exchanger**:
 Devices that pass heat from one circuit to another without mixing them.
 _Source_: mimic legend
 _Avoid_: HEX, Exchanger
 
 **Heatpump**:
 _Decided_: one word, as the yard's part list writes it; chosen by the product owner, 2026-12.
-_Avoid_: Heat Pump
+_Avoid_: Heat pump
 
-**Boiler Tank** and **Tank**:
-Boiler Tank is the Type, as the legend names the asset; each one is an Instance named Tank 1
+**Boiler tank** and **Tank**:
+Boiler tank is the type, as the legend names the asset; each one is an instance named Tank 1
 (AFT), Tank 2 (MID) or Tank 3 (FWD).
 _Source_: mimic legend; product owner, 2026-12
-_Avoid_: Boiler (on its own), Hotwater Tank, Buffer Tank (yard documents)
+_Avoid_: Boiler (on its own)
 
-**Asset Types** in the legend:
-Adsorption Chiller, DC Converters, HVAC, PCM Heat Battery, Propulsion Cooler, Propulsion Drive,
-PVT, Shore Power Converter, Thruster. The legend writes them as "Asset - <Type>".
+**Asset types** in the legend:
+Adsorption chiller, DC converters, HVAC, PCM heat battery, Propulsion cooler, Propulsion drive,
+PVT, Shore power converter, Thruster. The legend writes them as "Asset - <type>".
 _Source_: mimic legend
 
-**Pump**, **Air Trap Vessel**, **Pyranometer**, **Pressure Gauge**:
+**Pump**, **Air trap vessel**, **Pyranometer**, **Pressure gauge**:
 _Source_: mimic legend
 
-**Temperature Sensor**, **Flow Sensor**, **Pressure Sensor**, **Level Sensor**, **Level Switch**:
+**Temperature sensor**, **Flow sensor**, **Pressure sensor**, **Level sensor**, **Level switch**:
 _Source_: mimic legend
 
 ### Data
@@ -265,8 +261,8 @@ _Source_: zero-thrs-control glossary; product owner, 2026-12
 _Avoid_: Setting, Setpoint (for a parameter)
 
 **Target**:
-What a PID controller works towards. A PID controller applies a Parameter as its target, so
-"target" is used where the text is about the controller, "Parameter" where it is about what the
+What a PID controller works towards. A PID controller applies a parameter as its target, so
+"target" is used where the text is about the controller, "parameter" where it is about what the
 user sets.
 _Source_: zero-thrs-control glossary
 
@@ -280,17 +276,17 @@ The measured value, beside a setpoint or a target.
 _Source_: this glossary
 _Avoid_: Measurement, Measure
 
-**Duty Point**:
+**Duty point**:
 _Source_: this glossary
 _Avoid_: Dutypoint
 
-**Heat Flow**:
+**Heat flow**:
 _Source_: this glossary
 _Avoid_: Heatflow
 
-**Supply Temperature** / **Return Temperature**:
+**Supply temperature** / **Return temperature**:
 _Source_: this glossary
-_Avoid_: Incoming Temperature, Outgoing Temperature
+_Avoid_: Incoming temperature, Outgoing temperature
 
 **AFT / FWD**:
 Capitals on labels, as marine convention writes them; "aft" and "forward" in sentences.
@@ -311,10 +307,10 @@ Labels keep these; an explanation writes the term out the first time it uses one
 
 | Abbreviation | Written out |
 |---|---|
-| AMCS | Alarm, Monitoring and Control System |
-| DHW | Domestic Hot Water |
+| AMCS | Alarm, monitoring and control system |
+| DHW | Domestic hot water |
 | GEA | General Engineers Alarm |
-| HT / MT / LT | High / Medium / Low Temperature |
+| HT / MT / LT | High / medium / low temperature |
 | HVAC | Heating, ventilation and air conditioning |
 | PCM | Phase change material |
 | PID | Proportional–integral–derivative (controller) |
