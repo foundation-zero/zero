@@ -275,7 +275,7 @@ def raise_taskgroup_exception[**P, R](
         try:
             return await func(*args, **kwargs)
         except* Exception as egroup:
-            raise egroup.exceptions[0]
+            raise egroup.exceptions[0] from egroup
 
     return wrapper
 
@@ -293,7 +293,7 @@ class Mutation:
             strawberry.argument(description="desired temperature in degrees Celsius"),
         ],
     ) -> MutationResponse:
-        info.context.ac.validate_room_ids([str(id) for id in ids])
+        info.context.ac.validate_room_ids([str(room_id) for room_id in ids])
 
         async with TaskGroup() as tg:
             for room_id in ids:
@@ -322,7 +322,7 @@ class Mutation:
             ),
         ],
     ) -> MutationResponse:
-        info.context.ac.validate_room_ids([str(id) for id in ids])
+        info.context.ac.validate_room_ids([str(room_id) for room_id in ids])
         async with TaskGroup() as tg:
             for room_id in ids:
                 tg.create_task(
@@ -347,7 +347,7 @@ class Mutation:
             strawberry.argument(description="desired CO2 level in ppm"),
         ],
     ) -> MutationResponse:
-        info.context.ventilation.validate_room_ids([str(id) for id in ids])
+        info.context.ventilation.validate_room_ids([str(room_id) for room_id in ids])
         async with TaskGroup() as tg:
             for room_id in ids:
                 tg.create_task(
@@ -372,7 +372,7 @@ class Mutation:
             strawberry.argument(description="desired brightness as ratio 0..1"),
         ],
     ) -> MutationResponse:
-        info.context.hass.validate_blind_group_ids([str(id) for id in ids])
+        info.context.hass.validate_blind_group_ids([str(blind_id) for blind_id in ids])
         async with TaskGroup() as tg:
             for blind_id in ids:
                 tg.create_task(
@@ -398,7 +398,9 @@ class Mutation:
         ids: list[strawberry.ID] | None,
     ) -> MutationResponse:
         if ids is not None:
-            info.context.hass.validate_lighting_group_ids([str(id) for id in ids])
+            info.context.hass.validate_lighting_group_ids(
+                [str(group_id) for group_id in ids]
+            )
             async with TaskGroup() as tg:
                 for lighting_group_id in ids:
                     tg.create_task(
@@ -427,7 +429,7 @@ class Mutation:
     async def set_amplifiers(
         self, ids: list[strawberry.ID], info: strawberry.Info[MyContext], on: bool
     ) -> MutationResponse:
-        info.context.av.validate_room_ids([str(id) for id in ids])
+        info.context.av.validate_room_ids([str(room_id) for room_id in ids])
         async with TaskGroup() as tg:
             for room_id in ids:
                 tg.create_task(info.context.av.set_amplifier(room_id, on=on))

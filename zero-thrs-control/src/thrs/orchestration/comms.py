@@ -572,7 +572,7 @@ class MqttConnector:
 
     def _register_listener[T](self, receiver: MqttReceiveMapping[T]) -> None:
         if self._started:
-            raise Exception("Can't register listeners after start")
+            raise RuntimeError("Can't register listeners after start")
 
         self._listeners.append(receiver)
 
@@ -590,7 +590,7 @@ class MqttConnector:
             if message.payload != b"":
                 for mapping in listeners_by_topic.get(message.topic.value, []):
                     if not isinstance(message.payload, str | bytes):
-                        raise ValueError(
+                        raise TypeError(
                             f"Expected string or bytes, got {type(message.payload)}"
                         )
                     try:

@@ -48,7 +48,6 @@ class GreptimeLog(SQLModel, ABC):
             )
 
             results = (await session.exec(statement)).all()  # pyrefly: ignore[no-matching-overload]
-            print(results)
             return {
                 room_id: list(rows)
                 for room_id, rows in groupby(

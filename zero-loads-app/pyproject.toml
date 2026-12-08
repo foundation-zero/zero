@@ -134,14 +134,11 @@ ignore = [
   "EM",      # Exception messages are written in the raise
   "TRY003",  # Exception messages are written in the raise
   "S104",    # Binds all interfaces inside its container
+  "TRY400",  # Expected failures log one line, without a traceback
   "S608",    # TODO: fix me: SQL built with f-strings, move to bound parameters
   "PLR09",   # TODO: fix me: long signatures and functions, need parameter objects or splitting
   "C90",     # TODO: fix me: complex functions, need splitting
-  "A001",    # Fixed in a follow-up PR
-  "A002",    # Fixed in a follow-up PR
   "ARG001",  # Fixed in a follow-up PR
-  "B904",    # Fixed in a follow-up PR
-  "BLE001",  # Fixed in a follow-up PR
   "DTZ011",  # Fixed in a follow-up PR
   "FBT001",  # Fixed in a follow-up PR
   "FBT003",  # Fixed in a follow-up PR
@@ -153,11 +150,6 @@ ignore = [
   "S603",    # Fixed in a follow-up PR
   "SIM102",  # Fixed in a follow-up PR
   "SLF001",  # Fixed in a follow-up PR
-  "T201",    # Fixed in a follow-up PR
-  "TRY002",  # Fixed in a follow-up PR
-  "TRY004",  # Fixed in a follow-up PR
-  "TRY300",  # Fixed in a follow-up PR
-  "TRY400",  # Fixed in a follow-up PR
 ]
 
 [tool.ruff.lint.per-file-ignores]
@@ -174,6 +166,7 @@ ignore = [
   "UP037",   # strawberry evaluates annotations when it declares the type
 ]
 "src/loads/cli.py" = [
+  "T201",    # The CLI prints its output
   "PLC0415", # Commands import the cheat sheet and sailpack code, whose dependencies are dev-only, when run
 ]
 

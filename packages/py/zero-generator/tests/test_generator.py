@@ -72,10 +72,11 @@ def test_create_generator():
         "choice": gen.choice(options=["a", "b"]),
     }
 
-    for type, generator in test.items():
-        if type == "choice":
+    for generator_type, generator in test.items():
+        if generator_type == "choice":
             assert isinstance(
-                create_generator(type, options=["a", "b"]), generator.__class__
+                create_generator(generator_type, options=["a", "b"]),
+                generator.__class__,
             )
         else:
-            assert create_generator(type).__class__ == generator.__class__
+            assert create_generator(generator_type).__class__ == generator.__class__
