@@ -1,4 +1,5 @@
 import asyncio
+import logging
 from collections.abc import AsyncGenerator, Awaitable, Callable
 from contextlib import asynccontextmanager
 from unittest.mock import AsyncMock, MagicMock
@@ -93,3 +94,20 @@ async def test_session_data_collection_drops_messages_between_sessions():
     await data.send(Amplifier(id="office", on=True))
 
     client.publish.assert_awaited_once()
+
+
+async def test_session_data_collection_warns_once_per_outage(
+    caplog: pytest.LogCaptureFixture,
+):
+    data = SessionDataCollection()
+
+    async def outage() -> list[int]:
+        caplog.clear()
+        for _ in range(3):
+            await data.send(Amplifier(id="office", on=True))
+        return [record.levelno for record in caplog.records]
+
+    assert await outage() == [logging.WARNING, logging.DEBUG, logging.DEBUG]
+    data.client = AsyncMock()
+    data.client = None
+    assert await outage() == [logging.WARNING, logging.DEBUG, logging.DEBUG]
