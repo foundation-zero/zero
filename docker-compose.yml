@@ -384,8 +384,8 @@ services:
   thrs-control-thrusters: &thrs_control
     pull_policy: never
     build:
-      context: ./zero-thrs-control
-      dockerfile: Dockerfile
+      context: .
+      dockerfile: zero-thrs-control/Dockerfile
       target: control
       cache_from:
         - type=registry,ref=europe-west1-docker.pkg.dev/common-449414/buildcache/zero-thrs-control:main
