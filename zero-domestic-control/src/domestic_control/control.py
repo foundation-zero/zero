@@ -1,9 +1,11 @@
+import asyncio
 import logging
 from asyncio import TaskGroup
 from collections.abc import AsyncGenerator, Coroutine
 from contextlib import asynccontextmanager
 
 from aiomqtt import Client as MqttClient
+from aiomqtt import MqttError
 from homeassistant_api import WebsocketClient as HassClient
 from pyModbusTCP.client import ModbusClient
 from sqlalchemy.ext.asyncio import create_async_engine
@@ -27,11 +29,13 @@ class SessionDataCollection:
     """Publishes data messages over the data client of the current MQTT session.
 
     Between sessions there is no client and messages are not published, so
-    nothing queued during an outage is sent afterwards.
+    nothing queued during an outage is sent afterwards. A failed publish ends
+    the session through ``failure``, since callers send outside the session.
     """
 
     def __init__(self) -> None:
         self._client: MqttClient | None = None
+        self._failure: asyncio.Future[None] | None = None
         self._dropped = False
 
     @property
@@ -41,7 +45,15 @@ class SessionDataCollection:
     @client.setter
     def client(self, client: MqttClient | None) -> None:
         self._client = client
+        self._failure = (
+            None if client is None else asyncio.get_running_loop().create_future()
+        )
         self._dropped = False
+
+    async def failure(self) -> None:
+        """Wait for a publish of the current session to fail, and raise its error."""
+        if self._failure is not None:
+            await self._failure
 
     async def send(self, message: SinkMessage) -> None:
         if self._client is None:
@@ -50,7 +62,14 @@ class SessionDataCollection:
             log(f"MQTT is down, not publishing {type(message).__name__}")
             self._dropped = True
             return
-        await send_message(self._client, message)
+        failure = self._failure
+        try:
+            await send_message(self._client, message)
+        except MqttError as error:
+            if failure is None or failure is not self._failure:
+                return  # the session already ended
+            self.client = None
+            failure.set_exception(error)
 
 
 class Control:
@@ -121,6 +140,7 @@ class Control:
             self.reconnector.mark_connected()
             try:
                 async with unwrap_mqtt_errors(), TaskGroup() as tg:
+                    tg.create_task(self._data.failure())
                     for run in runs:
                         tg.create_task(run)
             finally:

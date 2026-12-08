@@ -2,6 +2,7 @@ import asyncio
 import logging
 from collections.abc import AsyncGenerator, Awaitable, Callable
 from contextlib import asynccontextmanager
+from typing import cast
 from unittest.mock import AsyncMock, MagicMock
 
 import pytest
@@ -111,3 +112,43 @@ async def test_session_data_collection_warns_once_per_outage(
     data.client = AsyncMock()
     data.client = None
     assert await outage() == [logging.WARNING, logging.DEBUG, logging.DEBUG]
+
+
+async def test_session_ends_when_a_data_publish_fails(
+    control: Control, clients: list[AsyncMock], mocker: MockerFixture
+):
+    started = asyncio.Event()
+
+    async def run() -> None:
+        started.set()
+        await asyncio.Event().wait()
+
+    _patch_controls(mocker, run)
+    # The fixture patched HassControl; the sink it got is what Home Assistant sends to.
+    _, sink = cast("MagicMock", control_module.HassControl).call_args.args
+    session = asyncio.create_task(control.session())
+    await started.wait()
+
+    data_client = clients[3]
+    data_client.publish.side_effect = MqttError("Disconnected")
+    # Home Assistant sends from its own tasks, outside the session.
+    await asyncio.create_task(sink.send(Amplifier(id="office", on=True)))
+
+    with pytest.raises(MqttError):
+        await session
+
+
+async def test_session_data_collection_drops_messages_after_a_failed_publish():
+    data = SessionDataCollection()
+    client = AsyncMock()
+    client.publish.side_effect = MqttError("Disconnected")
+    data.client = client
+    failure = asyncio.create_task(data.failure())
+    await asyncio.sleep(0)
+
+    await data.send(Amplifier(id="office", on=True))
+    await data.send(Amplifier(id="office", on=True))
+
+    client.publish.assert_awaited_once()
+    with pytest.raises(MqttError):
+        await failure
