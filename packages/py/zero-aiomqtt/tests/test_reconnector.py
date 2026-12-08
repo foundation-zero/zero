@@ -266,9 +266,16 @@ async def test_new_client_defaults_keepalive_to_15_s():
     assert new_client("broker")._keepalive == KEEPALIVE_SECONDS
 
 
-async def test_new_client_rejects_a_persistent_session():
+@pytest.mark.parametrize("option", ["clean_session", "clean_start"])
+async def test_new_client_rejects_a_persistent_session(option: str):
     with pytest.raises(ValueError, match="persistent session"):
-        new_client("broker", clean_session=False)
+        new_client("broker", **{option: False})
+
+
+@pytest.mark.parametrize("cap", [0, -1])
+def test_rejects_a_backoff_cap_that_is_not_positive(cap: float):
+    with pytest.raises(ValueError, match="backoff_cap must be positive"):
+        Reconnector(backoff_cap=cap)
 
 
 async def test_backoff_never_exceeds_a_cap_below_one_second():
