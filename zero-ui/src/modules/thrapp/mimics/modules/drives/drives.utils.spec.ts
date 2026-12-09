@@ -21,7 +21,10 @@ const setFlow = (field: string, flow: number) => set(field, { flow: stamp(flow) 
 
 const DRIVE_FIELDS = ["Aft1", "Aft2", "Fwd1", "Fwd2"];
 
-/** The switch valves as the THRS controller sets them on shore power or under propulsion. */
+/**
+ * The switch valves as the THRS controller sets them on shore power or under propulsion, with the
+ * water their flow sensors then measure; on shore power the return also passes the DHW exchanger.
+ */
 const setMode = (mode: "shorepower" | "propulsion") => {
   const onShorepower = mode === "shorepower" ? 1 : 0;
   setValve("drivesSwitchShorepowerSupply", onShorepower);
@@ -31,6 +34,7 @@ const setMode = (mode: "shorepower" | "propulsion") => {
     setValve(`drivesSwitchPropdrive${drive}`, 1 - onShorepower);
     setFlow(`drivesFlowPropdrive${drive}`, (1 - onShorepower) * 30);
   }
+  setFlow("drivesFlowRecovery", onShorepower * 20);
 };
 
 const shownStretches = (flows: ReturnType<typeof useDrivesFlows>) =>
@@ -41,8 +45,6 @@ const shownStretches = (flows: ReturnType<typeof useDrivesFlows>) =>
 describe("useDrivesFlows", () => {
   beforeEach(() => {
     Object.keys(values).forEach((field) => delete values[field]);
-    setValve("drivesFlowcontrolPropdriveAft", 0.5);
-    setValve("drivesFlowcontrolPropdriveFwd", 0.5);
     setValve("drivesMixExchanger", 1);
     setValve("drivesMixRecovery", 1);
     set("drivesPump1", { on: stamp(true), dutypoint: stamp(0.5) });
@@ -71,6 +73,7 @@ describe("useDrivesFlows", () => {
 
   it("runs the supply through the prop drives under propulsion", () => {
     setMode("propulsion");
+    setFlow("drivesFlowRecovery", 25);
 
     expect(shownStretches(useDrivesFlows())).toEqual([
       "flowing",
@@ -88,9 +91,10 @@ describe("useDrivesFlows", () => {
     ]);
   });
 
-  it("leaves out a side's drives while its flow control valve is closed", () => {
+  it("leaves out a side's drives while their flow sensors read nothing", () => {
     setMode("propulsion");
-    setValve("drivesFlowcontrolPropdriveAft", 0);
+    setFlow("drivesFlowPropdriveAft1", 0);
+    setFlow("drivesFlowPropdriveAft2", 0);
     const flows = useDrivesFlows();
 
     expect(flows.aft.value).toBe(false);
@@ -99,14 +103,29 @@ describe("useDrivesFlows", () => {
     expect(flows.propulsion.value).toBe(true);
   });
 
-  it("leaves out a drive while its switch valve is closed", () => {
+  it("leaves out a drive while its flow sensor reads nothing", () => {
     setMode("propulsion");
-    setValve("drivesSwitchPropdriveFwd2", 0);
+    setFlow("drivesFlowPropdriveFwd2", 0);
     const flows = useDrivesFlows();
 
     expect(flows.fwd1.value).toBe(true);
     expect(flows.fwd2.value).toBe(false);
     expect(flows.fwd.value).toBe(true);
+  });
+
+  it("follows the flow sensors, not the valves, where a stretch has a sensor of its own", () => {
+    setMode("propulsion");
+    setValve("drivesSwitchShorepowerSupply", 1);
+    setValve("drivesSwitchShorepowerReturn", 1);
+    setFlow("drivesFlowShorepower", 0);
+    setFlow("drivesFlowPropdriveAft1", 0);
+    setFlow("drivesFlowRecovery", 0);
+    const flows = useDrivesFlows();
+
+    expect(flows.shorepower.value).toBe(false);
+    expect(flows.aft1.value).toBe(false);
+    expect(flows.aft2.value).toBe(true);
+    expect(flows.recovers.value).toBe(false);
   });
 
   it("splits the supply over the seawater exchanger and its bypass by 1046-01", () => {
@@ -121,6 +140,7 @@ describe("useDrivesFlows", () => {
   it("takes the return past the DHW exchanger when 1046-03 is on B", () => {
     setMode("shorepower");
     setValve("drivesMixRecovery", 0);
+    setFlow("drivesFlowRecovery", 0);
     const flows = useDrivesFlows();
 
     expect(flows.recovers.value).toBe(false);

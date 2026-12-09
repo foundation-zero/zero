@@ -180,7 +180,7 @@ const {
       class="stroke-flows-connecting"
       stroke-dasharray="2 2"
     >
-      <FlowPath :open="flowing && recovers">
+      <FlowPath :open="recovers">
         <path d="M1434.89 331.41L1469.07 331.41L1469.07 192.04" />
         <path d="M1389.18 331.41L1355 331.41L1355 192.04" />
       </FlowPath>
