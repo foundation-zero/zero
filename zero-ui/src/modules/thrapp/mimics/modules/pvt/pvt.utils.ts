@@ -6,14 +6,19 @@ import { getField, ModuleField } from "../../providers";
 
 /**
  * Which stretches of a PVT group carry water. The group circulates while any of its strings
- * carries flow; its mix valve takes the strings' supply from the PCM (A) and mixes their return
- * back into it (B).
+ * carries flow, and its mix valve mixes their return back into their supply (B). Its water only
+ * reaches the PCM while its recovery flow sensor measures it: the mix valve can be open on A while
+ * the PCM takes no water.
  */
-const usePvtGroupFlows = (strings: FlowField[], mix: ModuleField<SensorComponentType.Valve>) => {
+const usePvtGroupFlows = (
+  strings: FlowField[],
+  recovery: FlowField,
+  mix: ModuleField<SensorComponentType.Valve>,
+) => {
   const flowing = useFlowing(strings);
-  const pcmOpen = useValveOpen(mix, ValvePortName.A);
+  const recoveryFlowing = useFlowing([recovery]);
   const recirculationOpen = useValveOpen(mix, ValvePortName.B);
-  const recovers = computed(() => flowing.value && pcmOpen.value);
+  const recovers = computed(() => flowing.value && recoveryFlowing.value);
 
   return reactive({
     flowing,
@@ -29,7 +34,7 @@ const usePvtGroupFlows = (strings: FlowField[], mix: ModuleField<SensorComponent
   });
 };
 
-/** Which stretches of the PVT circuit carry water, from its strings' flows and its valves. */
+/** Which stretches of the PVT circuit carry water, from its flows and its valves. */
 export const usePvtFlows = () => {
   const fwd = usePvtGroupFlows(
     [
@@ -44,6 +49,7 @@ export const usePvtFlows = () => {
       getField(SensorComponentType.Flow, "pvt", "pvtFlowMainString12"),
       getField(SensorComponentType.Flow, "pvt", "pvtFlowMainString13"),
     ],
+    getField(SensorComponentType.Flow, "pvt", "pvtFlowMainFwdRecovery"),
     getField(SensorComponentType.Valve, "pvt", "pvtMixMainFwd"),
   );
   const aft = usePvtGroupFlows(
@@ -59,6 +65,7 @@ export const usePvtFlows = () => {
       getField(SensorComponentType.Flow, "pvt", "pvtFlowMainString6_1"),
       getField(SensorComponentType.Flow, "pvt", "pvtFlowMainString6_2"),
     ],
+    getField(SensorComponentType.Flow, "pvt", "pvtFlowMainAftRecovery"),
     getField(SensorComponentType.Valve, "pvt", "pvtMixMainAft"),
   );
   const owners = usePvtGroupFlows(
@@ -70,6 +77,7 @@ export const usePvtFlows = () => {
       getField(SensorComponentType.Flow, "pvt", "pvtFlowOwnersString5"),
       getField(SensorComponentType.Flow, "pvt", "pvtFlowOwnersString6"),
     ],
+    getField(SensorComponentType.Flow, "pvt", "pvtFlowOwnersRecovery"),
     getField(SensorComponentType.Valve, "pvt", "pvtMixOwners"),
   );
 

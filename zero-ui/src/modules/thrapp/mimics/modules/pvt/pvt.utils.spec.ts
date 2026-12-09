@@ -65,6 +65,7 @@ describe("usePvtFlows", () => {
 
   it("sends a recovering group's return to the PCM and takes its supply from the PCM", () => {
     setFlow("pvtFlowMainString1_1", 0.5);
+    setFlow("pvtFlowMainAftRecovery", 5);
     setValve("pvtMixMainAft", 1);
     const flows = usePvtFlows();
 
@@ -83,6 +84,7 @@ describe("usePvtFlows", () => {
 
   it("mixes part of a group's return back into its supply while the mix valve is part open", () => {
     setFlow("pvtFlowMainString7_1", 0.5);
+    setFlow("pvtFlowMainFwdRecovery", 1);
     const flows = usePvtFlows();
 
     expect(flows.fwd.recirculates).toBe(true);
@@ -90,23 +92,35 @@ describe("usePvtFlows", () => {
     expect(flows.fwd.returnColour).toBe("stroke-flows-use-medium");
   });
 
+  it("keeps a group's water from the PCM while its recovery flow reads nothing", () => {
+    setFlow("pvtFlowMainString3", 1.2);
+    setFlow("pvtFlowMainAftRecovery", 0);
+    setValve("pvtMixMainAft", 0.21);
+    const flows = usePvtFlows();
+
+    expect(flows.aft.recirculates).toBe(true);
+    expect(flows.aft.recovers).toBe(false);
+    expect(flows.aft.returnColour).toBe("stroke-flows-heat-low");
+    expect(shownStretches(flows)).toEqual(["flowing"]);
+  });
+
   it("only shows the risers of the groups that recover", () => {
     setFlow("pvtFlowMainString7_1", 0.5);
     setFlow("pvtFlowOwnersString1", 0.5);
-    setValve("pvtMixMainFwd", 1);
-    setValve("pvtMixOwners", 1);
+    setFlow("pvtFlowMainFwdRecovery", 5);
+    setFlow("pvtFlowOwnersRecovery", 5);
     const flows = usePvtFlows();
 
     expect(flows.aftOrOwnersRecover.value).toBe(true);
     expect(flows.fwdOrAftRecover.value).toBe(true);
 
-    setValve("pvtMixMainFwd", 0);
+    setFlow("pvtFlowMainFwdRecovery", 0);
     expect(flows.fwdOrAftRecover.value).toBe(false);
   });
 
   it("splits the supply from the PCM over the seawater exchanger and its bypass by 1047-02", () => {
     setFlow("pvtFlowMainString7_1", 0.5);
-    setValve("pvtMixMainFwd", 1);
+    setFlow("pvtFlowMainFwdRecovery", 5);
     setValve("pvtMixExchanger", 0.6);
     const flows = usePvtFlows();
 
