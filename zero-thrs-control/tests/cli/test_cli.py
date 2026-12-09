@@ -86,8 +86,10 @@ async def setup_lockstep(
     settings: Config,
     mqtt_client: Client,
 ) -> tuple[Runtime, ControllableLoop]:
-    """Test helper mirroring LockstepCmd.setup() from the CLI, returning its loop
-    too, to clear the previous status."""
+    """Test helper mirroring LockstepCmd.setup() from the CLI.
+
+    It returns its loop too, to clear the previous status.
+    """
     connector = MqttConnector(mqtt_client)
 
     if mode.simulation_description is None:

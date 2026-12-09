@@ -76,6 +76,7 @@ createMimicDataProvider({
   getParameter: getParameterValue,
   getControllerState,
   setParameter: async () => {},
+  setParameters: async () => {},
   setControlValue: async () => {},
   getComponentState: () =>
     useRandomizedState([

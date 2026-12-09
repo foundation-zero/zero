@@ -10,6 +10,9 @@ on:
       - zero-thrs-control/**
       - zero-data/**
       - zero-mqtt-graphql/**
+      - specs/fiber-optics.json
+      - specs/marpower.json
+      - specs/thrs-control.json
       - docker-compose.yml
       - hasura/**
   release:
@@ -26,12 +29,17 @@ on:
       - zero-thrs-control/**
       - zero-data/**
       - zero-mqtt-graphql/**
+      - specs/fiber-optics.json
+      - specs/marpower.json
+      - specs/thrs-control.json
       - docker-compose.yml
       - hasura/**
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.event_name == 'pull_request' && github.ref || github.run_id }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+permissions: {}
 
 jobs:
   test:
@@ -42,54 +50,58 @@ jobs:
 
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
 
       - uses: pnpm/setup@731dfb6463bbd11c11fd0ee11fe00ed0e36d48a1 # v3
+        # zizmor: ignore[cache-poisoning] only this test job uses the cache; the Cloudflare build turns it off.
         with:
           working-directory: zero-ui
           runtime: node@24
           cache: true
           cache-dependency-path: zero-ui/pnpm-lock.yaml
 
-      - name: Run ESLint
+      - name: Check formatting and run oxlint and ESLint
         working-directory: zero-ui
-        run: pnpm lint --max-warnings 0
+        run: pnpm lint
+
+      - name: Type-check the app, tests and scripts
+        working-directory: zero-ui
+        run: pnpm typecheck
+
+      - uses: extractions/setup-just@53165ef7e734c5c07cb06b3c8e7b647c5aa16db3 # v4
+        with:
+          just-version: "1.59.0"
+
+      - name: Check thrapp's generated files are up to date
+        working-directory: zero-ui
+        run: just check_generated
 
       - name: Run unit tests
         working-directory: zero-ui
         run: pnpm test:unit --coverage.reporter=text-summary --coverage.reporter=cobertura
 
       - name: Create .env file from secret in root for services
+        env:
+          DOTENV: ${{ secrets.ENV }}
         run: |
-          echo "${{ secrets.ENV }}" > .env
+          printf '%s\n' "$DOTENV" > .env
 
       - name: Create .env file from secret in Loads project
+        env:
+          DOTENV: ${{ secrets.ENV_LOADS_APP }}
         run: |
-          echo "${{ secrets.ENV_LOADS_APP }}" > .env
+          printf '%s\n' "$DOTENV" > .env
         working-directory: zero-loads-app
 
       - name: Create .env file from secret in THRS project
+        env:
+          DOTENV: ${{ secrets.ENV_THRS }}
         run: |
-          echo "${{ secrets.ENV_THRS }}" > .env
+          printf '%s\n' "$DOTENV" > .env
         working-directory: zero-thrs-control
 
-      # The MQTT GraphQL API serves the Specs thrapp's queries are generated from: marpower and
-      # thrs-control, in ./specs and in the API's Docker build context.
-      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7
-        with:
-          python-version: 3.15
-      - uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d # v10.4.0
-
-      - name: Create the specs folder
-        run: mkdir -p specs
-
-      - name: Generate the marpower Spec
-        working-directory: zero-data
-        run: uv run --locked python -m zero_data generate-asyncapi ../specs/marpower.json
-
-      - name: Generate the thrs-control Spec
-        working-directory: zero-thrs-control
-        run: uv run --locked python -m thrs.cli generate-asyncapi ../specs/thrs-control.json
-
+      # The MQTT GraphQL API serves the committed Specs, from ./specs and its Docker build context.
       - name: Copy the Specs into the MQTT GraphQL API's build context
         run: cp -r specs zero-mqtt-graphql/specs
 
@@ -178,6 +190,7 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
+          persist-credentials: false
           fetch-depth: "0"
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
@@ -194,7 +207,10 @@ jobs:
     permissions:
       contents: "read"
       id-token: "write"
-    secrets: inherit
+    secrets:
+      GCP_COMMON_PROJECT_ID: ${{ secrets.GCP_COMMON_PROJECT_ID }}
+      GCP_COMMON_WORKLOAD_IDENTITY_PROVIDER: ${{ secrets.GCP_COMMON_WORKLOAD_IDENTITY_PROVIDER }}
+      GCP_COMMON_SERVICE_ACCOUNT: ${{ secrets.GCP_COMMON_SERVICE_ACCOUNT }}
     with:
       image: "zero-ui"
       context: "zero-ui"
@@ -208,12 +224,13 @@ jobs:
       deployments: "write"
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
       - uses: pnpm/setup@731dfb6463bbd11c11fd0ee11fe00ed0e36d48a1 # v3
         with:
           working-directory: zero-ui
           runtime: node@24
-          cache: true
-          cache-dependency-path: zero-ui/pnpm-lock.yaml
+          cache: false
       - name: Build
         run: pnpm build
         working-directory: zero-ui
@@ -226,7 +243,8 @@ jobs:
             "VITE_GRAPHQL_URL": "https://hasura-singel.tail0b4840.ts.net/v1/graphql",
             "VITE_GRAPHQL_WS_URL": "ws://hasura-singel.tail0b4840.ts.net/v1/graphql",
             "VITE_GRAPHQL_TOKEN": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJodHRwczovL2hhc3VyYS5pby9qd3QvY2xhaW1zIjp7IngtaGFzdXJhLWRlZmF1bHQtcm9sZSI6InVzZXIiLCJ4LWhhc3VyYS1hbGxvd2VkLXJvbGVzIjpbInVzZXIiXX19.8brSVzCMabnkuvgO4ipCVAPaAWieM3sqWADXoUxgmEA",
-            "VITE_SHOW_DEMO_MODE": "0"
+            "VITE_SHOW_DEMO_MODE": "0",
+            "VITE_INCLUDE_APPS": "thrsim,thrs,loads,domestic,powerTags,alarms,conning,fiberOptics"
           }' > env.json
       - name: Deploy preview
         id: deploy
@@ -247,6 +265,9 @@ jobs:
     permissions:
       contents: "read"
       id-token: "write"
-    secrets: inherit
+    secrets:
+      GCP_COMMON_PROJECT_ID: ${{ secrets.GCP_COMMON_PROJECT_ID }}
+      GCP_COMMON_WORKLOAD_IDENTITY_PROVIDER: ${{ secrets.GCP_COMMON_WORKLOAD_IDENTITY_PROVIDER }}
+      GCP_COMMON_SERVICE_ACCOUNT: ${{ secrets.GCP_COMMON_SERVICE_ACCOUNT }}
     with:
       helm_chart: "zero-ui/charts"

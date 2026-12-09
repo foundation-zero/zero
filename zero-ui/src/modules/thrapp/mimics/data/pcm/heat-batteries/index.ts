@@ -28,7 +28,7 @@ const createHeatBattery = (
 export const PCM_HEAT_BATTERIES_DATA = toFieldsMap({
   [MimicComponentType.Pcm]: {
     "1049": createHeatBattery(
-      "Heat battery 1",
+      "Flextherm 1",
       getField(SensorComponentType.HeatTransferDevice, "pcm", "pcmHeatModule1"),
       getField(
         ControllerStateComponentType.PcmChargeController,
@@ -38,7 +38,7 @@ export const PCM_HEAT_BATTERIES_DATA = toFieldsMap({
       getField(SensorComponentType.HeatTransferDevice, "pcm", "pcmHeatModule1Freshwater"),
     ),
     "1050": createHeatBattery(
-      "Heat battery 2",
+      "Flextherm 2",
       getField(SensorComponentType.HeatTransferDevice, "pcm", "pcmHeatModule2"),
       getField(
         ControllerStateComponentType.PcmChargeController,
@@ -47,7 +47,7 @@ export const PCM_HEAT_BATTERIES_DATA = toFieldsMap({
       ),
     ),
     "1051": createHeatBattery(
-      "Heat battery 3",
+      "Flextherm 3",
       getField(SensorComponentType.HeatTransferDevice, "pcm", "pcmHeatModule3"),
       getField(
         ControllerStateComponentType.PcmChargeController,
@@ -56,7 +56,7 @@ export const PCM_HEAT_BATTERIES_DATA = toFieldsMap({
       ),
     ),
     "1052": createHeatBattery(
-      "Heat battery 4",
+      "Flextherm 4",
       getField(SensorComponentType.HeatTransferDevice, "pcm", "pcmHeatModule4"),
       getField(
         ControllerStateComponentType.PcmChargeController,

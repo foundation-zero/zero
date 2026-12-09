@@ -1,4 +1,5 @@
 import pytest
+from pyModbusTCP.client import ModbusClient
 from zero_modbus_bridge.bit_ops import float_to_lsw_registers
 from zero_modbus_bridge.reader import ModbusReader
 from zero_modbus_bridge.settings import ModbusSettings
@@ -11,17 +12,19 @@ from zero_hull_temperature.addresses import (
 
 
 @pytest.fixture
-def modbus_settings():
+def modbus_settings() -> ModbusSettings:
     return ModbusSettings(modbus_host="localhost", modbus_port=11502)
 
 
 @pytest.fixture
-def modbus_client(modbus_settings):
+def modbus_client(modbus_settings: ModbusSettings) -> ModbusClient:
     return modbus_settings.modbus_client()
 
 
 @pytest.mark.asyncio
-async def test_reader_reads_float32_registers(modbus_settings, modbus_client):
+async def test_reader_reads_float32_registers(
+    modbus_settings: ModbusSettings, modbus_client: ModbusClient
+):
     """ModbusReader reads float32 values via AnnotationModbusTopic."""
     reader = ModbusReader(modbus_client, [HULL_TEMPERATURE_TOPIC])
     server = modbus_settings.modbus_server()

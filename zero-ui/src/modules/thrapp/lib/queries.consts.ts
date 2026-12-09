@@ -6,7 +6,7 @@ import * as F from "./mqtt-graphql-queries.generated";
 // device shown in a module's view may live in another module (by its topic), so that module's
 // part is queried too: `pcmTemperatureProducersSupply` in pcm, the fresh water sensors in
 // freshWaterHot, the cooling devices in cooling, the drives in propulsionDrive, the shore power
-// converters in dc700VShoreConverter and the uGrids in dcAcConverter.
+// converters in dc700VShoreConverter and the uGrids in dcAcInverter.
 
 // Mimics
 
@@ -109,12 +109,12 @@ export const DC_MIMIC_QUERY = gql`
     ...DcSensorValues
     ...DcControlValues
     ...DhwSensorValues
-    ...DcAcConverterSensorValues
+    ...DcAcInverterSensorValues
   }
   ${F.DC_SENSOR_VALUES_FRAGMENT}
   ${F.DC_CONTROL_VALUES_FRAGMENT}
   ${F.DHW_SENSOR_VALUES_FRAGMENT}
-  ${F.DC_AC_CONVERTER_SENSOR_VALUES_FRAGMENT}
+  ${F.DC_AC_INVERTER_SENSOR_VALUES_FRAGMENT}
 `;
 
 /** Shared by the dc-aft, dc-ugrid and dc-fwd mimics, one per converter group. */
@@ -122,11 +122,13 @@ export const DC_SECTION_MIMIC_QUERY = gql`
   query DcSectionMimic {
     ...DcSensorValues
     ...DcControlValues
-    ...DcAcConverterSensorValues
+    ...DcAcInverterSensorValues
+    ...BatteryPackSensorValues
   }
   ${F.DC_SENSOR_VALUES_FRAGMENT}
   ${F.DC_CONTROL_VALUES_FRAGMENT}
-  ${F.DC_AC_CONVERTER_SENSOR_VALUES_FRAGMENT}
+  ${F.DC_AC_INVERTER_SENSOR_VALUES_FRAGMENT}
+  ${F.BATTERY_PACK_SENSOR_VALUES_FRAGMENT}
 `;
 
 export const ADSORPTION_MIMIC_QUERY = gql`

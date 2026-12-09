@@ -20,7 +20,7 @@ const props = withDefaults(
   <component
     :is="props.tag"
     ref="title"
-    :class="cn('tracking-ultrawide text-center font-bold uppercase', props.class)"
+    :class="cn('text-center font-bold tracking-ultrawide uppercase', props.class)"
   >
     {{ t("app.title") }}
   </component>

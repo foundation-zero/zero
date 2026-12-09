@@ -12,7 +12,7 @@ const props = defineProps<{
     data-slot="prefix"
     :class="
       cn(
-        'bg-muted border-border-subtle text-muted-foreground absolute top-0.5 bottom-0.5 left-0.5 flex transform items-center rounded-l-sm border-r px-3 font-mono',
+        'absolute top-0.5 bottom-0.5 left-0.5 flex transform items-center rounded-l-sm border-r border-border-subtle bg-muted px-3 font-mono text-muted-foreground',
         props.class,
       )
     "

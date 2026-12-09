@@ -26,11 +26,23 @@ transforms:
     files:
       - "./processing/atpx_0_consts.vrl"
       - "./processing/atpx_1_parse.vrl"
+  # Copy of atpx_republished in ../config-atpx.yaml; keep the two in sync by
+  # hand, this test can't load the deployed config.
+  atpx_republished:
+    type: filter
+    inputs: ["atpx_parse"]
+    condition: '.sender == "atprocessor_0"'
+  # Shows a republished row as an extra output line with the topic it goes to.
+  republished_to:
+    type: remap
+    inputs: ["atpx_republished"]
+    source: |
+      .republished_to = "atpx/processed/" + string!(%mqtt_subtopic)
   # .timestamp is set to now() in atpx_1_parse.vrl, so it's non-deterministic;
   # strip it here so the test can do an exact diff against expected output.
   strip_timestamp:
     type: remap
-    inputs: ["atpx_parse"]
+    inputs: ["atpx_parse", "republished_to"]
     source: |
       del(.timestamp)
 

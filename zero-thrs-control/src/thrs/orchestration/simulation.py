@@ -1,4 +1,5 @@
 import logging
+from collections.abc import Callable
 from dataclasses import dataclass
 from datetime import datetime, timedelta
 from typing import Any
@@ -44,14 +45,14 @@ class Simulation[
         simulation_inputs: I,
         start_time: datetime,
         tick_duration: timedelta,
-    ):
+    ) -> None:
         self._start_time = start_time
         self._ticks = 0
         self._tick_duration = tick_duration
         self._simulation_inputs = simulation_inputs
         self._simulation_outputs_cls = simulation_outputs_cls
         self._fmu = fmu
-        self._io_mapping: IoMapping = (
+        self._io_mapping: IoMapping[Any, Any, I, O] = (
             CombinedIoMapping(sensor_values_clss, simulation_outputs_cls)
             if isinstance(sensor_values_clss, dict)
             else ThrsModelIoMapping(sensor_values_clss, simulation_outputs_cls)  # pyrefly: ignore[bad-argument-type]
@@ -61,11 +62,11 @@ class Simulation[
     def tick_duration(self) -> timedelta:
         return self._tick_duration
 
-    def time(self):
+    def time(self) -> datetime:
         return self._start_time + self._ticks * self._tick_duration
 
     def tick(self, control_values: C) -> SimulationResult[S, C, I, O]:
-        logging.debug("Running simulation tick")
+        logger.debug("Running simulation tick")
         time = self.time()
 
         simulation_inputs = self._simulation_inputs
@@ -89,20 +90,19 @@ class Simulation[
             raw=raw,
         )
 
-    def update_simulation_inputs(self, simulation_inputs: I):
+    def update_simulation_inputs(self, simulation_inputs: I) -> None:
         self._simulation_inputs = simulation_inputs
 
 
 @dataclass
 class SimulationDescription:
     simulation_outputs_cls: type[ThrsValues]
-    fmu: FmuLike
+    fmu_getter: Callable[[], FmuLike]
     simulation_inputs: ThrsValues
 
 
 class SimulationUnit[
     S: ThrsValues | CombinedValues,
-    C: ThrsValues | CombinedValues,
     I: ThrsValues,
     O: ThrsValues,
 ]:
@@ -110,15 +110,14 @@ class SimulationUnit[
 
     def __init__(
         self,
-        simulation: Simulation[S, C, I, O],
+        simulation: Simulation[S, CombinedValues, I, O],
         channels: SimulationChannels[I, O],
-    ):
+    ) -> None:
         self._simulation = simulation
         self._channels = channels
 
-    def sync_simulation_channels_state(self) -> C:
+    def sync_simulation_channels_state(self) -> CombinedValues:
         """Synchronize control values and simulation inputs."""
-
         self.sync_simulation_inputs()
 
         control_values = self._channels.get_control_values()
@@ -127,18 +126,18 @@ class SimulationUnit[
         return control_values
 
     def execute_simulation_tick(
-        self, control_values: C
-    ) -> SimulationResult[S, C, I, O]:
+        self, control_values: CombinedValues
+    ) -> SimulationResult[S, CombinedValues, I, O]:
         """Execute a simulation tick and send the results to the appropriate channels."""
         return self._simulation.tick(control_values)
 
     async def send_simulation_updates(
-        self, sim_result: SimulationResult[S, C, I, O]
+        self, sim_result: SimulationResult[S, CombinedValues, I, O]
     ) -> None:
         """Send sensor values, simulation inputs, and simulation outputs to the appropriate channels."""
         await self._channels.send_device_values(
             sim_result.sensor_values,  # pyrefly: ignore[bad-argument-type]
-            sim_result.control_values,  # pyrefly: ignore[bad-argument-type]
+            sim_result.control_values,
         )
         await self._channels.send_simulation_inputs(sim_result.simulation_inputs)
         await self._channels.send_simulation_outputs(sim_result.simulation_outputs)
@@ -147,10 +146,10 @@ class SimulationUnit[
     def tick_duration(self) -> timedelta:
         return self._simulation.tick_duration
 
-    def time(self):
+    def time(self) -> datetime:
         return self._simulation.time()
 
-    def sync_simulation_inputs(self):
+    def sync_simulation_inputs(self) -> None:
         simulation_inputs = self._channels.get_simulation_inputs()
         if simulation_inputs is not None:
             self._simulation.update_simulation_inputs(simulation_inputs)

@@ -226,7 +226,10 @@ pub(super) fn register_group_queries(
 /// buckets plus a `<stem>Bucket(id)` singleton, enabled by a `group_by`
 /// attribute in the group's metadata file. Field names derive from the
 /// group's query field `rows_field`, type names from `name_prefix`.
-#[allow(clippy::similar_names)]
+#[expect(
+    clippy::similar_names,
+    reason = "bucket_field and buckets_field are the GraphQL field names"
+)]
 fn register_bucket_queries(
     rows_field: &str,
     name_prefix: &str,

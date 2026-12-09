@@ -17,7 +17,7 @@ provideHideEditorIfNotEditable(false);
   <Parameters.Root>
     <Parameters.Header>
       {{ t("pcm.title") }}
-      <Parameters.ResetButton />
+      <Parameters.ResetButton module="pcm" />
     </Parameters.Header>
     <PcmChargingSettings />
     <PcmFlowSettings />

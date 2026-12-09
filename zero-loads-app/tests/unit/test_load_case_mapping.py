@@ -6,8 +6,10 @@ from sailpack.export_load_case_mapping_seed import (
 )
 
 
-def _load_case(id: str, sails: list[str], awa: float, aws: float) -> dict[str, Any]:
-    return {"id": id, "sail_abbreviations": sails, "awa": awa, "aws": aws}
+def _load_case(
+    case_id: str, sails: list[str], awa: float, aws: float
+) -> dict[str, Any]:
+    return {"id": case_id, "sail_abbreviations": sails, "awa": awa, "aws": aws}
 
 
 def test_find_ambiguous_load_cases_groups_by_sail_set_awa_range_and_aws_range():

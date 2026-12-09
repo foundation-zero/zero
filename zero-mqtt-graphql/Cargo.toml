@@ -4,7 +4,7 @@ version = "0.1.0"
 edition = "2024"
 
 [dependencies]
-jsonschema = { version = "0.61.0", default-features = false }
+jsonschema = { version = "0.63.0", default-features = false }
 tokio = { version = "1.54.1", features = ["full", "sync"] }
 axum = "0.8"
 async-graphql = { version = "8.0.0-rc.5", features = ["dynamic-schema"] }
@@ -21,10 +21,7 @@ env_logger = "0.11.11"
 log = "0.4.34"
 roas-asyncapi = { version = "0.5.2", features = ["v3_0"] }
 convert_case = "0.12.0"
-jiff = { version = "0.2.38", default-features = false, features = ["std"] }
-
-[lints.rust]
-warnings = "deny"
+jiff = { version = "1.0.0", default-features = false, features = ["std"] }
 
 [lints.clippy]
 result_large_err = "deny"
@@ -32,6 +29,11 @@ dbg_macro = "warn"
 pedantic = { level = "warn", priority = -1 }
 doc_markdown = "allow"
 missing_errors_doc = "allow"
+unwrap_used = "warn"
+expect_used = "warn"
+panic = "warn"
+todo = "warn"
+allow_attributes_without_reason = "warn"
 
 [dev-dependencies]
 tower = { version = "=0.5.3", features = ["util"] }

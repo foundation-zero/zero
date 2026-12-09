@@ -11,7 +11,7 @@ const props = defineProps<{
   <header
     :class="
       cn(
-        'border-border-subtle flex items-center justify-between border-b pb-2 text-2xl font-semibold',
+        'flex items-center justify-between border-b border-border-subtle pb-2 text-2xl font-semibold',
         props.class,
       )
     "

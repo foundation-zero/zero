@@ -29,7 +29,7 @@ const { strokeWidth, stateColor } = createMimicComponentContext(state);
       :height="height"
     >
       <div
-        :class="cn('bg-background h-full w-full transition-all', props.class)"
+        :class="cn('h-full w-full bg-background transition-all', props.class)"
         :style="{
           'border-color': stateColor,
           'border-width': `${strokeWidth}px`,

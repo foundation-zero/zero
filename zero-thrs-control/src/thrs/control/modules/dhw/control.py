@@ -3,7 +3,7 @@ from collections.abc import Callable
 from datetime import datetime, timedelta
 from typing import Literal
 
-from transitions import Machine, State
+from statemachine import State, StateChart
 
 from thrs.classes.control import Control
 from thrs.control.controllers import PidController
@@ -34,10 +34,29 @@ from thrs.orchestration.module import ModuleDescription
 logger = logging.getLogger(__name__)
 
 BoostingSource = Literal["boosting_high_temperature", "boosting_heatpump"]
+_VALVE_CLOSING_TIME: Seconds = 90
+_MIN_FLOWING_RATE: LMin = 0.1
+
 BOOSTING_SOURCES: tuple[BoostingSource, ...] = (
     "boosting_high_temperature",
     "boosting_heatpump",
 )
+# zero-termodinamica's bridge reads the heat pump every 10 s: after three missed
+# reads the heat pump counts as unavailable.
+_HEATPUMP_READING_MAX_AGE = timedelta(seconds=30)
+
+
+def _heatpump_reading_age(
+    sensor_values: DhwSensorValues, now: datetime
+) -> timedelta | None:
+    """How old the heat pump's reading is, or None before the first one."""
+    heatpump = sensor_values.dhw_heatpump
+    return None if heatpump is None else now - heatpump.on.timestamp
+
+
+def _heatpump_read_recently(sensor_values: DhwSensorValues, now: datetime) -> bool:
+    age = _heatpump_reading_age(sensor_values, now)
+    return age is not None and age <= _HEATPUMP_READING_MAX_AGE
 
 
 class Tank:
@@ -48,21 +67,21 @@ class Tank:
         boosting_supply_valve: Valve,
         boosting_return_valve: Valve,
         enabled: bool,
-    ):
+    ) -> None:
         self._inlet = inlet
         self._outlet = outlet
         self._boosting_supply_valve = boosting_supply_valve
         self._boosting_return_valve = boosting_return_valve
         self._enabled = enabled
-        self._temperature = None
-        self._level = None
+        self._temperature: Celsius | None = None
+        self._level: Liter | None = None
 
     @property
     def level(self) -> Liter | None:
         return self._level
 
     @level.setter
-    def level(self, level: Liter | None):
+    def level(self, level: Liter | None) -> None:
         self._level = level
 
     @property
@@ -70,7 +89,7 @@ class Tank:
         return self._temperature
 
     @temperature.setter
-    def temperature(self, temperature: Celsius | None):
+    def temperature(self, temperature: Celsius | None) -> None:
         self._temperature = temperature
 
     @property
@@ -78,7 +97,7 @@ class Tank:
         return self._enabled
 
     @enabled.setter
-    def enabled(self, value: bool):
+    def enabled(self, value: bool) -> None:
         self._enabled = value
 
     def above_maximum_temperature(self, parameters: DhwParameters) -> bool:
@@ -113,7 +132,7 @@ class Tank:
             and not self.below_minimum_temperature(parameters)
         )
 
-    def boost(self, time: Callable[[], datetime]):
+    def boost(self, time: Callable[[], datetime]) -> None:
         for valve in [
             self._boosting_supply_valve,
             self._boosting_return_valve,
@@ -121,7 +140,7 @@ class Tank:
             if valve.setpoint.value != Valve.OPEN:
                 valve.setpoint = Stamped(value=Valve.OPEN, timestamp=time())
 
-    def stop_boosting(self, time: Callable[[], datetime]):
+    def stop_boosting(self, time: Callable[[], datetime]) -> None:
         for valve in [self._boosting_supply_valve, self._boosting_return_valve]:
             if valve.setpoint.value != Valve.CLOSED:
                 valve.setpoint = Stamped(value=Valve.CLOSED, timestamp=time())
@@ -141,11 +160,11 @@ class Tank:
             and not self.above_maximum_temperature(parameters)
         )
 
-    def fill(self, time: Callable[[], datetime]):
+    def fill(self, time: Callable[[], datetime]) -> None:
         if self._inlet.setpoint.value != Valve.OPEN:
             self._inlet.setpoint = Stamped(value=Valve.OPEN, timestamp=time())
 
-    def stop_filling(self, time: Callable[[], datetime]):
+    def stop_filling(self, time: Callable[[], datetime]) -> None:
         if self._inlet.setpoint.value != Valve.CLOSED:
             self._inlet.setpoint = Stamped(value=Valve.CLOSED, timestamp=time())
 
@@ -154,11 +173,11 @@ class Tank:
             return False
         return self._enabled and not self.level_full(parameters)
 
-    def use(self, time: Callable[[], datetime]):
+    def use(self, time: Callable[[], datetime]) -> None:
         if self._outlet.setpoint.value != Valve.OPEN:
             self._outlet.setpoint = Stamped(value=Valve.OPEN, timestamp=time())
 
-    def stop_use(self, time: Callable[[], datetime]):
+    def stop_use(self, time: Callable[[], datetime]) -> None:
         if self._outlet.setpoint.value != Valve.CLOSED:
             self._outlet.setpoint = Stamped(value=Valve.CLOSED, timestamp=time())
 
@@ -166,7 +185,7 @@ class Tank:
 class TanksController:
     def __init__(
         self, tank1: Tank, tank2: Tank, tank3: Tank, time_fn: Callable[[], datetime]
-    ):
+    ) -> None:
         self._time = time_fn
         self._tanks = [tank1, tank2, tank3]
         self._filling_tank: Tank | None = None
@@ -178,7 +197,7 @@ class TanksController:
         self._boost_lockout_until: dict[tuple[Tank, BoostingSource], datetime] = {}
 
     @property
-    def available_tanks(self):
+    def available_tanks(self) -> list[Tank]:
         return [
             tank
             for tank in self._tanks
@@ -190,7 +209,7 @@ class TanksController:
 
     def _update_tank_states(
         self, sensor_values: DhwSensorValues, parameters: DhwParameters
-    ):
+    ) -> None:
         temperatures = [
             sensor_values.dhw_temperature_tank1.temperature.value,
             sensor_values.dhw_temperature_tank2.temperature.value,
@@ -216,7 +235,7 @@ class TanksController:
             tank.temperature = temperature
             tank.enabled = enabled
 
-    def _select_tank_in_use(self, parameters: DhwParameters):
+    def _select_tank_in_use(self, parameters: DhwParameters) -> None:
         replacement = None
         if self._tank_in_use and (
             self._tank_in_use.empty(parameters) or not self._tank_in_use.enabled
@@ -274,7 +293,7 @@ class TanksController:
 
     def _select_filling_tank(
         self, parameters: DhwParameters, sensor_values: DhwSensorValues
-    ):
+    ) -> None:
         if self._filling_tank and not self._filling_tank.enabled:
             self._filling_tank.stop_filling(self._time)
             self._filling_tank = None  # Disabling overrides the fill in progress, don't wait for the inlet valve to close
@@ -282,7 +301,7 @@ class TanksController:
         elif self._filling_tank:
             time_to_fill = self.time_to_fill(sensor_values, parameters)
             if (
-                time_to_fill and time_to_fill < 90
+                time_to_fill and time_to_fill < _VALVE_CLOSING_TIME
             ):  # It takes 90s to close a valve. Flow is decreasing as the tank is filling and as the valve is closing, so 90s should be safe
                 self._filling_tank.stop_filling(self._time)
             elif (
@@ -307,7 +326,7 @@ class TanksController:
             )
             self._filling_tank.fill(self._time) if self._filling_tank else None
 
-    def _apply_filling_valves(self):
+    def _apply_filling_valves(self) -> None:
         # Close strays left open without a selecting reason. Selected tanks
         # are commanded by _select_tank_in_use/_select_filling_tank; the sweep
         # must not reopen a filling inlet that was just commanded closed on
@@ -318,7 +337,7 @@ class TanksController:
             if tank is not self._tank_in_use:
                 tank.stop_use(self._time)
 
-    def lock_out_boosting_tank(self, source: BoostingSource, until: datetime):
+    def lock_out_boosting_tank(self, source: BoostingSource, until: datetime) -> None:
         if self._boosting_tank is not None:
             self._boost_lockout_until[(self._boosting_tank, source)] = until
 
@@ -326,7 +345,7 @@ class TanksController:
         until = self._boost_lockout_until.get((tank, source))
         return until is not None and self._time() < until
 
-    def _select_boost_candidates(self, parameters: DhwParameters):
+    def _select_boost_candidates(self, parameters: DhwParameters) -> None:
         for source in BOOSTING_SOURCES:
             self._boost_candidates[source] = self._boost_candidate_for(
                 source, parameters
@@ -352,9 +371,9 @@ class TanksController:
             ),
             key=lambda tank: tank.temperature if tank.temperature is not None else 0,
             default=None,
-        )  # prioritize hottest tank for boosting #TODO this might not be want you want, as one tank might sit full for a long time (with the other two alternating)
+        )  # prioritize hottest tank for boosting # TODO: this might not be what you want, as one tank might sit full for a long time (with the other two alternating)
 
-    def apply_boosting(self, source: BoostingSource | None):
+    def apply_boosting(self, source: BoostingSource | None) -> None:
         candidate = self._boost_candidates[source] if source is not None else None
         if self._boosting_tank is not None and self._boosting_tank is not candidate:
             self._boosting_tank.stop_boosting(self._time)
@@ -366,7 +385,7 @@ class TanksController:
 
         self._apply_boosting_valves()
 
-    def _apply_boosting_valves(self):
+    def _apply_boosting_valves(self) -> None:
         for tank in self._tanks:
             if tank is self._boosting_tank:
                 tank.boost(self._time)
@@ -456,7 +475,9 @@ class TanksController:
         )
         return max(0.0, energy / heat)
 
-    def __call__(self, sensor_values: DhwSensorValues, parameters: DhwParameters):
+    def __call__(
+        self, sensor_values: DhwSensorValues, parameters: DhwParameters
+    ) -> None:
         self._update_tank_states(sensor_values, parameters)
         self._select_tank_in_use(parameters)
         self._select_filling_tank(parameters, sensor_values)
@@ -508,6 +529,52 @@ class TanksController:
         )
 
 
+class _DhwStateMachine(StateChart["DhwControl"]):
+    """Each event takes the first of its transitions whose condition holds."""
+
+    # An error in a guard or action raises instead of becoming an unhandled event.
+    catch_errors_as_events = False
+
+    # TODO: re-enable both checks as soon as boosting_low_temperature has
+    # transitions, or drop boosting_low_temperature
+    validate_disconnected_states = False
+    validate_trap_states = False
+
+    idle = State(
+        initial=True,
+        enter=["_deactivate_pump", "_close_boosting_valves", "_clear_pump_control"],
+        exit="_activate_pump",
+    )
+    # TODO: Low temperature boosting not implemented yet
+    boosting_low_temperature = State(enter="_set_valves_to_boosting_low_temperature")
+    boosting_high_temperature = State(
+        enter="_set_valves_to_boosting_high_temperature",
+        exit="_clear_pump_control",
+    )
+    boosting_heatpump = State(
+        enter=["_set_valves_to_boosting_heatpump", "_activate_heatpump"],
+        exit=["_deactivate_heatpump", "_clear_pump_control"],
+    )
+
+    try_boosting = (
+        boosting_high_temperature.from_(
+            idle, boosting_heatpump, cond="_ht_boosting_available"
+        )
+        # Only starting needs a recent reading: a stale one does not end boosting,
+        # since leaving stops the water pump while the heat pump, out of the
+        # bridge's reach, may still run. Leaving for high temperature boosting or
+        # idle does stop the water pump, without knowing whether the heat pump
+        # has stopped.
+        | boosting_heatpump.from_(
+            idle,
+            boosting_high_temperature,
+            cond="_heatpump_available and _heatpump_boosting_available",
+        )
+        | idle.from_(boosting_heatpump, cond="not _heatpump_boosting_available")
+        | idle.from_(boosting_high_temperature, cond="not _ht_boosting_available")
+    )
+
+
 class DhwControl(
     Control[
         DhwSensorValues,
@@ -517,8 +584,6 @@ class DhwControl(
         DhwControllerState,
     ]
 ):
-    state: str  # Value set by Machine transitions logic
-
     def __init__(
         self,
         parameters: DhwParameters,
@@ -531,85 +596,10 @@ class DhwControl(
         self._boosting_shortfall_since: datetime | None = None
         self._stall_tracking_key: tuple[BoostingSource, Tank] | None = None
 
-        self._init_state_machine_states()
-        self._init_state_machine_transitions()
-        self._state_machine = Machine(
-            self,
-            transitions=self._transitions,
-            states=self._states,
-            initial="idle",
-        )
-        self._init_controllers()
-
-    def _init_state_machine_states(self):
-        self._states = [
-            State(
-                name="idle",
-                on_enter=[
-                    self._deactivate_pump,
-                    self._close_boosting_valves,
-                    self._clear_pump_control,
-                ],
-                on_exit=[self._activate_pump],
-            ),
-            State(
-                name="boosting_low_temperature",  # TODO: Low temperature boosting not implemented yet
-                on_enter=[
-                    self._set_valves_to_boosting_low_temperature,
-                ],
-            ),
-            State(
-                name="boosting_high_temperature",
-                on_enter=[self._set_valves_to_boosting_high_temperature],
-                on_exit=[self._clear_pump_control],
-            ),
-            State(
-                name="boosting_heatpump",
-                on_enter=[
-                    self._set_valves_to_boosting_heatpump,
-                    self._activate_heatpump,
-                ],
-                on_exit=[
-                    self._deactivate_heatpump,
-                    self._clear_pump_control,
-                ],
-            ),
-        ]
-
-    def _init_state_machine_transitions(self):
-        self._transitions = [
-            {
-                "trigger": "_try_boosting",
-                "source": ["idle", "boosting_heatpump"],
-                "dest": "boosting_high_temperature",
-                "conditions": self._ht_boosting_available,
-            },
-            {
-                "trigger": "_try_boosting",
-                "source": ["idle", "boosting_high_temperature"],
-                "dest": "boosting_heatpump",
-                "conditions": self._heatpump_boosting_available,
-            },
-            {
-                "trigger": "_try_boosting",
-                "source": ["boosting_heatpump"],
-                "dest": "idle",
-                "conditions": self._heatpump_boosting_unavailable,
-            },
-            {
-                "trigger": "_try_boosting",
-                "source": ["boosting_high_temperature"],
-                "dest": "idle",
-                "conditions": self._ht_boosting_unavailable,
-            },
-        ]
-
-    def _init_controllers(self):
-        if not hasattr(self, "_state_machine") or self._state_machine is None:
-            raise ValueError(
-                "State machine must be initialized before creating control methods"
-            )
-
+        # Starting with a mode set skips idle's enter actions: the first outputs are
+        # the initial control values.
+        self._state: str = _DhwStateMachine.idle.value
+        self._state_machine = _DhwStateMachine(model=self, state_field="_state")
         self._pump_flow_controller = PidController[Ratio, LMin](
             self._current_values.dhw_pump.dutypoint.value,
             self._boosting_flow_setpoint,
@@ -659,7 +649,7 @@ class DhwControl(
             time_fn=self._time,
         )
 
-    def _update_controller_state(self, sensor_values: DhwSensorValues):
+    def _update_controller_state(self, sensor_values: DhwSensorValues) -> None:
         self._current_controller_state.dhw_tanks_controller = (
             self._tanks_controller.values(
                 sensor_values=sensor_values,
@@ -683,14 +673,13 @@ class DhwControl(
     def parameters(self) -> DhwParameters:
         return self._parameters
 
-    def update_parameters(self, parameters: DhwParameters):
+    def update_parameters(self, parameters: DhwParameters) -> None:
         self._parameters = parameters
 
     @property
     def mode(self) -> DhwControlMode:
-        mode: str = self.state
         filling_mode: str = "idle" if not self._tanks_controller.filling else "filling"
-        return DhwControlMode(boosting_mode=mode, filling_mode=filling_mode)
+        return DhwControlMode(boosting_mode=self._state, filling_mode=filling_mode)
 
     def initial(self) -> tuple[DhwControlValues, DhwControllerState]:
         timestamp = self._time()
@@ -704,7 +693,7 @@ class DhwControl(
     ) -> tuple[DhwControlValues, DhwControllerState]:
         self._lock_out_stalled_boosting_tank(sensor_values)
         self._tanks_controller(sensor_values, self._parameters)
-        self._try_boosting(sensor_values)  # pyrefly: ignore[missing-attribute]
+        self._state_machine.try_boosting(sensor_values)
         self._tanks_controller.apply_boosting(self._boosting_source)
         self._track_boosting_stall()
         self._enforce_boosting_source_valves()
@@ -729,7 +718,7 @@ class DhwControl(
 
         return (
             delta > self._parameters.ht_boosting_minimum_delta
-            and sensor_values.consumers_flow_dhw.flow.value > 0.1
+            and sensor_values.consumers_flow_dhw.flow.value > _MIN_FLOWING_RATE
         )
 
     def _ht_boosting_available(self, sensor_values: DhwSensorValues) -> bool:
@@ -746,17 +735,14 @@ class DhwControl(
             and not self._ht_boosting_available(sensor_values)
         )
 
-    def _ht_boosting_unavailable(self, sensor_values: DhwSensorValues) -> bool:
-        return not self._ht_boosting_available(sensor_values)
-
-    def _heatpump_boosting_unavailable(self, sensor_values: DhwSensorValues) -> bool:
-        return not self._heatpump_boosting_available(sensor_values)
+    def _heatpump_available(self, sensor_values: DhwSensorValues) -> bool:
+        return _heatpump_read_recently(sensor_values, self._time())
 
     @property
     def _boosting_source(self) -> BoostingSource | None:
-        match self.state:
+        match self._state:
             case "boosting_high_temperature" | "boosting_heatpump":
-                return self.state
+                return self._state
             case _:
                 return None
 
@@ -802,7 +788,7 @@ class DhwControl(
         self._boosting_shortfall_since = None
         return True
 
-    def _lock_out_stalled_boosting_tank(self, sensor_values: DhwSensorValues):
+    def _lock_out_stalled_boosting_tank(self, sensor_values: DhwSensorValues) -> None:
         source = self._boosting_source
         if source is None or not self._boosting_stalled(sensor_values, source):
             return
@@ -811,7 +797,7 @@ class DhwControl(
             self._time() + timedelta(seconds=self._parameters.boosting_stall_lockout),
         )
 
-    def _track_boosting_stall(self):
+    def _track_boosting_stall(self) -> None:
         # A new source or tank restarts the startup grace, since its valves still have to travel.
         source = self._boosting_source
         tank = self._tanks_controller.boosting_tank
@@ -835,7 +821,7 @@ class DhwControl(
             ]
         )
 
-    def _enable_filling_flow_control(self, sensor_values: DhwSensorValues):
+    def _enable_filling_flow_control(self, sensor_values: DhwSensorValues) -> None:
         # Keep flow while filling or while inlet valves are still traveling
         # closed, so the time_to_fill anticipation (90s valve travel) still
         # lands near maximum_tank_level. Covers the disable path, which clears
@@ -874,7 +860,7 @@ class DhwControl(
                     value=Valve.CLOSED, timestamp=self._time()
                 )
 
-    def _control_filling_flow(self, sensor_values: DhwSensorValues):
+    def _control_filling_flow(self, sensor_values: DhwSensorValues) -> None:
         if self._drives_flow_controller.enabled():
             self._current_values.dhw_flowcontrol_drives.setpoint = Stamped(
                 value=self._drives_flow_controller(
@@ -922,7 +908,7 @@ class DhwControl(
         )
         return source_open and tank_boosting_valves_open
 
-    def _control_boosting_flow(self, sensor_values: DhwSensorValues):
+    def _control_boosting_flow(self, sensor_values: DhwSensorValues) -> None:
         # The boosting valves take ~90s to travel, so hold the pump until the loop is open to avoid deadheading it and saturating the controller.
         if not self.mode.is_boosting or not self._boosting_loop_open(sensor_values):
             self._clear_pump_control(sensor_values)
@@ -946,9 +932,11 @@ class DhwControl(
         )
 
     def _drives_heat_available(self, sensor_values: DhwSensorValues) -> bool:
-        return sensor_values.drives_flow_recovery.flow.value > 0.1
+        return sensor_values.drives_flow_recovery.flow.value > _MIN_FLOWING_RATE
 
-    def _set_valves_to_boosting_low_temperature(self, sensor_values: DhwSensorValues):
+    def _set_valves_to_boosting_low_temperature(
+        self, sensor_values: DhwSensorValues
+    ) -> None:
         self._current_values.dhw_switch_low_temperature.setpoint = Stamped(
             value=1.0, timestamp=self._time()
         )
@@ -959,7 +947,9 @@ class DhwControl(
             value=0.0, timestamp=self._time()
         )
 
-    def _set_valves_to_boosting_high_temperature(self, sensor_values: DhwSensorValues):
+    def _set_valves_to_boosting_high_temperature(
+        self, sensor_values: DhwSensorValues
+    ) -> None:
         self._current_values.dhw_switch_low_temperature.setpoint = Stamped(
             value=0.0, timestamp=self._time()
         )
@@ -970,7 +960,7 @@ class DhwControl(
             value=0.0, timestamp=self._time()
         )
 
-    def _set_valves_to_boosting_heatpump(self, sensor_values: DhwSensorValues):
+    def _set_valves_to_boosting_heatpump(self, sensor_values: DhwSensorValues) -> None:
         self._current_values.dhw_switch_low_temperature.setpoint = Stamped(
             value=0.0, timestamp=self._time()
         )
@@ -981,7 +971,7 @@ class DhwControl(
             value=1.0, timestamp=self._time()
         )
 
-    def _close_boosting_valves(self, sensor_values: DhwSensorValues):
+    def _close_boosting_valves(self, sensor_values: DhwSensorValues) -> None:
         self._current_values.dhw_switch_low_temperature.setpoint = Stamped(
             value=0.0, timestamp=self._time()
         )
@@ -992,7 +982,7 @@ class DhwControl(
             value=0.0, timestamp=self._time()
         )
 
-    def _enforce_boosting_source_valves(self):
+    def _enforce_boosting_source_valves(self) -> None:
         if self.mode.is_boosting_high_temperature:
             targets = (Valve.CLOSED, Valve.OPEN, Valve.CLOSED)
         elif self.mode.is_boosting_heatpump:
@@ -1013,16 +1003,16 @@ class DhwControl(
             if valve.setpoint.value != target:
                 valve.setpoint = Stamped(value=target, timestamp=self._time())
 
-    def _activate_pump(self, sensor_values: DhwSensorValues):
+    def _activate_pump(self, sensor_values: DhwSensorValues) -> None:
         self._current_values.dhw_pump.on = Stamped(value=True, timestamp=self._time())
 
-    def _deactivate_pump(self, sensor_values: DhwSensorValues):
+    def _deactivate_pump(self, sensor_values: DhwSensorValues) -> None:
         self._current_values.dhw_pump.on = Stamped(value=False, timestamp=self._time())
         self._current_values.dhw_pump.dutypoint = Stamped(
             value=0.1, timestamp=self._time()
         )
 
-    def _activate_heatpump(self, sensor_values: DhwSensorValues):
+    def _activate_heatpump(self, sensor_values: DhwSensorValues) -> None:
         self._current_values.dhw_heatpump.on = Stamped(
             value=True, timestamp=self._time()
         )
@@ -1030,29 +1020,33 @@ class DhwControl(
             value=self._parameters.heatpump_temperature_setpoint, timestamp=self._time()
         )
 
-    def _enforce_heatpump_setpoint(self):
+    def _enforce_heatpump_setpoint(self) -> None:
         if self.mode.is_boosting_heatpump:
             self._current_values.dhw_heatpump.temperature_setpoint = Stamped(
                 value=self._parameters.heatpump_temperature_setpoint,
                 timestamp=self._time(),
             )
 
-    def _deactivate_heatpump(self, sensor_values: DhwSensorValues):
+    def _deactivate_heatpump(self, sensor_values: DhwSensorValues) -> None:
         self._current_values.dhw_heatpump.on = Stamped(
             value=False, timestamp=self._time()
         )
 
     def _boosting_flow_setpoint(self) -> LMin:
-        if self.state == "boosting_high_temperature":
+        if self._state == "boosting_high_temperature":
             return self._parameters.ht_boosting_flow_setpoint
         return self._parameters.heatpump_flow_setpoint
 
-    def _clear_pump_control(self, sensor_values: DhwSensorValues):
+    def _clear_pump_control(self, sensor_values: DhwSensorValues) -> None:
         if self._pump_flow_controller.enabled():
             self._pump_flow_controller.disable()
 
 
-class DhwAlarms(BaseAlarms):
+class DhwAlarms(BaseAlarms[DhwSensorValues, DhwControlValues, DhwControllerState]):
+    def __init__(self, time_fn: Callable[[], datetime]) -> None:
+        super().__init__(time_fn)
+        self._first_checked: datetime | None = None
+
     @staticmethod
     def _check_tank_temperature(
         tank_number: int,
@@ -1074,6 +1068,30 @@ class DhwAlarms(BaseAlarms):
     ) -> str | None:
         if level > maximum:
             return f"Tank {tank_number} level sensor {yard_tag} at {level:.1f}L, above maximum {maximum}L"
+        return None
+
+    @alarm("Heatpump reading stale", severity=Severity.WARNING)
+    def check_heatpump_reading_stale(
+        self,
+        sensor_values: DhwSensorValues,
+        control_values: DhwControlValues,
+        controller_state: DhwControllerState,
+    ) -> str | None:
+        now = self._time()
+        # DHW starts with its first Sensor values: the bridge gets 30 s from there
+        if self._first_checked is None:
+            self._first_checked = now
+        if (
+            not controller_state.parameters.heatpump_boosting_enabled
+            or _heatpump_read_recently(sensor_values, now)
+        ):
+            return None
+        age = _heatpump_reading_age(sensor_values, now)
+        if age is not None:
+            return f"Heatpump last read {age.total_seconds():.0f} s ago"
+        running = now - self._first_checked
+        if running > _HEATPUMP_READING_MAX_AGE:
+            return f"Heatpump not read since DHW started {running.total_seconds():.0f} s ago"
         return None
 
     @alarm("Tank in use below minimum temperature", severity=Severity.WARNING)

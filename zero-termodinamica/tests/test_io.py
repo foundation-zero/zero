@@ -1,4 +1,5 @@
 from collections import Counter
+from collections.abc import Callable
 from unittest.mock import MagicMock
 
 import pytest
@@ -11,6 +12,11 @@ from zero_termodinamica.io import (
     VentilationUnit,
     read_modbus_topics,
 )
+
+
+def _registers(registers: dict[int, int]) -> Callable[[int, int], list[int]]:
+    """Answer a holding register read with that register's value, 0 if unknown."""
+    return lambda register, _: [registers.get(register, 0)]
 
 
 def test_io():
@@ -68,9 +74,7 @@ def test_cold_rooms_read_signed_temperatures():
     # Live freezer values: slot 3, -18.00 °C set point, -12.53 °C
     registers = {221: 63736, 223: 64283}
     modbus = MagicMock()
-    modbus.read_holding_registers.side_effect = lambda register, _: [
-        registers.get(register, 0)
-    ]
+    modbus.read_holding_registers.side_effect = _registers(registers)
 
     payload = ModbusReader(modbus, [freezer]).read_topic(freezer)
 
@@ -86,9 +90,7 @@ def test_ac_room_temperatures_are_in_degrees_celsius():
     # Live room 01: set point 22.00 °C, 18.90 °C, 51 % humidity
     registers = {201: 2200, 203: 1890, 207: 51}
     modbus = MagicMock()
-    modbus.read_holding_registers.side_effect = lambda register, _: [
-        registers.get(register, 0)
-    ]
+    modbus.read_holding_registers.side_effect = _registers(registers)
 
     payload = ModbusReader(modbus, [room]).read_topic(room)
 
@@ -121,9 +123,7 @@ def test_ventilation_humidity_is_a_ratio():
     # Live main deckhouse: 40.4 % humidity, 50.0 % set point
     registers = {74: 404, 75: 500}
     modbus = MagicMock()
-    modbus.read_holding_registers.side_effect = lambda register, _: [
-        registers.get(register, 0)
-    ]
+    modbus.read_holding_registers.side_effect = _registers(registers)
 
     payload = ModbusReader(modbus, [unit]).read_topic(unit)
 

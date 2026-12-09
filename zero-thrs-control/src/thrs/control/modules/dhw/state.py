@@ -1,4 +1,4 @@
-from typing import Annotated
+from typing import Annotated, Self
 
 from pydantic import Field, model_validator
 
@@ -12,11 +12,12 @@ from thrs.input_output.definitions.controllers import (
 from thrs.input_output.definitions.units import (
     Celsius,
     DeltaT,
+    Dutypoint,
     Liter,
     LMin,
-    Ratio,
     Seconds,
     Tuning,
+    ValvePosition,
     Watt,
 )
 
@@ -89,19 +90,19 @@ class DhwParameters(ThrsValues):
         ),
     ] = 1000
     drives_flowcontrol_minimum_setpoint: Annotated[
-        Ratio,
+        ValvePosition,
         Field(
-            description="Minimum pump dutypoint to guarantee sufficient flow for a temperature measurement"
+            description="Minimum position of the drives flow-control valve while a tank fills, so enough water keeps flowing past the drives return temperature sensor for it to measure"
         ),
     ] = 0.1
     dc_flowcontrol_minimum_setpoint: Annotated[
-        Ratio,
+        ValvePosition,
         Field(
-            description="Minimum pump dutypoint to guarantee sufficient flow for a temperature measurement"
+            description="Minimum position of the DC flow-control valve while a tank fills, so enough water keeps flowing past the DC return temperature sensor for it to measure"
         ),
     ] = 0.1
     minimum_pump_dutypoint: Annotated[
-        Ratio,
+        Dutypoint,
         Field(
             description="Minimum output of the boosting pump controllers",
             ge=0.1,
@@ -122,7 +123,7 @@ class DhwParameters(ThrsValues):
     drives_flow_tuning: Tuning = (-0.01, -0.001, 0.0)
 
     @model_validator(mode="after")
-    def check_tank_setpoints(self):
+    def check_tank_setpoints(self) -> Self:
         if self.minimum_tank_temperature > self.maximum_tank_temperature:
             raise ValueError(
                 "Maximum tank temperature must be greater than minimum tank temperature"

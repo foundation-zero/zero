@@ -1,17 +1,21 @@
 from enum import Enum
+from typing import Any
 from unittest.mock import Mock
 
 import pytest
 from asyncapi3.models import Channel, Operation, Server
 
 from thrs.input_output.base import Stamped, ThrsValues
-from thrs.runtime.descriptions.simulation import Mode
+from thrs.input_output.definitions.units import QUANTITY_KEYWORD
+from thrs.orchestration.config import Config
+from thrs.runtime.descriptions.simulation import Mode, lookup_mode
 from thrs.spec.asyncapi import (
     CHANNEL_TTL,
     _build_asyncapi,
     _channel_key,
     _message_key,
     _operation_key,
+    generate_asyncapi,
 )
 from thrs.spec.recording_connector import TopicMapping
 
@@ -59,7 +63,7 @@ def sample_topics() -> list[TopicMapping]:
 
 
 @pytest.mark.parametrize(
-    "topic,expected",
+    ("topic", "expected"),
     [
         ("sensors/temperature", "sensors_temperature"),
         ("a/b/c/d", "a_b_c_d"),
@@ -72,7 +76,7 @@ def test_channel_key_generation(topic: str, expected: str):
 
 
 @pytest.mark.parametrize(
-    "topic,expected",
+    ("topic", "expected"),
     [
         (
             Mock(topic="sensors/temperature"),
@@ -243,7 +247,7 @@ def test_build_asyncapi_stamped_numbers_are_float32():
     assert doc.components.schemas
     schemas = doc.components.schemas.root
 
-    def value(name: str) -> dict:
+    def value(name: str) -> dict[str, Any]:
         return schemas[name].model_dump(by_alias=True, exclude_none=True)["properties"][
             "Value"
         ]
@@ -269,3 +273,41 @@ def test_build_asyncapi_topics_are_sorted():
     assert doc.channels
     channel_keys = list(doc.channels.root.keys())
     assert channel_keys == ["a_topic", "m_topic", "z_topic"]
+
+
+def _resolved(
+    schemas: dict[str, dict[str, Any]], schema: dict[str, Any]
+) -> dict[str, Any]:
+    reference = schema.get("$ref")
+    if reference is None:
+        return schema
+    return _resolved(schemas, schemas[reference.split("/")[-1]])
+
+
+def test_every_numeric_parameter_states_its_quantity(settings: Config):
+    mode = lookup_mode("thrs")
+    doc = generate_asyncapi(settings, mode)
+
+    assert doc.components
+    assert doc.components.schemas
+    schemas = {
+        name: schema.model_dump(by_alias=True, exclude_none=True)
+        for name, schema in doc.components.schemas.root.items()
+    }
+    parameters = [
+        (f"{module}.{name}", _resolved(schemas, schema))
+        for module, description in mode.control_modules.items()
+        for name, schema in schemas[description.parameters_cls.__name__][
+            "properties"
+        ].items()
+    ]
+    # zero-ui shows a boolean as a switch and an array as a PID tuning.
+    without_quantity = [
+        parameter
+        for parameter, schema in parameters
+        if schema.get("type") not in ("boolean", "array")
+        and QUANTITY_KEYWORD not in schema
+    ]
+
+    assert parameters
+    assert without_quantity == []

@@ -65,8 +65,13 @@ export const createTooltipContext = (): TooltipContext => {
         if (!tooltipContext) return;
 
         setTooltip(tooltipContext, TOOLTIPS[type]);
-        const titleKey = `thrapp.tooltips.titles.${type}`;
-        title.value = te(titleKey) ? t(titleKey) : (tooltipContext?.tooltip?.title ?? null);
+        // A modal is titled by its type; a modal type shared by several kinds of device (e.g.
+        // a Brightloop and a µGrid) is titled per kind, the kind of the device it shows.
+        const typeKey = `thrapp.tooltips.titles.${type}`;
+        const kind = tooltipContext.source?.[0]?.split(":")[1];
+        const titleKeys = kind ? [`${typeKey}.${kind}`, typeKey] : [typeKey];
+        const titleKey = titleKeys.find((key) => te(key));
+        title.value = titleKey ? t(titleKey) : (tooltipContext.tooltip?.title ?? null);
       }
     },
     { immediate: true },

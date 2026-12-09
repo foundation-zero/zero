@@ -1,8 +1,15 @@
 from collections.abc import Sequence
 from datetime import UTC, datetime
-from typing import Annotated, Self, cast
+from typing import Annotated, Any, Self, cast
 
-from pydantic import Field, ValidationInfo, field_validator
+from pydantic import (
+    AfterValidator,
+    Field,
+    ModelWrapValidatorHandler,
+    field_validator,
+    model_serializer,
+    model_validator,
+)
 
 from thrs.input_output.base import Stamped, StampedWithSource, ThrsValues, field_meta
 from thrs.input_output.definitions import control
@@ -100,7 +107,9 @@ class CalculatedTemperature(ThrsValues):
     temperature: Stamped[OptionalCelsius]
 
     @classmethod
-    def from_max_temperature(cls, sensors: list[TemperatureSensor]):
+    def from_max_temperature(
+        cls, sensors: list[TemperatureSensor]
+    ) -> CalculatedTemperature:
         max_sensor = max(sensors, key=lambda sensor: sensor.temperature.value)
 
         return CalculatedTemperature(
@@ -116,7 +125,7 @@ class CalculatedTemperature(ThrsValues):
         weights: Sequence[Stamped[Ratio | LMin]],
         sensors: Sequence[TemperatureSensor],
         default_if_zero_weight: Celsius | None = None,
-    ):
+    ) -> CalculatedTemperature:
         stamps = [sensor.temperature for sensor in sensors]
 
         return CalculatedTemperature(
@@ -132,7 +141,7 @@ class CalculatedFlow(ThrsValues):
     flow: Stamped[LMin]
 
     @classmethod
-    def from_sensors(cls, sensors: list[FlowSensor]):
+    def from_sensors(cls, sensors: list[FlowSensor]) -> CalculatedFlow:
         flows = [sensor.flow for sensor in sensors]
         total_flow = sum(flow.value for flow in flows)
 
@@ -149,7 +158,7 @@ class CalculatedFlow(ThrsValues):
         weights: Sequence[Stamped[Ratio | LMin]],
         sensors: Sequence[FlowSensor | Self],
         default_if_zero_weight: LMin,
-    ):
+    ) -> CalculatedFlow:
         stamps = [sensor.flow for sensor in sensors]
 
         return CalculatedFlow(
@@ -164,7 +173,7 @@ class CalculatedFlow(ThrsValues):
     def from_summed_sensors(
         cls,
         *sensors: FlowSensor | Self,
-    ):
+    ) -> CalculatedFlow:
         stamps = [sensor.flow for sensor in sensors]
 
         return CalculatedFlow(
@@ -246,9 +255,8 @@ class HeatTransferDevice(ThrsValues):
         temperature_supply_source: str,
         temperature_return_source: str,
         heat_transfer_conversion: float,
-    ):
-        """
-        Calculate heat transfer device for seawater exchangers where a mix valve determines the ratio that actually passed the heat exchanger.
+    ) -> HeatTransferDevice:
+        """Calculate heat transfer device for seawater exchangers where a mix valve determines the ratio that actually passed the heat exchanger.
 
         Because the mix valve that is in between the sensors we don't know most values
         """
@@ -355,6 +363,8 @@ def weighted_combined_measurement[
           valve or flow.
         default_if_zero_weight: value to return if total valve position weight
           is 0 (or empty).
+        negative_weights_allowed: whether negative weights count; if not, a
+          negative weight returns `default_if_zero_weight`.
 
     Returns:
         The weighted combined measurement as a Stamped[float].
@@ -394,22 +404,32 @@ class Thruster(ThrsValues):
     active: Stamped[OnOff]
 
 
-def _without_disabled_reading(
-    temp_power_stage: Stamped[Celsius | None], info: ValidationInfo
+# The power stage reports 198 °C when it has no reading, running or not.
+NO_READING_POWER_STAGE_TEMPERATURE: Celsius = 150
+
+
+def _valid_reading(
+    temp_power_stage: Stamped[Celsius | None],
 ) -> Stamped[Celsius | None]:
-    # The power stage reports 198 °C while the unit is disabled
-    active = info.data.get("active")
-    if active is None or active.value:
+    if (
+        temp_power_stage.value is None
+        or temp_power_stage.value < NO_READING_POWER_STAGE_TEMPERATURE
+    ):
         return temp_power_stage
     return Stamped(value=None, timestamp=temp_power_stage.timestamp)
 
 
+# Not a `type` alias: pydantic unwraps a plain `Annotated` so that `field.annotation` is the
+# `Stamped` class, which `initial_component` needs to build the field's initial value.
+PowerStageTemperature = Annotated[
+    Stamped[Celsius | None], AfterValidator(_valid_reading)
+]
+
+
 class PropulsionDrive(ThrsValues):
     active: Annotated[Stamped[OnOff], Field(alias="VpEnable")]
-    temp_power_stage: Stamped[Celsius | None]
+    temp_power_stage: PowerStageTemperature
     power: Stamped[Watt]
-
-    _temp_power_stage = field_validator("temp_power_stage")(_without_disabled_reading)
 
 
 class ShorePowerConverter(ThrsValues):
@@ -534,10 +554,8 @@ class BrightloopGroup(ThrsValues):
 
 class Ugrid(ThrsValues):
     active: Annotated[Stamped[OnOff], Field(alias="Running")]
-    temp_power_stage: Stamped[Celsius | None]
+    temp_power_stage: PowerStageTemperature
     power: Annotated[Stamped[Watt], Field(alias="PvPower")]
-
-    _temp_power_stage = field_validator("temp_power_stage")(_without_disabled_reading)
 
 
 class UgridGroup(ThrsValues):
@@ -572,6 +590,29 @@ class UgridGroup(ThrsValues):
 
 class Heatpump(ThrsValues):
     on: Stamped[OnOff]
+
+    @model_validator(mode="wrap")
+    @classmethod
+    def _read_termodinamica(
+        cls, values: Any, handler: ModelWrapValidatorHandler[Self]
+    ) -> Self:
+        """Read from zero-termodinamica's bridge, in its shape.
+
+        Its values are plain, stamped once for the whole message. A missing or null
+        value fails validation.
+        """
+        if not isinstance(values, dict) or "TimeStamp" not in values:
+            return handler(values)
+
+        return handler(
+            {"on": {"Value": values.get("power"), "TimeStamp": values["TimeStamp"]}}
+        )
+
+    # pydantic takes a serializer's return annotation as the schema of its output: without
+    # one, the spec keeps the model's own schema.
+    @model_serializer(mode="plain")
+    def _write_termodinamica(self):  # pyrefly: ignore[unannotated-return]
+        return {"power": int(self.on.value), "TimeStamp": self.on.timestamp}
 
 
 class Pvt(ThrsValues):

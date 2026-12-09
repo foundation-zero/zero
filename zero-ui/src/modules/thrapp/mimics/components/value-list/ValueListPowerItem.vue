@@ -28,9 +28,9 @@ const props = defineProps<{
   <SensorValue :source="source">
     <ValueListItem :class="props.class">
       <span class="flex items-center gap-0.5">
-        <RiFlashlightLine class="text-constructive size-3.5" />
+        <RiFlashlightLine class="size-3.5 text-constructive" />
       </span>
-      <span class="text-foreground font-medium">
+      <span class="font-medium text-foreground">
         <FieldRenderer.Power />
       </span>
     </ValueListItem>

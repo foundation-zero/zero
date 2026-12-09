@@ -1,5 +1,5 @@
 from datetime import UTC, datetime
-from typing import Annotated, Self
+from typing import Annotated, Self, override
 
 from pydantic import ConfigDict, computed_field
 from pydantic.alias_generators import to_snake
@@ -7,6 +7,7 @@ from pydantic.alias_generators import to_snake
 from thrs.input_output.base import (
     Stamped,
     ThrsValues,
+    TopicOverride,
     component_meta,
     computed_meta,
     valve_meta,
@@ -415,7 +416,9 @@ class PvtSensorValues(AmcsModeSensorValues):
         component_meta(
             yard_tag="50001038-55",
             component_type="temperature_sensor",
-            topic_override="500000-thrs/pcm/pcm-temperature-producers-supply",
+            topic_override=TopicOverride(
+                path="500000-thrs/pcm/pcm-temperature-producers-supply"
+            ),
             included_in_fmu=False,
         ),
     ]
@@ -1688,10 +1691,14 @@ class PvtControlValues(AmcsHeartbeatControlValues):
         valve_meta(yard_tag="50001047-02", component_type="valve", valve_type="mix"),
     ]
 
+    @override
     @classmethod
     def initial(cls, timestamp: datetime | None = None) -> Self:
-        """The starting control values: every component at its initial value, except
-        the valves that start away from 0."""
+        """The starting control values.
+
+        Every component is at its initial value, except the valves that start
+        away from 0.
+        """
         stamped_at = timestamp or datetime.now(UTC)
         values = super().initial(stamped_at)
         for valve, setpoint in (

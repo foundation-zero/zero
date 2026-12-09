@@ -13,9 +13,7 @@ class IOValue:
     yard_tag: str | None = None
 
     @staticmethod
-    def from_json_path(
-        json_path: str, data_type: str, yard_tag: str | None
-    ) -> "IOValue":
+    def from_json_path(json_path: str, data_type: str, yard_tag: str | None) -> IOValue:
         return IOValue(
             name=json_path[2:],
             data_type=data_type,

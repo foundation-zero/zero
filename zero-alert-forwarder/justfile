@@ -7,16 +7,23 @@ check: lint type_check test
 check_static: lint_no_fix format type_check
 
 lint:
-    uv run ruff check src tests
+    uv run ruff check
 
 lint_no_fix:
-    uv run ruff check --no-fix src tests
+    uv run ruff check --no-fix
 
 format:
-    uv run ruff format --check src tests
+    uv run ruff format --check
 
 type_check:
     uv run pyrefly check
 
 test *args:
     uv run pytest --cov --cov-report=term-missing:skip-covered {{ args }}
+
+generate-asyncapi file="../specs/alert-forwarder.json":
+    uv run python -m zero_alert_forwarder print-asyncapi > {{ file }}
+
+# Fail when the committed spec differs from what this service generates (as in CI)
+check_spec: generate-asyncapi
+    git diff --exit-code -- ../specs/alert-forwarder.json

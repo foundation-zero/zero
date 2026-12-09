@@ -14,11 +14,13 @@ import re
 import sys
 from collections import defaultdict
 from pathlib import Path
+from typing import Any
 
 import polars as pl
 
 SCRIPTS_FOLDER = Path(__file__).parent
 DOCS_FOLDER = SCRIPTS_FOLDER / "../docs"
+_MAX_SLUG_LENGTH = 60
 
 
 def slugify(text: str, code: str) -> str:
@@ -31,8 +33,8 @@ def slugify(text: str, code: str) -> str:
         s = code.lower()
     # Collapse multiple dashes
     s = re.sub(r"-{2,}", "-", s)
-    if len(s) > 60:
-        s = s[:60].rstrip("-")
+    if len(s) > _MAX_SLUG_LENGTH:
+        s = s[:_MAX_SLUG_LENGTH].rstrip("-")
     return s
 
 
@@ -49,7 +51,7 @@ def normalize_panel(sheet_name: str) -> str:
 def load_patches(patches_path: Path | None) -> dict[str, dict[str, object]]:
     if patches_path is None or not patches_path.exists():
         return {}
-    with open(patches_path, "r", encoding="utf-8") as f:
+    with patches_path.open(encoding="utf-8") as f:
         return json.loads(f.read())
 
 
@@ -77,7 +79,7 @@ def _parse_args() -> tuple[Path | None, list[Path]]:
 
 
 def _read_breakers(
-    df: pl.DataFrame, panel: str, patches: dict
+    df: pl.DataFrame, panel: str, patches: dict[str, dict[str, Any]]
 ) -> list[tuple[str, str, str]]:
     """Extract raw breaker rows from a DataFrame, applying consumer patches."""
     cols = df.columns
@@ -122,7 +124,9 @@ def _deduplicate_slugs(
     ]
 
 
-def _breaker_unit_id(panel: str, code: str, fallback: int, patches: dict) -> int:
+def _breaker_unit_id(
+    panel: str, code: str, fallback: int, patches: dict[str, dict[str, Any]]
+) -> int:
     """Slave id for one breaker: `_unit_id` patch when pinned, else sequential."""
     patched = patches.get(f"{panel}/{code}", {}).get("_unit_id") or patches.get(
         code, {}
@@ -133,8 +137,8 @@ def _breaker_unit_id(panel: str, code: str, fallback: int, patches: dict) -> int
 def _build_panel_topics(
     final: list[tuple[str, str, str]],
     panel: str,
-    patches: dict,
-) -> list[dict]:
+    patches: dict[str, dict[str, Any]],
+) -> list[dict[str, Any]]:
     """Build breaker dicts for one panel's breakers.
 
     Each breaker is its own Modbus slave behind the gateway, so topics carry
@@ -165,14 +169,16 @@ def _build_panel_topics(
     return topics
 
 
-def _process_excel_file(xlsx_path: Path, patches: dict) -> dict | None:
+def _process_excel_file(
+    xlsx_path: Path, patches: dict[str, dict[str, Any]]
+) -> dict[str, Any] | None:
     """Process one Excel file into a unit dict, or None on failure."""
     sheets = pl.read_excel(xlsx_path, sheet_id=0)
     if not sheets:
         print(f"Warning: no sheets in {xlsx_path.name}", file=sys.stderr)
         return None
 
-    sheet_name = list(sheets.keys())[0]
+    sheet_name = next(iter(sheets.keys()))
     df = sheets[sheet_name]
     panel = normalize_panel(sheet_name)
 

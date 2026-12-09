@@ -1,4 +1,4 @@
-from typing import Annotated
+from typing import Annotated, Self
 
 from pydantic import Field, model_validator
 
@@ -78,13 +78,13 @@ class PcmParameters(ThrsValues):
     module4_flow_balance_tuning: Tuning = (0.05, 0.01, 0)
 
     @model_validator(mode="after")
-    def check_not_both_requested(self):
+    def check_not_both_requested(self) -> Self:
         if self.charging_requested and self.supplying_requested:
             raise ValueError("Charging and supplying cannot both be requested")
         return self
 
     @model_validator(mode="after")
-    def check_charging_can_anchor_full(self):
+    def check_charging_can_anchor_full(self) -> Self:
         if self.pcm_charge_flow <= 0:
             raise ValueError("PCM charge flow must be greater than zero")
         bound = PcmChargeController.minimum_charging_temperature(self.pcm_charge_flow)

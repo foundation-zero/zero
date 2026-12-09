@@ -15,7 +15,7 @@ provideHideEditorIfNotEditable(false);
   <Parameters.Root>
     <Parameters.Header>
       {{ t("thrusters.title") }}
-      <Parameters.ResetButton />
+      <Parameters.ResetButton module="thrusters" />
     </Parameters.Header>
     <ThrustersTemperatureSettings />
     <ThrustersFlowSettings />

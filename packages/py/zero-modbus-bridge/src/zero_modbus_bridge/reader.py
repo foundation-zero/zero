@@ -1,13 +1,14 @@
 """Modbus reader: yields model instances from annotated topics."""
 
 import logging
-from typing import Any, Iterator
+from collections.abc import Iterator, Sequence
+from typing import Any
 
 from pydantic import BaseModel
 from pyModbusTCP.client import ModbusClient
 
 from zero_modbus_bridge.bit_ops import lsw_registers_to_float, uint16_to_int16
-from zero_modbus_bridge.io import ModbusField, ModbusTopic
+from zero_modbus_bridge.io import _FLOAT32_REGISTER_COUNT, ModbusField, ModbusTopic
 
 logger = logging.getLogger(__name__)
 
@@ -20,7 +21,9 @@ class ModbusReader:
     ``AnnotationModbusTopic.model_post_init``.
     """
 
-    def __init__(self, modbus: ModbusClient, topics: list[ModbusTopic]):
+    def __init__(
+        self, modbus: ModbusClient, topics: Sequence[ModbusTopic[BaseModel]]
+    ) -> None:
         self._modbus = modbus
         self._topics = topics
 
@@ -59,13 +62,14 @@ class ModbusReader:
                 logger.exception("Failed to read topic %s", topic.topic)
 
     def read_topic[T: BaseModel](self, topic: ModbusTopic[T]) -> T:
+        """Read the registers of ``topic`` and convert them to its model."""
         reads = self._read_normalized(topic, topic.fields)
         values = [(reg, raw) for reg, raw in reads]
         return topic.converter(values)
 
-    def _read_normalized(
+    def _read_normalized[T: BaseModel](
         self,
-        topic: ModbusTopic,
+        topic: ModbusTopic[T],
         fields: list[ModbusField],
     ) -> list[tuple[int | None, int | float | bool | None]]:
         reads: list[tuple[int | None, int | float | bool | None]] = []
@@ -86,7 +90,7 @@ class ModbusReader:
     def _read_field(
         self, field: ModbusField, register: int
     ) -> int | float | bool | None:
-        if field.data_type == "float32" and field.count == 2:
+        if field.data_type == "float32":
             return self._read_float32(register)
         if field.modbus_type == "coil":
             return self._read_coil(register)
@@ -95,8 +99,8 @@ class ModbusReader:
         return self._read_uint16(register)
 
     def _read_float32(self, register: int) -> float | None:
-        regs = self._modbus.read_holding_registers(register, 2)
-        if regs and len(regs) == 2:
+        regs = self._modbus.read_holding_registers(register, _FLOAT32_REGISTER_COUNT)
+        if regs and len(regs) == _FLOAT32_REGISTER_COUNT:
             return lsw_registers_to_float(regs)
         raise ValueError(f"Failed to read float32 from register {register}")
 

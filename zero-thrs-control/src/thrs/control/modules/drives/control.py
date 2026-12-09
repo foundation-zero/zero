@@ -2,7 +2,7 @@ from collections.abc import Callable
 from datetime import datetime
 from typing import Literal
 
-from transitions import Machine, State
+from statemachine import State, StateChart
 
 from thrs.classes.control import Control
 from thrs.control.controllers import FlowBalanceController, PidController
@@ -19,6 +19,34 @@ from thrs.input_output.definitions.units import Celsius, LMin, Ratio
 from thrs.orchestration.module import ModuleDescription
 
 
+class _DrivesStateMachine(StateChart["DrivesControl"]):
+    """Each event takes the first of its transitions whose condition holds."""
+
+    # An error in a guard or action raises instead of becoming an unhandled event.
+    catch_errors_as_events = False
+
+    idle = State(
+        initial=True,
+        enter=["_deactivate_pump", "_disable_heat_dump", "_disable_recovery_mix"],
+        exit=["_activate_pump", "_enable_heat_dump", "_enable_recovery_mix"],
+    )
+    shorepower = State(
+        enter=["_set_valves_to_shore_power", "_enable_pump_control_shorepower"],
+        exit="_disable_pump_control_shorepower",
+    )
+    propulsion = State(
+        enter=["_set_valves_to_propulsion", "_enable_flow_balancing"],
+        exit="_disable_flow_balancing",
+    )
+
+    check_shorepower = shorepower.from_(idle, cond="_shorepower_on") | idle.from_(
+        shorepower, cond="not _shorepower_on"
+    )
+    check_thrusters = propulsion.from_(idle, cond="_propdrive_active") | idle.from_(
+        propulsion, cond="not _propdrive_active"
+    )
+
+
 class DrivesControl(
     Control[
         DrivesSensorValues,
@@ -28,8 +56,6 @@ class DrivesControl(
         DrivesControllerState,
     ]
 ):
-    state: str  # Value set by Machine transitions logic
-
     def __init__(
         self,
         parameters: DrivesParameters,
@@ -39,84 +65,10 @@ class DrivesControl(
         self._time = time_fn
         self._current_values = DrivesControlValues.initial(self._time())
 
-        self._init_state_machine_states()
-        self._init_state_machine_transitions()
-        self._state_machine = Machine(
-            self,
-            transitions=self._transitions,
-            states=self._states,
-            initial="idle",
-        )
-        self._init_controllers()
-
-    def _init_state_machine_states(self):
-        self._states = [
-            State(
-                name="idle",
-                on_enter=[
-                    self._deactivate_pump,
-                    self._disable_heat_dump,
-                    self._disable_recovery_mix,
-                ],
-                on_exit=[
-                    self._activate_pump,
-                    self._enable_heat_dump,
-                    self._enable_recovery_mix,
-                ],
-            ),
-            State(
-                name="shorepower",
-                on_enter=[
-                    self._set_valves_to_shore_power,
-                    self._enable_pump_control_shorepower,
-                ],
-                on_exit=[self._disable_pump_control_shorepower],
-            ),
-            State(
-                name="propulsion",
-                on_enter=[self._set_valves_to_propulsion, self._enable_flow_balancing],
-                on_exit=[self._disable_flow_balancing],
-            ),
-        ]
-
-    def _init_state_machine_transitions(self):
-        self._transitions = [
-            {
-                "trigger": "_check_shorepower",
-                "source": "idle",
-                "dest": "shorepower",
-                "conditions": self._shorepower_on,
-            },
-            {
-                "trigger": "_check_thrusters",
-                "source": "idle",
-                "dest": "propulsion",
-                "conditions": self._propdrive_active,
-            },
-            {
-                "trigger": "_check_shorepower",
-                "source": "shorepower",
-                "dest": "idle",
-                "conditions": lambda sensor_values: (
-                    not self._shorepower_on(sensor_values)
-                ),
-            },
-            {
-                "trigger": "_check_thrusters",
-                "source": "propulsion",
-                "dest": "idle",
-                "conditions": lambda sensor_values: (
-                    not self._propdrive_active(sensor_values)
-                ),
-            },
-        ]
-
-    def _init_controllers(self):
-        if not hasattr(self, "_state_machine") or self._state_machine is None:
-            raise ValueError(
-                "State machine must be initialized before creating control methods"
-            )
-
+        # Starting with a mode set skips idle's enter actions: the first outputs are
+        # the initial control values, and _deactivate_pump needs an active pump.
+        self._state: str = _DrivesStateMachine.idle.value
+        self._state_machine = _DrivesStateMachine(model=self, state_field="_state")
         self._heat_dump_controller = PidController[Ratio, Celsius](
             initial=self._current_values.drives_mix_exchanger.setpoint.value,
             setpoint=lambda: (
@@ -183,13 +135,12 @@ class DrivesControl(
     def parameters(self) -> DrivesParameters:
         return self._parameters
 
-    def update_parameters(self, parameters: DrivesParameters):
+    def update_parameters(self, parameters: DrivesParameters) -> None:
         self._parameters = parameters
 
     @property
     def mode(self) -> DrivesControlMode:
-        mode: str = self.state
-        return DrivesControlMode(mode=mode)
+        return DrivesControlMode(mode=self._state)
 
     def initial(self) -> tuple[DrivesControlValues, DrivesControllerState]:
         timestamp = self._time()
@@ -201,10 +152,8 @@ class DrivesControl(
     def control(
         self, sensor_values: DrivesSensorValues
     ) -> tuple[DrivesControlValues, DrivesControllerState]:
-        if not self.mode.is_propulsion:
-            self._check_shorepower(sensor_values)  # pyrefly: ignore[missing-attribute]
-        if not self.mode.is_shorepower:
-            self._check_thrusters(sensor_values)  # pyrefly: ignore[missing-attribute]
+        self._state_machine.check_shorepower(sensor_values)
+        self._state_machine.check_thrusters(sensor_values)
         self._control_heat_dump(sensor_values)
         self._control_flow_balance(sensor_values)
         self._control_pump_shorepower(sensor_values)
@@ -246,13 +195,13 @@ class DrivesControl(
             or sensor_values.drives_propdrive_fwd2.active.value
         )
 
-    def _enable_recovery_mix(self, sensor_values: DrivesSensorValues):
+    def _enable_recovery_mix(self, sensor_values: DrivesSensorValues) -> None:
         self._recovery_mix_controller.enable()
 
-    def _disable_recovery_mix(self, sensor_values: DrivesSensorValues):
+    def _disable_recovery_mix(self, sensor_values: DrivesSensorValues) -> None:
         self._recovery_mix_controller.disable()
 
-    def _control_recovery_mix(self, sensor_values: DrivesSensorValues):
+    def _control_recovery_mix(self, sensor_values: DrivesSensorValues) -> None:
         if self._recovery_mix_controller.enabled():
             self._current_values.drives_mix_recovery.setpoint = Stamped(
                 value=self._recovery_mix_controller(
@@ -261,13 +210,13 @@ class DrivesControl(
                 timestamp=self._time(),
             )
 
-    def _enable_heat_dump(self, sensor_values: DrivesSensorValues):
+    def _enable_heat_dump(self, sensor_values: DrivesSensorValues) -> None:
         self._heat_dump_controller.enable()
 
-    def _disable_heat_dump(self, sensor_values: DrivesSensorValues):
+    def _disable_heat_dump(self, sensor_values: DrivesSensorValues) -> None:
         self._heat_dump_controller.disable()
 
-    def _control_heat_dump(self, sensor_values: DrivesSensorValues):
+    def _control_heat_dump(self, sensor_values: DrivesSensorValues) -> None:
         if self._heat_dump_controller.enabled():
             self._current_values.drives_mix_exchanger.setpoint = Stamped(
                 value=self._heat_dump_controller(
@@ -276,13 +225,17 @@ class DrivesControl(
                 timestamp=self._time(),
             )
 
-    def _enable_pump_control_propulsion(self, sensor_values: DrivesSensorValues):
+    def _enable_pump_control_propulsion(
+        self, sensor_values: DrivesSensorValues
+    ) -> None:
         self._pump_controller_propulsion.enable()
 
-    def _disable_pump_control_propulsion(self, sensor_values: DrivesSensorValues):
+    def _disable_pump_control_propulsion(
+        self, sensor_values: DrivesSensorValues
+    ) -> None:
         self._pump_controller_propulsion.disable()
 
-    def _enable_flow_balancing(self, sensor_values: DrivesSensorValues):
+    def _enable_flow_balancing(self, sensor_values: DrivesSensorValues) -> None:
         self._flow_balance_controller.enable(
             [
                 sensor_values.drives_propdrive_aft1.active.value
@@ -292,10 +245,10 @@ class DrivesControl(
             ]
         )
 
-    def _disable_flow_balancing(self, sensor_values: DrivesSensorValues):
+    def _disable_flow_balancing(self, sensor_values: DrivesSensorValues) -> None:
         self._flow_balance_controller.disable()
 
-    def _control_flow_balance(self, sensor_values: DrivesSensorValues):
+    def _control_flow_balance(self, sensor_values: DrivesSensorValues) -> None:
         if self._flow_balance_controller.enabled:
             self._flow_balance_controller.set_pump(self._active_pump)
             self._flow_balance_controller(
@@ -307,13 +260,17 @@ class DrivesControl(
                 ]
             )
 
-    def _enable_pump_control_shorepower(self, sensor_values: DrivesSensorValues):
+    def _enable_pump_control_shorepower(
+        self, sensor_values: DrivesSensorValues
+    ) -> None:
         self._pump_controller_shorepower.enable()
 
-    def _disable_pump_control_shorepower(self, sensor_values: DrivesSensorValues):
+    def _disable_pump_control_shorepower(
+        self, sensor_values: DrivesSensorValues
+    ) -> None:
         self._pump_controller_shorepower.disable()
 
-    def _control_pump_shorepower(self, sensor_values: DrivesSensorValues):
+    def _control_pump_shorepower(self, sensor_values: DrivesSensorValues) -> None:
         if self._pump_controller_shorepower.enabled():
             self._current_values.drives_pump1.dutypoint = Stamped(
                 value=self._pump_controller_shorepower(
@@ -325,7 +282,7 @@ class DrivesControl(
                 value=True, timestamp=self._time()
             )
 
-    def _activate_pump(self, sensor_values: DrivesSensorValues):
+    def _activate_pump(self, sensor_values: DrivesSensorValues) -> None:
         if self._active_pump:
             raise Warning("A pump was already active upon selecting")
 
@@ -339,14 +296,14 @@ class DrivesControl(
 
         self._active_pump.on = Stamped(value=True, timestamp=self._time())
 
-    def _deactivate_pump(self, sensor_values: DrivesSensorValues):
+    def _deactivate_pump(self, sensor_values: DrivesSensorValues) -> None:
         if not self._active_pump:
             raise Warning("No pump active when deactivating")
 
         self._active_pump.on = Stamped(value=False, timestamp=self._time())
         self._active_pump = None
 
-    def _set_valves_to_shore_power(self, sensor_values: DrivesSensorValues):
+    def _set_valves_to_shore_power(self, sensor_values: DrivesSensorValues) -> None:
         self._current_values.drives_switch_shorepower_supply.setpoint = Stamped(
             value=Valve.OPEN, timestamp=self._time()
         )
@@ -369,7 +326,7 @@ class DrivesControl(
             value=Valve.CLOSED, timestamp=self._time()
         )
 
-    def _set_valves_to_propulsion(self, sensor_values: DrivesSensorValues):
+    def _set_valves_to_propulsion(self, sensor_values: DrivesSensorValues) -> None:
         self._current_values.drives_switch_shorepower_supply.setpoint = Stamped(
             value=Valve.CLOSED, timestamp=self._time()
         )
@@ -393,7 +350,9 @@ class DrivesControl(
         )
 
 
-class DrivesAlarms(BaseAlarms):
+class DrivesAlarms(
+    BaseAlarms[DrivesSensorValues, DrivesControlValues, DrivesControllerState]
+):
     pass
 
 

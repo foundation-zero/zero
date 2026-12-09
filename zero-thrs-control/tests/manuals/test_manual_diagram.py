@@ -4,6 +4,7 @@ import importlib
 import io
 import re
 from pathlib import Path
+from types import ModuleType
 
 import pytest
 
@@ -13,7 +14,7 @@ SVG = '<svg id="manual-diagram" width="100%"><g></g></svg>'
 
 
 @pytest.fixture
-def manual_diagram(monkeypatch):
+def manual_diagram(monkeypatch: pytest.MonkeyPatch) -> ModuleType:
     monkeypatch.syspath_prepend(str(SCRIPTS))
     return importlib.import_module("manual_diagram")
 
@@ -22,12 +23,12 @@ def manual(source: str) -> str:
     return f'<h2>Boosting</h2><figure class="diagram"><pre class="mermaid">\n{source}\n</pre></figure>'
 
 
-def test_diagram_source_is_the_trimmed_mermaid_block(manual_diagram):
+def test_diagram_source_is_the_trimmed_mermaid_block(manual_diagram: ModuleType):
     assert manual_diagram.diagram_source(manual(SOURCE)) == SOURCE
     assert manual_diagram.diagram_source("<h2>Tuning</h2>") is None
 
 
-def test_with_diagram_replaces_the_mermaid_block(manual_diagram):
+def test_with_diagram_replaces_the_mermaid_block(manual_diagram: ModuleType):
     assert manual_diagram.with_diagram(manual(SOURCE), r"<svg>\1</svg>") == (
         r'<h2>Boosting</h2><figure class="diagram"><svg>\1</svg></figure>'
     )
@@ -38,7 +39,7 @@ def test_with_diagram_replaces_the_mermaid_block(manual_diagram):
     [(SOURCE, True), (f"{SOURCE}\n  idle --> busy", False)],
 )
 def test_diagram_is_current_only_when_rendered_from_the_manual(
-    manual_diagram, tmp_path, rendered_from, current
+    manual_diagram: ModuleType, tmp_path: Path, rendered_from: str, current: bool
 ):
     page = tmp_path / "dhw.html"
     page.write_text(manual(SOURCE))
@@ -48,7 +49,7 @@ def test_diagram_is_current_only_when_rendered_from_the_manual(
 
 
 def test_manual_without_a_diagram_is_current_only_without_an_svg(
-    manual_diagram, tmp_path
+    manual_diagram: ModuleType, tmp_path: Path
 ):
     page = tmp_path / "dc.html"
     page.write_text("<h2>How it regulates</h2>")
@@ -58,7 +59,9 @@ def test_manual_without_a_diagram_is_current_only_without_an_svg(
     assert not manual_diagram.is_diagram_current(page)
 
 
-def test_verified_mermaid_rejects_any_other_script(manual_diagram, monkeypatch):
+def test_verified_mermaid_rejects_any_other_script(
+    manual_diagram: ModuleType, monkeypatch: pytest.MonkeyPatch
+):
     script = b"window.mermaid = {};"
     monkeypatch.setattr(
         manual_diagram, "MERMAID_SHA256", hashlib.sha256(script).hexdigest()
@@ -69,7 +72,9 @@ def test_verified_mermaid_rejects_any_other_script(manual_diagram, monkeypatch):
         manual_diagram.verified_mermaid(b"window.mermaid = null;")
 
 
-def test_diagram_is_not_current_when_missing_or_unstamped(manual_diagram, tmp_path):
+def test_diagram_is_not_current_when_missing_or_unstamped(
+    manual_diagram: ModuleType, tmp_path: Path
+):
     page = tmp_path / "dhw.html"
     page.write_text(manual(SOURCE))
     assert not manual_diagram.is_diagram_current(page)
@@ -80,7 +85,10 @@ def test_diagram_is_not_current_when_missing_or_unstamped(manual_diagram, tmp_pa
 
 @pytest.mark.parametrize("stylesheet_name", ["DIAGRAM_CSS", "BASE_CSS"])
 def test_diagram_is_not_current_after_a_stylesheet_change(
-    manual_diagram, tmp_path, monkeypatch, stylesheet_name
+    manual_diagram: ModuleType,
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    stylesheet_name: str,
 ):
     stylesheet = tmp_path / "stylesheet.css"
     stylesheet.write_text(".node rect { rx: 12px; }")
@@ -103,7 +111,11 @@ def test_diagram_is_not_current_after_a_stylesheet_change(
     ],
 )
 def test_diagram_is_not_current_after_a_renderer_change(
-    manual_diagram, tmp_path, monkeypatch, setting, changed
+    manual_diagram: ModuleType,
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    setting: str,
+    changed: str | dict[str, int],
 ):
     page = tmp_path / "dhw.html"
     page.write_text(manual(SOURCE))
@@ -115,7 +127,7 @@ def test_diagram_is_not_current_after_a_renderer_change(
 
 
 def test_diagram_is_not_current_after_a_font_family_change(
-    manual_diagram, tmp_path, monkeypatch
+    manual_diagram: ModuleType, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ):
     page = tmp_path / "dhw.html"
     page.write_text(manual(SOURCE))
@@ -133,7 +145,7 @@ def test_diagram_is_not_current_after_a_font_family_change(
     assert not manual_diagram.is_diagram_current(page)
 
 
-def test_missing_characters_are_those_the_label_font_lacks(manual_diagram):
+def test_missing_characters_are_those_the_label_font_lacks(manual_diagram: ModuleType):
     labels = [
         ('"Manual Diagram Urbanist", Urbanist, sans-serif', "Boosting Δ"),
         ('"Manual Diagram Inter", Inter, sans-serif', "Δ ≥ 5 °C"),
@@ -144,7 +156,9 @@ def test_missing_characters_are_those_the_label_font_lacks(manual_diagram):
     ]
 
 
-def test_embedded_fonts_cover_every_character_of_the_diagram(manual_diagram):
+def test_embedded_fonts_cover_every_character_of_the_diagram(
+    manual_diagram: ModuleType,
+):
     source = "stateDiagram-v2\n  idle --> boosting: supply &gt; 5 °C"
 
     svg = manual_diagram.with_embedded_fonts(SVG, source)

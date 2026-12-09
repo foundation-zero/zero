@@ -46,5 +46,5 @@ sender_source = string!(sender_name) + "_" + to_string(instance)
 .value = value
 
 # Republish topic as metadata, so the mqtt sink can template on it
-# (`{{ %mqtt_topic }}`) without duplicating it inside the payload.
-%mqtt_topic = "atpx/processed/" + field_name + "/" + sender_source
+# (`atpx/processed/{{ %mqtt_subtopic }}`) without duplicating it inside the payload.
+%mqtt_subtopic = field_name + "/" + sender_source

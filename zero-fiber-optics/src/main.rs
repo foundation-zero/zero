@@ -18,6 +18,7 @@ use std::collections::hash_map::RandomState;
 use std::collections::HashMap;
 use std::hash::{BuildHasher, Hasher};
 use std::net::SocketAddr;
+use std::path::PathBuf;
 use std::sync::Arc;
 use std::time::Duration;
 use tokio::net::UdpSocket;
@@ -50,8 +51,11 @@ struct Cli {
 enum Commands {
     /// Run the adapter (default)
     Run,
-    /// Print AsyncAPI schema and exit
-    Asyncapi,
+    /// Write the AsyncAPI spec to a file and exit
+    GenerateAsyncapi {
+        /// File to write the spec to
+        output_file: PathBuf,
+    },
     /// Send an example UDP packet for the example config schema
     SendExample,
 }
@@ -65,12 +69,15 @@ async fn main() -> Result<()> {
     let config = read_runtime_config(&cli.config)?;
 
     match cli.command.unwrap_or(Commands::Run) {
-        Commands::Asyncapi => {
+        Commands::GenerateAsyncapi { output_file } => {
             let app_config =
                 AppConfig::load().context("Failed to load application configuration")?;
             let topic_map = TopicMap::new();
-            let schema = asyncapi::build_schema(&config, &app_config.mqtt_prefix, &topic_map);
-            println!("{}", serde_json::to_string_pretty(&schema)?);
+            let schema = asyncapi::build_schema(&config, &app_config.mqtt_prefix, &topic_map)?;
+            // Built before writing, so a failure leaves the previous spec in place.
+            let spec = serde_json::to_string_pretty(&schema)?;
+            std::fs::write(&output_file, format!("{spec}\n"))
+                .with_context(|| format!("Failed to write {}", output_file.display()))?;
         }
         Commands::Run => {
             // First, so a restarted container does not inherit the previous run's `ready:` line.
@@ -103,7 +110,7 @@ async fn run_adapter(
     let (mqtt_handler, connection) = create_mqtt_handler(app_config, client_id);
     let mqtt_metrics = mqtt_handler.metrics();
     let topic_map = Arc::new(TopicMap::new());
-    let (handles, port_metrics) = spawn_port_tasks(ports, mqtt_handler, topic_map);
+    let (handles, port_metrics) = spawn_port_tasks(ports, &mqtt_handler, &topic_map);
     // The watchdog is deliberately kept out of `handles`. It loops forever,
     // so including it there would mean the process never exits: a failed
     // bind would leave a running-but-idle pod instead of one Kubernetes
@@ -165,7 +172,7 @@ async fn send_example_packet(config: &UdpChannels) -> Result<()> {
     let sent = socket
         .send_to(&packet, &target)
         .await
-        .with_context(|| format!("Failed to send example packet to {}", target))?;
+        .with_context(|| format!("Failed to send example packet to {target}"))?;
 
     info!(
         "Sent {}-byte example packet to {} for channel {}",
@@ -179,9 +186,9 @@ async fn send_example_packet(config: &UdpChannels) -> Result<()> {
 }
 
 fn read_runtime_config(config_path: &str) -> Result<crate::config::UdpChannels> {
-    info!("Loading configuration from {}", config_path);
+    info!("Loading configuration from {config_path}");
     let config_content = std::fs::read_to_string(config_path)
-        .with_context(|| format!("Failed to read config file {}", config_path))?;
+        .with_context(|| format!("Failed to read config file {config_path}"))?;
 
     load_config(&config_content).context("Failed to parse config XML")
 }
@@ -211,8 +218,7 @@ fn log_startup_config(config: &UdpChannels, app_config: &AppConfig, client_id: &
             port.channel,
             port.mode.as_deref().unwrap_or("<unset>"),
             port.frequency
-                .map(|frequency| frequency.to_string())
-                .unwrap_or_else(|| "<unset>".to_string()),
+                .map_or_else(|| "<unset>".to_string(), |frequency| frequency.to_string()),
             port.variables.len(),
             crate::parser::expected_packet_len(port),
             app_config.mqtt_prefix,
@@ -224,7 +230,7 @@ fn log_startup_config(config: &UdpChannels, app_config: &AppConfig, client_id: &
         app_config.mqtt_host, app_config.mqtt_port, app_config.mqtt_prefix, client_id
     );
     match app_config.credentials() {
-        Some((username, _)) => info!("MQTT credentials: configured for user '{}'", username),
+        Some((username, _)) => info!("MQTT credentials: configured for user '{username}'"),
         None => info!("MQTT credentials: NONE (connecting anonymously)"),
     }
 }
@@ -254,11 +260,11 @@ fn spawn_udp_listener_task(
     metrics: Arc<PortMetrics>,
 ) -> JoinHandle<()> {
     tokio::spawn(async move {
-        info!("Binding UDP listener on {}", addr);
+        info!("Binding UDP listener on {addr}");
         let socket = match UdpSocket::bind(addr).await {
             Ok(s) => s,
             Err(e) => {
-                error!("Failed to bind to {}: {}", addr, e);
+                error!("Failed to bind to {addr}: {e}");
                 return;
             }
         };
@@ -269,12 +275,9 @@ fn spawn_udp_listener_task(
                 Ok((amt, src)) => {
                     metrics.incr_received();
                     if metrics.mark_first_packet() {
-                        info!(
-                            "port {}: first packet received ({} bytes from {})",
-                            port_num, amt, src
-                        );
+                        info!("port {port_num}: first packet received ({amt} bytes from {src})");
                     }
-                    debug!("port {}: received {} bytes from {}", port_num, amt, src);
+                    debug!("port {port_num}: received {amt} bytes from {src}");
 
                     // Never block on the hand-off. An awaited send would park this
                     // task as soon as the parser falls behind, and the kernel would
@@ -288,20 +291,19 @@ fn spawn_udp_listener_task(
                             let dropped = metrics.incr_queue_dropped();
                             if should_log_repeated(dropped) {
                                 warn!(
-                                    "port {}: packet dropped, parser queue full \
-                                     ({} dropped so far)",
-                                    port_num, dropped
+                                    "port {port_num}: packet dropped, parser queue full \
+                                     ({dropped} dropped so far)"
                                 );
                             }
                         }
                         Err(TrySendError::Closed(())) => {
-                            error!("port {}: parser task is gone, stopping listener", port_num);
+                            error!("port {port_num}: parser task is gone, stopping listener");
                             break;
                         }
                     }
                 }
                 Err(e) => {
-                    error!("Error receiving on port {}: {}", port_num, e);
+                    error!("Error receiving on port {port_num}: {e}");
                     tokio::time::sleep(Duration::from_millis(500)).await;
                 }
             }
@@ -328,11 +330,8 @@ fn spawn_parser_task(
         );
 
         while let Some(parsed) = variable_stream.next().await {
-            let vars = match parsed {
-                Ok(vars) => vars,
-                // parse_packet_stream has already logged and counted this.
-                Err(_) => continue,
-            };
+            // parse_packet_stream has already logged and counted an error.
+            let Ok(vars) = parsed else { continue };
 
             // A failed publish drops this packet. mqtt.rs logs the reason; the
             // counters below attribute the loss to this port.
@@ -360,8 +359,8 @@ type PortMetricsByPort = Vec<(u16, Arc<PortMetrics>)>;
 /// for the watchdog.
 fn spawn_port_tasks(
     ports: Vec<crate::config::Port>,
-    mqtt_handler: Arc<MqttHandler>,
-    topic_map: Arc<TopicMap>,
+    mqtt_handler: &Arc<MqttHandler>,
+    topic_map: &Arc<TopicMap>,
 ) -> (Vec<JoinHandle<()>>, PortMetricsByPort) {
     let mut per_port_metrics = Vec::new();
     let handles: Vec<JoinHandle<()>> = ports
@@ -372,7 +371,7 @@ fn spawn_port_tasks(
             let addr: SocketAddr = match addr_str.parse() {
                 Ok(a) => a,
                 Err(e) => {
-                    error!("Invalid address {}: {}", addr_str, e);
+                    error!("Invalid address {addr_str}: {e}");
                     return None;
                 }
             };
@@ -424,9 +423,8 @@ fn spawn_watchdog_task(ports: PortMetricsByPort, mqtt_metrics: Arc<MqttMetrics>)
                 let previous = last_received.get(port_num).copied().unwrap_or(received);
                 if received == previous {
                     warn!(
-                        "port {}: no UDP packets received in the last {:?} \
-                         (total received {})",
-                        port_num, WATCHDOG_INTERVAL, received
+                        "port {port_num}: no UDP packets received in the last {WATCHDOG_INTERVAL:?} \
+                         (total received {received})"
                     );
                 }
                 last_received.insert(*port_num, received);
@@ -488,14 +486,14 @@ async fn await_tasks(handles: Vec<JoinHandle<()>>) {
     for handle in handles {
         join_set.spawn(async move {
             if let Err(e) = handle.await {
-                error!("Task failed: {}", e);
+                error!("Task failed: {e}");
             }
         });
     }
 
     while let Some(result) = join_set.join_next().await {
         if let Err(e) = result {
-            error!("Task monitor failed: {}", e);
+            error!("Task monitor failed: {e}");
         }
     }
 }
@@ -530,7 +528,7 @@ mod tests {
         let readiness = Readiness::new(&path, "mqtt: connecting");
 
         // Longer than the old 15 minute not-ready exit.
-        let outage = Duration::from_secs(20 * 60);
+        let outage = Duration::from_mins(20);
         let adapter =
             tokio::time::timeout(outage, run_adapter(ports, &app_config, "test", readiness));
 

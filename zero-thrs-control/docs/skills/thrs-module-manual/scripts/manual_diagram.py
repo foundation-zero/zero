@@ -76,10 +76,10 @@ def subset_font(file: Path, text: str) -> bytes:
     options.flavor = "woff"
     subsetter = subset.Subsetter(options)
     subsetter.populate(text=text)
-    font = subset.load_font(str(file), options)
-    subsetter.subset(font)
-    woff = io.BytesIO()
-    subset.save_font(font, woff, options)
+    with subset.load_font(str(file), options) as font:
+        subsetter.subset(font)
+        woff = io.BytesIO()
+        subset.save_font(font, woff, options)
     return woff.getvalue()
 
 
@@ -96,7 +96,8 @@ def with_embedded_fonts(svg: str, source: str) -> str:
 
 
 def font_characters(font: Path | BinaryIO) -> set[int]:
-    return set(TTFont(font).getBestCmap() or {})
+    with TTFont(font) as ttfont:
+        return set(ttfont.getBestCmap() or {})
 
 
 def missing_characters(labels: list[tuple[str, str]]) -> list[str]:

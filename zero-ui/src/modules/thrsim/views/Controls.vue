@@ -1,10 +1,10 @@
 <script setup lang="ts">
 import { ModuleDefinition } from "@/modules/thrapp/types/thrs";
 
-import ControlValuesControls from "@/modules/thrsim/components/ControlValuesControls.vue";
 import { ControlledModule, DEFINITIONS } from "@/modules/thrapp/lib/consts";
 import { CONTROLS_PAGE_QUERIES } from "@/modules/thrapp/lib/queries.consts";
 import { useThrsHistory } from "@/modules/thrapp/stores/history";
+import ControlValuesControls from "@/modules/thrsim/components/ControlValuesControls.vue";
 import { storeToRefs } from "pinia";
 import { computed, inject, Ref, watchEffect } from "vue";
 import { useI18n } from "vue-i18n";

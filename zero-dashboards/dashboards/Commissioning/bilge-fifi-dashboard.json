@@ -67,121 +67,6 @@
           }
         }
       },
-      "panel-10": {
-        "kind": "Panel",
-        "spec": {
-          "data": {
-            "kind": "QueryGroup",
-            "spec": {
-              "queries": [
-                {
-                  "kind": "PanelQuery",
-                  "spec": {
-                    "hidden": false,
-                    "query": {
-                      "datasource": {
-                        "name": "${datasource}"
-                      },
-                      "group": "info8fcc-greptimedb-datasource",
-                      "kind": "DataQuery",
-                      "spec": {
-                        "editorType": "sql",
-                        "format": 1,
-                        "pluginVersion": "2.1.4",
-                        "queryType": "table",
-                        "rawQuery": true,
-                        "rawSql": "SELECT date_bin('$__interval', timestamp, TIMESTAMP '1970-01-01') AS time,\n  avg(forepeak_tempsensor__value) AS \"Forepeak temperature [°C]\"\nFROM marpower__210000_bilge_fifi_general\nWHERE $__timeFilter(timestamp) \nGROUP BY 1 ORDER BY 1"
-                      },
-                      "version": "v0"
-                    },
-                    "refId": "A"
-                  }
-                }
-              ],
-              "queryOptions": {
-                "maxDataPoints": 1000
-              },
-              "transformations": []
-            }
-          },
-          "description": "",
-          "id": 10,
-          "links": [],
-          "title": "Temperature",
-          "vizConfig": {
-            "group": "timeseries",
-            "kind": "VizConfig",
-            "spec": {
-              "fieldConfig": {
-                "defaults": {
-                  "color": {
-                    "mode": "palette-classic"
-                  },
-                  "custom": {
-                    "axisBorderShow": false,
-                    "axisCenteredZero": false,
-                    "axisColorMode": "text",
-                    "axisLabel": "",
-                    "axisPlacement": "auto",
-                    "barAlignment": 0,
-                    "barWidthFactor": 0.6,
-                    "drawStyle": "line",
-                    "fillOpacity": 0,
-                    "gradientMode": "none",
-                    "hideFrom": {
-                      "legend": false,
-                      "tooltip": false,
-                      "viz": false
-                    },
-                    "insertNulls": false,
-                    "lineInterpolation": "linear",
-                    "lineWidth": 1,
-                    "pointSize": 5,
-                    "scaleDistribution": {
-                      "type": "linear"
-                    },
-                    "showPoints": "auto",
-                    "showValues": false,
-                    "spanNulls": 60000,
-                    "stacking": {
-                      "group": "A",
-                      "mode": "none"
-                    },
-                    "thresholdsStyle": {
-                      "mode": "off"
-                    }
-                  },
-                  "thresholds": {
-                    "mode": "absolute",
-                    "steps": [
-                      {
-                        "color": "green",
-                        "value": 0
-                      }
-                    ]
-                  },
-                  "unit": "celsius"
-                },
-                "overrides": []
-              },
-              "options": {
-                "legend": {
-                  "calcs": [],
-                  "displayMode": "list",
-                  "placement": "bottom",
-                  "showLegend": true
-                },
-                "tooltip": {
-                  "hideZeros": false,
-                  "mode": "multi",
-                  "sort": "none"
-                }
-              }
-            },
-            "version": "13.3.0"
-          }
-        }
-      },
       "panel-11": {
         "kind": "Panel",
         "spec": {
@@ -205,7 +90,7 @@
                         "pluginVersion": "3.0.2",
                         "queryType": "table",
                         "rawQuery": true,
-                        "rawSql": "WITH l AS (\n  SELECT * FROM marpower__210000_bilge_fifi_general\n  WHERE timestamp > now() - INTERVAL '$live_window' \n  ORDER BY timestamp DESC LIMIT 1\n),\nm AS (\n  SELECT mqtt_json_path, max(yard_tag) AS yard_tag FROM public.marpower__io_metadata\n  WHERE mqtt_topic = 'marpower/210000-bilge-fifi-general' GROUP BY mqtt_json_path\n)\nSELECT s.signal AS \"Signal\",\n  coalesce(m.yard_tag, s.tag) AS \"Tag\",\n  CASE s.n\n    WHEN 1 THEN arrow_cast(round(l.press_sensor_fwd_ps_battery__value, 2), 'Utf8')\n    WHEN 2 THEN arrow_cast(round(l.press_sensor_fwd_sb_battery__value, 2), 'Utf8')\n    WHEN 3 THEN arrow_cast(round(l.press_sensor_aft_ps_battery__value, 2), 'Utf8')\n    WHEN 4 THEN arrow_cast(round(l.press_sensor_aft_sb_battery__value, 2), 'Utf8')\n    WHEN 5 THEN arrow_cast(round(l.chain_lock_presssensor__value, 2), 'Utf8')\n    WHEN 6 THEN arrow_cast(round(l.pressure_sensor_210010691__value, 2), 'Utf8')\n    WHEN 7 THEN arrow_cast(round(l.pressure_sensor_210010692__value, 2), 'Utf8')\n    WHEN 8 THEN arrow_cast(round(l.pressure_sensor_210010693__value, 2), 'Utf8')\n    WHEN 9 THEN arrow_cast(round(l.tank_level__value, 2), 'Utf8')\n    WHEN 10 THEN arrow_cast(round(l.forepeak_tempsensor__value, 2), 'Utf8')\n  END AS \"State\",\n  to_unixtime(now()) - to_unixtime(l.timestamp) AS \"Updated\"\nFROM (VALUES\n  (1, 'FWD PS battery pressure [bar]', 'press_sensor_fwd_ps_battery', arrow_cast(NULL, 'Utf8')),\n  (2, 'FWD SB battery pressure [bar]', 'press_sensor_fwd_sb_battery', arrow_cast(NULL, 'Utf8')),\n  (3, 'AFT PS battery pressure [bar]', 'press_sensor_aft_ps_battery', arrow_cast(NULL, 'Utf8')),\n  (4, 'AFT SB battery pressure [bar]', 'press_sensor_aft_sb_battery', arrow_cast(NULL, 'Utf8')),\n  (5, 'Chain locker pressure [bar]', 'chain_lock_presssensor', arrow_cast(NULL, 'Utf8')),\n  (6, '21001069_1 pressure [bar]', 'pressure_sensor_210010691', arrow_cast(NULL, 'Utf8')),\n  (7, '21001069_2 pressure [bar]', 'pressure_sensor_210010692', arrow_cast(NULL, 'Utf8')),\n  (8, '21001069_3 pressure [bar]', 'pressure_sensor_210010693', arrow_cast(NULL, 'Utf8')),\n  (9, 'Tank level [L]', 'tank_level', arrow_cast(NULL, 'Utf8')),\n  (10, 'Forepeak temperature [°C]', 'forepeak_tempsensor', arrow_cast(NULL, 'Utf8'))\n) AS s(n, signal, path, tag)\nLEFT JOIN l ON true\nLEFT JOIN m ON m.mqtt_json_path = s.path\nORDER BY s.n"
+                        "rawSql": "WITH l AS (\n  SELECT * FROM marpower__210000_bilge_fifi_general\n  WHERE timestamp > now() - INTERVAL '$live_window' \n  ORDER BY timestamp DESC LIMIT 1\n),\nm AS (\n  SELECT mqtt_json_path, max(yard_tag) AS yard_tag FROM public.marpower__io_metadata\n  WHERE mqtt_topic = 'marpower/210000-bilge-fifi-general' GROUP BY mqtt_json_path\n)\nSELECT s.signal AS \"Signal\",\n  coalesce(m.yard_tag, s.tag) AS \"Tag\",\n  CASE s.n\n    WHEN 1 THEN arrow_cast(round(l.press_sensor_fwd_ps_battery__value, 2), 'Utf8')\n    WHEN 2 THEN arrow_cast(round(l.press_sensor_fwd_sb_battery__value, 2), 'Utf8')\n    WHEN 3 THEN arrow_cast(round(l.press_sensor_aft_ps_battery__value, 2), 'Utf8')\n    WHEN 4 THEN arrow_cast(round(l.press_sensor_aft_sb_battery__value, 2), 'Utf8')\n    WHEN 5 THEN arrow_cast(round(l.chain_lock_presssensor__value, 2), 'Utf8')\n    WHEN 6 THEN arrow_cast(round(l.pressure_sensor_210010691__value, 2), 'Utf8')\n    WHEN 7 THEN arrow_cast(round(l.pressure_sensor_210010692__value, 2), 'Utf8')\n    WHEN 8 THEN arrow_cast(round(l.pressure_sensor_210010693__value, 2), 'Utf8')\n    WHEN 9 THEN arrow_cast(round(l.tank_level__value, 2), 'Utf8')\n  END AS \"State\",\n  to_unixtime(now()) - to_unixtime(l.timestamp) AS \"Updated\"\nFROM (VALUES\n  (1, 'FWD PS battery pressure [bar]', 'press_sensor_fwd_ps_battery', arrow_cast(NULL, 'Utf8')),\n  (2, 'FWD SB battery pressure [bar]', 'press_sensor_fwd_sb_battery', arrow_cast(NULL, 'Utf8')),\n  (3, 'AFT PS battery pressure [bar]', 'press_sensor_aft_ps_battery', arrow_cast(NULL, 'Utf8')),\n  (4, 'AFT SB battery pressure [bar]', 'press_sensor_aft_sb_battery', arrow_cast(NULL, 'Utf8')),\n  (5, 'Chain locker pressure [bar]', 'chain_lock_presssensor', arrow_cast(NULL, 'Utf8')),\n  (6, '21001069_1 pressure [bar]', 'pressure_sensor_210010691', arrow_cast(NULL, 'Utf8')),\n  (7, '21001069_2 pressure [bar]', 'pressure_sensor_210010692', arrow_cast(NULL, 'Utf8')),\n  (8, '21001069_3 pressure [bar]', 'pressure_sensor_210010693', arrow_cast(NULL, 'Utf8')),\n  (9, 'Tank level [L]', 'tank_level', arrow_cast(NULL, 'Utf8'))\n) AS s(n, signal, path, tag)\nLEFT JOIN l ON true\nLEFT JOIN m ON m.mqtt_json_path = s.path\nORDER BY s.n"
                       },
                       "version": "v0"
                     },
@@ -383,7 +268,7 @@
                         "pluginVersion": "2.1.4",
                         "queryType": "table",
                         "rawQuery": true,
-                        "rawSql": "SELECT date_bin('$__interval', timestamp, TIMESTAMP '1970-01-01') AS time,\n  CASE\n    WHEN topic LIKE '%xv21001010' THEN 'Frame 48 (XV21001010)'\n    WHEN topic LIKE '%xv21001011_1' THEN 'Frame 30 (XV21001011_1)'\n    WHEN topic LIKE '%xv21001011_2' THEN 'Frame 53 (XV21001011_2)'\n    WHEN topic LIKE '%xv21001012_1' THEN 'Frame 38 (XV21001012_1)'\n    WHEN topic LIKE '%xv21001012_2' THEN 'Frame 46 (XV21001012_2)'\n    WHEN topic LIKE '%xv21001012_3' THEN 'Frame 68 (XV21001012_3)'\n    WHEN topic LIKE '%xv21001012_4' THEN 'Frame 48 (XV21001012_4)'\n    WHEN topic LIKE '%xv21001012_5' THEN 'Frame 15 (XV21001012_5)'\n    WHEN topic LIKE '%xv21001013_1' THEN 'Frame 13 (XV21001013_1)'\n    WHEN topic LIKE '%xv21001013_2' THEN 'Frame 13 (XV21001013_2)'\n    ELSE upper(split_part(topic, '/', 3)) END AS valve,\n  max(CASE\n      WHEN alarm__value OR multi_state_alarm__value THEN 3\n      WHEN opened__value THEN 2\n      WHEN closed__value THEN 1\n      ELSE 0 END) AS state\nFROM marpower__210000_bilge_fifi\nWHERE $__timeFilter(timestamp)\nGROUP BY 1, 2 ORDER BY 1, 2"
+                        "rawSql": "WITH g AS (\n  SELECT unnest(generate_series(date_bin('$__interval', CAST($__fromTime AS TIMESTAMP), TIMESTAMP '1970-01-01'), CAST($__toTime AS TIMESTAMP), CAST(concat($__interval_ms, ' milliseconds') AS INTERVAL))) AS time\n),\nq AS (\nSELECT date_bin('$__interval', timestamp, TIMESTAMP '1970-01-01') AS time,\n  CASE\n    WHEN topic LIKE '%xv21001010' THEN 'Frame 48 (XV21001010)'\n    WHEN topic LIKE '%xv21001011_1' THEN 'Frame 30 (XV21001011_1)'\n    WHEN topic LIKE '%xv21001011_2' THEN 'Frame 53 (XV21001011_2)'\n    WHEN topic LIKE '%xv21001012_1' THEN 'Frame 38 (XV21001012_1)'\n    WHEN topic LIKE '%xv21001012_2' THEN 'Frame 46 (XV21001012_2)'\n    WHEN topic LIKE '%xv21001012_3' THEN 'Frame 68 (XV21001012_3)'\n    WHEN topic LIKE '%xv21001012_4' THEN 'Frame 48 (XV21001012_4)'\n    WHEN topic LIKE '%xv21001012_5' THEN 'Frame 15 (XV21001012_5)'\n    WHEN topic LIKE '%xv21001013_1' THEN 'Frame 13 (XV21001013_1)'\n    WHEN topic LIKE '%xv21001013_2' THEN 'Frame 13 (XV21001013_2)'\n    ELSE upper(split_part(topic, '/', 3)) END AS valve,\n  max(CASE\n      WHEN alarm__value OR multi_state_alarm__value OR any_alert_active__value OR long_run_alarm__value THEN 3\n      WHEN opened__value THEN 2\n      WHEN closed__value THEN 1\n      ELSE 0 END) AS state\nFROM marpower__210000_bilge_fifi\nWHERE $__timeFilter(timestamp)\nGROUP BY 1, 2\n),\ns AS (\n  SELECT DISTINCT valve FROM q\n)\nSELECT g.time, s.valve, CASE WHEN coalesce(q.state, CASE WHEN g.time < CAST($__fromTime AS TIMESTAMP) THEN LEAD(q.state) OVER (PARTITION BY s.valve ORDER BY g.time) WHEN g.time > CAST($__toTime AS TIMESTAMP) - CAST(concat($__interval_ms, ' milliseconds') AS INTERVAL) THEN LAG(q.state) OVER (PARTITION BY s.valve ORDER BY g.time) END) IS NULL THEN 'No data' ELSE CAST(coalesce(q.state, CASE WHEN g.time < CAST($__fromTime AS TIMESTAMP) THEN LEAD(q.state) OVER (PARTITION BY s.valve ORDER BY g.time) WHEN g.time > CAST($__toTime AS TIMESTAMP) - CAST(concat($__interval_ms, ' milliseconds') AS INTERVAL) THEN LAG(q.state) OVER (PARTITION BY s.valve ORDER BY g.time) END) AS VARCHAR) END AS state\nFROM g CROSS JOIN s\nLEFT JOIN q ON q.time = g.time AND q.valve = s.valve\nORDER BY 2, 1"
                       },
                       "version": "v0"
                     },
@@ -392,7 +277,8 @@
                 }
               ],
               "queryOptions": {
-                "maxDataPoints": 500
+                "maxDataPoints": 500,
+                "interval": "1m"
               },
               "transformations": [
                 {
@@ -413,7 +299,7 @@
               ]
             }
           },
-          "description": "Per valve and time bucket: alarm (any alarm flag), opened, closed, or neither (travelling or no feedback).",
+          "description": "Per valve and time bucket: alarm (alarm, multi-state alarm, any alert active or long-run alarm), opened, closed, or neither (travelling or no feedback). Grey: no value received in that interval.",
           "id": 12,
           "links": [],
           "title": "Valve positions",
@@ -462,9 +348,25 @@
                           "color": "red",
                           "index": 0,
                           "text": "Alarm"
+                        },
+                        "No data": {
+                          "text": "No data",
+                          "color": "#646464",
+                          "index": 98
                         }
                       },
                       "type": "value"
+                    },
+                    {
+                      "type": "special",
+                      "options": {
+                        "match": "null",
+                        "result": {
+                          "text": "No data",
+                          "color": "#646464",
+                          "index": 99
+                        }
+                      }
                     }
                   ],
                   "thresholds": {
@@ -523,7 +425,7 @@
                         "pluginVersion": "2.1.4",
                         "queryType": "table",
                         "rawQuery": true,
-                        "rawSql": "WITH d AS (\n  SELECT DISTINCT mqtt_topic AS topic FROM public.marpower__io_metadata\n  WHERE mqtt_topic LIKE 'marpower/210000-bilge-fifi/%'\n),\nf AS (\n  SELECT topic,\n    last_value(alarm__value ORDER BY timestamp) AS alarm,\n    last_value(close__value ORDER BY timestamp) AS close,\n    last_value(closed__value ORDER BY timestamp) AS closed,\n    last_value(hmi_cmd_close__value ORDER BY timestamp) AS hmi_cmd_close,\n    last_value(hmi_cmd_open__value ORDER BY timestamp) AS hmi_cmd_open,\n    last_value(hmi_control_available__value ORDER BY timestamp) AS hmi_control_available,\n    last_value(open__value ORDER BY timestamp) AS open,\n    last_value(opened__value ORDER BY timestamp) AS opened,\n    last_value(should_be_open__value ORDER BY timestamp) AS should_be_open,\n    last_value(multi_state_alarm__value ORDER BY timestamp) AS multi_state_alarm,\n    last_value(power_detected__value ORDER BY timestamp) AS power_detected,\n    max(timestamp) AS ts\n  FROM marpower__210000_bilge_fifi\n  WHERE timestamp > now() - INTERVAL '$live_window'\n  GROUP BY topic\n)\nSELECT d.topic AS topic,\n  f.alarm AS alarm,\n  f.close AS close,\n  f.closed AS closed,\n  f.hmi_cmd_close AS hmi_cmd_close,\n  f.hmi_cmd_open AS hmi_cmd_open,\n  f.hmi_control_available AS hmi_control_available,\n  f.open AS open,\n  f.opened AS opened,\n  f.should_be_open AS should_be_open,\n  f.multi_state_alarm AS multi_state_alarm,\n  f.power_detected AS power_detected,\n  to_unixtime(now()) - to_unixtime(f.ts) AS \"Updated\"\nFROM d\nLEFT JOIN f ON f.topic = d.topic\nORDER BY d.topic"
+                        "rawSql": "WITH d AS (\n  SELECT DISTINCT mqtt_topic AS topic FROM public.marpower__io_metadata\n  WHERE mqtt_topic LIKE 'marpower/210000-bilge-fifi/%'\n),\nf AS (\n  SELECT topic,\n    last_value(alarm__value ORDER BY timestamp) AS alarm,\n    last_value(close__value ORDER BY timestamp) AS close,\n    last_value(closed__value ORDER BY timestamp) AS closed,\n    last_value(hmi_cmd_close__value ORDER BY timestamp) AS hmi_cmd_close,\n    last_value(hmi_cmd_open__value ORDER BY timestamp) AS hmi_cmd_open,\n    last_value(hmi_control_available__value ORDER BY timestamp) AS hmi_control_available,\n    last_value(open__value ORDER BY timestamp) AS open,\n    last_value(opened__value ORDER BY timestamp) AS opened,\n    last_value(should_be_open__value ORDER BY timestamp) AS should_be_open,\n    last_value(multi_state_alarm__value ORDER BY timestamp) AS multi_state_alarm,\n    last_value(power_detected__value ORDER BY timestamp) AS power_detected,\n    last_value(any_alert_active__value ORDER BY timestamp) AS any_alert_active,\n    last_value(long_run_alarm__value ORDER BY timestamp) AS long_run_alarm,\n    max(timestamp) AS ts\n  FROM marpower__210000_bilge_fifi\n  WHERE timestamp > now() - INTERVAL '$live_window'\n  GROUP BY topic\n)\nSELECT d.topic AS topic,\n  f.alarm AS alarm,\n  f.close AS close,\n  f.closed AS closed,\n  f.hmi_cmd_close AS hmi_cmd_close,\n  f.hmi_cmd_open AS hmi_cmd_open,\n  f.hmi_control_available AS hmi_control_available,\n  f.open AS open,\n  f.opened AS opened,\n  f.should_be_open AS should_be_open,\n  f.multi_state_alarm AS multi_state_alarm,\n  f.power_detected AS power_detected,\n  f.any_alert_active AS any_alert_active,\n  f.long_run_alarm AS long_run_alarm,\n  to_unixtime(now()) - to_unixtime(f.ts) AS \"Updated\"\nFROM d\nLEFT JOIN f ON f.topic = d.topic\nORDER BY d.topic"
                       },
                       "version": "v0"
                     },
@@ -860,7 +762,7 @@
                         "pluginVersion": "2.1.4",
                         "queryType": "table",
                         "rawQuery": true,
-                        "rawSql": "SELECT date_bin('$__interval', timestamp, TIMESTAMP '1970-01-01') AS time,\n  max(level_sub_pump_1_alarm__value) AS \"Subm. pump 1\",\n  max(level_sub_pump_2_alarm__value) AS \"Subm. pump 2\",\n  max(level_sub_pump_3_alarm__value) AS \"Subm. pump 3\",\n  max(batt_comp_5_alarm__value) AS \"Battery comp 5\",\n  max(batt_comp_6_alarm__value) AS \"Battery comp 6\",\n  max(frame_13_alarm__value) AS \"Frame 13\",\n  max(frame_15_alarm__value) AS \"Frame 15\",\n  max(frame_30_alarm__value) AS \"Frame 30\",\n  max(frame_38_alarm__value) AS \"Frame 38\",\n  max(frame_38_ps_alarm__value) AS \"Frame 38 PS\",\n  max(frame_38_sb_alarm__value) AS \"Frame 38 SB\",\n  max(frame_46_alarm__value) AS \"Frame 46\",\n  max(frame_47_sb_alarm__value) AS \"Frame 47 SB\",\n  max(frame_48_alarm__value) AS \"Frame 48\",\n  max(frame_53_alarm__value) AS \"Frame 53\",\n  max(frame_68_alarm__value) AS \"Frame 68\",\n  max(water_separator_ppm_alarm__value) AS \"Water separator PPM\"\nFROM marpower__210000_bilge_fifi_general\nWHERE $__timeFilter(timestamp) \nGROUP BY 1 ORDER BY 1"
+                        "rawSql": "WITH g AS (\n  SELECT unnest(generate_series(date_bin('$__interval', CAST($__fromTime AS TIMESTAMP), TIMESTAMP '1970-01-01'), CAST($__toTime AS TIMESTAMP), CAST(concat($__interval_ms, ' milliseconds') AS INTERVAL))) AS time\n),\nq AS (\nSELECT date_bin('$__interval', timestamp, TIMESTAMP '1970-01-01') AS time,\n  CASE WHEN count(NOT level_sub_pump_1_alarm__value) = 0 THEN -1 WHEN max(NOT level_sub_pump_1_alarm__value) THEN 1 ELSE 0 END AS \"Subm. pump 1\",\n  CASE WHEN count(NOT level_sub_pump_2_alarm__value) = 0 THEN -1 WHEN max(NOT level_sub_pump_2_alarm__value) THEN 1 ELSE 0 END AS \"Subm. pump 2\",\n  CASE WHEN count(NOT level_sub_pump_3_alarm__value) = 0 THEN -1 WHEN max(NOT level_sub_pump_3_alarm__value) THEN 1 ELSE 0 END AS \"Subm. pump 3\",\n  CASE WHEN count(NOT batt_comp_5_alarm__value) = 0 THEN -1 WHEN max(NOT batt_comp_5_alarm__value) THEN 1 ELSE 0 END AS \"Battery comp 5\",\n  CASE WHEN count(NOT batt_comp_6_alarm__value) = 0 THEN -1 WHEN max(NOT batt_comp_6_alarm__value) THEN 1 ELSE 0 END AS \"Battery comp 6\",\n  CASE WHEN count(NOT frame_13_alarm__value) = 0 THEN -1 WHEN max(NOT frame_13_alarm__value) THEN 1 ELSE 0 END AS \"Frame 13\",\n  CASE WHEN count(NOT frame_15_alarm__value) = 0 THEN -1 WHEN max(NOT frame_15_alarm__value) THEN 1 ELSE 0 END AS \"Frame 15\",\n  CASE WHEN count(NOT frame_30_alarm__value) = 0 THEN -1 WHEN max(NOT frame_30_alarm__value) THEN 1 ELSE 0 END AS \"Frame 30\",\n  CASE WHEN count(NOT frame_38_alarm__value) = 0 THEN -1 WHEN max(NOT frame_38_alarm__value) THEN 1 ELSE 0 END AS \"Frame 38\",\n  CASE WHEN count(NOT frame_38_ps_alarm__value) = 0 THEN -1 WHEN max(NOT frame_38_ps_alarm__value) THEN 1 ELSE 0 END AS \"Frame 38 PS\",\n  CASE WHEN count(NOT frame_38_sb_alarm__value) = 0 THEN -1 WHEN max(NOT frame_38_sb_alarm__value) THEN 1 ELSE 0 END AS \"Frame 38 SB\",\n  CASE WHEN count(NOT frame_46_alarm__value) = 0 THEN -1 WHEN max(NOT frame_46_alarm__value) THEN 1 ELSE 0 END AS \"Frame 46\",\n  CASE WHEN count(NOT frame_47_sb_alarm__value) = 0 THEN -1 WHEN max(NOT frame_47_sb_alarm__value) THEN 1 ELSE 0 END AS \"Frame 47 SB\",\n  CASE WHEN count(NOT frame_48_alarm__value) = 0 THEN -1 WHEN max(NOT frame_48_alarm__value) THEN 1 ELSE 0 END AS \"Frame 48\",\n  CASE WHEN count(NOT frame_53_alarm__value) = 0 THEN -1 WHEN max(NOT frame_53_alarm__value) THEN 1 ELSE 0 END AS \"Frame 53\",\n  CASE WHEN count(NOT frame_68_alarm__value) = 0 THEN -1 WHEN max(NOT frame_68_alarm__value) THEN 1 ELSE 0 END AS \"Frame 68\",\n  CASE WHEN count(NOT water_separator_ppm_alarm__value) = 0 THEN -1 WHEN max(NOT water_separator_ppm_alarm__value) THEN 1 ELSE 0 END AS \"Water separator PPM\"\nFROM marpower__210000_bilge_fifi_general\nWHERE $__timeFilter(timestamp) \nGROUP BY 1\n)\nSELECT g.time, CASE WHEN coalesce(q.\"Subm. pump 1\", CASE WHEN g.time < CAST($__fromTime AS TIMESTAMP) THEN LEAD(q.\"Subm. pump 1\") OVER (ORDER BY g.time) WHEN g.time > CAST($__toTime AS TIMESTAMP) - CAST(concat($__interval_ms, ' milliseconds') AS INTERVAL) THEN LAG(q.\"Subm. pump 1\") OVER (ORDER BY g.time) END) IS NULL THEN 'No data' ELSE CAST(coalesce(q.\"Subm. pump 1\", CASE WHEN g.time < CAST($__fromTime AS TIMESTAMP) THEN LEAD(q.\"Subm. pump 1\") OVER (ORDER BY g.time) WHEN g.time > CAST($__toTime AS TIMESTAMP) - CAST(concat($__interval_ms, ' milliseconds') AS INTERVAL) THEN LAG(q.\"Subm. pump 1\") OVER (ORDER BY g.time) END) AS VARCHAR) END AS \"Subm. pump 1\", CASE WHEN coalesce(q.\"Subm. pump 2\", CASE WHEN g.time < CAST($__fromTime AS TIMESTAMP) THEN LEAD(q.\"Subm. pump 2\") OVER (ORDER BY g.time) WHEN g.time > CAST($__toTime AS TIMESTAMP) - CAST(concat($__interval_ms, ' milliseconds') AS INTERVAL) THEN LAG(q.\"Subm. pump 2\") OVER (ORDER BY g.time) END) IS NULL THEN 'No data' ELSE CAST(coalesce(q.\"Subm. pump 2\", CASE WHEN g.time < CAST($__fromTime AS TIMESTAMP) THEN LEAD(q.\"Subm. pump 2\") OVER (ORDER BY g.time) WHEN g.time > CAST($__toTime AS TIMESTAMP) - CAST(concat($__interval_ms, ' milliseconds') AS INTERVAL) THEN LAG(q.\"Subm. pump 2\") OVER (ORDER BY g.time) END) AS VARCHAR) END AS \"Subm. pump 2\", CASE WHEN coalesce(q.\"Subm. pump 3\", CASE WHEN g.time < CAST($__fromTime AS TIMESTAMP) THEN LEAD(q.\"Subm. pump 3\") OVER (ORDER BY g.time) WHEN g.time > CAST($__toTime AS TIMESTAMP) - CAST(concat($__interval_ms, ' milliseconds') AS INTERVAL) THEN LAG(q.\"Subm. pump 3\") OVER (ORDER BY g.time) END) IS NULL THEN 'No data' ELSE CAST(coalesce(q.\"Subm. pump 3\", CASE WHEN g.time < CAST($__fromTime AS TIMESTAMP) THEN LEAD(q.\"Subm. pump 3\") OVER (ORDER BY g.time) WHEN g.time > CAST($__toTime AS TIMESTAMP) - CAST(concat($__interval_ms, ' milliseconds') AS INTERVAL) THEN LAG(q.\"Subm. pump 3\") OVER (ORDER BY g.time) END) AS VARCHAR) END AS \"Subm. pump 3\", CASE WHEN coalesce(q.\"Battery comp 5\", CASE WHEN g.time < CAST($__fromTime AS TIMESTAMP) THEN LEAD(q.\"Battery comp 5\") OVER (ORDER BY g.time) WHEN g.time > CAST($__toTime AS TIMESTAMP) - CAST(concat($__interval_ms, ' milliseconds') AS INTERVAL) THEN LAG(q.\"Battery comp 5\") OVER (ORDER BY g.time) END) IS NULL THEN 'No data' ELSE CAST(coalesce(q.\"Battery comp 5\", CASE WHEN g.time < CAST($__fromTime AS TIMESTAMP) THEN LEAD(q.\"Battery comp 5\") OVER (ORDER BY g.time) WHEN g.time > CAST($__toTime AS TIMESTAMP) - CAST(concat($__interval_ms, ' milliseconds') AS INTERVAL) THEN LAG(q.\"Battery comp 5\") OVER (ORDER BY g.time) END) AS VARCHAR) END AS \"Battery comp 5\", CASE WHEN coalesce(q.\"Battery comp 6\", CASE WHEN g.time < CAST($__fromTime AS TIMESTAMP) THEN LEAD(q.\"Battery comp 6\") OVER (ORDER BY g.time) WHEN g.time > CAST($__toTime AS TIMESTAMP) - CAST(concat($__interval_ms, ' milliseconds') AS INTERVAL) THEN LAG(q.\"Battery comp 6\") OVER (ORDER BY g.time) END) IS NULL THEN 'No data' ELSE CAST(coalesce(q.\"Battery comp 6\", CASE WHEN g.time < CAST($__fromTime AS TIMESTAMP) THEN LEAD(q.\"Battery comp 6\") OVER (ORDER BY g.time) WHEN g.time > CAST($__toTime AS TIMESTAMP) - CAST(concat($__interval_ms, ' milliseconds') AS INTERVAL) THEN LAG(q.\"Battery comp 6\") OVER (ORDER BY g.time) END) AS VARCHAR) END AS \"Battery comp 6\", CASE WHEN coalesce(q.\"Frame 13\", CASE WHEN g.time < CAST($__fromTime AS TIMESTAMP) THEN LEAD(q.\"Frame 13\") OVER (ORDER BY g.time) WHEN g.time > CAST($__toTime AS TIMESTAMP) - CAST(concat($__interval_ms, ' milliseconds') AS INTERVAL) THEN LAG(q.\"Frame 13\") OVER (ORDER BY g.time) END) IS NULL THEN 'No data' ELSE CAST(coalesce(q.\"Frame 13\", CASE WHEN g.time < CAST($__fromTime AS TIMESTAMP) THEN LEAD(q.\"Frame 13\") OVER (ORDER BY g.time) WHEN g.time > CAST($__toTime AS TIMESTAMP) - CAST(concat($__interval_ms, ' milliseconds') AS INTERVAL) THEN LAG(q.\"Frame 13\") OVER (ORDER BY g.time) END) AS VARCHAR) END AS \"Frame 13\", CASE WHEN coalesce(q.\"Frame 15\", CASE WHEN g.time < CAST($__fromTime AS TIMESTAMP) THEN LEAD(q.\"Frame 15\") OVER (ORDER BY g.time) WHEN g.time > CAST($__toTime AS TIMESTAMP) - CAST(concat($__interval_ms, ' milliseconds') AS INTERVAL) THEN LAG(q.\"Frame 15\") OVER (ORDER BY g.time) END) IS NULL THEN 'No data' ELSE CAST(coalesce(q.\"Frame 15\", CASE WHEN g.time < CAST($__fromTime AS TIMESTAMP) THEN LEAD(q.\"Frame 15\") OVER (ORDER BY g.time) WHEN g.time > CAST($__toTime AS TIMESTAMP) - CAST(concat($__interval_ms, ' milliseconds') AS INTERVAL) THEN LAG(q.\"Frame 15\") OVER (ORDER BY g.time) END) AS VARCHAR) END AS \"Frame 15\", CASE WHEN coalesce(q.\"Frame 30\", CASE WHEN g.time < CAST($__fromTime AS TIMESTAMP) THEN LEAD(q.\"Frame 30\") OVER (ORDER BY g.time) WHEN g.time > CAST($__toTime AS TIMESTAMP) - CAST(concat($__interval_ms, ' milliseconds') AS INTERVAL) THEN LAG(q.\"Frame 30\") OVER (ORDER BY g.time) END) IS NULL THEN 'No data' ELSE CAST(coalesce(q.\"Frame 30\", CASE WHEN g.time < CAST($__fromTime AS TIMESTAMP) THEN LEAD(q.\"Frame 30\") OVER (ORDER BY g.time) WHEN g.time > CAST($__toTime AS TIMESTAMP) - CAST(concat($__interval_ms, ' milliseconds') AS INTERVAL) THEN LAG(q.\"Frame 30\") OVER (ORDER BY g.time) END) AS VARCHAR) END AS \"Frame 30\", CASE WHEN coalesce(q.\"Frame 38\", CASE WHEN g.time < CAST($__fromTime AS TIMESTAMP) THEN LEAD(q.\"Frame 38\") OVER (ORDER BY g.time) WHEN g.time > CAST($__toTime AS TIMESTAMP) - CAST(concat($__interval_ms, ' milliseconds') AS INTERVAL) THEN LAG(q.\"Frame 38\") OVER (ORDER BY g.time) END) IS NULL THEN 'No data' ELSE CAST(coalesce(q.\"Frame 38\", CASE WHEN g.time < CAST($__fromTime AS TIMESTAMP) THEN LEAD(q.\"Frame 38\") OVER (ORDER BY g.time) WHEN g.time > CAST($__toTime AS TIMESTAMP) - CAST(concat($__interval_ms, ' milliseconds') AS INTERVAL) THEN LAG(q.\"Frame 38\") OVER (ORDER BY g.time) END) AS VARCHAR) END AS \"Frame 38\", CASE WHEN coalesce(q.\"Frame 38 PS\", CASE WHEN g.time < CAST($__fromTime AS TIMESTAMP) THEN LEAD(q.\"Frame 38 PS\") OVER (ORDER BY g.time) WHEN g.time > CAST($__toTime AS TIMESTAMP) - CAST(concat($__interval_ms, ' milliseconds') AS INTERVAL) THEN LAG(q.\"Frame 38 PS\") OVER (ORDER BY g.time) END) IS NULL THEN 'No data' ELSE CAST(coalesce(q.\"Frame 38 PS\", CASE WHEN g.time < CAST($__fromTime AS TIMESTAMP) THEN LEAD(q.\"Frame 38 PS\") OVER (ORDER BY g.time) WHEN g.time > CAST($__toTime AS TIMESTAMP) - CAST(concat($__interval_ms, ' milliseconds') AS INTERVAL) THEN LAG(q.\"Frame 38 PS\") OVER (ORDER BY g.time) END) AS VARCHAR) END AS \"Frame 38 PS\", CASE WHEN coalesce(q.\"Frame 38 SB\", CASE WHEN g.time < CAST($__fromTime AS TIMESTAMP) THEN LEAD(q.\"Frame 38 SB\") OVER (ORDER BY g.time) WHEN g.time > CAST($__toTime AS TIMESTAMP) - CAST(concat($__interval_ms, ' milliseconds') AS INTERVAL) THEN LAG(q.\"Frame 38 SB\") OVER (ORDER BY g.time) END) IS NULL THEN 'No data' ELSE CAST(coalesce(q.\"Frame 38 SB\", CASE WHEN g.time < CAST($__fromTime AS TIMESTAMP) THEN LEAD(q.\"Frame 38 SB\") OVER (ORDER BY g.time) WHEN g.time > CAST($__toTime AS TIMESTAMP) - CAST(concat($__interval_ms, ' milliseconds') AS INTERVAL) THEN LAG(q.\"Frame 38 SB\") OVER (ORDER BY g.time) END) AS VARCHAR) END AS \"Frame 38 SB\", CASE WHEN coalesce(q.\"Frame 46\", CASE WHEN g.time < CAST($__fromTime AS TIMESTAMP) THEN LEAD(q.\"Frame 46\") OVER (ORDER BY g.time) WHEN g.time > CAST($__toTime AS TIMESTAMP) - CAST(concat($__interval_ms, ' milliseconds') AS INTERVAL) THEN LAG(q.\"Frame 46\") OVER (ORDER BY g.time) END) IS NULL THEN 'No data' ELSE CAST(coalesce(q.\"Frame 46\", CASE WHEN g.time < CAST($__fromTime AS TIMESTAMP) THEN LEAD(q.\"Frame 46\") OVER (ORDER BY g.time) WHEN g.time > CAST($__toTime AS TIMESTAMP) - CAST(concat($__interval_ms, ' milliseconds') AS INTERVAL) THEN LAG(q.\"Frame 46\") OVER (ORDER BY g.time) END) AS VARCHAR) END AS \"Frame 46\", CASE WHEN coalesce(q.\"Frame 47 SB\", CASE WHEN g.time < CAST($__fromTime AS TIMESTAMP) THEN LEAD(q.\"Frame 47 SB\") OVER (ORDER BY g.time) WHEN g.time > CAST($__toTime AS TIMESTAMP) - CAST(concat($__interval_ms, ' milliseconds') AS INTERVAL) THEN LAG(q.\"Frame 47 SB\") OVER (ORDER BY g.time) END) IS NULL THEN 'No data' ELSE CAST(coalesce(q.\"Frame 47 SB\", CASE WHEN g.time < CAST($__fromTime AS TIMESTAMP) THEN LEAD(q.\"Frame 47 SB\") OVER (ORDER BY g.time) WHEN g.time > CAST($__toTime AS TIMESTAMP) - CAST(concat($__interval_ms, ' milliseconds') AS INTERVAL) THEN LAG(q.\"Frame 47 SB\") OVER (ORDER BY g.time) END) AS VARCHAR) END AS \"Frame 47 SB\", CASE WHEN coalesce(q.\"Frame 48\", CASE WHEN g.time < CAST($__fromTime AS TIMESTAMP) THEN LEAD(q.\"Frame 48\") OVER (ORDER BY g.time) WHEN g.time > CAST($__toTime AS TIMESTAMP) - CAST(concat($__interval_ms, ' milliseconds') AS INTERVAL) THEN LAG(q.\"Frame 48\") OVER (ORDER BY g.time) END) IS NULL THEN 'No data' ELSE CAST(coalesce(q.\"Frame 48\", CASE WHEN g.time < CAST($__fromTime AS TIMESTAMP) THEN LEAD(q.\"Frame 48\") OVER (ORDER BY g.time) WHEN g.time > CAST($__toTime AS TIMESTAMP) - CAST(concat($__interval_ms, ' milliseconds') AS INTERVAL) THEN LAG(q.\"Frame 48\") OVER (ORDER BY g.time) END) AS VARCHAR) END AS \"Frame 48\", CASE WHEN coalesce(q.\"Frame 53\", CASE WHEN g.time < CAST($__fromTime AS TIMESTAMP) THEN LEAD(q.\"Frame 53\") OVER (ORDER BY g.time) WHEN g.time > CAST($__toTime AS TIMESTAMP) - CAST(concat($__interval_ms, ' milliseconds') AS INTERVAL) THEN LAG(q.\"Frame 53\") OVER (ORDER BY g.time) END) IS NULL THEN 'No data' ELSE CAST(coalesce(q.\"Frame 53\", CASE WHEN g.time < CAST($__fromTime AS TIMESTAMP) THEN LEAD(q.\"Frame 53\") OVER (ORDER BY g.time) WHEN g.time > CAST($__toTime AS TIMESTAMP) - CAST(concat($__interval_ms, ' milliseconds') AS INTERVAL) THEN LAG(q.\"Frame 53\") OVER (ORDER BY g.time) END) AS VARCHAR) END AS \"Frame 53\", CASE WHEN coalesce(q.\"Frame 68\", CASE WHEN g.time < CAST($__fromTime AS TIMESTAMP) THEN LEAD(q.\"Frame 68\") OVER (ORDER BY g.time) WHEN g.time > CAST($__toTime AS TIMESTAMP) - CAST(concat($__interval_ms, ' milliseconds') AS INTERVAL) THEN LAG(q.\"Frame 68\") OVER (ORDER BY g.time) END) IS NULL THEN 'No data' ELSE CAST(coalesce(q.\"Frame 68\", CASE WHEN g.time < CAST($__fromTime AS TIMESTAMP) THEN LEAD(q.\"Frame 68\") OVER (ORDER BY g.time) WHEN g.time > CAST($__toTime AS TIMESTAMP) - CAST(concat($__interval_ms, ' milliseconds') AS INTERVAL) THEN LAG(q.\"Frame 68\") OVER (ORDER BY g.time) END) AS VARCHAR) END AS \"Frame 68\", CASE WHEN coalesce(q.\"Water separator PPM\", CASE WHEN g.time < CAST($__fromTime AS TIMESTAMP) THEN LEAD(q.\"Water separator PPM\") OVER (ORDER BY g.time) WHEN g.time > CAST($__toTime AS TIMESTAMP) - CAST(concat($__interval_ms, ' milliseconds') AS INTERVAL) THEN LAG(q.\"Water separator PPM\") OVER (ORDER BY g.time) END) IS NULL THEN 'No data' ELSE CAST(coalesce(q.\"Water separator PPM\", CASE WHEN g.time < CAST($__fromTime AS TIMESTAMP) THEN LEAD(q.\"Water separator PPM\") OVER (ORDER BY g.time) WHEN g.time > CAST($__toTime AS TIMESTAMP) - CAST(concat($__interval_ms, ' milliseconds') AS INTERVAL) THEN LAG(q.\"Water separator PPM\") OVER (ORDER BY g.time) END) AS VARCHAR) END AS \"Water separator PPM\"\nFROM g LEFT JOIN q ON q.time = g.time\nORDER BY 1"
                       },
                       "version": "v0"
                     },
@@ -869,12 +771,13 @@
                 }
               ],
               "queryOptions": {
-                "maxDataPoints": 1000
+                "maxDataPoints": 1000,
+                "interval": "1m"
               },
               "transformations": []
             }
           },
-          "description": "Per time bucket: true when the signal was true at any moment in that bucket.",
+          "description": "Per time bucket: true when the signal was true at any moment in that bucket. The water sensors are normally closed contacts (AMCS functional description R2.5 p.70), so the dashboard shows the inverse of the raw input: Active means water. The water separator PPM alarm is inverted too, as its input is on almost all the time; its polarity is not documented. Grey: no value received in that interval.",
           "id": 2,
           "links": [],
           "title": "Alarms",
@@ -885,7 +788,8 @@
               "fieldConfig": {
                 "defaults": {
                   "color": {
-                    "mode": "thresholds"
+                    "mode": "fixed",
+                    "fixedColor": "transparent"
                   },
                   "custom": {
                     "axisPlacement": "auto",
@@ -911,9 +815,40 @@
                           "color": "red",
                           "index": 0,
                           "text": "Yes"
+                        },
+                        "1": {
+                          "color": "red",
+                          "index": 2,
+                          "text": "Yes"
+                        },
+                        "0": {
+                          "color": "transparent",
+                          "index": 3,
+                          "text": "No"
+                        },
+                        "-1": {
+                          "color": "#646464",
+                          "index": 4,
+                          "text": "No data"
+                        },
+                        "No data": {
+                          "text": "No data",
+                          "color": "#646464",
+                          "index": 98
                         }
                       },
                       "type": "value"
+                    },
+                    {
+                      "type": "special",
+                      "options": {
+                        "match": "null",
+                        "result": {
+                          "text": "No data",
+                          "color": "#646464",
+                          "index": 99
+                        }
+                      }
                     }
                   ],
                   "thresholds": {
@@ -972,7 +907,7 @@
                         "pluginVersion": "2.1.4",
                         "queryType": "table",
                         "rawQuery": true,
-                        "rawSql": "WITH l AS (\n  SELECT * FROM marpower__210000_bilge_fifi_general\n  WHERE timestamp > now() - INTERVAL '$live_window' \n  ORDER BY timestamp DESC LIMIT 1\n),\nm AS (\n  SELECT mqtt_json_path, max(yard_tag) AS yard_tag FROM public.marpower__io_metadata\n  WHERE mqtt_topic = 'marpower/210000-bilge-fifi-general' GROUP BY mqtt_json_path\n)\nSELECT s.signal AS \"Signal\",\n  coalesce(m.yard_tag, s.tag) AS \"Tag\",\n  CASE s.n\n    WHEN 1 THEN CASE l.level_sub_pump_1_alarm__value WHEN true THEN 'Active' WHEN false THEN 'No' END\n    WHEN 2 THEN CASE l.level_sub_pump_2_alarm__value WHEN true THEN 'Active' WHEN false THEN 'No' END\n    WHEN 3 THEN CASE l.level_sub_pump_3_alarm__value WHEN true THEN 'Active' WHEN false THEN 'No' END\n    WHEN 4 THEN CASE l.batt_comp_5_alarm__value WHEN true THEN 'Active' WHEN false THEN 'No' END\n    WHEN 5 THEN CASE l.batt_comp_6_alarm__value WHEN true THEN 'Active' WHEN false THEN 'No' END\n    WHEN 6 THEN CASE l.frame_13_alarm__value WHEN true THEN 'Active' WHEN false THEN 'No' END\n    WHEN 7 THEN CASE l.frame_15_alarm__value WHEN true THEN 'Active' WHEN false THEN 'No' END\n    WHEN 8 THEN CASE l.frame_30_alarm__value WHEN true THEN 'Active' WHEN false THEN 'No' END\n    WHEN 9 THEN CASE l.frame_38_alarm__value WHEN true THEN 'Active' WHEN false THEN 'No' END\n    WHEN 10 THEN CASE l.frame_38_ps_alarm__value WHEN true THEN 'Active' WHEN false THEN 'No' END\n    WHEN 11 THEN CASE l.frame_38_sb_alarm__value WHEN true THEN 'Active' WHEN false THEN 'No' END\n    WHEN 12 THEN CASE l.frame_46_alarm__value WHEN true THEN 'Active' WHEN false THEN 'No' END\n    WHEN 13 THEN CASE l.frame_47_sb_alarm__value WHEN true THEN 'Active' WHEN false THEN 'No' END\n    WHEN 14 THEN CASE l.frame_48_alarm__value WHEN true THEN 'Active' WHEN false THEN 'No' END\n    WHEN 15 THEN CASE l.frame_53_alarm__value WHEN true THEN 'Active' WHEN false THEN 'No' END\n    WHEN 16 THEN CASE l.frame_68_alarm__value WHEN true THEN 'Active' WHEN false THEN 'No' END\n    WHEN 17 THEN CASE l.water_separator_ppm_alarm__value WHEN true THEN 'Active' WHEN false THEN 'No' END\n  END AS \"State\",\n  to_unixtime(now()) - to_unixtime(l.timestamp) AS \"Updated\"\nFROM (VALUES\n  (1, 'Subm. pump 1', 'level_sub_pump1_alarm', arrow_cast(NULL, 'Utf8')),\n  (2, 'Subm. pump 2', 'level_sub_pump2_alarm', arrow_cast(NULL, 'Utf8')),\n  (3, 'Subm. pump 3', 'level_sub_pump3_alarm', arrow_cast(NULL, 'Utf8')),\n  (4, 'Battery comp 5', 'batt_comp_5_alarm', arrow_cast(NULL, 'Utf8')),\n  (5, 'Battery comp 6', 'batt_comp_6_alarm', arrow_cast(NULL, 'Utf8')),\n  (6, 'Frame 13', 'frame13_alarm', arrow_cast(NULL, 'Utf8')),\n  (7, 'Frame 15', 'frame15_alarm', arrow_cast(NULL, 'Utf8')),\n  (8, 'Frame 30', 'frame30_alarm', arrow_cast(NULL, 'Utf8')),\n  (9, 'Frame 38', 'frame38_alarm', arrow_cast(NULL, 'Utf8')),\n  (10, 'Frame 38 PS', 'frame38ps_alarm', arrow_cast(NULL, 'Utf8')),\n  (11, 'Frame 38 SB', 'frame38sb_alarm', arrow_cast(NULL, 'Utf8')),\n  (12, 'Frame 46', 'frame46_alarm', arrow_cast(NULL, 'Utf8')),\n  (13, 'Frame 47 SB', 'frame47sb_alarm', arrow_cast(NULL, 'Utf8')),\n  (14, 'Frame 48', 'frame48_alarm', arrow_cast(NULL, 'Utf8')),\n  (15, 'Frame 53', 'frame53_alarm', arrow_cast(NULL, 'Utf8')),\n  (16, 'Frame 68', 'frame68_alarm', arrow_cast(NULL, 'Utf8')),\n  (17, 'Water separator PPM', 'water_separator_ppm_alarm', arrow_cast(NULL, 'Utf8'))\n) AS s(n, signal, path, tag)\nLEFT JOIN l ON true\nLEFT JOIN m ON m.mqtt_json_path = s.path\nORDER BY s.n"
+                        "rawSql": "WITH l AS (\n  SELECT * FROM marpower__210000_bilge_fifi_general\n  WHERE timestamp > now() - INTERVAL '$live_window' \n  ORDER BY timestamp DESC LIMIT 1\n),\nm AS (\n  SELECT mqtt_json_path, max(yard_tag) AS yard_tag FROM public.marpower__io_metadata\n  WHERE mqtt_topic = 'marpower/210000-bilge-fifi-general' GROUP BY mqtt_json_path\n)\nSELECT s.signal AS \"Signal\",\n  coalesce(nullif(m.yard_tag, ''), s.tag) AS \"Tag\",\n  CASE s.n\n    WHEN 1 THEN CASE l.level_sub_pump_1_alarm__value WHEN false THEN 'Active' WHEN true THEN 'No' END\n    WHEN 2 THEN CASE l.level_sub_pump_2_alarm__value WHEN false THEN 'Active' WHEN true THEN 'No' END\n    WHEN 3 THEN CASE l.level_sub_pump_3_alarm__value WHEN false THEN 'Active' WHEN true THEN 'No' END\n    WHEN 4 THEN CASE l.batt_comp_5_alarm__value WHEN false THEN 'Active' WHEN true THEN 'No' END\n    WHEN 5 THEN CASE l.batt_comp_6_alarm__value WHEN false THEN 'Active' WHEN true THEN 'No' END\n    WHEN 6 THEN CASE l.frame_13_alarm__value WHEN false THEN 'Active' WHEN true THEN 'No' END\n    WHEN 7 THEN CASE l.frame_15_alarm__value WHEN false THEN 'Active' WHEN true THEN 'No' END\n    WHEN 8 THEN CASE l.frame_30_alarm__value WHEN false THEN 'Active' WHEN true THEN 'No' END\n    WHEN 9 THEN CASE l.frame_38_alarm__value WHEN false THEN 'Active' WHEN true THEN 'No' END\n    WHEN 10 THEN CASE l.frame_38_ps_alarm__value WHEN false THEN 'Active' WHEN true THEN 'No' END\n    WHEN 11 THEN CASE l.frame_38_sb_alarm__value WHEN false THEN 'Active' WHEN true THEN 'No' END\n    WHEN 12 THEN CASE l.frame_46_alarm__value WHEN false THEN 'Active' WHEN true THEN 'No' END\n    WHEN 13 THEN CASE l.frame_47_sb_alarm__value WHEN false THEN 'Active' WHEN true THEN 'No' END\n    WHEN 14 THEN CASE l.frame_48_alarm__value WHEN false THEN 'Active' WHEN true THEN 'No' END\n    WHEN 15 THEN CASE l.frame_53_alarm__value WHEN false THEN 'Active' WHEN true THEN 'No' END\n    WHEN 16 THEN CASE l.frame_68_alarm__value WHEN false THEN 'Active' WHEN true THEN 'No' END\n    WHEN 17 THEN CASE l.water_separator_ppm_alarm__value WHEN false THEN 'Active' WHEN true THEN 'No' END\n  END AS \"State\",\n  to_unixtime(now()) - to_unixtime(l.timestamp) AS \"Updated\"\nFROM (VALUES\n  (1, 'Subm. pump 1', 'level_sub_pump1_alarm', arrow_cast(NULL, 'Utf8')),\n  (2, 'Subm. pump 2', 'level_sub_pump2_alarm', arrow_cast(NULL, 'Utf8')),\n  (3, 'Subm. pump 3', 'level_sub_pump3_alarm', arrow_cast(NULL, 'Utf8')),\n  (4, 'Battery comp 5', 'batt_comp_5_alarm', arrow_cast(NULL, 'Utf8')),\n  (5, 'Battery comp 6', 'batt_comp_6_alarm', arrow_cast(NULL, 'Utf8')),\n  (6, 'Frame 13', 'frame13_alarm', arrow_cast(NULL, 'Utf8')),\n  (7, 'Frame 15', 'frame15_alarm', arrow_cast(NULL, 'Utf8')),\n  (8, 'Frame 30', 'frame30_alarm', arrow_cast(NULL, 'Utf8')),\n  (9, 'Frame 38', 'frame38_alarm', arrow_cast(NULL, 'Utf8')),\n  (10, 'Frame 38 PS', 'frame38ps_alarm', arrow_cast(NULL, 'Utf8')),\n  (11, 'Frame 38 SB', 'frame38sb_alarm', arrow_cast(NULL, 'Utf8')),\n  (12, 'Frame 46', 'frame46_alarm', arrow_cast(NULL, 'Utf8')),\n  (13, 'Frame 47 SB', 'frame47sb_alarm', '21001031_9'),\n  (14, 'Frame 48', 'frame48_alarm', arrow_cast(NULL, 'Utf8')),\n  (15, 'Frame 53', 'frame53_alarm', arrow_cast(NULL, 'Utf8')),\n  (16, 'Frame 68', 'frame68_alarm', arrow_cast(NULL, 'Utf8')),\n  (17, 'Water separator PPM', 'water_separator_ppm_alarm', arrow_cast(NULL, 'Utf8'))\n) AS s(n, signal, path, tag)\nLEFT JOIN l ON true\nLEFT JOIN m ON m.mqtt_json_path = s.path\nORDER BY s.n"
                       },
                       "version": "v0"
                     },
@@ -984,7 +919,7 @@
               "transformations": []
             }
           },
-          "description": "The latest value within the live window ($live_window), independent of the selected time range; empty when nothing was published in that window. Updated: seconds since the latest message.",
+          "description": "The latest value within the live window ($live_window), independent of the selected time range; empty when nothing was published in that window. Updated: seconds since the latest message. The water sensors are normally closed contacts (AMCS functional description R2.5 p.70), so the dashboard shows the inverse of the raw input: Active means water. The water separator PPM alarm is inverted too, as its input is on almost all the time; its polarity is not documented.",
           "id": 3,
           "links": [],
           "title": "Alarms",
@@ -1150,7 +1085,7 @@
                         "pluginVersion": "2.1.4",
                         "queryType": "table",
                         "rawQuery": true,
-                        "rawSql": "SELECT date_bin('$__interval', timestamp, TIMESTAMP '1970-01-01') AS time,\n  max(submers_pump_1_remavail__value) AS \"Submersible pump 1 - Remote avail.\",\n  max(submers_pump_1_running__value) AS \"Submersible pump 1 - Running\",\n  max(submers_pump_2_remavail__value) AS \"Submersible pump 2 - Remote avail.\",\n  max(submers_pump_2_running__value) AS \"Submersible pump 2 - Running\",\n  max(submers_pump_3_remavail__value) AS \"Submersible pump 3 - Remote avail.\",\n  max(submers_pump_3_running__value) AS \"Submersible pump 3 - Running\",\n  max(bckup_gen_serv_pump_remavail__value) AS \"Backup gen. serv. pump - Remote avail.\",\n  max(gen_serv_pump_1_remavail__value) AS \"Gen. serv. pump 1 - Remote avail.\",\n  max(gen_serv_pump_2_remavail__value) AS \"Gen. serv. pump 2 - Remote avail.\",\n  max(gen_serv_pump_2_field_start__value) AS \"Gen. serv. pump 2 - Field start\",\n  max(gen_serv_pump_2_field_stop__value) AS \"Gen. serv. pump 2 - Field stop\",\n  max(strip_pump_remavail__value) AS \"Stripping pump - Remote avail.\",\n  max(strip_pump_running__value) AS \"Stripping pump - Running\",\n  max(chain_lock_pump_remavail__value) AS \"Chain locker pump - Remote avail.\",\n  max(chain_lock_pump_running__value) AS \"Chain locker pump - Running\"\nFROM marpower__210000_bilge_fifi_general\nWHERE $__timeFilter(timestamp) \nGROUP BY 1 ORDER BY 1"
+                        "rawSql": "WITH g AS (\n  SELECT unnest(generate_series(date_bin('$__interval', CAST($__fromTime AS TIMESTAMP), TIMESTAMP '1970-01-01'), CAST($__toTime AS TIMESTAMP), CAST(concat($__interval_ms, ' milliseconds') AS INTERVAL))) AS time\n),\nq AS (\nSELECT date_bin('$__interval', timestamp, TIMESTAMP '1970-01-01') AS time,\n  CASE WHEN count(submers_pump_1_remavail__value) = 0 THEN -1 WHEN max(submers_pump_1_remavail__value) THEN 1 ELSE 0 END AS \"Submersible pump 1 - Remote avail.\",\n  CASE WHEN count(submers_pump_1_running__value) = 0 THEN -1 WHEN max(submers_pump_1_running__value) THEN 1 ELSE 0 END AS \"Submersible pump 1 - Running\",\n  CASE WHEN count(submers_pump_2_remavail__value) = 0 THEN -1 WHEN max(submers_pump_2_remavail__value) THEN 1 ELSE 0 END AS \"Submersible pump 2 - Remote avail.\",\n  CASE WHEN count(submers_pump_2_running__value) = 0 THEN -1 WHEN max(submers_pump_2_running__value) THEN 1 ELSE 0 END AS \"Submersible pump 2 - Running\",\n  CASE WHEN count(submers_pump_3_remavail__value) = 0 THEN -1 WHEN max(submers_pump_3_remavail__value) THEN 1 ELSE 0 END AS \"Submersible pump 3 - Remote avail.\",\n  CASE WHEN count(submers_pump_3_running__value) = 0 THEN -1 WHEN max(submers_pump_3_running__value) THEN 1 ELSE 0 END AS \"Submersible pump 3 - Running\",\n  CASE WHEN count(bckup_gen_serv_pump_remavail__value) = 0 THEN -1 WHEN max(bckup_gen_serv_pump_remavail__value) THEN 1 ELSE 0 END AS \"Backup gen. serv. pump - Remote avail.\",\n  CASE WHEN count(gen_serv_pump_1_remavail__value) = 0 THEN -1 WHEN max(gen_serv_pump_1_remavail__value) THEN 1 ELSE 0 END AS \"Gen. serv. pump 1 - Remote avail.\",\n  CASE WHEN count(gen_serv_pump_2_remavail__value) = 0 THEN -1 WHEN max(gen_serv_pump_2_remavail__value) THEN 1 ELSE 0 END AS \"Gen. serv. pump 2 - Remote avail.\",\n  CASE WHEN count(gen_serv_pump_2_field_start__value) = 0 THEN -1 WHEN max(gen_serv_pump_2_field_start__value) THEN 1 ELSE 0 END AS \"Gen. serv. pump 2 - Field start\",\n  CASE WHEN count(gen_serv_pump_2_field_stop__value) = 0 THEN -1 WHEN max(gen_serv_pump_2_field_stop__value) THEN 1 ELSE 0 END AS \"Gen. serv. pump 2 - Field stop\",\n  CASE WHEN count(strip_pump_remavail__value) = 0 THEN -1 WHEN max(strip_pump_remavail__value) THEN 1 ELSE 0 END AS \"Stripping pump - Remote avail.\",\n  CASE WHEN count(strip_pump_running__value) = 0 THEN -1 WHEN max(strip_pump_running__value) THEN 1 ELSE 0 END AS \"Stripping pump - Running\",\n  CASE WHEN count(chain_lock_pump_remavail__value) = 0 THEN -1 WHEN max(chain_lock_pump_remavail__value) THEN 1 ELSE 0 END AS \"Chain locker pump - Remote avail.\",\n  CASE WHEN count(chain_lock_pump_running__value) = 0 THEN -1 WHEN max(chain_lock_pump_running__value) THEN 1 ELSE 0 END AS \"Chain locker pump - Running\"\nFROM marpower__210000_bilge_fifi_general\nWHERE $__timeFilter(timestamp) \nGROUP BY 1\n)\nSELECT g.time, CASE WHEN coalesce(q.\"Submersible pump 1 - Remote avail.\", CASE WHEN g.time < CAST($__fromTime AS TIMESTAMP) THEN LEAD(q.\"Submersible pump 1 - Remote avail.\") OVER (ORDER BY g.time) WHEN g.time > CAST($__toTime AS TIMESTAMP) - CAST(concat($__interval_ms, ' milliseconds') AS INTERVAL) THEN LAG(q.\"Submersible pump 1 - Remote avail.\") OVER (ORDER BY g.time) END) IS NULL THEN 'No data' ELSE CAST(coalesce(q.\"Submersible pump 1 - Remote avail.\", CASE WHEN g.time < CAST($__fromTime AS TIMESTAMP) THEN LEAD(q.\"Submersible pump 1 - Remote avail.\") OVER (ORDER BY g.time) WHEN g.time > CAST($__toTime AS TIMESTAMP) - CAST(concat($__interval_ms, ' milliseconds') AS INTERVAL) THEN LAG(q.\"Submersible pump 1 - Remote avail.\") OVER (ORDER BY g.time) END) AS VARCHAR) END AS \"Submersible pump 1 - Remote avail.\", CASE WHEN coalesce(q.\"Submersible pump 1 - Running\", CASE WHEN g.time < CAST($__fromTime AS TIMESTAMP) THEN LEAD(q.\"Submersible pump 1 - Running\") OVER (ORDER BY g.time) WHEN g.time > CAST($__toTime AS TIMESTAMP) - CAST(concat($__interval_ms, ' milliseconds') AS INTERVAL) THEN LAG(q.\"Submersible pump 1 - Running\") OVER (ORDER BY g.time) END) IS NULL THEN 'No data' ELSE CAST(coalesce(q.\"Submersible pump 1 - Running\", CASE WHEN g.time < CAST($__fromTime AS TIMESTAMP) THEN LEAD(q.\"Submersible pump 1 - Running\") OVER (ORDER BY g.time) WHEN g.time > CAST($__toTime AS TIMESTAMP) - CAST(concat($__interval_ms, ' milliseconds') AS INTERVAL) THEN LAG(q.\"Submersible pump 1 - Running\") OVER (ORDER BY g.time) END) AS VARCHAR) END AS \"Submersible pump 1 - Running\", CASE WHEN coalesce(q.\"Submersible pump 2 - Remote avail.\", CASE WHEN g.time < CAST($__fromTime AS TIMESTAMP) THEN LEAD(q.\"Submersible pump 2 - Remote avail.\") OVER (ORDER BY g.time) WHEN g.time > CAST($__toTime AS TIMESTAMP) - CAST(concat($__interval_ms, ' milliseconds') AS INTERVAL) THEN LAG(q.\"Submersible pump 2 - Remote avail.\") OVER (ORDER BY g.time) END) IS NULL THEN 'No data' ELSE CAST(coalesce(q.\"Submersible pump 2 - Remote avail.\", CASE WHEN g.time < CAST($__fromTime AS TIMESTAMP) THEN LEAD(q.\"Submersible pump 2 - Remote avail.\") OVER (ORDER BY g.time) WHEN g.time > CAST($__toTime AS TIMESTAMP) - CAST(concat($__interval_ms, ' milliseconds') AS INTERVAL) THEN LAG(q.\"Submersible pump 2 - Remote avail.\") OVER (ORDER BY g.time) END) AS VARCHAR) END AS \"Submersible pump 2 - Remote avail.\", CASE WHEN coalesce(q.\"Submersible pump 2 - Running\", CASE WHEN g.time < CAST($__fromTime AS TIMESTAMP) THEN LEAD(q.\"Submersible pump 2 - Running\") OVER (ORDER BY g.time) WHEN g.time > CAST($__toTime AS TIMESTAMP) - CAST(concat($__interval_ms, ' milliseconds') AS INTERVAL) THEN LAG(q.\"Submersible pump 2 - Running\") OVER (ORDER BY g.time) END) IS NULL THEN 'No data' ELSE CAST(coalesce(q.\"Submersible pump 2 - Running\", CASE WHEN g.time < CAST($__fromTime AS TIMESTAMP) THEN LEAD(q.\"Submersible pump 2 - Running\") OVER (ORDER BY g.time) WHEN g.time > CAST($__toTime AS TIMESTAMP) - CAST(concat($__interval_ms, ' milliseconds') AS INTERVAL) THEN LAG(q.\"Submersible pump 2 - Running\") OVER (ORDER BY g.time) END) AS VARCHAR) END AS \"Submersible pump 2 - Running\", CASE WHEN coalesce(q.\"Submersible pump 3 - Remote avail.\", CASE WHEN g.time < CAST($__fromTime AS TIMESTAMP) THEN LEAD(q.\"Submersible pump 3 - Remote avail.\") OVER (ORDER BY g.time) WHEN g.time > CAST($__toTime AS TIMESTAMP) - CAST(concat($__interval_ms, ' milliseconds') AS INTERVAL) THEN LAG(q.\"Submersible pump 3 - Remote avail.\") OVER (ORDER BY g.time) END) IS NULL THEN 'No data' ELSE CAST(coalesce(q.\"Submersible pump 3 - Remote avail.\", CASE WHEN g.time < CAST($__fromTime AS TIMESTAMP) THEN LEAD(q.\"Submersible pump 3 - Remote avail.\") OVER (ORDER BY g.time) WHEN g.time > CAST($__toTime AS TIMESTAMP) - CAST(concat($__interval_ms, ' milliseconds') AS INTERVAL) THEN LAG(q.\"Submersible pump 3 - Remote avail.\") OVER (ORDER BY g.time) END) AS VARCHAR) END AS \"Submersible pump 3 - Remote avail.\", CASE WHEN coalesce(q.\"Submersible pump 3 - Running\", CASE WHEN g.time < CAST($__fromTime AS TIMESTAMP) THEN LEAD(q.\"Submersible pump 3 - Running\") OVER (ORDER BY g.time) WHEN g.time > CAST($__toTime AS TIMESTAMP) - CAST(concat($__interval_ms, ' milliseconds') AS INTERVAL) THEN LAG(q.\"Submersible pump 3 - Running\") OVER (ORDER BY g.time) END) IS NULL THEN 'No data' ELSE CAST(coalesce(q.\"Submersible pump 3 - Running\", CASE WHEN g.time < CAST($__fromTime AS TIMESTAMP) THEN LEAD(q.\"Submersible pump 3 - Running\") OVER (ORDER BY g.time) WHEN g.time > CAST($__toTime AS TIMESTAMP) - CAST(concat($__interval_ms, ' milliseconds') AS INTERVAL) THEN LAG(q.\"Submersible pump 3 - Running\") OVER (ORDER BY g.time) END) AS VARCHAR) END AS \"Submersible pump 3 - Running\", CASE WHEN coalesce(q.\"Backup gen. serv. pump - Remote avail.\", CASE WHEN g.time < CAST($__fromTime AS TIMESTAMP) THEN LEAD(q.\"Backup gen. serv. pump - Remote avail.\") OVER (ORDER BY g.time) WHEN g.time > CAST($__toTime AS TIMESTAMP) - CAST(concat($__interval_ms, ' milliseconds') AS INTERVAL) THEN LAG(q.\"Backup gen. serv. pump - Remote avail.\") OVER (ORDER BY g.time) END) IS NULL THEN 'No data' ELSE CAST(coalesce(q.\"Backup gen. serv. pump - Remote avail.\", CASE WHEN g.time < CAST($__fromTime AS TIMESTAMP) THEN LEAD(q.\"Backup gen. serv. pump - Remote avail.\") OVER (ORDER BY g.time) WHEN g.time > CAST($__toTime AS TIMESTAMP) - CAST(concat($__interval_ms, ' milliseconds') AS INTERVAL) THEN LAG(q.\"Backup gen. serv. pump - Remote avail.\") OVER (ORDER BY g.time) END) AS VARCHAR) END AS \"Backup gen. serv. pump - Remote avail.\", CASE WHEN coalesce(q.\"Gen. serv. pump 1 - Remote avail.\", CASE WHEN g.time < CAST($__fromTime AS TIMESTAMP) THEN LEAD(q.\"Gen. serv. pump 1 - Remote avail.\") OVER (ORDER BY g.time) WHEN g.time > CAST($__toTime AS TIMESTAMP) - CAST(concat($__interval_ms, ' milliseconds') AS INTERVAL) THEN LAG(q.\"Gen. serv. pump 1 - Remote avail.\") OVER (ORDER BY g.time) END) IS NULL THEN 'No data' ELSE CAST(coalesce(q.\"Gen. serv. pump 1 - Remote avail.\", CASE WHEN g.time < CAST($__fromTime AS TIMESTAMP) THEN LEAD(q.\"Gen. serv. pump 1 - Remote avail.\") OVER (ORDER BY g.time) WHEN g.time > CAST($__toTime AS TIMESTAMP) - CAST(concat($__interval_ms, ' milliseconds') AS INTERVAL) THEN LAG(q.\"Gen. serv. pump 1 - Remote avail.\") OVER (ORDER BY g.time) END) AS VARCHAR) END AS \"Gen. serv. pump 1 - Remote avail.\", CASE WHEN coalesce(q.\"Gen. serv. pump 2 - Remote avail.\", CASE WHEN g.time < CAST($__fromTime AS TIMESTAMP) THEN LEAD(q.\"Gen. serv. pump 2 - Remote avail.\") OVER (ORDER BY g.time) WHEN g.time > CAST($__toTime AS TIMESTAMP) - CAST(concat($__interval_ms, ' milliseconds') AS INTERVAL) THEN LAG(q.\"Gen. serv. pump 2 - Remote avail.\") OVER (ORDER BY g.time) END) IS NULL THEN 'No data' ELSE CAST(coalesce(q.\"Gen. serv. pump 2 - Remote avail.\", CASE WHEN g.time < CAST($__fromTime AS TIMESTAMP) THEN LEAD(q.\"Gen. serv. pump 2 - Remote avail.\") OVER (ORDER BY g.time) WHEN g.time > CAST($__toTime AS TIMESTAMP) - CAST(concat($__interval_ms, ' milliseconds') AS INTERVAL) THEN LAG(q.\"Gen. serv. pump 2 - Remote avail.\") OVER (ORDER BY g.time) END) AS VARCHAR) END AS \"Gen. serv. pump 2 - Remote avail.\", CASE WHEN coalesce(q.\"Gen. serv. pump 2 - Field start\", CASE WHEN g.time < CAST($__fromTime AS TIMESTAMP) THEN LEAD(q.\"Gen. serv. pump 2 - Field start\") OVER (ORDER BY g.time) WHEN g.time > CAST($__toTime AS TIMESTAMP) - CAST(concat($__interval_ms, ' milliseconds') AS INTERVAL) THEN LAG(q.\"Gen. serv. pump 2 - Field start\") OVER (ORDER BY g.time) END) IS NULL THEN 'No data' ELSE CAST(coalesce(q.\"Gen. serv. pump 2 - Field start\", CASE WHEN g.time < CAST($__fromTime AS TIMESTAMP) THEN LEAD(q.\"Gen. serv. pump 2 - Field start\") OVER (ORDER BY g.time) WHEN g.time > CAST($__toTime AS TIMESTAMP) - CAST(concat($__interval_ms, ' milliseconds') AS INTERVAL) THEN LAG(q.\"Gen. serv. pump 2 - Field start\") OVER (ORDER BY g.time) END) AS VARCHAR) END AS \"Gen. serv. pump 2 - Field start\", CASE WHEN coalesce(q.\"Gen. serv. pump 2 - Field stop\", CASE WHEN g.time < CAST($__fromTime AS TIMESTAMP) THEN LEAD(q.\"Gen. serv. pump 2 - Field stop\") OVER (ORDER BY g.time) WHEN g.time > CAST($__toTime AS TIMESTAMP) - CAST(concat($__interval_ms, ' milliseconds') AS INTERVAL) THEN LAG(q.\"Gen. serv. pump 2 - Field stop\") OVER (ORDER BY g.time) END) IS NULL THEN 'No data' ELSE CAST(coalesce(q.\"Gen. serv. pump 2 - Field stop\", CASE WHEN g.time < CAST($__fromTime AS TIMESTAMP) THEN LEAD(q.\"Gen. serv. pump 2 - Field stop\") OVER (ORDER BY g.time) WHEN g.time > CAST($__toTime AS TIMESTAMP) - CAST(concat($__interval_ms, ' milliseconds') AS INTERVAL) THEN LAG(q.\"Gen. serv. pump 2 - Field stop\") OVER (ORDER BY g.time) END) AS VARCHAR) END AS \"Gen. serv. pump 2 - Field stop\", CASE WHEN coalesce(q.\"Stripping pump - Remote avail.\", CASE WHEN g.time < CAST($__fromTime AS TIMESTAMP) THEN LEAD(q.\"Stripping pump - Remote avail.\") OVER (ORDER BY g.time) WHEN g.time > CAST($__toTime AS TIMESTAMP) - CAST(concat($__interval_ms, ' milliseconds') AS INTERVAL) THEN LAG(q.\"Stripping pump - Remote avail.\") OVER (ORDER BY g.time) END) IS NULL THEN 'No data' ELSE CAST(coalesce(q.\"Stripping pump - Remote avail.\", CASE WHEN g.time < CAST($__fromTime AS TIMESTAMP) THEN LEAD(q.\"Stripping pump - Remote avail.\") OVER (ORDER BY g.time) WHEN g.time > CAST($__toTime AS TIMESTAMP) - CAST(concat($__interval_ms, ' milliseconds') AS INTERVAL) THEN LAG(q.\"Stripping pump - Remote avail.\") OVER (ORDER BY g.time) END) AS VARCHAR) END AS \"Stripping pump - Remote avail.\", CASE WHEN coalesce(q.\"Stripping pump - Running\", CASE WHEN g.time < CAST($__fromTime AS TIMESTAMP) THEN LEAD(q.\"Stripping pump - Running\") OVER (ORDER BY g.time) WHEN g.time > CAST($__toTime AS TIMESTAMP) - CAST(concat($__interval_ms, ' milliseconds') AS INTERVAL) THEN LAG(q.\"Stripping pump - Running\") OVER (ORDER BY g.time) END) IS NULL THEN 'No data' ELSE CAST(coalesce(q.\"Stripping pump - Running\", CASE WHEN g.time < CAST($__fromTime AS TIMESTAMP) THEN LEAD(q.\"Stripping pump - Running\") OVER (ORDER BY g.time) WHEN g.time > CAST($__toTime AS TIMESTAMP) - CAST(concat($__interval_ms, ' milliseconds') AS INTERVAL) THEN LAG(q.\"Stripping pump - Running\") OVER (ORDER BY g.time) END) AS VARCHAR) END AS \"Stripping pump - Running\", CASE WHEN coalesce(q.\"Chain locker pump - Remote avail.\", CASE WHEN g.time < CAST($__fromTime AS TIMESTAMP) THEN LEAD(q.\"Chain locker pump - Remote avail.\") OVER (ORDER BY g.time) WHEN g.time > CAST($__toTime AS TIMESTAMP) - CAST(concat($__interval_ms, ' milliseconds') AS INTERVAL) THEN LAG(q.\"Chain locker pump - Remote avail.\") OVER (ORDER BY g.time) END) IS NULL THEN 'No data' ELSE CAST(coalesce(q.\"Chain locker pump - Remote avail.\", CASE WHEN g.time < CAST($__fromTime AS TIMESTAMP) THEN LEAD(q.\"Chain locker pump - Remote avail.\") OVER (ORDER BY g.time) WHEN g.time > CAST($__toTime AS TIMESTAMP) - CAST(concat($__interval_ms, ' milliseconds') AS INTERVAL) THEN LAG(q.\"Chain locker pump - Remote avail.\") OVER (ORDER BY g.time) END) AS VARCHAR) END AS \"Chain locker pump - Remote avail.\", CASE WHEN coalesce(q.\"Chain locker pump - Running\", CASE WHEN g.time < CAST($__fromTime AS TIMESTAMP) THEN LEAD(q.\"Chain locker pump - Running\") OVER (ORDER BY g.time) WHEN g.time > CAST($__toTime AS TIMESTAMP) - CAST(concat($__interval_ms, ' milliseconds') AS INTERVAL) THEN LAG(q.\"Chain locker pump - Running\") OVER (ORDER BY g.time) END) IS NULL THEN 'No data' ELSE CAST(coalesce(q.\"Chain locker pump - Running\", CASE WHEN g.time < CAST($__fromTime AS TIMESTAMP) THEN LEAD(q.\"Chain locker pump - Running\") OVER (ORDER BY g.time) WHEN g.time > CAST($__toTime AS TIMESTAMP) - CAST(concat($__interval_ms, ' milliseconds') AS INTERVAL) THEN LAG(q.\"Chain locker pump - Running\") OVER (ORDER BY g.time) END) AS VARCHAR) END AS \"Chain locker pump - Running\"\nFROM g LEFT JOIN q ON q.time = g.time\nORDER BY 1"
                       },
                       "version": "v0"
                     },
@@ -1159,12 +1094,13 @@
                 }
               ],
               "queryOptions": {
-                "maxDataPoints": 1000
+                "maxDataPoints": 1000,
+                "interval": "1m"
               },
               "transformations": []
             }
           },
-          "description": "Per time bucket: true when the signal was true at any moment in that bucket.",
+          "description": "Per time bucket: true when the signal was true at any moment in that bucket. Grey: no value received in that interval.",
           "id": 4,
           "links": [],
           "title": "Status",
@@ -1175,7 +1111,8 @@
               "fieldConfig": {
                 "defaults": {
                   "color": {
-                    "mode": "thresholds"
+                    "mode": "fixed",
+                    "fixedColor": "transparent"
                   },
                   "custom": {
                     "axisPlacement": "auto",
@@ -1201,9 +1138,40 @@
                           "color": "green",
                           "index": 0,
                           "text": "Yes"
+                        },
+                        "1": {
+                          "color": "green",
+                          "index": 2,
+                          "text": "Yes"
+                        },
+                        "0": {
+                          "color": "transparent",
+                          "index": 3,
+                          "text": "No"
+                        },
+                        "-1": {
+                          "color": "#646464",
+                          "index": 4,
+                          "text": "No data"
+                        },
+                        "No data": {
+                          "text": "No data",
+                          "color": "#646464",
+                          "index": 98
                         }
                       },
                       "type": "value"
+                    },
+                    {
+                      "type": "special",
+                      "options": {
+                        "match": "null",
+                        "result": {
+                          "text": "No data",
+                          "color": "#646464",
+                          "index": 99
+                        }
+                      }
                     }
                   ],
                   "thresholds": {
@@ -1262,7 +1230,7 @@
                         "pluginVersion": "2.1.4",
                         "queryType": "table",
                         "rawQuery": true,
-                        "rawSql": "WITH l AS (\n  SELECT * FROM marpower__210000_bilge_fifi_general\n  WHERE timestamp > now() - INTERVAL '$live_window' \n  ORDER BY timestamp DESC LIMIT 1\n),\nm AS (\n  SELECT mqtt_json_path, max(yard_tag) AS yard_tag FROM public.marpower__io_metadata\n  WHERE mqtt_topic = 'marpower/210000-bilge-fifi-general' GROUP BY mqtt_json_path\n)\nSELECT s.signal AS \"Signal\",\n  coalesce(m.yard_tag, s.tag) AS \"Tag\",\n  CASE s.n\n    WHEN 1 THEN CASE l.submers_pump_1_remavail__value WHEN true THEN 'Yes' WHEN false THEN 'No' END\n    WHEN 2 THEN CASE l.submers_pump_1_running__value WHEN true THEN 'Yes' WHEN false THEN 'No' END\n    WHEN 3 THEN CASE l.submers_pump_2_remavail__value WHEN true THEN 'Yes' WHEN false THEN 'No' END\n    WHEN 4 THEN CASE l.submers_pump_2_running__value WHEN true THEN 'Yes' WHEN false THEN 'No' END\n    WHEN 5 THEN CASE l.submers_pump_3_remavail__value WHEN true THEN 'Yes' WHEN false THEN 'No' END\n    WHEN 6 THEN CASE l.submers_pump_3_running__value WHEN true THEN 'Yes' WHEN false THEN 'No' END\n    WHEN 7 THEN CASE l.bckup_gen_serv_pump_remavail__value WHEN true THEN 'Yes' WHEN false THEN 'No' END\n    WHEN 8 THEN CASE l.gen_serv_pump_1_remavail__value WHEN true THEN 'Yes' WHEN false THEN 'No' END\n    WHEN 9 THEN CASE l.gen_serv_pump_2_remavail__value WHEN true THEN 'Yes' WHEN false THEN 'No' END\n    WHEN 10 THEN CASE l.gen_serv_pump_2_field_start__value WHEN true THEN 'Yes' WHEN false THEN 'No' END\n    WHEN 11 THEN CASE l.gen_serv_pump_2_field_stop__value WHEN true THEN 'Yes' WHEN false THEN 'No' END\n    WHEN 12 THEN CASE l.strip_pump_remavail__value WHEN true THEN 'Yes' WHEN false THEN 'No' END\n    WHEN 13 THEN CASE l.strip_pump_running__value WHEN true THEN 'Yes' WHEN false THEN 'No' END\n    WHEN 14 THEN CASE l.chain_lock_pump_remavail__value WHEN true THEN 'Yes' WHEN false THEN 'No' END\n    WHEN 15 THEN CASE l.chain_lock_pump_running__value WHEN true THEN 'Yes' WHEN false THEN 'No' END\n  END AS \"State\",\n  to_unixtime(now()) - to_unixtime(l.timestamp) AS \"Updated\"\nFROM (VALUES\n  (1, 'Submersible pump 1 - Remote avail.', 'submers_pump1_remavail', arrow_cast(NULL, 'Utf8')),\n  (2, 'Submersible pump 1 - Running', 'submers_pump1_running', arrow_cast(NULL, 'Utf8')),\n  (3, 'Submersible pump 2 - Remote avail.', 'submers_pump2_remavail', arrow_cast(NULL, 'Utf8')),\n  (4, 'Submersible pump 2 - Running', 'submers_pump2_running', arrow_cast(NULL, 'Utf8')),\n  (5, 'Submersible pump 3 - Remote avail.', 'submers_pump3_remavail', arrow_cast(NULL, 'Utf8')),\n  (6, 'Submersible pump 3 - Running', 'submers_pump3_running', arrow_cast(NULL, 'Utf8')),\n  (7, 'Backup gen. serv. pump - Remote avail.', 'bckup_gen_serv_pump_remavail', arrow_cast(NULL, 'Utf8')),\n  (8, 'Gen. serv. pump 1 - Remote avail.', 'gen_serv_pump1_remavail', arrow_cast(NULL, 'Utf8')),\n  (9, 'Gen. serv. pump 2 - Remote avail.', 'gen_serv_pump2_remavail', arrow_cast(NULL, 'Utf8')),\n  (10, 'Gen. serv. pump 2 - Field start', 'gen_serv_pump2_field_start', arrow_cast(NULL, 'Utf8')),\n  (11, 'Gen. serv. pump 2 - Field stop', 'gen_serv_pump2_field_stop', arrow_cast(NULL, 'Utf8')),\n  (12, 'Stripping pump - Remote avail.', 'strip_pump_remavail', arrow_cast(NULL, 'Utf8')),\n  (13, 'Stripping pump - Running', 'strip_pump_running', arrow_cast(NULL, 'Utf8')),\n  (14, 'Chain locker pump - Remote avail.', 'chain_lock_pump_remavail', arrow_cast(NULL, 'Utf8')),\n  (15, 'Chain locker pump - Running', 'chain_lock_pump_running', arrow_cast(NULL, 'Utf8'))\n) AS s(n, signal, path, tag)\nLEFT JOIN l ON true\nLEFT JOIN m ON m.mqtt_json_path = s.path\nORDER BY s.n"
+                        "rawSql": "WITH l AS (\n  SELECT * FROM marpower__210000_bilge_fifi_general\n  WHERE timestamp > now() - INTERVAL '$live_window' \n  ORDER BY timestamp DESC LIMIT 1\n),\nm AS (\n  SELECT mqtt_json_path, max(yard_tag) AS yard_tag FROM public.marpower__io_metadata\n  WHERE mqtt_topic = 'marpower/210000-bilge-fifi-general' GROUP BY mqtt_json_path\n)\nSELECT s.signal AS \"Signal\",\n  coalesce(nullif(m.yard_tag, ''), s.tag) AS \"Tag\",\n  CASE s.n\n    WHEN 1 THEN CASE l.submers_pump_1_remavail__value WHEN true THEN 'Yes' WHEN false THEN 'No' END\n    WHEN 2 THEN CASE l.submers_pump_1_running__value WHEN true THEN 'Yes' WHEN false THEN 'No' END\n    WHEN 3 THEN CASE l.submers_pump_2_remavail__value WHEN true THEN 'Yes' WHEN false THEN 'No' END\n    WHEN 4 THEN CASE l.submers_pump_2_running__value WHEN true THEN 'Yes' WHEN false THEN 'No' END\n    WHEN 5 THEN CASE l.submers_pump_3_remavail__value WHEN true THEN 'Yes' WHEN false THEN 'No' END\n    WHEN 6 THEN CASE l.submers_pump_3_running__value WHEN true THEN 'Yes' WHEN false THEN 'No' END\n    WHEN 7 THEN CASE l.bckup_gen_serv_pump_remavail__value WHEN true THEN 'Yes' WHEN false THEN 'No' END\n    WHEN 8 THEN CASE l.gen_serv_pump_1_remavail__value WHEN true THEN 'Yes' WHEN false THEN 'No' END\n    WHEN 9 THEN CASE l.gen_serv_pump_2_remavail__value WHEN true THEN 'Yes' WHEN false THEN 'No' END\n    WHEN 10 THEN CASE l.gen_serv_pump_2_field_start__value WHEN true THEN 'Yes' WHEN false THEN 'No' END\n    WHEN 11 THEN CASE l.gen_serv_pump_2_field_stop__value WHEN true THEN 'Yes' WHEN false THEN 'No' END\n    WHEN 12 THEN CASE l.strip_pump_remavail__value WHEN true THEN 'Yes' WHEN false THEN 'No' END\n    WHEN 13 THEN CASE l.strip_pump_running__value WHEN true THEN 'Yes' WHEN false THEN 'No' END\n    WHEN 14 THEN CASE l.chain_lock_pump_remavail__value WHEN true THEN 'Yes' WHEN false THEN 'No' END\n    WHEN 15 THEN CASE l.chain_lock_pump_running__value WHEN true THEN 'Yes' WHEN false THEN 'No' END\n  END AS \"State\",\n  to_unixtime(now()) - to_unixtime(l.timestamp) AS \"Updated\"\nFROM (VALUES\n  (1, 'Submersible pump 1 - Remote avail.', 'submers_pump1_remavail', arrow_cast(NULL, 'Utf8')),\n  (2, 'Submersible pump 1 - Running', 'submers_pump1_running', arrow_cast(NULL, 'Utf8')),\n  (3, 'Submersible pump 2 - Remote avail.', 'submers_pump2_remavail', arrow_cast(NULL, 'Utf8')),\n  (4, 'Submersible pump 2 - Running', 'submers_pump2_running', arrow_cast(NULL, 'Utf8')),\n  (5, 'Submersible pump 3 - Remote avail.', 'submers_pump3_remavail', arrow_cast(NULL, 'Utf8')),\n  (6, 'Submersible pump 3 - Running', 'submers_pump3_running', arrow_cast(NULL, 'Utf8')),\n  (7, 'Backup gen. serv. pump - Remote avail.', 'bckup_gen_serv_pump_remavail', arrow_cast(NULL, 'Utf8')),\n  (8, 'Gen. serv. pump 1 - Remote avail.', 'gen_serv_pump1_remavail', arrow_cast(NULL, 'Utf8')),\n  (9, 'Gen. serv. pump 2 - Remote avail.', 'gen_serv_pump2_remavail', arrow_cast(NULL, 'Utf8')),\n  (10, 'Gen. serv. pump 2 - Field start', 'gen_serv_pump2_field_start', arrow_cast(NULL, 'Utf8')),\n  (11, 'Gen. serv. pump 2 - Field stop', 'gen_serv_pump2_field_stop', arrow_cast(NULL, 'Utf8')),\n  (12, 'Stripping pump - Remote avail.', 'strip_pump_remavail', arrow_cast(NULL, 'Utf8')),\n  (13, 'Stripping pump - Running', 'strip_pump_running', arrow_cast(NULL, 'Utf8')),\n  (14, 'Chain locker pump - Remote avail.', 'chain_lock_pump_remavail', arrow_cast(NULL, 'Utf8')),\n  (15, 'Chain locker pump - Running', 'chain_lock_pump_running', arrow_cast(NULL, 'Utf8'))\n) AS s(n, signal, path, tag)\nLEFT JOIN l ON true\nLEFT JOIN m ON m.mqtt_json_path = s.path\nORDER BY s.n"
                       },
                       "version": "v0"
                     },
@@ -1440,7 +1408,7 @@
                         "pluginVersion": "2.1.4",
                         "queryType": "table",
                         "rawQuery": true,
-                        "rawSql": "SELECT date_bin('$__interval', timestamp, TIMESTAMP '1970-01-01') AS time,\n  max(submers_pump_1_startstop__value) AS \"Submersible pump 1 - Start\",\n  max(submers_pump_2_startstop__value) AS \"Submersible pump 2 - Start\",\n  max(submers_pump_3_startstop__value) AS \"Submersible pump 3 - Start\",\n  max(strip_pump_startstop__value) AS \"Stripping pump - Start\",\n  max(chain_lock_pump_startstop__value) AS \"Chain locker pump - Start\",\n  max(separator_start__value) AS \"Separator - Start\",\n  max(gen_serv_pump_1_fdbck_fault__value) AS \"Gen. serv. pump 1 - Fault feedback\"\nFROM marpower__210000_bilge_fifi_general\nWHERE $__timeFilter(timestamp) \nGROUP BY 1 ORDER BY 1"
+                        "rawSql": "WITH g AS (\n  SELECT unnest(generate_series(date_bin('$__interval', CAST($__fromTime AS TIMESTAMP), TIMESTAMP '1970-01-01'), CAST($__toTime AS TIMESTAMP), CAST(concat($__interval_ms, ' milliseconds') AS INTERVAL))) AS time\n),\nq AS (\nSELECT date_bin('$__interval', timestamp, TIMESTAMP '1970-01-01') AS time,\n  CASE WHEN count(submers_pump_1_startstop__value) = 0 THEN -1 WHEN max(submers_pump_1_startstop__value) THEN 1 ELSE 0 END AS \"Submersible pump 1 - Start\",\n  CASE WHEN count(submers_pump_2_startstop__value) = 0 THEN -1 WHEN max(submers_pump_2_startstop__value) THEN 1 ELSE 0 END AS \"Submersible pump 2 - Start\",\n  CASE WHEN count(submers_pump_3_startstop__value) = 0 THEN -1 WHEN max(submers_pump_3_startstop__value) THEN 1 ELSE 0 END AS \"Submersible pump 3 - Start\",\n  CASE WHEN count(strip_pump_startstop__value) = 0 THEN -1 WHEN max(strip_pump_startstop__value) THEN 1 ELSE 0 END AS \"Stripping pump - Start\",\n  CASE WHEN count(chain_lock_pump_startstop__value) = 0 THEN -1 WHEN max(chain_lock_pump_startstop__value) THEN 1 ELSE 0 END AS \"Chain locker pump - Start\",\n  CASE WHEN count(separator_start__value) = 0 THEN -1 WHEN max(separator_start__value) THEN 1 ELSE 0 END AS \"Separator - Start\"\nFROM marpower__210000_bilge_fifi_general\nWHERE $__timeFilter(timestamp) \nGROUP BY 1\n)\nSELECT g.time, CASE WHEN coalesce(q.\"Submersible pump 1 - Start\", CASE WHEN g.time < CAST($__fromTime AS TIMESTAMP) THEN LEAD(q.\"Submersible pump 1 - Start\") OVER (ORDER BY g.time) WHEN g.time > CAST($__toTime AS TIMESTAMP) - CAST(concat($__interval_ms, ' milliseconds') AS INTERVAL) THEN LAG(q.\"Submersible pump 1 - Start\") OVER (ORDER BY g.time) END) IS NULL THEN 'No data' ELSE CAST(coalesce(q.\"Submersible pump 1 - Start\", CASE WHEN g.time < CAST($__fromTime AS TIMESTAMP) THEN LEAD(q.\"Submersible pump 1 - Start\") OVER (ORDER BY g.time) WHEN g.time > CAST($__toTime AS TIMESTAMP) - CAST(concat($__interval_ms, ' milliseconds') AS INTERVAL) THEN LAG(q.\"Submersible pump 1 - Start\") OVER (ORDER BY g.time) END) AS VARCHAR) END AS \"Submersible pump 1 - Start\", CASE WHEN coalesce(q.\"Submersible pump 2 - Start\", CASE WHEN g.time < CAST($__fromTime AS TIMESTAMP) THEN LEAD(q.\"Submersible pump 2 - Start\") OVER (ORDER BY g.time) WHEN g.time > CAST($__toTime AS TIMESTAMP) - CAST(concat($__interval_ms, ' milliseconds') AS INTERVAL) THEN LAG(q.\"Submersible pump 2 - Start\") OVER (ORDER BY g.time) END) IS NULL THEN 'No data' ELSE CAST(coalesce(q.\"Submersible pump 2 - Start\", CASE WHEN g.time < CAST($__fromTime AS TIMESTAMP) THEN LEAD(q.\"Submersible pump 2 - Start\") OVER (ORDER BY g.time) WHEN g.time > CAST($__toTime AS TIMESTAMP) - CAST(concat($__interval_ms, ' milliseconds') AS INTERVAL) THEN LAG(q.\"Submersible pump 2 - Start\") OVER (ORDER BY g.time) END) AS VARCHAR) END AS \"Submersible pump 2 - Start\", CASE WHEN coalesce(q.\"Submersible pump 3 - Start\", CASE WHEN g.time < CAST($__fromTime AS TIMESTAMP) THEN LEAD(q.\"Submersible pump 3 - Start\") OVER (ORDER BY g.time) WHEN g.time > CAST($__toTime AS TIMESTAMP) - CAST(concat($__interval_ms, ' milliseconds') AS INTERVAL) THEN LAG(q.\"Submersible pump 3 - Start\") OVER (ORDER BY g.time) END) IS NULL THEN 'No data' ELSE CAST(coalesce(q.\"Submersible pump 3 - Start\", CASE WHEN g.time < CAST($__fromTime AS TIMESTAMP) THEN LEAD(q.\"Submersible pump 3 - Start\") OVER (ORDER BY g.time) WHEN g.time > CAST($__toTime AS TIMESTAMP) - CAST(concat($__interval_ms, ' milliseconds') AS INTERVAL) THEN LAG(q.\"Submersible pump 3 - Start\") OVER (ORDER BY g.time) END) AS VARCHAR) END AS \"Submersible pump 3 - Start\", CASE WHEN coalesce(q.\"Stripping pump - Start\", CASE WHEN g.time < CAST($__fromTime AS TIMESTAMP) THEN LEAD(q.\"Stripping pump - Start\") OVER (ORDER BY g.time) WHEN g.time > CAST($__toTime AS TIMESTAMP) - CAST(concat($__interval_ms, ' milliseconds') AS INTERVAL) THEN LAG(q.\"Stripping pump - Start\") OVER (ORDER BY g.time) END) IS NULL THEN 'No data' ELSE CAST(coalesce(q.\"Stripping pump - Start\", CASE WHEN g.time < CAST($__fromTime AS TIMESTAMP) THEN LEAD(q.\"Stripping pump - Start\") OVER (ORDER BY g.time) WHEN g.time > CAST($__toTime AS TIMESTAMP) - CAST(concat($__interval_ms, ' milliseconds') AS INTERVAL) THEN LAG(q.\"Stripping pump - Start\") OVER (ORDER BY g.time) END) AS VARCHAR) END AS \"Stripping pump - Start\", CASE WHEN coalesce(q.\"Chain locker pump - Start\", CASE WHEN g.time < CAST($__fromTime AS TIMESTAMP) THEN LEAD(q.\"Chain locker pump - Start\") OVER (ORDER BY g.time) WHEN g.time > CAST($__toTime AS TIMESTAMP) - CAST(concat($__interval_ms, ' milliseconds') AS INTERVAL) THEN LAG(q.\"Chain locker pump - Start\") OVER (ORDER BY g.time) END) IS NULL THEN 'No data' ELSE CAST(coalesce(q.\"Chain locker pump - Start\", CASE WHEN g.time < CAST($__fromTime AS TIMESTAMP) THEN LEAD(q.\"Chain locker pump - Start\") OVER (ORDER BY g.time) WHEN g.time > CAST($__toTime AS TIMESTAMP) - CAST(concat($__interval_ms, ' milliseconds') AS INTERVAL) THEN LAG(q.\"Chain locker pump - Start\") OVER (ORDER BY g.time) END) AS VARCHAR) END AS \"Chain locker pump - Start\", CASE WHEN coalesce(q.\"Separator - Start\", CASE WHEN g.time < CAST($__fromTime AS TIMESTAMP) THEN LEAD(q.\"Separator - Start\") OVER (ORDER BY g.time) WHEN g.time > CAST($__toTime AS TIMESTAMP) - CAST(concat($__interval_ms, ' milliseconds') AS INTERVAL) THEN LAG(q.\"Separator - Start\") OVER (ORDER BY g.time) END) IS NULL THEN 'No data' ELSE CAST(coalesce(q.\"Separator - Start\", CASE WHEN g.time < CAST($__fromTime AS TIMESTAMP) THEN LEAD(q.\"Separator - Start\") OVER (ORDER BY g.time) WHEN g.time > CAST($__toTime AS TIMESTAMP) - CAST(concat($__interval_ms, ' milliseconds') AS INTERVAL) THEN LAG(q.\"Separator - Start\") OVER (ORDER BY g.time) END) AS VARCHAR) END AS \"Separator - Start\"\nFROM g LEFT JOIN q ON q.time = g.time\nORDER BY 1"
                       },
                       "version": "v0"
                     },
@@ -1449,12 +1417,13 @@
                 }
               ],
               "queryOptions": {
-                "maxDataPoints": 1000
+                "maxDataPoints": 1000,
+                "interval": "1m"
               },
               "transformations": []
             }
           },
-          "description": "Per time bucket: true when the signal was true at any moment in that bucket.",
+          "description": "Per time bucket: true when the signal was true at any moment in that bucket. Grey: no value received in that interval.",
           "id": 6,
           "links": [],
           "title": "Control signals",
@@ -1465,7 +1434,8 @@
               "fieldConfig": {
                 "defaults": {
                   "color": {
-                    "mode": "thresholds"
+                    "mode": "fixed",
+                    "fixedColor": "transparent"
                   },
                   "custom": {
                     "axisPlacement": "auto",
@@ -1491,9 +1461,40 @@
                           "color": "blue",
                           "index": 0,
                           "text": "Yes"
+                        },
+                        "1": {
+                          "color": "blue",
+                          "index": 2,
+                          "text": "Yes"
+                        },
+                        "0": {
+                          "color": "transparent",
+                          "index": 3,
+                          "text": "No"
+                        },
+                        "-1": {
+                          "color": "#646464",
+                          "index": 4,
+                          "text": "No data"
+                        },
+                        "No data": {
+                          "text": "No data",
+                          "color": "#646464",
+                          "index": 98
                         }
                       },
                       "type": "value"
+                    },
+                    {
+                      "type": "special",
+                      "options": {
+                        "match": "null",
+                        "result": {
+                          "text": "No data",
+                          "color": "#646464",
+                          "index": 99
+                        }
+                      }
                     }
                   ],
                   "thresholds": {
@@ -1552,7 +1553,7 @@
                         "pluginVersion": "2.1.4",
                         "queryType": "table",
                         "rawQuery": true,
-                        "rawSql": "WITH l AS (\n  SELECT * FROM marpower__210000_bilge_fifi_general\n  WHERE timestamp > now() - INTERVAL '$live_window' \n  ORDER BY timestamp DESC LIMIT 1\n),\nm AS (\n  SELECT mqtt_json_path, max(yard_tag) AS yard_tag FROM public.marpower__io_metadata\n  WHERE mqtt_topic = 'marpower/210000-bilge-fifi-general' GROUP BY mqtt_json_path\n)\nSELECT s.signal AS \"Signal\",\n  coalesce(m.yard_tag, s.tag) AS \"Tag\",\n  CASE s.n\n    WHEN 1 THEN CASE l.submers_pump_1_startstop__value WHEN true THEN 'Yes' WHEN false THEN 'No' END\n    WHEN 2 THEN CASE l.submers_pump_2_startstop__value WHEN true THEN 'Yes' WHEN false THEN 'No' END\n    WHEN 3 THEN CASE l.submers_pump_3_startstop__value WHEN true THEN 'Yes' WHEN false THEN 'No' END\n    WHEN 4 THEN CASE l.strip_pump_startstop__value WHEN true THEN 'Yes' WHEN false THEN 'No' END\n    WHEN 5 THEN CASE l.chain_lock_pump_startstop__value WHEN true THEN 'Yes' WHEN false THEN 'No' END\n    WHEN 6 THEN CASE l.separator_start__value WHEN true THEN 'Yes' WHEN false THEN 'No' END\n    WHEN 7 THEN CASE l.gen_serv_pump_1_fdbck_fault__value WHEN true THEN 'Yes' WHEN false THEN 'No' END\n  END AS \"State\",\n  to_unixtime(now()) - to_unixtime(l.timestamp) AS \"Updated\"\nFROM (VALUES\n  (1, 'Submersible pump 1 - Start', 'submers_pump1_startstop', arrow_cast(NULL, 'Utf8')),\n  (2, 'Submersible pump 2 - Start', 'submers_pump2_startstop', arrow_cast(NULL, 'Utf8')),\n  (3, 'Submersible pump 3 - Start', 'submers_pump3_startstop', arrow_cast(NULL, 'Utf8')),\n  (4, 'Stripping pump - Start', 'strip_pump_startstop', arrow_cast(NULL, 'Utf8')),\n  (5, 'Chain locker pump - Start', 'chain_lock_pump_startstop', arrow_cast(NULL, 'Utf8')),\n  (6, 'Separator - Start', 'separator_start', arrow_cast(NULL, 'Utf8')),\n  (7, 'Gen. serv. pump 1 - Fault feedback', 'gen_serv_pump1_fdbck_fault', arrow_cast(NULL, 'Utf8'))\n) AS s(n, signal, path, tag)\nLEFT JOIN l ON true\nLEFT JOIN m ON m.mqtt_json_path = s.path\nORDER BY s.n"
+                        "rawSql": "WITH l AS (\n  SELECT * FROM marpower__210000_bilge_fifi_general\n  WHERE timestamp > now() - INTERVAL '$live_window' \n  ORDER BY timestamp DESC LIMIT 1\n),\nm AS (\n  SELECT mqtt_json_path, max(yard_tag) AS yard_tag FROM public.marpower__io_metadata\n  WHERE mqtt_topic = 'marpower/210000-bilge-fifi-general' GROUP BY mqtt_json_path\n)\nSELECT s.signal AS \"Signal\",\n  coalesce(nullif(m.yard_tag, ''), s.tag) AS \"Tag\",\n  CASE s.n\n    WHEN 1 THEN CASE l.submers_pump_1_startstop__value WHEN true THEN 'Yes' WHEN false THEN 'No' END\n    WHEN 2 THEN CASE l.submers_pump_2_startstop__value WHEN true THEN 'Yes' WHEN false THEN 'No' END\n    WHEN 3 THEN CASE l.submers_pump_3_startstop__value WHEN true THEN 'Yes' WHEN false THEN 'No' END\n    WHEN 4 THEN CASE l.strip_pump_startstop__value WHEN true THEN 'Yes' WHEN false THEN 'No' END\n    WHEN 5 THEN CASE l.chain_lock_pump_startstop__value WHEN true THEN 'Yes' WHEN false THEN 'No' END\n    WHEN 6 THEN CASE l.separator_start__value WHEN true THEN 'Yes' WHEN false THEN 'No' END\n  END AS \"State\",\n  to_unixtime(now()) - to_unixtime(l.timestamp) AS \"Updated\"\nFROM (VALUES\n  (1, 'Submersible pump 1 - Start', 'submers_pump1_startstop', arrow_cast(NULL, 'Utf8')),\n  (2, 'Submersible pump 2 - Start', 'submers_pump2_startstop', arrow_cast(NULL, 'Utf8')),\n  (3, 'Submersible pump 3 - Start', 'submers_pump3_startstop', arrow_cast(NULL, 'Utf8')),\n  (4, 'Stripping pump - Start', 'strip_pump_startstop', arrow_cast(NULL, 'Utf8')),\n  (5, 'Chain locker pump - Start', 'chain_lock_pump_startstop', arrow_cast(NULL, 'Utf8')),\n  (6, 'Separator - Start', 'separator_start', arrow_cast(NULL, 'Utf8'))\n) AS s(n, signal, path, tag)\nLEFT JOIN l ON true\nLEFT JOIN m ON m.mqtt_json_path = s.path\nORDER BY s.n"
                       },
                       "version": "v0"
                     },
@@ -1845,7 +1846,7 @@
                         "pluginVersion": "2.1.4",
                         "queryType": "table",
                         "rawQuery": true,
-                        "rawSql": "SELECT date_bin('$__interval', timestamp, TIMESTAMP '1970-01-01') AS time,\n  avg(tank_level__value) AS \"Tank level [mA]\"\nFROM marpower__210000_bilge_fifi_general\nWHERE $__timeFilter(timestamp) \nGROUP BY 1 ORDER BY 1"
+                        "rawSql": "SELECT date_bin('$__interval', timestamp, TIMESTAMP '1970-01-01') AS time,\n  avg(tank_level__value) AS \"Tank level [L]\"\nFROM marpower__210000_bilge_fifi_general\nWHERE $__timeFilter(timestamp) \nGROUP BY 1 ORDER BY 1"
                       },
                       "version": "v0"
                     },
@@ -2018,7 +2019,7 @@
                                     "kind": "ElementReference",
                                     "name": "panel-6"
                                   },
-                                  "height": 9,
+                                  "height": 8,
                                   "width": 24,
                                   "x": 0,
                                   "y": 35
@@ -2034,7 +2035,7 @@
                                   "height": 9,
                                   "width": 24,
                                   "x": 0,
-                                  "y": 44
+                                  "y": 43
                                 }
                               },
                               {
@@ -2047,20 +2048,7 @@
                                   "height": 9,
                                   "width": 24,
                                   "x": 0,
-                                  "y": 53
-                                }
-                              },
-                              {
-                                "kind": "GridLayoutItem",
-                                "spec": {
-                                  "element": {
-                                    "kind": "ElementReference",
-                                    "name": "panel-10"
-                                  },
-                                  "height": 8,
-                                  "width": 24,
-                                  "x": 0,
-                                  "y": 62
+                                  "y": 52
                                 }
                               }
                             ]

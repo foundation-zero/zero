@@ -1,6 +1,4 @@
 <script setup lang="ts">
-import { MimicComponentBaseProps } from "..";
-import MimicComponent from "../MimicComponent.vue";
 import {
   PRESSURE_GAUGE_BASE_ORIENTATION,
   PRESSURE_GAUGE_BODY_FILL,
@@ -8,7 +6,9 @@ import {
   PRESSURE_GAUGE_MARK_COLOR,
   PRESSURE_GAUGE_STROKE_COLOR,
   PRESSURE_GAUGE_WIDTH,
-} from "./index";
+} from ".";
+import { MimicComponentBaseProps } from "..";
+import MimicComponent from "../MimicComponent.vue";
 
 withDefaults(defineProps<MimicComponentBaseProps>(), {
   orientation: PRESSURE_GAUGE_BASE_ORIENTATION,

@@ -4,18 +4,26 @@ generate-vector:
 generate-device-metadata:
     uv run zero-data generate-device-metadata
 
-generate-asyncapi file="../specs/marpower.json":
-    uv run zero-data generate-asyncapi {{ file }}
+generate-asyncapi dir="../specs":
+    uv run zero-data generate-asyncapi {{ dir }}
+
+# Fail when the committed specs differ from what this service generates (as in CI)
+check_spec: generate-asyncapi
+    git diff --exit-code -- ../specs/marpower.json ../specs/atpx.json
+
+# Fail when Vector's committed VRL constants differ from what this service generates (as in CI)
+check_vector: generate-vector
+    git diff --exit-code -- ../vector/processing/process_0_consts.vrl ../vector/processing/atpx_0_consts.vrl
 
 check: lint type_check test
 
 check_static: lint_no_fix format type_check
 
 lint:
-    uv run ruff check src tests
+    uv run ruff check
 
 lint_no_fix:
-    uv run ruff check --no-fix src tests
+    uv run ruff check --no-fix
 
 type_check:
     uv run pyrefly check
@@ -24,10 +32,10 @@ test *args:
     uv run pytest --cov --cov-report=term-missing:skip-covered {{ args }}
 
 format:
-    uv run ruff format --check src tests
+    uv run ruff format --check
 
 format_fix:
-    uv run ruff format src tests
+    uv run ruff format
 
 # Open the weekly domestic energy report against a live Greptime tier.
 energy-report tier="zero":
@@ -40,6 +48,10 @@ dbt-deploy tier:
     uv run zero-data greptime init --host greptime-{{ tier }}.tail0b4840.ts.net
     cd dbt && DBT_PROFILES_DIR="$PWD" uv run --project .. dbt build --target greptime-{{ tier }}
     cd dbt && DBT_PROFILES_DIR="$PWD" uv run --project .. dbt run-operation drop_orphan_views --target greptime-{{ tier }}
+
+# Recreate the fire detection metadata table on a live Greptime tier (zero, singel or subzero) over Tailscale.
+firedetection-metadata tier:
+    psql -h greptime-{{ tier }}.tail0b4840.ts.net -p 4003 -d public -v ON_ERROR_STOP=1 -f metadata/firedetection_metadata.sql
 
 seed_greptime:
     uv run zero-data greptime load

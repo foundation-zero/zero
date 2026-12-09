@@ -73,8 +73,8 @@ and up, whatever `--updates` forwards to ntfy:
 
 The list holds every active alarm, and every alarm that is no longer active but changed within
 `--alarm-list-window-minutes`. The list is published with FastStream, which also generates its
-AsyncAPI spec (`python -m zero_alert_forwarder print-asyncapi`, collected by
-`scripts/aggregate-specs.sh`), so the spec cannot drift from what is published. zero-mqtt-graphql drops the list when it has not been
+AsyncAPI spec (`just generate-asyncapi`, committed as `specs/alert-forwarder.json`), so the spec
+cannot drift from what is published. zero-mqtt-graphql drops the list when it has not been
 published for its default TTL of 5 minutes, so the Alarms app shows the feed is offline then. For
 the same reason it is not retained.
 

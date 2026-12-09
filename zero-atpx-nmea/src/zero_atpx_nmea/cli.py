@@ -1,3 +1,4 @@
+import contextlib
 import json
 import logging
 from pathlib import Path
@@ -54,6 +55,8 @@ class AsyncApiCmd(BaseModel):
                 build_spec(include_input_channel=not self.output_only),
                 result_file,
                 indent=2,
+                # FastStream keeps its publishers in a WeakSet; sorted, the committed spec is stable.
+                sort_keys=True,
             )
 
 
@@ -66,7 +69,5 @@ class ZeroAtpxNmea(BaseSettings, cli_kebab_case=True):
     generate_asyncapi: CliSubCommand[AsyncApiCmd]
 
     def cli_cmd(self) -> None:
-        try:
+        with contextlib.suppress(KeyboardInterrupt):
             CliApp.run_subcommand(self)
-        except KeyboardInterrupt:
-            pass

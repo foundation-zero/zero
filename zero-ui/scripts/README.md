@@ -57,10 +57,10 @@ just generate_mqtt_graphql_queries
 pnpm generate-mqtt-graphql-queries --skip-specs
 ```
 
-Components are identified by their technical name and grouped by zero-data's modules. What the
-Specs don't say yet is a placeholder in the script: a valve's type, from its technical name,
-and the parameters' kinds. `MQTT_GRAPHQL_LEFT_OUT` lists what the Specs have that thrapp can't
-show.
+Components are identified by their technical name and grouped by zero-data's modules. A
+parameter's kind comes from the quantity the thrs-control Spec states for it (`x-quantity`); the
+script fails on a number without a quantity it knows. `MQTT_GRAPHQL_LEFT_OUT` lists what the Specs
+have that thrapp can't show.
 
 ### `convert-direction-arrows.ts`
 
@@ -88,7 +88,7 @@ The DC converter groups share their layers in `dc-converter-pair`:
 2. Parses each path's `d` attribute (supports absolute `M`/`L`/`H`/`V`/`C` commands) to recover the rectangle's two endpoints and locate the chevron subpath (identified by its cubic-bezier `C` commands).
 3. Determines which endpoint carries the arrowhead by finding the endpoint closest to the chevron, then emits `x1`/`y1`/`x2`/`y2` for a `<line>` with the arrowhead end as `x2`/`y2`.
 4. Merges a shared `flows-dir-arrow` marker (using the `stroke-flows-pipe-arrow` token) into the file's `<defs>`, alongside any pre-existing defs (e.g. Figma reference-image patterns), and wraps all lines in a single `<g marker-end="url(#flows-dir-arrow)">`.
-5. Preserves any non-arrow content (e.g. a reference-image `<rect>`) unchanged, and formats the result with Prettier.
+5. Preserves any non-arrow content (e.g. a reference-image `<rect>`) unchanged, and formats the result with oxfmt.
 
 Paths without a detectable chevron are left untouched and reported as skipped — this can happen if the file mixes arrow paths with unrelated translucent shapes.
 

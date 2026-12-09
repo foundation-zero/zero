@@ -32,6 +32,13 @@ transforms:
     drop_on_error: true
     drop_on_abort: true
     reroute_dropped: true
+  # Only atprocessor_0 goes to our broker: it carries every ATPX field read
+  # there (the conning page, the loads app). All senders stay in atpx_raw.
+  # tests/atpx-config.yaml has a copy of this filter; keep the two in sync.
+  atpx_republished:
+    type: filter
+    inputs: ["atpx_parse"]
+    condition: '.sender == "atprocessor_0"'
   dropped_append_timestamp:
     type: remap
     inputs: ["*.dropped"]
@@ -54,23 +61,24 @@ sinks:
       type: disk
       max_size: 12884901888
       when_full: drop_newest
-  # Republishes each row to our own broker; the topic rides in metadata so it
-  # isn't duplicated inside the JSON payload.
+  # Republishes atprocessor_0's rows to our own broker; the topic rides in
+  # metadata so it isn't duplicated inside the JSON payload.
   atpx_mqtt_publish:
     type: mqtt
-    inputs: ["atpx_parse"]
+    inputs: ["atpx_republished"]
     host: "${MQTT_HOST}"
     port: ${MQTT_PORT}
     client_id: vector-atpx-publish
     user: "${MQTT_USER}"
     password: "${MQTT_PASSWORD}"
-    topic: "{{ %mqtt_topic }}"
+    topic: "atpx/processed/{{ %mqtt_subtopic }}"
     encoding:
       codec: json
     # A broker outage must not backpressure atpx_parse, or atpx_raw writes stop
-    # too. 12 GiB holds ~30 min at ~6.4 MB/s. The volume holds this buffer and
-    # greptimedb_atpx's, so size it above both max_size values combined (24 GiB)
-    # plus headroom: Vector stops on an I/O error while flushing a disk buffer.
+    # too. 12 GiB holds many hours of atprocessor_0 alone. The volume holds this
+    # buffer and greptimedb_atpx's, so size it above both max_size values
+    # combined (24 GiB) plus headroom: Vector stops on an I/O error while
+    # flushing a disk buffer.
     buffer:
       type: disk
       max_size: 12884901888

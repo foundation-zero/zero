@@ -5,8 +5,8 @@ from pathlib import Path
 
 import polars as pl
 
-from ..base import ReaderBase
-from ..types import IOResult
+from zero_data.io_list.base import ReaderBase
+from zero_data.io_list.types import IOResult
 
 # mtime + size is enough to detect a changed file cheaply without re-reading it.
 _Signature = tuple[str, int, int]
@@ -24,17 +24,14 @@ class CachedReader(ReaderBase):
     underlying reader is only invoked again when a source file changes.
     """
 
-    def __init__(self, reader: ReaderBase, cache_dir: Path):
+    def __init__(self, reader: ReaderBase, cache_dir: Path) -> None:
         self._reader = reader
         self._cache_dir = cache_dir
 
     @staticmethod
     def _cache_key(paths: list[Path]) -> str:
         manifest = [_file_signature(path) for path in paths]
-        digest = hashlib.sha256(
-            json.dumps(manifest, sort_keys=True).encode()
-        ).hexdigest()
-        return digest
+        return hashlib.sha256(json.dumps(manifest, sort_keys=True).encode()).hexdigest()
 
     def _cache_files(self, paths: list[Path]) -> tuple[Path, Path]:
         key = self._cache_key(paths)
@@ -49,7 +46,7 @@ class CachedReader(ReaderBase):
         if parquet_path.is_file() and topics_path.is_file():
             io_list = pl.read_parquet(parquet_path)
             with topics_path.open("rb") as handle:
-                topics = pickle.load(handle)
+                topics = pickle.load(handle)  # noqa: S301 - the cache this reader wrote
             return IOResult(io_list, topics)
 
         result = self._reader.read_io_list(paths)

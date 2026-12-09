@@ -5,17 +5,22 @@ from faststream.mqtt import MQTTBroker, TestMQTTBroker
 from pydantic import BaseModel, Field, ValidationError
 
 from zero_modbus_bridge.commands import ModbusCommand, register_commands
+from zero_modbus_bridge.writer import RegisterWrite
 
 
 class _SetpointCommand(BaseModel):
     setpoint: float = Field(ge=6, le=70)
 
 
+def _setpoint_writes(message: _SetpointCommand) -> list[RegisterWrite]:
+    return [(12, round(message.setpoint * 100))]
+
+
 _COMMAND = ModbusCommand(
     topic="test/heater/set",
     model=_SetpointCommand,
     unit_id=35,
-    to_writes=lambda message: [(12, round(message.setpoint * 100))],
+    to_writes=_setpoint_writes,
 )
 
 

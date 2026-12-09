@@ -38,7 +38,7 @@ export const useBrowserZoomCapture = ({
     (event: WheelEvent) => {
       if (!event.ctrlKey) return;
       event.preventDefault();
-      zoomTo(zoom.value * wheelZoomFactor(event), { x: event.clientX, y: event.clientY });
+      void zoomTo(zoom.value * wheelZoomFactor(event), { x: event.clientX, y: event.clientY });
     },
     { passive: false },
   );
@@ -69,6 +69,6 @@ export const useBrowserZoomCapture = ({
   useEventListener(window, "gesturechange", (event: Event) => {
     const { scale, clientX, clientY } = event as GestureEvent;
     event.preventDefault();
-    zoomTo(gestureStartZoom * scale, { x: clientX, y: clientY });
+    void zoomTo(gestureStartZoom * scale, { x: clientX, y: clientY });
   });
 };

@@ -62,54 +62,67 @@ export const ADSORPTION_CONTROL_VALUES_DEFINITION = {
 export const ADSORPTION_PARAMETERS_DEFINITION = {
   adsorptionColdMinimum: {
     componentType: ParametersType.Temperature,
+    default: 10,
     path: ["thrs", "controller", "adsorption", "parameters", "adsorptionColdMinimum"],
   },
   adsorptionColdTrigger: {
     componentType: ParametersType.Temperature,
+    default: 17,
     path: ["thrs", "controller", "adsorption", "parameters", "adsorptionColdTrigger"],
   },
   adsorptionCoolingSetpoint: {
     componentType: ParametersType.Temperature,
+    default: 17,
     path: ["thrs", "controller", "adsorption", "parameters", "adsorptionCoolingSetpoint"],
   },
   adsorptionHotMinimum: {
     componentType: ParametersType.Temperature,
+    default: 50,
     path: ["thrs", "controller", "adsorption", "parameters", "adsorptionHotMinimum"],
   },
   adsorptionHotTrigger: {
     componentType: ParametersType.Temperature,
+    default: 55,
     path: ["thrs", "controller", "adsorption", "parameters", "adsorptionHotTrigger"],
   },
   chillerEnabled: {
     componentType: ParametersType.Enabled,
+    default: true,
     path: ["thrs", "controller", "adsorption", "parameters", "chillerEnabled"],
   },
   freeCoolingEnabled: {
     componentType: ParametersType.Enabled,
+    default: false,
     path: ["thrs", "controller", "adsorption", "parameters", "freeCoolingEnabled"],
   },
   hotMixTuning: {
     componentType: ParametersType.Tuning,
+    default: [0.05, 0.001, 0],
     path: ["thrs", "controller", "adsorption", "parameters", "hotMixTuning"],
   },
   hotSupplyTemperatureSetpoint: {
     componentType: ParametersType.Temperature,
+    default: 60,
     path: ["thrs", "controller", "adsorption", "parameters", "hotSupplyTemperatureSetpoint"],
   },
   recoveryTuning: {
     componentType: ParametersType.Tuning,
+    default: [0.05, 0.001, 0],
     path: ["thrs", "controller", "adsorption", "parameters", "recoveryTuning"],
   },
   wasteCoolingTemperatureSetpoint: {
     componentType: ParametersType.Temperature,
+    default: 35,
     path: ["thrs", "controller", "adsorption", "parameters", "wasteCoolingTemperatureSetpoint"],
   },
   wasteCoolingTuning: {
     componentType: ParametersType.Tuning,
+    default: [0.05, 0.01, 0],
     path: ["thrs", "controller", "adsorption", "parameters", "wasteCoolingTuning"],
   },
   wasteRecoveryTemperatureSetpoint: {
     componentType: ParametersType.Temperature,
+    default: 34,
     path: ["thrs", "controller", "adsorption", "parameters", "wasteRecoveryTemperatureSetpoint"],
   },
 } as const satisfies ParameterDefinitions;
@@ -234,6 +247,97 @@ export const ADSORPTION_SENSOR_VALUES_DEFINITION = {
   },
 } as const satisfies SensorDefinitions;
 
+export const BATTERY_PACK_SENSOR_VALUES_DEFINITION = {
+  _05_41_1: {
+    componentType: SensorComponentType.BrightloopConverter,
+    path: ["marpower", "_45Battery", "pack", "_05_41_1"],
+  },
+  _05_41_2: {
+    componentType: SensorComponentType.BrightloopConverter,
+    path: ["marpower", "_45Battery", "pack", "_05_41_2"],
+  },
+  _05_41_3: {
+    componentType: SensorComponentType.BrightloopConverter,
+    path: ["marpower", "_45Battery", "pack", "_05_41_3"],
+  },
+  _05_41_4: {
+    componentType: SensorComponentType.BrightloopConverter,
+    path: ["marpower", "_45Battery", "pack", "_05_41_4"],
+  },
+  _05_42_1: {
+    componentType: SensorComponentType.BrightloopConverter,
+    path: ["marpower", "_45Battery", "pack", "_05_42_1"],
+  },
+  _05_42_2: {
+    componentType: SensorComponentType.BrightloopConverter,
+    path: ["marpower", "_45Battery", "pack", "_05_42_2"],
+  },
+  _05_42_3: {
+    componentType: SensorComponentType.BrightloopConverter,
+    path: ["marpower", "_45Battery", "pack", "_05_42_3"],
+  },
+  _05_43_1: {
+    componentType: SensorComponentType.BrightloopConverter,
+    path: ["marpower", "_45Battery", "pack", "_05_43_1"],
+  },
+  _05_43_2: {
+    componentType: SensorComponentType.BrightloopConverter,
+    path: ["marpower", "_45Battery", "pack", "_05_43_2"],
+  },
+  _05_43_3: {
+    componentType: SensorComponentType.BrightloopConverter,
+    path: ["marpower", "_45Battery", "pack", "_05_43_3"],
+  },
+  _05_44_1: {
+    componentType: SensorComponentType.BrightloopConverter,
+    path: ["marpower", "_45Battery", "pack", "_05_44_1"],
+  },
+  _05_44_2: {
+    componentType: SensorComponentType.BrightloopConverter,
+    path: ["marpower", "_45Battery", "pack", "_05_44_2"],
+  },
+  _05_44_3: {
+    componentType: SensorComponentType.BrightloopConverter,
+    path: ["marpower", "_45Battery", "pack", "_05_44_3"],
+  },
+  _05_44_4: {
+    componentType: SensorComponentType.BrightloopConverter,
+    path: ["marpower", "_45Battery", "pack", "_05_44_4"],
+  },
+  _05_45_1: {
+    componentType: SensorComponentType.BrightloopConverter,
+    path: ["marpower", "_45Battery", "pack", "_05_45_1"],
+  },
+  _05_45_2: {
+    componentType: SensorComponentType.BrightloopConverter,
+    path: ["marpower", "_45Battery", "pack", "_05_45_2"],
+  },
+  _05_45_3: {
+    componentType: SensorComponentType.BrightloopConverter,
+    path: ["marpower", "_45Battery", "pack", "_05_45_3"],
+  },
+  _05_45_4: {
+    componentType: SensorComponentType.BrightloopConverter,
+    path: ["marpower", "_45Battery", "pack", "_05_45_4"],
+  },
+  _05_46_1: {
+    componentType: SensorComponentType.BrightloopConverter,
+    path: ["marpower", "_45Battery", "pack", "_05_46_1"],
+  },
+  _05_46_2: {
+    componentType: SensorComponentType.BrightloopConverter,
+    path: ["marpower", "_45Battery", "pack", "_05_46_2"],
+  },
+  _05_46_3: {
+    componentType: SensorComponentType.BrightloopConverter,
+    path: ["marpower", "_45Battery", "pack", "_05_46_3"],
+  },
+  _05_46_4: {
+    componentType: SensorComponentType.BrightloopConverter,
+    path: ["marpower", "_45Battery", "pack", "_05_46_4"],
+  },
+} as const satisfies SensorDefinitions;
+
 export const CONSUMERS_CONTROLLER_STATE_DEFINITION = {
   consumersAdsorptionFlowController: {
     componentType: ControllerStateComponentType.PIDController,
@@ -285,30 +389,37 @@ export const CONSUMERS_CONTROL_VALUES_DEFINITION = {
 export const CONSUMERS_PARAMETERS_DEFINITION = {
   adsorptionEnabled: {
     componentType: ParametersType.Enabled,
+    default: true,
     path: ["thrs", "controller", "consumers", "parameters", "adsorptionEnabled"],
   },
   adsorptionFlowBalanceTuning: {
     componentType: ParametersType.Tuning,
+    default: [0.01, 0.001, 0],
     path: ["thrs", "controller", "consumers", "parameters", "adsorptionFlowBalanceTuning"],
   },
   adsorptionFlowRatioSetpoint: {
-    componentType: ParametersType.Flow,
+    componentType: ParametersType.FlowRatio,
+    default: 0.3,
     path: ["thrs", "controller", "consumers", "parameters", "adsorptionFlowRatioSetpoint"],
   },
   bypassFlowBalanceTuning: {
     componentType: ParametersType.Tuning,
+    default: [0.01, 0.001, 0],
     path: ["thrs", "controller", "consumers", "parameters", "bypassFlowBalanceTuning"],
   },
   dhwEnabled: {
     componentType: ParametersType.Enabled,
+    default: true,
     path: ["thrs", "controller", "consumers", "parameters", "dhwEnabled"],
   },
   dhwFlowBalanceTuning: {
     componentType: ParametersType.Tuning,
+    default: [0.01, 0.001, 0],
     path: ["thrs", "controller", "consumers", "parameters", "dhwFlowBalanceTuning"],
   },
   dhwFlowRatioSetpoint: {
-    componentType: ParametersType.Flow,
+    componentType: ParametersType.FlowRatio,
+    default: 0.3,
     path: ["thrs", "controller", "consumers", "parameters", "dhwFlowRatioSetpoint"],
   },
 } as const satisfies ParameterDefinitions;
@@ -640,14 +751,14 @@ export const DC700_V_SHORE_CONVERTER_SENSOR_VALUES_DEFINITION = {
   },
 } as const satisfies SensorDefinitions;
 
-export const DC_AC_CONVERTER_SENSOR_VALUES_DEFINITION = {
+export const DC_AC_INVERTER_SENSOR_VALUES_DEFINITION = {
   _05_11U101: {
-    yardTag: "45002082",
+    yardTag: "45002081",
     componentType: SensorComponentType.Ugrid,
     path: ["marpower", "_45DcAc", "inverter", "_05_11U101"],
   },
   _05_12U101: {
-    yardTag: "45002081",
+    yardTag: "45002082",
     componentType: SensorComponentType.Ugrid,
     path: ["marpower", "_45DcAc", "inverter", "_05_12U101"],
   },
@@ -787,59 +898,92 @@ export const DC_CONTROL_VALUES_DEFINITION = {
 export const DC_PARAMETERS_DEFINITION = {
   brightloopFlowSetpoint: {
     componentType: ParametersType.Flow,
+    description:
+      "Water flow through each open brightloop branch. The pump runs for this flow times the number of open switch valves.",
+    default: 5,
     path: ["thrs", "controller", "dc", "parameters", "brightloopFlowSetpoint"],
-  },
-  brightloopReturnTemperature: {
-    componentType: ParametersType.Temperature,
-    path: ["thrs", "controller", "dc", "parameters", "brightloopReturnTemperature"],
   },
   brightloopsAftMixTuning: {
     componentType: ParametersType.Tuning,
+    default: [-0.01, -0.001, -0.01],
     path: ["thrs", "controller", "dc", "parameters", "brightloopsAftMixTuning"],
   },
   brightloopsAftPumpTuning: {
     componentType: ParametersType.Tuning,
+    default: [0.01, 0.001, 0],
     path: ["thrs", "controller", "dc", "parameters", "brightloopsAftPumpTuning"],
   },
   brightloopsFwdMixTuning: {
     componentType: ParametersType.Tuning,
+    default: [-0.01, -0.001, -0.01],
     path: ["thrs", "controller", "dc", "parameters", "brightloopsFwdMixTuning"],
   },
   brightloopsFwdPumpTuning: {
     componentType: ParametersType.Tuning,
+    default: [0.01, 0.001, 0],
     path: ["thrs", "controller", "dc", "parameters", "brightloopsFwdPumpTuning"],
+  },
+  converterRunOn: {
+    componentType: ParametersType.Duration,
+    description:
+      "How long a converter keeps its flow after it stops: its switch valve stays open and the group pump keeps running.",
+    default: 60,
+    path: ["thrs", "controller", "dc", "parameters", "converterRunOn"],
   },
   heatDumpTuning: {
     componentType: ParametersType.Tuning,
+    default: [0.01, 0.001, 0.001],
     path: ["thrs", "controller", "dc", "parameters", "heatDumpTuning"],
+  },
+  idleMixPosition: {
+    componentType: ParametersType.FlowControl,
+    description:
+      "Position of a group's mix valve while none of its converters runs or is in its run-on: 0 sends all of the group's water back into the group, 1 all to the ring.",
+    default: 0.2,
+    path: ["thrs", "controller", "dc", "parameters", "idleMixPosition"],
   },
   maximumSupplyTemperature: {
     componentType: ParametersType.Temperature,
+    description:
+      "Highest water temperature sent to the converter groups. Above it, the heat dump valve sends ring water through the seawater heat exchanger.",
+    default: 63,
     path: ["thrs", "controller", "dc", "parameters", "maximumSupplyTemperature"],
   },
   recoveryMixTuning: {
     componentType: ParametersType.Tuning,
+    default: [-0.01, -0.001, -0.01],
     path: ["thrs", "controller", "dc", "parameters", "recoveryMixTuning"],
   },
   recoveryTemperature: {
     componentType: ParametersType.Temperature,
+    description:
+      "Water temperature the recovery mix valve holds for the DHW heat exchanger. Below the maximum supply temperature, and the warmup temperature at least 1 K below it.",
+    default: 60,
     path: ["thrs", "controller", "dc", "parameters", "recoveryTemperature"],
   },
   ugridFlowSetpoint: {
     componentType: ParametersType.Flow,
+    description:
+      "Water flow through each open µGrid branch. The pump runs for this flow times the number of open switch valves.",
+    default: 15,
     path: ["thrs", "controller", "dc", "parameters", "ugridFlowSetpoint"],
-  },
-  ugridReturnTemperature: {
-    componentType: ParametersType.Temperature,
-    path: ["thrs", "controller", "dc", "parameters", "ugridReturnTemperature"],
   },
   ugridsMixTuning: {
     componentType: ParametersType.Tuning,
+    default: [-0.01, -0.001, -0.01],
     path: ["thrs", "controller", "dc", "parameters", "ugridsMixTuning"],
   },
   ugridsPumpTuning: {
     componentType: ParametersType.Tuning,
+    default: [0.01, 0.001, 0],
     path: ["thrs", "controller", "dc", "parameters", "ugridsPumpTuning"],
+  },
+  warmupTemperature: {
+    componentType: ParametersType.Temperature,
+    description:
+      "The temperature at which a converter group releases its water to recovery. It is the setpoint of each group's mix valve PID, on the hottest return temperature of the group's converters with flow. Below it, the valve sends more of the group's own return water back to its converters so they warm up. Once the returns run above it, the valve is fully open to the ring. Keep it at least 1 K below the recovery temperature, or the group mix and recovery mix valves fight over the same temperature.",
+    default: 55,
+    path: ["thrs", "controller", "dc", "parameters", "warmupTemperature"],
   },
 } as const satisfies ParameterDefinitions;
 
@@ -861,30 +1005,54 @@ export const DC_SENSOR_VALUES_DEFINITION = {
     componentType: SensorComponentType.Brightloop,
     path: ["thrs", "controller", "dc", "dcBrightloopAft1"],
   },
+  dcBrightloopAft1Heat: {
+    componentType: SensorComponentType.HeatTransferDevice,
+    path: ["thrs", "controller", "dc", "dcBrightloopAft1Heat"],
+  },
   dcBrightloopAft2: {
     yardTag: "45002075",
     componentType: SensorComponentType.Brightloop,
     path: ["thrs", "controller", "dc", "dcBrightloopAft2"],
+  },
+  dcBrightloopAft2Heat: {
+    componentType: SensorComponentType.HeatTransferDevice,
+    path: ["thrs", "controller", "dc", "dcBrightloopAft2Heat"],
   },
   dcBrightloopAft3: {
     yardTag: "45002074",
     componentType: SensorComponentType.Brightloop,
     path: ["thrs", "controller", "dc", "dcBrightloopAft3"],
   },
+  dcBrightloopAft3Heat: {
+    componentType: SensorComponentType.HeatTransferDevice,
+    path: ["thrs", "controller", "dc", "dcBrightloopAft3Heat"],
+  },
   dcBrightloopAft4: {
     yardTag: "45002073",
     componentType: SensorComponentType.Brightloop,
     path: ["thrs", "controller", "dc", "dcBrightloopAft4"],
+  },
+  dcBrightloopAft4Heat: {
+    componentType: SensorComponentType.HeatTransferDevice,
+    path: ["thrs", "controller", "dc", "dcBrightloopAft4Heat"],
   },
   dcBrightloopFwd1: {
     yardTag: "45002078",
     componentType: SensorComponentType.Brightloop,
     path: ["thrs", "controller", "dc", "dcBrightloopFwd1"],
   },
+  dcBrightloopFwd1Heat: {
+    componentType: SensorComponentType.HeatTransferDevice,
+    path: ["thrs", "controller", "dc", "dcBrightloopFwd1Heat"],
+  },
   dcBrightloopFwd2: {
     yardTag: "45002077",
     componentType: SensorComponentType.Brightloop,
     path: ["thrs", "controller", "dc", "dcBrightloopFwd2"],
+  },
+  dcBrightloopFwd2Heat: {
+    componentType: SensorComponentType.HeatTransferDevice,
+    path: ["thrs", "controller", "dc", "dcBrightloopFwd2Heat"],
   },
   dcDhwExchanger: {
     yardTag: "50001008",
@@ -1174,6 +1342,14 @@ export const DC_SENSOR_VALUES_DEFINITION = {
     componentType: SensorComponentType.CalculatedFlow,
     path: ["thrs", "controller", "dc", "dcTotalFlow"],
   },
+  dcUgrid1Heat: {
+    componentType: SensorComponentType.HeatTransferDevice,
+    path: ["thrs", "controller", "dc", "dcUgrid1Heat"],
+  },
+  dcUgrid2Heat: {
+    componentType: SensorComponentType.HeatTransferDevice,
+    path: ["thrs", "controller", "dc", "dcUgrid2Heat"],
+  },
   dcUgridFlow: {
     componentType: SensorComponentType.CalculatedFlow,
     path: ["thrs", "controller", "dc", "dcUgridFlow"],
@@ -1327,116 +1503,141 @@ export const DHW_PARAMETERS_DEFINITION = {
     componentType: ParametersType.Power,
     description:
       "Minimum heat transfer to the tank in Watt (~1 kW) below which boosting is considered stalled",
+    default: 1000,
     path: ["thrs", "controller", "dhw", "parameters", "boostingMinimumHeat"],
   },
   boostingStallLockout: {
     componentType: ParametersType.Duration,
     description:
       "Lockout before a boosting source boosts a tank again after it stalled on that tank",
+    default: 900,
     path: ["thrs", "controller", "dhw", "parameters", "boostingStallLockout"],
   },
   boostingStallWindow: {
     componentType: ParametersType.Duration,
     description:
       "How long boosting heat transfer must stay below boosting_minimum_heat before the tank counts as stalled",
+    default: 120,
     path: ["thrs", "controller", "dhw", "parameters", "boostingStallWindow"],
   },
   boostingStartupGrace: {
     componentType: ParametersType.Duration,
     description:
       "Grace period after boosting starts on a source or tank before the stall guard checks heat transfer, covering valve travel, pump ramp and heatpump spin-up",
+    default: 180,
     path: ["thrs", "controller", "dhw", "parameters", "boostingStartupGrace"],
   },
   dcFlowcontrolMinimumSetpoint: {
     componentType: ParametersType.FlowControl,
     description:
-      "Minimum pump dutypoint to guarantee sufficient flow for a temperature measurement",
+      "Minimum position of the DC flow-control valve while a tank fills, so enough water keeps flowing past the DC return temperature sensor for it to measure",
+    default: 0.1,
     path: ["thrs", "controller", "dhw", "parameters", "dcFlowcontrolMinimumSetpoint"],
   },
   dcFlowTuning: {
     componentType: ParametersType.Tuning,
+    default: [-0.01, -0.001, 0],
     path: ["thrs", "controller", "dhw", "parameters", "dcFlowTuning"],
   },
   drivesFlowcontrolMinimumSetpoint: {
     componentType: ParametersType.FlowControl,
     description:
-      "Minimum pump dutypoint to guarantee sufficient flow for a temperature measurement",
+      "Minimum position of the drives flow-control valve while a tank fills, so enough water keeps flowing past the drives return temperature sensor for it to measure",
+    default: 0.1,
     path: ["thrs", "controller", "dhw", "parameters", "drivesFlowcontrolMinimumSetpoint"],
   },
   drivesFlowTuning: {
     componentType: ParametersType.Tuning,
+    default: [-0.01, -0.001, 0],
     path: ["thrs", "controller", "dhw", "parameters", "drivesFlowTuning"],
   },
   fillingTemperatureSetpoint: {
     componentType: ParametersType.Temperature,
+    default: 40,
     path: ["thrs", "controller", "dhw", "parameters", "fillingTemperatureSetpoint"],
   },
   fullLevelLowerBand: {
     componentType: ParametersType.Level,
     description: "Level above which a non-filling tank counts as full",
+    default: 200,
     path: ["thrs", "controller", "dhw", "parameters", "fullLevelLowerBand"],
   },
   heatpumpBoostingEnabled: {
     componentType: ParametersType.Enabled,
+    default: false,
     path: ["thrs", "controller", "dhw", "parameters", "heatpumpBoostingEnabled"],
   },
   heatpumpFlowSetpoint: {
     componentType: ParametersType.Flow,
+    default: 25,
     path: ["thrs", "controller", "dhw", "parameters", "heatpumpFlowSetpoint"],
   },
   heatpumpTemperatureSetpoint: {
     componentType: ParametersType.Temperature,
+    default: 65,
     path: ["thrs", "controller", "dhw", "parameters", "heatpumpTemperatureSetpoint"],
   },
   htBoostingEnabled: {
     componentType: ParametersType.Enabled,
+    default: true,
     path: ["thrs", "controller", "dhw", "parameters", "htBoostingEnabled"],
   },
   htBoostingFlowSetpoint: {
     componentType: ParametersType.Flow,
+    default: 10,
     path: ["thrs", "controller", "dhw", "parameters", "htBoostingFlowSetpoint"],
   },
   htBoostingMinimumDelta: {
     componentType: ParametersType.dT,
     description:
       "Minimum delta T between the HT boosting source and the tank to start or continue HT boosting",
+    default: 3,
     path: ["thrs", "controller", "dhw", "parameters", "htBoostingMinimumDelta"],
   },
   maximumTankLevel: {
     componentType: ParametersType.Level,
+    default: 230,
     path: ["thrs", "controller", "dhw", "parameters", "maximumTankLevel"],
   },
   maximumTankTemperature: {
     componentType: ParametersType.Temperature,
+    default: 60,
     path: ["thrs", "controller", "dhw", "parameters", "maximumTankTemperature"],
   },
   minimumPumpDutypoint: {
     componentType: ParametersType.Dutypoint,
     description: "Minimum output of the boosting pump controllers",
+    default: 0.3,
     path: ["thrs", "controller", "dhw", "parameters", "minimumPumpDutypoint"],
   },
   minimumTankLevel: {
     componentType: ParametersType.Level,
+    default: 30,
     path: ["thrs", "controller", "dhw", "parameters", "minimumTankLevel"],
   },
   minimumTankTemperature: {
     componentType: ParametersType.Temperature,
+    default: 45,
     path: ["thrs", "controller", "dhw", "parameters", "minimumTankTemperature"],
   },
   pumpFlowTuning: {
     componentType: ParametersType.Tuning,
+    default: [0.01, 0.001, 0],
     path: ["thrs", "controller", "dhw", "parameters", "pumpFlowTuning"],
   },
   tank1Enabled: {
     componentType: ParametersType.Enabled,
+    default: true,
     path: ["thrs", "controller", "dhw", "parameters", "tank1Enabled"],
   },
   tank2Enabled: {
     componentType: ParametersType.Enabled,
+    default: true,
     path: ["thrs", "controller", "dhw", "parameters", "tank2Enabled"],
   },
   tank3Enabled: {
     componentType: ParametersType.Enabled,
+    default: true,
     path: ["thrs", "controller", "dhw", "parameters", "tank3Enabled"],
   },
 } as const satisfies ParameterDefinitions;
@@ -1792,42 +1993,52 @@ export const DRIVES_CONTROL_VALUES_DEFINITION = {
 export const DRIVES_PARAMETERS_DEFINITION = {
   aftFlowBalanceTuning: {
     componentType: ParametersType.Tuning,
+    default: [0.01, 0.001, 0],
     path: ["thrs", "controller", "drives", "parameters", "aftFlowBalanceTuning"],
   },
   fwdFlowBalanceTuning: {
     componentType: ParametersType.Tuning,
+    default: [0.01, 0.001, 0],
     path: ["thrs", "controller", "drives", "parameters", "fwdFlowBalanceTuning"],
   },
   heatDumpTuning: {
     componentType: ParametersType.Tuning,
+    default: [0.05, 0.01, 0],
     path: ["thrs", "controller", "drives", "parameters", "heatDumpTuning"],
   },
   propulsionDrivesFlowSetpoint: {
     componentType: ParametersType.Flow,
+    default: 30,
     path: ["thrs", "controller", "drives", "parameters", "propulsionDrivesFlowSetpoint"],
   },
   propulsionMaximumSupplyTemperature: {
     componentType: ParametersType.Temperature,
+    default: 60,
     path: ["thrs", "controller", "drives", "parameters", "propulsionMaximumSupplyTemperature"],
   },
   pumpTuning: {
     componentType: ParametersType.Tuning,
+    default: [0.01, 0.001, 0],
     path: ["thrs", "controller", "drives", "parameters", "pumpTuning"],
   },
   recoveryMixTuning: {
     componentType: ParametersType.Tuning,
+    default: [-0.1, -0.0005, 0],
     path: ["thrs", "controller", "drives", "parameters", "recoveryMixTuning"],
   },
   recoveryTemperature: {
     componentType: ParametersType.Temperature,
+    default: 50,
     path: ["thrs", "controller", "drives", "parameters", "recoveryTemperature"],
   },
   shorepowerFlowSetpoint: {
     componentType: ParametersType.Flow,
+    default: 20,
     path: ["thrs", "controller", "drives", "parameters", "shorepowerFlowSetpoint"],
   },
   shorepowerMaximumSupplyTemperature: {
     componentType: ParametersType.Temperature,
+    default: 35,
     path: ["thrs", "controller", "drives", "parameters", "shorepowerMaximumSupplyTemperature"],
   },
 } as const satisfies ParameterDefinitions;
@@ -2061,7 +2272,7 @@ export const FRESH_WATER_HOT_SENSOR_VALUES_DEFINITION = {
     path: ["marpower", "_250000FreshWater", "hot", "hotFlowCrewCabinPsMid"],
   },
   hotFlowCrewCabinSbAft: {
-    yardTag: "25001037-10",
+    yardTag: "25001037-11",
     componentType: SensorComponentType.FlowOnly,
     path: ["marpower", "_250000FreshWater", "hot", "hotFlowCrewCabinSbAft"],
   },
@@ -2071,7 +2282,7 @@ export const FRESH_WATER_HOT_SENSOR_VALUES_DEFINITION = {
     path: ["marpower", "_250000FreshWater", "hot", "hotFlowCrewCabinSbFwd"],
   },
   hotFlowCrewCabinSbMid: {
-    yardTag: "25001007-9",
+    yardTag: "25001037-9",
     componentType: SensorComponentType.FlowOnly,
     path: ["marpower", "_250000FreshWater", "hot", "hotFlowCrewCabinSbMid"],
   },
@@ -2172,17 +2383,17 @@ export const FRESH_WATER_HOT_SENSOR_VALUES_DEFINITION = {
     path: ["marpower", "_250000FreshWater", "hot", "hotTemperatureFromPcm"],
   },
   hotTemperatureFromTank: {
-    yardTag: "25001038-1",
+    yardTag: "25001038-5",
     componentType: SensorComponentType.Temperature,
     path: ["marpower", "_250000FreshWater", "hot", "hotTemperatureFromTank"],
   },
   hotTemperatureToCabins: {
-    yardTag: "25001038-4",
+    yardTag: "25001038-1",
     componentType: SensorComponentType.Temperature,
     path: ["marpower", "_250000FreshWater", "hot", "hotTemperatureToCabins"],
   },
   hotTemperatureToPcm: {
-    yardTag: "25001038-5",
+    yardTag: "25001038-2",
     componentType: SensorComponentType.Temperature,
     path: ["marpower", "_250000FreshWater", "hot", "hotTemperatureToPcm"],
   },
@@ -2292,61 +2503,74 @@ export const PCM_PARAMETERS_DEFINITION = {
   chargingRequested: {
     componentType: ParametersType.Enabled,
     description: "Keep trying to charge the PCM modules while possible",
+    default: false,
     path: ["thrs", "controller", "pcm", "parameters", "chargingRequested"],
   },
   gracePeriod: {
     componentType: ParametersType.Duration,
     description:
       "Grace period after entering charging/supplying before the stall guard checks a module's charging_state",
+    default: 120,
     path: ["thrs", "controller", "pcm", "parameters", "gracePeriod"],
   },
   minimumChargingTemperature: {
     componentType: ParametersType.Temperature,
     description: "Range for thermal charging",
+    default: 65,
     path: ["thrs", "controller", "pcm", "parameters", "minimumChargingTemperature"],
   },
   module1FlowBalanceTuning: {
     componentType: ParametersType.Tuning,
+    default: [0.05, 0.01, 0],
     path: ["thrs", "controller", "pcm", "parameters", "module1FlowBalanceTuning"],
   },
   module2FlowBalanceTuning: {
     componentType: ParametersType.Tuning,
+    default: [0.05, 0.01, 0],
     path: ["thrs", "controller", "pcm", "parameters", "module2FlowBalanceTuning"],
   },
   module3FlowBalanceTuning: {
     componentType: ParametersType.Tuning,
+    default: [0.05, 0.01, 0],
     path: ["thrs", "controller", "pcm", "parameters", "module3FlowBalanceTuning"],
   },
   module4FlowBalanceTuning: {
     componentType: ParametersType.Tuning,
+    default: [0.05, 0.01, 0],
     path: ["thrs", "controller", "pcm", "parameters", "module4FlowBalanceTuning"],
   },
   pcmChargeFlow: {
     componentType: ParametersType.Flow,
+    default: 5,
     path: ["thrs", "controller", "pcm", "parameters", "pcmChargeFlow"],
   },
   pcmDischargeFlow: {
     componentType: ParametersType.Flow,
+    default: 5,
     path: ["thrs", "controller", "pcm", "parameters", "pcmDischargeFlow"],
   },
   pumpTuning: {
     componentType: ParametersType.Tuning,
+    default: [0.01, 0.001, 0],
     path: ["thrs", "controller", "pcm", "parameters", "pumpTuning"],
   },
   retryDelay: {
     componentType: ParametersType.Duration,
     description: "Lockout before retrying a mode after all its modules stalled and were dropped",
+    default: 600,
     path: ["thrs", "controller", "pcm", "parameters", "retryDelay"],
   },
   stallDuration: {
     componentType: ParametersType.Duration,
     description:
       "How long a module's charging_state may fail to show it actually (dis)charging before it is dropped as stalled",
+    default: 120,
     path: ["thrs", "controller", "pcm", "parameters", "stallDuration"],
   },
   supplyingRequested: {
     componentType: ParametersType.Enabled,
     description: "Keep trying to supply heat from the PCM modules while possible",
+    default: false,
     path: ["thrs", "controller", "pcm", "parameters", "supplyingRequested"],
   },
 } as const satisfies ParameterDefinitions;
@@ -2611,62 +2835,77 @@ export const PVT_CONTROL_VALUES_DEFINITION = {
 export const PVT_PARAMETERS_DEFINITION = {
   heatDumpTuning: {
     componentType: ParametersType.Tuning,
+    default: [0.05, 0.001, 0],
     path: ["thrs", "controller", "pvt", "parameters", "heatDumpTuning"],
   },
   mainAftMinimumPumpDutypoint: {
     componentType: ParametersType.Dutypoint,
+    default: 0.3,
     path: ["thrs", "controller", "pvt", "parameters", "mainAftMinimumPumpDutypoint"],
   },
   mainAftMixTuning: {
     componentType: ParametersType.Tuning,
+    default: [-0.005, -0.001, 0],
     path: ["thrs", "controller", "pvt", "parameters", "mainAftMixTuning"],
   },
   mainAftPumpTuning: {
     componentType: ParametersType.Tuning,
+    default: [-0.0005, -0.0001, -0.00001],
     path: ["thrs", "controller", "pvt", "parameters", "mainAftPumpTuning"],
   },
   mainFwdMinimumPumpDutypoint: {
     componentType: ParametersType.Dutypoint,
+    default: 0.3,
     path: ["thrs", "controller", "pvt", "parameters", "mainFwdMinimumPumpDutypoint"],
   },
   mainFwdMixTuning: {
     componentType: ParametersType.Tuning,
+    default: [-0.005, -0.001, 0],
     path: ["thrs", "controller", "pvt", "parameters", "mainFwdMixTuning"],
   },
   mainFwdPumpTuning: {
     componentType: ParametersType.Tuning,
+    default: [-0.0005, -0.0001, -0.00001],
     path: ["thrs", "controller", "pvt", "parameters", "mainFwdPumpTuning"],
   },
   maximumSupplyTemperature: {
     componentType: ParametersType.Temperature,
+    default: 80,
     path: ["thrs", "controller", "pvt", "parameters", "maximumSupplyTemperature"],
   },
   minimumReturnTemperature: {
     componentType: ParametersType.Temperature,
+    default: 40,
     path: ["thrs", "controller", "pvt", "parameters", "minimumReturnTemperature"],
   },
   ownersMinimumPumpDutypoint: {
     componentType: ParametersType.Dutypoint,
+    default: 0.4,
     path: ["thrs", "controller", "pvt", "parameters", "ownersMinimumPumpDutypoint"],
   },
   ownersMixTuning: {
     componentType: ParametersType.Tuning,
+    default: [-0.005, -0.001, 0],
     path: ["thrs", "controller", "pvt", "parameters", "ownersMixTuning"],
   },
   ownersPumpTuning: {
     componentType: ParametersType.Tuning,
+    default: [-0.0005, -0.0001, -0.00001],
     path: ["thrs", "controller", "pvt", "parameters", "ownersPumpTuning"],
   },
   recoveryActivationStringTemperature: {
     componentType: ParametersType.Temperature,
+    default: 40,
     path: ["thrs", "controller", "pvt", "parameters", "recoveryActivationStringTemperature"],
   },
   recoveryTemperature: {
     componentType: ParametersType.Temperature,
+    default: 70,
     path: ["thrs", "controller", "pvt", "parameters", "recoveryTemperature"],
   },
   warmupTemperature: {
     componentType: ParametersType.Temperature,
+    default: 55,
     path: ["thrs", "controller", "pvt", "parameters", "warmupTemperature"],
   },
 } as const satisfies ParameterDefinitions;
@@ -3505,58 +3744,72 @@ export const THRUSTERS_CONTROL_VALUES_DEFINITION = {
 export const THRUSTERS_PARAMETERS_DEFINITION = {
   aftFlowBalanceTuning: {
     componentType: ParametersType.Tuning,
+    default: [0.01, 0.001, 0],
     path: ["thrs", "controller", "thrusters", "parameters", "aftFlowBalanceTuning"],
   },
   aftTemperatureTuning: {
     componentType: ParametersType.Tuning,
+    default: [-0.01, -0.001, 0],
     path: ["thrs", "controller", "thrusters", "parameters", "aftTemperatureTuning"],
   },
   coolingFlow: {
     componentType: ParametersType.Flow,
+    default: 25,
     path: ["thrs", "controller", "thrusters", "parameters", "coolingFlow"],
   },
   coolingTemperature: {
     componentType: ParametersType.Temperature,
+    default: 38,
     path: ["thrs", "controller", "thrusters", "parameters", "coolingTemperature"],
   },
   fwdFlowBalanceTuning: {
     componentType: ParametersType.Tuning,
+    default: [0.01, 0.001, 0],
     path: ["thrs", "controller", "thrusters", "parameters", "fwdFlowBalanceTuning"],
   },
   fwdTemperatureTuning: {
     componentType: ParametersType.Tuning,
+    default: [-0.01, -0.001, 0],
     path: ["thrs", "controller", "thrusters", "parameters", "fwdTemperatureTuning"],
   },
   heatDumpTuning: {
     componentType: ParametersType.Tuning,
+    default: [0.05, 0.01, 0],
     path: ["thrs", "controller", "thrusters", "parameters", "heatDumpTuning"],
   },
   maximumSupplyTemperature: {
     componentType: ParametersType.Temperature,
+    default: 75,
     path: ["thrs", "controller", "thrusters", "parameters", "maximumSupplyTemperature"],
   },
   pumpTuning: {
     componentType: ParametersType.Tuning,
+    default: [0.01, 0.001, 0],
     path: ["thrs", "controller", "thrusters", "parameters", "pumpTuning"],
   },
   recoveryTemperature: {
     componentType: ParametersType.Temperature,
+    default: 65,
     path: ["thrs", "controller", "thrusters", "parameters", "recoveryTemperature"],
   },
   thrustersMaximumFlow: {
     componentType: ParametersType.Flow,
+    default: 30,
     path: ["thrs", "controller", "thrusters", "parameters", "thrustersMaximumFlow"],
   },
   thrustersMinimumFlow: {
     componentType: ParametersType.Flow,
+    default: 5,
     path: ["thrs", "controller", "thrusters", "parameters", "thrustersMinimumFlow"],
   },
   warmupMixTuning: {
     componentType: ParametersType.Tuning,
+    default: [-0.05, -0.001, 0],
     path: ["thrs", "controller", "thrusters", "parameters", "warmupMixTuning"],
   },
   warmupTemperature: {
     componentType: ParametersType.Temperature,
+    default: 60,
     path: ["thrs", "controller", "thrusters", "parameters", "warmupTemperature"],
   },
 } as const satisfies ParameterDefinitions;
@@ -3704,6 +3957,12 @@ export const MQTT_GRAPHQL_DEFINITIONS = {
     parameters: ADSORPTION_PARAMETERS_DEFINITION,
     controllerState: ADSORPTION_CONTROLLER_STATE_DEFINITION,
   },
+  batteryPack: {
+    sensorValues: BATTERY_PACK_SENSOR_VALUES_DEFINITION,
+    controlValues: {},
+    parameters: {},
+    controllerState: {},
+  },
   consumers: {
     sensorValues: CONSUMERS_SENSOR_VALUES_DEFINITION,
     controlValues: CONSUMERS_CONTROL_VALUES_DEFINITION,
@@ -3728,8 +3987,8 @@ export const MQTT_GRAPHQL_DEFINITIONS = {
     parameters: {},
     controllerState: {},
   },
-  dcAcConverter: {
-    sensorValues: DC_AC_CONVERTER_SENSOR_VALUES_DEFINITION,
+  dcAcInverter: {
+    sensorValues: DC_AC_INVERTER_SENSOR_VALUES_DEFINITION,
     controlValues: {},
     parameters: {},
     controllerState: {},
@@ -3820,6 +4079,28 @@ export const MQTT_TOPICS = {
   hotTemperatureToCabins: "marpower/250000-fresh-water/hot/hot-temperature-to-cabins",
   hotTemperatureToPcm: "marpower/250000-fresh-water/hot/hot-temperature-to-pcm",
   coldFlowLowSeawater: "marpower/380000-sea-water/cold/cold-flow-low-seawater",
+  _05_41_1: "marpower/45-battery/pack/05-41-1",
+  _05_41_2: "marpower/45-battery/pack/05-41-2",
+  _05_41_3: "marpower/45-battery/pack/05-41-3",
+  _05_41_4: "marpower/45-battery/pack/05-41-4",
+  _05_42_1: "marpower/45-battery/pack/05-42-1",
+  _05_42_2: "marpower/45-battery/pack/05-42-2",
+  _05_42_3: "marpower/45-battery/pack/05-42-3",
+  _05_43_1: "marpower/45-battery/pack/05-43-1",
+  _05_43_2: "marpower/45-battery/pack/05-43-2",
+  _05_43_3: "marpower/45-battery/pack/05-43-3",
+  _05_44_1: "marpower/45-battery/pack/05-44-1",
+  _05_44_2: "marpower/45-battery/pack/05-44-2",
+  _05_44_3: "marpower/45-battery/pack/05-44-3",
+  _05_44_4: "marpower/45-battery/pack/05-44-4",
+  _05_45_1: "marpower/45-battery/pack/05-45-1",
+  _05_45_2: "marpower/45-battery/pack/05-45-2",
+  _05_45_3: "marpower/45-battery/pack/05-45-3",
+  _05_45_4: "marpower/45-battery/pack/05-45-4",
+  _05_46_1: "marpower/45-battery/pack/05-46-1",
+  _05_46_2: "marpower/45-battery/pack/05-46-2",
+  _05_46_3: "marpower/45-battery/pack/05-46-3",
+  _05_46_4: "marpower/45-battery/pack/05-46-4",
   _07_11Tbc1A: "marpower/45-dc-700v/shore-converter/07-11-tbc1a",
   _07_11Tbc1B: "marpower/45-dc-700v/shore-converter/07-11-tbc1b",
   _07_12Tbc1A: "marpower/45-dc-700v/shore-converter/07-12-tbc1a",
@@ -4240,11 +4521,17 @@ export const MQTT_TOPICS = {
   dcAftFlow: "thrs/controller/dc/dc-aft-flow",
   dcAftHeat: "thrs/controller/dc/dc-aft-heat",
   dcBrightloopAft1: "thrs/controller/dc/dc-brightloop-aft1",
+  dcBrightloopAft1Heat: "thrs/controller/dc/dc-brightloop-aft1-heat",
   dcBrightloopAft2: "thrs/controller/dc/dc-brightloop-aft2",
+  dcBrightloopAft2Heat: "thrs/controller/dc/dc-brightloop-aft2-heat",
   dcBrightloopAft3: "thrs/controller/dc/dc-brightloop-aft3",
+  dcBrightloopAft3Heat: "thrs/controller/dc/dc-brightloop-aft3-heat",
   dcBrightloopAft4: "thrs/controller/dc/dc-brightloop-aft4",
+  dcBrightloopAft4Heat: "thrs/controller/dc/dc-brightloop-aft4-heat",
   dcBrightloopFwd1: "thrs/controller/dc/dc-brightloop-fwd1",
+  dcBrightloopFwd1Heat: "thrs/controller/dc/dc-brightloop-fwd1-heat",
   dcBrightloopFwd2: "thrs/controller/dc/dc-brightloop-fwd2",
+  dcBrightloopFwd2Heat: "thrs/controller/dc/dc-brightloop-fwd2-heat",
   dcBrightloopsAftPumpController: "thrs/controller/dc/dc-brightloops-aft-pump-controller",
   dcBrightloopsAftWarmupMixController:
     "thrs/controller/dc/dc-brightloops-aft-warmup-mix-controller",
@@ -4261,6 +4548,8 @@ export const MQTT_TOPICS = {
   dcTotalFlow: "thrs/controller/dc/dc-total-flow",
   dcUgridFlow: "thrs/controller/dc/dc-ugrid-flow",
   dcUgridHeat: "thrs/controller/dc/dc-ugrid-heat",
+  dcUgrid1Heat: "thrs/controller/dc/dc-ugrid1-heat",
+  dcUgrid2Heat: "thrs/controller/dc/dc-ugrid2-heat",
   dcUgrids: "thrs/controller/dc/dc-ugrids",
   dcUgridsPumpController: "thrs/controller/dc/dc-ugrids-pump-controller",
   dcUgridsWarmupMixController: "thrs/controller/dc/dc-ugrids-warmup-mix-controller",

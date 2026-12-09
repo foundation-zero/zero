@@ -15,7 +15,7 @@ provideHideEditorIfNotEditable(false);
   <Parameters.Root>
     <Parameters.Header>
       {{ t("drives.title") }}
-      <Parameters.ResetButton />
+      <Parameters.ResetButton module="drives" />
     </Parameters.Header>
     <DrivesTemperatureSettings />
     <DrivesFlowSettings />

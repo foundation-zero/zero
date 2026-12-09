@@ -1,7 +1,7 @@
-import { AmcsMode, DcMode, PvtMode } from "@/modules/thrapp/types/thrs";
+import { AmcsMode, PvtMode } from "@/modules/thrapp/types/thrs";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { createApp, reactive, ref } from "vue";
-import { useAdvisoryEnabled, useAutomaticMode, useDcMode, usePvtMode } from ".";
+import { useAdvisoryEnabled, useAutomaticMode, usePvtMode } from ".";
 
 const setModuleAutomation = vi.fn();
 const automation = reactive({
@@ -50,24 +50,6 @@ describe("thrapp state", () => {
 
     it("falls back to idle while the control status is not loaded", () => {
       expect(usePvtMode("aft").value).toBe(PvtMode.Idle);
-    });
-  });
-
-  describe("useDcMode", () => {
-    it("reads the automatic mode of the given converter group", () => {
-      automation.control = {
-        modules: {
-          dc: { controlMode: { automaticMode: { ugrids: { mode: DcMode.Recovery } } } },
-        },
-      };
-
-      expect(useDcMode("ugrids").value).toBe(DcMode.Recovery);
-    });
-
-    it("falls back to idle when the group has no mode", () => {
-      automation.control = { modules: { dc: { controlMode: { automaticMode: {} } } } };
-
-      expect(useDcMode("brightloopsAft").value).toBe(DcMode.Idle);
     });
   });
 

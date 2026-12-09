@@ -1,0 +1,126 @@
+import { getField } from "@/modules/thrapp/mimics/providers";
+import { SensorComponentType } from "@/modules/thrapp/types/thrs";
+import { RiCheckLine } from "@remixicon/vue";
+import { BATTERY_BANK_PACKS } from "../../graphql/queries";
+import { demoFrom, demoNumber, demoState, withDemo } from "../../lib/demo.utils";
+import { withLive } from "../../lib/live.utils";
+import {
+  batteriesChargingState,
+  batteriesEnergy,
+  batteriesStateOfCharge,
+  propulsionPower,
+  solarPowerTotal,
+} from "../../lib/marpower.utils";
+
+/**
+ * Each energy value reads from its own THRS placeholder field. The batteries, the solar arrays and
+ * the propulsion are live from MarPower; the circuit loads, the total power, the time to full and
+ * the heat recovery have no source yet, so they stay placeholders outside the demo.
+ */
+/**
+ * The scales are in the units the THRS fields use (J, W), so the renderers that show the values
+ * also show the scales.
+ */
+const WATTHOUR = 3600; // J
+
+/**
+ * The battery banks' nominal capacity, from the yard's documents: 22 packs of three 80 kWh strings,
+ * 5.28 MWh, where the design has 4.8 MWh. The lowest 15% is kept in reserve.
+ */
+const STRING_CAPACITY = 80e3 * WATTHOUR;
+export const BATTERY_CAPACITY =
+  Object.values(BATTERY_BANK_PACKS).reduce((strings, packs) => strings + packs * 3, 0) *
+  STRING_CAPACITY;
+export const BATTERY_RESERVE = 0.15;
+
+/** The heat storage as designed: 80 kWh, of which the lowest 12% is kept in reserve. */
+export const HEAT_STORAGE_CAPACITY = 80e3 * WATTHOUR;
+export const HEAT_STORAGE_RESERVE = 0.12;
+
+const drivePlaceholder = () =>
+  getField(SensorComponentType.PropulsionDrive, "propulsionDrive", "placeholder");
+const electricalPlaceholder = () =>
+  getField(SensorComponentType.Ugrid, "dcAcInverter", "placeholder");
+const heatPlaceholder = () =>
+  getField(SensorComponentType.HeatTransferDevice, "pcm", "placeholder");
+
+const batteryStateOfCharge = withLive(
+  withDemo(drivePlaceholder(), demoNumber(0.2, 0.95)),
+  batteriesStateOfCharge,
+);
+
+export const BATTERY_SOURCES = {
+  chargingState: withLive(
+    withDemo(drivePlaceholder(), demoState(["charging", "discharging", "idle"])),
+    batteriesChargingState,
+  ),
+  stateOfCharge: batteryStateOfCharge,
+  energy: withLive(
+    withDemo(
+      drivePlaceholder(),
+      demoFrom([batteryStateOfCharge], (soc) => soc * BATTERY_CAPACITY),
+    ),
+    batteriesEnergy,
+  ),
+  timeToFull: withDemo(drivePlaceholder(), demoNumber(30 * 60, 14 * 3600)), // s
+};
+
+export const CIRCUIT_LOADS = [
+  { circuit: "dc700", current: withDemo(electricalPlaceholder(), demoNumber(500, 1100)) },
+  { circuit: "ac400", current: withDemo(electricalPlaceholder(), demoNumber(50, 150)) },
+  { circuit: "dc350", current: withDemo(electricalPlaceholder(), demoNumber(20, 60)) },
+  { circuit: "dc24", current: withDemo(electricalPlaceholder(), demoNumber(20, 80)) },
+] as const;
+
+export const BATTERY_CHARGING_BADGES = {
+  charging: { variant: "constructive", icon: RiCheckLine },
+  discharging: { variant: "warning", icon: undefined },
+  idle: { variant: "secondary", icon: undefined },
+} as const;
+
+/** The scale of the power bars, as designed. */
+export const POWER_MAX = 500e3; // W
+
+/** The scale of the heat recovery bar; assumed, as the design gives none. */
+export const HEAT_RECOVERY_POWER_MAX = 40e3; // W
+
+const powerConsumption = withDemo(electricalPlaceholder(), demoNumber(-120e3, -20e3));
+const powerGeneration = withDemo(electricalPlaceholder(), demoNumber(10e3, 150e3));
+
+export const POWER_SOURCES = {
+  net: withDemo(
+    electricalPlaceholder(),
+    demoFrom([powerGeneration, powerConsumption], (generated, consumed) => generated + consumed),
+  ),
+  consumption: powerConsumption,
+  generation: powerGeneration,
+};
+
+export const POWER_GROUPS = [
+  {
+    group: "propulsion",
+    scale: "generation",
+    power: withLive(withDemo(drivePlaceholder(), demoNumber(-40e3, 80e3)), propulsionPower),
+  },
+  {
+    group: "solar",
+    scale: "generation",
+    power: withLive(withDemo(electricalPlaceholder(), demoNumber(0, 100e3)), solarPowerTotal),
+  },
+  {
+    group: "consumption",
+    scale: "consumption",
+    power: withDemo(electricalPlaceholder(), demoNumber(-120e3, -20e3)),
+  },
+] as const;
+
+const heatStateOfCharge = withDemo(heatPlaceholder(), demoNumber(0.1, 1));
+
+export const HEAT_RECOVERY_SOURCES = {
+  stateOfCharge: heatStateOfCharge,
+  energy: withDemo(
+    heatPlaceholder(),
+    demoFrom([heatStateOfCharge], (soc) => soc * HEAT_STORAGE_CAPACITY),
+  ),
+  power: withDemo(heatPlaceholder(), demoNumber(0, 40e3)),
+};

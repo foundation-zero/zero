@@ -1,5 +1,8 @@
+"""Publishes generated values on MQTT."""
+
 import asyncio
 import logging
+from collections.abc import AsyncGenerator
 from contextlib import asynccontextmanager
 
 from aiomqtt import Client as MqttClient
@@ -11,40 +14,43 @@ logger = logging.getLogger("generator")
 
 
 class DataGenerator:
-    def __init__(self, mqtt_client: MqttClient):
+    """Publishes generated values on their topics over one MQTT connection."""
+
+    def __init__(self, mqtt_client: MqttClient) -> None:
         self._mqtt_client: MqttClient = mqtt_client
         self.config: list[GeneratorConfig] = []
 
     @asynccontextmanager
     @staticmethod
-    async def init_from_settings(settings: Settings, identifier: str = "generator"):
+    async def init_from_settings(
+        settings: Settings, identifier: str = "generator"
+    ) -> AsyncGenerator[DataGenerator]:
+        """Connect to the broker in `settings`, and yield a generator that publishes there."""
         async with MqttClient(
             settings.mqtt_host, settings.mqtt_port, identifier=identifier
         ) as mqtt_client:
             yield DataGenerator(mqtt_client=mqtt_client)
 
-    async def generate(self, config: list[GeneratorConfig]):
-        """
-        Asynchronously generates data for multiple topics based on the provided configuration.
+    async def generate(self, config: list[GeneratorConfig]) -> None:
+        """Publish each config's values on its topic, at its interval, until cancelled.
 
         Args:
-            config (list[GeneratorConfig]): List of GeneratorConfig objects, each containing:
-            - topic (str): The topic name.
-            - interval (int): Interval in seconds between data generations.
-            - values (dict[str, Generator]): Value definitions for the topic.
+            config: The topics to publish on, each with its interval and generator.
 
         Example:
             import generator as gen
+            from generator import GeneratorConfig
+            from generator.base import JSONGenerator
 
             config = [
                 GeneratorConfig(
                     topic="topic/test",
                     interval=10,
-                    values={
+                    generator=JSONGenerator({
                         "justanint": gen.int_(),
                         "aws": gen.float_(0, 180),
                         "pcs_mode": gen.choice(["propulsion", "idle", "regeneration"]),
-                    }
+                    }),
                 )
             ]
         """
@@ -59,7 +65,7 @@ class DataGenerator:
             logger.info("Data generator stopped due to an exception.")
             raise
 
-    async def _generate_single_topic(self, config: GeneratorConfig):
+    async def _generate_single_topic(self, config: GeneratorConfig) -> None:
         while True:
             logger.info(
                 f"sending message on topic: {config.topic} with interval {config.interval}"

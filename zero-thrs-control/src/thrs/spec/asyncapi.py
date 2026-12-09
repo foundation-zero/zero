@@ -3,8 +3,8 @@
 Channels are recorded from the runtime's own channel wiring, so the document cannot drift from it.
 """
 
-from logging import warning
-from typing import Any
+import logging
+from typing import Any, override
 
 from asyncapi3 import AsyncAPI3
 from asyncapi3.models import (
@@ -35,6 +35,8 @@ from thrs.orchestration.config import Config
 from thrs.runtime.descriptions.simulation import Mode
 from thrs.spec.recording_connector import TopicMapping, collect_topics
 
+logger = logging.getLogger(__name__)
+
 CHANNEL_TTL = "1h"
 
 
@@ -46,6 +48,7 @@ class _NamedEnumsJsonSchema(GenerateJsonSchema):
     as `PumpControlMode` as a GraphQL enum rather than a plain `Int`.
     """
 
+    @override
     def enum_schema(self, schema: core_schema.EnumSchema) -> JsonSchemaValue:
         result = super().enum_schema(schema)
         values = result.pop("enum")
@@ -72,7 +75,6 @@ def _build_asyncapi(
     title: str, version: str, mode: Mode, topics: list[TopicMapping]
 ) -> AsyncAPI3:
     """The document for the registered (template, direction) groups."""
-
     payloads: list[tuple[type[ThrsValues], JsonSchemaMode]] = [
         (topic_data.payload_type, "serialization") for topic_data in topics
     ]
@@ -140,12 +142,12 @@ def _build_asyncapi(
         )
 
         if channel_key in channels:
-            warning(
+            logger.warning(
                 "Channel id %s is already taken, this should not happen", channel_key
             )
 
         if operation_key in operations:
-            warning(
+            logger.warning(
                 "Operation id %s is already taken, this should not happen",
                 operation_key,
             )

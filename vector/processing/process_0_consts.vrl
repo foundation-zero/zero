@@ -28,7 +28,7 @@ grouped_topics = [
 managed_tables = {
   "marpower/250000-fresh-water/cold/cold-flow-captains-cabin": {
     "table": "marpower__fresh_water__flows",
-    "yard_tag": "25001007_12",
+    "yard_tag": "25001037_12",
     "technical_name": "cold-flow-captains-cabin"
   },
   "marpower/250000-fresh-water/cold/cold-flow-crew-cabin-ps-fwd": {
@@ -38,7 +38,7 @@ managed_tables = {
   },
   "marpower/250000-fresh-water/cold/cold-flow-crew-cabin-ps-mid": {
     "table": "marpower__fresh_water__flows",
-    "yard_tag": "25001007_6",
+    "yard_tag": "25001037_6",
     "technical_name": "cold-flow-crew-cabin-ps-mid"
   },
   "marpower/250000-fresh-water/cold/cold-flow-crew-cabin-sb-aft": {
@@ -48,7 +48,7 @@ managed_tables = {
   },
   "marpower/250000-fresh-water/cold/cold-flow-crew-cabin-sb-fwd": {
     "table": "marpower__fresh_water__flows",
-    "yard_tag": "25001007_4",
+    "yard_tag": "25001037_4",
     "technical_name": "cold-flow-crew-cabin-sb-fwd"
   },
   "marpower/250000-fresh-water/cold/cold-flow-crew-cabin-sb-mid": {
@@ -178,7 +178,7 @@ managed_tables = {
   },
   "marpower/250000-fresh-water/hot/hot-flow-crew-cabin-sb-aft": {
     "table": "marpower__fresh_water__flows",
-    "yard_tag": "25001007_11",
+    "yard_tag": "25001037_11",
     "technical_name": "hot-flow-crew-cabin-sb-aft"
   },
   "marpower/250000-fresh-water/hot/hot-flow-crew-cabin-sb-fwd": {
@@ -188,7 +188,7 @@ managed_tables = {
   },
   "marpower/250000-fresh-water/hot/hot-flow-crew-cabin-sb-mid": {
     "table": "marpower__fresh_water__flows",
-    "yard_tag": "25001007_9",
+    "yard_tag": "25001037_9",
     "technical_name": "hot-flow-crew-cabin-sb-mid"
   },
   "marpower/250000-fresh-water/hot/hot-flow-crew-mess": {
@@ -363,7 +363,7 @@ managed_tables = {
   },
   "marpower/340000-sewage/grey/grey-level-fwd": {
     "table": "marpower__sewage__level_sensors",
-    "yard_tag": "34001025-03",
+    "yard_tag": "34001025-04",
     "technical_name": "grey-level-fwd"
   },
   "marpower/340000-sewage/sludge/sludge-level": {

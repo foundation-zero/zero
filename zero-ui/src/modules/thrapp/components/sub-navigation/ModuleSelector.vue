@@ -44,14 +44,14 @@ const select = async (module: unknown) => {
     @update:model-value="select"
   >
     <SelectTrigger
-      class="focus-visible:ring-brand flex h-9 min-w-0 cursor-pointer items-center gap-2 rounded-sm text-base leading-4 font-medium outline-none focus-visible:ring-2 lg:shrink-0"
+      class="flex h-9 min-w-0 cursor-pointer items-center gap-2 rounded-sm text-base leading-4 font-medium outline-none focus-visible:ring-2 focus-visible:ring-brand lg:shrink-0"
       data-testid="module-selector"
     >
-      <span class="text-muted-foreground shrink-0">
+      <span class="shrink-0 text-muted-foreground">
         {{ parentModule ? moduleName(parentModule) : tNav("module") }}
       </span>
-      <RiArrowRightLine class="text-border size-3 shrink-0" />
-      <span class="text-foreground truncate">{{ activeModule && moduleName(activeModule) }}</span>
+      <RiArrowRightLine class="size-3 shrink-0 text-border" />
+      <span class="truncate text-foreground">{{ activeModule && moduleName(activeModule) }}</span>
       <SelectIcon as-child>
         <RiArrowDropDownLine class="size-5 shrink-0" />
       </SelectIcon>
@@ -67,7 +67,7 @@ const select = async (module: unknown) => {
         class="border-inverse-border-subtle not-first:border-t"
       >
         <SelectLabel
-          class="text-inverse-muted-foreground/70 px-4 pt-4 pb-1 text-[11px] font-semibold tracking-[0.1em] uppercase"
+          class="px-4 pt-4 pb-1 text-[11px] font-semibold tracking-[0.1em] text-inverse-muted-foreground/70 uppercase"
         >
           {{ tNav(`groups.${group.key}`) }}
         </SelectLabel>

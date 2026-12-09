@@ -1,5 +1,6 @@
 from collections import defaultdict
 from pathlib import Path
+from typing import Any
 
 import pytest
 
@@ -39,12 +40,12 @@ def managed_topics(io_result: IOResult) -> list[ManagedTopic]:
 
 
 @pytest.fixture(scope="module")
-def document(io_result: IOResult) -> dict:
+def document(io_result: IOResult) -> dict[str, Any]:
     return build_asyncapi(io_result)
 
 
 def test_every_topic_has_one_channel_and_one_receive_operation(
-    managed_topics: list[ManagedTopic], document: dict
+    managed_topics: list[ManagedTopic], document: dict[str, Any]
 ):
     keys = {key(topic) for topic in managed_topics}
 
@@ -56,7 +57,7 @@ def test_every_topic_has_one_channel_and_one_receive_operation(
 
 
 def test_every_field_is_a_stamped_value_of_its_data_type(
-    managed_topics: list[ManagedTopic], document: dict
+    managed_topics: list[ManagedTopic], document: dict[str, Any]
 ):
     schemas = document["components"]["schemas"]
     names_by_component: dict[str, set[str]] = defaultdict(set)
@@ -104,7 +105,7 @@ def test_every_field_is_a_stamped_value_of_its_data_type(
         (ComponentType.PUMP, "CC_ControlMode", "PumpControlMode"),
     ],
 )
-def test_enum_fields_have_named_values(component, field, enum):
+def test_enum_fields_have_named_values(component: ComponentType, field: str, enum: str):
     topic = ManagedTopic(
         "500000-thrs",
         "dhw",
@@ -122,8 +123,33 @@ def test_enum_fields_have_named_values(component, field, enum):
     }
     assert schemas[f"enum{enum}"]["type"] == "integer"
     assert schemas[f"enum{enum}"]["oneOf"] == [
-        {"const": member.value, "title": member.name} for member in ENUMS[field]
+        {"const": member.value, "title": member.name}
+        for member in ENUMS[component][field]
     ]
+
+
+@pytest.mark.parametrize(
+    ("component", "field"),
+    [(ComponentType.PUMP, "Mode"), (ComponentType.AMCS_MODE, "CC_ControlMode")],
+)
+def test_enum_fields_of_other_components_stay_integers(
+    component: ComponentType, field: str
+):
+    topic = ManagedTopic(
+        "500000-thrs",
+        "dhw",
+        "dhw-thing",
+        component,
+        IOTopic("marpower/500000-thrs/dhw/dhw-thing", [IOValue(field, "INTEGER")]),
+    )
+
+    schemas = extract_schemas([topic])
+
+    payload = schemas[component_name(component)]
+    assert payload["properties"][field] == {
+        "$ref": f"{SCHEMA_REF_PREFIX}stampedInteger"
+    }
+    assert not any(name.startswith("enum") for name in schemas)
 
 
 @pytest.mark.parametrize(
@@ -134,7 +160,7 @@ def test_enum_fields_have_named_values(component, field, enum):
         ("dhw-flowcontrol-aft", ValveType.FLOW_CONTROL),
     ],
 )
-def test_valves_carry_their_valve_type(technical_name, valve_type):
+def test_valves_carry_their_valve_type(technical_name: str, valve_type: ValveType):
     address = f"marpower/500000-thrs/dhw/{technical_name}"
     topic = extract_parts(IOTopic(address, [IOValue("PositionRel", "REAL")]))
 
@@ -176,70 +202,14 @@ def test_flow_meters_that_measure_only_a_flow_have_their_own_schema():
             "Drive",
             {"VpEnable", "TempPowerStage", "Power"},
         ),
-        (
-            "dc_ac.converter.05-11-u101",
-            "marpower/45-dc-ac/inverter/05-11-u101",
-            "Converter",
-            {"Running", "TempPowerStage", "PvPower"},
-        ),
-        (
-            "dc_ac.converter.05-12-u101",
-            "marpower/45-dc-ac/inverter/05-12-u101",
-            "Converter",
-            {"Running", "TempPowerStage", "PvPower"},
-        ),
-        (
-            "dc_700v.shore-converter.07-11-tbc1a",
-            "marpower/45-dc-700v/shore-converter/07-11-tbc1a",
-            "ShoreConverter",
-            {
-                "Online",
-                "EsiTransformerTemperature",
-                "EsiIgbtMinTemperature",
-                "EsiIgbtMaxTemperature",
-                "EsiAcBusActivePower3Phase",
-            },
-        ),
-        (
-            "dc_700v.shore-converter.07-11-tbc1b",
-            "marpower/45-dc-700v/shore-converter/07-11-tbc1b",
-            "ShoreConverter",
-            {
-                "Online",
-                "EsiTransformerTemperature",
-                "EsiIgbtMinTemperature",
-                "EsiIgbtMaxTemperature",
-                "EsiAcBusActivePower3Phase",
-            },
-        ),
-        (
-            "dc_700v.shore-converter.07-12-tbc1a",
-            "marpower/45-dc-700v/shore-converter/07-12-tbc1a",
-            "ShoreConverter",
-            {
-                "Online",
-                "EsiTransformerTemperature",
-                "EsiIgbtMinTemperature",
-                "EsiIgbtMaxTemperature",
-                "EsiAcBusActivePower3Phase",
-            },
-        ),
-        (
-            "dc_700v.shore-converter.07-12-tbc1b",
-            "marpower/45-dc-700v/shore-converter/07-12-tbc1b",
-            "ShoreConverter",
-            {
-                "Online",
-                "EsiTransformerTemperature",
-                "EsiIgbtMinTemperature",
-                "EsiIgbtMaxTemperature",
-                "EsiAcBusActivePower3Phase",
-            },
-        ),
     ],
 )
 def test_extra_devices_are_named_by_the_proposal_at_their_address(
-    document: dict, channel_key: str, address: str, component: str, fields: set[str]
+    document: dict[str, Any],
+    channel_key: str,
+    address: str,
+    component: str,
+    fields: set[str],
 ):
     device = document["channels"][channel_key]
 
@@ -252,13 +222,127 @@ def test_extra_devices_are_named_by_the_proposal_at_their_address(
     assert document["operations"][channel_key]["action"] == "send"
 
 
+@pytest.mark.parametrize(
+    ("address", "channel_key", "component"),
+    [
+        (
+            "marpower/45-battery/pack/05-41-1",
+            "battery.pack.05-41-1",
+            ComponentType.BATTERY_PACK,
+        ),
+        (
+            "marpower/45-dc-700v/dc-switch/05-71-q101",
+            "dc_700v.dc-switch.05-71-q101",
+            ComponentType.DC_700V_DC_SWITCH,
+        ),
+        (
+            "marpower/45-dc-ac/inverter/05-11-u101",
+            "dc_ac.inverter.05-11-u101",
+            ComponentType.CONVERTER,
+        ),
+        (
+            "marpower/45-dc-350v/temperature-sensor/02-71-r102",
+            "dc_350v.temperature-sensor.02-71-r102",
+            ComponentType.TEMPERATURE,
+        ),
+        (
+            "marpower/45-amcs/general",
+            "amcs.general.general",
+            ComponentType.AMCS_GENERAL,
+        ),
+    ],
+)
+def test_a_two_digit_system_names_the_kind_in_the_address(
+    address: str, channel_key: str, component: ComponentType
+):
+    topic = extract_parts(IOTopic(address, [IOValue("Value", "REAL")]))
+
+    assert isinstance(topic, ManagedTopic)
+    assert key(topic) == channel_key
+    assert topic.component == component
+
+
+@pytest.mark.parametrize(
+    ("address", "reason"),
+    [
+        ("marpower/45-battery/rack/05-41-1", "Component is not of known type"),
+        ("marpower/45-amcs/plc/keb1/Command", "Too many topic parts"),
+    ],
+)
+def test_a_two_digit_system_topic_of_another_kind_or_depth_is_invalid(
+    address: str, reason: str
+):
+    assert extract_parts(IOTopic(address, [IOValue("Value", "REAL")])) == reason
+
+
+def test_every_system_45_topic_of_the_io_list_is_in_the_spec(
+    io_result: IOResult, document: dict[str, Any]
+):
+    addresses = {
+        topic.topic
+        for topic in io_result.topics
+        if topic.topic.startswith("marpower/45-")
+    }
+
+    assert addresses
+    assert addresses <= {
+        channel["address"] for channel in document["channels"].values()
+    }
+
+
+@pytest.mark.parametrize(
+    ("channel_key", "component", "field"),
+    [
+        ("battery.pack.05-41-1", "BatteryPack", "StateOfCharge"),
+        ("solar.dc-dc-converter.04-31-t101", "DcDcConverter", "HVDCPower"),
+        ("dc_700v.dc-switch.05-71-q101", "Dc700vDcSwitch", "Closed"),
+        ("dc_24v.breaker.14e1-10f01", "Dc24vBreaker", "OutputCurrent"),
+    ],
+)
+def test_system_45_devices_serve_their_values(
+    document: dict[str, Any], channel_key: str, component: str, field: str
+):
+    payload = document["channels"][channel_key]["messages"]["message"]["payload"]
+
+    assert payload == {"$ref": f"{SCHEMA_REF_PREFIX}{component}"}
+    assert field in document["components"]["schemas"][component]["properties"]
+
+
+@pytest.mark.parametrize(
+    ("channel_key", "yard_tag"),
+    [
+        ("dc_ac.inverter.05-11-u101", "45002081"),
+        ("dc_700v.shore-converter.07-11-tbc1a", "45002001"),
+        ("battery.compartment.ps-fwd", "45008026-1"),
+    ],
+)
+def test_system_45_devices_have_the_yard_tag_of_the_export_or_the_device_metadata(
+    document: dict[str, Any], channel_key: str, yard_tag: str
+):
+    assert document["channels"][channel_key]["x-zero-yard-tag"] == yard_tag
+
+
+def test_the_export_yard_tag_wins_over_the_device_metadata():
+    topic = extract_parts(
+        IOTopic(
+            "marpower/45-battery/compartment/ps-fwd",
+            [IOValue("HighTemperature", "BOOLEAN", yard_tag="45008026_1")],
+        )
+    )
+    assert isinstance(topic, ManagedTopic)
+
+    assert channel(topic, "45009999")["x-zero-yard-tag"] == "45008026-1"
+
+
 def test_document_does_not_depend_on_io_list_order(io_result: IOResult):
     reversed_result = IOResult(io_result.io_list, list(reversed(io_result.topics)))
 
     assert build_asyncapi(reversed_result) == build_asyncapi(io_result)
 
 
-def test_fields_whose_graphql_names_collide_are_both_left_out(caplog):
+def test_fields_whose_graphql_names_collide_are_both_left_out(
+    caplog: pytest.LogCaptureFixture,
+):
     topic = IOTopic(
         "marpower/280000-hydraulic-sail/hydraulics",
         [
@@ -270,7 +354,7 @@ def test_fields_whose_graphql_names_collide_are_both_left_out(caplog):
         ],
     )
 
-    assert [field for field in served_fields(topic)] == ["Pressure", "Temperature"]
+    assert list(served_fields(topic)) == ["Pressure", "Temperature"]
     assert "Tank_Level_Sensor, Tank_level_sensor" in caplog.text
 
 
@@ -284,7 +368,9 @@ def valve(technical_name: str, fields: list[IOValue]) -> ManagedTopic:
     )
 
 
-def test_a_component_schema_has_the_fields_of_all_its_topics(caplog):
+def test_a_component_schema_has_the_fields_of_all_its_topics(
+    caplog: pytest.LogCaptureFixture,
+):
     schemas = extract_schemas(
         [
             valve("dc-switch-aft1", [IOValue("Position", "REAL")]),
@@ -304,13 +390,15 @@ def test_a_component_schema_has_the_fields_of_all_its_topics(caplog):
     assert "dc-mix-exchanger" in caplog.text
 
 
-def test_no_schema_has_two_fields_with_one_graphql_name(document: dict):
+def test_no_schema_has_two_fields_with_one_graphql_name(document: dict[str, Any]):
     for name, schema in document["components"]["schemas"].items():
         words = [graphql_words(field) for field in schema.get("properties", {})]
         assert len(words) == len(set(words)), name
 
 
-def test_fields_named_differently_by_topics_of_a_component_are_both_left_out(caplog):
+def test_fields_named_differently_by_topics_of_a_component_are_both_left_out(
+    caplog: pytest.LogCaptureFixture,
+):
     schemas = extract_schemas(
         [
             valve("dc-mix-exchanger", [IOValue("TC_DesiredTemperature", "REAL")]),
@@ -346,5 +434,5 @@ def bridge_name(words: tuple[str, ...]) -> str:
         ("TC_Desired_Temperature", "tcDesiredTemperature"),
     ],
 )
-def test_graphql_words_split_a_key_as_the_bridge_does(raw, graphql_name):
+def test_graphql_words_split_a_key_as_the_bridge_does(raw: str, graphql_name: str):
     assert bridge_name(graphql_words(raw)) == graphql_name

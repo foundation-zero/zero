@@ -1,5 +1,4 @@
-"""
-Sail system IO list reader.
+"""Sail system IO list reader.
 
 Parses the CODESYS Symbol Configuration XML export from the Sail PLC to derive
 topic/field mappings for MQTT ingestion. Topics are generated as
@@ -16,8 +15,8 @@ from pathlib import Path
 
 from polars import DataFrame
 
-from ..base import ReaderBase
-from ..types import IOResult, IOTopic, IOValue
+from zero_data.io_list.base import ReaderBase
+from zero_data.io_list.types import IOResult, IOTopic, IOValue
 
 logger = logging.getLogger(__name__)
 
@@ -43,14 +42,12 @@ class SailSystemReader(ReaderBase):
         return IOResult(io_list=DataFrame(), topics=all_topics)
 
     def _parse_xml(self, path: Path) -> list[IOTopic]:
-        """
-        Parse a CODESYS Symbol Configuration XML and return one IOTopic per
-        HmiData node that has at least one primitive field.
+        """Return one IOTopic per HmiData node with a primitive field, from a CODESYS Symbol Configuration XML.
 
         Topic name: ``sail-systems/{node_name.lower()}``
         Field names: PLC iecname attributes from the struct type definition
         """
-        root = ET.parse(path).getroot()
+        root = ET.parse(path).getroot()  # noqa: S314 - the PLC export in the repo
         type_map = self._build_type_map(root)
 
         hmi_data = root.find(
@@ -83,8 +80,7 @@ class SailSystemReader(ReaderBase):
     def _collect_fields(
         node_name: str, type_map: dict[str, ET.Element]
     ) -> list[IOValue]:
-        """
-        Collect all fields from a struct type, including inherited ones.
+        """Collect all fields from a struct type, including inherited ones.
 
         Primitive fields map to SQL scalar types; compound sub-elements become
         STRUCT<...> typed fields (nested). Each UserDefElement child
@@ -117,8 +113,7 @@ class SailSystemReader(ReaderBase):
         type_map: dict[str, ET.Element],
         _visiting: frozenset[str] = frozenset(),
     ) -> str | None:
-        """
-        Return the RisingWave SQL type string for a PLC type name.
+        """Return the RisingWave SQL type string for a PLC type name.
 
         Primitive types (TypeSimple) map directly to SQL types.
         Compound types (TypeUserDef) are rendered as STRUCT<field type, ...>,

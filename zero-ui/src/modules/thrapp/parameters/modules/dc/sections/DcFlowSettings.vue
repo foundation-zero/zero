@@ -20,6 +20,14 @@ const t = tScoped("thrapp.parameters.dc");
       <ParameterItems.Flow :source="getField(ParametersType.Flow, 'dc', 'ugridFlowSetpoint')">
         {{ t("items.ugridFlowSetpoint") }}
       </ParameterItems.Flow>
+      <ParameterItems.Duration :source="getField(ParametersType.Duration, 'dc', 'converterRunOn')">
+        {{ t("items.converterRunOn") }}
+      </ParameterItems.Duration>
+      <ParameterItems.FlowControl
+        :source="getField(ParametersType.FlowControl, 'dc', 'idleMixPosition')"
+      >
+        {{ t("items.idleMixPosition") }}
+      </ParameterItems.FlowControl>
     </Parameters.List>
   </Parameters.Card>
 </template>

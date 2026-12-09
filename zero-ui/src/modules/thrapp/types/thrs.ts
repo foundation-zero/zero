@@ -94,7 +94,10 @@ export type AdsorptionChillerControl = {
 };
 
 export type ControlValueFields =
-  keyof PumpControl | keyof ValveControl | keyof PcmControl | keyof HeatpumpControl;
+  | keyof PumpControl
+  | keyof ValveControl
+  | keyof PcmControl
+  | keyof HeatpumpControl;
 
 export type ControlFields = {
   [ControlComponentType.Pump]: (keyof PumpControl)[];
@@ -307,7 +310,11 @@ export type SensorType =
   | PyranometerSensor;
 
 export type ControlType =
-  PumpControl | ValveControl | PcmControl | HeatpumpControl | AdsorptionChillerControl;
+  | PumpControl
+  | ValveControl
+  | PcmControl
+  | HeatpumpControl
+  | AdsorptionChillerControl;
 
 export type ControllerStateType = DhwTankController | PIDController;
 export type Sensors = Record<string, SensorType>;
@@ -590,6 +597,7 @@ export type PickKeys<T extends Record<string, unknown>, Type> = keyof {
 export const enum ParametersType {
   Temperature = "parameter:temperature",
   Flow = "parameter:flow",
+  FlowRatio = "parameter:flowratio",
   FlowControl = "parameter:flowcontrol",
   Tuning = "parameter:tuning",
   Enabled = "parameter:enabled",
@@ -604,6 +612,7 @@ export const enum ParametersType {
 export const PARAMETERS_TYPES = [
   ParametersType.Temperature,
   ParametersType.Flow,
+  ParametersType.FlowRatio,
   ParametersType.FlowControl,
   ParametersType.Tuning,
   ParametersType.Enabled,
@@ -615,11 +624,18 @@ export const PARAMETERS_TYPES = [
   ParametersType.Power,
 ];
 
-export type ParameterDefinition<T extends ParametersType = ParametersType> = SchemaDefinition<T>;
+// Distributes over the types, so a definition's default has its own type's value.
+export type ParameterDefinition<T extends ParametersType = ParametersType> = T extends unknown
+  ? SchemaDefinition<T> & {
+      /** thrs-control's value when nothing is stored, from the AsyncAPI Spec. */
+      default: Readonly<ParameterDefinitionMap[T]>;
+    }
+  : never;
 
 export type ParameterDefinitions = SchemaDefinitions<ParameterDefinition>;
 export type TemperatureParameterDefinition = ParameterDefinition<ParametersType.Temperature>;
 export type FlowParameterDefinition = ParameterDefinition<ParametersType.Flow>;
+export type FlowRatioParameterDefinition = ParameterDefinition<ParametersType.FlowRatio>;
 export type FlowControlParameterDefinition = ParameterDefinition<ParametersType.FlowControl>;
 export type TuningParameterDefinition = ParameterDefinition<ParametersType.Tuning>;
 export type EnabledParameterDefinition = ParameterDefinition<ParametersType.Enabled>;
@@ -633,6 +649,7 @@ export type Parameters = Record<string, ParameterType>;
 export type ParameterDefinitionMap = {
   [ParametersType.Temperature]: number;
   [ParametersType.Flow]: number;
+  [ParametersType.FlowRatio]: Ratio;
   [ParametersType.FlowControl]: Ratio;
   [ParametersType.Tuning]: PID;
   [ParametersType.Enabled]: boolean;

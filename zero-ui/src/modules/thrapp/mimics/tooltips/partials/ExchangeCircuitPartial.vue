@@ -2,11 +2,11 @@
 import { SimpleInfoTooltip } from "@/modules/common/components/info-tooltip";
 import { formatNumber } from "@/modules/common/lib/utils";
 import { SensorComponentType } from "@/modules/thrapp/types/thrs";
+import { computed } from "vue";
 import { useTranslations } from "..";
 import { ModuleField, SensorValue } from "../../providers";
 import { FieldRenderer } from "../../renderers";
 import * as Partials from "./";
-import { computed } from "vue";
 
 const { items, sources, units } = useTranslations();
 
@@ -20,9 +20,19 @@ const props = withDefaults(
   defineProps<{
     source: ModuleField<SensorComponentType.HeatTransferDevice>;
     heatExchange?: boolean;
+    // A heat source generates the heat it gives to the circuit; other devices exchange it.
+    heatLabel?: "heatExchange" | "heatGeneration";
+    inverted?: boolean;
+    showFlow?: boolean;
+    /** Explains the heat in its info tooltip, instead of the formula of `heatLabel`. */
+    heatDescription?: string;
   }>(),
   {
     heatExchange: true,
+    heatLabel: "heatExchange",
+    inverted: false,
+    showFlow: true,
+    heatDescription: undefined,
   },
 );
 
@@ -42,10 +52,10 @@ const medium = computed(() =>
     field="heat"
   >
     <Partials.ListItem>
-      {{ items("heatExchange") }}
+      {{ items(heatLabel) }}
       <template #source>
         <FieldRenderer.Source no-link>{{ sources("calculated") }}</FieldRenderer.Source>
-        <SimpleInfoTooltip description="heatExchange" />
+        <SimpleInfoTooltip :description="heatDescription ?? heatLabel" />
       </template>
     </Partials.ListItem>
   </SensorValue>
@@ -60,7 +70,7 @@ const medium = computed(() =>
   </SensorValue>
   <SensorValue
     :source="source"
-    field="temperatureSupply"
+    :field="inverted ? 'temperatureReturn' : 'temperatureSupply'"
   >
     <Partials.ListItem size="sm">
       {{ items("incomingTemperature") }}
@@ -71,7 +81,7 @@ const medium = computed(() =>
   </SensorValue>
   <SensorValue
     :source="source"
-    field="temperatureReturn"
+    :field="inverted ? 'temperatureSupply' : 'temperatureReturn'"
   >
     <Partials.ListItem size="sm">
       {{ items("outgoingTemperature") }}
@@ -81,6 +91,7 @@ const medium = computed(() =>
     </Partials.ListItem>
   </SensorValue>
   <SensorValue
+    v-if="showFlow"
     :source="source"
     field="flow"
   >

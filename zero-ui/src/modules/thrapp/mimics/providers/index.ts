@@ -1,6 +1,7 @@
 export { default as ControllerStateValue } from "./ControllerStateValue.vue";
 export { default as ControlValue } from "./ControlValue.vue";
 export { default as ControlValueForm } from "./ControlValueForm.vue";
+export { default as DerivedValue } from "./DerivedValue.vue";
 export { default as GraphQLProvider } from "./GraphQLProvider.vue";
 export { default as MockProvider } from "./MockProvider.vue";
 export { default as ParameterValue } from "./ParameterValue.vue";

@@ -21,7 +21,7 @@ export default class AirconditioningPage {
         {
           ...room,
           airConditioning: {
-            ...room.airConditioning,
+            ...room.airConditioning!,
             temperatureSetpoint,
           },
         },
@@ -35,7 +35,7 @@ export default class AirconditioningPage {
         {
           ...room,
           airConditioning: {
-            ...room.airConditioning,
+            ...room.airConditioning!,
             actualTemperature: temperature,
           },
         },

@@ -110,6 +110,17 @@
   --cooling-medium: var(--color-accent-f-400);
   --cooling-high: var(--color-accent-f-600);
 
+  /* Electric power: net, consumed and generated (Conning display). */
+  --energy-netto-low: oklch(0.368 0.0647 185.6);
+  --energy-netto-medium: oklch(0.5203 0.0927 183.02);
+  --energy-netto-high: oklch(0.7032 0.1246 183.97);
+  --energy-consumption-low: oklch(0.3763 0.0906 327.19);
+  --energy-consumption-medium: oklch(0.4339 0.1034 327.17);
+  --energy-consumption-high: oklch(0.6093 0.1257 326.98);
+  --energy-generation-low: oklch(0.3401 0.0892 128.21);
+  --energy-generation-medium: oklch(0.5714 0.1525 129.42);
+  --energy-generation-high: oklch(0.77 0.2062 129.67);
+
   --flows-pipe: oklch(0.451543 0.214199 322.2162);
   --flows-pipe-arrow: oklch(0.5413 0.2335 322.85 / 55%);
   --flows-connecting: oklch(0.3793 0.1661 319.97);
@@ -484,6 +495,16 @@ h6 {
   --color-cooling-low: var(--cooling-low);
   --color-cooling-medium: var(--cooling-medium);
   --color-cooling-high: var(--cooling-high);
+
+  --color-energy-netto-low: var(--energy-netto-low);
+  --color-energy-netto-medium: var(--energy-netto-medium);
+  --color-energy-netto-high: var(--energy-netto-high);
+  --color-energy-consumption-low: var(--energy-consumption-low);
+  --color-energy-consumption-medium: var(--energy-consumption-medium);
+  --color-energy-consumption-high: var(--energy-consumption-high);
+  --color-energy-generation-low: var(--energy-generation-low);
+  --color-energy-generation-medium: var(--energy-generation-medium);
+  --color-energy-generation-high: var(--energy-generation-high);
 
   --color-flows-use-low: var(--flows-use-low);
   --color-flows-use-medium: var(--flows-use-medium);
@@ -1059,127 +1080,127 @@ body,
     background-color: var(--sidebar-ring);
   }
 
-  /* Typography classes for documentation - force inclusion */
+  /* Typography classes for documentation - force inclusion. Like Tailwind's own, a leading-* wins over the size's line height. */
   .text-5xs {
     font-size: var(--text-5xs);
-    line-height: var(--text-5xs--line-height);
+    line-height: var(--tw-leading, var(--text-5xs--line-height));
   }
   .text-4xs {
     font-size: var(--text-4xs);
-    line-height: var(--text-4xs--line-height);
+    line-height: var(--tw-leading, var(--text-4xs--line-height));
   }
   .text-3xs {
     font-size: var(--text-3xs);
-    line-height: var(--text-3xs--line-height);
+    line-height: var(--tw-leading, var(--text-3xs--line-height));
   }
   .text-2xs {
     font-size: var(--text-2xs);
-    line-height: var(--text-2xs--line-height);
+    line-height: var(--tw-leading, var(--text-2xs--line-height));
   }
   .text-xs {
     font-size: var(--text-xs);
-    line-height: var(--text-xs--line-height);
+    line-height: var(--tw-leading, var(--text-xs--line-height));
   }
   .text-sm {
     font-size: var(--text-sm);
-    line-height: var(--text-sm--line-height);
+    line-height: var(--tw-leading, var(--text-sm--line-height));
   }
   .text-base {
     font-size: var(--text-base);
-    line-height: var(--text-base--line-height);
+    line-height: var(--tw-leading, var(--text-base--line-height));
   }
   .text-lg {
     font-size: var(--text-lg);
-    line-height: var(--text-lg--line-height);
+    line-height: var(--tw-leading, var(--text-lg--line-height));
   }
   .text-xl {
     font-size: var(--text-xl);
-    line-height: var(--text-xl--line-height);
+    line-height: var(--tw-leading, var(--text-xl--line-height));
   }
   .text-2xl {
     font-size: var(--text-2xl);
-    line-height: var(--text-2xl--line-height);
+    line-height: var(--tw-leading, var(--text-2xl--line-height));
   }
   .text-3xl {
     font-size: var(--text-3xl);
-    line-height: var(--text-3xl--line-height);
+    line-height: var(--tw-leading, var(--text-3xl--line-height));
   }
   .text-4xl {
     font-size: var(--text-4xl);
-    line-height: var(--text-4xl--line-height);
+    line-height: var(--tw-leading, var(--text-4xl--line-height));
   }
   .text-5xl {
     font-size: var(--text-5xl);
-    line-height: var(--text-5xl--line-height);
+    line-height: var(--tw-leading, var(--text-5xl--line-height));
   }
   .text-6xl {
     font-size: var(--text-6xl);
-    line-height: var(--text-6xl--line-height);
+    line-height: var(--tw-leading, var(--text-6xl--line-height));
   }
 
   .text-r4xs {
     font-size: var(--text-r4xs);
-    line-height: var(--text-r4xs--line-height);
+    line-height: var(--tw-leading, var(--text-r4xs--line-height));
   }
   .text-r3xs {
     font-size: var(--text-r3xs);
-    line-height: var(--text-r3xs--line-height);
+    line-height: var(--tw-leading, var(--text-r3xs--line-height));
   }
   .text-r2xs {
     font-size: var(--text-r2xs);
-    line-height: var(--text-r2xs--line-height);
+    line-height: var(--tw-leading, var(--text-r2xs--line-height));
   }
   .text-rxs {
     font-size: var(--text-rxs);
-    line-height: var(--text-rxs--line-height);
+    line-height: var(--tw-leading, var(--text-rxs--line-height));
   }
   .text-rsm {
     font-size: var(--text-rsm);
-    line-height: var(--text-rsm--line-height);
+    line-height: var(--tw-leading, var(--text-rsm--line-height));
   }
   .text-rbase {
     font-size: var(--text-rbase);
-    line-height: var(--text-rbase--line-height);
+    line-height: var(--tw-leading, var(--text-rbase--line-height));
   }
   .text-rlg {
     font-size: var(--text-rlg);
-    line-height: var(--text-rlg--line-height);
+    line-height: var(--tw-leading, var(--text-rlg--line-height));
   }
   .text-rxl {
     font-size: var(--text-rxl);
-    line-height: var(--text-rxl--line-height);
+    line-height: var(--tw-leading, var(--text-rxl--line-height));
   }
   .text-r2xl {
     font-size: var(--text-r2xl);
-    line-height: var(--text-r2xl--line-height);
+    line-height: var(--tw-leading, var(--text-r2xl--line-height));
   }
   .text-r3xl {
     font-size: var(--text-r3xl);
-    line-height: var(--text-r3xl--line-height);
+    line-height: var(--tw-leading, var(--text-r3xl--line-height));
   }
   .text-r4xl {
     font-size: var(--text-r4xl);
-    line-height: var(--text-r4xl--line-height);
+    line-height: var(--tw-leading, var(--text-r4xl--line-height));
   }
   .text-r5xl {
     font-size: var(--text-r5xl);
-    line-height: var(--text-r5xl--line-height);
+    line-height: var(--tw-leading, var(--text-r5xl--line-height));
   }
   .text-r6xl {
     font-size: var(--text-r6xl);
-    line-height: var(--text-r6xl--line-height);
+    line-height: var(--tw-leading, var(--text-r6xl--line-height));
   }
 
   /* Select component utilities - force inclusion */
   .select-trigger {
-    @apply border-input bg-background ring-offset-background placeholder:text-muted-foreground focus:ring-ring flex h-10 w-full items-center justify-between rounded-md border px-3 py-2 text-sm focus:ring-2 focus:ring-offset-2 focus:outline-none disabled:cursor-not-allowed disabled:opacity-50 [&>span]:line-clamp-1;
+    @apply flex h-10 w-full items-center justify-between rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background placeholder:text-muted-foreground focus:ring-2 focus:ring-ring focus:ring-offset-2 focus:outline-none disabled:cursor-not-allowed disabled:opacity-50 [&>span]:line-clamp-1;
   }
 
   .select-content {
-    @apply bg-popover text-popover-foreground data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0 data-[state=closed]:zoom-out-95 data-[state=open]:zoom-in-95 data-[side=bottom]:slide-in-from-top-2 data-[side=left]:slide-in-from-right-2 data-[side=right]:slide-in-from-left-2 data-[side=top]:slide-in-from-bottom-2 relative z-50 max-h-96 min-w-32 overflow-hidden rounded-md border shadow-md;
+    @apply relative z-50 max-h-96 min-w-32 overflow-hidden rounded-md border bg-popover text-popover-foreground shadow-md data-[side=bottom]:slide-in-from-top-2 data-[side=left]:slide-in-from-right-2 data-[side=right]:slide-in-from-left-2 data-[side=top]:slide-in-from-bottom-2 data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=closed]:zoom-out-95 data-[state=open]:animate-in data-[state=open]:fade-in-0 data-[state=open]:zoom-in-95;
   }
 
   .select-item {
-    @apply focus:bg-accent focus:text-accent-foreground relative flex w-full cursor-default items-center rounded-sm py-1.5 pr-2 pl-8 text-sm outline-none select-none data-disabled:pointer-events-none data-disabled:opacity-50;
+    @apply relative flex w-full cursor-default items-center rounded-sm py-1.5 pr-2 pl-8 text-sm outline-none select-none focus:bg-accent focus:text-accent-foreground data-disabled:pointer-events-none data-disabled:opacity-50;
   }
 }

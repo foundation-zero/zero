@@ -8,6 +8,6 @@ const props = defineProps<{ class?: HTMLAttributes["class"] }>();
 <template>
   <div
     data-slot="target-box-line"
-    :class="cn('bg-constructive h-[0.6875rem] w-[0.03125rem]', props.class)"
+    :class="cn('h-[0.6875rem] w-[0.03125rem] bg-constructive', props.class)"
   />
 </template>

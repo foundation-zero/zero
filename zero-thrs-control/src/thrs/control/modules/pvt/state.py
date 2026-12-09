@@ -1,4 +1,4 @@
-from typing import Annotated
+from typing import Annotated, Self
 
 from pydantic import Field, model_validator
 
@@ -7,7 +7,7 @@ from thrs.control.modules.pvt.io import PvtControlValues
 from thrs.control.state import ControlMode, ControlState
 from thrs.input_output.base import ThrsValues, component_meta
 from thrs.input_output.definitions.controllers import PidControllerValues
-from thrs.input_output.definitions.units import Celsius, Ratio, Tuning
+from thrs.input_output.definitions.units import Celsius, Dutypoint, Tuning
 
 
 class PvtControlMode(ControlMode):
@@ -22,9 +22,9 @@ class PvtParameters(ThrsValues):
     warmup_temperature: Celsius = 55
     recovery_activation_string_temperature: Celsius = 40
     minimum_return_temperature: Celsius = 40
-    main_fwd_minimum_pump_dutypoint: Ratio = 0.3  # minimum dutpypoint to ensure flow past temperature sensor in recovery mode (~10l/min)
-    main_aft_minimum_pump_dutypoint: Ratio = 0.3  # minimum dutpypoint to ensure flow past temperature sensor in recovery mode (~10l/min)
-    owners_minimum_pump_dutypoint: Ratio = 0.4  # minimum dutpypoint to ensure flow past temperature sensor in recovery mode (~10l/min)
+    main_fwd_minimum_pump_dutypoint: Dutypoint = 0.3  # minimum dutypoint to ensure flow past temperature sensor in recovery mode (~10l/min)
+    main_aft_minimum_pump_dutypoint: Dutypoint = 0.3  # minimum dutypoint to ensure flow past temperature sensor in recovery mode (~10l/min)
+    owners_minimum_pump_dutypoint: Dutypoint = 0.4  # minimum dutypoint to ensure flow past temperature sensor in recovery mode (~10l/min)
     heat_dump_tuning: Tuning = (0.05, 0.001, 0.0)
     main_fwd_mix_tuning: Tuning = (-0.005, -0.001, 0.0)
     main_aft_mix_tuning: Tuning = (-0.005, -0.001, 0.0)
@@ -46,7 +46,7 @@ class PvtParameters(ThrsValues):
     )
 
     @model_validator(mode="after")
-    def check_temperature_setpoints(self):
+    def check_temperature_setpoints(self) -> Self:
         if self.recovery_temperature < self.warmup_temperature:
             raise ValueError(
                 "Recovery temperature must be greater than warmup temperature"

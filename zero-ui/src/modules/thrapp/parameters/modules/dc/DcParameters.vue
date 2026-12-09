@@ -15,7 +15,7 @@ provideHideEditorIfNotEditable(false);
   <Parameters.Root>
     <Parameters.Header>
       {{ t("dc.title") }}
-      <Parameters.ResetButton />
+      <Parameters.ResetButton module="dc" />
     </Parameters.Header>
     <DcTemperatureSettings />
     <DcFlowSettings />

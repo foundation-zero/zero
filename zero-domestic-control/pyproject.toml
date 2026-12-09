@@ -28,10 +28,10 @@ dynamic = ["version"]
 domestic_control = "domestic_control.__main__:run"
 
 [dependency-groups]
-dev = ["ruff>=0.17.2,<0.18", "python-dotenv>=1.1.0,<2", "pyrefly~=1.5"]
+dev = ["ruff~=0.17.6", "python-dotenv>=1.1.0,<2", "pyrefly~=1.5"]
 test = [
-    "httpx>=0.28.1,<0.29",
-    "pytest>=9.1.1,<10",
+    "httpx>=0.29,<0.30",
+    "pytest~=9.2.0",
     "pytest-asyncio>=1.5,<1.6",
     "pytest-cov>=7.1.0,<8",
     "pytest-env>=1.1.5,<2",
@@ -42,11 +42,41 @@ test = [
 [tool.pyrefly]
 project-includes = ["**/*.py*", "**/*.ipynb"]
 type-ignore-unknown-tag-behavior = "no-effect"
+preset = "strict"
 # The import root, so modules are named as they are imported, and local stubs for
 # pyModbusTCP.
 search-path = ["src", "typings"]
+# The pyModbusTCP stubs are generated: imports resolve through them, but they
+# aren't checked as project code.
+project-excludes = ["typings/**"]
+
+# On top of the strict preset.
+[tool.pyrefly.errors]
+invalid-abstract-method = "error"
+implicit-abstract-class = "error"
+invalid-cast = "error"
+implicit-reexport = "error"
+non-exhaustive-match-open-type = "error"
+no-any-return-implicit = "error"
+unnecessary-type-conversion = "error"
+untyped-import = "error"
+implicitly-defined-attribute = "error"
+missing-super-call = "error"
+unreachable = "error"
+unknown-return-type = "error"
+untyped-function-decorator = "error"
+unannotated-return = "error"
+
+# A test function returns nothing; `-> None` on each one would only add noise.
+[[tool.pyrefly.sub-config]]
+matches = "tests/**"
+
+[tool.pyrefly.sub-config.errors]
+unannotated-return = "ignore"
 
 [tool.pytest.ini_options]
+strict = true
+filterwarnings = ["error"]
 asyncio_default_fixture_loop_scope = "function"
 asyncio_mode = "auto"
 testpaths = ["tests"]
@@ -68,9 +98,51 @@ exclude_also = [
 
 [tool.ruff]
 fix = true
+# Generated pyModbusTCP stubs, not edited by hand
+extend-exclude = ["typings"]
 
 [tool.ruff.lint]
-select = ["E4", "E7", "E9", "F", "W", "I"]
+select = ["ALL"]
+ignore = [
+  "ANN",     # pyrefly strict already checks annotations
+  "D1",      # Docstrings where they help, not on every definition
+  "TC001",   # pydantic and strawberry read annotations at runtime
+  "TC002",   # pydantic and strawberry read annotations at runtime
+  "TC003",   # pydantic and strawberry read annotations at runtime
+  "TC006",   # `cast()` takes the type, not a string
+  "CPY",     # No copyright headers
+  "E501",    # The formatter owns line length
+  "COM812",  # Conflicts with the formatter
+  "G004",    # CODESTYLE: f-strings, in log calls too
+  "TD002",   # A plain `# TODO:` is the convention: no author
+  "TD003",   # A plain `# TODO:` is the convention: no issue link
+  "FIX002",  # TODO is the marker for deferred work (CODESTYLE)
+  "EM",      # Exception messages are written in the raise
+  "TRY003",  # Exception messages are written in the raise
+  "S104",    # Binds all interfaces inside its container
+  "PLR09",   # TODO: fix me: long signatures and functions, need parameter objects or splitting
+  "FBT",     # TODO: fix me: boolean positional arguments, keyword-only changes every call site
+]
+
+[tool.ruff.lint.pydocstyle]
+convention = "google"
+
+[tool.ruff.lint.per-file-ignores]
+"tests/**" = [
+  "S101",    # pytest asserts
+  "PLR2004", # Expected values are written out
+  "INP001",  # Test directories are not packages
+  "S105",    # Fake secrets
+]
+"tests/integration/**" = [
+  "PERF401", # Background receivers fill a list the test reads while they run
+]
+"src/domestic_control/cli.py" = [
+  "T201",    # The CLI prints its output
+]
+"src/domestic_control/app.py" = [
+  "UP037",   # strawberry evaluates annotations when it declares the type
+]
 
 [tool.dotenv]
 location = ".env"

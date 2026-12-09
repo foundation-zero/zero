@@ -1,6 +1,6 @@
 <script setup lang="ts">
-import { GraphQLProvider } from "@/modules/thrapp/mimics/providers";
 import { ThrsModules } from "@/modules/thrapp/lib/consts";
+import { GraphQLProvider } from "@/modules/thrapp/mimics/providers";
 import { useThrsHistory } from "@/modules/thrapp/stores/history";
 import { storeToRefs } from "pinia";
 import { computed, inject, Ref, watchEffect } from "vue";

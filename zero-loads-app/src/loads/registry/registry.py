@@ -1,10 +1,11 @@
+from collections.abc import Callable
 from dataclasses import dataclass
-from functools import partial
-from typing import Callable, cast
+from operator import attrgetter
+from typing import cast
 
 from pydantic.fields import FieldInfo
 
-from loads.sensors import LoadsModel, at, fiber_optic, sail_system
+from loads.sensors import LoadsModel, sail_system
 from loads.sensors.units import VariableMeta
 from loads.util import camel_to_kebab, hyphenize
 
@@ -13,14 +14,20 @@ from loads.util import camel_to_kebab, hyphenize
 class VariableDefinition:
     id: str
     name: str
-    topic: str
-    payload_key: str | None
-    get_actual: Callable[[LoadsModel], float | None]
     unit: str
     scale_min: float | None
     scale_max: float | None
     scale_min_label: str | None
     scale_max_label: str | None
+
+
+@dataclass
+class SensorVariable(VariableDefinition):
+    """A variable the loads app reads its actual for from an MQTT topic."""
+
+    topic: str
+    payload_key: str | None
+    get_actual: Callable[[LoadsModel], float | None]
 
 
 @dataclass
@@ -32,7 +39,7 @@ class AlarmDefinition:
     get_actual: Callable[[LoadsModel], float | None]
     get_threshold: Callable[[LoadsModel], float | None]
     unit: str
-    actual_definition: VariableDefinition
+    actual_definition: SensorVariable
 
 
 def _variable_id(model: type[LoadsModel], field: str, meta: VariableMeta) -> str:
@@ -58,16 +65,16 @@ def _actual_variable_ids_by_name(model: type[LoadsModel]) -> dict[str, str]:
 
 def _build_loads_model_variable_definitions(
     model: type[LoadsModel],
-) -> list[VariableDefinition]:
-    def _variable_definition(field: str, field_info: FieldInfo, meta: VariableMeta):
-        return VariableDefinition(
+) -> list[SensorVariable]:
+    def _variable_definition(
+        field: str, field_info: FieldInfo, meta: VariableMeta
+    ) -> SensorVariable:
+        return SensorVariable(
             id=_variable_id(model, field, meta),
             name=model.field_display_name(field, field_info.metadata),
             topic=model.TOPIC,
             payload_key=_payload_key(field_info),
-            get_actual=partial(
-                lambda field, model_instance: getattr(model_instance, field), field
-            ),
+            get_actual=attrgetter(field),
             unit=cast(str, meta.unit),
             scale_min=meta.scale_min,
             scale_max=meta.scale_max,
@@ -84,31 +91,32 @@ def _build_loads_model_variable_definitions(
 
 
 def _lookup_variable_definition_by_id(
-    variable_definitions: list[VariableDefinition], id: str
-) -> VariableDefinition:
+    variable_definitions: list[SensorVariable], variable_id: str
+) -> SensorVariable:
     try:
-        return next((vd for vd in variable_definitions if vd.id == id))
+        return next(vd for vd in variable_definitions if vd.id == variable_id)
     except StopIteration:
-        raise ValueError(f"No variable definition found for id: {id}")
+        raise ValueError(
+            f"No variable definition found for id: {variable_id}"
+        ) from None
 
 
 def _build_sail_system_alarm_definitions(
     model: type[LoadsModel],
-    variable_definitions: list[VariableDefinition],
+    variable_definitions: list[SensorVariable],
 ) -> list[AlarmDefinition]:
     function_id = camel_to_kebab(model.__name__)
     actual_variable_ids = _actual_variable_ids_by_name(model)
 
-    def _lookup_variable_definition(alarm: str, actual_name: str) -> VariableDefinition:
+    def _lookup_variable_definition(alarm: str, actual_name: str) -> SensorVariable:
         try:
             return _lookup_variable_definition_by_id(
                 variable_definitions, actual_variable_ids[actual_name]
             )
         except (KeyError, ValueError) as e:
             raise ValueError(
-                f"No variable definition found for alarm {alarm} with actual: {actual_name}",
-                e,
-            )
+                f"No variable definition found for alarm {alarm} with actual: {actual_name}"
+            ) from e
 
     def _lookup_threshold_getter(
         alarm_field: str,
@@ -138,10 +146,7 @@ def _build_sail_system_alarm_definitions(
         if threshold_field is None:
             return lambda _model_instance: None
 
-        return partial(
-            lambda field, model_instance: getattr(model_instance, field),
-            threshold_field,
-        )
+        return attrgetter(threshold_field)
 
     def _lookup_value_meta(alarm_field: str, value_field: str) -> VariableMeta:
         value_field_info = model.model_fields.get(value_field)
@@ -159,20 +164,15 @@ def _build_sail_system_alarm_definitions(
         field: str,
         field_info: FieldInfo,
         variable_meta: VariableMeta,
-        actual_definition: VariableDefinition,
+        actual_definition: SensorVariable,
     ) -> AlarmDefinition:
         value_field = variable_meta.value_from
         return AlarmDefinition(
             id=f"{function_id}-{hyphenize(f'{variable_meta.name}')}",
             name=model.field_display_name(field, field_info.metadata),
             topic=model.TOPIC,
-            get_active=partial(
-                lambda field, model_instance: getattr(model_instance, field), field
-            ),
-            get_actual=partial(
-                lambda field, model_instance: getattr(model_instance, field),
-                value_field,
-            )
+            get_active=attrgetter(field),
+            get_actual=attrgetter(value_field)
             if value_field
             else actual_definition.get_actual,
             get_threshold=_lookup_threshold_getter(field),
@@ -234,54 +234,49 @@ SAIL_SYSTEM_MODELS: list[type[LoadsModel]] = [
     sail_system.StaysailSheetFeederSb,
     sail_system.StaysailStayAdjuster,
 ]
-AT_MODELS = [at.ApparentWindSpeed, at.ApparentWindAngle]
-FIBER_OPTIC_MODELS = [fiber_optic.FiberOptic]
 
-_SAIL_SYSTEM_VARIABLES: dict[str, VariableDefinition] = {
+SENSOR_VARIABLES: dict[str, SensorVariable] = {
     variable.id: variable
     for model in SAIL_SYSTEM_MODELS
     for variable in _build_loads_model_variable_definitions(model)
 }
-_FIBER_OPTIC_VARIABLES: dict[str, VariableDefinition] = {
-    variable.id: variable
-    for model in FIBER_OPTIC_MODELS
-    for variable in _build_loads_model_variable_definitions(model)
-}
 
 
-def _build_at_variable_definitions(model: type[LoadsModel]) -> VariableDefinition:
-    field_info = model.model_fields["value"]
-    variable_meta = model.extract_variable_meta("value", field_info.metadata)
-
-    if not variable_meta or not variable_meta.name or not variable_meta.unit:
-        raise ValueError(f"No valid VariableMeta found for A+T model {model.__name__}")
-
+def _rigging_load(variable_id: str, name: str, scale_max: float) -> VariableDefinition:
     return VariableDefinition(
-        id=variable_meta.name,
-        name=model.class_display_name(),
-        topic=model.TOPIC,
-        payload_key=_payload_key(field_info),
-        get_actual=lambda model_instance: model_instance.value,  # pyrefly: ignore[missing-attribute]
-        unit=variable_meta.unit,
-        scale_min=variable_meta.scale_min,
-        scale_max=variable_meta.scale_max,
-        scale_min_label=variable_meta.scale_min_label,
-        scale_max_label=variable_meta.scale_max_label,
+        id=variable_id,
+        name=name,
+        unit="tonne",
+        scale_min=0,
+        scale_max=scale_max,
+        scale_min_label=None,
+        scale_max_label=None,
     )
 
 
-_AT_VARIABLES: dict[str, VariableDefinition] = {
-    variable.id: variable
-    for model in AT_MODELS
-    for variable in [_build_at_variable_definitions(model)]
-}
+# The rigging loads fiber optics measures. The loads dashboards read their actuals from the MQTT
+# GraphQL API; their names, gauge ranges and references stay here.
+_RIGGING_LOADS = [
+    _rigging_load("fiber-optic-main-v1-ps", "V1 PT", 85),
+    _rigging_load("fiber-optic-main-v1-sb", "V1 SB", 85),
+    _rigging_load("fiber-optic-main-d1-ps", "D1 PT", 43),
+    _rigging_load("fiber-optic-main-d1-sb", "D1 SB", 43),
+    _rigging_load("fiber-optic-mizzen-v1-ps", "V1 PT", 47),
+    _rigging_load("fiber-optic-mizzen-v1-sb", "V1 SB", 47),
+    _rigging_load("fiber-optic-mizzen-d1-ps", "D1 PT", 25),
+    _rigging_load("fiber-optic-mizzen-d1-sb", "D1 SB", 25),
+    _rigging_load("fiber-optic-mizzen-forestay", "Forestay", 31),
+]
 
-VARIABLES = {**_SAIL_SYSTEM_VARIABLES, **_AT_VARIABLES, **_FIBER_OPTIC_VARIABLES}
+VARIABLES: dict[str, VariableDefinition] = {
+    **SENSOR_VARIABLES,
+    **{variable.id: variable for variable in _RIGGING_LOADS},
+}
 ALARMS = {
     alarm.id: alarm
     for model in SAIL_SYSTEM_MODELS
     for alarm in _build_sail_system_alarm_definitions(
         model,
-        list(VARIABLES.values()),
+        list(SENSOR_VARIABLES.values()),
     )
 }

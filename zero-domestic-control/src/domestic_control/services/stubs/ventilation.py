@@ -4,6 +4,7 @@ from asyncio import (
     create_task,
     get_running_loop,
 )
+from typing import override
 
 from pyModbusTCP.server import DataBank, ModbusServer
 
@@ -11,12 +12,19 @@ from domestic_control.services.ventilation.constants import (
     CO2_SETPOINT_START_ADDRESS,
 )
 
+logger = logging.getLogger(__name__)
+
 
 class VentilationDataBank(DataBank):
+    @override
     def on_holding_registers_change(
-        self, address, from_value, to_value, srv_info
+        self,
+        address: int,
+        from_value: int,
+        to_value: int,
+        srv_info: ModbusServer.ServerInfo,
     ) -> None:
-        logging.debug(f"Stub: adress: {address}, from: {from_value}, to: {to_value}")
+        logger.debug(f"Stub: address: {address}, from: {from_value}, to: {to_value}")
         if address >= CO2_SETPOINT_START_ADDRESS.start and address < (
             CO2_SETPOINT_START_ADDRESS.start + 100
         ):
@@ -27,9 +35,9 @@ class VentilationDataBank(DataBank):
 
 
 class VentilationStub:
-    """Stub for a Ventilation Modbus TCP control system"""
+    """Stub for a Ventilation Modbus TCP control system."""
 
-    def __init__(self, host, port):
+    def __init__(self, host: str, port: int) -> None:
         self._server = ModbusServer(
             host=host, port=port, data_bank=VentilationDataBank()
         )
@@ -37,13 +45,13 @@ class VentilationStub:
         self._port = port
 
     def _start_server(self) -> Task[None]:
-        async def _start():
+        async def _start() -> None:
             await get_running_loop().run_in_executor(None, self._server.start)
 
         server_run = create_task(_start())
         server_run.add_done_callback(lambda _: self._server.stop())
         return server_run
 
-    async def run(self):
-        logging.info(f"Starting Ventilation stub on {self._host}:{self._port}")
+    async def run(self) -> None:
+        logger.info(f"Starting Ventilation stub on {self._host}:{self._port}")
         await self._start_server()

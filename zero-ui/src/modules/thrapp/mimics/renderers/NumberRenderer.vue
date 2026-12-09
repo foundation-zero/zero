@@ -1,6 +1,6 @@
 <script setup lang="ts">
-import { cn, isDefined } from "@/modules/common/lib/utils";
 import AnimatedNumber from "@/modules/common/components/animated-number/AnimatedNumber.vue";
+import { cn, formatNumber, isDefined } from "@/modules/common/lib/utils";
 import { computed } from "vue";
 import { FieldRendererProps } from ".";
 import { getFieldValue } from "../providers";
@@ -20,6 +20,10 @@ const transformedValue = computed(() => {
     ? props.transform(rawValue.value)
     : rawValue.value;
 });
+
+const format = computed(() =>
+  props.formatOptions ? formatNumber(0, props.formatOptions) : props.format,
+);
 
 const unit = computed(() => {
   if (typeof props.unit === "function") {

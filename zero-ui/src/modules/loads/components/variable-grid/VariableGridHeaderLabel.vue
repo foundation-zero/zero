@@ -1,6 +1,6 @@
 <template>
   <span
-    class="text-disabled-foreground overflow-x-hidden text-xs font-normal text-ellipsis whitespace-nowrap lowercase"
+    class="overflow-x-hidden text-xs font-normal text-ellipsis whitespace-nowrap text-disabled-foreground lowercase"
   >
     <slot />
   </span>

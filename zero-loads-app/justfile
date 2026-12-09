@@ -21,8 +21,6 @@ test_unit *args:
 run_demo:
     uv run loads api &
     uv run loads sail-system-sensors-stub &
-    uv run loads fiber-optic-sensors-stub &
-    uv run loads at-sensors-stub &
     wait
 
 run:

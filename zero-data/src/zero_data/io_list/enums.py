@@ -1,12 +1,14 @@
 """The AMCS integer fields whose values stand for named modes.
 
 The IO list gives these fields only a data type, so their meaning is kept
-here, per field name; each name belongs to one component type. The names
-follow THRS control (`AmcsMode` and `PumpControlMode` in
-zero-thrs-control).
+here, per component type and field name: other devices use the same names
+for other values (the DC/DC converters' `Mode`). The names follow THRS
+control (`AmcsMode` and `PumpControlMode` in zero-thrs-control).
 """
 
 from enum import IntEnum
+
+from .managed_topics import ComponentType
 
 
 class AmcsMode(IntEnum):
@@ -17,8 +19,9 @@ class AmcsMode(IntEnum):
 
 
 class PumpControlMode(IntEnum):
-    """The Wilo `controlFunction` register (holding register 42), from the Wilo
-    Modbus datapoint list. THRS control sets only 1, 3 and 4; the others are
+    """The Wilo `controlFunction` register (holding register 42).
+
+    From the Wilo Modbus datapoint list. THRS control sets only 1, 3 and 4; the others are
     the generic modes a pump can also be set to on site, so that reading one
     back is not an unknown value.
     """
@@ -32,7 +35,11 @@ class PumpControlMode(IntEnum):
     INVALID = 15
 
 
-ENUMS: dict[str, type[IntEnum]] = {
-    "Mode": AmcsMode,  # ComponentType.AMCS_MODE
-    "CC_ControlMode": PumpControlMode,  # ComponentType.PUMP
+ENUMS: dict[str, dict[str, type[IntEnum]]] = {
+    ComponentType.AMCS_MODE: {"Mode": AmcsMode},
+    ComponentType.PUMP: {"CC_ControlMode": PumpControlMode},
 }
+
+
+def field_enum(component: str, field: str) -> type[IntEnum] | None:
+    return ENUMS.get(component, {}).get(field)

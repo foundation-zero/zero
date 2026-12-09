@@ -1,0 +1,1448 @@
+{
+  "asyncapi": "3.0.0",
+  "channels": {
+    "power-tags.{panel}.{slug}": {
+      "address": "power-tags/{panel}/{slug}",
+      "bindings": {
+        "mqtt": {
+          "bindingVersion": "0.2.0",
+          "qos": 1,
+          "retain": false,
+          "topic": "power-tags/+/+"
+        }
+      },
+      "description": "Electrical measurements for every PowerTag breaker.",
+      "messages": {
+        "Message": {
+          "$ref": "#/components/messages/power-tags.{panel}.{slug}:Message"
+        }
+      },
+      "parameters": {
+        "panel": {
+          "description": "Electrical panel identifier.",
+          "enum": [
+            "10P0-1",
+            "10P0-3",
+            "10P1",
+            "10P2",
+            "10P3"
+          ]
+        },
+        "slug": {
+          "description": "Dashified consumer name.",
+          "enum": [
+            "10p3-power-distr-panel-fwd",
+            "42ds-helm-console",
+            "aft-rack-wi-fi",
+            "ahu-laundry",
+            "ahu-owners-state-room-130f01",
+            "ahu-technical-room",
+            "ahu1500-aft-area",
+            "ahu2000t-crew-messroom",
+            "antifouling-system",
+            "av-system-supply-1",
+            "av-system-supply-2",
+            "battery-room-ventilator-ps-aft",
+            "battery-room-ventilator-ps-fwd",
+            "battery-room-ventilator-sb-aft",
+            "battery-room-ventilator-sb-fwd",
+            "bilge-water-separator",
+            "bnwas",
+            "burglar-alarm-system",
+            "central-panel-smart-ventilation-system",
+            "charger-radio-batteries-gmdss",
+            "chlorine-dosing-unit",
+            "chlorine-dosing-unit-25004035",
+            "circulation-pump-adiabatic-pump",
+            "compressor-1-and-2",
+            "compressor-freeze-system",
+            "compressor-fridge-system",
+            "cooling-pump-fore-peak",
+            "cooling-pump-halyard-pit",
+            "cooling-pump-technical-space",
+            "crew-mess-jb",
+            "discharge-pump-captainlaundry",
+            "discharge-pump-crew-ps-midsb-fwd",
+            "discharge-pump-crew-sb-aftmid",
+            "discharge-pump-galleycrew-mess",
+            "discharge-pump-guest-ps",
+            "discharge-pump-guest-ps-and-overflow",
+            "discharge-pump-lazzarette",
+            "discharge-pump-mast",
+            "discharge-pump-master-cabin-ps",
+            "discharge-pump-technical-space",
+            "discharge-pumps-8910",
+            "discharge-pumps-aft-technical-water",
+            "dishwasher",
+            "dishwasher-crew-mess",
+            "dishwasher-galley-1",
+            "dishwasher-galley-2",
+            "distribution-panel-115v",
+            "diving-compressor",
+            "drain-pump-1-ps-deck-locker",
+            "drain-pump-3-ps-deck-locker",
+            "dryer-1-and-dryer-2",
+            "ecdis-1",
+            "ecdis-2",
+            "emp110",
+            "emp113",
+            "erec-1-power-supply-heat-recovery",
+            "erec-2-power-supply-heat-recovery",
+            "evaporator-freeze-system-19f01",
+            "evaporator-freeze-system-20f01",
+            "exhaust-crew-mess-room",
+            "fcu-crew-cabin-fwd-ps-crew-cabin-fwd-sb",
+            "fcu-crew-mess-crew-cabin-aft-sb-crew-cabin-mid-sb",
+            "fcu-deck-lounge-guest-cabin-aft-sb",
+            "fcu-galley-aft",
+            "fcu-galley-fwd",
+            "fcu-guest-cabin-fwd-ps-guest-cabin-aft-ps",
+            "fcu-laundry-captain-cabin-crew-cabin-mid-ps",
+            "fcu-main-salon-bar",
+            "fcu-overflow-bathroom",
+            "fcu-owners-bathhers-owners-state-room-ps",
+            "fcu-owners-bathhis",
+            "fcu-owners-deckh-dining-main-salon-lounge",
+            "fcu-ships-office-watersport-storage",
+            "fcu-technical-space",
+            "fire-panel",
+            "fwd-rack-kvm",
+            "fwd-rack-main-supply",
+            "galley-drain-pump",
+            "galley-hood",
+            "gps",
+            "handheld-vhfuhf",
+            "heat-recovery-pump-compression-chiller",
+            "helm-station-sb",
+            "hydrophore-1",
+            "hydrophore-2",
+            "ice-maker-microwave",
+            "induction-cooktop-galley",
+            "iridium-gmdss-supply",
+            "knx-supply",
+            "knx-supply-emp121",
+            "kvm-aft-rack",
+            "kvm-captains-cabin-ships-office",
+            "kvm-helmstation-pssb",
+            "lighting-technical-space",
+            "lights-technical-area",
+            "lights-technical-areas-901jb003",
+            "lights-technical-areas-emp109",
+            "locker-ventilation",
+            "main-salon-jb-2",
+            "main-supply-helm-console-sb",
+            "outlets-captains-cabin-emp105",
+            "outlets-crew-cabin-1-emp101",
+            "outlets-crew-cabin-2-emp102",
+            "outlets-crew-cabin-3-emp103",
+            "outlets-crew-cabin-4-emp104",
+            "outlets-crew-cabin-5-emp106",
+            "outlets-crew-lounge-emp108",
+            "outlets-crew-mess-emp109",
+            "outlets-dining-emp202",
+            "outlets-galley-emp-111-1",
+            "outlets-galley-emp-111-2",
+            "outlets-guest-cabin-1-emp112",
+            "outlets-guest-cabin-2",
+            "outlets-guest-cabin-3",
+            "outlets-guest-cabin-4-emp124",
+            "outlets-laundry-emp108",
+            "outlets-lower-deck-lounge-emp121",
+            "outlets-owner-emp125",
+            "outlets-owner-emp126",
+            "outlets-owner-private-lounge-emp220",
+            "outlets-salon-emp201",
+            "oven-galley",
+            "peplink-5g",
+            "potable-water",
+            "power-distr-panel-aft-10p1",
+            "power-distr-panel-galley-10p2",
+            "power-filter-pump",
+            "quooker-chef-sink-galley",
+            "quooker-salon",
+            "quooker-service-sink-galley",
+            "radar-1",
+            "refrigerator-whine-coolerfridge-drawer",
+            "serv-corridor-jb",
+            "sewage-treatment-plant",
+            "sliding-door-crew-corridor",
+            "sliding-window-bimini-main-cockpit",
+            "sliding-window-bimini-private-salon",
+            "sliding-window-private-salon",
+            "sockets-main-technical-space",
+            "speedlog",
+            "starlink-aft",
+            "starlink-aft-mizzen-mast-jb",
+            "steam-oven-vacuum-seal-blast-chiller",
+            "submersible-bilge-pump-3",
+            "supply-greenwall",
+            "technical-space-ventilator-in",
+            "technical-space-ventilator-out",
+            "underwater-lights-ps-group-1",
+            "underwater-lights-ps-group-2",
+            "underwater-lights-sb-group-1",
+            "underwater-lights-sb-group-2",
+            "ventilation-rack",
+            "warming-drawer",
+            "washer-1",
+            "washer-2",
+            "water-tight-door",
+            "water-tight-hinge-door"
+          ]
+        }
+      },
+      "servers": [
+        {
+          "$ref": "#/servers/development"
+        }
+      ],
+      "x-group-by": "panel",
+      "x-group-topic-metadata": {
+        "power-tags/10P0-1/42ds-helm-console": {
+          "component": "144F01",
+          "consumer": "42DS HELM CONSOLE",
+          "panel": "10P0-1",
+          "slug": "42ds-helm-console"
+        },
+        "power-tags/10P0-1/ahu-owners-state-room-130f01": {
+          "component": "130F01",
+          "consumer": "AHU OWNERS STATE ROOM",
+          "panel": "10P0-1",
+          "slug": "ahu-owners-state-room-130f01"
+        },
+        "power-tags/10P0-1/ahu-technical-room": {
+          "component": "181F01",
+          "consumer": "AHU TECHNICAL ROOM",
+          "panel": "10P0-1",
+          "slug": "ahu-technical-room"
+        },
+        "power-tags/10P0-1/antifouling-system": {
+          "component": "149F01",
+          "consumer": "ANTIFOULING SYSTEM",
+          "panel": "10P0-1",
+          "slug": "antifouling-system"
+        },
+        "power-tags/10P0-1/battery-room-ventilator-ps-aft": {
+          "component": "174Q01",
+          "consumer": "BATTERY ROOM VENTILATOR PS AFT",
+          "panel": "10P0-1",
+          "slug": "battery-room-ventilator-ps-aft"
+        },
+        "power-tags/10P0-1/battery-room-ventilator-ps-fwd": {
+          "component": "173Q01",
+          "consumer": "BATTERY ROOM VENTILATOR PS FWD",
+          "panel": "10P0-1",
+          "slug": "battery-room-ventilator-ps-fwd"
+        },
+        "power-tags/10P0-1/bilge-water-separator": {
+          "component": "142F01",
+          "consumer": "BILGE WATER SEPARATOR",
+          "panel": "10P0-1",
+          "slug": "bilge-water-separator"
+        },
+        "power-tags/10P0-1/bnwas": {
+          "component": "183F01",
+          "consumer": "BNWAS",
+          "panel": "10P0-1",
+          "slug": "bnwas"
+        },
+        "power-tags/10P0-1/central-panel-smart-ventilation-system": {
+          "component": "182F01",
+          "consumer": "CENTRAL PANEL SMART VENTILATION SYSTEM",
+          "panel": "10P0-1",
+          "slug": "central-panel-smart-ventilation-system"
+        },
+        "power-tags/10P0-1/charger-radio-batteries-gmdss": {
+          "component": "168F01",
+          "consumer": "CHARGER RADIO BATTERIES (GMDSS)",
+          "panel": "10P0-1",
+          "slug": "charger-radio-batteries-gmdss"
+        },
+        "power-tags/10P0-1/circulation-pump-adiabatic-pump": {
+          "component": "154F01",
+          "consumer": "CIRCULATION PUMP ADIABATIC PUMP",
+          "panel": "10P0-1",
+          "slug": "circulation-pump-adiabatic-pump"
+        },
+        "power-tags/10P0-1/discharge-pump-galleycrew-mess": {
+          "component": "172F01",
+          "consumer": "DISCHARGE PUMP GALLEY/CREW MESS",
+          "panel": "10P0-1",
+          "slug": "discharge-pump-galleycrew-mess"
+        },
+        "power-tags/10P0-1/discharge-pump-guest-ps": {
+          "component": "166F01",
+          "consumer": "DISCHARGE PUMP GUEST PS",
+          "panel": "10P0-1",
+          "slug": "discharge-pump-guest-ps"
+        },
+        "power-tags/10P0-1/discharge-pump-guest-ps-and-overflow": {
+          "component": "167F01",
+          "consumer": "DISCHARGE PUMP GUEST PS AND OVERFLOW",
+          "panel": "10P0-1",
+          "slug": "discharge-pump-guest-ps-and-overflow"
+        },
+        "power-tags/10P0-1/discharge-pump-master-cabin-ps": {
+          "component": "165F01",
+          "consumer": "DISCHARGE PUMP MASTER CABIN PS",
+          "panel": "10P0-1",
+          "slug": "discharge-pump-master-cabin-ps"
+        },
+        "power-tags/10P0-1/discharge-pump-technical-space": {
+          "component": "207F01",
+          "consumer": "DISCHARGE PUMP TECHNICAL SPACE",
+          "panel": "10P0-1",
+          "slug": "discharge-pump-technical-space"
+        },
+        "power-tags/10P0-1/discharge-pumps-aft-technical-water": {
+          "component": "147F01",
+          "consumer": "DISCHARGE PUMPS AFT TECHNICAL WATER",
+          "panel": "10P0-1",
+          "slug": "discharge-pumps-aft-technical-water"
+        },
+        "power-tags/10P0-1/dishwasher": {
+          "component": "136Q01",
+          "consumer": "DISHWASHER",
+          "panel": "10P0-1",
+          "slug": "dishwasher"
+        },
+        "power-tags/10P0-1/distribution-panel-115v": {
+          "component": "164F01",
+          "consumer": "DISTRIBUTION PANEL 115V",
+          "panel": "10P0-1",
+          "slug": "distribution-panel-115v"
+        },
+        "power-tags/10P0-1/drain-pump-1-ps-deck-locker": {
+          "component": "139F01",
+          "consumer": "DRAIN PUMP 1 PS DECK LOCKER",
+          "panel": "10P0-1",
+          "slug": "drain-pump-1-ps-deck-locker"
+        },
+        "power-tags/10P0-1/drain-pump-3-ps-deck-locker": {
+          "component": "140F01",
+          "consumer": "DRAIN PUMP 3 PS DECK LOCKER",
+          "panel": "10P0-1",
+          "slug": "drain-pump-3-ps-deck-locker"
+        },
+        "power-tags/10P0-1/ecdis-1": {
+          "component": "177F01",
+          "consumer": "ECDIS 1",
+          "panel": "10P0-1",
+          "slug": "ecdis-1"
+        },
+        "power-tags/10P0-1/erec-1-power-supply-heat-recovery": {
+          "component": "132F01",
+          "consumer": "EREC 1 POWER SUPPLY HEAT RECOVERY",
+          "panel": "10P0-1",
+          "slug": "erec-1-power-supply-heat-recovery"
+        },
+        "power-tags/10P0-1/fire-panel": {
+          "component": "",
+          "consumer": "FIRE PANEL",
+          "panel": "10P0-1",
+          "slug": "fire-panel"
+        },
+        "power-tags/10P0-1/fwd-rack-main-supply": {
+          "component": "157F01",
+          "consumer": "FWD RACK MAIN SUPPLY",
+          "panel": "10P0-1",
+          "slug": "fwd-rack-main-supply"
+        },
+        "power-tags/10P0-1/gps": {
+          "component": "175F01",
+          "consumer": "GPS",
+          "panel": "10P0-1",
+          "slug": "gps"
+        },
+        "power-tags/10P0-1/heat-recovery-pump-compression-chiller": {
+          "component": "156Q01",
+          "consumer": "HEAT RECOVERY PUMP COMPRESSION CHILLER",
+          "panel": "10P0-1",
+          "slug": "heat-recovery-pump-compression-chiller"
+        },
+        "power-tags/10P0-1/hydrophore-1": {
+          "component": "152F01",
+          "consumer": "HYDROPHORE 1",
+          "panel": "10P0-1",
+          "slug": "hydrophore-1"
+        },
+        "power-tags/10P0-1/hydrophore-2": {
+          "component": "153F01",
+          "consumer": "HYDROPHORE 2",
+          "panel": "10P0-1",
+          "slug": "hydrophore-2"
+        },
+        "power-tags/10P0-1/iridium-gmdss-supply": {
+          "component": "109F01",
+          "consumer": "IRIDIUM GMDSS SUPPLY",
+          "panel": "10P0-1",
+          "slug": "iridium-gmdss-supply"
+        },
+        "power-tags/10P0-1/locker-ventilation": {
+          "component": "148F01",
+          "consumer": "LOCKER VENTILATION",
+          "panel": "10P0-1",
+          "slug": "locker-ventilation"
+        },
+        "power-tags/10P0-1/main-supply-helm-console-sb": {
+          "component": "143F01",
+          "consumer": "MAIN SUPPLY HELM CONSOLE SB",
+          "panel": "10P0-1",
+          "slug": "main-supply-helm-console-sb"
+        },
+        "power-tags/10P0-1/peplink-5g": {
+          "component": "201F01",
+          "consumer": "PEPLINK 5G",
+          "panel": "10P0-1",
+          "slug": "peplink-5g"
+        },
+        "power-tags/10P0-1/potable-water": {
+          "component": "138F01",
+          "consumer": "POTABLE WATER",
+          "panel": "10P0-1",
+          "slug": "potable-water"
+        },
+        "power-tags/10P0-1/power-distr-panel-aft-10p1": {
+          "component": "135Q01",
+          "consumer": "POWER DISTR. PANEL AFT -10P1",
+          "panel": "10P0-1",
+          "slug": "power-distr-panel-aft-10p1"
+        },
+        "power-tags/10P0-1/power-filter-pump": {
+          "component": "129F01",
+          "consumer": "POWER FILTER PUMP",
+          "panel": "10P0-1",
+          "slug": "power-filter-pump"
+        },
+        "power-tags/10P0-1/radar-1": {
+          "component": "178F01",
+          "consumer": "RADAR 1",
+          "panel": "10P0-1",
+          "slug": "radar-1"
+        },
+        "power-tags/10P0-1/refrigerator-whine-coolerfridge-drawer": {
+          "component": "161F01",
+          "consumer": "REFRIGERATOR, WHINE COOLER,FRIDGE DRAWER",
+          "panel": "10P0-1",
+          "slug": "refrigerator-whine-coolerfridge-drawer"
+        },
+        "power-tags/10P0-1/speedlog": {
+          "component": "179F01",
+          "consumer": "SPEEDLOG",
+          "panel": "10P0-1",
+          "slug": "speedlog"
+        },
+        "power-tags/10P0-1/technical-space-ventilator-in": {
+          "component": "131F01",
+          "consumer": "TECHNICAL SPACE VENTILATOR - IN",
+          "panel": "10P0-1",
+          "slug": "technical-space-ventilator-in"
+        },
+        "power-tags/10P0-1/underwater-lights-ps-group-1": {
+          "component": "169F01",
+          "consumer": "UNDERWATER LIGHTS PS (GROUP 1)",
+          "panel": "10P0-1",
+          "slug": "underwater-lights-ps-group-1"
+        },
+        "power-tags/10P0-1/underwater-lights-ps-group-2": {
+          "component": "170F01",
+          "consumer": "UNDERWATER LIGHTS PS (GROUP 2)",
+          "panel": "10P0-1",
+          "slug": "underwater-lights-ps-group-2"
+        },
+        "power-tags/10P0-1/water-tight-door": {
+          "component": "116Q01",
+          "consumer": "WATER TIGHT DOOR",
+          "panel": "10P0-1",
+          "slug": "water-tight-door"
+        },
+        "power-tags/10P0-3/10p3-power-distr-panel-fwd": {
+          "component": "336Q01",
+          "consumer": "10P3 – POWER DISTR. PANEL FWD",
+          "panel": "10P0-3",
+          "slug": "10p3-power-distr-panel-fwd"
+        },
+        "power-tags/10P0-3/ahu-laundry": {
+          "component": "333F01",
+          "consumer": "AHU LAUNDRY",
+          "panel": "10P0-3",
+          "slug": "ahu-laundry"
+        },
+        "power-tags/10P0-3/battery-room-ventilator-sb-aft": {
+          "component": "375F01",
+          "consumer": "BATTERY ROOM VENTILATOR SB AFT",
+          "panel": "10P0-3",
+          "slug": "battery-room-ventilator-sb-aft"
+        },
+        "power-tags/10P0-3/battery-room-ventilator-sb-fwd": {
+          "component": "374F01",
+          "consumer": "BATTERY ROOM VENTILATOR SB FWD",
+          "panel": "10P0-3",
+          "slug": "battery-room-ventilator-sb-fwd"
+        },
+        "power-tags/10P0-3/chlorine-dosing-unit": {
+          "component": "353F01",
+          "consumer": "CHLORINE DOSING UNIT",
+          "panel": "10P0-3",
+          "slug": "chlorine-dosing-unit"
+        },
+        "power-tags/10P0-3/chlorine-dosing-unit-25004035": {
+          "component": "342F01",
+          "consumer": "CHLORINE DOSING UNIT 25004035",
+          "panel": "10P0-3",
+          "slug": "chlorine-dosing-unit-25004035"
+        },
+        "power-tags/10P0-3/compressor-1-and-2": {
+          "component": "355Q01",
+          "consumer": "COMPRESSOR 1 AND 2",
+          "panel": "10P0-3",
+          "slug": "compressor-1-and-2"
+        },
+        "power-tags/10P0-3/cooling-pump-fore-peak": {
+          "component": "356F01",
+          "consumer": "COOLING PUMP  FORE PEAK",
+          "panel": "10P0-3",
+          "slug": "cooling-pump-fore-peak"
+        },
+        "power-tags/10P0-3/cooling-pump-halyard-pit": {
+          "component": "357F01",
+          "consumer": "COOLING PUMP HALYARD PIT",
+          "panel": "10P0-3",
+          "slug": "cooling-pump-halyard-pit"
+        },
+        "power-tags/10P0-3/cooling-pump-technical-space": {
+          "component": "358F01",
+          "consumer": "COOLING PUMP TECHNICAL SPACE",
+          "panel": "10P0-3",
+          "slug": "cooling-pump-technical-space"
+        },
+        "power-tags/10P0-3/ecdis-2": {
+          "component": "377F01",
+          "consumer": "ECDIS 2",
+          "panel": "10P0-3",
+          "slug": "ecdis-2"
+        },
+        "power-tags/10P0-3/erec-2-power-supply-heat-recovery": {
+          "component": "380F01",
+          "consumer": "EREC 2 POWER SUPPLY HEAT RECOVERY",
+          "panel": "10P0-3",
+          "slug": "erec-2-power-supply-heat-recovery"
+        },
+        "power-tags/10P0-3/exhaust-crew-mess-room": {
+          "component": "330F01",
+          "consumer": "EXHAUST CREW MESS ROOM",
+          "panel": "10P0-3",
+          "slug": "exhaust-crew-mess-room"
+        },
+        "power-tags/10P0-3/fwd-rack-kvm": {
+          "component": "345F01",
+          "consumer": "FWD RACK KVM",
+          "panel": "10P0-3",
+          "slug": "fwd-rack-kvm"
+        },
+        "power-tags/10P0-3/galley-drain-pump": {
+          "component": "364F01",
+          "consumer": "GALLEY DRAIN PUMP",
+          "panel": "10P0-3",
+          "slug": "galley-drain-pump"
+        },
+        "power-tags/10P0-3/hydrophore-2": {
+          "component": "352F01",
+          "consumer": "HYDROPHORE 2",
+          "panel": "10P0-3",
+          "slug": "hydrophore-2"
+        },
+        "power-tags/10P0-3/kvm-aft-rack": {
+          "component": "343F01",
+          "consumer": "KVM AFT RACK",
+          "panel": "10P0-3",
+          "slug": "kvm-aft-rack"
+        },
+        "power-tags/10P0-3/kvm-captains-cabin-ships-office": {
+          "component": "344F01",
+          "consumer": "KVM CAPTAIN'S CABIN SHIPS OFFICE",
+          "panel": "10P0-3",
+          "slug": "kvm-captains-cabin-ships-office"
+        },
+        "power-tags/10P0-3/kvm-helmstation-pssb": {
+          "component": "365F01",
+          "consumer": "KVM HELMSTATION PS/SB",
+          "panel": "10P0-3",
+          "slug": "kvm-helmstation-pssb"
+        },
+        "power-tags/10P0-3/lighting-technical-space": {
+          "component": "370F01",
+          "consumer": "LIGHTING TECHNICAL SPACE",
+          "panel": "10P0-3",
+          "slug": "lighting-technical-space"
+        },
+        "power-tags/10P0-3/main-salon-jb-2": {
+          "component": "362F01",
+          "consumer": "MAIN SALON JB 2",
+          "panel": "10P0-3",
+          "slug": "main-salon-jb-2"
+        },
+        "power-tags/10P0-3/power-distr-panel-galley-10p2": {
+          "component": "335Q01",
+          "consumer": "POWER DISTR. PANEL GALLEY - 10P2",
+          "panel": "10P0-3",
+          "slug": "power-distr-panel-galley-10p2"
+        },
+        "power-tags/10P0-3/quooker-salon": {
+          "component": "361F01",
+          "consumer": "QUOOKER SALON",
+          "panel": "10P0-3",
+          "slug": "quooker-salon"
+        },
+        "power-tags/10P0-3/serv-corridor-jb": {
+          "component": "363F01",
+          "consumer": "SERV. CORRIDOR JB",
+          "panel": "10P0-3",
+          "slug": "serv-corridor-jb"
+        },
+        "power-tags/10P0-3/sewage-treatment-plant": {
+          "component": "320F01",
+          "consumer": "SEWAGE TREATMENT PLANT",
+          "panel": "10P0-3",
+          "slug": "sewage-treatment-plant"
+        },
+        "power-tags/10P0-3/sockets-main-technical-space": {
+          "component": "376F01",
+          "consumer": "SOCKETS MAIN TECHNICAL SPACE",
+          "panel": "10P0-3",
+          "slug": "sockets-main-technical-space"
+        },
+        "power-tags/10P0-3/submersible-bilge-pump-3": {
+          "component": "339F01",
+          "consumer": "SUBMERSIBLE BILGE PUMP 3",
+          "panel": "10P0-3",
+          "slug": "submersible-bilge-pump-3"
+        },
+        "power-tags/10P0-3/technical-space-ventilator-out": {
+          "component": "331F01",
+          "consumer": "TECHNICAL SPACE VENTILATOR - OUT",
+          "panel": "10P0-3",
+          "slug": "technical-space-ventilator-out"
+        },
+        "power-tags/10P0-3/underwater-lights-sb-group-1": {
+          "component": "368F01",
+          "consumer": "UNDERWATER LIGHTS SB (GROUP 1)",
+          "panel": "10P0-3",
+          "slug": "underwater-lights-sb-group-1"
+        },
+        "power-tags/10P0-3/underwater-lights-sb-group-2": {
+          "component": "369F01",
+          "consumer": "UNDERWATER LIGHTS SB (GROUP 2)",
+          "panel": "10P0-3",
+          "slug": "underwater-lights-sb-group-2"
+        },
+        "power-tags/10P1/aft-rack-wi-fi": {
+          "component": "39F01",
+          "consumer": "AFT RACK WI-FI",
+          "panel": "10P1",
+          "slug": "aft-rack-wi-fi"
+        },
+        "power-tags/10P1/ahu1500-aft-area": {
+          "component": "28F01",
+          "consumer": "AHU1500 AFT AREA",
+          "panel": "10P1",
+          "slug": "ahu1500-aft-area"
+        },
+        "power-tags/10P1/av-system-supply-1": {
+          "component": "63F01",
+          "consumer": "AV SYSTEM SUPPLY #1",
+          "panel": "10P1",
+          "slug": "av-system-supply-1"
+        },
+        "power-tags/10P1/burglar-alarm-system": {
+          "component": "62F01",
+          "consumer": "BURGLAR ALARM SYSTEM",
+          "panel": "10P1",
+          "slug": "burglar-alarm-system"
+        },
+        "power-tags/10P1/discharge-pump-lazzarette": {
+          "component": "67F01",
+          "consumer": "DISCHARGE PUMP LAZZARETTE",
+          "panel": "10P1",
+          "slug": "discharge-pump-lazzarette"
+        },
+        "power-tags/10P1/discharge-pump-mast": {
+          "component": "29F01",
+          "consumer": "DISCHARGE PUMP MAST",
+          "panel": "10P1",
+          "slug": "discharge-pump-mast"
+        },
+        "power-tags/10P1/diving-compressor": {
+          "component": "61F01",
+          "consumer": "DIVING COMPRESSOR",
+          "panel": "10P1",
+          "slug": "diving-compressor"
+        },
+        "power-tags/10P1/fcu-deck-lounge-guest-cabin-aft-sb": {
+          "component": "21F01",
+          "consumer": "FCU: DECK LOUNGE GUEST CABIN AFT SB",
+          "panel": "10P1",
+          "slug": "fcu-deck-lounge-guest-cabin-aft-sb"
+        },
+        "power-tags/10P1/fcu-guest-cabin-fwd-ps-guest-cabin-aft-ps": {
+          "component": "23F01",
+          "consumer": "FCU: GUEST CABIN FWD PS GUEST CABIN AFT PS",
+          "panel": "10P1",
+          "slug": "fcu-guest-cabin-fwd-ps-guest-cabin-aft-ps"
+        },
+        "power-tags/10P1/fcu-owners-bathhers-owners-state-room-ps": {
+          "component": "24F01",
+          "consumer": "FCU: OWNERS BATH.(HERS) OWNERS STATE ROOM PS",
+          "panel": "10P1",
+          "slug": "fcu-owners-bathhers-owners-state-room-ps"
+        },
+        "power-tags/10P1/fcu-owners-bathhis": {
+          "component": "25F01",
+          "consumer": "FCU: OWNERS BATH.(HIS)",
+          "panel": "10P1",
+          "slug": "fcu-owners-bathhis"
+        },
+        "power-tags/10P1/fcu-owners-deckh-dining-main-salon-lounge": {
+          "component": "27F01",
+          "consumer": "FCU: OWNERS DECKH. DINING MAIN SALON LOUNGE",
+          "panel": "10P1",
+          "slug": "fcu-owners-deckh-dining-main-salon-lounge"
+        },
+        "power-tags/10P1/fcu-ships-office-watersport-storage": {
+          "component": "26F01",
+          "consumer": "FCU: SHIPS OFFICE WATERSPORT STORAGE",
+          "panel": "10P1",
+          "slug": "fcu-ships-office-watersport-storage"
+        },
+        "power-tags/10P1/fcu-technical-space": {
+          "component": "22F01",
+          "consumer": "FCU: TECHNICAL SPACE",
+          "panel": "10P1",
+          "slug": "fcu-technical-space"
+        },
+        "power-tags/10P1/helm-station-sb": {
+          "component": "40F01",
+          "consumer": "HELM STATION SB",
+          "panel": "10P1",
+          "slug": "helm-station-sb"
+        },
+        "power-tags/10P1/knx-supply-emp121": {
+          "component": "38F01",
+          "consumer": "KNX SUPPLY - EMP121",
+          "panel": "10P1",
+          "slug": "knx-supply-emp121"
+        },
+        "power-tags/10P1/lights-technical-area": {
+          "component": "30F01",
+          "consumer": "LIGHTS TECHNICAL AREA",
+          "panel": "10P1",
+          "slug": "lights-technical-area"
+        },
+        "power-tags/10P1/outlets-guest-cabin-2": {
+          "component": "31F01",
+          "consumer": "OUTLETS GUEST CABIN 2",
+          "panel": "10P1",
+          "slug": "outlets-guest-cabin-2"
+        },
+        "power-tags/10P1/outlets-guest-cabin-3": {
+          "component": "32F01",
+          "consumer": "OUTLETS GUEST CABIN 3",
+          "panel": "10P1",
+          "slug": "outlets-guest-cabin-3"
+        },
+        "power-tags/10P1/outlets-guest-cabin-4-emp124": {
+          "component": "35F01",
+          "consumer": "OUTLETS GUEST CABIN 4 - EMP124",
+          "panel": "10P1",
+          "slug": "outlets-guest-cabin-4-emp124"
+        },
+        "power-tags/10P1/outlets-lower-deck-lounge-emp121": {
+          "component": "36F01",
+          "consumer": "OUTLETS LOWER DECK LOUNGE - EMP121",
+          "panel": "10P1",
+          "slug": "outlets-lower-deck-lounge-emp121"
+        },
+        "power-tags/10P1/outlets-owner-emp125": {
+          "component": "33F01",
+          "consumer": "OUTLETS OWNER - EMP125",
+          "panel": "10P1",
+          "slug": "outlets-owner-emp125"
+        },
+        "power-tags/10P1/outlets-owner-emp126": {
+          "component": "34F01",
+          "consumer": "OUTLETS OWNER - EMP126",
+          "panel": "10P1",
+          "slug": "outlets-owner-emp126"
+        },
+        "power-tags/10P1/outlets-owner-private-lounge-emp220": {
+          "component": "37F01",
+          "consumer": "OUTLETS OWNER PRIVATE LOUNGE - EMP220",
+          "panel": "10P1",
+          "slug": "outlets-owner-private-lounge-emp220"
+        },
+        "power-tags/10P1/sliding-window-bimini-main-cockpit": {
+          "component": "66F01",
+          "consumer": "SLIDING WINDOW BIMINI MAIN COCKPIT",
+          "panel": "10P1",
+          "slug": "sliding-window-bimini-main-cockpit"
+        },
+        "power-tags/10P1/sliding-window-bimini-private-salon": {
+          "component": "65F01",
+          "consumer": "SLIDING WINDOW BIMINI PRIVATE  SALON",
+          "panel": "10P1",
+          "slug": "sliding-window-bimini-private-salon"
+        },
+        "power-tags/10P1/sliding-window-private-salon": {
+          "component": "64F01",
+          "consumer": "SLIDING WINDOW PRIVATE SALON",
+          "panel": "10P1",
+          "slug": "sliding-window-private-salon"
+        },
+        "power-tags/10P1/starlink-aft": {
+          "component": "41F01",
+          "consumer": "STARLINK AFT",
+          "panel": "10P1",
+          "slug": "starlink-aft"
+        },
+        "power-tags/10P1/starlink-aft-mizzen-mast-jb": {
+          "component": "60F01",
+          "consumer": "STARLINK AFT MIZZEN MAST JB",
+          "panel": "10P1",
+          "slug": "starlink-aft-mizzen-mast-jb"
+        },
+        "power-tags/10P1/supply-greenwall": {
+          "component": "69F01",
+          "consumer": "SUPPLY GREENWALL",
+          "panel": "10P1",
+          "slug": "supply-greenwall"
+        },
+        "power-tags/10P2/compressor-freeze-system": {
+          "component": "22F01",
+          "consumer": "COMPRESSOR FREEZE SYSTEM",
+          "panel": "10P2",
+          "slug": "compressor-freeze-system"
+        },
+        "power-tags/10P2/compressor-fridge-system": {
+          "component": "21F01",
+          "consumer": "COMPRESSOR FRIDGE SYSTEM",
+          "panel": "10P2",
+          "slug": "compressor-fridge-system"
+        },
+        "power-tags/10P2/discharge-pump-galleycrew-mess": {
+          "component": "23F01",
+          "consumer": "DISCHARGE PUMP GALLEY/CREW MESS",
+          "panel": "10P2",
+          "slug": "discharge-pump-galleycrew-mess"
+        },
+        "power-tags/10P2/dishwasher-galley-1": {
+          "component": "11F01",
+          "consumer": "DISHWASHER GALLEY-1",
+          "panel": "10P2",
+          "slug": "dishwasher-galley-1"
+        },
+        "power-tags/10P2/dishwasher-galley-2": {
+          "component": "12F01",
+          "consumer": "DISHWASHER GALLEY-2",
+          "panel": "10P2",
+          "slug": "dishwasher-galley-2"
+        },
+        "power-tags/10P2/evaporator-freeze-system-19f01": {
+          "component": "19F01",
+          "consumer": "EVAPORATOR FREEZE SYSTEM",
+          "panel": "10P2",
+          "slug": "evaporator-freeze-system-19f01"
+        },
+        "power-tags/10P2/evaporator-freeze-system-20f01": {
+          "component": "20F01",
+          "consumer": "EVAPORATOR FREEZE SYSTEM",
+          "panel": "10P2",
+          "slug": "evaporator-freeze-system-20f01"
+        },
+        "power-tags/10P2/fcu-galley-aft": {
+          "component": "50F01",
+          "consumer": "FCU: GALLEY AFT",
+          "panel": "10P2",
+          "slug": "fcu-galley-aft"
+        },
+        "power-tags/10P2/fcu-galley-fwd": {
+          "component": "50F02",
+          "consumer": "FCU: GALLEY FWD",
+          "panel": "10P2",
+          "slug": "fcu-galley-fwd"
+        },
+        "power-tags/10P2/galley-hood": {
+          "component": "53F01",
+          "consumer": "GALLEY HOOD",
+          "panel": "10P2",
+          "slug": "galley-hood"
+        },
+        "power-tags/10P2/ice-maker-microwave": {
+          "component": "18F01",
+          "consumer": "ICE MAKER, MICROWAVE",
+          "panel": "10P2",
+          "slug": "ice-maker-microwave"
+        },
+        "power-tags/10P2/induction-cooktop-galley": {
+          "component": "10F01",
+          "consumer": "INDUCTION COOKTOP GALLEY",
+          "panel": "10P2",
+          "slug": "induction-cooktop-galley"
+        },
+        "power-tags/10P2/outlets-galley-emp-111-1": {
+          "component": "60F01",
+          "consumer": "OUTLETS GALLEY - EMP 111-1",
+          "panel": "10P2",
+          "slug": "outlets-galley-emp-111-1"
+        },
+        "power-tags/10P2/outlets-galley-emp-111-2": {
+          "component": "61F01",
+          "consumer": "OUTLETS GALLEY - EMP 111-2",
+          "panel": "10P2",
+          "slug": "outlets-galley-emp-111-2"
+        },
+        "power-tags/10P2/oven-galley": {
+          "component": "13F01",
+          "consumer": "OVEN GALLEY",
+          "panel": "10P2",
+          "slug": "oven-galley"
+        },
+        "power-tags/10P2/quooker-chef-sink-galley": {
+          "component": "16F01",
+          "consumer": "QUOOKER CHEF SINK GALLEY",
+          "panel": "10P2",
+          "slug": "quooker-chef-sink-galley"
+        },
+        "power-tags/10P2/quooker-service-sink-galley": {
+          "component": "15F01",
+          "consumer": "QUOOKER SERVICE SINK GALLEY",
+          "panel": "10P2",
+          "slug": "quooker-service-sink-galley"
+        },
+        "power-tags/10P2/steam-oven-vacuum-seal-blast-chiller": {
+          "component": "17F01",
+          "consumer": "STEAM OVEN, VACUUM SEAL, BLAST CHILLER",
+          "panel": "10P2",
+          "slug": "steam-oven-vacuum-seal-blast-chiller"
+        },
+        "power-tags/10P2/ventilation-rack": {
+          "component": "40F01",
+          "consumer": "VENTILATION RACK",
+          "panel": "10P2",
+          "slug": "ventilation-rack"
+        },
+        "power-tags/10P2/warming-drawer": {
+          "component": "14F01",
+          "consumer": "WARMING DRAWER",
+          "panel": "10P2",
+          "slug": "warming-drawer"
+        },
+        "power-tags/10P2/water-tight-hinge-door": {
+          "component": "25F01",
+          "consumer": "WATER TIGHT HINGE DOOR",
+          "panel": "10P2",
+          "slug": "water-tight-hinge-door"
+        },
+        "power-tags/10P3/ahu2000t-crew-messroom": {
+          "component": "59Q01",
+          "consumer": "AHU2000T CREW MESSROOM",
+          "panel": "10P3",
+          "slug": "ahu2000t-crew-messroom"
+        },
+        "power-tags/10P3/av-system-supply-2": {
+          "component": "99F01",
+          "consumer": "AV SYSTEM SUPPLY #2",
+          "panel": "10P3",
+          "slug": "av-system-supply-2"
+        },
+        "power-tags/10P3/crew-mess-jb": {
+          "component": "18F01",
+          "consumer": "CREW MESS JB",
+          "panel": "10P3",
+          "slug": "crew-mess-jb"
+        },
+        "power-tags/10P3/discharge-pump-captainlaundry": {
+          "component": "111F01",
+          "consumer": "DISCHARGE PUMP CAPTAIN/LAUNDRY",
+          "panel": "10P3",
+          "slug": "discharge-pump-captainlaundry"
+        },
+        "power-tags/10P3/discharge-pump-crew-ps-midsb-fwd": {
+          "component": "25F01",
+          "consumer": "DISCHARGE PUMP CREW PS MID/SB FWD",
+          "panel": "10P3",
+          "slug": "discharge-pump-crew-ps-midsb-fwd"
+        },
+        "power-tags/10P3/discharge-pump-crew-sb-aftmid": {
+          "component": "24F01",
+          "consumer": "DISCHARGE PUMP CREW SB AFT/MID",
+          "panel": "10P3",
+          "slug": "discharge-pump-crew-sb-aftmid"
+        },
+        "power-tags/10P3/discharge-pumps-8910": {
+          "component": "70F01",
+          "consumer": "DISCHARGE PUMPS-8/9/10",
+          "panel": "10P3",
+          "slug": "discharge-pumps-8910"
+        },
+        "power-tags/10P3/dishwasher-crew-mess": {
+          "component": "12F01",
+          "consumer": "DISHWASHER CREW MESS",
+          "panel": "10P3",
+          "slug": "dishwasher-crew-mess"
+        },
+        "power-tags/10P3/dryer-1-and-dryer-2": {
+          "component": "13F01",
+          "consumer": "DRYER-1 AND DRYER-2",
+          "panel": "10P3",
+          "slug": "dryer-1-and-dryer-2"
+        },
+        "power-tags/10P3/emp110": {
+          "component": "94F01",
+          "consumer": "EMP110",
+          "panel": "10P3",
+          "slug": "emp110"
+        },
+        "power-tags/10P3/emp113": {
+          "component": "95F01",
+          "consumer": "EMP113",
+          "panel": "10P3",
+          "slug": "emp113"
+        },
+        "power-tags/10P3/fcu-crew-cabin-fwd-ps-crew-cabin-fwd-sb": {
+          "component": "57F01",
+          "consumer": "FCU: CREW CABIN FWD PS CREW CABIN FWD SB",
+          "panel": "10P3",
+          "slug": "fcu-crew-cabin-fwd-ps-crew-cabin-fwd-sb"
+        },
+        "power-tags/10P3/fcu-crew-mess-crew-cabin-aft-sb-crew-cabin-mid-sb": {
+          "component": "56F01",
+          "consumer": "FCU: CREW MESS CREW CABIN AFT SB CREW CABIN MID SB",
+          "panel": "10P3",
+          "slug": "fcu-crew-mess-crew-cabin-aft-sb-crew-cabin-mid-sb"
+        },
+        "power-tags/10P3/fcu-laundry-captain-cabin-crew-cabin-mid-ps": {
+          "component": "55F01",
+          "consumer": "FCU: LAUNDRY CAPTAIN CABIN CREW CABIN MID PS",
+          "panel": "10P3",
+          "slug": "fcu-laundry-captain-cabin-crew-cabin-mid-ps"
+        },
+        "power-tags/10P3/fcu-main-salon-bar": {
+          "component": "58F01",
+          "consumer": "FCU: MAIN SALON BAR",
+          "panel": "10P3",
+          "slug": "fcu-main-salon-bar"
+        },
+        "power-tags/10P3/fcu-overflow-bathroom": {
+          "component": "54F01",
+          "consumer": "FCU OVERFLOW BATHROOM",
+          "panel": "10P3",
+          "slug": "fcu-overflow-bathroom"
+        },
+        "power-tags/10P3/handheld-vhfuhf": {
+          "component": "112F01",
+          "consumer": "HANDHELD VHF/UHF",
+          "panel": "10P3",
+          "slug": "handheld-vhfuhf"
+        },
+        "power-tags/10P3/knx-supply": {
+          "component": "98F01",
+          "consumer": "KNX SUPPLY",
+          "panel": "10P3",
+          "slug": "knx-supply"
+        },
+        "power-tags/10P3/lights-technical-areas-901jb003": {
+          "component": "80F01",
+          "consumer": "LIGHTS TECHNICAL AREAS - 901JB003",
+          "panel": "10P3",
+          "slug": "lights-technical-areas-901jb003"
+        },
+        "power-tags/10P3/lights-technical-areas-emp109": {
+          "component": "81F01",
+          "consumer": "LIGHTS TECHNICAL AREAS - EMP109",
+          "panel": "10P3",
+          "slug": "lights-technical-areas-emp109"
+        },
+        "power-tags/10P3/outlets-captains-cabin-emp105": {
+          "component": "86F01",
+          "consumer": "OUTLETS CAPTAINS CABIN - EMP105",
+          "panel": "10P3",
+          "slug": "outlets-captains-cabin-emp105"
+        },
+        "power-tags/10P3/outlets-crew-cabin-1-emp101": {
+          "component": "82F01",
+          "consumer": "OUTLETS CREW CABIN 1 - EMP101",
+          "panel": "10P3",
+          "slug": "outlets-crew-cabin-1-emp101"
+        },
+        "power-tags/10P3/outlets-crew-cabin-2-emp102": {
+          "component": "83F01",
+          "consumer": "OUTLETS CREW CABIN 2 - EMP102",
+          "panel": "10P3",
+          "slug": "outlets-crew-cabin-2-emp102"
+        },
+        "power-tags/10P3/outlets-crew-cabin-3-emp103": {
+          "component": "84F01",
+          "consumer": "OUTLETS CREW CABIN 3 - EMP103",
+          "panel": "10P3",
+          "slug": "outlets-crew-cabin-3-emp103"
+        },
+        "power-tags/10P3/outlets-crew-cabin-4-emp104": {
+          "component": "85F01",
+          "consumer": "OUTLETS CREW CABIN 4 - EMP104",
+          "panel": "10P3",
+          "slug": "outlets-crew-cabin-4-emp104"
+        },
+        "power-tags/10P3/outlets-crew-cabin-5-emp106": {
+          "component": "87F01",
+          "consumer": "OUTLETS CREW CABIN 5 - EMP106",
+          "panel": "10P3",
+          "slug": "outlets-crew-cabin-5-emp106"
+        },
+        "power-tags/10P3/outlets-crew-lounge-emp108": {
+          "component": "89F01",
+          "consumer": "OUTLETS CREW LOUNGE - EMP108",
+          "panel": "10P3",
+          "slug": "outlets-crew-lounge-emp108"
+        },
+        "power-tags/10P3/outlets-crew-mess-emp109": {
+          "component": "90F01",
+          "consumer": "OUTLETS CREW MESS - EMP109",
+          "panel": "10P3",
+          "slug": "outlets-crew-mess-emp109"
+        },
+        "power-tags/10P3/outlets-dining-emp202": {
+          "component": "92F01",
+          "consumer": "OUTLETS DINING - EMP202",
+          "panel": "10P3",
+          "slug": "outlets-dining-emp202"
+        },
+        "power-tags/10P3/outlets-guest-cabin-1-emp112": {
+          "component": "91F01",
+          "consumer": "OUTLETS GUEST CABIN 1 - EMP112",
+          "panel": "10P3",
+          "slug": "outlets-guest-cabin-1-emp112"
+        },
+        "power-tags/10P3/outlets-laundry-emp108": {
+          "component": "88F01",
+          "consumer": "OUTLETS LAUNDRY - EMP108",
+          "panel": "10P3",
+          "slug": "outlets-laundry-emp108"
+        },
+        "power-tags/10P3/outlets-salon-emp201": {
+          "component": "93F01",
+          "consumer": "OUTLETS SALON - EMP201",
+          "panel": "10P3",
+          "slug": "outlets-salon-emp201"
+        },
+        "power-tags/10P3/sliding-door-crew-corridor": {
+          "component": "17F01",
+          "consumer": "SLIDING DOOR CREW CORRIDOR",
+          "panel": "10P3",
+          "slug": "sliding-door-crew-corridor"
+        },
+        "power-tags/10P3/washer-1": {
+          "component": "10F01",
+          "consumer": "WASHER-1",
+          "panel": "10P3",
+          "slug": "washer-1"
+        },
+        "power-tags/10P3/washer-2": {
+          "component": "11F01",
+          "consumer": "WASHER-2",
+          "panel": "10P3",
+          "slug": "washer-2"
+        }
+      }
+    }
+  },
+  "components": {
+    "messages": {
+      "power-tags.{panel}.{slug}:Message": {
+        "correlationId": {
+          "location": "$message.header#/correlation_id"
+        },
+        "payload": {
+          "$ref": "#/components/schemas/PowerTag"
+        },
+        "title": "power-tags/{panel}/{slug}:Message"
+      }
+    },
+    "schemas": {
+      "PowerTag": {
+        "properties": {
+          "TimeStamp": {
+            "description": "Time of the Modbus read, ISO 8601 UTC.",
+            "format": "date-time",
+            "title": "Timestamp",
+            "type": "string"
+          },
+          "active_power_a": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Active Power A",
+            "x-unit": "W"
+          },
+          "active_power_b": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Active Power B",
+            "x-unit": "W"
+          },
+          "active_power_c": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Active Power C",
+            "x-unit": "W"
+          },
+          "active_power_total": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Active Power Total",
+            "x-unit": "W"
+          },
+          "component": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Component"
+          },
+          "consumer": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Consumer"
+          },
+          "current_a": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Current A",
+            "x-unit": "A"
+          },
+          "current_b": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Current B",
+            "x-unit": "A"
+          },
+          "current_c": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Current C",
+            "x-unit": "A"
+          },
+          "current_n": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Current N",
+            "x-unit": "A"
+          },
+          "panel": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Panel"
+          },
+          "power_factor_a": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Power Factor A"
+          },
+          "power_factor_b": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Power Factor B"
+          },
+          "power_factor_c": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Power Factor C"
+          },
+          "power_factor_total": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Power Factor Total"
+          },
+          "voltage_an": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Voltage An",
+            "x-unit": "V"
+          },
+          "voltage_bn": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Voltage Bn",
+            "x-unit": "V"
+          },
+          "voltage_cn": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Voltage Cn",
+            "x-unit": "V"
+          }
+        },
+        "required": [
+          "current_a",
+          "current_b",
+          "current_c",
+          "current_n",
+          "voltage_an",
+          "voltage_bn",
+          "voltage_cn",
+          "active_power_a",
+          "active_power_b",
+          "active_power_c",
+          "active_power_total",
+          "power_factor_a",
+          "power_factor_b",
+          "power_factor_c",
+          "power_factor_total",
+          "TimeStamp"
+        ],
+        "title": "PowerTag",
+        "type": "object"
+      }
+    }
+  },
+  "defaultContentType": "application/json",
+  "info": {
+    "title": "Power Tags",
+    "version": "1.0.0"
+  },
+  "operations": {
+    "power-tags.{panel}.{slug}": {
+      "action": "send",
+      "bindings": {
+        "mqtt": {
+          "bindingVersion": "0.2.0",
+          "qos": 1,
+          "retain": false
+        }
+      },
+      "channel": {
+        "$ref": "#/channels/power-tags.{panel}.{slug}"
+      },
+      "messages": [
+        {
+          "$ref": "#/channels/power-tags.{panel}.{slug}/messages/Message"
+        }
+      ]
+    }
+  },
+  "servers": {
+    "development": {
+      "host": "localhost:1883",
+      "pathname": "",
+      "protocol": "mqtt",
+      "protocolVersion": "5.0"
+    }
+  }
+}

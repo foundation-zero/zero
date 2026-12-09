@@ -8,7 +8,7 @@ const props = defineProps<{ class?: HTMLAttributes["class"] }>();
 <template>
   <li
     :class="
-      cn('text-muted-foreground text-2xs border-border-subtle flex items-center gap-1', props.class)
+      cn('flex items-center gap-1 border-border-subtle text-2xs text-muted-foreground', props.class)
     "
   >
     <slot />

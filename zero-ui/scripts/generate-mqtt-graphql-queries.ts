@@ -14,7 +14,7 @@
  * definition carries that path, so thrapp finds its components in the response. Aliases rename
  * raw AMCS leaves and `timeStamp` to what thrapp calls them.
  *
- * It first regenerates the Specs (uncommitted) unless `--skip-specs` is given.
+ * It first regenerates the Specs (commit them too) unless `--skip-specs` is given.
  *
  * Usage: pnpm generate-mqtt-graphql-queries [--skip-specs]
  */
@@ -43,7 +43,7 @@ const THRS_SYSTEM = "thrs";
 /**
  * The devices thrapp shows, by zero-data's system and module (`true`: every module). THRS's own,
  * the fresh water and seawater sensors its circuits connect to, and the drives and converters it
- * cools.
+ * cools (a battery pack is a Brightloop's converter).
  */
 const SHOWN: Record<string, true | string[]> = {
   [THRS_SYSTEM]: true,
@@ -51,7 +51,8 @@ const SHOWN: Record<string, true | string[]> = {
   sea_water: ["cold"],
   propulsion: ["drive"],
   dc_700v: ["shore-converter"],
-  dc_ac: ["converter"],
+  dc_ac: ["inverter"],
+  battery: ["pack"],
 };
 
 const isShown = (channelKey: string): boolean => {
@@ -78,6 +79,7 @@ const SENSOR_TYPES: Record<string, keyof typeof Thrs.SensorComponentType> = {
   calculated_flow: "CalculatedFlow",
   calculated_temperature: "CalculatedTemperature",
   brightloop: "Brightloop",
+  battery_pack: "BrightloopConverter",
   brightloop_group: "BrightloopGroup",
   ugrid_group: "UgridGroup",
   shore_power_group: "ShorePowerGroup",
@@ -148,6 +150,14 @@ const SENSOR_FIELDS: Record<string, string[]> = {
   HeatTransferDevice: ["temperatureSupply", "temperatureReturn", "flow", "heat", "deltaT"],
   CalculatedFlow: ["flow"],
   Brightloop: ["active", "maxChannelTemperature", "power"],
+  BrightloopConverter: [
+    "active",
+    "cell01Temperature1",
+    "cell01Temperature2",
+    "cell02Temperature1",
+    "cell02Temperature2",
+    "power",
+  ],
   BrightloopGroup: ["anyActive", "maxChannelTemperature", "totalPower"],
   UgridGroup: ["anyActive", "maxTempPowerStage", "totalPower"],
   ShorePowerGroup: [
@@ -189,6 +199,7 @@ const SENSOR_KEYS: Record<string, Record<string, string>> = {
   PropulsionDrive: { active: "VpEnable" },
   ShorePowerConverter: { active: "Online", power: "EsiAcBusActivePower3Phase" },
   Ugrid: { active: "Running", power: "PvPower" },
+  BrightloopConverter: { active: "Running", power: "PvPower" },
 };
 
 // ============================================================================
@@ -249,7 +260,7 @@ const VALVE_TYPES: Record<string, keyof typeof Thrs.ValveType> = {
 };
 
 const valveType = (type: unknown): keyof typeof Thrs.ValveType =>
-  VALVE_TYPES[`${type}`] ?? "Unknown";
+  VALVE_TYPES[String(type)] ?? "Unknown";
 
 // ============================================================================
 // AsyncAPI
@@ -369,6 +380,8 @@ interface DefinitionEntry {
   yardTag?: string;
   valveType?: string;
   description?: string;
+  /** A parameter's default, as the Spec gives it. */
+  default?: unknown;
 }
 
 interface ModuleOutput {
@@ -542,7 +555,7 @@ const addControlValues = (context: ModuleContext): void => {
   for (const [property, actuator] of Object.entries(
     payload(thrsControl, channel)?.properties ?? {},
   )) {
-    const control = CONTROL_TYPES[`${actuator.component_type}`];
+    const control = CONTROL_TYPES[String(actuator.component_type)];
     // Not an actuator, such as `external_available`.
     if (!control) continue;
     const key = graphqlName(property);
@@ -552,7 +565,7 @@ const addControlValues = (context: ModuleContext): void => {
       topic: channel.address,
       path: [...path, key],
       payload: resolve(thrsControl, actuator),
-      componentType: `${actuator.component_type}`,
+      componentType: String(actuator.component_type),
     };
     const entry = {
       key,
@@ -566,89 +579,33 @@ const addControlValues = (context: ModuleContext): void => {
 
 type ParameterKind = keyof typeof Thrs.ParametersType;
 
-// TODO: placeholder until the thrs-control Spec carries the parameters' kinds or units; copied
-// from thrs-api's definitions. Only the numbers: a boolean is Enabled and an array Tuning.
-const PARAMETER_KINDS: Record<string, Record<string, ParameterKind>> = {
-  adsorption: {
-    adsorptionColdMinimum: "Temperature",
-    adsorptionColdTrigger: "Temperature",
-    adsorptionCoolingSetpoint: "Temperature",
-    adsorptionHotMinimum: "Temperature",
-    adsorptionHotTrigger: "Temperature",
-    hotSupplyTemperatureSetpoint: "Temperature",
-    wasteCoolingTemperatureSetpoint: "Temperature",
-    wasteRecoveryTemperatureSetpoint: "Temperature",
-  },
-  consumers: {
-    adsorptionFlowRatioSetpoint: "Flow",
-    dhwFlowRatioSetpoint: "Flow",
-  },
-  dc: {
-    brightloopFlowSetpoint: "Flow",
-    brightloopReturnTemperature: "Temperature",
-    maximumSupplyTemperature: "Temperature",
-    recoveryTemperature: "Temperature",
-    ugridFlowSetpoint: "Flow",
-    ugridReturnTemperature: "Temperature",
-  },
-  dhw: {
-    boostingMinimumHeat: "Power",
-    boostingStallLockout: "Duration",
-    boostingStallWindow: "Duration",
-    boostingStartupGrace: "Duration",
-    dcFlowcontrolMinimumSetpoint: "FlowControl",
-    drivesFlowcontrolMinimumSetpoint: "FlowControl",
-    fillingTemperatureSetpoint: "Temperature",
-    fullLevelLowerBand: "Level",
-    heatpumpFlowSetpoint: "Flow",
-    heatpumpTemperatureSetpoint: "Temperature",
-    htBoostingFlowSetpoint: "Flow",
-    htBoostingMinimumDelta: "dT",
-    maximumTankLevel: "Level",
-    maximumTankTemperature: "Temperature",
-    minimumPumpDutypoint: "Dutypoint",
-    minimumTankLevel: "Level",
-    minimumTankTemperature: "Temperature",
-  },
-  drives: {
-    propulsionDrivesFlowSetpoint: "Flow",
-    propulsionMaximumSupplyTemperature: "Temperature",
-    recoveryTemperature: "Temperature",
-    shorepowerFlowSetpoint: "Flow",
-    shorepowerMaximumSupplyTemperature: "Temperature",
-  },
-  pcm: {
-    gracePeriod: "Duration",
-    minimumChargingTemperature: "Temperature",
-    pcmChargeFlow: "Flow",
-    pcmDischargeFlow: "Flow",
-    retryDelay: "Duration",
-    stallDuration: "Duration",
-  },
-  pvt: {
-    mainAftMinimumPumpDutypoint: "Dutypoint",
-    mainFwdMinimumPumpDutypoint: "Dutypoint",
-    maximumSupplyTemperature: "Temperature",
-    minimumReturnTemperature: "Temperature",
-    ownersMinimumPumpDutypoint: "Dutypoint",
-    recoveryActivationStringTemperature: "Temperature",
-    recoveryTemperature: "Temperature",
-    warmupTemperature: "Temperature",
-  },
-  thrusters: {
-    coolingFlow: "Flow",
-    coolingTemperature: "Temperature",
-    maximumSupplyTemperature: "Temperature",
-    recoveryTemperature: "Temperature",
-    thrustersMaximumFlow: "Flow",
-    thrustersMinimumFlow: "Flow",
-    warmupTemperature: "Temperature",
-  },
+/** thrapp's kind for the quantity thrs-control's Spec states for a number (`x-quantity`). */
+const PARAMETER_KINDS: Record<string, ParameterKind> = {
+  temperature: "Temperature",
+  temperature_difference: "dT",
+  flow: "Flow",
+  flow_ratio: "FlowRatio",
+  duration: "Duration",
+  power: "Power",
+  volume: "Level",
+  ratio: "Ratio",
+  dutypoint: "Dutypoint",
+  valve_position: "FlowControl",
 };
 
-const parameterKind = (module: string, key: string, schema: Schema): ParameterKind =>
-  PARAMETER_KINDS[module]?.[key] ??
-  (schema.type === "boolean" ? "Enabled" : schema.type === "array" ? "Tuning" : "Ratio");
+/** A boolean is Enabled and an array Tuning; any other parameter needs a known quantity. */
+export const parameterKind = (module: string, key: string, schema: Schema): ParameterKind => {
+  if (schema.type === "boolean") return "Enabled";
+  if (schema.type === "array") return "Tuning";
+  const quantity = schema["x-quantity"];
+  const kind = typeof quantity === "string" ? PARAMETER_KINDS[quantity] : undefined;
+  if (!kind) {
+    throw new Error(
+      `Parameter ${module}.${key} has no kind: its x-quantity in the thrs-control Spec is ${JSON.stringify(quantity)}`,
+    );
+  }
+  return kind;
+};
 
 /** The parameters thrs-control takes for the module, each a field of its parameters topic. */
 const addParameters = (context: ModuleContext): void => {
@@ -665,6 +622,7 @@ const addParameters = (context: ModuleContext): void => {
       componentType: `ParametersType.${parameterKind(context.module, key, resolve(thrsControl, schema) ?? schema)}`,
       path: [...path, key],
       description: schema.description,
+      default: schema.default,
     });
     context.output.selections.parameters.push({
       path,
@@ -780,6 +738,7 @@ const renderEntry = ({
   yardTag,
   valveType,
   description,
+  default: defaultValue,
 }: DefinitionEntry): string =>
   [
     `  ${key}: {`,
@@ -787,6 +746,7 @@ const renderEntry = ({
     `    componentType: ${componentType},`,
     valveType ? `    valveType: ${valveType},` : undefined,
     description ? `    description: ${JSON.stringify(description)},` : undefined,
+    defaultValue === undefined ? undefined : `    default: ${JSON.stringify(defaultValue)},`,
     `    path: ${JSON.stringify(path)},`,
     "  },",
   ]
@@ -886,10 +846,14 @@ const main = (): void => {
   }
   write(generate(readSpec("marpower.json"), readSpec("thrs-control.json")));
   // Format like the rest of the code, so a regeneration only differs where the Specs do.
-  execSync(`pnpm eslint --fix ${DEFINITIONS_OUTPUT} ${QUERIES_OUTPUT}`, {
-    cwd: ZERO_UI,
-    stdio: "inherit",
-  });
+  const outputs = `${DEFINITIONS_OUTPUT} ${QUERIES_OUTPUT}`;
+  execSync(
+    `pnpm oxlint --fix ${outputs} && pnpm eslint --fix ${outputs} && pnpm oxfmt ${outputs}`,
+    {
+      cwd: ZERO_UI,
+      stdio: "inherit",
+    },
+  );
   console.log(
     `Wrote ${path.relative(ZERO_UI, DEFINITIONS_OUTPUT)} and ${path.relative(ZERO_UI, QUERIES_OUTPUT)}.`,
   );

@@ -1,9 +1,9 @@
 from collections.abc import Callable
 from datetime import datetime
-from typing import Annotated
+from typing import Annotated, Self
 
 from pydantic import model_validator
-from transitions import Machine, State
+from statemachine import State, StateChart
 
 from thrs.classes.control import Control
 from thrs.control.controllers import PidController
@@ -12,7 +12,7 @@ from thrs.control.state import ControlMode
 from thrs.input_output.base import Stamped, ThrsValues, component_meta
 from thrs.input_output.definitions import control, sensor
 from thrs.input_output.definitions.controllers import PidControllerValues
-from thrs.input_output.definitions.units import Celsius, Ratio, Tuning
+from thrs.input_output.definitions.units import Celsius, Dutypoint, Ratio, Tuning
 
 RECOVERY_MIX_UPPER_BOUND: Ratio = 0.2
 RECOVERY_MIX_LOWER_BOUND: Ratio = 0.05
@@ -37,12 +37,12 @@ class PvtGroupParameters(ThrsValues):
     recovery_temperature: Celsius
     warmup_mix_tuning: Tuning
     pump_tuning: Tuning
-    minimum_pump_dutypoint: Ratio
+    minimum_pump_dutypoint: Dutypoint
     recovery_activation_string_temperature: Celsius
     minimum_return_temperature: Celsius
 
     @model_validator(mode="after")
-    def check_temperature_setpoints(self):
+    def check_temperature_setpoints(self) -> Self:
         if self.recovery_temperature < self.warmup_temperature:
             raise ValueError(
                 "Recovery temperature must be greater than warmup temperature"
@@ -71,6 +71,28 @@ class PvtGroupControllerState(ControlMode):
     ]
 
 
+class _PvtGroupStateMachine(StateChart["PvtGroupControl"]):
+    """Each event takes the first of its transitions whose condition holds."""
+
+    # An error in a guard or action raises instead of becoming an unhandled event.
+    catch_errors_as_events = False
+
+    idle = State(
+        initial=True,
+        enter=["_set_mix_to_idle_position", "_disable_warmup_mix", "_deactivate_pump"],
+        exit=["_enable_warmup_mix", "_activate_pump"],
+    )
+    warmup = State(enter="_set_pump_to_minimum_dutypoint")
+    recovery = State(enter="_enable_pump_control", exit="_disable_pump_control")
+
+    check_temperatures = warmup.from_(idle, cond="_string_warm") | idle.from_(
+        warmup, recovery, cond="_low_return_temperature"
+    )
+    check_mix = recovery.from_(warmup, cond="_mix_open") | warmup.from_(
+        recovery, cond="_mix_closed"
+    )
+
+
 class PvtGroupControl(
     Control[
         PvtGroupSensorValues,
@@ -80,8 +102,6 @@ class PvtGroupControl(
         PvtGroupControllerState,
     ]
 ):
-    state: str  # Value set by Machine transitions logic
-
     def __init__(
         self,
         parameters: PvtGroupParameters,
@@ -92,72 +112,10 @@ class PvtGroupControl(
         self._time = time_fn
         self._current_values = initial_control_values
 
-        self._init_state_machine_states()
-        self._init_state_machine_transitions()
-        self._state_machine = Machine(
-            self,
-            transitions=self._transitions,
-            states=self._states,
-            initial="idle",
-        )
-        self._init_controllers()
-
-    def _init_state_machine_states(self):
-        self._states = [
-            State(
-                name="idle",
-                on_enter=[
-                    self._set_mix_to_idle_position,
-                    self._disable_warmup_mix,
-                    self._deactivate_pump,
-                ],
-                on_exit=[
-                    self._enable_warmup_mix,
-                    self._activate_pump,
-                ],
-            ),
-            State(name="warmup", on_enter=self._set_pump_to_minimum_dutypoint),
-            State(
-                name="recovery",
-                on_enter=self._enable_pump_control,
-                on_exit=self._disable_pump_control,
-            ),
-        ]
-
-    def _init_state_machine_transitions(self):
-        self._transitions = [
-            {
-                "trigger": "_check_temperatures",
-                "source": "idle",
-                "dest": "warmup",
-                "conditions": "_string_warm",
-            },
-            {
-                "trigger": "_check_temperatures",
-                "source": ["warmup", "recovery"],
-                "dest": "idle",
-                "conditions": "_low_return_temperature",
-            },
-            {
-                "trigger": "_check_mix",
-                "source": "warmup",
-                "dest": "recovery",
-                "conditions": "_mix_open",
-            },
-            {
-                "trigger": "_check_mix",
-                "source": "recovery",
-                "dest": "warmup",
-                "conditions": "_mix_closed",
-            },
-        ]
-
-    def _init_controllers(self):
-        if not hasattr(self, "_state_machine") or self._state_machine is None:
-            raise ValueError(
-                "State machine must be initialized before creating control methods"
-            )
-
+        # Starting with a mode set skips idle's enter actions: the first outputs are
+        # the initial control values.
+        self._state: str = _PvtGroupStateMachine.idle.value
+        self._state_machine = _PvtGroupStateMachine(model=self, state_field="_state")
         self._warmup_mix_controller = PidController[Ratio, Celsius](
             self._current_values.mix.setpoint.value,
             lambda: self._parameters.warmup_temperature,
@@ -179,10 +137,9 @@ class PvtGroupControl(
 
     @property
     def mode(self) -> PvtGroupControlMode:
-        mode: str = self.state
-        return PvtGroupControlMode(mode=mode)
+        return PvtGroupControlMode(mode=self._state)
 
-    def update_parameters(self, parameters: PvtGroupParameters):
+    def update_parameters(self, parameters: PvtGroupParameters) -> None:
         self._parameters = parameters
 
     def initial(self) -> tuple[PvtGroupControlValues, PvtGroupControllerState]:
@@ -191,60 +148,61 @@ class PvtGroupControl(
             PvtGroupControllerState.initial(self._time()),
         )
 
-    def _string_warm(self, sensor_values: PvtGroupSensorValues):
+    def _string_warm(self, sensor_values: PvtGroupSensorValues) -> bool:
         return (
             sensor_values.max_temperature_strings.temperature.value is not None
             and sensor_values.max_temperature_strings.temperature.value
             > self._parameters.recovery_activation_string_temperature
         )
 
-    def _low_return_temperature(self, sensor_values: PvtGroupSensorValues):
+    def _low_return_temperature(self, sensor_values: PvtGroupSensorValues) -> bool:
         return (
             sensor_values.temperature_return.temperature.value
             < self._parameters.minimum_return_temperature
         )
 
-    def _mix_open(self, sensor_values: PvtGroupSensorValues):
+    def _mix_open(self, sensor_values: PvtGroupSensorValues) -> bool:
         return self._current_values.mix.setpoint.value > RECOVERY_MIX_UPPER_BOUND
 
-    def _mix_closed(self, sensor_values: PvtGroupSensorValues):
+    def _mix_closed(self, sensor_values: PvtGroupSensorValues) -> bool:
         return self._current_values.mix.setpoint.value < RECOVERY_MIX_LOWER_BOUND
 
-    def _set_mix_to_idle_position(self, sensor_values: PvtGroupSensorValues):
+    def _set_mix_to_idle_position(self, sensor_values: PvtGroupSensorValues) -> None:
         self._current_values.mix.setpoint = Stamped(
             value=IDLE_MIX_POSITION, timestamp=self._time()
         )
 
-    def _set_pump_to_minimum_dutypoint(self, sensor_values: PvtGroupSensorValues):
+    def _set_pump_to_minimum_dutypoint(
+        self, sensor_values: PvtGroupSensorValues
+    ) -> None:
         self._current_values.pump.dutypoint = Stamped(
             value=self._parameters.minimum_pump_dutypoint, timestamp=self._time()
         )
 
-    def _enable_warmup_mix(self, sensor_values: PvtGroupSensorValues):
+    def _enable_warmup_mix(self, sensor_values: PvtGroupSensorValues) -> None:
         self._warmup_mix_controller.enable()
 
-    def _disable_warmup_mix(self, sensor_values: PvtGroupSensorValues):
+    def _disable_warmup_mix(self, sensor_values: PvtGroupSensorValues) -> None:
         self._warmup_mix_controller.disable()
 
-    def _enable_pump_control(self, sensor_values: PvtGroupSensorValues):
+    def _enable_pump_control(self, sensor_values: PvtGroupSensorValues) -> None:
         self._pump_controller.enable()
 
-    def _disable_pump_control(self, sensor_values: PvtGroupSensorValues):
+    def _disable_pump_control(self, sensor_values: PvtGroupSensorValues) -> None:
         self._pump_controller.disable()
 
-    def _activate_pump(self, sensor_values: PvtGroupSensorValues):
+    def _activate_pump(self, sensor_values: PvtGroupSensorValues) -> None:
         self._current_values.pump.on = Stamped(value=True, timestamp=self._time())
 
-    def _deactivate_pump(self, sensor_values: PvtGroupSensorValues):
+    def _deactivate_pump(self, sensor_values: PvtGroupSensorValues) -> None:
         self._current_values.pump.on = Stamped(value=False, timestamp=self._time())
 
     def control(
         self, sensor_values: PvtGroupSensorValues
     ) -> tuple[PvtGroupControlValues, PvtGroupControllerState]:
-        self._check_temperatures(sensor_values)  # pyrefly: ignore[missing-attribute]
+        self._state_machine.check_temperatures(sensor_values)
         self._control_warmup_mix(sensor_values)
-        if not self.mode.is_idle:
-            self._check_mix(sensor_values)  # pyrefly: ignore[missing-attribute]
+        self._state_machine.check_mix(sensor_values)
         self._control_pump(sensor_values)
 
         return (
@@ -255,7 +213,7 @@ class PvtGroupControl(
             ),
         )
 
-    def _control_warmup_mix(self, sensor_values: PvtGroupSensorValues):
+    def _control_warmup_mix(self, sensor_values: PvtGroupSensorValues) -> None:
         if self._warmup_mix_controller.enabled():
             self._current_values.mix.setpoint = Stamped(
                 value=self._warmup_mix_controller(
@@ -264,7 +222,7 @@ class PvtGroupControl(
                 timestamp=self._time(),
             )
 
-    def _control_pump(self, sensor_values: PvtGroupSensorValues):
+    def _control_pump(self, sensor_values: PvtGroupSensorValues) -> None:
         if self._pump_controller.enabled():
             self._current_values.pump.dutypoint = Stamped(
                 value=self._pump_controller(

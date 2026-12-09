@@ -3,8 +3,9 @@
 import asyncio
 import logging
 import re
+from collections.abc import Sequence
 from datetime import datetime
-from typing import TYPE_CHECKING, Any, Protocol, cast
+from typing import TYPE_CHECKING, Any, Protocol, cast, override
 
 from faststream._internal.broker.registrator import Registrator
 from faststream.mqtt import MQTTBroker, QoS
@@ -69,9 +70,9 @@ def _register(broker: MQTTBroker, publisher: MQTTPublisher) -> None:
 class TopicPublisher(Protocol):
     """Minimal publisher contract the bridge depends on."""
 
-    async def publish(
-        self, topic: str, payload: BaseModel, read_at: datetime
-    ) -> None: ...
+    async def publish(self, topic: str, payload: BaseModel, read_at: datetime) -> None:
+        """Publish ``payload``, read at ``read_at``, on ``topic``."""
+        ...
 
 
 class MappingPublisher:
@@ -85,9 +86,9 @@ class MappingPublisher:
 
     def __init__(
         self,
-        inner: "TopicPublisher",
+        inner: TopicPublisher,
         mapper: Any,
-    ):
+    ) -> None:
         self._inner = inner
         self._mapper = mapper
         self._mappers: dict[str, Any] | None = (
@@ -114,16 +115,16 @@ class MqttPublisher:
     def __init__(
         self,
         broker: MQTTBroker,
-        topics: list[ModbusTopic],
+        topics: Sequence[ModbusTopic[BaseModel]],
         *,
         schemas: dict[str, type[BaseModel]] | None = None,
-    ):
+    ) -> None:
         self._publishers = self.register_publishers(broker, topics, schemas)
 
     @staticmethod
     def register_publishers(
         broker: MQTTBroker,
-        topics: list[ModbusTopic],
+        topics: Sequence[ModbusTopic[BaseModel]],
         schemas: dict[str, type[BaseModel]] | None = None,
     ) -> dict[str, MQTTPublisher]:
         """Register one FastStream publisher per topic, return ``topic→publisher`` dict.
@@ -162,16 +163,17 @@ class ParametrizedPublisherSpecification(MQTTPublisherSpecification):
 
     def __init__(
         self,
-        _outer_config: "MQTTBrokerConfig",
+        _outer_config: MQTTBrokerConfig,
         specification_config: MQTTPublisherSpecificationConfig,
         wildcard_topic: str,
-    ):
+    ) -> None:
         super().__init__(
             _outer_config=_outer_config, specification_config=specification_config
         )
         self._wildcard_topic = wildcard_topic
 
-    def get_schema(self) -> "dict[str, PublisherSpec]":
+    @override
+    def get_schema(self) -> dict[str, PublisherSpec]:
         schema = super().get_schema()
         for publisher_spec in schema.values():
             if (
@@ -203,14 +205,14 @@ class ParametrizedMQTTPublisher(MQTTPublisher):
     def __init__(
         self,
         *,
-        broker_config: "MQTTBrokerConfig",
+        broker_config: MQTTBrokerConfig,
         template: str,
         parameters: dict[str, dict[str, Any]],
         qos: QoS = QoS.AT_LEAST_ONCE,
         retain: bool = False,
         description: str | None = None,
         schema: type[BaseModel] | None = None,
-    ):
+    ) -> None:
         names = re.findall(r"\{([^{}]+)\}", template)
         if set(names) != set(parameters):
             raise ValueError(
@@ -263,7 +265,7 @@ class ParametrizedMQTTPublisher(MQTTPublisher):
         retain: bool = False,
         description: str | None = None,
         schema: type[BaseModel] | None = None,
-    ) -> "ParametrizedMQTTPublisher":
+    ) -> ParametrizedMQTTPublisher:
         """Build the publisher and register it on ``broker``."""
         publisher = cls(
             broker_config=cast("MQTTBrokerConfig", broker.config),
@@ -297,6 +299,7 @@ class ParametrizedMQTTPublisher(MQTTPublisher):
                 return None
         return values
 
+    @override
     async def publish(  # pyrefly: ignore[bad-override]
         self, topic: str, payload: BaseModel, read_at: datetime
     ) -> None:
