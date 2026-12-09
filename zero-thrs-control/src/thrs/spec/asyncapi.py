@@ -78,6 +78,12 @@ class _SpecJsonSchema(GenerateJsonSchema):
     """
 
     @override
+    def generate(
+        self, schema: core_schema.CoreSchema, mode: JsonSchemaMode = "validation"
+    ) -> JsonSchemaValue:
+        return _with_json_schema_bounds(super().generate(schema, mode))
+
+    @override
     def generate_definitions(
         self,
         inputs: Sequence[tuple[JsonSchemaKeyT, JsonSchemaMode, core_schema.CoreSchema]],

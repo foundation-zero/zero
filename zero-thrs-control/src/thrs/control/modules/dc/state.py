@@ -9,8 +9,9 @@ from thrs.input_output.base import ThrsValues, component_meta
 from thrs.input_output.definitions.controllers import PidControllerValues
 from thrs.input_output.definitions.units import (
     Celsius,
-    LMin,
-    Seconds,
+    DurationSetting,
+    FlowSetting,
+    TemperatureSetting,
     Tuning,
     ValvePosition,
 )
@@ -26,7 +27,7 @@ class DcControlMode(ControlMode):
 
 class DcParameters(ThrsValues):
     maximum_supply_temperature: Annotated[
-        Celsius,
+        TemperatureSetting,
         Field(
             description="Highest water temperature sent to the converter groups. Above it, the heat dump valve sends ring water through the seawater heat exchanger.",
             ge=40,
@@ -34,7 +35,7 @@ class DcParameters(ThrsValues):
         ),
     ] = 63
     recovery_temperature: Annotated[
-        Celsius,
+        TemperatureSetting,
         Field(
             description="Water temperature the recovery mix valve holds for the DHW heat exchanger. Below the maximum supply temperature, and the warmup temperature at least 1 K below it.",
             ge=40,
@@ -42,24 +43,23 @@ class DcParameters(ThrsValues):
         ),
     ] = 60
     brightloop_flow_setpoint: Annotated[
-        LMin,
+        FlowSetting,
         Field(
             description="Water flow through each open brightloop branch. The pump runs for this flow times the number of open switch valves.",
-            ge=0,
         ),
     ] = 5
     ugrid_flow_setpoint: Annotated[
-        LMin,
+        FlowSetting,
         Field(
             description="Water flow through each open µGrid branch. The pump runs for this flow times the number of open switch valves.",
-            ge=0,
         ),
     ] = 15
     warmup_temperature: Annotated[
-        Celsius,
+        TemperatureSetting,
         Field(
             description="The temperature at which a converter group releases its water to recovery. It is the setpoint of each group's mix valve PID, on the hottest return temperature of the group's converters with flow. Below it, the valve sends more of the group's own return water back to its converters so they warm up. Once the returns run above it, the valve is fully open to the ring. Keep it at least 1 K below the recovery temperature, or the group mix and recovery mix valves fight over the same temperature.",
             ge=20,
+            le=65,
         ),
     ] = 55
     idle_mix_position: Annotated[
@@ -69,10 +69,9 @@ class DcParameters(ThrsValues):
         ),
     ] = 0.2
     converter_run_on: Annotated[
-        Seconds,
+        DurationSetting,
         Field(
             description="How long a converter keeps its flow after it stops: its switch valve stays open and the group pump keeps running.",
-            ge=0,
         ),
     ] = 60
     heat_dump_tuning: Tuning = (0.01, 0.001, 0.001)

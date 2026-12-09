@@ -62,16 +62,15 @@ def unit_for_annotation(annotation: Any) -> Any | None:
 
 
 def unit_meta(unit: Any) -> UnitMeta | None:
+    """A unit's own meta, or else that of the unit it is built on."""
     if isinstance(unit, TypeAliasType):
-        unit = unit.__value__
-    return (
-        next(
-            (meta for meta in get_args(unit) if isinstance(meta, UnitMeta)),
-            None,
-        )
-        if unit
-        else None
-    )
+        return unit_meta(unit.__value__)
+    if not unit:
+        return None
+    own = next((meta for meta in get_args(unit) if isinstance(meta, UnitMeta)), None)
+    if own is None and get_origin(unit) is Annotated:
+        return unit_meta(get_args(unit)[0])
+    return own
 
 
 def zero_for_unit(unit: Any) -> Any:
@@ -150,9 +149,13 @@ type DeltaT = Annotated[
 ]
 type LMin = Annotated[float, UnitMeta(modelica_name="l_min", quantity="flow")]
 type Hz = Annotated[float, Field(ge=-0.1), UnitMeta(modelica_name="Hz")]
+# The validator holds a ratio between 0 and 1, which the Spec cannot read from it.
+_RATIO_BOUNDS = Field(json_schema_extra={"minimum": 0, "maximum": 1})
+
 type Ratio = Annotated[
     float,
     AfterValidator(validate_ratio_within_precision),
+    _RATIO_BOUNDS,
     UnitMeta(modelica_name="ratio", quantity="ratio"),
 ]
 type OptionalRatio = Annotated[
@@ -169,11 +172,13 @@ type Dutypoint = Annotated[
 type ValvePosition = Annotated[
     float,
     AfterValidator(validate_ratio_within_precision),
+    _RATIO_BOUNDS,
     UnitMeta(modelica_name="ratio", quantity="valve_position"),
 ]
 type FlowRatio = Annotated[
     float,
     AfterValidator(validate_ratio_within_precision),
+    _RATIO_BOUNDS,
     UnitMeta(modelica_name="ratio", quantity="flow_ratio"),
 ]
 type Bar = Annotated[float, Field(ge=-1), UnitMeta(modelica_name="Bar")]
@@ -193,6 +198,14 @@ type Liter = Annotated[
     float, Field(ge=0), UnitMeta(modelica_name="Liter", quantity="volume")
 ]
 type Degree = Annotated[float, Field(ge=0, le=360), UnitMeta(modelica_name="Degree")]
+
+# The range a Parameter or setpoint of each quantity can take; a field narrows it further.
+type TemperatureSetting = Annotated[Celsius, Field(ge=0, le=100)]
+type TemperatureDifferenceSetting = Annotated[DeltaT, Field(gt=0, le=20)]
+type FlowSetting = Annotated[LMin, Field(ge=0, le=100)]
+type DurationSetting = Annotated[Seconds, Field(ge=0, le=3600)]
+type PowerSetting = Annotated[Watt, Field(ge=0, le=10_000)]
+type VolumeSetting = Annotated[Liter, Field(le=300)]
 
 
 class TankState(Enum):
