@@ -7,8 +7,8 @@ from typing import Literal, Self, cast
 
 from aiomqtt import Message
 
-from domestic_control.mqtt import PUBLISH_TIMEOUT, DropWhileDown
 from domestic_control.mqtt import Client as MqttClient
+from domestic_control.mqtt import publish
 from domestic_control.services.av import AFT_PDU, FWD_PDU, PortState, Telemetry
 
 logger = logging.getLogger(__name__)
@@ -24,7 +24,6 @@ class AvPduStub:
         self._mqtt_client = mqtt_client
         self._ports = dict.fromkeys(range(1, 11), False)
         self._pdu = pdu
-        self._drop = DropWhileDown()
 
     @property
     def pdu(self) -> str:
@@ -68,14 +67,11 @@ class AvPduStub:
     async def send_telemetry(self) -> None:
         telemetry = self._create_telemetry(self._ports)
         logger.debug(f"Sent telemetry for {self._pdu}")
-        await self._drop.publish(
-            self._mqtt_client.publish(
-                f"de/gudesystems/epc/{self._pdu}/device/telemetry",
-                telemetry.model_dump_json(),
-                qos=0,
-                timeout=PUBLISH_TIMEOUT,
-            ),
-            f"{self._pdu} telemetry",
+        await publish(
+            self._mqtt_client,
+            f"de/gudesystems/epc/{self._pdu}/device/telemetry",
+            telemetry.model_dump_json(),
+            qos=0,
         )
 
 

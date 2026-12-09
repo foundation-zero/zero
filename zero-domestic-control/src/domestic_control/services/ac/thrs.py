@@ -2,7 +2,7 @@ from typing import ClassVar
 
 from domestic_control.messages import Message
 from domestic_control.mqtt import Client as MqttClient
-from domestic_control.mqtt import DropWhileDown, send_message
+from domestic_control.mqtt import send_message
 
 
 class RoomTemperatureSetpoint(Message):
@@ -29,12 +29,9 @@ class RoomCo2Setpoint(Message):
 class Thrs:
     def __init__(self, mqtt_client: MqttClient) -> None:
         self._mqtt = mqtt_client
-        self._drop = DropWhileDown()
 
     async def _send(self, message: Message) -> None:
-        await self._drop.publish(
-            send_message(self._mqtt, message), type(message).__name__
-        )
+        await send_message(self._mqtt, message)
 
     async def set_room_temperature_setpoint(
         self, room: str, temperature: float
