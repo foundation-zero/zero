@@ -198,19 +198,16 @@ The old numbers don't depend on the range: no time filter reached the raw tables
 
 ## Caveats
 
-### Missing samples count as zero (no forward-fill)
+### A bucket without samples counts as zero (no forward-fill)
 
 A query averages the samples of each device within a time bucket. A device with samples in part of a bucket
-counts at that average for the whole bucket; a bucket without any sample counts as 0 W. Many signals are
-published only when their value changes. A steady load then publishes nothing and is counted too low, or not at
-all. Within a bucket, the average weighs each sample the same, not by how long its value held.
+counts at that average for the whole bucket; a bucket without any sample counts as 0 W. Within a bucket, the
+average weighs each sample the same, not by how long its value held. The AMCS publishes a topic only when one
+of its tags changes and `zero-power-tags` publishes at a fixed interval; both arrive often enough that hour and
+day buckets aren't left empty.
 
-The fix is to forward-fill these signals: carry the last value forward until the next sample, up to a limit
-so a source that has stopped doesn't keep its last value for ever. First we need to know which signals
-publish only on change. See ZERO-2748.
-
-The *unallocated* series make this worse: when the breakers or power tags have no data in a bucket, all of
-the 24 VDC or AC output counts as unallocated.
+The *unallocated* series take the hit when a source does go quiet: when the breakers or power tags have no
+data in a bucket, all of the 24 VDC or AC output counts as unallocated.
 
 ### Long time ranges are slow
 
@@ -289,7 +286,6 @@ Eplan which breakers feed them.
 |---|---|
 | Days start at 00:00 UTC | To discuss with the team: whether days should follow Zero's local time, and where that time zone would come from. Changing it means giving `date_bin` an origin in every day bucket |
 | Long ranges are slow | Accepted while the model changes. When it is stable, rollups filled by a scheduled `INSERT … SELECT` from the gold views are the tested option (see the plan) |
-| Signals published only on change count too low | Forward-fill them (ZERO-2748) |
 | ESI DC current offsets | Marpower is asked to check them (ZERO-2737) |
 | PMS battery power and energy jumps | Check again after the battery tests; until then no panel reads the PMS battery power |
 | Load per segment and the cable offset | Planned for the Load balance dashboard (ZERO-2736) |
