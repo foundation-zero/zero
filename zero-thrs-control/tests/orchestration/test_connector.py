@@ -33,6 +33,7 @@ from thrs.input_output.definitions.sensor import (
 from thrs.input_output.definitions.wire_context import WireContext
 from thrs.orchestration.comms import (
     PENDING_PUBLISHES_WARNING_THRESHOLD,
+    PUBLISH_HOLD_OFF_SECONDS,
     PUBLISH_TIMEOUT_SECONDS,
     ControlChannels,
     DirectMqttMapping,
@@ -742,6 +743,14 @@ class TestMergedModuleMqttMapping:
         assert set(pump_payload) == {"CC_DutyPoint", "CC_OnOff"}
 
 
+class Clock:
+    def __init__(self) -> None:
+        self.now = 0.0
+
+    def __call__(self) -> float:
+        return self.now
+
+
 def reconnecting_client(error: str) -> mock.AsyncMock:
     client = mock.AsyncMock(zero_aiomqtt.Client)
     client.connected = True
@@ -768,40 +777,40 @@ def published_flows(client: mock.AsyncMock) -> list[float]:
     ]
 
 
-def connector_log_levels(caplog: pytest.LogCaptureFixture) -> list[str]:
-    return [
-        record.levelname
-        for record in caplog.records
-        if record.name == "thrs.orchestration.comms"
-    ]
-
-
-async def test_mqtt_connector_drops_a_failed_publish_and_tries_the_next_one(
-    caplog: pytest.LogCaptureFixture,
-):
-    caplog.set_level(logging.DEBUG, logger="thrs.orchestration.comms")
-    client = reconnecting_client("Operation timed out")
-    connector = MqttConnector(client)
-    publish = command_publisher(connector)
-
-    await publish(values(1))
-    client.publish.side_effect = None
-    await publish(values(2))
-
-    # 1 failed and is not sent again; 2 goes out on the next tick
-    assert published_flows(client) == [1, 1, 2, 2]
-    assert "WARNING" in connector_log_levels(caplog)
-
-
-async def test_mqtt_connector_drops_quietly_while_the_client_is_disconnected(
+async def test_mqtt_connector_drops_publishes_while_disconnected(
     caplog: pytest.LogCaptureFixture,
 ):
     caplog.set_level(logging.INFO, logger="thrs.orchestration.comms")
     client = reconnecting_client("Not connected to the MQTT broker")
-    client.connected = False
     connector = MqttConnector(client)
+    publish = command_publisher(connector)
 
-    await command_publisher(connector)(values(1))
+    await publish(values(1))
+    client.connected = False
+    await publish(values(2))
+    client.connected = True
+    client.publish.side_effect = None
+    await publish(values(3))
 
-    # zero_aiomqtt.Client logs the outage itself
-    assert connector_log_levels(caplog) == []
+    # The failed attempt of 1, none of 2, and 3 after the reconnect: nothing is sent late
+    assert published_flows(client) == [1, 1, 3, 3]
+    assert [
+        record.levelname
+        for record in caplog.records
+        if record.name == "thrs.orchestration.comms"
+    ] == ["WARNING", "INFO"]
+
+
+async def test_mqtt_connector_holds_off_after_a_timeout_on_a_connection_it_still_has():
+    client = reconnecting_client("Operation timed out")
+    clock = Clock()
+    connector = MqttConnector(client, clock=clock)
+    publish = command_publisher(connector)
+
+    await publish(values(1))
+    clock.now += PUBLISH_HOLD_OFF_SECONDS - 1
+    await publish(values(2))
+    clock.now += 1
+    await publish(values(3))
+
+    assert published_flows(client) == [1, 1, 3, 3]
