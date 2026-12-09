@@ -68,7 +68,7 @@ its result. The base query:
    the bucket size;
 4. turns power into energy: the average power × the part of the bucket inside the time range and before now.
 
-The treemap shows each consumer sub group by its short name from `sub_group_metadata`, or its full name when it
+The treemap shows each consumer sub group by its short name from `consumer_sub_group_metadata`, or its full name when it
 has none. A sub group under 1 % of the consumption in the time range goes into *Other* of its main group: its box
 would be too small for its name. So the same sub group can have its own box over a day and be in *Other* over a
 week.
@@ -229,7 +229,7 @@ The old numbers don't depend on the range: no time filter reached the raw tables
 | DC switch signs, segment of each source, group of each segment | `zero-data/dbt/macros/load_dc_ring_metadata.sql` |
 | Fixed groups (shore, solar, thrusters, chiller, 350 VDC, shore converter losses) | `zero-data/dbt/models/gold/gld_fixed_group_power.sql` |
 | Groups of the combined series (unallocated, grid converter losses) | The dashboards' base queries |
-| Short names of the sub groups in the treemap | `zero-data/dbt/macros/load_sub_group_metadata.sql` |
+| Short names of the consumer sub groups in the treemap | `zero-data/dbt/macros/load_consumer_sub_group_metadata.sql` |
 
 ## Caveats
 
