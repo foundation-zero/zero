@@ -3,14 +3,20 @@ import logging
 import re
 from asyncio import TaskGroup
 from collections.abc import AsyncGenerator
+from concurrent.futures import Future
 from contextlib import asynccontextmanager
-from datetime import datetime
-from typing import Literal, assert_never
+from typing import Annotated, Literal, assert_never
 
 from homeassistant_api import Client as HassClient
 from homeassistant_api import Service
 from homeassistant_api import WebsocketClient as HassWsClient
-from pydantic import BaseModel
+from pydantic import (
+    BaseModel,
+    Field,
+    ValidationError,
+    ValidatorFunctionWrapHandler,
+    WrapValidator,
+)
 
 from domestic_control.config import Settings
 from domestic_control.messages import Blind, LightingGroup
@@ -222,18 +228,32 @@ class Hass:
             yield Hass(client)
 
 
+_HELPER_MIN, _HELPER_MAX = -100, 100
+_COVER_MIN, _COVER_MAX = 0, 100
+
+
+def _none_if_invalid(value: object, handler: ValidatorFunctionWrapHandler) -> object:
+    """A state that does not fit, such as "unavailable", reads as no state."""
+    try:
+        return handler(value)
+    except ValidationError:
+        return None
+
+
+_NoneIfInvalid = WrapValidator(_none_if_invalid)
+
+
+class StateChanged(BaseModel):
+    entity_id: str
+
+
 class InputNumberChangedState(BaseModel):
-    entity_id: str
-    state: float
-    last_changed: datetime
-    last_reported: datetime
-    last_updated: datetime
+    state: Annotated[float, Field(ge=_HELPER_MIN, le=_HELPER_MAX)]
 
 
-class InputNumberChanged(BaseModel):
-    entity_id: str
-    old_state: InputNumberChangedState
-    new_state: InputNumberChangedState
+class InputNumberChanged(StateChanged):
+    old_state: Annotated[InputNumberChangedState | None, _NoneIfInvalid] = None
+    new_state: Annotated[InputNumberChangedState | None, _NoneIfInvalid] = None
 
     @property
     def id(self) -> str | None:
@@ -241,25 +261,70 @@ class InputNumberChanged(BaseModel):
 
 
 class CoverChangeAttributes(BaseModel):
-    current_position: int
+    current_position: Annotated[float, Field(ge=_COVER_MIN, le=_COVER_MAX)]
 
 
 class CoverChangeState(BaseModel):
-    entity_id: str
+    state: Literal["open", "closed", "opening", "closing"]
     attributes: CoverChangeAttributes
-    last_changed: datetime
-    last_reported: datetime
-    last_updated: datetime
 
 
-class CoverChanged(BaseModel):
-    entity_id: str
-    old_state: CoverChangeState
-    new_state: CoverChangeState
+class CoverChanged(StateChanged):
+    old_state: Annotated[CoverChangeState | None, _NoneIfInvalid] = None
+    new_state: Annotated[CoverChangeState | None, _NoneIfInvalid] = None
 
     @property
     def id(self) -> str | None:
         return hass_id_to_id(self.entity_id, "blinds")
+
+
+def _group_message(change: InputNumberChanged) -> LightingGroup | None:
+    if (group_id := change.id) is None or change.new_state is None:
+        return None
+    level = helper_value_to_level(change.new_state.state)
+    if (
+        change.old_state is not None
+        and helper_value_to_level(change.old_state.state) == level
+    ):
+        return None
+    return LightingGroup(id=group_id, room_id=id_to_room_id(group_id), level=level)
+
+
+def _blind_message(change: CoverChanged) -> Blind | None:
+    if (blind_id := change.id) is None or change.new_state is None:
+        return None
+    position = change.new_state.attributes.current_position
+    if (
+        change.old_state is not None
+        and change.old_state.attributes.current_position == position
+    ):
+        return None
+    return Blind(id=blind_id, room_id=id_to_room_id(blind_id), level=position / 100)
+
+
+def message_for(event_data: object) -> LightingGroup | Blind | None:
+    """The message to publish for a Home Assistant state change, or None to skip it.
+
+    A change is published when the new state holds a value that differs from the old
+    one; a missing or unavailable old state counts as different, so a value that comes
+    back is published too.
+    """
+    try:
+        entity_id = StateChanged.model_validate(event_data).entity_id
+    except ValidationError:
+        return None
+    if entity_id.startswith("input_number."):
+        return _group_message(InputNumberChanged.model_validate(event_data))
+    if entity_id.startswith("cover."):
+        return _blind_message(CoverChanged.model_validate(event_data))
+    return None
+
+
+def _log_send_error(sent: Future[None]) -> None:
+    if sent.cancelled():
+        return
+    if (error := sent.exception()) is not None:
+        logger.error("publishing a Home Assistant change failed", exc_info=error)
 
 
 class HassControl:
@@ -271,45 +336,21 @@ class HassControl:
     def _run(self, loop: asyncio.AbstractEventLoop) -> None:
         with self._hass.listen_events("state_changed") as events:
             for event in events:
-                event_data = event.data
-                if not isinstance(event_data, dict):
+                try:
+                    message = message_for(event.data)
+                except Exception:
+                    # One event must not stop the listener, and with it all control.
+                    logger.exception(
+                        "skipping a Home Assistant change of %s",
+                        event.data.get("entity_id"),
+                    )
                     continue
-
-                entity_id = event_data.get("entity_id")
-                if not isinstance(entity_id, str):
-                    continue
-
-                if entity_id.startswith("input_number."):
-                    number_change = InputNumberChanged.model_validate(event_data)
-                    if (
-                        number_change.id in _LIGHT_GROUP_IDS
-                        and number_change.id is not None
-                        and helper_value_to_level(number_change.old_state.state)
-                        != helper_value_to_level(number_change.new_state.state)
-                    ):  # is not None check superfluous, just for type checking
-                        lighting_group_msg = LightingGroup(
-                            id=number_change.id,
-                            room_id=id_to_room_id(number_change.id),
-                            level=helper_value_to_level(number_change.new_state.state),
-                        )
-                        loop.create_task(self._data.send(lighting_group_msg))
-                elif entity_id.startswith("cover."):
-                    cover_change = CoverChanged.model_validate(event_data)
-                    if (
-                        (cover_change.id in _BLIND_IDS)
-                        and cover_change.id is not None
-                        and (
-                            cover_change.old_state.attributes.current_position
-                            != cover_change.new_state.attributes.current_position
-                        )
-                    ):
-                        blind_msg = Blind(
-                            id=cover_change.id,
-                            room_id=id_to_room_id(cover_change.id),
-                            level=cover_change.new_state.attributes.current_position
-                            / 100,
-                        )
-                        loop.create_task(self._data.send(blind_msg))
+                if message is not None:
+                    # _run is not on the loop's thread, so hand the send to the loop.
+                    sent = asyncio.run_coroutine_threadsafe(
+                        self._data.send(message), loop
+                    )
+                    sent.add_done_callback(_log_send_error)
 
     async def run(self) -> None:
         loop = asyncio.get_event_loop()

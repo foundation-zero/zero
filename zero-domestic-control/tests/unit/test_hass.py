@@ -1,14 +1,17 @@
+import asyncio
 from contextlib import AbstractContextManager, nullcontext
 from unittest.mock import Mock, call
 
 import pytest
 from pytest_mock import MockerFixture
 
-from domestic_control.messages import LightingGroup
+from domestic_control.messages import Blind, LightingGroup
 from domestic_control.services.hass import (
     Hass,
+    HassControl,
     helper_value_to_level,
     level_to_helper_value,
+    message_for,
 )
 
 
@@ -103,3 +106,120 @@ def test_validate_level(
 
     with expectation:
         hass.validate_level(level)
+
+
+def _state(
+    entity_id: str, state: str, position: float | None = None
+) -> dict[str, object]:
+    return {
+        "entity_id": entity_id,
+        "state": state,
+        "attributes": {} if position is None else {"current_position": position},
+        "last_changed": "2026-12-09T10:00:00+00:00",
+        "last_reported": "2026-12-09T10:00:00+00:00",
+        "last_updated": "2026-12-09T10:00:00+00:00",
+    }
+
+
+def _change(
+    entity_id: str, old: dict[str, object] | None, new: dict[str, object] | None
+) -> dict[str, object]:
+    return {"entity_id": entity_id, "old_state": old, "new_state": new}
+
+
+_HELPER = "input_number.owners_cabin_ambient"
+_COVER = "cover.owners_cabin_main_shear"
+
+
+_GROUP = LightingGroup(id="owners-cabin/ambient", room_id="owners-cabin", level=0.4)
+_BLIND = Blind(id="owners-cabin/main/shear", room_id="owners-cabin", level=0.6)
+
+
+@pytest.mark.parametrize(
+    ("event_data", "expected"),
+    [
+        (_change(_HELPER, _state(_HELPER, "-40.0"), _state(_HELPER, "40.0")), _GROUP),
+        (_change(_HELPER, None, _state(_HELPER, "40.0")), _GROUP),
+        (
+            _change(_HELPER, _state(_HELPER, "unavailable"), _state(_HELPER, "40.0")),
+            _GROUP,
+        ),
+        (_change(_HELPER, _state(_HELPER, "-40.0"), _state(_HELPER, "-60.0")), None),
+        (_change(_HELPER, _state(_HELPER, "40.0"), None), None),
+        (
+            _change(_HELPER, _state(_HELPER, "40.0"), _state(_HELPER, "unavailable")),
+            None,
+        ),
+        (
+            _change(_COVER, _state(_COVER, "open", 20), _state(_COVER, "open", 60)),
+            _BLIND,
+        ),
+        (
+            _change(_COVER, _state(_COVER, "unavailable"), _state(_COVER, "open", 60)),
+            _BLIND,
+        ),
+        (
+            _change(_COVER, _state(_COVER, "open", 20.0), _state(_COVER, "open", 60.0)),
+            _BLIND,
+        ),
+        (_change(_COVER, _state(_COVER, "open", 60), _state(_COVER, "open", 60)), None),
+        (
+            _change(_COVER, _state(_COVER, "open", 20), _state(_COVER, "unavailable")),
+            None,
+        ),
+        (
+            _change(
+                "input_number.zz_probe",
+                _state("input_number.zz_probe", "10.0"),
+                _state("input_number.zz_probe", "40.0"),
+            ),
+            None,
+        ),
+        (
+            _change(
+                "cover.zz_probe",
+                _state("cover.zz_probe", "open", 20),
+                _state("cover.zz_probe", "open", 60),
+            ),
+            None,
+        ),
+        (_change(_HELPER, _state(_HELPER, "10.0"), _state(_HELPER, "250")), None),
+        (_change(_HELPER, _state(_HELPER, "10.0"), _state(_HELPER, "nan")), None),
+        (_change(_HELPER, _state(_HELPER, "10.0"), _state(_HELPER, "inf")), None),
+        (
+            _change(
+                _COVER, _state(_COVER, "open", 20), _state(_COVER, "unavailable", 60)
+            ),
+            None,
+        ),
+        (_change(_COVER, _state(_COVER, "open", 20), _state(_COVER, "open", -5)), None),
+        (_change("light.owner_cabin", None, None), None),
+        ("not a dict", None),
+    ],
+)
+def test_message_for_publishes_only_a_changed_value_of_our_entities(
+    event_data: object, expected: LightingGroup | Blind | None
+):
+    assert message_for(event_data) == expected
+
+
+async def test_control_sends_on_the_loop_and_logs_a_failed_send(
+    mocker: MockerFixture, caplog: pytest.LogCaptureFixture
+):
+    events = [
+        mocker.Mock(data=_change(_HELPER, None, _state(_HELPER, "40.0"))),
+        mocker.Mock(data=_change(_HELPER, _state(_HELPER, "40.0"), None)),
+        mocker.Mock(
+            data=_change(_COVER, _state(_COVER, "open", 20), _state(_COVER, "open", 60))
+        ),
+    ]
+    hass_ws = mocker.MagicMock()
+    hass_ws.listen_events.return_value.__enter__.return_value = events
+    sink = mocker.Mock()
+    sink.send = mocker.AsyncMock(side_effect=[None, RuntimeError("broker down")])
+
+    await HassControl(hass_ws, sink).run()
+    await asyncio.sleep(0.05)
+
+    assert sink.send.call_args_list == [call(_GROUP), call(_BLIND)]
+    assert "publishing a Home Assistant change failed" in caplog.text
