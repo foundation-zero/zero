@@ -9,6 +9,14 @@ export type SchemaDefinition<T> = {
   description?: string;
 };
 
+/** The bounds thrs-control sets on a number, in its own unit, from the AsyncAPI Spec. */
+export type Bounds = {
+  minimum?: number;
+  maximum?: number;
+  exclusiveMinimum?: number;
+  exclusiveMaximum?: number;
+};
+
 // Number between 0 and 1 representing a ratio (e.g., for flow distribution)
 export type Ratio = number;
 
@@ -374,6 +382,8 @@ export const enum ValveType {
 export type ControlDefinition<T extends ControlComponentType = ControlComponentType> =
   SchemaDefinition<T> & {
     yardTag: string;
+    /** thrs-control's bounds on each field that has any, from the AsyncAPI Spec. */
+    fieldBounds?: Readonly<Record<string, Bounds>>;
   };
 
 export type PumpControlDefinition = ControlDefinition<ControlComponentType.Pump>;
@@ -636,9 +646,8 @@ export type ParameterDefinition<T extends ParametersType = ParametersType> = T e
   ? SchemaDefinition<T> & {
       /** thrs-control's value when nothing is stored, from the AsyncAPI Spec. */
       default: Readonly<ParameterDefinitionMap[T]>;
-      /** thrs-control's inclusive bounds, from the AsyncAPI Spec, in the parameter's own unit. */
-      minimum?: number;
-      maximum?: number;
+      /** thrs-control's bounds on the value, from the AsyncAPI Spec. */
+      bounds?: Bounds;
     }
   : never;
 
