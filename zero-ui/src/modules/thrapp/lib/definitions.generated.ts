@@ -63,26 +63,31 @@ export const ADSORPTION_PARAMETERS_DEFINITION = {
   adsorptionColdMinimum: {
     componentType: ParametersType.Temperature,
     default: 10,
+    minimum: -273.15,
     path: ["thrs", "controller", "adsorption", "parameters", "adsorptionColdMinimum"],
   },
   adsorptionColdTrigger: {
     componentType: ParametersType.Temperature,
     default: 17,
+    minimum: -273.15,
     path: ["thrs", "controller", "adsorption", "parameters", "adsorptionColdTrigger"],
   },
   adsorptionCoolingSetpoint: {
     componentType: ParametersType.Temperature,
     default: 17,
+    minimum: -273.15,
     path: ["thrs", "controller", "adsorption", "parameters", "adsorptionCoolingSetpoint"],
   },
   adsorptionHotMinimum: {
     componentType: ParametersType.Temperature,
     default: 50,
+    minimum: -273.15,
     path: ["thrs", "controller", "adsorption", "parameters", "adsorptionHotMinimum"],
   },
   adsorptionHotTrigger: {
     componentType: ParametersType.Temperature,
     default: 55,
+    minimum: -273.15,
     path: ["thrs", "controller", "adsorption", "parameters", "adsorptionHotTrigger"],
   },
   chillerEnabled: {
@@ -103,6 +108,7 @@ export const ADSORPTION_PARAMETERS_DEFINITION = {
   hotSupplyTemperatureSetpoint: {
     componentType: ParametersType.Temperature,
     default: 60,
+    minimum: -273.15,
     path: ["thrs", "controller", "adsorption", "parameters", "hotSupplyTemperatureSetpoint"],
   },
   recoveryTuning: {
@@ -113,6 +119,7 @@ export const ADSORPTION_PARAMETERS_DEFINITION = {
   wasteCoolingTemperatureSetpoint: {
     componentType: ParametersType.Temperature,
     default: 35,
+    minimum: -273.15,
     path: ["thrs", "controller", "adsorption", "parameters", "wasteCoolingTemperatureSetpoint"],
   },
   wasteCoolingTuning: {
@@ -123,6 +130,7 @@ export const ADSORPTION_PARAMETERS_DEFINITION = {
   wasteRecoveryTemperatureSetpoint: {
     componentType: ParametersType.Temperature,
     default: 34,
+    minimum: -273.15,
     path: ["thrs", "controller", "adsorption", "parameters", "wasteRecoveryTemperatureSetpoint"],
   },
 } as const satisfies ParameterDefinitions;
@@ -400,6 +408,8 @@ export const CONSUMERS_PARAMETERS_DEFINITION = {
   adsorptionFlowRatioSetpoint: {
     componentType: ParametersType.FlowRatio,
     default: 0.3,
+    minimum: 0,
+    maximum: 1,
     path: ["thrs", "controller", "consumers", "parameters", "adsorptionFlowRatioSetpoint"],
   },
   bypassFlowBalanceTuning: {
@@ -420,6 +430,8 @@ export const CONSUMERS_PARAMETERS_DEFINITION = {
   dhwFlowRatioSetpoint: {
     componentType: ParametersType.FlowRatio,
     default: 0.3,
+    minimum: 0,
+    maximum: 1,
     path: ["thrs", "controller", "consumers", "parameters", "dhwFlowRatioSetpoint"],
   },
 } as const satisfies ParameterDefinitions;
@@ -901,6 +913,7 @@ export const DC_PARAMETERS_DEFINITION = {
     description:
       "Water flow through each open brightloop branch. The pump runs for this flow times the number of open switch valves.",
     default: 5,
+    minimum: 0,
     path: ["thrs", "controller", "dc", "parameters", "brightloopFlowSetpoint"],
   },
   brightloopsAftMixTuning: {
@@ -928,6 +941,7 @@ export const DC_PARAMETERS_DEFINITION = {
     description:
       "How long a converter keeps its flow after it stops: its switch valve stays open and the group pump keeps running.",
     default: 60,
+    minimum: 0,
     path: ["thrs", "controller", "dc", "parameters", "converterRunOn"],
   },
   heatDumpTuning: {
@@ -947,6 +961,8 @@ export const DC_PARAMETERS_DEFINITION = {
     description:
       "Highest water temperature sent to the converter groups. Above it, the heat dump valve sends ring water through the seawater heat exchanger.",
     default: 63,
+    minimum: 40,
+    maximum: 65,
     path: ["thrs", "controller", "dc", "parameters", "maximumSupplyTemperature"],
   },
   recoveryMixTuning: {
@@ -959,6 +975,8 @@ export const DC_PARAMETERS_DEFINITION = {
     description:
       "Water temperature the recovery mix valve holds for the DHW heat exchanger. Below the maximum supply temperature, and the warmup temperature at least 1 K below it.",
     default: 60,
+    minimum: 40,
+    maximum: 65,
     path: ["thrs", "controller", "dc", "parameters", "recoveryTemperature"],
   },
   ugridFlowSetpoint: {
@@ -966,6 +984,7 @@ export const DC_PARAMETERS_DEFINITION = {
     description:
       "Water flow through each open µGrid branch. The pump runs for this flow times the number of open switch valves.",
     default: 15,
+    minimum: 0,
     path: ["thrs", "controller", "dc", "parameters", "ugridFlowSetpoint"],
   },
   ugridsMixTuning: {
@@ -983,6 +1002,7 @@ export const DC_PARAMETERS_DEFINITION = {
     description:
       "The temperature at which a converter group releases its water to recovery. It is the setpoint of each group's mix valve PID, on the hottest return temperature of the group's converters with flow. Below it, the valve sends more of the group's own return water back to its converters so they warm up. Once the returns run above it, the valve is fully open to the ring. Keep it at least 1 K below the recovery temperature, or the group mix and recovery mix valves fight over the same temperature.",
     default: 55,
+    minimum: 20,
     path: ["thrs", "controller", "dc", "parameters", "warmupTemperature"],
   },
 } as const satisfies ParameterDefinitions;
@@ -1504,6 +1524,7 @@ export const DHW_PARAMETERS_DEFINITION = {
     description:
       "Minimum heat transfer to the tank in Watt (~1 kW) below which boosting is considered stalled",
     default: 1000,
+    minimum: 0,
     path: ["thrs", "controller", "dhw", "parameters", "boostingMinimumHeat"],
   },
   boostingStallLockout: {
@@ -1511,6 +1532,7 @@ export const DHW_PARAMETERS_DEFINITION = {
     description:
       "Lockout before a boosting source boosts a tank again after it stalled on that tank",
     default: 900,
+    minimum: 0,
     path: ["thrs", "controller", "dhw", "parameters", "boostingStallLockout"],
   },
   boostingStallWindow: {
@@ -1518,6 +1540,7 @@ export const DHW_PARAMETERS_DEFINITION = {
     description:
       "How long boosting heat transfer must stay below boosting_minimum_heat before the tank counts as stalled",
     default: 120,
+    minimum: 0,
     path: ["thrs", "controller", "dhw", "parameters", "boostingStallWindow"],
   },
   boostingStartupGrace: {
@@ -1525,6 +1548,7 @@ export const DHW_PARAMETERS_DEFINITION = {
     description:
       "Grace period after boosting starts on a source or tank before the stall guard checks heat transfer, covering valve travel, pump ramp and heatpump spin-up",
     default: 180,
+    minimum: 0,
     path: ["thrs", "controller", "dhw", "parameters", "boostingStartupGrace"],
   },
   dcFlowcontrolMinimumSetpoint: {
@@ -1554,12 +1578,14 @@ export const DHW_PARAMETERS_DEFINITION = {
   fillingTemperatureSetpoint: {
     componentType: ParametersType.Temperature,
     default: 40,
+    minimum: -273.15,
     path: ["thrs", "controller", "dhw", "parameters", "fillingTemperatureSetpoint"],
   },
   fullLevelLowerBand: {
     componentType: ParametersType.Level,
     description: "Level above which a non-filling tank counts as full",
     default: 200,
+    minimum: 0,
     path: ["thrs", "controller", "dhw", "parameters", "fullLevelLowerBand"],
   },
   heatpumpBoostingEnabled: {
@@ -1575,6 +1601,7 @@ export const DHW_PARAMETERS_DEFINITION = {
   heatpumpTemperatureSetpoint: {
     componentType: ParametersType.Temperature,
     default: 65,
+    minimum: -273.15,
     path: ["thrs", "controller", "dhw", "parameters", "heatpumpTemperatureSetpoint"],
   },
   htBoostingEnabled: {
@@ -1597,27 +1624,33 @@ export const DHW_PARAMETERS_DEFINITION = {
   maximumTankLevel: {
     componentType: ParametersType.Level,
     default: 230,
+    minimum: 0,
+    maximum: 275,
     path: ["thrs", "controller", "dhw", "parameters", "maximumTankLevel"],
   },
   maximumTankTemperature: {
     componentType: ParametersType.Temperature,
     default: 60,
+    minimum: -273.15,
     path: ["thrs", "controller", "dhw", "parameters", "maximumTankTemperature"],
   },
   minimumPumpDutypoint: {
     componentType: ParametersType.Dutypoint,
     description: "Minimum output of the boosting pump controllers",
     default: 0.3,
+    minimum: 0.1,
     path: ["thrs", "controller", "dhw", "parameters", "minimumPumpDutypoint"],
   },
   minimumTankLevel: {
     componentType: ParametersType.Level,
     default: 30,
+    minimum: 0,
     path: ["thrs", "controller", "dhw", "parameters", "minimumTankLevel"],
   },
   minimumTankTemperature: {
     componentType: ParametersType.Temperature,
     default: 45,
+    minimum: -273.15,
     path: ["thrs", "controller", "dhw", "parameters", "minimumTankTemperature"],
   },
   pumpFlowTuning: {
@@ -2016,6 +2049,7 @@ export const DRIVES_PARAMETERS_DEFINITION = {
     componentType: ParametersType.Flow,
     description: "Flow through the two drives of each pod.",
     default: 30,
+    minimum: 0,
     path: ["thrs", "controller", "drives", "parameters", "propulsionDrivesFlowSetpoint"],
   },
   propulsionMaximumSupplyTemperature: {
@@ -2023,6 +2057,8 @@ export const DRIVES_PARAMETERS_DEFINITION = {
     description:
       "Highest supply temperature with only the pods on. Above it, the water is cooled with seawater. The drives need their supply below 65 °C.",
     default: 60,
+    minimum: -273.15,
+    maximum: 65,
     path: ["thrs", "controller", "drives", "parameters", "propulsionMaximumSupplyTemperature"],
   },
   propulsionRecoveryTemperature: {
@@ -2030,6 +2066,7 @@ export const DRIVES_PARAMETERS_DEFINITION = {
     description:
       "With only the pods on, the PID setpoint for the water going to the DHW exchanger. Must be below the propulsion maximum supply temperature.",
     default: 50,
+    minimum: -273.15,
     path: ["thrs", "controller", "drives", "parameters", "propulsionRecoveryTemperature"],
   },
   pumpTuning: {
@@ -2047,6 +2084,7 @@ export const DRIVES_PARAMETERS_DEFINITION = {
     description:
       "Total flow the pump aims for through the shore power converters when only shore power is active.",
     default: 20,
+    minimum: 0,
     path: ["thrs", "controller", "drives", "parameters", "shorepowerFlowSetpoint"],
   },
   shorepowerMaximumSupplyTemperature: {
@@ -2054,6 +2092,8 @@ export const DRIVES_PARAMETERS_DEFINITION = {
     description:
       "Highest supply temperature while shore power is on, also while a pod runs. Above it, the water is cooled with seawater. The shore power converters have run on a supply up to about 50 °C on board; the P&ID gives 35 °C.",
     default: 55,
+    minimum: -273.15,
+    maximum: 65,
     path: ["thrs", "controller", "drives", "parameters", "shorepowerMaximumSupplyTemperature"],
   },
   shorepowerMinimumFlow: {
@@ -2061,6 +2101,7 @@ export const DRIVES_PARAMETERS_DEFINITION = {
     description:
       "Flow below which the pump will run at minimum speed, since the converters will have closed their valves. Set it below the flow the converters draw at low load.",
     default: 1,
+    minimum: 0,
     path: ["thrs", "controller", "drives", "parameters", "shorepowerMinimumFlow"],
   },
   shorepowerRecoveryTemperature: {
@@ -2068,6 +2109,7 @@ export const DRIVES_PARAMETERS_DEFINITION = {
     description:
       "While shore power is on, the PID setpoint for the water going to the DHW exchanger. Must be below the shore power maximum supply temperature.",
     default: 40,
+    minimum: -273.15,
     path: ["thrs", "controller", "drives", "parameters", "shorepowerRecoveryTemperature"],
   },
 } as const satisfies ParameterDefinitions;
@@ -2540,12 +2582,15 @@ export const PCM_PARAMETERS_DEFINITION = {
     description:
       "Grace period after entering charging/supplying before the stall guard checks a module's charging_state",
     default: 120,
+    minimum: 0,
     path: ["thrs", "controller", "pcm", "parameters", "gracePeriod"],
   },
   minimumChargingTemperature: {
     componentType: ParametersType.Temperature,
     description: "Range for thermal charging",
     default: 65,
+    minimum: 65,
+    maximum: 80,
     path: ["thrs", "controller", "pcm", "parameters", "minimumChargingTemperature"],
   },
   module1FlowBalanceTuning: {
@@ -2587,6 +2632,7 @@ export const PCM_PARAMETERS_DEFINITION = {
     componentType: ParametersType.Duration,
     description: "Lockout before retrying a mode after all its modules stalled and were dropped",
     default: 600,
+    minimum: 0,
     path: ["thrs", "controller", "pcm", "parameters", "retryDelay"],
   },
   stallDuration: {
@@ -2594,6 +2640,7 @@ export const PCM_PARAMETERS_DEFINITION = {
     description:
       "How long a module's charging_state may fail to show it actually (dis)charging before it is dropped as stalled",
     default: 120,
+    minimum: 0,
     path: ["thrs", "controller", "pcm", "parameters", "stallDuration"],
   },
   supplyingRequested: {
@@ -2870,6 +2917,7 @@ export const PVT_PARAMETERS_DEFINITION = {
   mainAftMinimumPumpDutypoint: {
     componentType: ParametersType.Dutypoint,
     default: 0.3,
+    minimum: 0.1,
     path: ["thrs", "controller", "pvt", "parameters", "mainAftMinimumPumpDutypoint"],
   },
   mainAftMixTuning: {
@@ -2885,6 +2933,7 @@ export const PVT_PARAMETERS_DEFINITION = {
   mainFwdMinimumPumpDutypoint: {
     componentType: ParametersType.Dutypoint,
     default: 0.3,
+    minimum: 0.1,
     path: ["thrs", "controller", "pvt", "parameters", "mainFwdMinimumPumpDutypoint"],
   },
   mainFwdMixTuning: {
@@ -2900,16 +2949,20 @@ export const PVT_PARAMETERS_DEFINITION = {
   maximumSupplyTemperature: {
     componentType: ParametersType.Temperature,
     default: 80,
+    minimum: -273.15,
+    maximum: 90,
     path: ["thrs", "controller", "pvt", "parameters", "maximumSupplyTemperature"],
   },
   minimumReturnTemperature: {
     componentType: ParametersType.Temperature,
     default: 40,
+    minimum: -273.15,
     path: ["thrs", "controller", "pvt", "parameters", "minimumReturnTemperature"],
   },
   ownersMinimumPumpDutypoint: {
     componentType: ParametersType.Dutypoint,
     default: 0.4,
+    minimum: 0.1,
     path: ["thrs", "controller", "pvt", "parameters", "ownersMinimumPumpDutypoint"],
   },
   ownersMixTuning: {
@@ -2925,16 +2978,19 @@ export const PVT_PARAMETERS_DEFINITION = {
   recoveryActivationStringTemperature: {
     componentType: ParametersType.Temperature,
     default: 40,
+    minimum: -273.15,
     path: ["thrs", "controller", "pvt", "parameters", "recoveryActivationStringTemperature"],
   },
   recoveryTemperature: {
     componentType: ParametersType.Temperature,
     default: 70,
+    minimum: -273.15,
     path: ["thrs", "controller", "pvt", "parameters", "recoveryTemperature"],
   },
   warmupTemperature: {
     componentType: ParametersType.Temperature,
     default: 55,
+    minimum: -273.15,
     path: ["thrs", "controller", "pvt", "parameters", "warmupTemperature"],
   },
 } as const satisfies ParameterDefinitions;
@@ -3789,6 +3845,7 @@ export const THRUSTERS_PARAMETERS_DEFINITION = {
   coolingTemperature: {
     componentType: ParametersType.Temperature,
     default: 38,
+    minimum: -273.15,
     path: ["thrs", "controller", "thrusters", "parameters", "coolingTemperature"],
   },
   fwdFlowBalanceTuning: {
@@ -3809,6 +3866,7 @@ export const THRUSTERS_PARAMETERS_DEFINITION = {
   maximumSupplyTemperature: {
     componentType: ParametersType.Temperature,
     default: 75,
+    minimum: -273.15,
     path: ["thrs", "controller", "thrusters", "parameters", "maximumSupplyTemperature"],
   },
   pumpTuning: {
@@ -3819,6 +3877,7 @@ export const THRUSTERS_PARAMETERS_DEFINITION = {
   recoveryTemperature: {
     componentType: ParametersType.Temperature,
     default: 65,
+    minimum: -273.15,
     path: ["thrs", "controller", "thrusters", "parameters", "recoveryTemperature"],
   },
   thrustersMaximumFlow: {
@@ -3839,6 +3898,7 @@ export const THRUSTERS_PARAMETERS_DEFINITION = {
   warmupTemperature: {
     componentType: ParametersType.Temperature,
     default: 60,
+    minimum: -273.15,
     path: ["thrs", "controller", "thrusters", "parameters", "warmupTemperature"],
   },
 } as const satisfies ParameterDefinitions;

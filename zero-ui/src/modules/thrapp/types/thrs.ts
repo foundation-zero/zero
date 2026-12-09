@@ -636,6 +636,9 @@ export type ParameterDefinition<T extends ParametersType = ParametersType> = T e
   ? SchemaDefinition<T> & {
       /** thrs-control's value when nothing is stored, from the AsyncAPI Spec. */
       default: Readonly<ParameterDefinitionMap[T]>;
+      /** thrs-control's inclusive bounds, from the AsyncAPI Spec, in the parameter's own unit. */
+      minimum?: number;
+      maximum?: number;
     }
   : never;
 

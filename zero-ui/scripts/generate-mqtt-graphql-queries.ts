@@ -266,7 +266,7 @@ const valveType = (type: unknown): keyof typeof Thrs.ValveType =>
 // AsyncAPI
 // ============================================================================
 
-interface Schema {
+export interface Schema {
   $ref?: string;
   type?: string | string[];
   description?: string;
@@ -384,6 +384,9 @@ interface DefinitionEntry {
   description?: string;
   /** A parameter's default, as the Spec gives it. */
   default?: unknown;
+  /** A parameter's inclusive bounds, as the Spec gives them. */
+  minimum?: number;
+  maximum?: number;
 }
 
 interface ModuleOutput {
@@ -609,6 +612,15 @@ export const parameterKind = (module: string, key: string, schema: Schema): Para
   return kind;
 };
 
+/** The inclusive bounds of a resolved schema; thrs-control checks exclusive ones itself. */
+export const inclusiveBounds = ({
+  minimum,
+  maximum,
+}: Schema): { minimum?: number; maximum?: number } => ({
+  minimum: typeof minimum === "number" ? minimum : undefined,
+  maximum: typeof maximum === "number" ? maximum : undefined,
+});
+
 /** The parameters thrs-control takes for the module, each a field of its parameters topic. */
 const addParameters = (context: ModuleContext): void => {
   const { thrsControl } = context.sources;
@@ -619,12 +631,14 @@ const addParameters = (context: ModuleContext): void => {
     payload(thrsControl, channel)?.properties ?? {},
   )) {
     const key = graphqlName(property);
+    const resolved = resolve(thrsControl, schema) ?? schema;
     context.output.definitions.parameters.push({
       key,
-      componentType: `ParametersType.${parameterKind(context.module, key, resolve(thrsControl, schema) ?? schema)}`,
+      componentType: `ParametersType.${parameterKind(context.module, key, resolved)}`,
       path: [...path, key],
       description: schema.description,
       default: schema.default,
+      ...inclusiveBounds(resolved),
     });
     context.output.selections.parameters.push({
       path,
@@ -741,6 +755,8 @@ const renderEntry = ({
   valveType,
   description,
   default: defaultValue,
+  minimum,
+  maximum,
 }: DefinitionEntry): string =>
   [
     `  ${key}: {`,
@@ -749,6 +765,8 @@ const renderEntry = ({
     valveType ? `    valveType: ${valveType},` : undefined,
     description ? `    description: ${JSON.stringify(description)},` : undefined,
     defaultValue === undefined ? undefined : `    default: ${JSON.stringify(defaultValue)},`,
+    minimum === undefined ? undefined : `    minimum: ${minimum},`,
+    maximum === undefined ? undefined : `    maximum: ${maximum},`,
     `    path: ${JSON.stringify(path)},`,
     "  },",
   ]
