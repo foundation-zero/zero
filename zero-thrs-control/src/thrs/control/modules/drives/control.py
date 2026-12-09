@@ -18,7 +18,13 @@ from thrs.input_output.alarms import BaseAlarms
 from thrs.input_output.base import Stamped
 from thrs.input_output.definitions import sensor
 from thrs.input_output.definitions.control import Pump, Valve
-from thrs.input_output.definitions.units import Celsius, LMin, PcsMode, Ratio
+from thrs.input_output.definitions.units import (
+    MINIMUM_PUMP_DUTYPOINT,
+    Celsius,
+    LMin,
+    PcsMode,
+    Ratio,
+)
 from thrs.orchestration.module import ModuleDescription
 
 # Sailing keeps the switch valves open without cooling; if the pod turns out not to
@@ -142,7 +148,7 @@ class DrivesControl(
             setpoint=lambda: self._parameters.shorepower_flow_setpoint,
             tuning=lambda: self._parameters.pump_tuning,
             time_fn=self._time,
-            output_limits=(Pump.MINIMUM_DUTYPOINT, 1),
+            output_limits=(MINIMUM_PUMP_DUTYPOINT, 1),
         )
 
         self._pump_controller_propulsion = PidController[Ratio, LMin](
@@ -150,7 +156,7 @@ class DrivesControl(
             setpoint=0,  # Overwritten by the flow balance controller
             tuning=lambda: self._parameters.pump_tuning,
             time_fn=self._time,
-            output_limits=(Pump.MINIMUM_DUTYPOINT, 1),
+            output_limits=(MINIMUM_PUMP_DUTYPOINT, 1),
         )
 
         self._aft_flow_controller = PidController[Ratio, LMin](
@@ -321,7 +327,7 @@ class DrivesControl(
         if flow < self._parameters.shorepower_minimum_flow:
             if self._pump_controller_shorepower.enabled():
                 self._pump_controller_shorepower.disable()
-            dutypoint = Pump.MINIMUM_DUTYPOINT
+            dutypoint = MINIMUM_PUMP_DUTYPOINT
         else:
             if not self._pump_controller_shorepower.enabled():
                 self._pump_controller_shorepower.enable()

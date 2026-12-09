@@ -5,7 +5,6 @@ from pydantic import Field, model_validator
 from thrs.control.modules.dhw.io import DhwControlValues
 from thrs.control.state import ControlMode, ControlState
 from thrs.input_output.base import ThrsValues, component_meta
-from thrs.input_output.definitions.control import Pump
 from thrs.input_output.definitions.controllers import (
     PidControllerValues,
     TanksControllerValues,
@@ -106,8 +105,6 @@ class DhwParameters(ThrsValues):
         Dutypoint,
         Field(
             description="Minimum output of the boosting pump controllers",
-            ge=Pump.MINIMUM_DUTYPOINT,
-            le=1.0,
         ),
     ] = 0.3
     filling_temperature_setpoint: Celsius = 40

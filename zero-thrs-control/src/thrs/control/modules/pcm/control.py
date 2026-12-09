@@ -17,7 +17,7 @@ from thrs.control.modules.pcm.state import (
 )
 from thrs.input_output.alarms import BaseAlarms
 from thrs.input_output.base import Stamped
-from thrs.input_output.definitions.control import Pump, Valve
+from thrs.input_output.definitions.control import Valve
 from thrs.input_output.definitions.controllers import (
     PCM_HEATING_ELEMENT_POWER,
     PCM_MODULE1_FRESHWATER_PURGE_VOLUME,
@@ -26,6 +26,7 @@ from thrs.input_output.definitions.controllers import (
     PcmChargingState,
 )
 from thrs.input_output.definitions.units import (
+    MINIMUM_PUMP_DUTYPOINT,
     LMin,
     Ratio,
 )
@@ -96,7 +97,7 @@ class PcmControl(
             0,
             lambda: self._parameters.pump_tuning,
             self._time,
-            output_limits=(Pump.MINIMUM_DUTYPOINT, 1),
+            output_limits=(MINIMUM_PUMP_DUTYPOINT, 1),
         )
 
         self._module1_flow_controller = PidController[Ratio, LMin](

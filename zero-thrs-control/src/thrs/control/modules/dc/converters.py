@@ -13,6 +13,7 @@ from thrs.input_output.definitions import control, sensor
 from thrs.input_output.definitions.control import Valve
 from thrs.input_output.definitions.controllers import PidControllerValues
 from thrs.input_output.definitions.units import (
+    MINIMUM_PUMP_DUTYPOINT,
     Celsius,
     LMin,
     Ratio,
@@ -152,7 +153,7 @@ class ConvertersControl(
             setpoint=0.0,  # Overwritten in control
             tuning=lambda: self._parameters.pump_tuning,
             time_fn=self._time,
-            output_limits=(control.Pump.MINIMUM_DUTYPOINT, 1),
+            output_limits=(MINIMUM_PUMP_DUTYPOINT, 1),
         )
 
         self._warmup_mix_controller = PidController[Ratio, Celsius](

@@ -23,8 +23,8 @@ from thrs.control.modules.drives.state import (
     PropulsionDrivesControlMode,
 )
 from thrs.input_output.base import Stamped
-from thrs.input_output.definitions.control import Pump, Valve
-from thrs.input_output.definitions.units import PcsMode
+from thrs.input_output.definitions.control import Valve
+from thrs.input_output.definitions.units import MINIMUM_PUMP_DUTYPOINT, PcsMode
 
 RUNNING_PCS_MODES = [PcsMode.PROPULSION, PcsMode.MANEUVERING, PcsMode.REGENERATION]
 
@@ -164,7 +164,7 @@ def test_the_pumps_take_turns_and_only_the_running_pump_follows_the_flow_control
     )
 
     assert _pumps_on(control_values) == [False, True]
-    assert control_values.drives_pump2.dutypoint.value > Pump.MINIMUM_DUTYPOINT
+    assert control_values.drives_pump2.dutypoint.value > MINIMUM_PUMP_DUTYPOINT
 
 
 def test_shorepower_pump_idles_while_the_converters_draw_less_than_the_minimum_flow(
@@ -176,7 +176,7 @@ def test_shorepower_pump_idles_while_the_converters_draw_less_than_the_minimum_f
         stable_for=timedelta(minutes=1),
         within=timedelta(minutes=5),
     )
-    assert control_values.drives_pump1.dutypoint.value > Pump.MINIMUM_DUTYPOINT
+    assert control_values.drives_pump1.dutypoint.value > MINIMUM_PUMP_DUTYPOINT
 
     # The FMU's converters don't throttle their own flow, so their closing is set
     # on the sensor values.
@@ -186,7 +186,7 @@ def test_shorepower_pump_idles_while_the_converters_draw_less_than_the_minimum_f
     )
     idling_values, idling_state = control.control(closed)
 
-    assert idling_values.drives_pump1.dutypoint.value == Pump.MINIMUM_DUTYPOINT
+    assert idling_values.drives_pump1.dutypoint.value == MINIMUM_PUMP_DUTYPOINT
     assert idling_values.drives_pump1.on.value
     assert not idling_state.drives_pump_controller_shorepower.enabled.value
 

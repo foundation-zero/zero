@@ -5060,9 +5060,7 @@
           "MinimumPumpDutypoint": {
             "$ref": "#/components/schemas/Dutypoint",
             "default": 0.3,
-            "description": "Minimum output of the boosting pump controllers",
-            "ge": 0.1,
-            "le": 1.0
+            "description": "Minimum output of the boosting pump controllers"
           },
           "FillingTemperatureSetpoint": {
             "$ref": "#/components/schemas/thrs__input_output__definitions__units__Celsius__1",
@@ -5351,7 +5349,8 @@
         "type": "object"
       },
       "Dutypoint": {
-        "type": "number",
+        "$ref": "#/components/schemas/Ratio",
+        "ge": 0.1,
         "x-quantity": "dutypoint"
       },
       "ExchangerBoundary": {
@@ -5997,7 +5996,7 @@
       "Pump": {
         "properties": {
           "Dutypoint": {
-            "$ref": "#/components/schemas/Stamped_Ratio_",
+            "$ref": "#/components/schemas/Stamped_Dutypoint_",
             "included_in_fmu": true,
             "initial_value": 0.1
           },
@@ -6218,18 +6217,15 @@
           },
           "MainFwdMinimumPumpDutypoint": {
             "$ref": "#/components/schemas/Dutypoint",
-            "default": 0.3,
-            "ge": 0.1
+            "default": 0.3
           },
           "MainAftMinimumPumpDutypoint": {
             "$ref": "#/components/schemas/Dutypoint",
-            "default": 0.3,
-            "ge": 0.1
+            "default": 0.3
           },
           "OwnersMinimumPumpDutypoint": {
             "$ref": "#/components/schemas/Dutypoint",
-            "default": 0.4,
-            "ge": 0.1
+            "default": 0.4
           },
           "HeatDumpTuning": {
             "$ref": "#/components/schemas/Tuning",
@@ -6586,6 +6582,23 @@
           "Value"
         ],
         "title": "Stamped[DeltaT]",
+        "type": "object"
+      },
+      "Stamped_Dutypoint_": {
+        "properties": {
+          "Value": {
+            "$ref": "#/components/schemas/Dutypoint"
+          },
+          "TimeStamp": {
+            "format": "date-time",
+            "title": "Timestamp",
+            "type": "string"
+          }
+        },
+        "required": [
+          "Value"
+        ],
+        "title": "Stamped[Dutypoint]",
         "type": "object"
       },
       "Stamped_FreeCoolingMode_": {
