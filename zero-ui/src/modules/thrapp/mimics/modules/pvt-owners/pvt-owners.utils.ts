@@ -1,13 +1,13 @@
 import { SensorComponentType } from "@/modules/thrapp/types/thrs";
 import { computed, reactive } from "vue";
-import { ValvePortName } from "../../components/actuated-valve";
-import { useFlowing, useValveOpen } from "../../components/flow";
+import { useFlowing } from "../../components/flow";
 import { getField } from "../../providers";
 
 /**
  * Which strings of the owners bimini carry water, from their flows. The bimini circulates while
- * any of its strings does. It takes the colour of where its water goes: to the PCM while 1043-01
- * takes the strings' supply from it (A), otherwise only back to the strings to warm up.
+ * any of its strings does. It takes the colour of where its water goes: to the PCM while 1057-03
+ * measures it, otherwise only back to the strings to warm up. 1043-01 can be open on A while the
+ * PCM takes no water, so it doesn't decide this.
  */
 export const usePvtOwnersFlows = () => {
   const string1 = getField(SensorComponentType.Flow, "pvt", "pvtFlowOwnersString1");
@@ -27,19 +27,16 @@ export const usePvtOwnersFlows = () => {
   });
   const flowing = useFlowing([string1, string2, string3, string4, string5, string6]);
 
-  const pcmOpen = useValveOpen(
-    getField(SensorComponentType.Valve, "pvt", "pvtMixOwners"),
-    ValvePortName.A,
-  );
+  const recovers = useFlowing([getField(SensorComponentType.Flow, "pvt", "pvtFlowOwnersRecovery")]);
 
   return {
     strings,
     flowing,
     colour: computed(() =>
-      pcmOpen.value ? "stroke-flows-use-medium" : "stroke-flows-heat-medium",
+      recovers.value ? "stroke-flows-use-medium" : "stroke-flows-heat-medium",
     ),
     headerColour: computed(() =>
-      pcmOpen.value ? "fill-flows-use-arrow" : "fill-flows-heat-arrow",
+      recovers.value ? "fill-flows-use-arrow" : "fill-flows-heat-arrow",
     ),
   };
 };

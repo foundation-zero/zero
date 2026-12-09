@@ -54,11 +54,21 @@ describe("usePvtOwnersFlows", () => {
     expect(flows.headerColour.value).toBe("fill-flows-heat-arrow");
   });
 
-  it("colours the bimini as use while 1043-01 takes the supply from the PCM", () => {
-    setValve("pvtMixOwners", 0.3);
+  it("colours the bimini as use while its water goes to the PCM", () => {
+    setFlow("pvtFlowOwnersRecovery", 2);
     const flows = usePvtOwnersFlows();
 
     expect(flows.colour.value).toBe("stroke-flows-use-medium");
     expect(flows.headerColour.value).toBe("fill-flows-use-arrow");
+  });
+
+  it("keeps the bimini in heat while 1043-01 is open on A but the PCM takes no water", () => {
+    setFlow("pvtFlowOwnersString3", 0.8);
+    setFlow("pvtFlowOwnersRecovery", 0);
+    setValve("pvtMixOwners", 0.2);
+    const flows = usePvtOwnersFlows();
+
+    expect(flows.colour.value).toBe("stroke-flows-heat-medium");
+    expect(flows.headerColour.value).toBe("fill-flows-heat-arrow");
   });
 });
