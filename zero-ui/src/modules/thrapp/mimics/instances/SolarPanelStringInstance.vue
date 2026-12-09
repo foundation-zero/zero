@@ -80,7 +80,7 @@ const blur = () => {
       :grid="isLayerVisible(BiminiLayer.SolarGrid)"
       :pipes="isLayerVisible(BiminiLayer.HeatPipes)"
       :tinted="isLayerVisible(BiminiLayer.Groups)"
-      :focused-colour="focused ? colour : undefined"
+      :outline-colour="focused ? colour : undefined"
       @pointerenter="focus"
       @pointerleave="blur"
     >

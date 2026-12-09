@@ -13,8 +13,8 @@ const props = defineProps<
     pipes?: boolean;
     /** Tints the panels of the string, to show it as one group. */
     tinted?: boolean;
-    /** Outlines the string in its colour, as when it is hovered. */
-    focusedColour?: StringColour;
+    /** Outlines the string in this colour instead of neutrally, as when it is hovered. */
+    outlineColour?: StringColour;
   }
 >();
 
@@ -23,7 +23,7 @@ const LABEL_BOX = { width: 160, height: 60 };
 
 const outline = computed(() => [
   props.tinted ? "fill-border-subtle/33" : "fill-transparent",
-  props.focusedColour ? STRING_COLOUR_CLASSES[props.focusedColour].outline : "stroke-brand-dull",
+  props.outlineColour ? STRING_COLOUR_CLASSES[props.outlineColour].outline : "stroke-brand-dull",
 ]);
 </script>
 
@@ -45,14 +45,14 @@ const outline = computed(() => [
       :width="frame.width"
       :height="frame.height"
       :class="outline"
-      :stroke-width="focusedColour ? 2 : 1"
+      :stroke-width="outlineColour ? 2 : 1"
       data-slot="solar-panel-string-outline"
     />
     <path
       v-else
       :d="frame.d"
       :class="outline"
-      :stroke-width="focusedColour ? 2 : 1"
+      :stroke-width="outlineColour ? 2 : 1"
       data-slot="solar-panel-string-outline"
     />
 
