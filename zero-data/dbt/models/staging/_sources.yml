@@ -98,6 +98,21 @@ sources:
             description: "The main group of the segment's unallocated load; NULL for the cable segments."
           - name: sub_group
             description: "The sub group of the segment's unallocated load; NULL for the cable segments."
+      - name: sub_group_metadata
+        description: "The sub groups of the energy dashboards, with their short names for the treemaps."
+        columns:
+          - name: ts
+            description: "Mandatory timestamp without valid value."
+          - name: main_group
+            description: "The main group, e.g. HVAC."
+            tests:
+              - not_null
+          - name: sub_group
+            description: "The sub group, e.g. Fan coil units."
+            tests:
+              - not_null
+          - name: short_name
+            description: "The name shown in a treemap box, e.g. FCU; NULL when the full name is short enough."
       - name: marpower__device_metadata
         description: "Devices on the Marpower topic convention, one row per topic: the device's yard tag and functional name."
         database: public
