@@ -1900,7 +1900,7 @@ export type MutationRootDomesticSetBlindsArgs = {
 
 /** mutation root */
 export type MutationRootDomesticSetLightingGroupsArgs = {
-  ids?: InputMaybe<Array<Scalars["ID"]["input"]>>;
+  ids: Array<Scalars["ID"]["input"]>;
   level: Scalars["Float"]["input"];
 };
 

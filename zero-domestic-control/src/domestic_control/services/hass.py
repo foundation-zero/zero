@@ -1,7 +1,6 @@
 import asyncio
 import logging
 import re
-from asyncio import TaskGroup
 from collections.abc import AsyncGenerator, Mapping
 from concurrent.futures import Future
 from contextlib import asynccontextmanager
@@ -270,19 +269,6 @@ class Hass:
             logger.info(f"turning off {entity_id}")
             turn_off = await self._service("script", "light_turn_off")
             await turn_off.async_trigger(dim_level=entity_id)
-
-    async def set_lighting_group_all(self, level: float) -> None:
-        async with TaskGroup() as tg:
-            for lighting_group_id in _LIGHT_GROUP_IDS:
-                tg.create_task(
-                    self.set_lighting_group(
-                        LightingGroup(
-                            id=lighting_group_id,
-                            room_id=id_to_room_id(lighting_group_id),
-                            level=level,
-                        )
-                    )
-                )
 
     async def set_blind(self, blind: Blind) -> None:
         self.validate_blind_group_ids([blind.id])
