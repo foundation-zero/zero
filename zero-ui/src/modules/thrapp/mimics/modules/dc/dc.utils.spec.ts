@@ -24,6 +24,8 @@ const GROUP_FLOWS = {
   ugrid: ["dcFlowUgrid1", "dcFlowUgrid2"],
   fwd: ["dcFlowFwd1", "dcFlowFwd2"],
 };
+/** What each group returns to the ring: 1057-25 AFT, 1058-06 ugrid, 1057-26 FWD. */
+const RETURN_FLOWS = ["dcFlowAftReturn", "dcFlowUgridReturn", "dcFlowFwdReturn"];
 
 /** Positions are the share through A: the mix valves take A from the ring, B from the group. */
 const setMixes = (position: number) => {
@@ -47,8 +49,10 @@ describe("useDcFlows", () => {
     Object.values(GROUP_FLOWS)
       .flat()
       .forEach((field) => setFlow(field, 5));
+    RETURN_FLOWS.forEach((field) => setFlow(field, 10));
     setMixes(1);
     setValve("dcMixRecovery", 0);
+    setFlow("dcFlowRecovery", 0);
     setValve("dcMixExchanger", 1);
   });
 
@@ -81,6 +85,7 @@ describe("useDcFlows", () => {
 
   it("keeps a cold group's water to itself while it warms up", () => {
     setValve("dcMixAft", 0);
+    setFlow("dcFlowAftReturn", 0);
     const flows = useDcFlows();
 
     expect(flows.aft.warmsUp).toBe(true);
@@ -100,6 +105,7 @@ describe("useDcFlows", () => {
 
   it("leaves the ring still while every group warms up", () => {
     setMixes(0);
+    RETURN_FLOWS.forEach((field) => setFlow(field, 0));
     const flows = useDcFlows();
 
     expect(shownStretches(flows)).toEqual([
@@ -113,6 +119,16 @@ describe("useDcFlows", () => {
     ]);
   });
 
+  it("keeps a group's water from the ring while its return flow reads nothing", () => {
+    setFlow("dcFlowAftReturn", 0);
+    const flows = useDcFlows();
+
+    expect(flows.aft.flowing).toBe(true);
+    expect(flows.aft.toRing).toBe(false);
+    expect(flows.ugrid.toRing).toBe(true);
+    expect(flows.ringFlows.value).toBe(true);
+  });
+
   it("only shows a group while water flows through its converters", () => {
     GROUP_FLOWS.fwd.forEach((field) => setFlow(field, 0));
     const flows = useDcFlows();
@@ -122,11 +138,20 @@ describe("useDcFlows", () => {
     expect(flows.ringFlows.value).toBe(true);
   });
 
-  it("recovers the ring's heat through the DHW heat exchanger by 1046-04", () => {
+  it("recovers the ring's heat through the DHW heat exchanger while 1058-04 measures it", () => {
     setValve("dcMixRecovery", 0.7);
+    setFlow("dcFlowRecovery", 20);
     const flows = useDcFlows();
 
     expect(flows.recovers.value).toBe(true);
+    expect(flows.recirculates.value).toBe(true);
+  });
+
+  it("shows no water through the DHW heat exchanger while 1058-04 reads nothing", () => {
+    setValve("dcMixRecovery", 0.7);
+    const flows = useDcFlows();
+
+    expect(flows.recovers.value).toBe(false);
     expect(flows.recirculates.value).toBe(true);
   });
 
