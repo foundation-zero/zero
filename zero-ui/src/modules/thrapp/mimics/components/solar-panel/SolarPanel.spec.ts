@@ -1,7 +1,7 @@
 import { mount } from "@vue/test-utils";
 import { describe, expect, it } from "vitest";
 import { SolarPanelOrientation, SolarPanelSize, solarPanelPeakHeat } from ".";
-import { HeatLevel } from "../bimini-view";
+import { HeatingState } from "..";
 import SolarPanel from "./SolarPanel.vue";
 
 describe("solarPanelPeakHeat", () => {
@@ -32,7 +32,7 @@ describe("SolarPanel", () => {
   });
 
   it("shades the panel and its heat pipe by the level of the overlay", () => {
-    const wrapper = mount(SolarPanel, { props: { level: HeatLevel.High } });
+    const wrapper = mount(SolarPanel, { props: { level: HeatingState.HeatingHigh } });
 
     expect(wrapper.get("[data-slot=solar-panel-overlay]").classes()).toContain("fill-heating-high");
     expect(wrapper.get("[data-slot=solar-panel-heat-pipe] path").classes()).toContain(

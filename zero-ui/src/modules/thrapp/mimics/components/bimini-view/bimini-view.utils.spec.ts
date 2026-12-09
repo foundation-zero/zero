@@ -1,12 +1,8 @@
 import { mount } from "@vue/test-utils";
 import { beforeEach, describe, expect, it } from "vitest";
 import { h, nextTick } from "vue";
-import {
-  BIMINI_VIEW_STORAGE_KEY,
-  BiminiLayer,
-  BiminiOverlay,
-  HeatLevel,
-} from "./bimini-view.consts";
+import { HeatingState } from "..";
+import { BIMINI_VIEW_STORAGE_KEY, BiminiLayer, BiminiOverlay } from "./bimini-view.consts";
 import { StringReading } from "./bimini-view.types";
 import {
   createBiminiViewContext,
@@ -101,14 +97,14 @@ describe("useBiminiViewContext", () => {
 describe("levelOf", () => {
   it("puts a share in its third of the scale, clamped to it", () => {
     expect([-1, 0, 0.33, 0.34, 0.66, 0.67, 1, 2].map(levelOf)).toEqual([
-      HeatLevel.Low,
-      HeatLevel.Low,
-      HeatLevel.Low,
-      HeatLevel.Medium,
-      HeatLevel.Medium,
-      HeatLevel.High,
-      HeatLevel.High,
-      HeatLevel.High,
+      HeatingState.HeatingLow,
+      HeatingState.HeatingLow,
+      HeatingState.HeatingLow,
+      HeatingState.HeatingMedium,
+      HeatingState.HeatingMedium,
+      HeatingState.HeatingHigh,
+      HeatingState.HeatingHigh,
+      HeatingState.HeatingHigh,
     ]);
   });
 });
@@ -127,9 +123,9 @@ describe("overlayLevels", () => {
 
   it("scales heat to the peak heat of each string", () => {
     expect(overlayLevels(BiminiOverlay.Heat, readings)).toEqual({
-      "pvt:aft-string-1.1": HeatLevel.Low,
-      "pvt:aft-string-1.2": HeatLevel.Medium,
-      "pvt:aft-string-2.1": HeatLevel.High,
+      "pvt:aft-string-1.1": HeatingState.HeatingLow,
+      "pvt:aft-string-1.2": HeatingState.HeatingMedium,
+      "pvt:aft-string-2.1": HeatingState.HeatingHigh,
     });
   });
 
@@ -137,15 +133,15 @@ describe("overlayLevels", () => {
     const night = readings.map((reading) => ({ ...reading, heat: 0 }));
 
     expect(Object.values(overlayLevels(BiminiOverlay.Heat, night))).toEqual(
-      night.map(() => HeatLevel.Low),
+      night.map(() => HeatingState.HeatingLow),
     );
   });
 
   it("scales flow and temperature between the lowest and the highest string", () => {
     const expected = {
-      "pvt:aft-string-1.1": HeatLevel.Low,
-      "pvt:aft-string-1.2": HeatLevel.Medium,
-      "pvt:aft-string-2.1": HeatLevel.High,
+      "pvt:aft-string-1.1": HeatingState.HeatingLow,
+      "pvt:aft-string-1.2": HeatingState.HeatingMedium,
+      "pvt:aft-string-2.1": HeatingState.HeatingHigh,
     };
 
     expect(overlayLevels(BiminiOverlay.Flow, readings)).toEqual(expected);
@@ -156,7 +152,7 @@ describe("overlayLevels", () => {
     const same = readings.map((reading) => ({ ...reading, flow: 2 }));
 
     expect(Object.values(overlayLevels(BiminiOverlay.Flow, same))).toEqual(
-      same.map(() => HeatLevel.Medium),
+      same.map(() => HeatingState.HeatingMedium),
     );
   });
 });

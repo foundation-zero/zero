@@ -37,14 +37,6 @@ export const BIMINI_LAYERS = [
   BiminiLayer.HeatPipes,
 ] as const;
 
-/** Level of a panel on the heat scale of the overlay and its heat pipes. */
-export const HeatLevel = {
-  Low: "low",
-  Medium: "medium",
-  High: "high",
-} as const;
-export type HeatLevel = (typeof HeatLevel)[keyof typeof HeatLevel];
-
 /** Key in localStorage of the bimini view. */
 export const BIMINI_VIEW_STORAGE_KEY = "biminiView";
 

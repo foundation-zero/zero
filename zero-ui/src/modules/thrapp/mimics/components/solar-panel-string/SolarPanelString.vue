@@ -1,13 +1,14 @@
 <script setup lang="ts">
 import { computed } from "vue";
 import { SolarPanelStringProps } from ".";
-import { STRING_COLOUR_CLASSES, type HeatLevel, type StringColour } from "../bimini-view";
+import type { HeatingLevel } from "..";
+import { STRING_COLOUR_CLASSES, type StringColour } from "../bimini-view";
 import { SolarPanel } from "../solar-panel";
 
 const props = defineProps<
   SolarPanelStringProps & {
     /** Level of all panels of the string on the heat scale of the overlay. */
-    level?: HeatLevel;
+    level?: HeatingLevel;
     grid?: boolean;
     pipes?: boolean;
     /** Tints the panels of the string, to show it as one group. */

@@ -1,12 +1,12 @@
 import { useLocalStorage } from "@vueuse/core";
 import { maxBy, minBy } from "lodash";
 import { computed, inject, provide, ref } from "vue";
+import { HeatingState, type HeatingLevel } from "..";
 import {
   BIMINI_OVERLAYS,
   BIMINI_VIEW_STORAGE_KEY,
   BiminiLayer,
   BiminiOverlay,
-  HeatLevel,
 } from "./bimini-view.consts";
 import {
   BiminiViewContext,
@@ -61,7 +61,11 @@ export const useBiminiViewContext = (): BiminiViewContext => {
   return context;
 };
 
-const LEVELS = [HeatLevel.Low, HeatLevel.Medium, HeatLevel.High] as const;
+const LEVELS = [
+  HeatingState.HeatingLow,
+  HeatingState.HeatingMedium,
+  HeatingState.HeatingHigh,
+] as const;
 
 /** The third of a 0..1 scale a share falls in, clamped to it. */
 export const levelOf = (share: number) =>
@@ -75,7 +79,7 @@ export const levelOf = (share: number) =>
 export function overlayLevels(
   overlay: BiminiOverlay,
   readings: StringReading[],
-): Partial<Record<PvtStringField, HeatLevel>> {
+): Partial<Record<PvtStringField, HeatingLevel>> {
   if (overlay === BiminiOverlay.None) {
     return {};
   }
@@ -100,7 +104,7 @@ export function overlayLevels(
     measured.map(({ field, value }) => [
       field,
       // Strings that all read the same sit in the middle of the scale.
-      high === low ? HeatLevel.Medium : levelOf((value - low) / (high - low)),
+      high === low ? HeatingState.HeatingMedium : levelOf((value - low) / (high - low)),
     ]),
   );
 }

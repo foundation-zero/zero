@@ -2,12 +2,8 @@ import i18n from "@/i18n";
 import { mount } from "@vue/test-utils";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { h, nextTick, SetupContext } from "vue";
-import {
-  BiminiLayer,
-  BiminiOverlay,
-  createBiminiViewContext,
-  HeatLevel,
-} from "../components/bimini-view";
+import { HeatingState } from "../components";
+import { BiminiLayer, BiminiOverlay, createBiminiViewContext } from "../components/bimini-view";
 import { StringLabelSize } from "../components/string-label";
 import SolarPanelStringInstance from "./SolarPanelStringInstance.vue";
 
@@ -51,7 +47,7 @@ const mountString = async ({
     props: {
       field: "pvt:aft-string-9",
       colour: 3,
-      level: HeatLevel.Medium,
+      level: HeatingState.HeatingMedium,
       labelSize,
       frame: { x: 0, y: 0, width: 54, height: 36 },
       panels: [{ x: 0, y: 0 }],

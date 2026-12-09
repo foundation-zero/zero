@@ -4,10 +4,10 @@ import { computed } from "vue";
 import { useI18n } from "vue-i18n";
 import { MimicTooltipTrigger, TooltipComponentContext } from "../../components/tooltip";
 import { MimicComponentType } from "../../types";
+import type { HeatingLevel } from "../components";
 import {
   BiminiLayer,
   BiminiOverlay,
-  HeatLevel,
   PvtStringField,
   StringColour,
   useBiminiViewContext,
@@ -25,7 +25,7 @@ const props = withDefaults(
         field: PvtStringField;
         colour?: StringColour;
         /** Level of the string on the heat scale of the overlay of the bimini view. */
-        level?: HeatLevel;
+        level?: HeatingLevel;
         labelSize?: StringLabelSize;
       }
   >(),

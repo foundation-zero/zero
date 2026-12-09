@@ -8,7 +8,7 @@ import {
   SolarPanelProps,
   SolarPanelSize,
 } from ".";
-import { HeatLevel } from "../bimini-view";
+import { HeatingState, type HeatingLevel } from "..";
 
 const props = withDefaults(
   defineProps<SolarPanelProps & { x?: number | string; y?: number | string }>(),
@@ -25,16 +25,16 @@ const props = withDefaults(
   },
 );
 
-const OVERLAY_FILL: Record<HeatLevel, string> = {
-  [HeatLevel.Low]: "fill-heating-low",
-  [HeatLevel.Medium]: "fill-heating-medium",
-  [HeatLevel.High]: "fill-heating-high",
+const OVERLAY_FILL: Record<HeatingLevel, string> = {
+  [HeatingState.HeatingLow]: "fill-heating-low",
+  [HeatingState.HeatingMedium]: "fill-heating-medium",
+  [HeatingState.HeatingHigh]: "fill-heating-high",
 };
 
-const PIPE_STROKE: Record<HeatLevel, string> = {
-  [HeatLevel.Low]: "stroke-flows-heat-low",
-  [HeatLevel.Medium]: "stroke-flows-heat-medium",
-  [HeatLevel.High]: "stroke-flows-heat-high",
+const PIPE_STROKE: Record<HeatingLevel, string> = {
+  [HeatingState.HeatingLow]: "stroke-flows-heat-low",
+  [HeatingState.HeatingMedium]: "stroke-flows-heat-medium",
+  [HeatingState.HeatingHigh]: "stroke-flows-heat-high",
 };
 
 const dimensions = computed(() => SOLAR_PANEL_DIMENSIONS[props.size]);
@@ -98,7 +98,7 @@ const transform = computed(() =>
         <path
           :d="pipe.d"
           :transform="pipe.transform"
-          :class="PIPE_STROKE[level ?? HeatLevel.Low]"
+          :class="PIPE_STROKE[level ?? HeatingState.HeatingLow]"
           stroke-width="0.75"
           opacity="0.5"
         />

@@ -1,7 +1,8 @@
 import { mount } from "@vue/test-utils";
 import { describe, expect, it, vi } from "vitest";
 import { computed, ComputedRef } from "vue";
-import { BiminiOverlay, createBiminiViewContext, HeatLevel } from "../bimini-view";
+import { HeatingState } from "..";
+import { BiminiOverlay, createBiminiViewContext } from "../bimini-view";
 import { SolarPanelSize } from "../solar-panel";
 import { BiminiString, MimicWithMiniMapProps } from "./mini-map.types";
 import { getMiniMapLayout, toBiminiStringProps, useOverlayLevels } from "./mini-map.utils";
@@ -120,9 +121,9 @@ describe("useOverlayLevels", () => {
 
   it("puts each string on the heat scale of the overlay, from its live readings", () => {
     const expected = {
-      "pvt:aft-string-1.1": HeatLevel.Low,
-      "pvt:aft-string-1.2": HeatLevel.Medium,
-      "pvt:aft-string-2.1": HeatLevel.High,
+      "pvt:aft-string-1.1": HeatingState.HeatingLow,
+      "pvt:aft-string-1.2": HeatingState.HeatingMedium,
+      "pvt:aft-string-2.1": HeatingState.HeatingHigh,
     };
 
     expect(levelsFor(BiminiOverlay.Heat)).toEqual(expected);
