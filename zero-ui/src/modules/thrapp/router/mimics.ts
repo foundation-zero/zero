@@ -125,7 +125,7 @@ export const MIMICS: Partial<Record<MimicKey, MimicDefinition>> = {
       () => import("@/modules/thrapp/mimics/modules/drives/DrivesModule.vue"),
     ),
     query: Queries.DRIVES_MIMIC_QUERY,
-    layerFilters: BYPASS_FILTERS,
+    layerFilters: { ...BYPASS_FILTERS, [LayerFilterOption.Flows]: true },
   },
   "drives-shorepower": {
     component: defineAsyncComponent(
