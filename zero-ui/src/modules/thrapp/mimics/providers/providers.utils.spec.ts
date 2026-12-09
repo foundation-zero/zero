@@ -1,6 +1,18 @@
-import { SensorComponentType } from "@/modules/thrapp/types/thrs";
+import {
+  ControlComponentType,
+  ParametersType,
+  SensorComponentType,
+} from "@/modules/thrapp/types/thrs";
 import { describe, expect, it } from "vitest";
-import { deserializeField, getCustomField, ModuleField, serializeField } from ".";
+import {
+  deserializeField,
+  getControlFieldBounds,
+  getCustomField,
+  getField,
+  getParameterBounds,
+  ModuleField,
+  serializeField,
+} from ".";
 
 describe("field serialization", () => {
   const field: ModuleField = [SensorComponentType.Temperature, "thrusters", "tempIn", null];
@@ -20,5 +32,20 @@ describe("field serialization", () => {
 
   it.each(["", "thrusters.tempIn", "a.b.c.d"])("rejects malformed input %j", (input) => {
     expect(deserializeField(input)).toBeUndefined();
+  });
+});
+
+describe("bounds of an edited value", () => {
+  it("are a parameter's own", () => {
+    expect(
+      getParameterBounds(getField(ParametersType.Dutypoint, "dhw", "minimumPumpDutypoint")),
+    ).toEqual({ minimum: 0.1, maximum: 1 });
+  });
+
+  it("are those of the edited field of an actuator", () => {
+    const pump = getField(ControlComponentType.Pump, "dc", "dcPumpAft");
+
+    expect(getControlFieldBounds(pump, "dutypoint")).toEqual({ minimum: 0.1, maximum: 1 });
+    expect(getControlFieldBounds(pump, "on")).toBeUndefined();
   });
 });

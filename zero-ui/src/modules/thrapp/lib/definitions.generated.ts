@@ -31,30 +31,42 @@ export const ADSORPTION_CONTROL_VALUES_DEFINITION = {
   adsorptionChiller: {
     yardTag: "50001034",
     componentType: ControlComponentType.AdsorptionChiller,
+    fieldBounds: {
+      coolingSetpoint: { minimum: -273.15 },
+      availableSeawaterTemperature: { minimum: -273.15 },
+      availableHotTemperature: { minimum: -273.15 },
+      availableColdTemperature: { minimum: -273.15 },
+      coldMinimum: { minimum: -273.15 },
+      hotMinimum: { minimum: -273.15 },
+    },
     path: ["thrs", "controller", "adsorption", "controlValues", "adsorptionChiller"],
   },
   adsorptionFlowcontrolWaste: {
     yardTag: "50001062-03",
     componentType: ControlComponentType.Valve,
     valveType: ValveType.FlowControl,
+    fieldBounds: { setpoint: { minimum: 0, maximum: 1 } },
     path: ["thrs", "controller", "adsorption", "controlValues", "adsorptionFlowcontrolWaste"],
   },
   adsorptionMixHot: {
     yardTag: "50001046-02",
     componentType: ControlComponentType.Valve,
     valveType: ValveType.Mix,
+    fieldBounds: { setpoint: { minimum: 0, maximum: 1 } },
     path: ["thrs", "controller", "adsorption", "controlValues", "adsorptionMixHot"],
   },
   adsorptionMixWaste: {
     yardTag: "50001047-01",
     componentType: ControlComponentType.Valve,
     valveType: ValveType.Mix,
+    fieldBounds: { setpoint: { minimum: 0, maximum: 1 } },
     path: ["thrs", "controller", "adsorption", "controlValues", "adsorptionMixWaste"],
   },
   adsorptionSwitchDhw: {
     yardTag: "50001187-01",
     componentType: ControlComponentType.Valve,
     valveType: ValveType.Switch,
+    fieldBounds: { setpoint: { minimum: 0, maximum: 1 } },
     path: ["thrs", "controller", "adsorption", "controlValues", "adsorptionSwitchDhw"],
   },
 } as const satisfies ControlDefinitions;
@@ -63,31 +75,31 @@ export const ADSORPTION_PARAMETERS_DEFINITION = {
   adsorptionColdMinimum: {
     componentType: ParametersType.Temperature,
     default: 10,
-    minimum: -273.15,
+    bounds: { minimum: -273.15 },
     path: ["thrs", "controller", "adsorption", "parameters", "adsorptionColdMinimum"],
   },
   adsorptionColdTrigger: {
     componentType: ParametersType.Temperature,
     default: 17,
-    minimum: -273.15,
+    bounds: { minimum: -273.15 },
     path: ["thrs", "controller", "adsorption", "parameters", "adsorptionColdTrigger"],
   },
   adsorptionCoolingSetpoint: {
     componentType: ParametersType.Temperature,
     default: 17,
-    minimum: -273.15,
+    bounds: { minimum: -273.15 },
     path: ["thrs", "controller", "adsorption", "parameters", "adsorptionCoolingSetpoint"],
   },
   adsorptionHotMinimum: {
     componentType: ParametersType.Temperature,
     default: 50,
-    minimum: -273.15,
+    bounds: { minimum: -273.15 },
     path: ["thrs", "controller", "adsorption", "parameters", "adsorptionHotMinimum"],
   },
   adsorptionHotTrigger: {
     componentType: ParametersType.Temperature,
     default: 55,
-    minimum: -273.15,
+    bounds: { minimum: -273.15 },
     path: ["thrs", "controller", "adsorption", "parameters", "adsorptionHotTrigger"],
   },
   chillerEnabled: {
@@ -108,7 +120,7 @@ export const ADSORPTION_PARAMETERS_DEFINITION = {
   hotSupplyTemperatureSetpoint: {
     componentType: ParametersType.Temperature,
     default: 60,
-    minimum: -273.15,
+    bounds: { minimum: -273.15 },
     path: ["thrs", "controller", "adsorption", "parameters", "hotSupplyTemperatureSetpoint"],
   },
   recoveryTuning: {
@@ -119,7 +131,7 @@ export const ADSORPTION_PARAMETERS_DEFINITION = {
   wasteCoolingTemperatureSetpoint: {
     componentType: ParametersType.Temperature,
     default: 35,
-    minimum: -273.15,
+    bounds: { minimum: -273.15 },
     path: ["thrs", "controller", "adsorption", "parameters", "wasteCoolingTemperatureSetpoint"],
   },
   wasteCoolingTuning: {
@@ -130,7 +142,7 @@ export const ADSORPTION_PARAMETERS_DEFINITION = {
   wasteRecoveryTemperatureSetpoint: {
     componentType: ParametersType.Temperature,
     default: 34,
-    minimum: -273.15,
+    bounds: { minimum: -273.15 },
     path: ["thrs", "controller", "adsorption", "parameters", "wasteRecoveryTemperatureSetpoint"],
   },
 } as const satisfies ParameterDefinitions;
@@ -366,30 +378,35 @@ export const CONSUMERS_CONTROL_VALUES_DEFINITION = {
     yardTag: "50001061",
     componentType: ControlComponentType.Valve,
     valveType: ValveType.FlowControl,
+    fieldBounds: { setpoint: { minimum: 0, maximum: 1 } },
     path: ["thrs", "controller", "consumers", "controlValues", "consumersFlowcontrolAdsorption"],
   },
   consumersFlowcontrolBypass: {
     yardTag: "50001062-01",
     componentType: ControlComponentType.Valve,
     valveType: ValveType.FlowControl,
+    fieldBounds: { setpoint: { minimum: 0, maximum: 1 } },
     path: ["thrs", "controller", "consumers", "controlValues", "consumersFlowcontrolBypass"],
   },
   consumersFlowcontrolDhw: {
     yardTag: "50001065-01",
     componentType: ControlComponentType.Valve,
     valveType: ValveType.FlowControl,
+    fieldBounds: { setpoint: { minimum: 0, maximum: 1 } },
     path: ["thrs", "controller", "consumers", "controlValues", "consumersFlowcontrolDhw"],
   },
   consumersSwitchAdsorption: {
     yardTag: "50001066-02",
     componentType: ControlComponentType.Valve,
     valveType: ValveType.Switch,
+    fieldBounds: { setpoint: { minimum: 0, maximum: 1 } },
     path: ["thrs", "controller", "consumers", "controlValues", "consumersSwitchAdsorption"],
   },
   consumersSwitchDhw: {
     yardTag: "50001067-15",
     componentType: ControlComponentType.Valve,
     valveType: ValveType.Switch,
+    fieldBounds: { setpoint: { minimum: 0, maximum: 1 } },
     path: ["thrs", "controller", "consumers", "controlValues", "consumersSwitchDhw"],
   },
 } as const satisfies ControlDefinitions;
@@ -408,8 +425,7 @@ export const CONSUMERS_PARAMETERS_DEFINITION = {
   adsorptionFlowRatioSetpoint: {
     componentType: ParametersType.FlowRatio,
     default: 0.3,
-    minimum: 0,
-    maximum: 1,
+    bounds: { minimum: 0, maximum: 1 },
     path: ["thrs", "controller", "consumers", "parameters", "adsorptionFlowRatioSetpoint"],
   },
   bypassFlowBalanceTuning: {
@@ -430,8 +446,7 @@ export const CONSUMERS_PARAMETERS_DEFINITION = {
   dhwFlowRatioSetpoint: {
     componentType: ParametersType.FlowRatio,
     default: 0.3,
-    minimum: 0,
-    maximum: 1,
+    bounds: { minimum: 0, maximum: 1 },
     path: ["thrs", "controller", "consumers", "parameters", "dhwFlowRatioSetpoint"],
   },
 } as const satisfies ParameterDefinitions;
@@ -816,93 +831,109 @@ export const DC_CONTROL_VALUES_DEFINITION = {
     yardTag: "50001043-02",
     componentType: ControlComponentType.Valve,
     valveType: ValveType.Mix,
+    fieldBounds: { setpoint: { minimum: 0, maximum: 1 } },
     path: ["thrs", "controller", "dc", "controlValues", "dcMixAft"],
   },
   dcMixExchanger: {
     yardTag: "50001046-05",
     componentType: ControlComponentType.Valve,
     valveType: ValveType.Mix,
+    fieldBounds: { setpoint: { minimum: 0, maximum: 1 } },
     path: ["thrs", "controller", "dc", "controlValues", "dcMixExchanger"],
   },
   dcMixFwd: {
     yardTag: "50001042-03",
     componentType: ControlComponentType.Valve,
     valveType: ValveType.Mix,
+    fieldBounds: { setpoint: { minimum: 0, maximum: 1 } },
     path: ["thrs", "controller", "dc", "controlValues", "dcMixFwd"],
   },
   dcMixRecovery: {
     yardTag: "50001046-04",
     componentType: ControlComponentType.Valve,
     valveType: ValveType.Mix,
+    fieldBounds: { setpoint: { minimum: 0, maximum: 1 } },
     path: ["thrs", "controller", "dc", "controlValues", "dcMixRecovery"],
   },
   dcMixUgrid: {
     yardTag: "50001045-01",
     componentType: ControlComponentType.Valve,
     valveType: ValveType.Mix,
+    fieldBounds: { setpoint: { minimum: 0, maximum: 1 } },
     path: ["thrs", "controller", "dc", "controlValues", "dcMixUgrid"],
   },
   dcPumpAft: {
     yardTag: "50001020",
     componentType: ControlComponentType.Pump,
+    fieldBounds: { dutypoint: { minimum: 0.1, maximum: 1 } },
     path: ["thrs", "controller", "dc", "controlValues", "dcPumpAft"],
   },
   dcPumpFwd: {
     yardTag: "50001025",
     componentType: ControlComponentType.Pump,
+    fieldBounds: { dutypoint: { minimum: 0.1, maximum: 1 } },
     path: ["thrs", "controller", "dc", "controlValues", "dcPumpFwd"],
   },
   dcPumpUgrid: {
     yardTag: "50001023",
     componentType: ControlComponentType.Pump,
+    fieldBounds: { dutypoint: { minimum: 0.1, maximum: 1 } },
     path: ["thrs", "controller", "dc", "controlValues", "dcPumpUgrid"],
   },
   dcSwitchAft1: {
     yardTag: "50001068-04",
     componentType: ControlComponentType.Valve,
     valveType: ValveType.Switch,
+    fieldBounds: { setpoint: { minimum: 0, maximum: 1 } },
     path: ["thrs", "controller", "dc", "controlValues", "dcSwitchAft1"],
   },
   dcSwitchAft2: {
     yardTag: "50001068-03",
     componentType: ControlComponentType.Valve,
     valveType: ValveType.Switch,
+    fieldBounds: { setpoint: { minimum: 0, maximum: 1 } },
     path: ["thrs", "controller", "dc", "controlValues", "dcSwitchAft2"],
   },
   dcSwitchAft3: {
     yardTag: "50001068-02",
     componentType: ControlComponentType.Valve,
     valveType: ValveType.Switch,
+    fieldBounds: { setpoint: { minimum: 0, maximum: 1 } },
     path: ["thrs", "controller", "dc", "controlValues", "dcSwitchAft3"],
   },
   dcSwitchAft4: {
     yardTag: "50001068-01",
     componentType: ControlComponentType.Valve,
     valveType: ValveType.Switch,
+    fieldBounds: { setpoint: { minimum: 0, maximum: 1 } },
     path: ["thrs", "controller", "dc", "controlValues", "dcSwitchAft4"],
   },
   dcSwitchFwd1: {
     yardTag: "50001068-06",
     componentType: ControlComponentType.Valve,
     valveType: ValveType.Switch,
+    fieldBounds: { setpoint: { minimum: 0, maximum: 1 } },
     path: ["thrs", "controller", "dc", "controlValues", "dcSwitchFwd1"],
   },
   dcSwitchFwd2: {
     yardTag: "50001068-05",
     componentType: ControlComponentType.Valve,
     valveType: ValveType.Switch,
+    fieldBounds: { setpoint: { minimum: 0, maximum: 1 } },
     path: ["thrs", "controller", "dc", "controlValues", "dcSwitchFwd2"],
   },
   dcSwitchUgrid1: {
     yardTag: "50001069-03",
     componentType: ControlComponentType.Valve,
     valveType: ValveType.Switch,
+    fieldBounds: { setpoint: { minimum: 0, maximum: 1 } },
     path: ["thrs", "controller", "dc", "controlValues", "dcSwitchUgrid1"],
   },
   dcSwitchUgrid2: {
     yardTag: "50001069-02",
     componentType: ControlComponentType.Valve,
     valveType: ValveType.Switch,
+    fieldBounds: { setpoint: { minimum: 0, maximum: 1 } },
     path: ["thrs", "controller", "dc", "controlValues", "dcSwitchUgrid2"],
   },
 } as const satisfies ControlDefinitions;
@@ -913,7 +944,7 @@ export const DC_PARAMETERS_DEFINITION = {
     description:
       "Water flow through each open brightloop branch. The pump runs for this flow times the number of open switch valves.",
     default: 5,
-    minimum: 0,
+    bounds: { minimum: 0, maximum: 100 },
     path: ["thrs", "controller", "dc", "parameters", "brightloopFlowSetpoint"],
   },
   brightloopsAftMixTuning: {
@@ -941,7 +972,7 @@ export const DC_PARAMETERS_DEFINITION = {
     description:
       "How long a converter keeps its flow after it stops: its switch valve stays open and the group pump keeps running.",
     default: 60,
-    minimum: 0,
+    bounds: { minimum: 0, maximum: 3600 },
     path: ["thrs", "controller", "dc", "parameters", "converterRunOn"],
   },
   heatDumpTuning: {
@@ -954,6 +985,7 @@ export const DC_PARAMETERS_DEFINITION = {
     description:
       "Position of a group's mix valve while none of its converters runs or is in its run-on: 0 sends all of the group's water back into the group, 1 all to the ring.",
     default: 0.2,
+    bounds: { minimum: 0, maximum: 1 },
     path: ["thrs", "controller", "dc", "parameters", "idleMixPosition"],
   },
   maximumSupplyTemperature: {
@@ -961,8 +993,7 @@ export const DC_PARAMETERS_DEFINITION = {
     description:
       "Highest water temperature sent to the converter groups. Above it, the heat dump valve sends ring water through the seawater heat exchanger.",
     default: 63,
-    minimum: 40,
-    maximum: 65,
+    bounds: { minimum: 40, maximum: 65 },
     path: ["thrs", "controller", "dc", "parameters", "maximumSupplyTemperature"],
   },
   recoveryMixTuning: {
@@ -975,8 +1006,7 @@ export const DC_PARAMETERS_DEFINITION = {
     description:
       "Water temperature the recovery mix valve holds for the DHW heat exchanger. Below the maximum supply temperature, and the warmup temperature at least 1 K below it.",
     default: 60,
-    minimum: 40,
-    maximum: 65,
+    bounds: { minimum: 40, maximum: 65 },
     path: ["thrs", "controller", "dc", "parameters", "recoveryTemperature"],
   },
   ugridFlowSetpoint: {
@@ -984,7 +1014,7 @@ export const DC_PARAMETERS_DEFINITION = {
     description:
       "Water flow through each open µGrid branch. The pump runs for this flow times the number of open switch valves.",
     default: 15,
-    minimum: 0,
+    bounds: { minimum: 0, maximum: 100 },
     path: ["thrs", "controller", "dc", "parameters", "ugridFlowSetpoint"],
   },
   ugridsMixTuning: {
@@ -1002,7 +1032,7 @@ export const DC_PARAMETERS_DEFINITION = {
     description:
       "The temperature at which a converter group releases its water to recovery. It is the setpoint of each group's mix valve PID, on the hottest return temperature of the group's converters with flow. Below it, the valve sends more of the group's own return water back to its converters so they warm up. Once the returns run above it, the valve is fully open to the ring. Keep it at least 1 K below the recovery temperature, or the group mix and recovery mix valves fight over the same temperature.",
     default: 55,
-    minimum: 20,
+    bounds: { minimum: 20, maximum: 65 },
     path: ["thrs", "controller", "dc", "parameters", "warmupTemperature"],
   },
 } as const satisfies ParameterDefinitions;
@@ -1408,112 +1438,131 @@ export const DHW_CONTROL_VALUES_DEFINITION = {
     yardTag: "50001064-03",
     componentType: ControlComponentType.Valve,
     valveType: ValveType.FlowControl,
+    fieldBounds: { setpoint: { minimum: 0, maximum: 1 } },
     path: ["thrs", "controller", "dhw", "controlValues", "dhwFlowcontrolDc"],
   },
   dhwFlowcontrolDrives: {
     yardTag: "50001064-08",
     componentType: ControlComponentType.Valve,
     valveType: ValveType.FlowControl,
+    fieldBounds: { setpoint: { minimum: 0, maximum: 1 } },
     path: ["thrs", "controller", "dhw", "controlValues", "dhwFlowcontrolDrives"],
   },
   dhwHeatpump: {
     yardTag: "50001035",
     componentType: ControlComponentType.Heatpump,
+    fieldBounds: { temperatureSetpoint: { minimum: 0, maximum: 100 } },
     path: ["thrs", "controller", "dhw", "controlValues", "dhwHeatpump"],
   },
   dhwPump: {
     yardTag: "50001022",
     componentType: ControlComponentType.Pump,
+    fieldBounds: { dutypoint: { minimum: 0.1, maximum: 1 } },
     path: ["thrs", "controller", "dhw", "controlValues", "dhwPump"],
   },
   dhwSwitchHeatpump: {
     yardTag: "50001067-17",
     componentType: ControlComponentType.Valve,
     valveType: ValveType.Switch,
+    fieldBounds: { setpoint: { minimum: 0, maximum: 1 } },
     path: ["thrs", "controller", "dhw", "controlValues", "dhwSwitchHeatpump"],
   },
   dhwSwitchHighTemperature: {
     yardTag: "50001067-18",
     componentType: ControlComponentType.Valve,
     valveType: ValveType.Switch,
+    fieldBounds: { setpoint: { minimum: 0, maximum: 1 } },
     path: ["thrs", "controller", "dhw", "controlValues", "dhwSwitchHighTemperature"],
   },
   dhwSwitchLowTemperature: {
     yardTag: "50001067-16",
     componentType: ControlComponentType.Valve,
     valveType: ValveType.Switch,
+    fieldBounds: { setpoint: { minimum: 0, maximum: 1 } },
     path: ["thrs", "controller", "dhw", "controlValues", "dhwSwitchLowTemperature"],
   },
   dhwSwitchTank1BoostingReturn: {
     yardTag: "50001067-12",
     componentType: ControlComponentType.Valve,
     valveType: ValveType.Switch,
+    fieldBounds: { setpoint: { minimum: 0, maximum: 1 } },
     path: ["thrs", "controller", "dhw", "controlValues", "dhwSwitchTank1BoostingReturn"],
   },
   dhwSwitchTank1BoostingSupply: {
     yardTag: "50001067-14",
     componentType: ControlComponentType.Valve,
     valveType: ValveType.Switch,
+    fieldBounds: { setpoint: { minimum: 0, maximum: 1 } },
     path: ["thrs", "controller", "dhw", "controlValues", "dhwSwitchTank1BoostingSupply"],
   },
   dhwSwitchTank1Inlet: {
     yardTag: "50001067-11",
     componentType: ControlComponentType.Valve,
     valveType: ValveType.Switch,
+    fieldBounds: { setpoint: { minimum: 0, maximum: 1 } },
     path: ["thrs", "controller", "dhw", "controlValues", "dhwSwitchTank1Inlet"],
   },
   dhwSwitchTank1Outlet: {
     yardTag: "50001067-13",
     componentType: ControlComponentType.Valve,
     valveType: ValveType.Switch,
+    fieldBounds: { setpoint: { minimum: 0, maximum: 1 } },
     path: ["thrs", "controller", "dhw", "controlValues", "dhwSwitchTank1Outlet"],
   },
   dhwSwitchTank2BoostingReturn: {
     yardTag: "50001067-08",
     componentType: ControlComponentType.Valve,
     valveType: ValveType.Switch,
+    fieldBounds: { setpoint: { minimum: 0, maximum: 1 } },
     path: ["thrs", "controller", "dhw", "controlValues", "dhwSwitchTank2BoostingReturn"],
   },
   dhwSwitchTank2BoostingSupply: {
     yardTag: "50001067-10",
     componentType: ControlComponentType.Valve,
     valveType: ValveType.Switch,
+    fieldBounds: { setpoint: { minimum: 0, maximum: 1 } },
     path: ["thrs", "controller", "dhw", "controlValues", "dhwSwitchTank2BoostingSupply"],
   },
   dhwSwitchTank2Inlet: {
     yardTag: "50001067-07",
     componentType: ControlComponentType.Valve,
     valveType: ValveType.Switch,
+    fieldBounds: { setpoint: { minimum: 0, maximum: 1 } },
     path: ["thrs", "controller", "dhw", "controlValues", "dhwSwitchTank2Inlet"],
   },
   dhwSwitchTank2Outlet: {
     yardTag: "50001067-09",
     componentType: ControlComponentType.Valve,
     valveType: ValveType.Switch,
+    fieldBounds: { setpoint: { minimum: 0, maximum: 1 } },
     path: ["thrs", "controller", "dhw", "controlValues", "dhwSwitchTank2Outlet"],
   },
   dhwSwitchTank3BoostingReturn: {
     yardTag: "50001067-04",
     componentType: ControlComponentType.Valve,
     valveType: ValveType.Switch,
+    fieldBounds: { setpoint: { minimum: 0, maximum: 1 } },
     path: ["thrs", "controller", "dhw", "controlValues", "dhwSwitchTank3BoostingReturn"],
   },
   dhwSwitchTank3BoostingSupply: {
     yardTag: "50001067-06",
     componentType: ControlComponentType.Valve,
     valveType: ValveType.Switch,
+    fieldBounds: { setpoint: { minimum: 0, maximum: 1 } },
     path: ["thrs", "controller", "dhw", "controlValues", "dhwSwitchTank3BoostingSupply"],
   },
   dhwSwitchTank3Inlet: {
     yardTag: "50001067-03",
     componentType: ControlComponentType.Valve,
     valveType: ValveType.Switch,
+    fieldBounds: { setpoint: { minimum: 0, maximum: 1 } },
     path: ["thrs", "controller", "dhw", "controlValues", "dhwSwitchTank3Inlet"],
   },
   dhwSwitchTank3Outlet: {
     yardTag: "50001067-05",
     componentType: ControlComponentType.Valve,
     valveType: ValveType.Switch,
+    fieldBounds: { setpoint: { minimum: 0, maximum: 1 } },
     path: ["thrs", "controller", "dhw", "controlValues", "dhwSwitchTank3Outlet"],
   },
 } as const satisfies ControlDefinitions;
@@ -1524,7 +1573,7 @@ export const DHW_PARAMETERS_DEFINITION = {
     description:
       "Minimum heat transfer to the tank in Watt (~1 kW) below which boosting is considered stalled",
     default: 1000,
-    minimum: 0,
+    bounds: { minimum: 0, maximum: 10000 },
     path: ["thrs", "controller", "dhw", "parameters", "boostingMinimumHeat"],
   },
   boostingStallLockout: {
@@ -1532,7 +1581,7 @@ export const DHW_PARAMETERS_DEFINITION = {
     description:
       "Lockout before a boosting source boosts a tank again after it stalled on that tank",
     default: 900,
-    minimum: 0,
+    bounds: { minimum: 0, maximum: 3600 },
     path: ["thrs", "controller", "dhw", "parameters", "boostingStallLockout"],
   },
   boostingStallWindow: {
@@ -1540,7 +1589,7 @@ export const DHW_PARAMETERS_DEFINITION = {
     description:
       "How long boosting heat transfer must stay below boosting_minimum_heat before the tank counts as stalled",
     default: 120,
-    minimum: 0,
+    bounds: { minimum: 0, maximum: 3600 },
     path: ["thrs", "controller", "dhw", "parameters", "boostingStallWindow"],
   },
   boostingStartupGrace: {
@@ -1548,7 +1597,7 @@ export const DHW_PARAMETERS_DEFINITION = {
     description:
       "Grace period after boosting starts on a source or tank before the stall guard checks heat transfer, covering valve travel, pump ramp and heatpump spin-up",
     default: 180,
-    minimum: 0,
+    bounds: { minimum: 0, maximum: 3600 },
     path: ["thrs", "controller", "dhw", "parameters", "boostingStartupGrace"],
   },
   dcFlowcontrolMinimumSetpoint: {
@@ -1556,6 +1605,7 @@ export const DHW_PARAMETERS_DEFINITION = {
     description:
       "Minimum position of the DC flow-control valve while a tank fills, so enough water keeps flowing past the DC return temperature sensor for it to measure",
     default: 0.1,
+    bounds: { minimum: 0, maximum: 1 },
     path: ["thrs", "controller", "dhw", "parameters", "dcFlowcontrolMinimumSetpoint"],
   },
   dcFlowTuning: {
@@ -1568,6 +1618,7 @@ export const DHW_PARAMETERS_DEFINITION = {
     description:
       "Minimum position of the drives flow-control valve while a tank fills, so enough water keeps flowing past the drives return temperature sensor for it to measure",
     default: 0.1,
+    bounds: { minimum: 0, maximum: 1 },
     path: ["thrs", "controller", "dhw", "parameters", "drivesFlowcontrolMinimumSetpoint"],
   },
   drivesFlowTuning: {
@@ -1578,14 +1629,14 @@ export const DHW_PARAMETERS_DEFINITION = {
   fillingTemperatureSetpoint: {
     componentType: ParametersType.Temperature,
     default: 40,
-    minimum: -273.15,
+    bounds: { minimum: 0, maximum: 100 },
     path: ["thrs", "controller", "dhw", "parameters", "fillingTemperatureSetpoint"],
   },
   fullLevelLowerBand: {
     componentType: ParametersType.Level,
     description: "Level above which a non-filling tank counts as full",
     default: 200,
-    minimum: 0,
+    bounds: { minimum: 0, maximum: 300 },
     path: ["thrs", "controller", "dhw", "parameters", "fullLevelLowerBand"],
   },
   heatpumpBoostingEnabled: {
@@ -1596,12 +1647,13 @@ export const DHW_PARAMETERS_DEFINITION = {
   heatpumpFlowSetpoint: {
     componentType: ParametersType.Flow,
     default: 25,
+    bounds: { minimum: 0, maximum: 100 },
     path: ["thrs", "controller", "dhw", "parameters", "heatpumpFlowSetpoint"],
   },
   heatpumpTemperatureSetpoint: {
     componentType: ParametersType.Temperature,
     default: 65,
-    minimum: -273.15,
+    bounds: { minimum: 0, maximum: 100 },
     path: ["thrs", "controller", "dhw", "parameters", "heatpumpTemperatureSetpoint"],
   },
   htBoostingEnabled: {
@@ -1612,6 +1664,7 @@ export const DHW_PARAMETERS_DEFINITION = {
   htBoostingFlowSetpoint: {
     componentType: ParametersType.Flow,
     default: 10,
+    bounds: { minimum: 0, maximum: 100 },
     path: ["thrs", "controller", "dhw", "parameters", "htBoostingFlowSetpoint"],
   },
   htBoostingMinimumDelta: {
@@ -1619,38 +1672,38 @@ export const DHW_PARAMETERS_DEFINITION = {
     description:
       "Minimum delta T between the HT boosting source and the tank to start or continue HT boosting",
     default: 3,
+    bounds: { maximum: 20, exclusiveMinimum: 0 },
     path: ["thrs", "controller", "dhw", "parameters", "htBoostingMinimumDelta"],
   },
   maximumTankLevel: {
     componentType: ParametersType.Level,
     default: 230,
-    minimum: 0,
-    maximum: 275,
+    bounds: { minimum: 0, maximum: 275 },
     path: ["thrs", "controller", "dhw", "parameters", "maximumTankLevel"],
   },
   maximumTankTemperature: {
     componentType: ParametersType.Temperature,
     default: 60,
-    minimum: -273.15,
+    bounds: { minimum: 0, maximum: 100 },
     path: ["thrs", "controller", "dhw", "parameters", "maximumTankTemperature"],
   },
   minimumPumpDutypoint: {
     componentType: ParametersType.Dutypoint,
     description: "Minimum output of the boosting pump controllers",
     default: 0.3,
-    minimum: 0.1,
+    bounds: { minimum: 0.1, maximum: 1 },
     path: ["thrs", "controller", "dhw", "parameters", "minimumPumpDutypoint"],
   },
   minimumTankLevel: {
     componentType: ParametersType.Level,
     default: 30,
-    minimum: 0,
+    bounds: { minimum: 0, maximum: 300 },
     path: ["thrs", "controller", "dhw", "parameters", "minimumTankLevel"],
   },
   minimumTankTemperature: {
     componentType: ParametersType.Temperature,
     default: 45,
-    minimum: -273.15,
+    bounds: { minimum: 0, maximum: 100 },
     path: ["thrs", "controller", "dhw", "parameters", "minimumTankTemperature"],
   },
   pumpFlowTuning: {
@@ -1955,70 +2008,82 @@ export const DRIVES_CONTROL_VALUES_DEFINITION = {
     yardTag: "50001065-02",
     componentType: ControlComponentType.Valve,
     valveType: ValveType.FlowControl,
+    fieldBounds: { setpoint: { minimum: 0, maximum: 1 } },
     path: ["thrs", "controller", "drives", "controlValues", "drivesFlowcontrolPropdriveAft"],
   },
   drivesFlowcontrolPropdriveFwd: {
     yardTag: "50001065-03",
     componentType: ControlComponentType.Valve,
     valveType: ValveType.FlowControl,
+    fieldBounds: { setpoint: { minimum: 0, maximum: 1 } },
     path: ["thrs", "controller", "drives", "controlValues", "drivesFlowcontrolPropdriveFwd"],
   },
   drivesMixExchanger: {
     yardTag: "50001046-01",
     componentType: ControlComponentType.Valve,
     valveType: ValveType.Mix,
+    fieldBounds: { setpoint: { minimum: 0, maximum: 1 } },
     path: ["thrs", "controller", "drives", "controlValues", "drivesMixExchanger"],
   },
   drivesMixRecovery: {
     yardTag: "50001046-03",
     componentType: ControlComponentType.Valve,
     valveType: ValveType.Mix,
+    fieldBounds: { setpoint: { minimum: 0, maximum: 1 } },
     path: ["thrs", "controller", "drives", "controlValues", "drivesMixRecovery"],
   },
   drivesPump1: {
     yardTag: "50001028",
     componentType: ControlComponentType.Pump,
+    fieldBounds: { dutypoint: { minimum: 0.1, maximum: 1 } },
     path: ["thrs", "controller", "drives", "controlValues", "drivesPump1"],
   },
   drivesPump2: {
     yardTag: "50001029",
     componentType: ControlComponentType.Pump,
+    fieldBounds: { dutypoint: { minimum: 0.1, maximum: 1 } },
     path: ["thrs", "controller", "drives", "controlValues", "drivesPump2"],
   },
   drivesSwitchPropdriveAft1: {
     yardTag: "50001069-06",
     componentType: ControlComponentType.Valve,
     valveType: ValveType.Switch,
+    fieldBounds: { setpoint: { minimum: 0, maximum: 1 } },
     path: ["thrs", "controller", "drives", "controlValues", "drivesSwitchPropdriveAft1"],
   },
   drivesSwitchPropdriveAft2: {
     yardTag: "50001069-09",
     componentType: ControlComponentType.Valve,
     valveType: ValveType.Switch,
+    fieldBounds: { setpoint: { minimum: 0, maximum: 1 } },
     path: ["thrs", "controller", "drives", "controlValues", "drivesSwitchPropdriveAft2"],
   },
   drivesSwitchPropdriveFwd1: {
     yardTag: "50001069-07",
     componentType: ControlComponentType.Valve,
     valveType: ValveType.Switch,
+    fieldBounds: { setpoint: { minimum: 0, maximum: 1 } },
     path: ["thrs", "controller", "drives", "controlValues", "drivesSwitchPropdriveFwd1"],
   },
   drivesSwitchPropdriveFwd2: {
     yardTag: "50001069-08",
     componentType: ControlComponentType.Valve,
     valveType: ValveType.Switch,
+    fieldBounds: { setpoint: { minimum: 0, maximum: 1 } },
     path: ["thrs", "controller", "drives", "controlValues", "drivesSwitchPropdriveFwd2"],
   },
   drivesSwitchShorepowerReturn: {
     yardTag: "50001069-05",
     componentType: ControlComponentType.Valve,
     valveType: ValveType.Switch,
+    fieldBounds: { setpoint: { minimum: 0, maximum: 1 } },
     path: ["thrs", "controller", "drives", "controlValues", "drivesSwitchShorepowerReturn"],
   },
   drivesSwitchShorepowerSupply: {
     yardTag: "50001069-04",
     componentType: ControlComponentType.Valve,
     valveType: ValveType.Switch,
+    fieldBounds: { setpoint: { minimum: 0, maximum: 1 } },
     path: ["thrs", "controller", "drives", "controlValues", "drivesSwitchShorepowerSupply"],
   },
 } as const satisfies ControlDefinitions;
@@ -2033,6 +2098,7 @@ export const DRIVES_PARAMETERS_DEFINITION = {
     componentType: ParametersType.dT,
     description: "Difference between a drive's return and its supply below which cooldown stops.",
     default: 1,
+    bounds: { maximum: 20, exclusiveMinimum: 0 },
     path: ["thrs", "controller", "drives", "parameters", "cooldownTemperatureDifference"],
   },
   fwdFlowBalanceTuning: {
@@ -2049,7 +2115,7 @@ export const DRIVES_PARAMETERS_DEFINITION = {
     componentType: ParametersType.Flow,
     description: "Flow through the two drives of each pod.",
     default: 30,
-    minimum: 0,
+    bounds: { minimum: 0, maximum: 100 },
     path: ["thrs", "controller", "drives", "parameters", "propulsionDrivesFlowSetpoint"],
   },
   propulsionMaximumSupplyTemperature: {
@@ -2057,8 +2123,7 @@ export const DRIVES_PARAMETERS_DEFINITION = {
     description:
       "Highest supply temperature with only the pods on. Above it, the water is cooled with seawater. The drives need their supply below 65 °C.",
     default: 60,
-    minimum: -273.15,
-    maximum: 65,
+    bounds: { minimum: 0, maximum: 65 },
     path: ["thrs", "controller", "drives", "parameters", "propulsionMaximumSupplyTemperature"],
   },
   propulsionRecoveryTemperature: {
@@ -2066,7 +2131,7 @@ export const DRIVES_PARAMETERS_DEFINITION = {
     description:
       "With only the pods on, the PID setpoint for the water going to the DHW exchanger. Must be below the propulsion maximum supply temperature.",
     default: 50,
-    minimum: -273.15,
+    bounds: { minimum: 0, maximum: 65 },
     path: ["thrs", "controller", "drives", "parameters", "propulsionRecoveryTemperature"],
   },
   pumpTuning: {
@@ -2084,7 +2149,7 @@ export const DRIVES_PARAMETERS_DEFINITION = {
     description:
       "Total flow the pump aims for through the shore power converters when only shore power is active.",
     default: 20,
-    minimum: 0,
+    bounds: { minimum: 0, maximum: 100 },
     path: ["thrs", "controller", "drives", "parameters", "shorepowerFlowSetpoint"],
   },
   shorepowerMaximumSupplyTemperature: {
@@ -2092,8 +2157,7 @@ export const DRIVES_PARAMETERS_DEFINITION = {
     description:
       "Highest supply temperature while shore power is on, also while a pod runs. Above it, the water is cooled with seawater. The shore power converters have run on a supply up to about 50 °C on board; the P&ID gives 35 °C.",
     default: 55,
-    minimum: -273.15,
-    maximum: 65,
+    bounds: { minimum: 0, maximum: 65 },
     path: ["thrs", "controller", "drives", "parameters", "shorepowerMaximumSupplyTemperature"],
   },
   shorepowerMinimumFlow: {
@@ -2101,7 +2165,7 @@ export const DRIVES_PARAMETERS_DEFINITION = {
     description:
       "Flow below which the pump will run at minimum speed, since the converters will have closed their valves. Set it below the flow the converters draw at low load.",
     default: 1,
-    minimum: 0,
+    bounds: { minimum: 0, maximum: 100 },
     path: ["thrs", "controller", "drives", "parameters", "shorepowerMinimumFlow"],
   },
   shorepowerRecoveryTemperature: {
@@ -2109,7 +2173,7 @@ export const DRIVES_PARAMETERS_DEFINITION = {
     description:
       "While shore power is on, the PID setpoint for the water going to the DHW exchanger. Must be below the shore power maximum supply temperature.",
     default: 40,
-    minimum: -273.15,
+    bounds: { minimum: 0, maximum: 65 },
     path: ["thrs", "controller", "drives", "parameters", "shorepowerRecoveryTemperature"],
   },
 } as const satisfies ParameterDefinitions;
@@ -2514,24 +2578,28 @@ export const PCM_CONTROL_VALUES_DEFINITION = {
     yardTag: "50001064-04",
     componentType: ControlComponentType.Valve,
     valveType: ValveType.FlowControl,
+    fieldBounds: { setpoint: { minimum: 0, maximum: 1 } },
     path: ["thrs", "controller", "pcm", "controlValues", "pcmFlowcontrolModule1"],
   },
   pcmFlowcontrolModule2: {
     yardTag: "50001064-05",
     componentType: ControlComponentType.Valve,
     valveType: ValveType.FlowControl,
+    fieldBounds: { setpoint: { minimum: 0, maximum: 1 } },
     path: ["thrs", "controller", "pcm", "controlValues", "pcmFlowcontrolModule2"],
   },
   pcmFlowcontrolModule3: {
     yardTag: "50001064-06",
     componentType: ControlComponentType.Valve,
     valveType: ValveType.FlowControl,
+    fieldBounds: { setpoint: { minimum: 0, maximum: 1 } },
     path: ["thrs", "controller", "pcm", "controlValues", "pcmFlowcontrolModule3"],
   },
   pcmFlowcontrolModule4: {
     yardTag: "50001064-07",
     componentType: ControlComponentType.Valve,
     valveType: ValveType.FlowControl,
+    fieldBounds: { setpoint: { minimum: 0, maximum: 1 } },
     path: ["thrs", "controller", "pcm", "controlValues", "pcmFlowcontrolModule4"],
   },
   pcmModule1: {
@@ -2542,30 +2610,35 @@ export const PCM_CONTROL_VALUES_DEFINITION = {
   pcmPump: {
     yardTag: "50001017",
     componentType: ControlComponentType.Pump,
+    fieldBounds: { dutypoint: { minimum: 0.1, maximum: 1 } },
     path: ["thrs", "controller", "pcm", "controlValues", "pcmPump"],
   },
   pcmSwitchChargingReturn: {
     yardTag: "50001062-02",
     componentType: ControlComponentType.Valve,
     valveType: ValveType.Switch,
+    fieldBounds: { setpoint: { minimum: 0, maximum: 1 } },
     path: ["thrs", "controller", "pcm", "controlValues", "pcmSwitchChargingReturn"],
   },
   pcmSwitchChargingSupply: {
     yardTag: "50001190-01",
     componentType: ControlComponentType.Valve,
     valveType: ValveType.Switch,
+    fieldBounds: { setpoint: { minimum: 0, maximum: 1 } },
     path: ["thrs", "controller", "pcm", "controlValues", "pcmSwitchChargingSupply"],
   },
   pcmSwitchConsumers: {
     yardTag: "50001071-02",
     componentType: ControlComponentType.Valve,
     valveType: ValveType.Switch,
+    fieldBounds: { setpoint: { minimum: 0, maximum: 1 } },
     path: ["thrs", "controller", "pcm", "controlValues", "pcmSwitchConsumers"],
   },
   pcmSwitchDischarging: {
     yardTag: "50001066-01",
     componentType: ControlComponentType.Valve,
     valveType: ValveType.Switch,
+    fieldBounds: { setpoint: { minimum: 0, maximum: 1 } },
     path: ["thrs", "controller", "pcm", "controlValues", "pcmSwitchDischarging"],
   },
 } as const satisfies ControlDefinitions;
@@ -2582,15 +2655,14 @@ export const PCM_PARAMETERS_DEFINITION = {
     description:
       "Grace period after entering charging/supplying before the stall guard checks a module's charging_state",
     default: 120,
-    minimum: 0,
+    bounds: { minimum: 0 },
     path: ["thrs", "controller", "pcm", "parameters", "gracePeriod"],
   },
   minimumChargingTemperature: {
     componentType: ParametersType.Temperature,
     description: "Range for thermal charging",
     default: 65,
-    minimum: 65,
-    maximum: 80,
+    bounds: { minimum: 65, maximum: 80 },
     path: ["thrs", "controller", "pcm", "parameters", "minimumChargingTemperature"],
   },
   module1FlowBalanceTuning: {
@@ -2632,7 +2704,7 @@ export const PCM_PARAMETERS_DEFINITION = {
     componentType: ParametersType.Duration,
     description: "Lockout before retrying a mode after all its modules stalled and were dropped",
     default: 600,
-    minimum: 0,
+    bounds: { minimum: 0 },
     path: ["thrs", "controller", "pcm", "parameters", "retryDelay"],
   },
   stallDuration: {
@@ -2640,7 +2712,7 @@ export const PCM_PARAMETERS_DEFINITION = {
     description:
       "How long a module's charging_state may fail to show it actually (dis)charging before it is dropped as stalled",
     default: 120,
-    minimum: 0,
+    bounds: { minimum: 0 },
     path: ["thrs", "controller", "pcm", "parameters", "stallDuration"],
   },
   supplyingRequested: {
@@ -2853,57 +2925,67 @@ export const PVT_CONTROL_VALUES_DEFINITION = {
     yardTag: "50001047-02",
     componentType: ControlComponentType.Valve,
     valveType: ValveType.Mix,
+    fieldBounds: { setpoint: { minimum: 0, maximum: 1 } },
     path: ["thrs", "controller", "pvt", "controlValues", "pvtMixExchanger"],
   },
   pvtMixMainAft: {
     yardTag: "50001044-02",
     componentType: ControlComponentType.Valve,
     valveType: ValveType.Mix,
+    fieldBounds: { setpoint: { minimum: 0, maximum: 1 } },
     path: ["thrs", "controller", "pvt", "controlValues", "pvtMixMainAft"],
   },
   pvtMixMainFwd: {
     yardTag: "50001044-01",
     componentType: ControlComponentType.Valve,
     valveType: ValveType.Mix,
+    fieldBounds: { setpoint: { minimum: 0, maximum: 1 } },
     path: ["thrs", "controller", "pvt", "controlValues", "pvtMixMainFwd"],
   },
   pvtMixOwners: {
     yardTag: "50001043-01",
     componentType: ControlComponentType.Valve,
     valveType: ValveType.Mix,
+    fieldBounds: { setpoint: { minimum: 0, maximum: 1 } },
     path: ["thrs", "controller", "pvt", "controlValues", "pvtMixOwners"],
   },
   pvtPumpMainAft: {
     yardTag: "50001019",
     componentType: ControlComponentType.Pump,
+    fieldBounds: { dutypoint: { minimum: 0.1, maximum: 1 } },
     path: ["thrs", "controller", "pvt", "controlValues", "pvtPumpMainAft"],
   },
   pvtPumpMainFwd: {
     yardTag: "50001018",
     componentType: ControlComponentType.Pump,
+    fieldBounds: { dutypoint: { minimum: 0.1, maximum: 1 } },
     path: ["thrs", "controller", "pvt", "controlValues", "pvtPumpMainFwd"],
   },
   pvtPumpOwners: {
     yardTag: "50001021",
     componentType: ControlComponentType.Pump,
+    fieldBounds: { dutypoint: { minimum: 0.1, maximum: 1 } },
     path: ["thrs", "controller", "pvt", "controlValues", "pvtPumpOwners"],
   },
   pvtSwitchMainAft: {
     yardTag: "50001067-02",
     componentType: ControlComponentType.Valve,
     valveType: ValveType.Switch,
+    fieldBounds: { setpoint: { minimum: 0, maximum: 1 } },
     path: ["thrs", "controller", "pvt", "controlValues", "pvtSwitchMainAft"],
   },
   pvtSwitchMainFwd: {
     yardTag: "50001067-01",
     componentType: ControlComponentType.Valve,
     valveType: ValveType.Switch,
+    fieldBounds: { setpoint: { minimum: 0, maximum: 1 } },
     path: ["thrs", "controller", "pvt", "controlValues", "pvtSwitchMainFwd"],
   },
   pvtSwitchOwners: {
     yardTag: "50001069-01",
     componentType: ControlComponentType.Valve,
     valveType: ValveType.Switch,
+    fieldBounds: { setpoint: { minimum: 0, maximum: 1 } },
     path: ["thrs", "controller", "pvt", "controlValues", "pvtSwitchOwners"],
   },
 } as const satisfies ControlDefinitions;
@@ -2917,7 +2999,7 @@ export const PVT_PARAMETERS_DEFINITION = {
   mainAftMinimumPumpDutypoint: {
     componentType: ParametersType.Dutypoint,
     default: 0.3,
-    minimum: 0.1,
+    bounds: { minimum: 0.1, maximum: 1 },
     path: ["thrs", "controller", "pvt", "parameters", "mainAftMinimumPumpDutypoint"],
   },
   mainAftMixTuning: {
@@ -2933,7 +3015,7 @@ export const PVT_PARAMETERS_DEFINITION = {
   mainFwdMinimumPumpDutypoint: {
     componentType: ParametersType.Dutypoint,
     default: 0.3,
-    minimum: 0.1,
+    bounds: { minimum: 0.1, maximum: 1 },
     path: ["thrs", "controller", "pvt", "parameters", "mainFwdMinimumPumpDutypoint"],
   },
   mainFwdMixTuning: {
@@ -2949,20 +3031,19 @@ export const PVT_PARAMETERS_DEFINITION = {
   maximumSupplyTemperature: {
     componentType: ParametersType.Temperature,
     default: 80,
-    minimum: -273.15,
-    maximum: 90,
+    bounds: { minimum: -273.15, maximum: 90 },
     path: ["thrs", "controller", "pvt", "parameters", "maximumSupplyTemperature"],
   },
   minimumReturnTemperature: {
     componentType: ParametersType.Temperature,
     default: 40,
-    minimum: -273.15,
+    bounds: { minimum: -273.15 },
     path: ["thrs", "controller", "pvt", "parameters", "minimumReturnTemperature"],
   },
   ownersMinimumPumpDutypoint: {
     componentType: ParametersType.Dutypoint,
     default: 0.4,
-    minimum: 0.1,
+    bounds: { minimum: 0.1, maximum: 1 },
     path: ["thrs", "controller", "pvt", "parameters", "ownersMinimumPumpDutypoint"],
   },
   ownersMixTuning: {
@@ -2978,19 +3059,19 @@ export const PVT_PARAMETERS_DEFINITION = {
   recoveryActivationStringTemperature: {
     componentType: ParametersType.Temperature,
     default: 40,
-    minimum: -273.15,
+    bounds: { minimum: -273.15 },
     path: ["thrs", "controller", "pvt", "parameters", "recoveryActivationStringTemperature"],
   },
   recoveryTemperature: {
     componentType: ParametersType.Temperature,
     default: 70,
-    minimum: -273.15,
+    bounds: { minimum: -273.15 },
     path: ["thrs", "controller", "pvt", "parameters", "recoveryTemperature"],
   },
   warmupTemperature: {
     componentType: ParametersType.Temperature,
     default: 55,
-    minimum: -273.15,
+    bounds: { minimum: -273.15 },
     path: ["thrs", "controller", "pvt", "parameters", "warmupTemperature"],
   },
 } as const satisfies ParameterDefinitions;
@@ -3776,52 +3857,61 @@ export const THRUSTERS_CONTROL_VALUES_DEFINITION = {
     yardTag: "50001215",
     componentType: ControlComponentType.Valve,
     valveType: ValveType.FlowControl,
+    fieldBounds: { setpoint: { minimum: 0, maximum: 1 } },
     path: ["thrs", "controller", "thrusters", "controlValues", "thrustersFlowcontrolAft"],
   },
   thrustersFlowcontrolFwd: {
     yardTag: "50001064-02",
     componentType: ControlComponentType.Valve,
     valveType: ValveType.FlowControl,
+    fieldBounds: { setpoint: { minimum: 0, maximum: 1 } },
     path: ["thrs", "controller", "thrusters", "controlValues", "thrustersFlowcontrolFwd"],
   },
   thrustersMixExchanger: {
     yardTag: "50001214-01",
     componentType: ControlComponentType.Valve,
     valveType: ValveType.Mix,
+    fieldBounds: { setpoint: { minimum: 0, maximum: 1 } },
     path: ["thrs", "controller", "thrusters", "controlValues", "thrustersMixExchanger"],
   },
   thrustersMixRecovery: {
     yardTag: "50001074",
     componentType: ControlComponentType.Valve,
     valveType: ValveType.Mix,
+    fieldBounds: { setpoint: { minimum: 0, maximum: 1 } },
     path: ["thrs", "controller", "thrusters", "controlValues", "thrustersMixRecovery"],
   },
   thrustersPump1: {
     yardTag: "50001194",
     componentType: ControlComponentType.Pump,
+    fieldBounds: { dutypoint: { minimum: 0.1, maximum: 1 } },
     path: ["thrs", "controller", "thrusters", "controlValues", "thrustersPump1"],
   },
   thrustersPump2: {
     yardTag: "50001195",
     componentType: ControlComponentType.Pump,
+    fieldBounds: { dutypoint: { minimum: 0.1, maximum: 1 } },
     path: ["thrs", "controller", "thrusters", "controlValues", "thrustersPump2"],
   },
   thrustersSwitchAft: {
     yardTag: "50001091-01",
     componentType: ControlComponentType.Valve,
     valveType: ValveType.Switch,
+    fieldBounds: { setpoint: { minimum: 0, maximum: 1 } },
     path: ["thrs", "controller", "thrusters", "controlValues", "thrustersSwitchAft"],
   },
   thrustersSwitchFwd: {
     yardTag: "50001091-02",
     componentType: ControlComponentType.Valve,
     valveType: ValveType.Switch,
+    fieldBounds: { setpoint: { minimum: 0, maximum: 1 } },
     path: ["thrs", "controller", "thrusters", "controlValues", "thrustersSwitchFwd"],
   },
   thrustersSwitchRecovery: {
     yardTag: "50001066-03",
     componentType: ControlComponentType.Valve,
     valveType: ValveType.Switch,
+    fieldBounds: { setpoint: { minimum: 0, maximum: 1 } },
     path: ["thrs", "controller", "thrusters", "controlValues", "thrustersSwitchRecovery"],
   },
 } as const satisfies ControlDefinitions;
@@ -3845,7 +3935,7 @@ export const THRUSTERS_PARAMETERS_DEFINITION = {
   coolingTemperature: {
     componentType: ParametersType.Temperature,
     default: 38,
-    minimum: -273.15,
+    bounds: { minimum: -273.15 },
     path: ["thrs", "controller", "thrusters", "parameters", "coolingTemperature"],
   },
   fwdFlowBalanceTuning: {
@@ -3866,7 +3956,7 @@ export const THRUSTERS_PARAMETERS_DEFINITION = {
   maximumSupplyTemperature: {
     componentType: ParametersType.Temperature,
     default: 75,
-    minimum: -273.15,
+    bounds: { minimum: -273.15 },
     path: ["thrs", "controller", "thrusters", "parameters", "maximumSupplyTemperature"],
   },
   pumpTuning: {
@@ -3877,7 +3967,7 @@ export const THRUSTERS_PARAMETERS_DEFINITION = {
   recoveryTemperature: {
     componentType: ParametersType.Temperature,
     default: 65,
-    minimum: -273.15,
+    bounds: { minimum: -273.15 },
     path: ["thrs", "controller", "thrusters", "parameters", "recoveryTemperature"],
   },
   thrustersMaximumFlow: {
@@ -3898,7 +3988,7 @@ export const THRUSTERS_PARAMETERS_DEFINITION = {
   warmupTemperature: {
     componentType: ParametersType.Temperature,
     default: 60,
-    minimum: -273.15,
+    bounds: { minimum: -273.15 },
     path: ["thrs", "controller", "thrusters", "parameters", "warmupTemperature"],
   },
 } as const satisfies ParameterDefinitions;

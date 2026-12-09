@@ -384,9 +384,10 @@ interface DefinitionEntry {
   description?: string;
   /** A parameter's default, as the Spec gives it. */
   default?: unknown;
-  /** A parameter's inclusive bounds, as the Spec gives them. */
-  minimum?: number;
-  maximum?: number;
+  /** A parameter's bounds, as the Spec gives them. */
+  bounds?: Thrs.Bounds;
+  /** The bounds of an actuator's fields that have any, by field. */
+  fieldBounds?: Record<string, Thrs.Bounds>;
 }
 
 interface ModuleOutput {
@@ -577,6 +578,7 @@ const addControlValues = (context: ModuleContext): void => {
       componentType: `ControlComponentType.${control}`,
       yardTag: (actuator.yard_tag as string | null) ?? undefined,
       valveType: actuator.valve_type ? `ValveType.${valveType(actuator.valve_type)}` : undefined,
+      fieldBounds: fieldBounds(thrsControl, component.payload),
     };
     addComponent(context, "controlValues", component, entry, control);
   }
@@ -612,14 +614,32 @@ export const parameterKind = (module: string, key: string, schema: Schema): Para
   return kind;
 };
 
-/** The inclusive bounds of a resolved schema; thrs-control checks exclusive ones itself. */
-export const inclusiveBounds = ({
-  minimum,
-  maximum,
-}: Schema): { minimum?: number; maximum?: number } => ({
-  minimum: typeof minimum === "number" ? minimum : undefined,
-  maximum: typeof maximum === "number" ? maximum : undefined,
-});
+const BOUND_KEYWORDS = ["minimum", "maximum", "exclusiveMinimum", "exclusiveMaximum"] as const;
+
+/** The bounds of a resolved schema, or nothing when it has none. */
+export const bounds = (schema: Schema): Thrs.Bounds | undefined => {
+  const stated = Object.fromEntries(
+    BOUND_KEYWORDS.filter((keyword) => typeof schema[keyword] === "number").map((keyword) => [
+      keyword,
+      schema[keyword],
+    ]),
+  );
+  return lodash.isEmpty(stated) ? undefined : stated;
+};
+
+/** The bounds of each field of an actuator's payload that has any; a stamped field's are its value's. */
+export const fieldBounds = (
+  spec: Spec,
+  actuator: Schema | undefined,
+): Record<string, Thrs.Bounds> | undefined => {
+  const stated = Object.entries(actuator?.properties ?? {}).flatMap(([property, schema]) => {
+    const resolved = resolve(spec, schema);
+    const value = resolve(spec, resolved?.properties?.Value) ?? resolved;
+    const valueBounds = value && bounds(value);
+    return valueBounds ? [[graphqlName(property), valueBounds] as const] : [];
+  });
+  return stated.length > 0 ? Object.fromEntries(stated) : undefined;
+};
 
 /** The parameters thrs-control takes for the module, each a field of its parameters topic. */
 const addParameters = (context: ModuleContext): void => {
@@ -638,7 +658,7 @@ const addParameters = (context: ModuleContext): void => {
       path: [...path, key],
       description: schema.description,
       default: schema.default,
-      ...inclusiveBounds(resolved),
+      bounds: bounds(resolved),
     });
     context.output.selections.parameters.push({
       path,
@@ -755,8 +775,8 @@ const renderEntry = ({
   valveType,
   description,
   default: defaultValue,
-  minimum,
-  maximum,
+  bounds: valueBounds,
+  fieldBounds: valueFieldBounds,
 }: DefinitionEntry): string =>
   [
     `  ${key}: {`,
@@ -765,8 +785,8 @@ const renderEntry = ({
     valveType ? `    valveType: ${valveType},` : undefined,
     description ? `    description: ${JSON.stringify(description)},` : undefined,
     defaultValue === undefined ? undefined : `    default: ${JSON.stringify(defaultValue)},`,
-    minimum === undefined ? undefined : `    minimum: ${minimum},`,
-    maximum === undefined ? undefined : `    maximum: ${maximum},`,
+    valueBounds ? `    bounds: ${JSON.stringify(valueBounds)},` : undefined,
+    valueFieldBounds ? `    fieldBounds: ${JSON.stringify(valueFieldBounds)},` : undefined,
     `    path: ${JSON.stringify(path)},`,
     "  },",
   ]

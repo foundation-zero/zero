@@ -1,5 +1,6 @@
 import { DEFINITIONS, ThrsDefinitions } from "@/modules/thrapp/lib/consts";
 import {
+  Bounds,
   ControlComponentType,
   ControlDefinitions,
   ControllerStateComponentType,
@@ -147,6 +148,10 @@ export const injectFieldValueSource = <
   fallback?: ModuleField<T>,
 ) => inject<ModuleField<T> | undefined>("FieldValueSource", fallback);
 
+export const provideFieldValueBounds = (bounds?: Bounds) => provide("FieldValueBounds", bounds);
+export const injectFieldValueBounds = () =>
+  inject<Bounds | undefined>("FieldValueBounds", undefined);
+
 export const getFieldValue = <T>(
   fallback: Ref<T | undefined> = ref(undefined),
 ): Ref<T | undefined> => inject<Ref<T | undefined>>("FieldValue", fallback);
@@ -222,6 +227,17 @@ export const getControllerStateDefinition = <K extends keyof ThrsDefinitions>(
 
   return definition;
 };
+
+export const getParameterBounds = (source: ModuleField<ParametersType>): Bounds | undefined =>
+  isPlaceholderField(source) ? undefined : getParameterDefinition(source[1], source[2])?.bounds;
+
+export const getControlFieldBounds = (
+  source: ModuleField<ControlComponentType>,
+  field: string,
+): Bounds | undefined =>
+  isPlaceholderField(source)
+    ? undefined
+    : getControlDefinition(source[1], source[2])?.fieldBounds?.[field];
 
 export const serializeField = (field: ModuleField | undefined): string | undefined =>
   // slice(0, 3) leaves out the custom data, the only object in a ModuleField.
