@@ -49,8 +49,8 @@
             ('1970-01-01 00:00:00', 'Converter db-14e3', 'db-14e3', 'marpower/45-dc-24v/distribution-board/14e3', 'db-14e3', NULL, NULL, NULL),
 
             -- Actuators
-            ('1970-01-01 00:00:00', 'Sea Cooling Actuator 38001153-1 & -2', '14E1_10F01', 'marpower/45-dc-24v/breaker/14e1-10f01', 'W14E1_01', NULL, 'Technical', 'THRS'),
-            ('1970-01-01 00:00:00', 'Sea Cooling Actuator 38001153-3 & -4', '14E1_11F01', 'marpower/45-dc-24v/breaker/14e1-11f01', 'W14E1_01', NULL, 'Technical', 'THRS'),
+            ('1970-01-01 00:00:00', 'Sea Cooling Actuator 38001153-1 & -2', '14E1_10F01', 'marpower/45-dc-24v/breaker/14e1-10f01', 'W14E1_01', NULL, 'Technical', 'HS'),
+            ('1970-01-01 00:00:00', 'Sea Cooling Actuator 38001153-3 & -4', '14E1_11F01', 'marpower/45-dc-24v/breaker/14e1-11f01', 'W14E1_01', NULL, 'Technical', 'HS'),
             ('1970-01-01 00:00:00', 'Fwd Thruster Control Cabinet Status', '14E1_12F01', 'marpower/45-dc-24v/breaker/14e1-12f01', 'W14E1_01', NULL, 'Propulsion', NULL),
             ('1970-01-01 00:00:00', 'Aft Thruster Control Cabinet Status', '14E1_13F01', 'marpower/45-dc-24v/breaker/14e1-13f01', 'W14E1_01', NULL, 'Propulsion', NULL),
             ('1970-01-01 00:00:00', 'Stripping Pump 21001004', '14E1_20F01', 'marpower/45-dc-24v/breaker/14e1-20f01', 'W14E1_02', NULL, 'Technical', 'Bilge/FiFi'),

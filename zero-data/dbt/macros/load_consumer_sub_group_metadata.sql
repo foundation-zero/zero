@@ -49,11 +49,11 @@
             ('1970-01-01 00:00:00', 'Technical', 'Cooling', NULL),
             ('1970-01-01 00:00:00', 'Technical', 'Fresh water', NULL),
             ('1970-01-01 00:00:00', 'Technical', 'Grey water', NULL),
+            ('1970-01-01 00:00:00', 'Technical', 'HS', NULL),
             ('1970-01-01 00:00:00', 'Technical', 'Lighting', NULL),
             ('1970-01-01 00:00:00', 'Technical', 'NavComm', NULL),
             ('1970-01-01 00:00:00', 'Technical', 'Other', NULL),
             ('1970-01-01 00:00:00', 'Technical', 'Technical', 'Tech.'),
-            ('1970-01-01 00:00:00', 'Technical', 'THRS', NULL),
             ('1970-01-01 00:00:00', 'Technical', 'Technical water', 'Tech. water'),
             ('1970-01-01 00:00:00', 'Losses', 'Grid converters', 'uGrid'),
             ('1970-01-01 00:00:00', 'Losses', 'Shore converters', 'ESI');
