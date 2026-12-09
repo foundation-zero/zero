@@ -1,9 +1,12 @@
 /*
- * The consumer sub groups of the energy dashboards, with a short name for those whose full name doesn't fit a
- * box of the treemaps (they show only consumers). A sub group without a short name, or without a row, keeps
- * its full name. Keyed on main group and sub group, as the same sub group name can be in two main groups
- * (Lighting). Created by a macro for the same reason as load_24vdc_metadata: a Greptime table needs a time
- * index, which dbt seeds can't give.
+ * Short names of the consumer sub groups (Domestic, HVAC, Technical, Propulsion, Losses), for the treemap of
+ * the electrical energy dashboard, which shows only consumers: a full name that doesn't fit a box is shown by
+ * its short name. Every consumer sub group has a row; short_name is NULL where the full name is short enough,
+ * and the treemap then shows the full name, as it does for a sub group without a row.
+ *
+ * Keyed on main group and sub group, as the same sub group can be in two main groups (Lighting). Created by a
+ * macro for the same reason as load_24vdc_metadata: a Greptime table needs a time index, which dbt seeds can't
+ * give.
  */
 
 {% macro load_consumer_sub_group_metadata() %}
@@ -20,10 +23,8 @@
             PRIMARY KEY (main_group, sub_group)
         );
 
-        -- Every consumer sub group of the energy dashboards; short_name is NULL where the full name is short
-        -- enough.
         -- Propulsion / Propulsion are the 24 VDC breakers of the thruster control cabinets, which have no sub
-        -- group in dc_24v_metadata.
+        -- group in dc_24v_metadata, so the base query names them after their main group.
         INSERT INTO consumer_sub_group_metadata (ts, main_group, sub_group, short_name)
         VALUES
             ('1970-01-01 00:00:00', 'Domestic', 'Crew', NULL),
