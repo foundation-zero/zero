@@ -10,15 +10,15 @@ from thrs.input_output.definitions.controllers import (
     TanksControllerValues,
 )
 from thrs.input_output.definitions.units import (
-    Celsius,
-    DeltaT,
+    DurationSetting,
     Dutypoint,
-    Liter,
-    LMin,
-    Seconds,
+    FlowSetting,
+    PowerSetting,
+    TemperatureDifferenceSetting,
+    TemperatureSetting,
     Tuning,
     ValvePosition,
-    Watt,
+    VolumeSetting,
 )
 
 
@@ -50,43 +50,39 @@ class DhwControlMode(ControlMode):
 class DhwParameters(ThrsValues):
     heatpump_boosting_enabled: bool = False
     ht_boosting_enabled: bool = True
-    heatpump_flow_setpoint: LMin = 25
-    heatpump_temperature_setpoint: Celsius = 65
-    ht_boosting_flow_setpoint: LMin = 10
-    minimum_tank_temperature: Celsius = 45
-    maximum_tank_temperature: Celsius = 60
+    heatpump_flow_setpoint: FlowSetting = 25
+    heatpump_temperature_setpoint: TemperatureSetting = 65
+    ht_boosting_flow_setpoint: FlowSetting = 10
+    minimum_tank_temperature: TemperatureSetting = 45
+    maximum_tank_temperature: TemperatureSetting = 60
     ht_boosting_minimum_delta: Annotated[
-        DeltaT,
+        TemperatureDifferenceSetting,
         Field(
             description="Minimum delta T between the HT boosting source and the tank to start or continue HT boosting"
         ),
     ] = 3
     boosting_startup_grace: Annotated[
-        Seconds,
+        DurationSetting,
         Field(
             description="Grace period after boosting starts on a source or tank before the stall guard checks heat transfer, covering valve travel, pump ramp and heatpump spin-up",
-            ge=0,
         ),
     ] = 180
     boosting_stall_window: Annotated[
-        Seconds,
+        DurationSetting,
         Field(
             description="How long boosting heat transfer must stay below boosting_minimum_heat before the tank counts as stalled",
-            ge=0,
         ),
     ] = 120
     boosting_stall_lockout: Annotated[
-        Seconds,
+        DurationSetting,
         Field(
             description="Lockout before a boosting source boosts a tank again after it stalled on that tank",
-            ge=0,
         ),
     ] = 900
     boosting_minimum_heat: Annotated[
-        Watt,
+        PowerSetting,
         Field(
             description="Minimum heat transfer to the tank in Watt (~1 kW) below which boosting is considered stalled",
-            ge=0,
         ),
     ] = 1000
     drives_flowcontrol_minimum_setpoint: Annotated[
@@ -107,11 +103,12 @@ class DhwParameters(ThrsValues):
             description="Minimum output of the boosting pump controllers",
         ),
     ] = 0.3
-    filling_temperature_setpoint: Celsius = 40
-    minimum_tank_level: Liter = 30
-    maximum_tank_level: Annotated[Liter, Field(le=275)] = 230
+    filling_temperature_setpoint: TemperatureSetting = 40
+    minimum_tank_level: VolumeSetting = 30
+    maximum_tank_level: Annotated[VolumeSetting, Field(le=275)] = 230
     full_level_lower_band: Annotated[
-        Liter, Field(description="Level above which a non-filling tank counts as full")
+        VolumeSetting,
+        Field(description="Level above which a non-filling tank counts as full"),
     ] = 200
     tank1_enabled: bool = True
     tank2_enabled: bool = True

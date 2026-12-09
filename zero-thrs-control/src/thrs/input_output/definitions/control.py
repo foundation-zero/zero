@@ -22,6 +22,7 @@ from thrs.input_output.definitions.units import (
     PumpControlMode,
     Ratio,
     TankControlMode,
+    TemperatureSetting,
 )
 from thrs.input_output.definitions.wire_context import is_actuated, is_commanded
 
@@ -180,7 +181,9 @@ class AdsorptionChiller(ThrsValues):
 
 class HeatPump(ThrsValues):
     on: Stamped[OnOff]
-    temperature_setpoint: Annotated[Stamped[Celsius], field_meta(initial_value=50.0)]
+    temperature_setpoint: Annotated[
+        Stamped[TemperatureSetting], field_meta(initial_value=50.0)
+    ]
 
     @model_validator(mode="wrap")
     @classmethod
