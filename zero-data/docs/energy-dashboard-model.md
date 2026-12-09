@@ -225,9 +225,12 @@ dashboard warns in its *Range* link when the range is longer than 30 days.
   samples are left out. A bucket counts only when all 8 switches have data in it.
 - **Aradex power before 10 Nov 2026 is about 12 times too high**, so on older days with thruster use the
   remainders of SB.01.P01 and P04 go far below zero.
-- **Shore converter offset:** an idle ESI module reads a DC current (07-12-tbc1a +1.8 A, about +1.2 kW).
-  A module counts only while it runs, but the offset likely stays while it runs: 07-12-tbc1a's losses then
-  read about 1.2 kW too low. Marpower is asked to check (ZERO-2737).
+- **Shore converter offset only while idle:** an idle ESI module reads a DC current (07-12-tbc1a up to
+  about +1.9 A, ≈ +1.2 kW) that drifts after it stops. The converter re-calibrates its current offset each
+  time it starts (ESI manual MMEN09), and a module counts only while it runs, so the offset is left out.
+  Checked on 24 Oct – 30 Nov 2026 (ZERO-2737): at the same load, 07-12-tbc1a's loss is 0.1–0.6 kW below
+  07-11-tbc1a's, not the 1.2 kW a lasting offset would give, and less than the 0.6–1.6 kW between the two PS
+  modules.
 - **350 VDC consumers can't be split.** The 350 VDC output measurements (DcOpp) read 0, so the whole 350 VDC
   network is *Domestic / Lighting*, its converter losses included. The 350 VDC network is tied between aft and
   fwd, and power flows in at one converter and out at another (up to about 2 kW). Only the sum is the load.
@@ -286,7 +289,6 @@ Eplan which breakers feed them.
 |---|---|
 | Days start at 00:00 UTC | To discuss with the team: whether days should follow Zero's local time, and where that time zone would come from. Changing it means giving `date_bin` an origin in every day bucket |
 | Long ranges are slow | Accepted while the model changes. When it is stable, rollups filled by a scheduled `INSERT … SELECT` from the gold views are the tested option (see the plan) |
-| ESI DC current offsets | Marpower is asked to check them (ZERO-2737) |
 | PMS battery power and energy jumps | Check again after the battery tests; until then no panel reads the PMS battery power |
 | Load per segment and the cable offset | Planned for the Load balance dashboard (ZERO-2736) |
 | Consumers without a power signal | See [More IO would split the unallocated groups](#more-io-would-split-the-unallocated-groups) |
