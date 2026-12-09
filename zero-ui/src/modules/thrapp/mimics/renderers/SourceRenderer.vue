@@ -4,7 +4,7 @@ import { THRS_YARDTAG_PREFIX_REGEX } from "@/modules/thrapp/lib/consts";
 import { snakeCase } from "lodash";
 import { computed, type HTMLAttributes } from "vue";
 import { FieldRenderer } from ".";
-import { getTooltipContext, TooltipComponentContext } from "../../components/tooltip";
+import { getTooltipContext, RegisteredTooltipContext } from "../../components/tooltip";
 import {
   getDefinition,
   getFieldValueData,
@@ -12,6 +12,7 @@ import {
   isParameterField,
   ModuleField,
 } from "../../mimics/providers";
+import { toTooltipQuery } from "../data";
 import { useTranslations } from "../tooltips";
 
 const props = defineProps<{
@@ -60,7 +61,7 @@ const { findTooltipContext } = getTooltipContext();
 
 // A yard tag shared by several modules (e.g. a heat exchanger between two circuits) has a context
 // per module; prefer the one of the module this field belongs to over whichever sorts first.
-const ownContext = (contexts: TooltipComponentContext[]) =>
+const ownContext = (contexts: RegisteredTooltipContext[]) =>
   contexts.find((context) => context.source?.[1] === source.value?.[1]) ?? contexts[0];
 
 const tooltipContext = computed(() => {
@@ -85,12 +86,7 @@ const showLink = computed(() => !props.noLink && tooltipContext.value);
       v-if="tooltipContext && showLink"
       class="cursor-pointer underline"
       :to="{
-        query: {
-          ...$route.query,
-          tooltip: tooltipContext.registerField,
-          type: tooltipContext.type,
-          index: tooltipContext.index ? tooltipContext.index : undefined,
-        },
+        query: { ...$route.query, ...toTooltipQuery(tooltipContext) },
       }"
     >
       <slot>

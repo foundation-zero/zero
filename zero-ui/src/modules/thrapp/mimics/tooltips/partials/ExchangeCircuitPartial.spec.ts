@@ -6,7 +6,9 @@ import { h, SetupContext } from "vue";
 import { ModuleField } from "../../providers";
 import ExchangeCircuitPartial from "./ExchangeCircuitPartial.vue";
 
-vi.mock("../../providers", () => ({
+// Partial: the mimic data the tooltip context loads builds its fields with the real providers.
+vi.mock("../../providers", async (importOriginal) => ({
+  ...(await importOriginal<object>()),
   SensorValue: {
     props: ["source", "field"],
     setup:

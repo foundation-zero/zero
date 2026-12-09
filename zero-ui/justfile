@@ -14,16 +14,11 @@ type_check:
 test:
     pnpm test:unit
 
-generate_tooltips:
-    pnpm generate-tooltips
-
 # Regenerate the AsyncAPI Specs, then thrapp's definitions and MQTT GraphQL queries from them
 generate_mqtt_graphql_queries:
     pnpm generate-mqtt-graphql-queries
 
 # Fail when thrapp's generated files differ from what the committed Specs give (as in CI).
-# The definitions come first: the tooltips are built from the mimic data that imports them.
 check_generated:
     pnpm generate-mqtt-graphql-queries --skip-specs
-    pnpm generate-tooltips --check
     git diff --exit-code -- src/modules/thrapp/lib/definitions.generated.ts src/modules/thrapp/lib/mqtt-graphql-queries.generated.ts

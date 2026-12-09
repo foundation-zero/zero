@@ -15,7 +15,6 @@
     "codegen": "graphql-codegen --require dotenv/config --config codegen.ts dotenv_config_path=.env.local",
     "codegen:schema": "graphql-codegen --require dotenv/config --config codegen.ts --schema-only dotenv_config_path=.env.local",
     "generate-mqtt-graphql-queries": "tsx scripts/generate-mqtt-graphql-queries.ts",
-    "generate-tooltips": "tsx scripts/generate-tooltips.ts",
     "convert-direction-arrows": "tsx scripts/convert-direction-arrows.ts",
     "docs:dev": "vitepress dev docs",
     "docs:build": "vitepress build docs",

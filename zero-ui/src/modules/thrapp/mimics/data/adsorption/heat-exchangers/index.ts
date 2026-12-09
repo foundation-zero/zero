@@ -1,10 +1,10 @@
 import { MimicComponentType } from "@/modules/thrapp/types";
 import { SensorComponentType } from "@/modules/thrapp/types/thrs";
-import { ADSORPTION_EXCHANGE_CIRCUIT_DATA } from "..";
 import { HeatExchangerPortOrientation } from "../../../components/heat-exchanger";
 import { toFieldsMap } from "../../../modules";
 import { getField } from "../../../providers";
 import { toHeatExchanger } from "../../helpers";
+import { ADSORPTION_EXCHANGE_CIRCUIT_DATA } from "../exchange-circuits";
 
 export const ADSORPTION_HEAT_EXCHANGER_DATA = toFieldsMap({
   [MimicComponentType.HeatExchanger]: {
