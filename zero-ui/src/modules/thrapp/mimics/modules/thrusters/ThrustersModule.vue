@@ -6,6 +6,7 @@ import CheckValves from "./layers/CheckValves.vue";
 import CircuitBoxes from "./layers/CircuitBoxes.vue";
 import DirectionArrows from "./layers/DirectionArrows.vue";
 import ExpansionTanks from "./layers/ExpansionTanks.vue";
+import Flows from "./layers/Flows.vue";
 import FlowSensors from "./layers/FlowSensors.vue";
 import HeatExchangers from "./layers/HeatExchangers.vue";
 import Labels from "./layers/Labels.vue";
@@ -26,6 +27,7 @@ import TemperatureSensors from "./layers/TemperatureSensors.vue";
   >
     <Bypasses />
     <Pipes />
+    <Flows />
     <ExpansionTanks />
     <HeatExchangers />
     <CheckValves />
