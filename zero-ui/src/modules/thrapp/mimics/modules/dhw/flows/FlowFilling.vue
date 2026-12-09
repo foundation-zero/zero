@@ -1,8 +1,8 @@
 <script setup lang="ts">
 import { SensorComponentType } from "@/modules/thrapp/types/thrs";
+import { computed } from "vue";
+import { FlowCircuit, FlowPath, useFlowing, useValveOpen } from "../../../components/flow";
 import { getField } from "../../../providers";
-import AnimatedCircuit from "./AnimatedCircuit.vue";
-import AnimatedPipe from "./AnimatedPipe.vue";
 import BaseFilling from "./BaseFilling.vue";
 import FillingLT1 from "./FillingLT1.vue";
 import FillingLT2 from "./FillingLT2.vue";
@@ -10,57 +10,64 @@ import Tank1Filling from "./Tank1Filling.vue";
 import Tank2Filling from "./Tank2Filling.vue";
 import Tank3Filling from "./Tank3Filling.vue";
 
-const switchTank1 = getField(SensorComponentType.Valve, "dhw", "dhwSwitchTank1Inlet");
-const switchTank2 = getField(SensorComponentType.Valve, "dhw", "dhwSwitchTank2Inlet");
-const switchTank3 = getField(SensorComponentType.Valve, "dhw", "dhwSwitchTank3Inlet");
-const flowControlLT1 = getField(SensorComponentType.Valve, "dhw", "dhwFlowcontrolDc");
-const flowControlLT2 = getField(SensorComponentType.Valve, "dhw", "dhwFlowcontrolDrives");
-const flowLT1 = getField(SensorComponentType.Flow, "dhw", "dhwFlowDc");
-const flowLT2 = getField(SensorComponentType.Flow, "dhw", "dhwFlowDrives");
+const flowing = useFlowing([
+  getField(SensorComponentType.Flow, "dhw", "dhwFlowDc"),
+  getField(SensorComponentType.Flow, "dhw", "dhwFlowDrives"),
+]);
+const tank1Open = useValveOpen(getField(SensorComponentType.Valve, "dhw", "dhwSwitchTank1Inlet"));
+const tank2Open = useValveOpen(getField(SensorComponentType.Valve, "dhw", "dhwSwitchTank2Inlet"));
+const tank3Open = useValveOpen(getField(SensorComponentType.Valve, "dhw", "dhwSwitchTank3Inlet"));
+const anyTankOpen = computed(() => tank1Open.value || tank2Open.value || tank3Open.value);
+const lowTemperature1Open = useValveOpen(
+  getField(SensorComponentType.Valve, "dhw", "dhwFlowcontrolDc"),
+);
+const lowTemperature2Open = useValveOpen(
+  getField(SensorComponentType.Valve, "dhw", "dhwFlowcontrolDrives"),
+);
 </script>
 
 <template>
-  <AnimatedCircuit :flow="[flowLT1, flowLT2]">
-    <AnimatedPipe :valves="[switchTank1, switchTank2, switchTank3]">
+  <FlowCircuit :flowing="flowing">
+    <FlowPath :open="anyTankOpen">
       <BaseFilling
         x="373"
         y="286"
       />
-    </AnimatedPipe>
+    </FlowPath>
 
-    <AnimatedPipe :valves="[flowControlLT1]">
+    <FlowPath :open="lowTemperature1Open">
       <FillingLT1
         y="487"
         x="373"
       />
-    </AnimatedPipe>
+    </FlowPath>
 
-    <AnimatedPipe :valves="[flowControlLT2]">
+    <FlowPath :open="lowTemperature2Open">
       <FillingLT2
         y="493"
         x="378"
       />
-    </AnimatedPipe>
+    </FlowPath>
 
-    <AnimatedPipe :valves="[switchTank1]">
+    <FlowPath :open="tank1Open">
       <Tank1Filling
         x="377.5"
         y="146"
       />
-    </AnimatedPipe>
+    </FlowPath>
 
-    <AnimatedPipe :valves="[switchTank2]">
+    <FlowPath :open="tank2Open">
       <Tank2Filling
         x="378"
         y="145"
       />
-    </AnimatedPipe>
+    </FlowPath>
 
-    <AnimatedPipe :valves="[switchTank3]">
+    <FlowPath :open="tank3Open">
       <Tank3Filling
         x="378"
         y="145"
       />
-    </AnimatedPipe>
-  </AnimatedCircuit>
+    </FlowPath>
+  </FlowCircuit>
 </template>

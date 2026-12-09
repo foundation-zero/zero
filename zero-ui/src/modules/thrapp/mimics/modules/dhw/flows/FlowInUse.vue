@@ -1,39 +1,40 @@
 <script setup lang="ts">
 import { SensorComponentType } from "@/modules/thrapp/types/thrs";
+import { FlowCircuit, FlowPath, useFlowing, useValveOpen } from "../../../components/flow";
 import { getField } from "../../../providers";
-import AnimatedCircuit from "./AnimatedCircuit.vue";
-import AnimatedPipe from "./AnimatedPipe.vue";
 import Tank1InUse from "./Tank1InUse.vue";
 import Tank2InUse from "./Tank2InUse.vue";
 import Tank3InUse from "./Tank3InUse.vue";
 
-const switchTank1 = getField(SensorComponentType.Valve, "dhw", "dhwSwitchTank1Outlet");
-const switchTank2 = getField(SensorComponentType.Valve, "dhw", "dhwSwitchTank2Outlet");
-const switchTank3 = getField(SensorComponentType.Valve, "dhw", "dhwSwitchTank3Outlet");
-const flowSupply = getField(SensorComponentType.FlowOnly, "freshWaterHot", "hotFlowFromTank");
+const flowing = useFlowing([
+  getField(SensorComponentType.FlowOnly, "freshWaterHot", "hotFlowFromTank"),
+]);
+const tank1Open = useValveOpen(getField(SensorComponentType.Valve, "dhw", "dhwSwitchTank1Outlet"));
+const tank2Open = useValveOpen(getField(SensorComponentType.Valve, "dhw", "dhwSwitchTank2Outlet"));
+const tank3Open = useValveOpen(getField(SensorComponentType.Valve, "dhw", "dhwSwitchTank3Outlet"));
 </script>
 
 <template>
-  <AnimatedCircuit :flow="[flowSupply]">
-    <AnimatedPipe :valves="[switchTank1]">
+  <FlowCircuit :flowing="flowing">
+    <FlowPath :open="tank1Open">
       <Tank1InUse
         x="538"
         y="143"
       />
-    </AnimatedPipe>
+    </FlowPath>
 
-    <AnimatedPipe :valves="[switchTank2]">
+    <FlowPath :open="tank2Open">
       <Tank2InUse
         y="145"
         x="890"
       />
-    </AnimatedPipe>
+    </FlowPath>
 
-    <AnimatedPipe :valves="[switchTank3]">
+    <FlowPath :open="tank3Open">
       <Tank3InUse
         y="143.5"
         x="1231"
       />
-    </AnimatedPipe>
-  </AnimatedCircuit>
+    </FlowPath>
+  </FlowCircuit>
 </template>
