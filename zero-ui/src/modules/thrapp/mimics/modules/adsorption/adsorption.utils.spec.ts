@@ -57,9 +57,9 @@ describe("useAdsorptionFlows", () => {
 
     expect(shownStretches(flows)).toEqual([
       "hotFlowing",
-      "hotExchangerOpen",
+      "throughHotExchanger",
       "wasteFlowing",
-      "dhwOpen",
+      "throughDhwExchanger",
       "seawaterBypassOpen",
       "coolingFlowing",
     ]);
@@ -69,18 +69,20 @@ describe("useAdsorptionFlows", () => {
 
   it("warms the hot circuit up past the HT exchanger while 1046-02 is on B", () => {
     setValve("adsorptionMixHot", 0);
+    setFlow("adsorptionFlowHt", 0);
     const flows = useAdsorptionFlows();
 
-    expect(flows.hotExchangerOpen.value).toBe(false);
+    expect(flows.throughHotExchanger.value).toBe(false);
     expect(flows.hotBypassOpen.value).toBe(true);
     expect(flows.hotColour.value).toBe("text-flows-use-high");
   });
 
   it("mixes the hot supply from the HT exchanger and the chiller's return", () => {
     setValve("adsorptionMixHot", 0.6);
+    setFlow("adsorptionFlowHt", 12);
     const flows = useAdsorptionFlows();
 
-    expect(flows.hotExchangerOpen.value).toBe(true);
+    expect(flows.throughHotExchanger.value).toBe(true);
     expect(flows.hotBypassOpen.value).toBe(true);
     expect(flows.hotColour.value).toBe("text-flows-heat-high");
   });
@@ -88,20 +90,37 @@ describe("useAdsorptionFlows", () => {
   it("keeps the waste heat in its circuit while the DHW exchanger is switched off", () => {
     setValve("adsorptionSwitchDhw", 0);
     setValve("adsorptionFlowcontrolWaste", 1);
+    setFlow("adsorptionFlowDhw", 0);
     const flows = useAdsorptionFlows();
 
-    expect(flows.dhwOpen.value).toBe(false);
+    expect(flows.throughDhwExchanger.value).toBe(false);
     expect(flows.wasteBypassOpen.value).toBe(true);
     expect(flows.wasteColour.value).toBe("text-flows-heat-medium");
   });
 
   it("splits the waste heat over the DHW exchanger and its bypass by 1062-03", () => {
     setValve("adsorptionFlowcontrolWaste", 0.4);
+    setFlow("adsorptionFlowDhw", 30);
     const flows = useAdsorptionFlows();
 
-    expect(flows.dhwOpen.value).toBe(true);
+    expect(flows.throughDhwExchanger.value).toBe(true);
     expect(flows.wasteBypassOpen.value).toBe(true);
     expect(flows.wasteColour.value).toBe("text-flows-use-high");
+  });
+
+  it("keeps water off the exchangers whose flow sensors read 0, even with their valves open", () => {
+    setValve("adsorptionMixHot", 1);
+    setValve("adsorptionSwitchDhw", 1);
+    setFlow("adsorptionFlowHt", 0);
+    setFlow("adsorptionFlowDhw", 0);
+    const flows = useAdsorptionFlows();
+
+    expect(flows.hotFlowing.value).toBe(true);
+    expect(flows.throughHotExchanger.value).toBe(false);
+    expect(flows.hotColour.value).toBe("text-flows-use-high");
+    expect(flows.wasteFlowing.value).toBe(true);
+    expect(flows.throughDhwExchanger.value).toBe(false);
+    expect(flows.wasteColour.value).toBe("text-flows-heat-medium");
   });
 
   it("cools part of the waste supply with seawater while 1047-01 mixes", () => {

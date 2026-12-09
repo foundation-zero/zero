@@ -14,11 +14,11 @@ import { useAdsorptionFlows } from "../adsorption.utils";
 const {
   hotFlowing,
   hotColour,
-  hotExchangerOpen,
+  throughHotExchanger,
   hotBypassOpen,
   wasteFlowing,
   wasteColour,
-  dhwOpen,
+  throughDhwExchanger,
   wasteBypassOpen,
   seawaterBypassOpen,
   seawaterOpen,
@@ -37,7 +37,7 @@ const {
         <path d="M1078.16 153.07L1377.33 153.07" />
         <path d="M1077.89 262.97L1377.48 262.5" />
 
-        <FlowPath :open="hotExchangerOpen">
+        <FlowPath :open="throughHotExchanger">
           <path d="M1377.33 153.07L1520.26 153.07L1520.26 186.1" />
           <path d="M1377.48 262.5L1520.09 262.28L1520.09 215.43" />
         </FlowPath>
@@ -58,7 +58,7 @@ const {
         </FlowPath>
       </g>
 
-      <FlowPath :open="hotExchangerOpen">
+      <FlowPath :open="throughHotExchanger">
         <g
           class="stroke-flows-heat-medium"
           stroke-dasharray="2 2"
@@ -78,7 +78,7 @@ const {
         <path d="M247.52 397.48L367.72 397.48" />
         <path d="M566.76 397.48L782.72 397.48" />
 
-        <FlowPath :open="dhwOpen">
+        <FlowPath :open="throughDhwExchanger">
           <path d="M247.52 287.48L69.54 287.48L69.54 318.01" />
           <path d="M69.54 366.01L69.54 397.48L247.52 397.48" />
         </FlowPath>
@@ -102,7 +102,7 @@ const {
         </FlowPath>
       </g>
 
-      <FlowPath :open="dhwOpen">
+      <FlowPath :open="throughDhwExchanger">
         <g class="stroke-flows-use-arrow">
           <path
             d="M36.754 169.83V318.24"

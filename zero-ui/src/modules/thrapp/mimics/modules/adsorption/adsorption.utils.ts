@@ -7,6 +7,8 @@ import { getField } from "../../providers";
 /**
  * Which stretches of the adsorption chiller's circuits carry water, from their flows and valves:
  * the hot (high temperature), waste (medium temperature) and cooling (low temperature) circuits.
+ * A stretch with a flow sensor of its own shows on that sensor rather than on its valve, which can
+ * stand open while no water passes.
  */
 export const useAdsorptionFlows = () => {
   const hotFlowing = useFlowing([
@@ -14,21 +16,26 @@ export const useAdsorptionFlows = () => {
     getField(SensorComponentType.Flow, "adsorption", "adsorptionFlowHt"),
   ]);
 
-  // 1046-02 takes the hot supply from the HT exchanger (A) or straight from the chiller's
-  // return (B).
-  const mixHot = getField(SensorComponentType.Valve, "adsorption", "adsorptionMixHot");
-  const hotExchangerOpen = useValveOpen(mixHot, ValvePortName.A);
-  const hotBypassOpen = useValveOpen(mixHot, ValvePortName.B);
+  // 1058-09 measures the water through the HT exchanger; 1046-02 sends the rest of the chiller's
+  // return straight back to its supply (B).
+  const throughHotExchanger = useFlowing([
+    getField(SensorComponentType.Flow, "adsorption", "adsorptionFlowHt"),
+  ]);
+  const hotBypassOpen = useValveOpen(
+    getField(SensorComponentType.Valve, "adsorption", "adsorptionMixHot"),
+    ValvePortName.B,
+  );
 
   const wasteFlowing = useFlowing([
     getField(SensorComponentType.Flow, "adsorption", "adsorptionFlowWaste"),
     getField(SensorComponentType.Flow, "adsorption", "adsorptionFlowDhw"),
   ]);
 
-  // 1187-01 lets the waste heat through the DHW exchanger; 1062-03 sends it straight back.
-  const dhwOpen = useValveOpen(
-    getField(SensorComponentType.Valve, "adsorption", "adsorptionSwitchDhw"),
-  );
+  // 1058-10 measures the waste heat going through the DHW exchanger; 1062-03 sends it straight
+  // back.
+  const throughDhwExchanger = useFlowing([
+    getField(SensorComponentType.Flow, "adsorption", "adsorptionFlowDhw"),
+  ]);
   const wasteBypassOpen = useValveOpen(
     getField(SensorComponentType.Valve, "adsorption", "adsorptionFlowcontrolWaste"),
   );
@@ -45,20 +52,20 @@ export const useAdsorptionFlows = () => {
   // A circuit takes the colour of where its heat goes: the hot circuit heats up through its
   // exchanger or warms up past it, the waste circuit gives its heat to the DHW or keeps it.
   const hotColour = computed(() =>
-    hotExchangerOpen.value ? "text-flows-heat-high" : "text-flows-use-high",
+    throughHotExchanger.value ? "text-flows-heat-high" : "text-flows-use-high",
   );
   const wasteColour = computed(() =>
-    dhwOpen.value ? "text-flows-use-high" : "text-flows-heat-medium",
+    throughDhwExchanger.value ? "text-flows-use-high" : "text-flows-heat-medium",
   );
 
   return {
     hotFlowing,
     hotColour,
-    hotExchangerOpen,
+    throughHotExchanger,
     hotBypassOpen,
     wasteFlowing,
     wasteColour,
-    dhwOpen,
+    throughDhwExchanger,
     wasteBypassOpen,
     seawaterBypassOpen,
     seawaterOpen,
