@@ -4,19 +4,17 @@ import { ValvePortName } from "../../components/actuated-valve";
 import { useFlowing, usePumpOn, useValveOpen } from "../../components/flow";
 import { getField } from "../../providers";
 
-/** Which stretches of the thrusters circuit carry water, from its flows, valves and pumps. */
+/**
+ * Which stretches of the thrusters circuit carry water. A stretch with a flow sensor of its own
+ * shows on that sensor, as a valve can be open while no water passes; the others follow the
+ * valves and pumps.
+ */
 export const useThrustersFlows = () => {
-  const flowing = useFlowing([
-    getField(SensorComponentType.Flow, "thrusters", "thrustersFlowAft"),
-    getField(SensorComponentType.Flow, "thrusters", "thrustersFlowFwd"),
-  ]);
-
-  const aftOpen = useValveOpen(
-    getField(SensorComponentType.Valve, "thrusters", "thrustersFlowcontrolAft"),
-  );
-  const fwdOpen = useValveOpen(
-    getField(SensorComponentType.Valve, "thrusters", "thrustersFlowcontrolFwd"),
-  );
+  const aftFlow = getField(SensorComponentType.Flow, "thrusters", "thrustersFlowAft");
+  const fwdFlow = getField(SensorComponentType.Flow, "thrusters", "thrustersFlowFwd");
+  const flowing = useFlowing([aftFlow, fwdFlow]);
+  const aftFlowing = useFlowing([aftFlow]);
+  const fwdFlowing = useFlowing([fwdFlow]);
 
   // 1091-01 and 1091-02 send a thruster's return to the PCM on B and recirculate it on A.
   const switchAft = getField(SensorComponentType.Valve, "thrusters", "thrustersSwitchAft");
@@ -26,10 +24,10 @@ export const useThrustersFlows = () => {
   const fwdSwitchedToPcm = useValveOpen(switchFwd, ValvePortName.B);
   const fwdSwitchedToRecirculation = useValveOpen(switchFwd, ValvePortName.A);
 
-  const aftToPcm = computed(() => aftOpen.value && aftSwitchedToPcm.value);
-  const aftRecirculates = computed(() => aftOpen.value && aftSwitchedToRecirculation.value);
-  const fwdToPcm = computed(() => fwdOpen.value && fwdSwitchedToPcm.value);
-  const fwdRecirculates = computed(() => fwdOpen.value && fwdSwitchedToRecirculation.value);
+  const aftToPcm = computed(() => aftFlowing.value && aftSwitchedToPcm.value);
+  const aftRecirculates = computed(() => aftFlowing.value && aftSwitchedToRecirculation.value);
+  const fwdToPcm = computed(() => fwdFlowing.value && fwdSwitchedToPcm.value);
+  const fwdRecirculates = computed(() => fwdFlowing.value && fwdSwitchedToRecirculation.value);
   const toPcm = computed(() => aftToPcm.value || fwdToPcm.value);
   const recirculates = computed(() => aftRecirculates.value || fwdRecirculates.value);
 
@@ -38,11 +36,16 @@ export const useThrustersFlows = () => {
   );
   const recovers = computed(() => toPcm.value && recoveryOpen.value);
 
-  // 1074 mixes the PCM's return (A) with water taken from the supply to the PCM (B).
-  const mixRecovery = getField(SensorComponentType.Valve, "thrusters", "thrustersMixRecovery");
-  const pcmReturnOpen = useValveOpen(mixRecovery, ValvePortName.A);
-  const inletMixOpen = useValveOpen(mixRecovery, ValvePortName.B);
-  const throughPcm = computed(() => toPcm.value && pcmReturnOpen.value);
+  // 1218-01 measures the water going through the PCM. 1074 mixes water taken from the supply to
+  // the PCM (B) into the PCM's return.
+  const recoveryFlowing = useFlowing([
+    getField(SensorComponentType.Flow, "thrusters", "thrustersFlowRecovery"),
+  ]);
+  const throughPcm = computed(() => toPcm.value && recoveryFlowing.value);
+  const inletMixOpen = useValveOpen(
+    getField(SensorComponentType.Valve, "thrusters", "thrustersMixRecovery"),
+    ValvePortName.B,
+  );
   const mixes = computed(() => toPcm.value && inletMixOpen.value);
 
   // 1214-01 sends the supply past the seawater exchanger (A) or through it (B).
@@ -66,8 +69,8 @@ export const useThrustersFlows = () => {
     circuitColour,
     pump1On,
     pump2On,
-    aftOpen,
-    fwdOpen,
+    aftFlowing,
+    fwdFlowing,
     aftRecirculates,
     fwdRecirculates,
     recirculates,

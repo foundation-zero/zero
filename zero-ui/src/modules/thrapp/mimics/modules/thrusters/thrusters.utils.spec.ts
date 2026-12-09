@@ -16,6 +16,7 @@ const set = (field: string, value: unknown) => {
   values[field] ??= ref();
   values[field].value = value;
 };
+const setFlow = (field: string, flow: number) => set(field, { flow: stamp(flow) });
 const setValve = (field: string, position: number) => set(field, { positionRel: stamp(position) });
 
 /** The valves as the THRS controller sets them in a mode; positions are the share through A. */
@@ -34,8 +35,9 @@ const shownStretches = (flows: ReturnType<typeof useThrustersFlows>) =>
 describe("useThrustersFlows", () => {
   beforeEach(() => {
     Object.keys(values).forEach((field) => delete values[field]);
-    set("thrustersFlowAft", { flow: stamp(10) });
-    set("thrustersFlowFwd", { flow: stamp(10) });
+    setFlow("thrustersFlowAft", 10);
+    setFlow("thrustersFlowFwd", 10);
+    setFlow("thrustersFlowRecovery", 0);
     setValve("thrustersFlowcontrolAft", 1);
     setValve("thrustersFlowcontrolFwd", 1);
     setValve("thrustersMixExchanger", 1);
@@ -44,8 +46,8 @@ describe("useThrustersFlows", () => {
   });
 
   it("hides the circuit while no water flows through the thrusters", () => {
-    set("thrustersFlowAft", { flow: stamp(0) });
-    set("thrustersFlowFwd", { flow: stamp(0) });
+    setFlow("thrustersFlowAft", 0);
+    setFlow("thrustersFlowFwd", 0);
 
     expect(useThrustersFlows().flowing.value).toBe(false);
   });
@@ -57,8 +59,8 @@ describe("useThrustersFlows", () => {
     expect(shownStretches(flows)).toEqual([
       "flowing",
       "pump1On",
-      "aftOpen",
-      "fwdOpen",
+      "aftFlowing",
+      "fwdFlowing",
       "aftRecirculates",
       "fwdRecirculates",
       "recirculates",
@@ -69,13 +71,14 @@ describe("useThrustersFlows", () => {
 
   it("sends the thrusters' return through the PCM while recovering", () => {
     setValves({ switches: 0, recovery: 1, mixRecovery: 1 });
+    setFlow("thrustersFlowRecovery", 20);
     const flows = useThrustersFlows();
 
     expect(shownStretches(flows)).toEqual([
       "flowing",
       "pump1On",
-      "aftOpen",
-      "fwdOpen",
+      "aftFlowing",
+      "fwdFlowing",
       "aftToPcm",
       "fwdToPcm",
       "toPcm",
@@ -88,6 +91,7 @@ describe("useThrustersFlows", () => {
 
   it("mixes part of the supply to the PCM back in while warming up", () => {
     setValves({ switches: 0, recovery: 1, mixRecovery: 0.3 });
+    setFlow("thrustersFlowRecovery", 6);
     const flows = useThrustersFlows();
 
     expect(flows.throughPcm.value).toBe(true);
@@ -95,14 +99,22 @@ describe("useThrustersFlows", () => {
     expect(flows.circuitColour.value).toBe("stroke-flows-fill-medium");
   });
 
-  it("only shows a thruster's stretches while its flow control valve is open", () => {
+  it("only shows a thruster's stretches while its flow sensor measures water", () => {
     setValves({ switches: 0, recovery: 1, mixRecovery: 1 });
-    setValve("thrustersFlowcontrolFwd", 0);
+    setFlow("thrustersFlowFwd", 0);
     const flows = useThrustersFlows();
 
     expect(flows.aftToPcm.value).toBe(true);
-    expect(flows.fwdOpen.value).toBe(false);
+    expect(flows.fwdFlowing.value).toBe(false);
     expect(flows.fwdToPcm.value).toBe(false);
+  });
+
+  it("hides the stretches through the PCM while 1218-01 reads nothing, though 1074 is on A", () => {
+    setValves({ switches: 0, recovery: 1, mixRecovery: 1 });
+    const flows = useThrustersFlows();
+
+    expect(flows.toPcm.value).toBe(true);
+    expect(flows.throughPcm.value).toBe(false);
   });
 
   it("splits the supply over the seawater exchanger and its bypass by 1214-01", () => {

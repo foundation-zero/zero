@@ -16,8 +16,8 @@ const {
   circuitColour,
   pump1On,
   pump2On,
-  aftOpen,
-  fwdOpen,
+  aftFlowing,
+  fwdFlowing,
   aftRecirculates,
   fwdRecirculates,
   recirculates,
@@ -48,13 +48,13 @@ const {
           <path d="M802.88 585.3L802.88 630.92L534.92 630.92L534.93 585.62" />
         </FlowPath>
 
-        <FlowPath :open="aftOpen">
+        <FlowPath :open="aftFlowing">
           <path
             d="M174.18 316.74L385.22 316.74L385.22 462.83C382.46 462.83 380.22 464.85 380.22 467.33C380.22 469.82 382.46 471.83 385.22 471.83L385.22 585.23"
           />
           <path d="M174.19 211L436.93 211" />
         </FlowPath>
-        <FlowPath :open="fwdOpen">
+        <FlowPath :open="fwdFlowing">
           <path d="M385.22 585.23L174.35 585.23" />
           <path d="M432.34 467.32L174.35 467.32" />
         </FlowPath>
