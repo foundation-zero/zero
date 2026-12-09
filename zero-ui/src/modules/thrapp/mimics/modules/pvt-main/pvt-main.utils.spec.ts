@@ -65,13 +65,23 @@ describe("usePvtMainFlows", () => {
     expect(flows.aft.headerColour).toBe("fill-flows-heat-arrow");
   });
 
-  it("colours a bank as use while its mix valve takes the supply from the PCM", () => {
+  it("colours a bank as use while its water goes to the PCM", () => {
     setFlow("pvtFlowMainString7_1", 0.5);
-    setValve("pvtMixMainFwd", 0.3);
+    setFlow("pvtFlowMainFwdRecovery", 3);
     const flows = usePvtMainFlows();
 
     expect(flows.fwd.colour).toBe("stroke-flows-use-medium");
     expect(flows.fwd.headerColour).toBe("fill-flows-use-arrow");
     expect(flows.aft.colour).toBe("stroke-flows-heat-medium");
+  });
+
+  it("keeps a bank in heat while its mix valve is open on A but the PCM takes no water", () => {
+    setFlow("pvtFlowMainString3", 1.2);
+    setFlow("pvtFlowMainAftRecovery", 0);
+    setValve("pvtMixMainAft", 0.21);
+    const flows = usePvtMainFlows();
+
+    expect(flows.aft.colour).toBe("stroke-flows-heat-medium");
+    expect(flows.aft.headerColour).toBe("fill-flows-heat-arrow");
   });
 });

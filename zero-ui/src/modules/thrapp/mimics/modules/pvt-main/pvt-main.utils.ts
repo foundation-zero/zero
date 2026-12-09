@@ -1,25 +1,24 @@
 import { SensorComponentType } from "@/modules/thrapp/types/thrs";
 import { computed, reactive } from "vue";
-import { ValvePortName } from "../../components/actuated-valve";
-import { FlowField, useFlowing, useValveOpen } from "../../components/flow";
-import { getField, ModuleField } from "../../providers";
+import { FlowField, useFlowing } from "../../components/flow";
+import { getField } from "../../providers";
 
 /**
- * A bank of strings carries water while any of its strings does. Its group's mix valve takes the
- * strings' supply from the PCM on A, so the bank's water then goes to the PCM; otherwise it only
- * warms up.
+ * A bank of strings carries water while any of its strings does. Its water goes to the PCM while
+ * its group's recovery flow sensor measures it; otherwise it only warms up. The mix valve can be
+ * open on A while the PCM takes no water, so it doesn't decide this.
  */
-const usePvtBankFlows = (strings: FlowField[], mix: ModuleField<SensorComponentType.Valve>) => {
+const usePvtBankFlows = (strings: FlowField[], recovery: FlowField) => {
   const flowing = useFlowing(strings);
-  const pcmOpen = useValveOpen(mix, ValvePortName.A);
+  const recovers = useFlowing([recovery]);
 
   return reactive({
     flowing,
     colour: computed(() =>
-      pcmOpen.value ? "stroke-flows-use-medium" : "stroke-flows-heat-medium",
+      recovers.value ? "stroke-flows-use-medium" : "stroke-flows-heat-medium",
     ),
     headerColour: computed(() =>
-      pcmOpen.value ? "fill-flows-use-arrow" : "fill-flows-heat-arrow",
+      recovers.value ? "fill-flows-use-arrow" : "fill-flows-heat-arrow",
     ),
   });
 };
@@ -91,7 +90,7 @@ export const usePvtMainFlows = () => {
       string6_1,
       string6_2,
     ],
-    getField(SensorComponentType.Valve, "pvt", "pvtMixMainAft"),
+    getField(SensorComponentType.Flow, "pvt", "pvtFlowMainAftRecovery"),
   );
   const fwd = usePvtBankFlows(
     [
@@ -106,7 +105,7 @@ export const usePvtMainFlows = () => {
       string12,
       string13,
     ],
-    getField(SensorComponentType.Valve, "pvt", "pvtMixMainFwd"),
+    getField(SensorComponentType.Flow, "pvt", "pvtFlowMainFwdRecovery"),
   );
 
   return { strings, aft, fwd };
