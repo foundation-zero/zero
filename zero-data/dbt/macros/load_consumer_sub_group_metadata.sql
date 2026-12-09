@@ -23,8 +23,6 @@
             PRIMARY KEY (main_group, sub_group)
         );
 
-        -- Propulsion / Propulsion are the 24 VDC breakers of the thruster control cabinets, which have no sub
-        -- group in dc_24v_metadata, so the base query names them after their main group.
         INSERT INTO consumer_sub_group_metadata (ts, main_group, sub_group, short_name)
         VALUES
             ('1970-01-01 00:00:00', 'Domestic', 'Crew', NULL),
@@ -39,7 +37,7 @@
             ('1970-01-01 00:00:00', 'HVAC', 'Fan coil units', 'FCU'),
             ('1970-01-01 00:00:00', 'HVAC', 'Other', NULL),
             ('1970-01-01 00:00:00', 'HVAC', 'Ventilation', 'Vent.'),
-            ('1970-01-01 00:00:00', 'Propulsion', 'Propulsion', 'Thr. control'),
+            ('1970-01-01 00:00:00', 'Propulsion', 'Thruster control', 'Thr. control'),
             ('1970-01-01 00:00:00', 'Propulsion', 'Thrusters', NULL),
             ('1970-01-01 00:00:00', 'Propulsion', 'Thrusters (unallocated)', 'Thrusters (rest)'),
             ('1970-01-01 00:00:00', 'Technical', '24VDC unallocated', '24VDC (rest)'),
