@@ -20,6 +20,8 @@ export type SolarPanelStringLabel = {
   x: number;
   y: number;
   vertical?: boolean;
+  /** Grows a taller label up from the bottom of a one-row label at `y`, clear of the panels below. */
+  growUp?: boolean;
 };
 
 export type SolarPanelStringProps = {

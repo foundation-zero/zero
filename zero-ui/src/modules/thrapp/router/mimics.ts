@@ -79,6 +79,7 @@ export const MIMICS: Partial<Record<MimicKey, MimicDefinition>> = {
     ),
     query: Queries.PVT_SECTION_MIMIC_QUERY,
     layerFilters: BASE_FILTERS,
+    biminiView: true,
   },
   pcm: {
     component: defineAsyncComponent(
