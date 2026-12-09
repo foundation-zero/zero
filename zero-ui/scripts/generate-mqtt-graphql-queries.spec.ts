@@ -1,5 +1,11 @@
 import { describe, expect, it } from "vitest";
-import { parameterKind, resolve, Spec } from "./generate-mqtt-graphql-queries.ts";
+import {
+  inclusiveBounds,
+  parameterKind,
+  resolve,
+  Schema,
+  Spec,
+} from "./generate-mqtt-graphql-queries.ts";
 
 describe("parameterKind", () => {
   it.each([
@@ -43,6 +49,42 @@ describe("resolve", () => {
     expect(resolve(spec, { $ref: "#/components/schemas/Dutypoint" })).toEqual({
       type: "number",
       "x-quantity": "dutypoint",
+    });
+  });
+});
+
+describe("inclusiveBounds", () => {
+  const spec: Spec = {
+    channels: {},
+    components: {
+      schemas: {
+        Celsius: { type: "number", minimum: -273.15, "x-quantity": "temperature" },
+        Ratio: { type: "number", "x-quantity": "ratio" },
+        Dutypoint: { $ref: "#/components/schemas/Ratio", minimum: 0.1 },
+        Cooldown: { type: "number", exclusiveMinimum: 0 },
+      },
+    },
+  };
+  const bounds = (schema: Schema) => inclusiveBounds(resolve(spec, schema)!);
+
+  it("takes the bound of a type built on another", () => {
+    expect(bounds({ $ref: "#/components/schemas/Dutypoint" })).toEqual({
+      minimum: 0.1,
+      maximum: undefined,
+    });
+  });
+
+  it("takes a bound set beside a reference over the referenced type's", () => {
+    expect(bounds({ $ref: "#/components/schemas/Celsius", minimum: 40, maximum: 65 })).toEqual({
+      minimum: 40,
+      maximum: 65,
+    });
+  });
+
+  it("leaves out exclusive bounds", () => {
+    expect(bounds({ $ref: "#/components/schemas/Cooldown" })).toEqual({
+      minimum: undefined,
+      maximum: undefined,
     });
   });
 });
