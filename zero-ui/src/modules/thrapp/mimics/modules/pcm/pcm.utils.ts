@@ -3,7 +3,7 @@ import { computed } from "vue";
 import { useFlowing, usePumpOn, useValveOpen } from "../../components/flow";
 import { getField } from "../../providers";
 
-/** Which stretches of the PCM circuit carry water, from its valves, its pump and the flows. */
+/** Which stretches of the PCM circuit carry water, from its flows, its valves and its pump. */
 export const usePcmFlows = () => {
   const pvtSupplies = useFlowing([
     getField(SensorComponentType.CalculatedFlow, "pvt", "pvtTotalFlow"),
@@ -28,20 +28,12 @@ export const usePcmFlows = () => {
   );
   const pumpOn = usePumpOn(getField(ControlComponentType.Pump, "pcm", "pcmPump"));
 
-  // The batteries take water from the producers through 1190-01, or from the consumers' return
-  // through 1066-01 and the pump.
-  const toBatteries = computed(() => producersSupply.value && chargingSupplyOpen.value);
-  const recirculates = computed(() => dischargingOpen.value && pumpOn.value);
-  const batteriesSupplied = computed(() => toBatteries.value || recirculates.value);
-
-  const useBattery = (field: `pcmFlowcontrolModule${1 | 2 | 3 | 4}`) => {
-    const open = useValveOpen(getField(SensorComponentType.Valve, "pcm", field));
-    return computed(() => batteriesSupplied.value && open.value);
-  };
-  const battery1 = useBattery("pcmFlowcontrolModule1");
-  const battery2 = useBattery("pcmFlowcontrolModule2");
-  const battery3 = useBattery("pcmFlowcontrolModule3");
-  const battery4 = useBattery("pcmFlowcontrolModule4");
+  // Each battery module and each consumer has a flow sensor of its own, which shows its stretch:
+  // its flow control valve can be open while no water passes it.
+  const battery1 = useFlowing([getField(SensorComponentType.Flow, "pcm", "pcmFlowModule1")]);
+  const battery2 = useFlowing([getField(SensorComponentType.Flow, "pcm", "pcmFlowModule2")]);
+  const battery3 = useFlowing([getField(SensorComponentType.Flow, "pcm", "pcmFlowModule3")]);
+  const battery4 = useFlowing([getField(SensorComponentType.Flow, "pcm", "pcmFlowModule4")]);
   const batteries = computed(
     () => battery1.value || battery2.value || battery3.value || battery4.value,
   );
@@ -50,35 +42,35 @@ export const usePcmFlows = () => {
   const batteries3To4 = computed(() => battery3.value || battery4.value);
   const batteries2To4 = computed(() => battery2.value || batteries3To4.value);
 
-  const dhwOpen = useValveOpen(
-    getField(SensorComponentType.Valve, "consumers", "consumersFlowcontrolDhw"),
+  const dhw = useFlowing([getField(SensorComponentType.Flow, "consumers", "consumersFlowDhw")]);
+  const adsorption = useFlowing([
+    getField(SensorComponentType.Flow, "consumers", "consumersFlowAdsorption"),
+  ]);
+  const bypass = useFlowing([
+    getField(SensorComponentType.Flow, "consumers", "consumersFlowBypass"),
+  ]);
+  const consumers = computed(() => dhw.value || adsorption.value || bypass.value);
+  const pastDhw = computed(() => adsorption.value || bypass.value);
+
+  // The batteries take water from the producers through 1190-01, or from the consumers' return
+  // through 1066-01 and the pump.
+  const toBatteries = computed(
+    () => producersSupply.value && chargingSupplyOpen.value && batteries.value,
   );
-  const adsorptionOpen = useValveOpen(
-    getField(SensorComponentType.Valve, "consumers", "consumersFlowcontrolAdsorption"),
-  );
-  const bypassOpen = useValveOpen(
-    getField(SensorComponentType.Valve, "consumers", "consumersFlowcontrolBypass"),
-  );
-  const consumersOpen = computed(() => dhwOpen.value || adsorptionOpen.value || bypassOpen.value);
+  const recirculates = computed(() => dischargingOpen.value && pumpOn.value && batteries.value);
 
   // The batteries return to the producers through 1062-02; without it, their return rises through
   // check valve 1085-02 to the consumers.
   const batteriesToProducers = computed(() => batteries.value && chargingReturnOpen.value);
   const batteriesToConsumers = computed(
-    () => batteries.value && !chargingReturnOpen.value && consumersOpen.value,
+    () => batteries.value && !chargingReturnOpen.value && consumers.value,
   );
   const producersToConsumers = computed(
-    () => producersSupply.value && consumersSwitchOpen.value && consumersOpen.value,
+    () => producersSupply.value && consumersSwitchOpen.value && consumers.value,
   );
   // The batteries' return to the producers and the consumers' return to the pump share the line
   // below 1062-02.
   const sharedReturn = computed(() => batteriesToProducers.value || recirculates.value);
-
-  const consumers = computed(() => producersToConsumers.value || batteriesToConsumers.value);
-  const dhw = computed(() => consumers.value && dhwOpen.value);
-  const adsorption = computed(() => consumers.value && adsorptionOpen.value);
-  const bypass = computed(() => consumers.value && bypassOpen.value);
-  const pastDhw = computed(() => adsorption.value || bypass.value);
 
   const flowing = useFlowing([
     getField(SensorComponentType.Flow, "pcm", "pcmFlowModule1"),

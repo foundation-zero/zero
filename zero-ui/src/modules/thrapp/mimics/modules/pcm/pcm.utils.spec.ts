@@ -37,10 +37,19 @@ const SUPPLYING = { chargingSupply: 0, discharging: 1, chargingReturn: 0, consum
 const CHARGING = { chargingSupply: 1, discharging: 0, chargingReturn: 1, consumers: 1 };
 const BOOSTING = { chargingSupply: 1, discharging: 1, chargingReturn: 0, consumers: 0 };
 
+/** The flows through the consumers' exchangers and their bypass. */
 const setConsumers = ({ dhw, adsorption, bypass }: Record<string, number>) => {
-  setValve("consumersFlowcontrolDhw", dhw);
-  setValve("consumersFlowcontrolAdsorption", adsorption);
-  setValve("consumersFlowcontrolBypass", bypass);
+  setFlow("consumersFlowDhw", dhw);
+  setFlow("consumersFlowAdsorption", adsorption);
+  setFlow("consumersFlowBypass", bypass);
+};
+
+/** The flows through the four battery modules. */
+const setBatteries = (flow: number) => {
+  setFlow("pcmFlowModule1", flow);
+  setFlow("pcmFlowModule2", flow);
+  setFlow("pcmFlowModule3", flow);
+  setFlow("pcmFlowModule4", flow);
 };
 
 const stopProducers = () => {
@@ -70,20 +79,16 @@ const EXCHANGERS = ["consumers", "dhw", "pastDhw", "adsorption"];
 describe("usePcmFlows", () => {
   beforeEach(() => {
     Object.keys(values).forEach((field) => delete values[field]);
-    setFlow("pcmFlowModule1", 10);
     setFlow("pvtTotalFlow", 10);
     setFlow("thrustersFlowRecovery", 10);
-    setValve("pcmFlowcontrolModule1", 1);
-    setValve("pcmFlowcontrolModule2", 1);
-    setValve("pcmFlowcontrolModule3", 1);
-    setValve("pcmFlowcontrolModule4", 1);
-    setConsumers({ dhw: 1, adsorption: 1, bypass: 0 });
+    setBatteries(0);
+    setConsumers({ dhw: 10, adsorption: 10, bypass: 0 });
     setPump(false);
   });
 
   it("hides the circuit while no water flows through it", () => {
-    setFlow("pcmFlowModule1", 0);
     stopProducers();
+    setConsumers({ dhw: 0, adsorption: 0, bypass: 0 });
 
     expect(usePcmFlows().flowing.value).toBe(false);
   });
@@ -103,7 +108,7 @@ describe("usePcmFlows", () => {
 
   it("passes the producers' water through the consumers' bypass alone while idle", () => {
     setSwitches(IDLE);
-    setConsumers({ dhw: 0, adsorption: 0, bypass: 1 });
+    setConsumers({ dhw: 0, adsorption: 0, bypass: 10 });
     const flows = usePcmFlows();
 
     expect(shownStretches(flows)).toEqual([
@@ -120,6 +125,7 @@ describe("usePcmFlows", () => {
   it("pumps the consumers' return through the batteries while supplying", () => {
     setSwitches(SUPPLYING);
     setPump(true);
+    setBatteries(10);
     stopProducers();
     const flows = usePcmFlows();
 
@@ -136,6 +142,7 @@ describe("usePcmFlows", () => {
 
   it("charges the batteries from the producers while charging", () => {
     setSwitches(CHARGING);
+    setBatteries(10);
     setConsumers({ dhw: 0, adsorption: 0, bypass: 0 });
     const flows = usePcmFlows();
 
@@ -152,6 +159,7 @@ describe("usePcmFlows", () => {
 
   it("keeps supplying open exchangers from the producers while charging", () => {
     setSwitches(CHARGING);
+    setBatteries(10);
     const flows = usePcmFlows();
 
     expect(flows.producersToConsumers.value).toBe(true);
@@ -163,6 +171,7 @@ describe("usePcmFlows", () => {
   it("sends the producers' water through the batteries to the consumers while boosting", () => {
     setSwitches(BOOSTING);
     setPump(true);
+    setBatteries(10);
     const flows = usePcmFlows();
 
     expect(shownStretches(flows)).toEqual([
@@ -178,10 +187,11 @@ describe("usePcmFlows", () => {
     expect(flows.colour.value).toBe("text-flows-heat-medium");
   });
 
-  it("skips a battery whose flow control valve is closed", () => {
+  it("skips a battery that carries no flow", () => {
     setSwitches(SUPPLYING);
     setPump(true);
-    setValve("pcmFlowcontrolModule2", 0);
+    setBatteries(10);
+    setFlow("pcmFlowModule2", 0);
     const flows = usePcmFlows();
 
     expect(flows.battery2.value).toBe(false);
@@ -191,12 +201,26 @@ describe("usePcmFlows", () => {
 
   it("stops the recirculation while the pump is off", () => {
     setSwitches(SUPPLYING);
+    setBatteries(10);
     stopProducers();
     const flows = usePcmFlows();
 
     expect(flows.recirculates.value).toBe(false);
-    expect(flows.batteries.value).toBe(false);
-    expect(flows.consumers.value).toBe(false);
+    expect(flows.batteries.value).toBe(true);
+  });
+
+  it("follows the flow sensors while the valves are open but nothing passes them", () => {
+    setSwitches(CHARGING);
+    setPump(true);
+    setValve("pcmFlowcontrolModule1", 1);
+    setValve("pcmFlowcontrolModule2", 1);
+    setValve("consumersFlowcontrolDhw", 1);
+    setValve("consumersFlowcontrolAdsorption", 1);
+    setConsumers({ dhw: 0, adsorption: 0, bypass: 0 });
+    const flows = usePcmFlows();
+
+    expect(shownStretches(flows)).toEqual(["flowing", ...PRODUCERS]);
+    expect(flows.colour.value).toBe("text-flows-use-low");
   });
 
   it("only feeds one producer's legs while the other stands still", () => {
