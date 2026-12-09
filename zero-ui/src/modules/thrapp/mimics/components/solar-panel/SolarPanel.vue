@@ -3,11 +3,12 @@ import { computed } from "vue";
 import {
   SOLAR_PANEL_DIMENSIONS,
   SOLAR_PANEL_GRID,
+  SOLAR_PANEL_HEAT_PIPE,
   SolarPanelOrientation,
   SolarPanelProps,
   SolarPanelSize,
-  solarYieldColor,
 } from ".";
+import { HeatLevel } from "../bimini-view";
 
 const props = withDefaults(
   defineProps<SolarPanelProps & { x?: number | string; y?: number | string }>(),
@@ -16,14 +17,29 @@ const props = withDefaults(
     orientation: () => SolarPanelOrientation.Portrait,
     x: 0,
     y: 0,
-    yieldRatio: undefined,
+    level: undefined,
+    grid: true,
+    pipes: true,
     width: undefined,
     height: undefined,
   },
 );
 
+const OVERLAY_FILL: Record<HeatLevel, string> = {
+  [HeatLevel.Low]: "fill-heating-low",
+  [HeatLevel.Medium]: "fill-heating-medium",
+  [HeatLevel.High]: "fill-heating-high",
+};
+
+const PIPE_STROKE: Record<HeatLevel, string> = {
+  [HeatLevel.Low]: "stroke-flows-heat-low",
+  [HeatLevel.Medium]: "stroke-flows-heat-medium",
+  [HeatLevel.High]: "stroke-flows-heat-high",
+};
+
 const dimensions = computed(() => SOLAR_PANEL_DIMENSIONS[props.size]);
-const grid = computed(() => SOLAR_PANEL_GRID[props.size]);
+const cells = computed(() => SOLAR_PANEL_GRID[props.size]);
+const pipe = computed(() => SOLAR_PANEL_HEAT_PIPE[props.size]);
 const isLandscape = computed(() => props.orientation === SolarPanelOrientation.Landscape);
 // The panel's own box; the rendered size may stretch it, e.g. on the larger owners bimini.
 const box = computed(() =>
@@ -35,9 +51,6 @@ const box = computed(() =>
 // The panel is drawn in portrait and rotated a quarter turn clockwise for landscape.
 const transform = computed(() =>
   isLandscape.value ? `translate(${dimensions.value.height} 0) rotate(90)` : undefined,
-);
-const yieldColor = computed(() =>
-  props.yieldRatio === undefined ? undefined : solarYieldColor(props.yieldRatio),
 );
 </script>
 
@@ -58,18 +71,48 @@ const yieldColor = computed(() =>
         y="0.25"
         :width="dimensions.width - 0.5"
         :height="dimensions.height - 0.5"
-        :fill="yieldColor"
-        class="stroke-black/25 transition-colors duration-5000"
+        class="fill-background-muted stroke-attention"
         stroke-width="0.5"
       />
+      <rect
+        v-if="level"
+        x="0.25"
+        y="0.25"
+        :width="dimensions.width - 0.5"
+        :height="dimensions.height - 0.5"
+        :class="OVERLAY_FILL[level]"
+        class="stroke-attention transition-colors duration-5000"
+        stroke-width="0.5"
+        opacity="0.75"
+        data-slot="solar-panel-overlay"
+      />
+
+      <svg
+        v-if="pipes"
+        v-bind="pipe.box"
+        :viewBox="`0 0 ${pipe.viewBox.width} ${pipe.viewBox.height}`"
+        preserveAspectRatio="none"
+        overflow="visible"
+        data-slot="solar-panel-heat-pipe"
+      >
+        <path
+          :d="pipe.d"
+          :transform="pipe.transform"
+          :class="PIPE_STROKE[level ?? HeatLevel.Low]"
+          stroke-width="0.75"
+          opacity="0.5"
+        />
+      </svg>
 
       <g
+        v-if="grid"
         class="stroke-border-subtle"
-        stroke-width="0.5"
-        opacity="0.3"
+        stroke-width="0.4"
+        opacity="0.75"
+        data-slot="solar-panel-grid"
       >
         <line
-          v-for="column in grid.columns"
+          v-for="column in cells.columns"
           :key="`c${column}`"
           :x1="column"
           :x2="column"
@@ -77,7 +120,7 @@ const yieldColor = computed(() =>
           :y2="dimensions.height - 0.5"
         />
         <line
-          v-for="row in grid.rows"
+          v-for="row in cells.rows"
           :key="`r${row}`"
           x1="0.5"
           :x2="dimensions.width - 0.5"
