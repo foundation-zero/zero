@@ -38,8 +38,12 @@ const { overlay, isLayerVisible, focusedString } = useBiminiViewContext();
 const values = computed(() => isLayerVisible(BiminiLayer.Values));
 // Both parts of a split string light up together.
 const focused = computed(() => focusedString.value === props.field);
-// The dot ties a label to its string, which needs the string's colour on show.
-const dotted = computed(() => values.value || isLayerVisible(BiminiLayer.Groups) || focused.value);
+// The dot ties a string's name to the string, once the string's colour is on show.
+const dotted = computed(
+  () =>
+    isLayerVisible(BiminiLayer.Names) &&
+    (values.value || isLayerVisible(BiminiLayer.Groups) || focused.value),
+);
 
 // The overlay's metric leads, without an overlay the heat the string generates; the others follow
 // in this order.

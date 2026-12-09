@@ -93,6 +93,16 @@ describe("SolarPanelStringInstance", () => {
     expect(wrapper.get("[data-slot=string-label-dot]").classes()).toContain("bg-string-3");
   });
 
+  it("leaves out the dot without the name", async () => {
+    const { wrapper } = await mountString({
+      overlay: BiminiOverlay.Flow,
+      layers: { [BiminiLayer.Names]: false, [BiminiLayer.Values]: true },
+    });
+
+    expect(wrapper.get("[data-slot=string-label]").text()).toBe("2.6 L/min");
+    expect(wrapper.find("[data-slot=string-label-dot]").exists()).toBe(false);
+  });
+
   it("follows the primary value with the other two in a default label", async () => {
     const { wrapper } = await mountString({
       overlay: BiminiOverlay.Temperature,
