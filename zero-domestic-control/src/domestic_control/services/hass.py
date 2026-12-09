@@ -8,6 +8,7 @@ from datetime import datetime
 from typing import Literal, assert_never
 
 from homeassistant_api import Client as HassClient
+from homeassistant_api import Service
 from homeassistant_api import WebsocketClient as HassWsClient
 from pydantic import BaseModel
 
@@ -131,25 +132,47 @@ def id_to_room_id(item_id: str) -> str:
     return item_id.split("/", maxsplit=1)[0]
 
 
+# The ship's dim helpers run from -100 to 100: a negative value is off and keeps the
+# level, so a wall button turns the lights back on at it.
+def level_to_helper_value(level: float) -> int:
+    return max(1, round(level * 100))
+
+
+def helper_value_to_level(value: float) -> float:
+    return max(value, 0) / 100
+
+
 class Hass:
     def __init__(self, client: HassClient) -> None:
         self._client = client
 
+    async def _service(self, domain_id: str, service_id: str) -> Service:
+        domain = await self._client.async_get_domain(domain_id)
+        if domain is None:
+            raise LookupError(f"unable to find {domain_id} domain")
+        service = domain.get_service(service_id)
+        if service is None:
+            raise LookupError(f"unable to find {domain_id}.{service_id} service")
+        return service
+
     async def set_lighting_group(self, lighting_group: LightingGroup) -> None:
         self.validate_lighting_group_ids([lighting_group.id])
-        number = await self._client.async_get_domain("input_number")
-        if number is None:
-            raise LookupError("unable to find input_number domain")
-        set_value = number.get_service("set_value")
-        if set_value is None:
-            raise LookupError("unable to find set_value service")
-        logger.info(
-            f"sending {lighting_group.level} to input_number.{id_to_hass_id(lighting_group.id)}"
-        )
-        await set_value.async_trigger(
-            value=lighting_group.level * 100,  # hass uses 0..100
-            entity_id=f"input_number.{id_to_hass_id(lighting_group.id)}",
-        )
+        entity_id = f"input_number.{id_to_hass_id(lighting_group.id)}"
+        # On and off run the ship's scripts, which flip the helper's sign inside Home
+        # Assistant, so the level is kept; a light that never had one goes on at 100.
+        if lighting_group.level >= 1:
+            logger.info(f"turning on {entity_id}")
+            turn_on = await self._service("script", "light_turn_on")
+            await turn_on.async_trigger(dim_level=entity_id, min_level=100)
+        elif lighting_group.level > 0:
+            value = level_to_helper_value(lighting_group.level)
+            logger.info(f"sending {value} to {entity_id}")
+            set_value = await self._service("input_number", "set_value")
+            await set_value.async_trigger(value=value, entity_id=entity_id)
+        else:
+            logger.info(f"turning off {entity_id}")
+            turn_off = await self._service("script", "light_turn_off")
+            await turn_off.async_trigger(dim_level=entity_id)
 
     async def set_lighting_group_all(self, level: float) -> None:
         async with TaskGroup() as tg:
@@ -176,6 +199,10 @@ class Hass:
         await set_cover_position.async_trigger(
             position=blind.level * 100, entity_id=f"cover.{id_to_hass_id(blind.id)}"
         )
+
+    def validate_level(self, level: float) -> None:
+        if not 0 <= level <= 1:
+            raise ValueError(f"level {level} is not between 0 and 1")
 
     def validate_lighting_group_ids(self, ids: list[str]) -> None:
         if invalid := set(ids) - set(_LIGHT_GROUP_IDS):
@@ -257,14 +284,13 @@ class HassControl:
                     if (
                         number_change.id in _LIGHT_GROUP_IDS
                         and number_change.id is not None
-                        and number_change.old_state.state
-                        != number_change.new_state.state
+                        and helper_value_to_level(number_change.old_state.state)
+                        != helper_value_to_level(number_change.new_state.state)
                     ):  # is not None check superfluous, just for type checking
                         lighting_group_msg = LightingGroup(
                             id=number_change.id,
                             room_id=id_to_room_id(number_change.id),
-                            level=number_change.new_state.state
-                            / 100,  # hass uses 0..100 values
+                            level=helper_value_to_level(number_change.new_state.state),
                         )
                         loop.create_task(self._data.send(lighting_group_msg))
                 elif entity_id.startswith("cover."):

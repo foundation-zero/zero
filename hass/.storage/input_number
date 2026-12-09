@@ -6,7 +6,7 @@
     "items": [
       {
         "id": "owner_s_cabin_mood",
-        "min": 0,
+        "min": -100,
         "max": 100,
         "name": "Owner's cabin - Mood",
         "mode": "slider",
@@ -15,7 +15,7 @@
       },
       {
         "id": "owner_s_cabin_ambient",
-        "min": 0,
+        "min": -100,
         "max": 100,
         "name": "Owner's cabin - Ambient",
         "mode": "slider",
@@ -311,7 +311,7 @@
       },
       {
         "id": "dutch_cabin_ambient",
-        "min": 0,
+        "min": -100,
         "max": 100,
         "name": "Dutch cabin - Ambient",
         "mode": "slider",
@@ -320,7 +320,7 @@
       },
       {
         "id": "dutch_cabin_mood",
-        "min": 0,
+        "min": -100,
         "max": 100,
         "name": "Dutch cabin - Mood",
         "mode": "slider",
@@ -329,7 +329,7 @@
       },
       {
         "id": "french_cabin_ambient",
-        "min": 0,
+        "min": -100,
         "max": 100,
         "name": "French cabin - Ambient",
         "mode": "slider",
@@ -338,7 +338,7 @@
       },
       {
         "id": "french_cabin_mood",
-        "min": 0,
+        "min": -100,
         "max": 100,
         "name": "French cabin - Mood",
         "mode": "slider",
@@ -347,7 +347,7 @@
       },
       {
         "id": "italian_cabin_ambient",
-        "min": 0,
+        "min": -100,
         "max": 100,
         "name": "Italian cabin - Ambient",
         "mode": "slider",
@@ -356,7 +356,7 @@
       },
       {
         "id": "italian_cabin_mood",
-        "min": 0,
+        "min": -100,
         "max": 100,
         "name": "Italian cabin - Mood",
         "mode": "slider",
@@ -364,7 +364,7 @@
       },
       {
         "id": "californian_lounge_ambient",
-        "min": 0,
+        "min": -100,
         "max": 100,
         "name": "Californian lounge - Ambient",
         "mode": "slider",
@@ -373,7 +373,7 @@
       },
       {
         "id": "polynesian_cabin_ambient",
-        "min": 0,
+        "min": -100,
         "max": 100,
         "name": "Polynesian cabin - Ambient",
         "mode": "slider",
@@ -382,7 +382,7 @@
       },
       {
         "id": "polynesian_cabin_mood",
-        "min": 0,
+        "min": -100,
         "max": 100,
         "name": "Polynesian cabin - Mood",
         "mode": "slider",
@@ -391,7 +391,7 @@
       },
       {
         "id": "galley_ambient",
-        "min": 0,
+        "min": -100,
         "max": 100,
         "name": "Galley - Ambient",
         "mode": "slider",
@@ -400,7 +400,7 @@
       },
       {
         "id": "galley_mood",
-        "min": 0,
+        "min": -100,
         "max": 100,
         "name": "Galley - Mood",
         "mode": "slider",
@@ -409,7 +409,7 @@
       },
       {
         "id": "crew_mess_ambient",
-        "min": 0,
+        "min": -100,
         "max": 100,
         "name": "Crew mess - Ambient",
         "mode": "slider",
@@ -418,7 +418,7 @@
       },
       {
         "id": "crew_mess_mood",
-        "min": 0,
+        "min": -100,
         "max": 100,
         "name": "Crew mess - Mood",
         "mode": "slider",
@@ -427,7 +427,7 @@
       },
       {
         "id": "mission_room_ambient",
-        "min": 0,
+        "min": -100,
         "max": 100,
         "name": "Mission room -Ambient",
         "mode": "slider",
@@ -436,7 +436,7 @@
       },
       {
         "id": "mission_room_mood",
-        "min": 0,
+        "min": -100,
         "max": 100,
         "name": "Mission room - Mood",
         "mode": "slider",
@@ -445,7 +445,7 @@
       },
       {
         "id": "laundry_ambient",
-        "min": 0,
+        "min": -100,
         "max": 100,
         "name": "Laundry - Ambient",
         "mode": "slider",
@@ -454,7 +454,7 @@
       },
       {
         "id": "laundry_mood",
-        "min": 0,
+        "min": -100,
         "max": 100,
         "name": "Laundry - Mood",
         "mode": "slider",
@@ -463,7 +463,7 @@
       },
       {
         "id": "engineers_office_ambient",
-        "min": 0,
+        "min": -100,
         "max": 100,
         "name": "Engineers office - Ambient",
         "mode": "slider",
@@ -472,7 +472,7 @@
       },
       {
         "id": "engineers_office_mood",
-        "min": 0,
+        "min": -100,
         "max": 100,
         "name": "Engineers office - Mood",
         "mode": "slider",
@@ -481,7 +481,7 @@
       },
       {
         "id": "captains_cabin_ambient",
-        "min": 0,
+        "min": -100,
         "max": 100,
         "name": "Captains cabin - Ambient",
         "mode": "slider",
@@ -490,7 +490,7 @@
       },
       {
         "id": "captains_cabin_mood",
-        "min": 0,
+        "min": -100,
         "max": 100,
         "name": "Captains cabin - Mood",
         "mode": "slider",
@@ -508,7 +508,7 @@
       },
       {
         "id": "crew_starboard_aft_cabin_ambient",
-        "min": 0,
+        "min": -100,
         "max": 100,
         "name": "Crew starboard aft cabin - Ambient",
         "mode": "slider",
@@ -517,7 +517,7 @@
       },
       {
         "id": "crew_starboard_aft_cabin_mood",
-        "min": 0,
+        "min": -100,
         "max": 100,
         "name": "Crew starboard aft cabin - Mood",
         "mode": "slider",
@@ -526,7 +526,7 @@
       },
       {
         "id": "crew_starboard_mid_cabin_ambient",
-        "min": 0,
+        "min": -100,
         "max": 100,
         "name": "Crew starboard mid cabin - Ambient",
         "mode": "slider",
@@ -535,7 +535,7 @@
       },
       {
         "id": "crew_starboard_mid_cabin_mood",
-        "min": 0,
+        "min": -100,
         "max": 100,
         "name": "Crew starboard mid cabin - Mood",
         "mode": "slider",
@@ -544,7 +544,7 @@
       },
       {
         "id": "crew_starboard_forward_cabin_ambient",
-        "min": 0,
+        "min": -100,
         "max": 100,
         "name": "Crew starboard forward cabin - Ambient",
         "mode": "slider",
@@ -553,7 +553,7 @@
       },
       {
         "id": "crew_starboard_forward_cabin_mood",
-        "min": 0,
+        "min": -100,
         "max": 100,
         "name": "Crew starboard forward cabin - Mood",
         "mode": "slider",
@@ -562,7 +562,7 @@
       },
       {
         "id": "crew_port_side_mid_cabin_ambient",
-        "min": 0,
+        "min": -100,
         "max": 100,
         "name": "Crew port side mid cabin - Ambient",
         "mode": "slider",
@@ -571,7 +571,7 @@
       },
       {
         "id": "crew_port_side_mid_cabin_mood",
-        "min": 0,
+        "min": -100,
         "max": 100,
         "name": "Crew port side mid cabin - Mood",
         "mode": "slider",
@@ -580,7 +580,7 @@
       },
       {
         "id": "crew_port_side_forward_cabin_ambient",
-        "min": 0,
+        "min": -100,
         "max": 100,
         "name": "Crew port side forward cabin - Ambient",
         "mode": "slider",
@@ -589,7 +589,7 @@
       },
       {
         "id": "crew_port_side_forward_cabin_mood",
-        "min": 0,
+        "min": -100,
         "max": 100,
         "name": "Crew port side forward cabin - Mood",
         "mode": "slider",
@@ -598,7 +598,7 @@
       },
       {
         "id": "owner_s_deckhouse_ambient",
-        "min": 0,
+        "min": -100,
         "max": 100,
         "name": "Owners deckhouse - Ambient",
         "mode": "slider",
@@ -607,7 +607,7 @@
       },
       {
         "id": "owner_s_deckhouse_mood",
-        "min": 0,
+        "min": -100,
         "max": 100,
         "name": "Owner's deckhouse - Mood",
         "mode": "slider",
@@ -616,7 +616,7 @@
       },
       {
         "id": "main_deckhouse_ambient",
-        "min": 0,
+        "min": -100,
         "max": 100,
         "name": "Main deckhouse - Ambient",
         "mode": "slider",
@@ -625,7 +625,7 @@
       },
       {
         "id": "main_deckhouse_mood",
-        "min": 0,
+        "min": -100,
         "max": 100,
         "name": "Main deckhouse - Mood",
         "mode": "slider",
@@ -634,7 +634,7 @@
       },
       {
         "id": "owners_stairway_main",
-        "min": 0,
+        "min": -100,
         "max": 100,
         "name": "Owners stairway - Main",
         "mode": "slider",
@@ -643,7 +643,7 @@
       },
       {
         "id": "guest_corridor_main",
-        "min": 0,
+        "min": -100,
         "max": 100,
         "name": "Guest corridor - Main",
         "mode": "slider",
@@ -652,7 +652,7 @@
       },
       {
         "id": "polynesian_corridor_main",
-        "min": 0,
+        "min": -100,
         "max": 100,
         "name": "Polynesian corridor - Main",
         "mode": "slider",
@@ -661,7 +661,7 @@
       },
       {
         "id": "californian_lounge_mood",
-        "min": 0,
+        "min": -100,
         "max": 100,
         "name": "Californian lounge - Mood",
         "icon": "mdi:wall-sconce",

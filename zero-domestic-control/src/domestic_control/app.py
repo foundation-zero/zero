@@ -397,6 +397,7 @@ class Mutation:
         ],
         ids: list[strawberry.ID] | None,
     ) -> MutationResponse:
+        info.context.hass.validate_level(level)
         if ids is not None:
             info.context.hass.validate_lighting_group_ids(
                 [str(group_id) for group_id in ids]

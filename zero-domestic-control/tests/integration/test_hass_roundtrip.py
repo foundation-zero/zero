@@ -62,6 +62,28 @@ async def test_lighting_group_to_hass(hass: HassClient, test_app: FastAPI):
 
 
 @pytest.mark.timeout(10)
+@pytest.mark.parametrize(
+    ("levels", "expected"), [((0.4, 0), "-40.0"), ((0.4, 0, 1), "40.0")]
+)
+async def test_lighting_group_off_and_on_keep_the_level(
+    hass: HassClient, test_app: FastAPI, levels: tuple[float, ...], expected: str
+):
+    client = TestClient(test_app)
+    for level in levels:
+        response = client.post(
+            "/graphql",
+            json={
+                "query": f"""mutation {{ setLightingGroups(ids: "owners-cabin/mood", level: {level}) {{ code success message }} }}"""
+            },
+        )
+        assert response.status_code == 200
+
+    light = await hass.async_get_entity(entity_id="input_number.owners_cabin_mood")
+    assert light is not None
+    assert light.state.state == expected
+
+
+@pytest.mark.timeout(10)
 async def test_hass_lighting_group_to_control_to_mqtt(
     mqtt: MqttClient, mqtt_two: MqttClient, hass_ws: HassWsClient, hass: HassClient
 ):
