@@ -314,7 +314,7 @@ models:
       - name: ts
         description: "Ingest timestamp."
       - name: kind
-        description: "The kind of source: shore_converter, battery, grid_converter, dc_350v_converter, aradex or chiller."
+        description: "The kind of source: shore_converter, solar_converter, battery, grid_converter, dc_350v_converter, aradex or chiller."
       - name: unit
         description: "The unit within the source as dc_ring_source_metadata names it, e.g. 05-41 or AFT-1."
       - name: device
