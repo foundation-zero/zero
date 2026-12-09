@@ -4435,8 +4435,8 @@
           "DhwFlowRatioSetpoint": {
             "$ref": "#/components/schemas/FlowRatio",
             "default": 0.3,
-            "ge": 0.0,
-            "le": 1.0
+            "minimum": 0.0,
+            "maximum": 1.0
           },
           "AdsorptionEnabled": {
             "default": true,
@@ -4446,8 +4446,8 @@
           "AdsorptionFlowRatioSetpoint": {
             "$ref": "#/components/schemas/FlowRatio",
             "default": 0.3,
-            "ge": 0.0,
-            "le": 1.0
+            "minimum": 0.0,
+            "maximum": 1.0
           },
           "DhwFlowBalanceTuning": {
             "$ref": "#/components/schemas/Tuning",
@@ -5350,7 +5350,7 @@
       },
       "Dutypoint": {
         "$ref": "#/components/schemas/Ratio",
-        "ge": 0.1,
+        "minimum": 0.1,
         "x-quantity": "dutypoint"
       },
       "ExchangerBoundary": {
