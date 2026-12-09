@@ -5,24 +5,6 @@
   "data": {
     "items": [
       {
-        "id": "owner_s_cabin_mood",
-        "min": -100,
-        "max": 100,
-        "name": "Owner's cabin - Mood",
-        "mode": "slider",
-        "step": 1,
-        "icon": "mdi:wall-sconce"
-      },
-      {
-        "id": "owner_s_cabin_ambient",
-        "min": -100,
-        "max": 100,
-        "name": "Owner's cabin - Ambient",
-        "mode": "slider",
-        "step": 1,
-        "icon": "mdi:ceiling-light"
-      },
-      {
         "id": "owners_cabin_main_shear",
         "min": 0,
         "max": 100,
@@ -310,194 +292,6 @@
         "icon": "mdi:blinds"
       },
       {
-        "id": "dutch_cabin_ambient",
-        "min": -100,
-        "max": 100,
-        "name": "Dutch cabin - Ambient",
-        "mode": "slider",
-        "step": 1,
-        "icon": "mdi:ceiling-light"
-      },
-      {
-        "id": "dutch_cabin_mood",
-        "min": -100,
-        "max": 100,
-        "name": "Dutch cabin - Mood",
-        "mode": "slider",
-        "step": 1,
-        "icon": "mdi:wall-sconce"
-      },
-      {
-        "id": "french_cabin_ambient",
-        "min": -100,
-        "max": 100,
-        "name": "French cabin - Ambient",
-        "mode": "slider",
-        "step": 1,
-        "icon": "mdi:ceiling-light"
-      },
-      {
-        "id": "french_cabin_mood",
-        "min": -100,
-        "max": 100,
-        "name": "French cabin - Mood",
-        "mode": "slider",
-        "step": 1,
-        "icon": "mdi:wall-sconce"
-      },
-      {
-        "id": "italian_cabin_ambient",
-        "min": -100,
-        "max": 100,
-        "name": "Italian cabin - Ambient",
-        "mode": "slider",
-        "step": 1,
-        "icon": "mdi:ceiling-light"
-      },
-      {
-        "id": "italian_cabin_mood",
-        "min": -100,
-        "max": 100,
-        "name": "Italian cabin - Mood",
-        "mode": "slider",
-        "step": 1
-      },
-      {
-        "id": "californian_lounge_ambient",
-        "min": -100,
-        "max": 100,
-        "name": "Californian lounge - Ambient",
-        "mode": "slider",
-        "step": 1,
-        "icon": "mdi:wall-sconce"
-      },
-      {
-        "id": "polynesian_cabin_ambient",
-        "min": -100,
-        "max": 100,
-        "name": "Polynesian cabin - Ambient",
-        "mode": "slider",
-        "step": 1,
-        "icon": "mdi:ceiling-light"
-      },
-      {
-        "id": "polynesian_cabin_mood",
-        "min": -100,
-        "max": 100,
-        "name": "Polynesian cabin - Mood",
-        "mode": "slider",
-        "step": 1,
-        "icon": "mdi:wall-sconce"
-      },
-      {
-        "id": "galley_ambient",
-        "min": -100,
-        "max": 100,
-        "name": "Galley - Ambient",
-        "mode": "slider",
-        "step": 1,
-        "icon": "mdi:ceiling-light"
-      },
-      {
-        "id": "galley_mood",
-        "min": -100,
-        "max": 100,
-        "name": "Galley - Mood",
-        "mode": "slider",
-        "step": 1,
-        "icon": "mdi:wall-sconce"
-      },
-      {
-        "id": "crew_mess_ambient",
-        "min": -100,
-        "max": 100,
-        "name": "Crew mess - Ambient",
-        "mode": "slider",
-        "step": 1,
-        "icon": "mdi:ceiling-light"
-      },
-      {
-        "id": "crew_mess_mood",
-        "min": -100,
-        "max": 100,
-        "name": "Crew mess - Mood",
-        "mode": "slider",
-        "step": 1,
-        "icon": "mdi:wall-sconce"
-      },
-      {
-        "id": "mission_room_ambient",
-        "min": -100,
-        "max": 100,
-        "name": "Mission room -Ambient",
-        "mode": "slider",
-        "step": 1,
-        "icon": "mdi:ceiling-light"
-      },
-      {
-        "id": "mission_room_mood",
-        "min": -100,
-        "max": 100,
-        "name": "Mission room - Mood",
-        "mode": "slider",
-        "step": 1,
-        "icon": "mdi:wall-sconce"
-      },
-      {
-        "id": "laundry_ambient",
-        "min": -100,
-        "max": 100,
-        "name": "Laundry - Ambient",
-        "mode": "slider",
-        "step": 1,
-        "icon": "mdi:ceiling-light"
-      },
-      {
-        "id": "laundry_mood",
-        "min": -100,
-        "max": 100,
-        "name": "Laundry - Mood",
-        "mode": "slider",
-        "step": 1,
-        "icon": "mdi:wall-sconce"
-      },
-      {
-        "id": "engineers_office_ambient",
-        "min": -100,
-        "max": 100,
-        "name": "Engineers office - Ambient",
-        "mode": "slider",
-        "step": 1,
-        "icon": "mdi:ceiling-light"
-      },
-      {
-        "id": "engineers_office_mood",
-        "min": -100,
-        "max": 100,
-        "name": "Engineers office - Mood",
-        "mode": "slider",
-        "step": 1,
-        "icon": "mdi:wall-sconce"
-      },
-      {
-        "id": "captains_cabin_ambient",
-        "min": -100,
-        "max": 100,
-        "name": "Captains cabin - Ambient",
-        "mode": "slider",
-        "step": 1,
-        "icon": "mdi:ceiling-light"
-      },
-      {
-        "id": "captains_cabin_mood",
-        "min": -100,
-        "max": 100,
-        "name": "Captains cabin - Mood",
-        "mode": "slider",
-        "step": 1,
-        "icon": "mdi:wall-sconce"
-      },
-      {
         "id": "captains_cabin_blind",
         "min": 0,
         "max": 100,
@@ -507,164 +301,972 @@
         "icon": "mdi:blinds"
       },
       {
-        "id": "crew_starboard_aft_cabin_ambient",
+        "id": "lounge_161_californian_ambient",
         "min": -100,
         "max": 100,
-        "name": "Crew starboard aft cabin - Ambient",
+        "name": "Lounge 161 Californian Ambient",
         "mode": "slider",
-        "step": 1,
-        "icon": "mdi:ceiling-light"
+        "step": 1
       },
       {
-        "id": "crew_starboard_aft_cabin_mood",
+        "id": "lounge_161_californian_main",
         "min": -100,
         "max": 100,
-        "name": "Crew starboard aft cabin - Mood",
+        "name": "Lounge 161 Californian Main",
         "mode": "slider",
-        "step": 1,
-        "icon": "mdi:wall-sconce"
+        "step": 1
       },
       {
-        "id": "crew_starboard_mid_cabin_ambient",
+        "id": "captains_cabin_109_bathroom_main",
         "min": -100,
         "max": 100,
-        "name": "Crew starboard mid cabin - Ambient",
+        "name": "Captains Cabin 109 Bathroom Main",
         "mode": "slider",
-        "step": 1,
-        "icon": "mdi:ceiling-light"
+        "step": 1
       },
       {
-        "id": "crew_starboard_mid_cabin_mood",
+        "id": "captains_cabin_109_bathroom_night",
         "min": -100,
         "max": 100,
-        "name": "Crew starboard mid cabin - Mood",
+        "name": "Captains Cabin 109 Bathroom Night",
         "mode": "slider",
-        "step": 1,
-        "icon": "mdi:wall-sconce"
+        "step": 1
       },
       {
-        "id": "crew_starboard_forward_cabin_ambient",
+        "id": "captains_cabin_109_desk",
         "min": -100,
         "max": 100,
-        "name": "Crew starboard forward cabin - Ambient",
+        "name": "Captains Cabin 109 Desk",
         "mode": "slider",
-        "step": 1,
-        "icon": "mdi:ceiling-light"
+        "step": 1
       },
       {
-        "id": "crew_starboard_forward_cabin_mood",
+        "id": "captains_cabin_109_main",
         "min": -100,
         "max": 100,
-        "name": "Crew starboard forward cabin - Mood",
+        "name": "Captains Cabin 109 Main",
         "mode": "slider",
-        "step": 1,
-        "icon": "mdi:wall-sconce"
+        "step": 1
       },
       {
-        "id": "crew_port_side_mid_cabin_ambient",
+        "id": "captains_cabin_109_night",
         "min": -100,
         "max": 100,
-        "name": "Crew port side mid cabin - Ambient",
+        "name": "Captains Cabin 109 Night",
         "mode": "slider",
-        "step": 1,
-        "icon": "mdi:ceiling-light"
+        "step": 1
       },
       {
-        "id": "crew_port_side_mid_cabin_mood",
+        "id": "crew_corridor_142_corridor",
         "min": -100,
         "max": 100,
-        "name": "Crew port side mid cabin - Mood",
+        "name": "Crew Corridor 142 Corridor",
         "mode": "slider",
-        "step": 1,
-        "icon": "mdi:wall-sconce"
+        "step": 1
       },
       {
-        "id": "crew_port_side_forward_cabin_ambient",
+        "id": "crew_corridor_114_fwd_main",
         "min": -100,
         "max": 100,
-        "name": "Crew port side forward cabin - Ambient",
+        "name": "Crew Corridor 114 FWD Main",
         "mode": "slider",
-        "step": 1,
-        "icon": "mdi:ceiling-light"
+        "step": 1
       },
       {
-        "id": "crew_port_side_forward_cabin_mood",
+        "id": "crew_corridor_114_fwd_night",
         "min": -100,
         "max": 100,
-        "name": "Crew port side forward cabin - Mood",
+        "name": "Crew Corridor 114 FWD Night",
         "mode": "slider",
-        "step": 1,
-        "icon": "mdi:wall-sconce"
+        "step": 1
       },
       {
-        "id": "owner_s_deckhouse_ambient",
+        "id": "crew_corridor_142_stairs_stb",
         "min": -100,
         "max": 100,
-        "name": "Owners deckhouse - Ambient",
+        "name": "Crew Corridor 142 Stairs STB",
         "mode": "slider",
-        "step": 1,
-        "icon": "mdi:ceiling-light"
+        "step": 1
       },
       {
-        "id": "owner_s_deckhouse_mood",
+        "id": "crew_mess_counter_132_ambient",
         "min": -100,
         "max": 100,
-        "name": "Owner's deckhouse - Mood",
+        "name": "Crew Mess Counter 132 Ambient",
         "mode": "slider",
-        "step": 1,
-        "icon": "mdi:wall-sconce"
+        "step": 1
       },
       {
-        "id": "main_deckhouse_ambient",
+        "id": "crew_mess_counter_132_main",
         "min": -100,
         "max": 100,
-        "name": "Main deckhouse - Ambient",
+        "name": "Crew Mess Counter 132 Main",
         "mode": "slider",
-        "step": 1,
-        "icon": "mdi:ceiling-light"
+        "step": 1
       },
       {
-        "id": "main_deckhouse_mood",
+        "id": "crew_mess_counter_132_night",
         "min": -100,
         "max": 100,
-        "name": "Main deckhouse - Mood",
+        "name": "Crew Mess Counter 132 Night",
         "mode": "slider",
-        "step": 1,
-        "icon": "mdi:wall-sconce"
+        "step": 1
       },
       {
-        "id": "owners_stairway_main",
+        "id": "crew_mess_counter_132_stairs_to_cockpit",
         "min": -100,
         "max": 100,
-        "name": "Owners stairway - Main",
+        "name": "Crew Mess Counter 132 Stairs to Cockpit",
         "mode": "slider",
-        "step": 1,
-        "icon": "mdi:stairs"
+        "step": 1
       },
       {
-        "id": "guest_corridor_main",
+        "id": "crew_cabin_102_bathroom_main",
         "min": -100,
         "max": 100,
-        "name": "Guest corridor - Main",
+        "name": "Crew Cabin 102 Bathroom Main",
         "mode": "slider",
-        "step": 1,
-        "icon": "mdi:globe-light"
+        "step": 1
       },
       {
-        "id": "polynesian_corridor_main",
+        "id": "crew_cabin_102_bathroom_night",
         "min": -100,
         "max": 100,
-        "name": "Polynesian corridor - Main",
+        "name": "Crew Cabin 102 Bathroom Night",
         "mode": "slider",
-        "step": 1,
-        "icon": "mdi:globe-light"
+        "step": 1
       },
       {
-        "id": "californian_lounge_mood",
+        "id": "crew_cabin_102_bed",
         "min": -100,
         "max": 100,
-        "name": "Californian lounge - Mood",
-        "icon": "mdi:wall-sconce",
+        "name": "Crew Cabin 102 Bed",
+        "mode": "slider",
+        "step": 1
+      },
+      {
+        "id": "crew_cabin_102_main",
+        "min": -100,
+        "max": 100,
+        "name": "Crew Cabin 102 Main",
+        "mode": "slider",
+        "step": 1
+      },
+      {
+        "id": "crew_cabin_102_night",
+        "min": -100,
+        "max": 100,
+        "name": "Crew Cabin 102 Night",
+        "mode": "slider",
+        "step": 1
+      },
+      {
+        "id": "crew_cabin_106_bathroom_main",
+        "min": -100,
+        "max": 100,
+        "name": "Crew Cabin 106 Bathroom Main",
+        "mode": "slider",
+        "step": 1
+      },
+      {
+        "id": "crew_cabin_106_bathroom_night",
+        "min": -100,
+        "max": 100,
+        "name": "Crew Cabin 106 Bathroom Night",
+        "mode": "slider",
+        "step": 1
+      },
+      {
+        "id": "crew_cabin_106_bed",
+        "min": -100,
+        "max": 100,
+        "name": "Crew Cabin 106 Bed",
+        "mode": "slider",
+        "step": 1
+      },
+      {
+        "id": "crew_cabin_106_main",
+        "min": -100,
+        "max": 100,
+        "name": "Crew Cabin 106 Main",
+        "mode": "slider",
+        "step": 1
+      },
+      {
+        "id": "crew_cabin_106_night",
+        "min": -100,
+        "max": 100,
+        "name": "Crew Cabin 106 Night",
+        "mode": "slider",
+        "step": 1
+      },
+      {
+        "id": "crew_cabin_111_bathroom_main",
+        "min": -100,
+        "max": 100,
+        "name": "Crew Cabin 111 Bathroom Main",
+        "mode": "slider",
+        "step": 1
+      },
+      {
+        "id": "crew_cabin_111_bathroom_night",
+        "min": -100,
+        "max": 100,
+        "name": "Crew Cabin 111 Bathroom Night",
+        "mode": "slider",
+        "step": 1
+      },
+      {
+        "id": "crew_cabin_111_lower_bed",
+        "min": -100,
+        "max": 100,
+        "name": "Crew Cabin 111 Lower Bed",
+        "mode": "slider",
+        "step": 1
+      },
+      {
+        "id": "crew_cabin_111_main",
+        "min": -100,
+        "max": 100,
+        "name": "Crew Cabin 111 Main",
+        "mode": "slider",
+        "step": 1
+      },
+      {
+        "id": "crew_cabin_111_night",
+        "min": -100,
+        "max": 100,
+        "name": "Crew Cabin 111 Night",
+        "mode": "slider",
+        "step": 1
+      },
+      {
+        "id": "crew_cabin_111_upper_bed",
+        "min": -100,
+        "max": 100,
+        "name": "Crew Cabin 111 Upper Bed",
+        "mode": "slider",
+        "step": 1
+      },
+      {
+        "id": "crew_cabin_104_bathroom_main",
+        "min": -100,
+        "max": 100,
+        "name": "Crew Cabin 104 Bathroom Main",
+        "mode": "slider",
+        "step": 1
+      },
+      {
+        "id": "crew_cabin_104_bathroom_night",
+        "min": -100,
+        "max": 100,
+        "name": "Crew Cabin 104 Bathroom Night",
+        "mode": "slider",
+        "step": 1
+      },
+      {
+        "id": "crew_cabin_104_bed",
+        "min": -100,
+        "max": 100,
+        "name": "Crew Cabin 104 Bed",
+        "mode": "slider",
+        "step": 1
+      },
+      {
+        "id": "crew_cabin_104_main",
+        "min": -100,
+        "max": 100,
+        "name": "Crew Cabin 104 Main",
+        "mode": "slider",
+        "step": 1
+      },
+      {
+        "id": "crew_cabin_104_night",
+        "min": -100,
+        "max": 100,
+        "name": "Crew Cabin 104 Night",
+        "mode": "slider",
+        "step": 1
+      },
+      {
+        "id": "crew_cabin_107_bathroom_main",
+        "min": -100,
+        "max": 100,
+        "name": "Crew Cabin 107 Bathroom Main",
+        "mode": "slider",
+        "step": 1
+      },
+      {
+        "id": "crew_cabin_107_bathroom_night",
+        "min": -100,
+        "max": 100,
+        "name": "Crew Cabin 107 Bathroom Night",
+        "mode": "slider",
+        "step": 1
+      },
+      {
+        "id": "crew_cabin_107_bed",
+        "min": -100,
+        "max": 100,
+        "name": "Crew Cabin 107 Bed",
+        "mode": "slider",
+        "step": 1
+      },
+      {
+        "id": "crew_cabin_107_main",
+        "min": -100,
+        "max": 100,
+        "name": "Crew Cabin 107 Main",
+        "mode": "slider",
+        "step": 1
+      },
+      {
+        "id": "crew_cabin_107_night",
+        "min": -100,
+        "max": 100,
+        "name": "Crew Cabin 107 Night",
+        "mode": "slider",
+        "step": 1
+      },
+      {
+        "id": "dayhead_163_ambient",
+        "min": -100,
+        "max": 100,
+        "name": "Dayhead 163 Ambient",
+        "mode": "slider",
+        "step": 1
+      },
+      {
+        "id": "dayhead_163_main",
+        "min": -100,
+        "max": 100,
+        "name": "Dayhead 163 Main",
+        "mode": "slider",
+        "step": 1
+      },
+      {
+        "id": "lounge_guest_cabin_168_ambient",
+        "min": -100,
+        "max": 100,
+        "name": "Lounge Guest Cabin 168 Ambient",
+        "mode": "slider",
+        "step": 1
+      },
+      {
+        "id": "guest_bathroom_169_ambient",
+        "min": -100,
+        "max": 100,
+        "name": "Guest Bathroom 169 Ambient",
+        "mode": "slider",
+        "step": 1
+      },
+      {
+        "id": "guest_bathroom_169_main",
+        "min": -100,
+        "max": 100,
+        "name": "Guest Bathroom 169 Main",
+        "mode": "slider",
+        "step": 1
+      },
+      {
+        "id": "lounge_guest_cabin_168",
+        "min": -100,
+        "max": 100,
+        "name": "Lounge Guest Cabin 168 Main",
+        "mode": "slider",
+        "step": 1
+      },
+      {
+        "id": "lounge_guest_cabin_168_night",
+        "min": -100,
+        "max": 100,
+        "name": "Lounge Guest Cabin 168 Night",
+        "mode": "slider",
+        "step": 1
+      },
+      {
+        "id": "lounge_guest_cabin_168_scones",
+        "min": -100,
+        "max": 100,
+        "name": "Lounge Guest Cabin 168 Scones",
+        "mode": "slider",
+        "step": 1
+      },
+      {
+        "id": "ships_office_141_main",
+        "min": -100,
+        "max": 100,
+        "name": "Ships Office 141 Main",
+        "mode": "slider",
+        "step": 1
+      },
+      {
+        "id": "ships_office_141_night",
+        "min": -100,
+        "max": 100,
+        "name": "Ships Office 141 Night",
+        "mode": "slider",
+        "step": 1
+      },
+      {
+        "id": "guest_cabin_166_ambient",
+        "min": -100,
+        "max": 100,
+        "name": "Guest Cabin 166 Ambient",
+        "mode": "slider",
+        "step": 1
+      },
+      {
+        "id": "guest_bathroom_167_ambient",
+        "min": -100,
+        "max": 100,
+        "name": "Guest Bathroom 167 Ambient",
+        "mode": "slider",
+        "step": 1
+      },
+      {
+        "id": "guest_bathroom_167_main",
+        "min": -100,
+        "max": 100,
+        "name": "Guest Bathroom 167 Main",
+        "mode": "slider",
+        "step": 1
+      },
+      {
+        "id": "guest_cabin_166_main",
+        "min": -100,
+        "max": 100,
+        "name": "Guest Cabin 166 Main",
+        "mode": "slider",
+        "step": 1
+      },
+      {
+        "id": "guest_cabin_166_night",
+        "min": -100,
+        "max": 100,
+        "name": "Guest Cabin 166 Night",
+        "mode": "slider",
+        "step": 1
+      },
+      {
+        "id": "guest_cabin_166_scones",
+        "min": -100,
+        "max": 100,
+        "name": "Guest Cabin 166 Scones",
+        "mode": "slider",
+        "step": 1
+      },
+      {
+        "id": "crew_mess_counter_132_galley_main",
+        "min": -100,
+        "max": 100,
+        "name": "Crew Mess Counter 132 Galley Main",
+        "mode": "slider",
+        "step": 1
+      },
+      {
+        "id": "crew_mess_counter_132_galley_night",
+        "min": -100,
+        "max": 100,
+        "name": "Crew Mess Counter 132 Galley Night",
+        "mode": "slider",
+        "step": 1
+      },
+      {
+        "id": "guest_corridor_aft_162_ambient",
+        "min": -100,
+        "max": 100,
+        "name": "Guest Corridor AFT 162 Ambient",
+        "mode": "slider",
+        "step": 1
+      },
+      {
+        "id": "guest_corridor_aft_162_green_wall",
+        "min": -100,
+        "max": 100,
+        "name": "Guest Corridor AFT 162 Green Wall",
+        "mode": "slider",
+        "step": 1
+      },
+      {
+        "id": "guest_corridor_aft_162_main",
+        "min": -100,
+        "max": 100,
+        "name": "Guest Corridor AFT 162 Main",
+        "mode": "slider",
+        "step": 1
+      },
+      {
+        "id": "guest_corridor_aft_162_stairs",
+        "min": -100,
+        "max": 100,
+        "name": "Guest Corridor AFT 162 Stairs",
+        "mode": "slider",
+        "step": 1
+      },
+      {
+        "id": "guest_cabin_164_ps_ambient",
+        "min": -100,
+        "max": 100,
+        "name": "Guest Cabin 164 PS Ambient",
+        "mode": "slider",
+        "step": 1
+      },
+      {
+        "id": "guest_bathroom_165_ambient",
+        "min": -100,
+        "max": 100,
+        "name": "Guest Bathroom 165 Ambient",
+        "mode": "slider",
+        "step": 1
+      },
+      {
+        "id": "guest_bathroom_165_main",
+        "min": -100,
+        "max": 100,
+        "name": "Guest Bathroom 165 Main",
+        "mode": "slider",
+        "step": 1
+      },
+      {
+        "id": "guest_cabin_164_ps_main",
+        "min": -100,
+        "max": 100,
+        "name": "Guest Cabin 164 PS Main",
+        "mode": "slider",
+        "step": 1
+      },
+      {
+        "id": "guest_cabin_164_ps_night",
+        "min": -100,
+        "max": 100,
+        "name": "Guest Cabin 164 PS Night",
+        "mode": "slider",
+        "step": 1
+      },
+      {
+        "id": "guest_cabin_164_ps_scones",
+        "min": -100,
+        "max": 100,
+        "name": "Guest Cabin 164 PS Scones",
+        "mode": "slider",
+        "step": 1
+      },
+      {
+        "id": "laundry_113_main",
+        "min": -100,
+        "max": 100,
+        "name": "Laundry 113 Main",
+        "mode": "slider",
+        "step": 1
+      },
+      {
+        "id": "ext_contour_outside_light_main_aft_cockpit",
+        "min": -100,
+        "max": 100,
+        "name": "Ext_Contour Outside Light Main & AFT Cockpit",
+        "mode": "slider",
+        "step": 1,
+        "icon": "mdi:brightness-6"
+      },
+      {
+        "id": "main_cockpit",
+        "min": -100,
+        "max": 100,
+        "name": "Main Cockpit",
+        "mode": "slider",
+        "step": 1
+      },
+      {
+        "id": "ext_overhead_central_lights_main_cockpit",
+        "min": -100,
+        "max": 100,
+        "name": "Ext_Overhead Central Lights Main Cockpit",
+        "mode": "slider",
+        "step": 1,
+        "icon": "mdi:brightness-6"
+      },
+      {
+        "id": "ext_overhead_cl_lights_main_cockpit",
+        "min": -100,
+        "max": 100,
+        "name": "Ext_Overhead CL Lights Main Cockpit",
+        "mode": "slider",
+        "step": 1,
+        "icon": "mdi:brightness-6"
+      },
+      {
+        "id": "ext_overhead_cockpit_lights_main_cockpit",
+        "min": -100,
+        "max": 100,
+        "name": "Ext_Overhead Cockpit Lights Main Cockpit",
+        "mode": "slider",
+        "step": 1
+      },
+      {
+        "id": "ext_overhead_seats_main_cockpit",
+        "min": -100,
+        "max": 100,
+        "name": "Ext_Overhead Seats Main Cockpit",
+        "mode": "slider",
+        "step": 1
+      },
+      {
+        "id": "main_salon_fwd_202_ambient",
+        "min": -100,
+        "max": 100,
+        "name": "Main Salon FWD 202 Ambient",
+        "mode": "slider",
+        "step": 1
+      },
+      {
+        "id": "main_salon_fwd_202_bar",
+        "min": -100,
+        "max": 100,
+        "name": "Main Salon FWD 202 Bar",
+        "mode": "slider",
+        "step": 1
+      },
+      {
+        "id": "main_salon_fwd_202_main",
+        "min": -100,
+        "max": 100,
+        "name": "Main Salon FWD 202 Main",
+        "mode": "slider",
+        "step": 1
+      },
+      {
+        "id": "main_salon_fwd_202_night",
+        "min": -100,
+        "max": 100,
+        "name": "Main Salon FWD 202 Night",
+        "mode": "slider",
+        "step": 1
+      },
+      {
+        "id": "main_salon_fwd_202_stairs_ps_fwd",
+        "min": -100,
+        "max": 100,
+        "name": "Main Salon FWD 202 Stairs PS FWD",
+        "mode": "slider",
+        "step": 1
+      },
+      {
+        "id": "mission_room_135_ambient",
+        "min": -100,
+        "max": 100,
+        "name": "Mission Room 135 Ambient",
+        "mode": "slider",
+        "step": 1
+      },
+      {
+        "id": "mission_room_135_main",
+        "min": -100,
+        "max": 100,
+        "name": "Mission Room 135 Main",
+        "mode": "slider",
+        "step": 1
+      },
+      {
+        "id": "mission_room_135_night",
+        "min": -100,
+        "max": 100,
+        "name": "Mission Room 135 Night",
+        "mode": "slider",
+        "step": 1
+      },
+      {
+        "id": "owner_cabin_170_ambient",
+        "min": -100,
+        "max": 100,
+        "name": "Owner Cabin 170 Ambient",
+        "mode": "slider",
+        "step": 1
+      },
+      {
+        "id": "owner_bathroom_ps_172_ambient",
+        "min": -100,
+        "max": 100,
+        "name": "Owner Bathroom PS 172 Ambient",
+        "mode": "slider",
+        "step": 1
+      },
+      {
+        "id": "owner_bathroom_ps_172_main",
+        "min": -100,
+        "max": 100,
+        "name": "Owner Bathroom PS 172 Main",
+        "mode": "slider",
+        "step": 1
+      },
+      {
+        "id": "owner_bathroom_ps_172_night",
+        "min": -100,
+        "max": 100,
+        "name": "Owner Bathroom PS 172 Night",
+        "mode": "slider",
+        "step": 1
+      },
+      {
+        "id": "owner_bathroom_stb_171_ambient",
+        "min": -100,
+        "max": 100,
+        "name": "Owner Bathroom STB 171 Ambient",
+        "mode": "slider",
+        "step": 1
+      },
+      {
+        "id": "owner_bathroom_stb_171_main",
+        "min": -100,
+        "max": 100,
+        "name": "Owner Bathroom STB 171 Main",
+        "mode": "slider",
+        "step": 1
+      },
+      {
+        "id": "owner_bathroom_stb_171_night",
+        "min": -100,
+        "max": 100,
+        "name": "Owner Bathroom STB 171 Night",
+        "mode": "slider",
+        "step": 1
+      },
+      {
+        "id": "owner_cabin_170_main",
+        "min": -100,
+        "max": 100,
+        "name": "Owner Cabin 170 Main",
+        "mode": "slider",
+        "step": 1
+      },
+      {
+        "id": "owner_cabin_170_scones",
+        "min": -100,
+        "max": 100,
+        "name": "Owner Cabin 170 Scones",
+        "mode": "slider",
+        "step": 1
+      },
+      {
+        "id": "ext_owners_central_overhead_light",
+        "min": -100,
+        "max": 100,
+        "name": "Ext_Owners Central Overhead Light",
+        "mode": "slider",
+        "step": 1
+      },
+      {
+        "id": "ext_owners_cockpit_outer_overhead_light",
+        "min": -100,
+        "max": 100,
+        "name": "Ext_Owners Cockpit Outer Overhead Light",
+        "mode": "slider",
+        "step": 1,
+        "icon": "mdi:brightness-6"
+      },
+      {
+        "id": "private_cockpit_ps_strip_outside",
+        "min": -100,
+        "max": 100,
+        "name": "Private Cockpit PS Strip Outside",
+        "mode": "slider",
+        "step": 1
+      },
+      {
+        "id": "private_cockpit_strip_light_cockpit_steps",
+        "min": -100,
+        "max": 100,
+        "name": "Private Cockpit Strip Light Cockpit + Steps",
+        "mode": "slider",
+        "step": 1
+      },
+      {
+        "id": "owner_private_salon_204_ambient",
+        "min": -100,
+        "max": 100,
+        "name": "Owner Private Salon 204 Ambient",
+        "mode": "slider",
+        "step": 1
+      },
+      {
+        "id": "owner_private_salon_204_cockpit",
+        "min": -100,
+        "max": 100,
+        "name": "Owner Private Salon 204 Cockpit",
+        "mode": "slider",
+        "step": 1
+      },
+      {
+        "id": "owner_private_salon_204_main",
+        "min": -100,
+        "max": 100,
+        "name": "Owner Private Salon 204 Main",
+        "mode": "slider",
+        "step": 1
+      },
+      {
+        "id": "owner_private_salon_204_night",
+        "min": -100,
+        "max": 100,
+        "name": "Owner Private Salon 204 Night",
+        "mode": "slider",
+        "step": 1
+      },
+      {
+        "id": "owner_private_salon_204_table",
+        "min": -100,
+        "max": 100,
+        "name": "Owner Private Salon 204 Table",
+        "mode": "slider",
+        "step": 1
+      },
+      {
+        "id": "owners_staircase_from_cabin_to_salon",
+        "min": -100,
+        "max": 100,
+        "name": "Owners Staircase from Cabin to Salon",
+        "mode": "slider",
+        "step": 1
+      },
+      {
+        "id": "owners_stairs_stbd_aft",
+        "min": -100,
+        "max": 100,
+        "name": "Owners Stairs STBD AFT",
+        "mode": "slider",
+        "step": 1
+      },
+      {
+        "id": "guest_cabin_138_polynesian_ambient",
+        "min": -100,
+        "max": 100,
+        "name": "Guest Cabin 138 Polynesian Ambient",
+        "mode": "slider",
+        "step": 1
+      },
+      {
+        "id": "guest_bathroom_139_ambient",
+        "min": -100,
+        "max": 100,
+        "name": "Guest Bathroom 139 Ambient",
+        "mode": "slider",
+        "step": 1
+      },
+      {
+        "id": "guest_bathroom_139_main",
+        "min": -100,
+        "max": 100,
+        "name": "Guest Bathroom 139 Main",
+        "mode": "slider",
+        "step": 1
+      },
+      {
+        "id": "guest_cabin_138_polynesian_main",
+        "min": -100,
+        "max": 100,
+        "name": "Guest Cabin 138 Polynesian Main",
+        "mode": "slider",
+        "step": 1
+      },
+      {
+        "id": "guest_cabin_138_polynesian_night",
+        "min": -100,
+        "max": 100,
+        "name": "Guest Cabin 138 Polynesian Night",
+        "mode": "slider",
+        "step": 1
+      },
+      {
+        "id": "guest_cabin_138_polynesian_scones",
+        "min": -100,
+        "max": 100,
+        "name": "Guest Cabin 138 Polynesian Scones",
+        "mode": "slider",
+        "step": 1
+      },
+      {
+        "id": "guest_staircase_polynesian_137_main",
+        "min": -100,
+        "max": 100,
+        "name": "Guest Staircase Polynesian 137 Main",
+        "mode": "slider",
+        "step": 1
+      },
+      {
+        "id": "racing_cockpit_outside_d",
+        "min": -100,
+        "max": 100,
+        "name": "Racing Cockpit Outside D",
+        "mode": "slider",
+        "step": 1,
+        "icon": "mdi:brightness-6"
+      },
+      {
+        "id": "racing_cockpit_step_lights_g",
+        "min": -100,
+        "max": 100,
+        "name": "Racing Cockpit Step Lights G",
+        "mode": "slider",
+        "step": 1,
+        "icon": "mdi:brightness-6"
+      },
+      {
+        "id": "boomlight_main_mast",
+        "min": -100,
+        "max": 100,
+        "name": "Boomlight Main Mast",
+        "mode": "slider",
+        "step": 1
+      },
+      {
+        "id": "main_rig_down_light",
+        "min": -100,
+        "max": 100,
+        "name": "Main Rig Down Light",
+        "mode": "slider",
+        "step": 1,
+        "icon": "mdi:brightness-percent"
+      },
+      {
+        "id": "main_rig_forward_light",
+        "min": -100,
+        "max": 100,
+        "name": "Main Rig Forward Light",
+        "mode": "slider",
+        "step": 1,
+        "icon": "mdi:brightness-percent"
+      },
+      {
+        "id": "mizzen_rig_down_lights",
+        "min": -100,
+        "max": 100,
+        "name": "Mizzen Rig Down Lights",
+        "mode": "slider",
+        "step": 1,
+        "icon": "mdi:brightness-percent"
+      },
+      {
+        "id": "mizzen_rig_forward_light",
+        "min": -100,
+        "max": 100,
+        "name": "Mizzen Rig Forward Light",
+        "mode": "slider",
+        "step": 1,
+        "icon": "mdi:brightness-percent"
+      },
+      {
+        "id": "storage_general_144_main",
+        "min": -100,
+        "max": 100,
+        "name": "Storage General 144 Main",
+        "mode": "slider",
+        "step": 1
+      },
+      {
+        "id": "watersport_storage_143_main",
+        "min": -100,
+        "max": 100,
+        "name": "Watersport Storage 143 Main",
         "mode": "slider",
         "step": 1
       }

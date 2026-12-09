@@ -2,13 +2,13 @@ import asyncio
 import logging
 import re
 from asyncio import TaskGroup
-from collections.abc import AsyncGenerator
+from collections.abc import AsyncGenerator, Mapping
 from concurrent.futures import Future
 from contextlib import asynccontextmanager
 from typing import Annotated, Literal, assert_never
 
 from homeassistant_api import Client as HassClient
-from homeassistant_api import Service
+from homeassistant_api import Domain, Service
 from homeassistant_api import WebsocketClient as HassWsClient
 from pydantic import (
     BaseModel,
@@ -42,51 +42,128 @@ def hass_id_to_id(hass_id: str, kind: Literal["light_group", "blinds"]) -> str |
             assert_never(default)
 
 
+# Lighting group ID -> the ship's dim helper (input_number) in Home Assistant.
 _LIGHT_GROUP_IDS = {
-    val: id_to_hass_id(val)
-    for val in (
-        "owners-cabin/ambient",
-        "owners-cabin/mood",
-        "dutch-cabin/ambient",
-        "dutch-cabin/mood",
-        "french-cabin/ambient",
-        "french-cabin/mood",
-        "italian-cabin/ambient",
-        "italian-cabin/mood",
-        "californian-lounge/ambient",
-        "californian-lounge/mood",
-        "polynesian-cabin/ambient",
-        "polynesian-cabin/mood",
-        "galley/ambient",
-        "galley/mood",
-        "crew-mess/ambient",
-        "crew-mess/mood",
-        "mission-room/ambient",
-        "mission-room/mood",
-        "laundry/ambient",
-        "laundry/mood",
-        "engineers-office/ambient",
-        "engineers-office/mood",
-        "captains-cabin/ambient",
-        "captains-cabin/mood",
-        "crew-sb-aft-cabin/ambient",
-        "crew-sb-aft-cabin/mood",
-        "crew-sb-mid-cabin/ambient",
-        "crew-sb-mid-cabin/mood",
-        "crew-sb-fwd-cabin/ambient",
-        "crew-sb-fwd-cabin/mood",
-        "crew-ps-mid-cabin/ambient",
-        "crew-ps-mid-cabin/mood",
-        "crew-ps-fwd-cabin/ambient",
-        "crew-ps-fwd-cabin/mood",
-        "owners-deckhouse/ambient",
-        "owners-deckhouse/mood",
-        "main-deckhouse/ambient",
-        "main-deckhouse/mood",
-        "owners-stairway/main",
-        "guest-corridor/main",
-        "polynesian-corrido/main",
-    )
+    "californian-lounge/ambient": "lounge_161_californian_ambient",
+    "californian-lounge/main": "lounge_161_californian_main",
+    "captains-cabin/bathroom-main": "captains_cabin_109_bathroom_main",
+    "captains-cabin/bathroom-night": "captains_cabin_109_bathroom_night",
+    "captains-cabin/desk": "captains_cabin_109_desk",
+    "captains-cabin/main": "captains_cabin_109_main",
+    "captains-cabin/night": "captains_cabin_109_night",
+    "crew-corridor/corridor": "crew_corridor_142_corridor",
+    "crew-corridor/fwd-main": "crew_corridor_114_fwd_main",
+    "crew-corridor/fwd-night": "crew_corridor_114_fwd_night",
+    "crew-corridor/stairs-stb": "crew_corridor_142_stairs_stb",
+    "crew-mess/ambient": "crew_mess_counter_132_ambient",
+    "crew-mess/main": "crew_mess_counter_132_main",
+    "crew-mess/night": "crew_mess_counter_132_night",
+    "crew-mess/stairs-to-cockpit": "crew_mess_counter_132_stairs_to_cockpit",
+    "crew-ps-fwd-cabin/bathroom-main": "crew_cabin_102_bathroom_main",
+    "crew-ps-fwd-cabin/bathroom-night": "crew_cabin_102_bathroom_night",
+    "crew-ps-fwd-cabin/bed": "crew_cabin_102_bed",
+    "crew-ps-fwd-cabin/main": "crew_cabin_102_main",
+    "crew-ps-fwd-cabin/night": "crew_cabin_102_night",
+    "crew-ps-mid-cabin/bathroom-main": "crew_cabin_106_bathroom_main",
+    "crew-ps-mid-cabin/bathroom-night": "crew_cabin_106_bathroom_night",
+    "crew-ps-mid-cabin/bed": "crew_cabin_106_bed",
+    "crew-ps-mid-cabin/main": "crew_cabin_106_main",
+    "crew-ps-mid-cabin/night": "crew_cabin_106_night",
+    "crew-sb-aft-cabin/bathroom-main": "crew_cabin_111_bathroom_main",
+    "crew-sb-aft-cabin/bathroom-night": "crew_cabin_111_bathroom_night",
+    "crew-sb-aft-cabin/lower-bed": "crew_cabin_111_lower_bed",
+    "crew-sb-aft-cabin/main": "crew_cabin_111_main",
+    "crew-sb-aft-cabin/night": "crew_cabin_111_night",
+    "crew-sb-aft-cabin/upper-bed": "crew_cabin_111_upper_bed",
+    "crew-sb-fwd-cabin/bathroom-main": "crew_cabin_104_bathroom_main",
+    "crew-sb-fwd-cabin/bathroom-night": "crew_cabin_104_bathroom_night",
+    "crew-sb-fwd-cabin/bed": "crew_cabin_104_bed",
+    "crew-sb-fwd-cabin/main": "crew_cabin_104_main",
+    "crew-sb-fwd-cabin/night": "crew_cabin_104_night",
+    "crew-sb-mid-cabin/bathroom-main": "crew_cabin_107_bathroom_main",
+    "crew-sb-mid-cabin/bathroom-night": "crew_cabin_107_bathroom_night",
+    "crew-sb-mid-cabin/bed": "crew_cabin_107_bed",
+    "crew-sb-mid-cabin/main": "crew_cabin_107_main",
+    "crew-sb-mid-cabin/night": "crew_cabin_107_night",
+    "dayhead/ambient": "dayhead_163_ambient",
+    "dayhead/main": "dayhead_163_main",
+    "dutch-cabin/ambient": "lounge_guest_cabin_168_ambient",
+    "dutch-cabin/bathroom-ambient": "guest_bathroom_169_ambient",
+    "dutch-cabin/bathroom-main": "guest_bathroom_169_main",
+    "dutch-cabin/main": "lounge_guest_cabin_168",
+    "dutch-cabin/night": "lounge_guest_cabin_168_night",
+    "dutch-cabin/sconces": "lounge_guest_cabin_168_scones",
+    "engineers-office/main": "ships_office_141_main",
+    "engineers-office/night": "ships_office_141_night",
+    "french-cabin/ambient": "guest_cabin_166_ambient",
+    "french-cabin/bathroom-ambient": "guest_bathroom_167_ambient",
+    "french-cabin/bathroom-main": "guest_bathroom_167_main",
+    "french-cabin/main": "guest_cabin_166_main",
+    "french-cabin/night": "guest_cabin_166_night",
+    "french-cabin/sconces": "guest_cabin_166_scones",
+    "galley/main": "crew_mess_counter_132_galley_main",
+    "galley/night": "crew_mess_counter_132_galley_night",
+    "guest-corridor/ambient": "guest_corridor_aft_162_ambient",
+    "guest-corridor/green-wall": "guest_corridor_aft_162_green_wall",
+    "guest-corridor/main": "guest_corridor_aft_162_main",
+    "guest-corridor/stairs": "guest_corridor_aft_162_stairs",
+    "italian-cabin/ambient": "guest_cabin_164_ps_ambient",
+    "italian-cabin/bathroom-ambient": "guest_bathroom_165_ambient",
+    "italian-cabin/bathroom-main": "guest_bathroom_165_main",
+    "italian-cabin/main": "guest_cabin_164_ps_main",
+    "italian-cabin/night": "guest_cabin_164_ps_night",
+    "italian-cabin/sconces": "guest_cabin_164_ps_scones",
+    "laundry/main": "laundry_113_main",
+    "main-cockpit/contour": "ext_contour_outside_light_main_aft_cockpit",
+    "main-cockpit/main": "main_cockpit",
+    "main-cockpit/overhead-central-lights": "ext_overhead_central_lights_main_cockpit",
+    "main-cockpit/overhead-cl-lights": "ext_overhead_cl_lights_main_cockpit",
+    "main-cockpit/overhead-cockpit-lights": "ext_overhead_cockpit_lights_main_cockpit",
+    "main-cockpit/overhead-seats": "ext_overhead_seats_main_cockpit",
+    "main-deckhouse/ambient": "main_salon_fwd_202_ambient",
+    "main-deckhouse/bar": "main_salon_fwd_202_bar",
+    "main-deckhouse/main": "main_salon_fwd_202_main",
+    "main-deckhouse/night": "main_salon_fwd_202_night",
+    "main-deckhouse/stairs-ps-fwd": "main_salon_fwd_202_stairs_ps_fwd",
+    "mission-room/ambient": "mission_room_135_ambient",
+    "mission-room/main": "mission_room_135_main",
+    "mission-room/night": "mission_room_135_night",
+    "owners-cabin/ambient": "owner_cabin_170_ambient",
+    "owners-cabin/bathroom-ps-ambient": "owner_bathroom_ps_172_ambient",
+    "owners-cabin/bathroom-ps-main": "owner_bathroom_ps_172_main",
+    "owners-cabin/bathroom-ps-night": "owner_bathroom_ps_172_night",
+    "owners-cabin/bathroom-sb-ambient": "owner_bathroom_stb_171_ambient",
+    "owners-cabin/bathroom-sb-main": "owner_bathroom_stb_171_main",
+    "owners-cabin/bathroom-sb-night": "owner_bathroom_stb_171_night",
+    "owners-cabin/main": "owner_cabin_170_main",
+    "owners-cabin/sconces": "owner_cabin_170_scones",
+    "owners-cockpit/central-overhead-light": "ext_owners_central_overhead_light",
+    "owners-cockpit/cockpit-outer-overhead-light": "ext_owners_cockpit_outer_overhead_light",
+    "owners-cockpit/ps-strip-outside": "private_cockpit_ps_strip_outside",
+    "owners-cockpit/strip-light-cockpit-steps": "private_cockpit_strip_light_cockpit_steps",
+    "owners-deckhouse/ambient": "owner_private_salon_204_ambient",
+    "owners-deckhouse/cockpit": "owner_private_salon_204_cockpit",
+    "owners-deckhouse/main": "owner_private_salon_204_main",
+    "owners-deckhouse/night": "owner_private_salon_204_night",
+    "owners-deckhouse/table": "owner_private_salon_204_table",
+    "owners-stairway/main": "owners_staircase_from_cabin_to_salon",
+    "owners-stairway/sb-aft": "owners_stairs_stbd_aft",
+    "polynesian-cabin/ambient": "guest_cabin_138_polynesian_ambient",
+    "polynesian-cabin/bathroom-ambient": "guest_bathroom_139_ambient",
+    "polynesian-cabin/bathroom-main": "guest_bathroom_139_main",
+    "polynesian-cabin/main": "guest_cabin_138_polynesian_main",
+    "polynesian-cabin/night": "guest_cabin_138_polynesian_night",
+    "polynesian-cabin/sconces": "guest_cabin_138_polynesian_scones",
+    "polynesian-corridor/main": "guest_staircase_polynesian_137_main",
+    "racing-cockpit/outside-d": "racing_cockpit_outside_d",
+    "racing-cockpit/step-lights-g": "racing_cockpit_step_lights_g",
+    "rig/main-boom": "boomlight_main_mast",
+    "rig/main-down-light": "main_rig_down_light",
+    "rig/main-forward-light": "main_rig_forward_light",
+    "rig/mizzen-down-lights": "mizzen_rig_down_lights",
+    "rig/mizzen-forward-light": "mizzen_rig_forward_light",
+    "storage/general-main": "storage_general_144_main",
+    "storage/watersport-main": "watersport_storage_143_main",
 }
 
 _BLIND_IDS = {
@@ -148,22 +225,36 @@ def helper_value_to_level(value: float) -> float:
     return max(value, 0) / 100
 
 
+def _find_service(
+    domains: dict[str, Domain], domain_id: str, service_id: str
+) -> Service | None:
+    domain = domains.get(domain_id)
+    return None if domain is None else domain.get_service(service_id)
+
+
 class Hass:
     def __init__(self, client: HassClient) -> None:
         self._client = client
+        self._domains: dict[str, Domain] | None = None
+        self._domains_lock = asyncio.Lock()
 
     async def _service(self, domain_id: str, service_id: str) -> Service:
-        domain = await self._client.async_get_domain(domain_id)
-        if domain is None:
-            raise LookupError(f"unable to find {domain_id} domain")
-        service = domain.get_service(service_id)
+        # One lookup of Home Assistant's services per request, however many groups it
+        # sets; read again when one is missing, as Home Assistant may have been starting.
+        async with self._domains_lock:
+            if (
+                self._domains is None
+                or _find_service(self._domains, domain_id, service_id) is None
+            ):
+                self._domains = await self._client.async_get_domains()
+        service = _find_service(self._domains, domain_id, service_id)
         if service is None:
             raise LookupError(f"unable to find {domain_id}.{service_id} service")
         return service
 
     async def set_lighting_group(self, lighting_group: LightingGroup) -> None:
         self.validate_lighting_group_ids([lighting_group.id])
-        entity_id = f"input_number.{id_to_hass_id(lighting_group.id)}"
+        entity_id = f"input_number.{_LIGHT_GROUP_IDS[lighting_group.id]}"
         # On and off run the ship's scripts, which flip the helper's sign inside Home
         # Assistant, so the level is kept; a light that never had one goes on at 100.
         if lighting_group.level >= 1:
@@ -332,25 +423,46 @@ class HassControl:
         self._hass = hass
         self._data = data
 
+    def _publish(
+        self, loop: asyncio.AbstractEventLoop, event_data: Mapping[str, object]
+    ) -> None:
+        try:
+            message = message_for(event_data)
+        except Exception:
+            # One event must not stop the listener, and with it all control.
+            logger.exception(
+                "skipping a Home Assistant change of %s", event_data.get("entity_id")
+            )
+            return
+        if message is not None:
+            # _run is not on the loop's thread, so hand the send to the loop.
+            sent = asyncio.run_coroutine_threadsafe(self._data.send(message), loop)
+            sent.add_done_callback(_log_send_error)
+
     # _run is wrapped into run_in_executor to avoid blocking the event loop
     def _run(self, loop: asyncio.AbstractEventLoop) -> None:
         with self._hass.listen_events("state_changed") as events:
+            # Values set while this process was not running never come as a change,
+            # so publish the current state of every entity first. Subscribing before
+            # reading them keeps a change in between: the client holds its event.
+            try:
+                states = self._hass.get_states()
+            except Exception:
+                # Without the current states the levels catch up with the next
+                # changes; that must not stop the listener, and with it all control.
+                logger.exception("reading Home Assistant's current states failed")
+                states = ()
+            for state in states:
+                self._publish(
+                    loop,
+                    {
+                        "entity_id": state.entity_id,
+                        "old_state": None,
+                        "new_state": state.model_dump(mode="json"),
+                    },
+                )
             for event in events:
-                try:
-                    message = message_for(event.data)
-                except Exception:
-                    # One event must not stop the listener, and with it all control.
-                    logger.exception(
-                        "skipping a Home Assistant change of %s",
-                        event.data.get("entity_id"),
-                    )
-                    continue
-                if message is not None:
-                    # _run is not on the loop's thread, so hand the send to the loop.
-                    sent = asyncio.run_coroutine_threadsafe(
-                        self._data.send(message), loop
-                    )
-                    sent.add_done_callback(_log_send_error)
+                self._publish(loop, event.data)
 
     async def run(self) -> None:
         loop = asyncio.get_event_loop()

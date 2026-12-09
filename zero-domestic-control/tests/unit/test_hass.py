@@ -42,51 +42,78 @@ def _hass(mocker: MockerFixture):
     domain = mocker.Mock()
     domain.get_service.side_effect = get_service
     client = mocker.Mock()
-    client.async_get_domain = mocker.AsyncMock(return_value=domain)
+    client.async_get_domains = mocker.AsyncMock(
+        return_value={"input_number": domain, "script": domain}
+    )
     return Hass(client), client, services
 
 
 async def test_set_lighting_group_level_sets_the_helper(mocker: MockerFixture):
-    hass, client, services = _hass(mocker)
+    hass, _, services = _hass(mocker)
 
     await hass.set_lighting_group(
         LightingGroup(id="owners-cabin/ambient", room_id="owners-cabin", level=0.7)
     )
 
-    assert client.async_get_domain.call_args == call("input_number")
     assert services["set_value"].call_args == call(
-        value=70, entity_id="input_number.owners_cabin_ambient"
+        value=70, entity_id="input_number.owner_cabin_170_ambient"
     )
     assert not services["light_turn_on"].called
     assert not services["light_turn_off"].called
 
 
 async def test_set_lighting_group_full_runs_the_turn_on_script(mocker: MockerFixture):
-    hass, client, services = _hass(mocker)
+    hass, _, services = _hass(mocker)
 
     await hass.set_lighting_group(
         LightingGroup(id="owners-cabin/ambient", room_id="owners-cabin", level=1.0)
     )
 
-    assert client.async_get_domain.call_args == call("script")
     assert services["light_turn_on"].call_args == call(
-        dim_level="input_number.owners_cabin_ambient", min_level=100
+        dim_level="input_number.owner_cabin_170_ambient", min_level=100
     )
     assert not services["set_value"].called
 
 
 async def test_set_lighting_group_off_runs_the_turn_off_script(mocker: MockerFixture):
-    hass, client, services = _hass(mocker)
+    hass, _, services = _hass(mocker)
 
     await hass.set_lighting_group(
         LightingGroup(id="owners-cabin/ambient", room_id="owners-cabin", level=0.0)
     )
 
-    assert client.async_get_domain.call_args == call("script")
     assert services["light_turn_off"].call_args == call(
-        dim_level="input_number.owners_cabin_ambient"
+        dim_level="input_number.owner_cabin_170_ambient"
     )
     assert not services["set_value"].called
+
+
+async def test_set_lighting_group_looks_the_services_up_once(mocker: MockerFixture):
+    hass, client, _ = _hass(mocker)
+
+    for level in (0.0, 0.5, 1.0):
+        await hass.set_lighting_group(
+            LightingGroup(id="owners-cabin/main", room_id="owners-cabin", level=level)
+        )
+
+    assert client.async_get_domains.call_count == 1
+
+
+async def test_set_lighting_group_reads_the_services_again_when_one_was_missing(
+    mocker: MockerFixture,
+):
+    hass, client, services = _hass(mocker)
+    domains = client.async_get_domains.return_value
+    starting = {"input_number": domains["input_number"]}
+    client.async_get_domains.side_effect = [starting, domains]
+    off = LightingGroup(id="owners-cabin/main", room_id="owners-cabin", level=0.0)
+
+    with pytest.raises(LookupError, match=r"script\.light_turn_off"):
+        await hass.set_lighting_group(off)
+    await hass.set_lighting_group(off)
+
+    assert client.async_get_domains.call_count == 2
+    assert services["light_turn_off"].called
 
 
 @pytest.mark.parametrize(
@@ -127,7 +154,7 @@ def _change(
     return {"entity_id": entity_id, "old_state": old, "new_state": new}
 
 
-_HELPER = "input_number.owners_cabin_ambient"
+_HELPER = "input_number.owner_cabin_170_ambient"
 _COVER = "cover.owners_cabin_main_shear"
 
 
@@ -214,6 +241,8 @@ async def test_control_sends_on_the_loop_and_logs_a_failed_send(
         ),
     ]
     hass_ws = mocker.MagicMock()
+    no_states: list[Mock] = []
+    hass_ws.get_states.return_value = no_states
     hass_ws.listen_events.return_value.__enter__.return_value = events
     sink = mocker.Mock()
     sink.send = mocker.AsyncMock(side_effect=[None, RuntimeError("broker down")])
@@ -223,3 +252,57 @@ async def test_control_sends_on_the_loop_and_logs_a_failed_send(
 
     assert sink.send.call_args_list == [call(_GROUP), call(_BLIND)]
     assert "publishing a Home Assistant change failed" in caplog.text
+
+
+async def test_control_publishes_the_current_states_then_the_changes(
+    mocker: MockerFixture,
+):
+    def state(entity_id: str, value: str) -> Mock:
+        return mocker.Mock(
+            entity_id=entity_id,
+            **{"model_dump.return_value": _state(entity_id, value)},
+        )
+
+    hass_ws = mocker.MagicMock()
+    hass_ws.get_states.return_value = [
+        state(_HELPER, "40.0"),
+        state("input_number.zz_probe", "10.0"),
+        state(_HELPER.replace("ambient", "main"), "-30.0"),
+    ]
+    main = _HELPER.replace("ambient", "main")
+    hass_ws.listen_events.return_value.__enter__.return_value = [
+        mocker.Mock(data=_change(main, _state(main, "-30.0"), _state(main, "50.0")))
+    ]
+    sink = mocker.Mock()
+    sink.send = mocker.AsyncMock()
+
+    await HassControl(hass_ws, sink).run()
+    await asyncio.sleep(0.05)
+
+    called = [name for name, *_ in hass_ws.mock_calls]
+    assert called.index("listen_events") < called.index("get_states")
+    assert sink.send.call_args_list == [
+        call(_GROUP),
+        call(LightingGroup(id="owners-cabin/main", room_id="owners-cabin", level=0.0)),
+        call(LightingGroup(id="owners-cabin/main", room_id="owners-cabin", level=0.5)),
+    ]
+
+
+async def test_control_keeps_listening_when_reading_the_states_fails(
+    mocker: MockerFixture, caplog: pytest.LogCaptureFixture
+):
+    hass_ws = mocker.MagicMock()
+    hass_ws.get_states.side_effect = RuntimeError("message too big")
+    hass_ws.listen_events.return_value.__enter__.return_value = [
+        mocker.Mock(
+            data=_change(_HELPER, _state(_HELPER, "-40.0"), _state(_HELPER, "40.0"))
+        )
+    ]
+    sink = mocker.Mock()
+    sink.send = mocker.AsyncMock()
+
+    await HassControl(hass_ws, sink).run()
+    await asyncio.sleep(0.05)
+
+    assert sink.send.call_args_list == [call(_GROUP)]
+    assert "reading Home Assistant's current states failed" in caplog.text
