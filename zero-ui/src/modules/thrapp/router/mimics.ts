@@ -90,7 +90,7 @@ export const MIMICS: Partial<Record<MimicKey, MimicDefinition>> = {
       () => import("@/modules/thrapp/mimics/modules/dc/DcModule.vue"),
     ),
     query: Queries.DC_MIMIC_QUERY,
-    layerFilters: BYPASS_FILTERS,
+    layerFilters: { ...BYPASS_FILTERS, [LayerFilterOption.Flows]: true },
   },
   "dc-aft": {
     component: defineAsyncComponent(

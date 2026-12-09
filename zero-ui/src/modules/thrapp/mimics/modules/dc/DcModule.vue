@@ -4,6 +4,7 @@ import CheckValves from "./layers/CheckValves.vue";
 import CircuitBoxes from "./layers/CircuitBoxes.vue";
 import DirectionArrows from "./layers/DirectionArrows.vue";
 import ExpansionTanks from "./layers/ExpansionTanks.vue";
+import Flows from "./layers/Flows.vue";
 import FlowSensors from "./layers/FlowSensors.vue";
 import HeatExchangers from "./layers/HeatExchangers.vue";
 import ManualValves from "./layers/ManualValves.vue";
@@ -24,6 +25,7 @@ import TemperatureSensors from "./layers/TemperatureSensors.vue";
     aria-hidden="true"
   >
     <Pipes />
+    <Flows />
     <HeatExchangers />
     <MixValves />
     <CheckValves />
