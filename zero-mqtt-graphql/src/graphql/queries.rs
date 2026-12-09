@@ -2,9 +2,57 @@ use std::sync::Arc;
 
 use async_graphql::Value as GraphQlValue;
 use async_graphql::dynamic::{Field, TypeRef};
+use log::{info, warn};
 
+use crate::api_model::{Direction, GraphqlPath, TopicDef, TopicKind};
 use crate::cache::TopicCache;
-use crate::graphql::non_null;
+use crate::graphql::groups::register_group_queries;
+use crate::graphql::{Leaf, TreeResolver, non_null, payload_object, payload_type_name};
+
+/// How the Query tree of Spec `spec` resolves.
+pub(super) struct QueryResolver<'a> {
+    pub(super) spec: &'a str,
+    pub(super) cache: &'a Arc<TopicCache>,
+}
+
+impl TreeResolver for QueryResolver<'_> {
+    /// The Query fields of `topic` at `path`. A Topic only a client can set
+    /// belongs to Mutation alone. Payload types are named after the Spec.
+    fn leaf(&self, segment: &str, path: &GraphqlPath, topic: &TopicDef) -> anyhow::Result<Leaf> {
+        let &Self { spec, cache } = self;
+        if topic.operation != Direction::Send {
+            return Ok(Leaf::default());
+        }
+        info!("Building schema for topic {}", topic.topic);
+        let Some(payload) = topic.payload.as_ref() else {
+            warn!("Topic {} without payload, ignoring", topic.topic);
+            return Ok(Leaf::default());
+        };
+        if payload.name.is_empty() {
+            warn!(
+                "Topic {} would create an invalid payload type, ignoring",
+                topic.topic
+            );
+            return Ok(Leaf::default());
+        }
+
+        match &topic.kind {
+            TopicKind::Single => {
+                let type_name = payload_type_name(spec, &payload.name);
+                let field = payload_query_field(segment, &topic.topic, &type_name, cache);
+                Ok((
+                    vec![field],
+                    payload_object(spec, &payload.name, &payload.fields),
+                ))
+            }
+            TopicKind::Group(group) => {
+                let leaf =
+                    register_group_queries(segment, path, &topic.topic, payload, group, cache)?;
+                Ok(leaf.unwrap_or_default())
+            }
+        }
+    }
+}
 
 /// The `<Topic>` query field, of the payload object type `type_name`:
 /// resolves to the topic's whole cached MQTT payload object. The object's

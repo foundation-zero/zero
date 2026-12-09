@@ -21,8 +21,8 @@ use tokio::time::Instant;
 use crate::api_model::{Direction, FieldDef, FieldType, GraphqlPath, TopicDef};
 use crate::cache::TopicCache;
 use crate::graphql::{
-    DATE_SCALAR, DATE_TIME_SCALAR, DURATION_SCALAR, JSON_SCALAR, Leaf, TIME_SCALAR, enum_type,
-    payload_type_name,
+    DATE_SCALAR, DATE_TIME_SCALAR, DURATION_SCALAR, JSON_SCALAR, Leaf, TIME_SCALAR, TreeResolver,
+    enum_type, payload_type_name,
 };
 use crate::naming::sanitize_to_graphql_name;
 
@@ -43,68 +43,76 @@ pub struct Mutations {
     pub timeout: Duration,
 }
 
-/// The Mutation field that sets `topic` at `path`, if it can be set, plus
-/// the input and enum types it takes. The field takes `input` and returns
-/// the value of `topic` when it is a State topic, or `Boolean!` when it is
-/// an unpaired Receive topic. A payload without fields is a signal, such as
-/// a pause: the field takes no input, publishes `{}` and returns `Boolean!`,
-/// as there is nothing to confirm. Type names are prefixed with `spec`.
-pub(super) fn mutation_leaf(
-    spec: &str,
-    segment: &str,
-    path: &GraphqlPath,
-    topic: &TopicDef,
-    cache: &Arc<TopicCache>,
-    mutations: &Mutations,
-) -> Leaf {
-    let Some(setter) = &topic.setter else {
-        return Leaf::default();
-    };
-    info!("Building mutation for topic {}", setter.topic);
-    if setter.payload.name.is_empty() {
-        warn!(
-            "Topic {} would create an invalid input type, ignoring",
-            setter.topic
-        );
-        return Leaf::default();
-    }
+/// How the Mutation tree of Spec `spec` resolves.
+pub(super) struct MutationResolver<'a> {
+    pub(super) spec: &'a str,
+    pub(super) cache: &'a Arc<TopicCache>,
+    pub(super) mutations: &'a Mutations,
+}
 
-    let signal = setter.payload.fields.is_empty();
-    // GraphQL has no input objects without fields.
-    let inputs = if signal {
-        Vec::new()
-    } else {
-        input_objects(spec, &setter.payload.name, &setter.payload.fields)
-    };
-    // A signal has no input, so nothing to confirm. The State topic is a
-    // Query field, so Query has already built its object type.
-    let state_type = match (topic.operation, &topic.payload) {
-        (Direction::Send, Some(state)) if !signal && !state.name.is_empty() => {
-            info!("Mutation '{path}' confirms through '{}'", topic.topic);
-            Some(payload_type_name(spec, &state.name))
+impl TreeResolver for MutationResolver<'_> {
+    /// The Mutation field that sets `topic` at `path`, if it can be set,
+    /// plus the input and enum types it takes. The field takes `input` and
+    /// returns the value of `topic` when it is a State topic, or `Boolean!`
+    /// when it is an unpaired Receive topic. A payload without fields is a
+    /// signal, such as a pause: the field takes no input, publishes `{}` and
+    /// returns `Boolean!`, as there is nothing to confirm. Type names are
+    /// prefixed with the Spec's name.
+    fn leaf(&self, segment: &str, path: &GraphqlPath, topic: &TopicDef) -> anyhow::Result<Leaf> {
+        let &Self {
+            spec,
+            cache,
+            mutations,
+        } = self;
+        let Some(setter) = &topic.setter else {
+            return Ok(Leaf::default());
+        };
+        info!("Building mutation for topic {}", setter.topic);
+        if setter.payload.name.is_empty() {
+            warn!(
+                "Topic {} would create an invalid input type, ignoring",
+                setter.topic
+            );
+            return Ok(Leaf::default());
         }
-        _ => None,
-    };
-    let return_type = TypeRef::named_nn(state_type.as_deref().unwrap_or(TypeRef::BOOLEAN));
 
-    let target = Target {
-        topic: setter.topic.clone(),
-        fields: setter.payload.fields.clone(),
-        validator: setter.validator.clone(),
-        state_topic: state_type.is_some().then(|| topic.topic.clone()),
-        cache: cache.clone(),
-        mutations: mutations.clone(),
-    };
-    let input_type = inputs.first().map(InputObject::type_name);
-    let field = set_field(segment, input_type, return_type, target);
-    // The input types refer to these enums, which an unpaired Receive topic
-    // has nowhere else.
-    let types = inputs
-        .into_iter()
-        .map(Type::from)
-        .chain(field_enums(spec, &setter.payload.fields))
-        .collect();
-    (vec![field], types)
+        let signal = setter.payload.fields.is_empty();
+        // GraphQL has no input objects without fields.
+        let inputs = if signal {
+            Vec::new()
+        } else {
+            input_objects(spec, &setter.payload.name, &setter.payload.fields)
+        };
+        // A signal has no input, so nothing to confirm. The State topic is a
+        // Query field, so Query has already built its object type.
+        let state_type = match (topic.operation, &topic.payload) {
+            (Direction::Send, Some(state)) if !signal && !state.name.is_empty() => {
+                info!("Mutation '{path}' confirms through '{}'", topic.topic);
+                Some(payload_type_name(spec, &state.name))
+            }
+            _ => None,
+        };
+        let return_type = TypeRef::named_nn(state_type.as_deref().unwrap_or(TypeRef::BOOLEAN));
+
+        let target = Target {
+            topic: setter.topic.clone(),
+            fields: setter.payload.fields.clone(),
+            validator: setter.validator.clone(),
+            state_topic: state_type.is_some().then(|| topic.topic.clone()),
+            cache: cache.clone(),
+            mutations: mutations.clone(),
+        };
+        let input_type = inputs.first().map(InputObject::type_name);
+        let field = set_field(segment, input_type, return_type, target);
+        // The input types refer to these enums, which an unpaired Receive topic
+        // has nowhere else.
+        let types = inputs
+            .into_iter()
+            .map(Type::from)
+            .chain(field_enums(spec, &setter.payload.fields))
+            .collect();
+        Ok((vec![field], types))
+    }
 }
 
 /// The Mutation field `name`: takes an `input` of `input_type`, if any, sets
