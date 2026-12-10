@@ -55,7 +55,7 @@ moduleY = figmaAbsoluteY - 1714
 3. Create a todo item for every layer:
    - `Align <LayerName> layer`
    - `Validate <LayerName> with user`
-4. Ask the user if any layers should be skipped or prioritised.
+4. Ask the user if any layers should be skipped or prioritized.
 
 ## Layer Alignment Workflow
 

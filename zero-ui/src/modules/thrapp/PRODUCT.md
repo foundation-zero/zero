@@ -1,14 +1,14 @@
-# Product: Heat
+# Product: Heat system
 
 > **Draft v1.** What is shared by every app in Zero UI (where it runs, the users, the principles)
-> is in the root [PRODUCT.md](../../../../PRODUCT.md); this file adds what is specific to Heat.
+> is in the root [PRODUCT.md](../../../../PRODUCT.md); this file adds what is specific to the Heat system.
 
 ## What it is
 
-Heat (`thrapp`, route `/thrs`; formerly THRS) shows, controls and explains S/Y Zero's thermal
+The Heat system (`thrapp`, route `/thrs`; formerly THRS) shows, controls and explains S/Y Zero's thermal
 system. Each module has a mimic, its modes, its control and its monitoring: domestic hot water,
-PVT, PCM, adsorption, thrusters, drives and shore power, DC converters. The thermal system runs
-on its own in the simulator (`thrsim`).
+PVT, PCM, adsorption, thrusters, drives and shore power, DC converters. The Heat simulator
+(`thrsim`) runs the same modules in simulation.
 
 ## Who uses it, for what
 
@@ -22,7 +22,7 @@ on its own in the simulator (`thrsim`).
 
 These come after the shared principles in the root [PRODUCT.md](../../../../PRODUCT.md).
 
-1. **Users see "Heat", never "THRS".**
+1. **Users see "Heat system", never "THRS".** The simulator is the "Heat simulator".
 2. **Measure everything.** Data is knowledge. All sensors and actuators report data, so that the
    performance of the system can be analyzed.
 3. **No concessions on comfort.** This is a high-end superyacht with no concessions on comfort.

@@ -5,6 +5,8 @@ export default defineConfig({
   title: "Zero UI Components",
   description: "Component library documentation for Zero UI",
   base: "/zero-ui/",
+  // Agent skills live under docs/ but are not pages of the component docs.
+  srcExclude: ["skills/**"],
 
   appearance: true, // Enable dark mode toggle
 

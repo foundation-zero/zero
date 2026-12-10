@@ -34,7 +34,7 @@ _PID_GAINS = 3  # Kp, Ki, Kd
 UNITS: dict[str, str] = {
     "C": "°C",
     "K": "K",
-    "l_min": "l/min",
+    "l_min": "L/min",
     "ratio": "0\u20131",
     "Bar": "bar",
     "Watt": "W",
