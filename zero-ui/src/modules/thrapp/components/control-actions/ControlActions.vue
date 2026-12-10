@@ -67,7 +67,7 @@ const toggleAutomaticMode = async () => {
     <span
       v-if="failedModule === activeModule && !isProcessing"
       role="alert"
-      class="text-destructive text-xs"
+      class="text-xs text-destructive"
     >
       {{ t("switchFailed", { mode: isAutomatic ? t("automatedControl") : t("manualControl") }) }}
     </span>

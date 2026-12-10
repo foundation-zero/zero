@@ -69,7 +69,7 @@ const temperatureFields = (inverted?: boolean) => {
   const wrapper = mountPartial({ inverted });
 
   return Object.fromEntries(
-    ["Incoming temperature", "Outgoing temperature"].map((label) => [
+    ["Supply temperature", "Return temperature"].map((label) => [
       label,
       wrapper
         .findAll("[data-field]")
@@ -80,17 +80,17 @@ const temperatureFields = (inverted?: boolean) => {
 };
 
 describe("ExchangeCircuitPartial", () => {
-  it("shows the supply as incoming and the return as outgoing", () => {
+  it("shows the supply and the return temperature", () => {
     expect(temperatureFields()).toEqual({
-      "Incoming temperature": "temperatureSupply",
-      "Outgoing temperature": "temperatureReturn",
+      "Supply temperature": "temperatureSupply",
+      "Return temperature": "temperatureReturn",
     });
   });
 
-  it("shows the return as incoming and the supply as outgoing when inverted", () => {
+  it("swaps the supply and return fields when inverted", () => {
     expect(temperatureFields(true)).toEqual({
-      "Incoming temperature": "temperatureReturn",
-      "Outgoing temperature": "temperatureSupply",
+      "Supply temperature": "temperatureReturn",
+      "Return temperature": "temperatureSupply",
     });
   });
 
