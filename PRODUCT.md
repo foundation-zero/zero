@@ -3,27 +3,30 @@
 > **Draft v1.** Enough context for agents building UI today. To be specified properly in a later
 > session. Visual rules are in [DESIGN.md](DESIGN.md); copywriting rules will get their own guide.
 
+This file holds what every app in Zero UI shares. An app with its own product description links
+to it below; read that file too when you work on that app.
+
 ## What it is
 
 Zero UI (`zero-ui/`) is the web front end for S/Y Zero's technical systems. It is one Vue app with
 several apps inside it, chosen per deployment with `VITE_INCLUDE_APPS` (`zero-ui/src/apps.ts`):
 
-- **Heat** (`thrapp`, route `/thrs`; formerly THRS): the thermal system, shown as mimics of the
-  modules (domestic hot water, PVT, PCM, adsorption, thrusters, drives and shore power, DC
-  converters), with their modes, control and monitoring.
+- **Heat** (`thrapp`, route `/thrs`; formerly THRS): the thermal system.
+  See [its product description](zero-ui/src/modules/thrapp/PRODUCT.md).
 - **Loads**: sail and rig loads.
 - **Domestic**: rooms and comfort.
-- **Power tags**, **Sail system**, the **simulators** (`thrsim`) and links to Grafana.
+- **Power tags**, **Sail system**, **Alarms**, **Conning**, the **simulators** (`thrsim`) and
+  links to Grafana.
 
 ## Who uses it
 
 1. **Engineers on board** (chief engineer, ETO): the primary users. They know pumps, valves, °C,
-   L/min and the yard tags. Tasks: see whether each module is healthy and whether it runs automatic
-   or manual; trace a fault across the mimic; change a setpoint safely and see that the plant took
-   it; take manual control and hand it back.
-2. **The owners' team**: want the yacht energy-efficient without losing comfort. Not engineers: a
-   P&ID symbol or yard tag means nothing to them. They need the system explained in words.
+   L/min and the yard tags.
+2. **The owners' team**: not engineers. A P&ID symbol or yard tag means nothing to them; they need
+   the systems explained in words.
 3. **IT**: need to see that every system is running, communicating and up to date.
+
+An app's own product description says what each of them does in that app.
 
 ## Where it runs
 
@@ -41,13 +44,5 @@ Light and dark mode are both in daily use; engine rooms are bright, the bridge a
    Clarity beats density, density beats decoration.
 2. **The plant's state is never ambiguous**: live vs stale, automatic vs manual, setpoint vs actual.
 3. **One system.** Every app looks and behaves alike; a crew member who knows one knows them all.
-4. **Users see "Heat", never "THRS".**
-5. **Measure everything.** Data is knowledge. All sensors and actuators report data, so that the
-   performance of the system can be analyzed.
-6. **No concessions on comfort.** This is a high-end superyacht with no concessions on comfort.
 
-## Energy efficiency
-
-1. **Optimized performance.** The performance of the boat should be tuned for the best possible
-   energy efficiency.
-2. **Energy insights.** Visualizations clarify energy performance.
+An app adds its own principles in its product description; they never contradict these.
