@@ -836,6 +836,12 @@
             "dhwLevelTank1",
             null
           ],
+          "levelSwitch": [
+            "sensor:levelSwitch",
+            "dhw",
+            "dhwLevelSwitchTank1",
+            null
+          ],
           "temperature": [
             "sensor:temperature",
             "dhw",
@@ -870,7 +876,7 @@
         "tooltip": {
           "yardTag": "1053",
           "technicalName": "hot-water-tank-1",
-          "componentType": "Hot water tank",
+          "componentType": "Boiler tank",
           "title": "Tank 1"
         }
       },
@@ -941,6 +947,12 @@
             "dhwLevelTank2",
             null
           ],
+          "levelSwitch": [
+            "sensor:levelSwitch",
+            "dhw",
+            "dhwLevelSwitchTank2",
+            null
+          ],
           "temperature": [
             "sensor:temperature",
             "dhw",
@@ -975,7 +987,7 @@
         "tooltip": {
           "yardTag": "1054",
           "technicalName": "hot-water-tank-2",
-          "componentType": "Hot water tank",
+          "componentType": "Boiler tank",
           "title": "Tank 2"
         }
       },
@@ -1046,6 +1058,12 @@
             "dhwLevelTank3",
             null
           ],
+          "levelSwitch": [
+            "sensor:levelSwitch",
+            "dhw",
+            "dhwLevelSwitchTank3",
+            null
+          ],
           "temperature": [
             "sensor:temperature",
             "dhw",
@@ -1080,7 +1098,7 @@
         "tooltip": {
           "yardTag": "1055",
           "technicalName": "hot-water-tank-3",
-          "componentType": "Hot water tank",
+          "componentType": "Boiler tank",
           "title": "Tank 3"
         }
       }
@@ -1700,7 +1718,7 @@
       },
       "dhw:dcConverters": {
         "custom": {
-          "circuitName": "DC Converters",
+          "circuitName": "DC converters",
           "modeModule": "dc"
         },
         "source": [
@@ -1719,7 +1737,7 @@
       },
       "dhw:drives": {
         "custom": {
-          "circuitName": "Drives & shore",
+          "circuitName": "Drives and shore power",
           "modeModule": "drives"
         },
         "source": [
@@ -1738,7 +1756,7 @@
       },
       "dhw:highTempLoop": {
         "custom": {
-          "circuitName": "High temperature",
+          "circuitName": "High temperature loop",
           "modeModule": "pcm"
         },
         "source": [
@@ -1976,7 +1994,7 @@
           "yardTag": "1215",
           "technicalName": "thrusters-flowcontrol-aft",
           "mqttTopic": ".../thrusters-flowcontrol-aft",
-          "componentType": "2 way valve DN 25"
+          "componentType": "2-way valve DN 25"
         }
       },
       "1062-01": {
@@ -2022,7 +2040,7 @@
           "yardTag": "1062-03",
           "technicalName": "adsorption-flowcontrol-waste",
           "mqttTopic": ".../adsorption-flowcontrol-waste",
-          "componentType": "2 way valve DN 25"
+          "componentType": "2-way valve DN 25"
         }
       },
       "1064-02": {
@@ -2069,7 +2087,7 @@
           "yardTag": "1064-02",
           "technicalName": "thrusters-flowcontrol-fwd",
           "mqttTopic": ".../thrusters-flowcontrol-fwd",
-          "componentType": "2 way valve DN 25"
+          "componentType": "2-way valve DN 25"
         }
       },
       "1064-03": {
@@ -2299,7 +2317,7 @@
           "yardTag": "1065-02",
           "technicalName": "drives-flowcontrol-propdrive-aft",
           "mqttTopic": ".../drives-flowcontrol-propdrive-aft",
-          "componentType": "2 way valve DN 25"
+          "componentType": "2-way valve DN 25"
         }
       },
       "1065-03": {
@@ -2322,7 +2340,7 @@
           "yardTag": "1065-03",
           "technicalName": "drives-flowcontrol-propdrive-fwd",
           "mqttTopic": ".../drives-flowcontrol-propdrive-fwd",
-          "componentType": "2 way valve DN 25"
+          "componentType": "2-way valve DN 25"
         }
       }
     },
@@ -3580,7 +3598,7 @@
       },
       "dhw:freshwater": {
         "custom": {
-          "circuitName": "Fresh water"
+          "circuitName": "Fresh water system"
         },
         "source": [
           "custom",
@@ -3755,11 +3773,11 @@
             null
           ],
           "tooltip": {
-            "title": "Heat Exchanger",
+            "title": "Heat exchanger",
             "yardTag": "1004",
             "technicalName": "dhw-adsorption-exchanger",
             "mqttTopic": ".../dhw-adsorption-exchanger",
-            "componentType": "Heat Exchanger"
+            "componentType": "Heat exchanger"
           }
         }
       ],
@@ -3820,11 +3838,11 @@
             null
           ],
           "tooltip": {
-            "title": "Heat Exchanger",
+            "title": "Heat exchanger",
             "yardTag": "1007",
             "technicalName": "dhw-consumers-exchanger",
             "mqttTopic": ".../dhw-consumers-exchanger",
-            "componentType": "Heat Exchanger"
+            "componentType": "Heat exchanger"
           }
         },
         {
@@ -3897,11 +3915,11 @@
             null
           ],
           "tooltip": {
-            "title": "Heat Exchanger",
+            "title": "Heat exchanger",
             "yardTag": "1008",
             "technicalName": "dhw-dc-exchanger",
             "mqttTopic": ".../dhw-dc-exchanger",
-            "componentType": "Heat Exchanger"
+            "componentType": "Heat exchanger"
           }
         }
       ],
@@ -3924,11 +3942,11 @@
             null
           ],
           "tooltip": {
-            "title": "Heat Exchanger",
+            "title": "Heat exchanger",
             "yardTag": "1009",
             "technicalName": "dhw-drives-exchanger",
             "mqttTopic": ".../dhw-drives-exchanger",
-            "componentType": "Heat Exchanger"
+            "componentType": "Heat exchanger"
           }
         },
         {
@@ -4044,11 +4062,11 @@
           ]
         },
         "tooltip": {
-          "title": "Heat pump",
+          "title": "Heatpump",
           "yardTag": "1035",
           "technicalName": "dhw-heatpump",
           "mqttTopic": "termodinamica/heat-pump",
-          "componentType": "Heat pump"
+          "componentType": "Heatpump"
         }
       }
     },
@@ -4065,7 +4083,7 @@
           "yardTag": "41001001",
           "technicalName": "dhw-hvac-exchanger",
           "mqttTopic": ".../dhw-hvac-exchanger",
-          "componentType": "HVAC Exchanger"
+          "componentType": "HVAC heat exchanger"
         }
       }
     },
@@ -4176,1191 +4194,1191 @@
       "1155": {
         "tooltip": {
           "yardTag": "1155",
-          "title": "Manual valve",
-          "componentType": "2 way valve DN 15"
+          "title": "Manual switch valve",
+          "componentType": "2-way valve DN 15"
         }
       },
       "1175": {
         "tooltip": {
           "yardTag": "1175",
-          "title": "Manual valve",
-          "componentType": "2 way valve DN 15"
+          "title": "Manual switch valve",
+          "componentType": "2-way valve DN 15"
         }
       },
       "1067-07": {
         "tooltip": {
           "yardTag": "1067-07",
-          "title": "Manual valve",
-          "componentType": "2 way valve DN 15"
+          "title": "Manual switch valve",
+          "componentType": "2-way valve DN 15"
         }
       },
       "1067-08": {
         "tooltip": {
           "yardTag": "1067-08",
-          "title": "Manual valve",
-          "componentType": "2 way valve DN 15"
+          "title": "Manual switch valve",
+          "componentType": "2-way valve DN 15"
         }
       },
       "1067-09": {
         "tooltip": {
           "yardTag": "1067-09",
-          "title": "Manual valve",
-          "componentType": "2 way valve DN 15"
+          "title": "Manual switch valve",
+          "componentType": "2-way valve DN 15"
         }
       },
       "1067-10": {
         "tooltip": {
           "yardTag": "1067-10",
-          "title": "Manual valve",
-          "componentType": "2 way valve DN 15"
+          "title": "Manual switch valve",
+          "componentType": "2-way valve DN 15"
         }
       },
       "1068-22": {
         "tooltip": {
           "yardTag": "1068-22",
-          "title": "Manual valve",
-          "componentType": "2 way valve DN 15"
+          "title": "Manual switch valve",
+          "componentType": "2-way valve DN 15"
         }
       },
       "1069-06": {
         "tooltip": {
           "yardTag": "1069-06",
-          "title": "Manual valve",
-          "componentType": "2 way valve DN 15"
+          "title": "Manual switch valve",
+          "componentType": "2-way valve DN 15"
         }
       },
       "1069-10": {
         "tooltip": {
           "yardTag": "1069-10",
-          "title": "Manual valve",
-          "componentType": "2 way valve DN 15"
+          "title": "Manual switch valve",
+          "componentType": "2-way valve DN 15"
         }
       },
       "1069-17": {
         "tooltip": {
           "yardTag": "1069-17",
-          "title": "Manual valve",
-          "componentType": "2 way valve DN 15"
+          "title": "Manual switch valve",
+          "componentType": "2-way valve DN 15"
         }
       },
       "1069-18": {
         "tooltip": {
           "yardTag": "1069-18",
-          "title": "Manual valve",
-          "componentType": "2 way valve DN 15"
+          "title": "Manual switch valve",
+          "componentType": "2-way valve DN 15"
         }
       },
       "1073-01": {
         "tooltip": {
           "yardTag": "1073-01",
-          "title": "Manual valve",
-          "componentType": "2 way valve DN 15"
+          "title": "Manual switch valve",
+          "componentType": "2-way valve DN 15"
         }
       },
       "1073-02": {
         "tooltip": {
           "yardTag": "1073-02",
-          "title": "Manual valve",
-          "componentType": "2 way valve DN 15"
+          "title": "Manual switch valve",
+          "componentType": "2-way valve DN 15"
         }
       },
       "1080-02": {
         "tooltip": {
           "yardTag": "1080-02",
-          "title": "Manual valve",
-          "componentType": "2 way valve DN 15"
+          "title": "Manual switch valve",
+          "componentType": "2-way valve DN 15"
         }
       },
       "1080-03": {
         "tooltip": {
           "yardTag": "1080-03",
-          "title": "Manual valve",
-          "componentType": "2 way valve DN 15"
+          "title": "Manual switch valve",
+          "componentType": "2-way valve DN 15"
         }
       },
       "1080-04": {
         "tooltip": {
           "yardTag": "1080-04",
-          "title": "Manual valve",
-          "componentType": "2 way valve DN 15"
+          "title": "Manual switch valve",
+          "componentType": "2-way valve DN 15"
         }
       },
       "1080-05": {
         "tooltip": {
           "yardTag": "1080-05",
-          "title": "Manual valve",
-          "componentType": "2 way valve DN 15"
+          "title": "Manual switch valve",
+          "componentType": "2-way valve DN 15"
         }
       },
       "1084-01": {
         "tooltip": {
           "yardTag": "1084-01",
-          "title": "Manual valve",
-          "componentType": "2 way valve DN 15"
+          "title": "Manual switch valve",
+          "componentType": "2-way valve DN 15"
         }
       },
       "1084-02": {
         "tooltip": {
           "yardTag": "1084-02",
-          "title": "Manual valve",
-          "componentType": "2 way valve DN 15"
+          "title": "Manual switch valve",
+          "componentType": "2-way valve DN 15"
         }
       },
       "1085-02": {
         "tooltip": {
           "yardTag": "1085-02",
-          "title": "Manual valve",
-          "componentType": "2 way valve DN 15"
+          "title": "Manual switch valve",
+          "componentType": "2-way valve DN 15"
         }
       },
       "1085-03": {
         "tooltip": {
           "yardTag": "1085-03",
-          "title": "Manual valve",
-          "componentType": "2 way valve DN 15"
+          "title": "Manual switch valve",
+          "componentType": "2-way valve DN 15"
         }
       },
       "1085-04": {
         "tooltip": {
           "yardTag": "1085-04",
-          "title": "Manual valve",
-          "componentType": "2 way valve DN 15"
+          "title": "Manual switch valve",
+          "componentType": "2-way valve DN 15"
         }
       },
       "1085-05": {
         "tooltip": {
           "yardTag": "1085-05",
-          "title": "Manual valve",
-          "componentType": "2 way valve DN 15"
+          "title": "Manual switch valve",
+          "componentType": "2-way valve DN 15"
         }
       },
       "1086-01": {
         "tooltip": {
           "yardTag": "1086-01",
-          "title": "Manual valve",
-          "componentType": "2 way valve DN 15"
+          "title": "Manual switch valve",
+          "componentType": "2-way valve DN 15"
         }
       },
       "1086-02": {
         "tooltip": {
           "yardTag": "1086-02",
-          "title": "Manual valve",
-          "componentType": "2 way valve DN 15"
+          "title": "Manual switch valve",
+          "componentType": "2-way valve DN 15"
         }
       },
       "1086-05": {
         "tooltip": {
           "yardTag": "1086-05",
-          "title": "Manual valve",
-          "componentType": "2 way valve DN 15"
+          "title": "Manual switch valve",
+          "componentType": "2-way valve DN 15"
         }
       },
       "1086-06": {
         "tooltip": {
           "yardTag": "1086-06",
-          "title": "Manual valve",
-          "componentType": "2 way valve DN 15"
+          "title": "Manual switch valve",
+          "componentType": "2-way valve DN 15"
         }
       },
       "1086-07": {
         "tooltip": {
           "yardTag": "1086-07",
-          "title": "Manual valve",
-          "componentType": "2 way valve DN 15"
+          "title": "Manual switch valve",
+          "componentType": "2-way valve DN 15"
         }
       },
       "1086-08": {
         "tooltip": {
           "yardTag": "1086-08",
-          "title": "Manual valve",
-          "componentType": "2 way valve DN 15"
+          "title": "Manual switch valve",
+          "componentType": "2-way valve DN 15"
         }
       },
       "1086-09": {
         "tooltip": {
           "yardTag": "1086-09",
-          "title": "Manual valve",
-          "componentType": "2 way valve DN 15"
+          "title": "Manual switch valve",
+          "componentType": "2-way valve DN 15"
         }
       },
       "1086-10": {
         "tooltip": {
           "yardTag": "1086-10",
-          "title": "Manual valve",
-          "componentType": "2 way valve DN 15"
+          "title": "Manual switch valve",
+          "componentType": "2-way valve DN 15"
         }
       },
       "1087-01": {
         "tooltip": {
           "yardTag": "1087-01",
-          "title": "Manual valve",
-          "componentType": "2 way valve DN 15"
+          "title": "Manual switch valve",
+          "componentType": "2-way valve DN 15"
         }
       },
       "1087-03": {
         "tooltip": {
           "yardTag": "1087-03",
-          "title": "Manual valve",
-          "componentType": "2 way valve DN 15"
+          "title": "Manual switch valve",
+          "componentType": "2-way valve DN 15"
         }
       },
       "1087-04": {
         "tooltip": {
           "yardTag": "1087-04",
-          "title": "Manual valve",
-          "componentType": "2 way valve DN 15"
+          "title": "Manual switch valve",
+          "componentType": "2-way valve DN 15"
         }
       },
       "1087-05": {
         "tooltip": {
           "yardTag": "1087-05",
-          "title": "Manual valve",
-          "componentType": "2 way valve DN 15"
+          "title": "Manual switch valve",
+          "componentType": "2-way valve DN 15"
         }
       },
       "1087-06": {
         "tooltip": {
           "yardTag": "1087-06",
-          "title": "Manual valve",
-          "componentType": "2 way valve DN 15"
+          "title": "Manual switch valve",
+          "componentType": "2-way valve DN 15"
         }
       },
       "1087-07": {
         "tooltip": {
           "yardTag": "1087-07",
-          "title": "Manual valve",
-          "componentType": "2 way valve DN 15"
+          "title": "Manual switch valve",
+          "componentType": "2-way valve DN 15"
         }
       },
       "1087-08": {
         "tooltip": {
           "yardTag": "1087-08",
-          "title": "Manual valve",
-          "componentType": "2 way valve DN 15"
+          "title": "Manual switch valve",
+          "componentType": "2-way valve DN 15"
         }
       },
       "1167-01": {
         "tooltip": {
           "yardTag": "1167-01",
-          "title": "Manual valve",
-          "componentType": "2 way valve DN 15"
+          "title": "Manual switch valve",
+          "componentType": "2-way valve DN 15"
         }
       },
       "1167-02": {
         "tooltip": {
           "yardTag": "1167-02",
-          "title": "Manual valve",
-          "componentType": "2 way valve DN 15"
+          "title": "Manual switch valve",
+          "componentType": "2-way valve DN 15"
         }
       },
       "1167-03": {
         "tooltip": {
           "yardTag": "1167-03",
-          "title": "Manual valve",
-          "componentType": "2 way valve DN 15"
+          "title": "Manual switch valve",
+          "componentType": "2-way valve DN 15"
         }
       },
       "1167-04": {
         "tooltip": {
           "yardTag": "1167-04",
-          "title": "Manual valve",
-          "componentType": "2 way valve DN 15"
+          "title": "Manual switch valve",
+          "componentType": "2-way valve DN 15"
         }
       },
       "1167-05": {
         "tooltip": {
           "yardTag": "1167-05",
-          "title": "Manual valve",
-          "componentType": "2 way valve DN 15"
+          "title": "Manual switch valve",
+          "componentType": "2-way valve DN 15"
         }
       },
       "1167-06": {
         "tooltip": {
           "yardTag": "1167-06",
-          "title": "Manual valve",
-          "componentType": "2 way valve DN 15"
+          "title": "Manual switch valve",
+          "componentType": "2-way valve DN 15"
         }
       },
       "1167-11": {
         "tooltip": {
           "yardTag": "1167-11",
-          "title": "Manual valve",
-          "componentType": "2 way valve DN 15"
+          "title": "Manual switch valve",
+          "componentType": "2-way valve DN 15"
         }
       },
       "1167-12": {
         "tooltip": {
           "yardTag": "1167-12",
-          "title": "Manual valve",
-          "componentType": "2 way valve DN 15"
+          "title": "Manual switch valve",
+          "componentType": "2-way valve DN 15"
         }
       },
       "1167-13": {
         "tooltip": {
           "yardTag": "1167-13",
-          "title": "Manual valve",
-          "componentType": "2 way valve DN 15"
+          "title": "Manual switch valve",
+          "componentType": "2-way valve DN 15"
         }
       },
       "1168-04": {
         "tooltip": {
           "yardTag": "1168-04",
-          "title": "Manual valve",
-          "componentType": "2 way valve DN 15"
+          "title": "Manual switch valve",
+          "componentType": "2-way valve DN 15"
         }
       },
       "1168-05": {
         "tooltip": {
           "yardTag": "1168-05",
-          "title": "Manual valve",
-          "componentType": "2 way valve DN 15"
+          "title": "Manual switch valve",
+          "componentType": "2-way valve DN 15"
         }
       },
       "1168-06": {
         "tooltip": {
           "yardTag": "1168-06",
-          "title": "Manual valve",
-          "componentType": "2 way valve DN 15"
+          "title": "Manual switch valve",
+          "componentType": "2-way valve DN 15"
         }
       },
       "1168-10": {
         "tooltip": {
           "yardTag": "1168-10",
-          "title": "Manual valve",
-          "componentType": "2 way valve DN 15"
+          "title": "Manual switch valve",
+          "componentType": "2-way valve DN 15"
         }
       },
       "1168-11": {
         "tooltip": {
           "yardTag": "1168-11",
-          "title": "Manual valve",
-          "componentType": "2 way valve DN 15"
+          "title": "Manual switch valve",
+          "componentType": "2-way valve DN 15"
         }
       },
       "1168-12": {
         "tooltip": {
           "yardTag": "1168-12",
-          "title": "Manual valve",
-          "componentType": "2 way valve DN 15"
+          "title": "Manual switch valve",
+          "componentType": "2-way valve DN 15"
         }
       },
       "1168-15": {
         "tooltip": {
           "yardTag": "1168-15",
-          "title": "Manual valve",
-          "componentType": "2 way valve DN 15"
+          "title": "Manual switch valve",
+          "componentType": "2-way valve DN 15"
         }
       },
       "1168-16": {
         "tooltip": {
           "yardTag": "1168-16",
-          "title": "Manual valve",
-          "componentType": "2 way valve DN 15"
+          "title": "Manual switch valve",
+          "componentType": "2-way valve DN 15"
         }
       },
       "1168-19": {
         "tooltip": {
           "yardTag": "1168-19",
-          "title": "Manual valve",
-          "componentType": "2 way valve DN 15"
+          "title": "Manual switch valve",
+          "componentType": "2-way valve DN 15"
         }
       },
       "1168-20": {
         "tooltip": {
           "yardTag": "1168-20",
-          "title": "Manual valve",
-          "componentType": "2 way valve DN 15"
+          "title": "Manual switch valve",
+          "componentType": "2-way valve DN 15"
         }
       },
       "1168-21": {
         "tooltip": {
           "yardTag": "1168-21",
-          "title": "Manual valve",
-          "componentType": "2 way valve DN 15"
+          "title": "Manual switch valve",
+          "componentType": "2-way valve DN 15"
         }
       },
       "1168-23": {
         "tooltip": {
           "yardTag": "1168-23",
-          "title": "Manual valve",
-          "componentType": "2 way valve DN 15"
+          "title": "Manual switch valve",
+          "componentType": "2-way valve DN 15"
         }
       },
       "1168-24": {
         "tooltip": {
           "yardTag": "1168-24",
-          "title": "Manual valve",
-          "componentType": "2 way valve DN 15"
+          "title": "Manual switch valve",
+          "componentType": "2-way valve DN 15"
         }
       },
       "1168-25": {
         "tooltip": {
           "yardTag": "1168-25",
-          "title": "Manual valve",
-          "componentType": "2 way valve DN 15"
+          "title": "Manual switch valve",
+          "componentType": "2-way valve DN 15"
         }
       },
       "1168-26": {
         "tooltip": {
           "yardTag": "1168-26",
-          "title": "Manual valve",
-          "componentType": "2 way valve DN 15"
+          "title": "Manual switch valve",
+          "componentType": "2-way valve DN 15"
         }
       },
       "1168-27": {
         "tooltip": {
           "yardTag": "1168-27",
-          "title": "Manual valve",
-          "componentType": "2 way valve DN 15"
+          "title": "Manual switch valve",
+          "componentType": "2-way valve DN 15"
         }
       },
       "1168-28": {
         "tooltip": {
           "yardTag": "1168-28",
-          "title": "Manual valve",
-          "componentType": "2 way valve DN 15"
+          "title": "Manual switch valve",
+          "componentType": "2-way valve DN 15"
         }
       },
       "1168-29": {
         "tooltip": {
           "yardTag": "1168-29",
-          "title": "Manual valve",
-          "componentType": "2 way valve DN 15"
+          "title": "Manual switch valve",
+          "componentType": "2-way valve DN 15"
         }
       },
       "1168-30": {
         "tooltip": {
           "yardTag": "1168-30",
-          "title": "Manual valve",
-          "componentType": "2 way valve DN 15"
+          "title": "Manual switch valve",
+          "componentType": "2-way valve DN 15"
         }
       },
       "1168-31": {
         "tooltip": {
           "yardTag": "1168-31",
-          "title": "Manual valve",
-          "componentType": "2 way valve DN 15"
+          "title": "Manual switch valve",
+          "componentType": "2-way valve DN 15"
         }
       },
       "1168-32": {
         "tooltip": {
           "yardTag": "1168-32",
-          "title": "Manual valve",
-          "componentType": "2 way valve DN 15"
+          "title": "Manual switch valve",
+          "componentType": "2-way valve DN 15"
         }
       },
       "1169-01": {
         "tooltip": {
           "yardTag": "1169-01",
-          "title": "Manual valve",
-          "componentType": "2 way valve DN 15"
+          "title": "Manual switch valve",
+          "componentType": "2-way valve DN 15"
         }
       },
       "1169-02": {
         "tooltip": {
           "yardTag": "1169-02",
-          "title": "Manual valve",
-          "componentType": "2 way valve DN 15"
+          "title": "Manual switch valve",
+          "componentType": "2-way valve DN 15"
         }
       },
       "1169-03": {
         "tooltip": {
           "yardTag": "1169-03",
-          "title": "Manual valve",
-          "componentType": "2 way valve DN 15"
+          "title": "Manual switch valve",
+          "componentType": "2-way valve DN 15"
         }
       },
       "1169-04": {
         "tooltip": {
           "yardTag": "1169-04",
-          "title": "Manual valve",
-          "componentType": "2 way valve DN 15"
+          "title": "Manual switch valve",
+          "componentType": "2-way valve DN 15"
         }
       },
       "1169-05": {
         "tooltip": {
           "yardTag": "1169-05",
-          "title": "Manual valve",
-          "componentType": "2 way valve DN 15"
+          "title": "Manual switch valve",
+          "componentType": "2-way valve DN 15"
         }
       },
       "1169-07": {
         "tooltip": {
           "yardTag": "1169-07",
-          "title": "Manual valve",
-          "componentType": "2 way valve DN 15"
+          "title": "Manual switch valve",
+          "componentType": "2-way valve DN 15"
         }
       },
       "1169-08": {
         "tooltip": {
           "yardTag": "1169-08",
-          "title": "Manual valve",
-          "componentType": "2 way valve DN 15"
+          "title": "Manual switch valve",
+          "componentType": "2-way valve DN 15"
         }
       },
       "1169-09": {
         "tooltip": {
           "yardTag": "1169-09",
-          "title": "Manual valve",
-          "componentType": "2 way valve DN 15"
+          "title": "Manual switch valve",
+          "componentType": "2-way valve DN 15"
         }
       },
       "1169-17": {
         "tooltip": {
           "yardTag": "1169-17",
-          "title": "Manual valve",
-          "componentType": "2 way valve DN 15"
+          "title": "Manual switch valve",
+          "componentType": "2-way valve DN 15"
         }
       },
       "1170-02": {
         "tooltip": {
           "yardTag": "1170-02",
-          "title": "Manual valve",
-          "componentType": "2 way valve DN 15"
+          "title": "Manual switch valve",
+          "componentType": "2-way valve DN 15"
         }
       },
       "1170-03": {
         "tooltip": {
           "yardTag": "1170-03",
-          "title": "Manual valve",
-          "componentType": "2 way valve DN 15"
+          "title": "Manual switch valve",
+          "componentType": "2-way valve DN 15"
         }
       },
       "1170-04": {
         "tooltip": {
           "yardTag": "1170-04",
-          "title": "Manual valve",
-          "componentType": "2 way valve DN 15"
+          "title": "Manual switch valve",
+          "componentType": "2-way valve DN 15"
         }
       },
       "1170-05": {
         "tooltip": {
           "yardTag": "1170-05",
-          "title": "Manual valve",
-          "componentType": "2 way valve DN 15"
+          "title": "Manual switch valve",
+          "componentType": "2-way valve DN 15"
         }
       },
       "1170-06": {
         "tooltip": {
           "yardTag": "1170-06",
-          "title": "Manual valve",
-          "componentType": "2 way valve DN 15"
+          "title": "Manual switch valve",
+          "componentType": "2-way valve DN 15"
         }
       },
       "1170-08": {
         "tooltip": {
           "yardTag": "1170-08",
-          "title": "Manual valve",
-          "componentType": "2 way valve DN 15"
+          "title": "Manual switch valve",
+          "componentType": "2-way valve DN 15"
         }
       },
       "1171-01": {
         "tooltip": {
           "yardTag": "1171-01",
-          "title": "Manual valve",
-          "componentType": "2 way valve DN 15"
+          "title": "Manual switch valve",
+          "componentType": "2-way valve DN 15"
         }
       },
       "1171-02": {
         "tooltip": {
           "yardTag": "1171-02",
-          "title": "Manual valve",
-          "componentType": "2 way valve DN 15"
+          "title": "Manual switch valve",
+          "componentType": "2-way valve DN 15"
         }
       },
       "1172-01": {
         "tooltip": {
           "yardTag": "1172-01",
-          "title": "Manual valve",
-          "componentType": "2 way valve DN 15"
+          "title": "Manual switch valve",
+          "componentType": "2-way valve DN 15"
         }
       },
       "1172-02": {
         "tooltip": {
           "yardTag": "1172-02",
-          "title": "Manual valve",
-          "componentType": "2 way valve DN 15"
+          "title": "Manual switch valve",
+          "componentType": "2-way valve DN 15"
         }
       },
       "1172-03": {
         "tooltip": {
           "yardTag": "1172-03",
-          "title": "Manual valve",
-          "componentType": "2 way valve DN 15"
+          "title": "Manual switch valve",
+          "componentType": "2-way valve DN 15"
         }
       },
       "1172-04": {
         "tooltip": {
           "yardTag": "1172-04",
-          "title": "Manual valve",
-          "componentType": "2 way valve DN 15"
+          "title": "Manual switch valve",
+          "componentType": "2-way valve DN 15"
         }
       },
       "1172-05": {
         "tooltip": {
           "yardTag": "1172-05",
-          "title": "Manual valve",
-          "componentType": "2 way valve DN 15"
+          "title": "Manual switch valve",
+          "componentType": "2-way valve DN 15"
         }
       },
       "1172-06": {
         "tooltip": {
           "yardTag": "1172-06",
-          "title": "Manual valve",
-          "componentType": "2 way valve DN 15"
+          "title": "Manual switch valve",
+          "componentType": "2-way valve DN 15"
         }
       },
       "1173-01": {
         "tooltip": {
           "yardTag": "1173-01",
-          "title": "Manual valve",
-          "componentType": "2 way valve DN 15"
+          "title": "Manual switch valve",
+          "componentType": "2-way valve DN 15"
         }
       },
       "1173-02": {
         "tooltip": {
           "yardTag": "1173-02",
-          "title": "Manual valve",
-          "componentType": "2 way valve DN 15"
+          "title": "Manual switch valve",
+          "componentType": "2-way valve DN 15"
         }
       },
       "1174-01": {
         "tooltip": {
           "yardTag": "1174-01",
-          "title": "Manual valve",
-          "componentType": "2 way valve DN 15"
+          "title": "Manual switch valve",
+          "componentType": "2-way valve DN 15"
         }
       },
       "1174-02": {
         "tooltip": {
           "yardTag": "1174-02",
-          "title": "Manual valve",
-          "componentType": "2 way valve DN 15"
+          "title": "Manual switch valve",
+          "componentType": "2-way valve DN 15"
         }
       },
       "1177-01": {
         "tooltip": {
           "yardTag": "1177-01",
-          "title": "Manual valve",
-          "componentType": "2 way valve DN 15"
+          "title": "Manual switch valve",
+          "componentType": "2-way valve DN 15"
         }
       },
       "1177-02": {
         "tooltip": {
           "yardTag": "1177-02",
-          "title": "Manual valve",
-          "componentType": "2 way valve DN 15"
+          "title": "Manual switch valve",
+          "componentType": "2-way valve DN 15"
         }
       },
       "1191-01": {
         "tooltip": {
           "yardTag": "1191-01",
-          "title": "Manual valve",
-          "componentType": "2 way valve DN 15"
+          "title": "Manual switch valve",
+          "componentType": "2-way valve DN 15"
         }
       },
       "1191-02": {
         "tooltip": {
           "yardTag": "1191-02",
-          "title": "Manual valve",
-          "componentType": "2 way valve DN 15"
+          "title": "Manual switch valve",
+          "componentType": "2-way valve DN 15"
         }
       },
       "1212-01": {
         "tooltip": {
           "yardTag": "1212-01",
-          "title": "Manual valve",
-          "componentType": "2 way valve DN 15"
+          "title": "Manual switch valve",
+          "componentType": "2-way valve DN 15"
         }
       },
       "1212-02": {
         "tooltip": {
           "yardTag": "1212-02",
-          "title": "Manual valve",
-          "componentType": "2 way valve DN 15"
+          "title": "Manual switch valve",
+          "componentType": "2-way valve DN 15"
         }
       },
       "1212-03": {
         "tooltip": {
           "yardTag": "1212-03",
-          "title": "Manual valve",
-          "componentType": "2 way valve DN 15"
+          "title": "Manual switch valve",
+          "componentType": "2-way valve DN 15"
         }
       },
       "1212-04": {
         "tooltip": {
           "yardTag": "1212-04",
-          "title": "Manual valve",
-          "componentType": "2 way valve DN 15"
+          "title": "Manual switch valve",
+          "componentType": "2-way valve DN 15"
         }
       },
       "1212-05": {
         "tooltip": {
           "yardTag": "1212-05",
-          "title": "Manual valve",
-          "componentType": "2 way valve DN 15"
+          "title": "Manual switch valve",
+          "componentType": "2-way valve DN 15"
         }
       },
       "1212-06": {
         "tooltip": {
           "yardTag": "1212-06",
-          "title": "Manual valve",
-          "componentType": "2 way valve DN 15"
+          "title": "Manual switch valve",
+          "componentType": "2-way valve DN 15"
         }
       },
       "1212-07": {
         "tooltip": {
           "yardTag": "1212-07",
-          "title": "Manual valve",
-          "componentType": "2 way valve DN 15"
+          "title": "Manual switch valve",
+          "componentType": "2-way valve DN 15"
         }
       },
       "9003-01": {
         "tooltip": {
           "yardTag": "9003-01",
-          "title": "Manual valve",
-          "componentType": "2 way valve DN 15"
+          "title": "Manual switch valve",
+          "componentType": "2-way valve DN 15"
         }
       },
       "9003-02": {
         "tooltip": {
           "yardTag": "9003-02",
-          "title": "Manual valve",
-          "componentType": "2 way valve DN 15"
+          "title": "Manual switch valve",
+          "componentType": "2-way valve DN 15"
         }
       },
       "9003-03": {
         "tooltip": {
           "yardTag": "9003-03",
-          "title": "Manual valve",
-          "componentType": "2 way valve DN 15"
+          "title": "Manual switch valve",
+          "componentType": "2-way valve DN 15"
         }
       },
       "9003-04": {
         "tooltip": {
           "yardTag": "9003-04",
-          "title": "Manual valve",
-          "componentType": "2 way valve DN 15"
+          "title": "Manual switch valve",
+          "componentType": "2-way valve DN 15"
         }
       },
       "9003-05": {
         "tooltip": {
           "yardTag": "9003-05",
-          "title": "Manual valve",
-          "componentType": "2 way valve DN 15"
+          "title": "Manual switch valve",
+          "componentType": "2-way valve DN 15"
         }
       },
       "9003-06": {
         "tooltip": {
           "yardTag": "9003-06",
-          "title": "Manual valve",
-          "componentType": "2 way valve DN 15"
+          "title": "Manual switch valve",
+          "componentType": "2-way valve DN 15"
         }
       },
       "9003-07": {
         "tooltip": {
           "yardTag": "9003-07",
-          "title": "Manual valve",
-          "componentType": "2 way valve DN 15"
+          "title": "Manual switch valve",
+          "componentType": "2-way valve DN 15"
         }
       },
       "9003-08": {
         "tooltip": {
           "yardTag": "9003-08",
-          "title": "Manual valve",
-          "componentType": "2 way valve DN 15"
+          "title": "Manual switch valve",
+          "componentType": "2-way valve DN 15"
         }
       },
       "9003-09": {
         "tooltip": {
           "yardTag": "9003-09",
-          "title": "Manual valve",
-          "componentType": "2 way valve DN 15"
+          "title": "Manual switch valve",
+          "componentType": "2-way valve DN 15"
         }
       },
       "9003-10": {
         "tooltip": {
           "yardTag": "9003-10",
-          "title": "Manual valve",
-          "componentType": "2 way valve DN 15"
+          "title": "Manual switch valve",
+          "componentType": "2-way valve DN 15"
         }
       },
       "9003-11": {
         "tooltip": {
           "yardTag": "9003-11",
-          "title": "Manual valve",
-          "componentType": "2 way valve DN 15"
+          "title": "Manual switch valve",
+          "componentType": "2-way valve DN 15"
         }
       },
       "9003-12": {
         "tooltip": {
           "yardTag": "9003-12",
-          "title": "Manual valve",
-          "componentType": "2 way valve DN 15"
+          "title": "Manual switch valve",
+          "componentType": "2-way valve DN 15"
         }
       },
       "9003-13": {
         "tooltip": {
           "yardTag": "9003-13",
-          "title": "Manual valve",
-          "componentType": "2 way valve DN 15"
+          "title": "Manual switch valve",
+          "componentType": "2-way valve DN 15"
         }
       },
       "9003-14": {
         "tooltip": {
           "yardTag": "9003-14",
-          "title": "Manual valve",
-          "componentType": "2 way valve DN 15"
+          "title": "Manual switch valve",
+          "componentType": "2-way valve DN 15"
         }
       },
       "9004-01": {
         "tooltip": {
           "yardTag": "9004-01",
-          "title": "Manual valve",
-          "componentType": "2 way valve DN 15"
+          "title": "Manual switch valve",
+          "componentType": "2-way valve DN 15"
         }
       },
       "9004-02": {
         "tooltip": {
           "yardTag": "9004-02",
-          "title": "Manual valve",
-          "componentType": "2 way valve DN 15"
+          "title": "Manual switch valve",
+          "componentType": "2-way valve DN 15"
         }
       },
       "9004-03": {
         "tooltip": {
           "yardTag": "9004-03",
-          "title": "Manual valve",
-          "componentType": "2 way valve DN 15"
+          "title": "Manual switch valve",
+          "componentType": "2-way valve DN 15"
         }
       },
       "9004-04": {
         "tooltip": {
           "yardTag": "9004-04",
-          "title": "Manual valve",
-          "componentType": "2 way valve DN 15"
+          "title": "Manual switch valve",
+          "componentType": "2-way valve DN 15"
         }
       },
       "9004-05": {
         "tooltip": {
           "yardTag": "9004-05",
-          "title": "Manual valve",
-          "componentType": "2 way valve DN 15"
+          "title": "Manual switch valve",
+          "componentType": "2-way valve DN 15"
         }
       },
       "9004-06": {
         "tooltip": {
           "yardTag": "9004-06",
-          "title": "Manual valve",
-          "componentType": "2 way valve DN 15"
+          "title": "Manual switch valve",
+          "componentType": "2-way valve DN 15"
         }
       },
       "9004-07": {
         "tooltip": {
           "yardTag": "9004-07",
-          "title": "Manual valve",
-          "componentType": "2 way valve DN 15"
+          "title": "Manual switch valve",
+          "componentType": "2-way valve DN 15"
         }
       },
       "9007-01": {
         "tooltip": {
           "yardTag": "9007-01",
-          "title": "Manual valve",
-          "componentType": "2 way valve DN 15"
+          "title": "Manual switch valve",
+          "componentType": "2-way valve DN 15"
         }
       },
       "9007-02": {
         "tooltip": {
           "yardTag": "9007-02",
-          "title": "Manual valve",
-          "componentType": "2 way valve DN 15"
+          "title": "Manual switch valve",
+          "componentType": "2-way valve DN 15"
         }
       },
       "9007-03": {
         "tooltip": {
           "yardTag": "9007-03",
-          "title": "Manual valve",
-          "componentType": "2 way valve DN 15"
+          "title": "Manual switch valve",
+          "componentType": "2-way valve DN 15"
         }
       },
       "9007-04": {
         "tooltip": {
           "yardTag": "9007-04",
-          "title": "Manual valve",
-          "componentType": "2 way valve DN 15"
+          "title": "Manual switch valve",
+          "componentType": "2-way valve DN 15"
         }
       },
       "9007-05": {
         "tooltip": {
           "yardTag": "9007-05",
-          "title": "Manual valve",
-          "componentType": "2 way valve DN 15"
+          "title": "Manual switch valve",
+          "componentType": "2-way valve DN 15"
         }
       },
       "9007-06": {
         "tooltip": {
           "yardTag": "9007-06",
-          "title": "Manual valve",
-          "componentType": "2 way valve DN 15"
+          "title": "Manual switch valve",
+          "componentType": "2-way valve DN 15"
         }
       },
       "9007-07": {
         "tooltip": {
           "yardTag": "9007-07",
-          "title": "Manual valve",
-          "componentType": "2 way valve DN 15"
+          "title": "Manual switch valve",
+          "componentType": "2-way valve DN 15"
         }
       },
       "9007-08": {
         "tooltip": {
           "yardTag": "9007-08",
-          "title": "Manual valve",
-          "componentType": "2 way valve DN 15"
+          "title": "Manual switch valve",
+          "componentType": "2-way valve DN 15"
         }
       },
       "9007-09": {
         "tooltip": {
           "yardTag": "9007-09",
-          "title": "Manual valve",
-          "componentType": "2 way valve DN 15"
+          "title": "Manual switch valve",
+          "componentType": "2-way valve DN 15"
         }
       },
       "9007-10": {
         "tooltip": {
           "yardTag": "9007-10",
-          "title": "Manual valve",
-          "componentType": "2 way valve DN 15"
+          "title": "Manual switch valve",
+          "componentType": "2-way valve DN 15"
         }
       },
       "9007-11": {
         "tooltip": {
           "yardTag": "9007-11",
-          "title": "Manual valve",
-          "componentType": "2 way valve DN 15"
+          "title": "Manual switch valve",
+          "componentType": "2-way valve DN 15"
         }
       },
       "9007-12": {
         "tooltip": {
           "yardTag": "9007-12",
-          "title": "Manual valve",
-          "componentType": "2 way valve DN 15"
+          "title": "Manual switch valve",
+          "componentType": "2-way valve DN 15"
         }
       },
       "9007-13": {
         "tooltip": {
           "yardTag": "9007-13",
-          "title": "Manual valve",
-          "componentType": "2 way valve DN 15"
+          "title": "Manual switch valve",
+          "componentType": "2-way valve DN 15"
         }
       },
       "9007-14": {
         "tooltip": {
           "yardTag": "9007-14",
-          "title": "Manual valve",
-          "componentType": "2 way valve DN 15"
+          "title": "Manual switch valve",
+          "componentType": "2-way valve DN 15"
         }
       },
       "9007-15": {
         "tooltip": {
           "yardTag": "9007-15",
-          "title": "Manual valve",
-          "componentType": "2 way valve DN 15"
+          "title": "Manual switch valve",
+          "componentType": "2-way valve DN 15"
         }
       },
       "9007-16": {
         "tooltip": {
           "yardTag": "9007-16",
-          "title": "Manual valve",
-          "componentType": "2 way valve DN 15"
+          "title": "Manual switch valve",
+          "componentType": "2-way valve DN 15"
         }
       },
       "9007-17": {
         "tooltip": {
           "yardTag": "9007-17",
-          "title": "Manual valve",
-          "componentType": "2 way valve DN 15"
+          "title": "Manual switch valve",
+          "componentType": "2-way valve DN 15"
         }
       },
       "9007-18": {
         "tooltip": {
           "yardTag": "9007-18",
-          "title": "Manual valve",
-          "componentType": "2 way valve DN 15"
+          "title": "Manual switch valve",
+          "componentType": "2-way valve DN 15"
         }
       },
       "9007-19": {
         "tooltip": {
           "yardTag": "9007-19",
-          "title": "Manual valve",
-          "componentType": "2 way valve DN 15"
+          "title": "Manual switch valve",
+          "componentType": "2-way valve DN 15"
         }
       },
       "9007-20": {
         "tooltip": {
           "yardTag": "9007-20",
-          "title": "Manual valve",
-          "componentType": "2 way valve DN 15"
+          "title": "Manual switch valve",
+          "componentType": "2-way valve DN 15"
         }
       },
       "9007-21": {
         "tooltip": {
           "yardTag": "9007-21",
-          "title": "Manual valve",
-          "componentType": "2 way valve DN 15"
+          "title": "Manual switch valve",
+          "componentType": "2-way valve DN 15"
         }
       },
       "9007-22": {
         "tooltip": {
           "yardTag": "9007-22",
-          "title": "Manual valve",
-          "componentType": "2 way valve DN 15"
+          "title": "Manual switch valve",
+          "componentType": "2-way valve DN 15"
         }
       },
       "9007-23": {
         "tooltip": {
           "yardTag": "9007-23",
-          "title": "Manual valve",
-          "componentType": "2 way valve DN 15"
+          "title": "Manual switch valve",
+          "componentType": "2-way valve DN 15"
         }
       },
       "9007-24": {
         "tooltip": {
           "yardTag": "9007-24",
-          "title": "Manual valve",
-          "componentType": "2 way valve DN 15"
+          "title": "Manual switch valve",
+          "componentType": "2-way valve DN 15"
         }
       },
       "9008-01": {
         "tooltip": {
           "yardTag": "9008-01",
-          "title": "Manual valve",
-          "componentType": "2 way valve DN 15"
+          "title": "Manual switch valve",
+          "componentType": "2-way valve DN 15"
         }
       },
       "9008-02": {
         "tooltip": {
           "yardTag": "9008-02",
-          "title": "Manual valve",
-          "componentType": "2 way valve DN 15"
+          "title": "Manual switch valve",
+          "componentType": "2-way valve DN 15"
         }
       },
       "9008-03": {
         "tooltip": {
           "yardTag": "9008-03",
-          "title": "Manual valve",
-          "componentType": "2 way valve DN 15"
+          "title": "Manual switch valve",
+          "componentType": "2-way valve DN 15"
         }
       },
       "9008-04": {
         "tooltip": {
           "yardTag": "9008-04",
-          "title": "Manual valve",
-          "componentType": "2 way valve DN 15"
+          "title": "Manual switch valve",
+          "componentType": "2-way valve DN 15"
         }
       },
       "9008-05": {
         "tooltip": {
           "yardTag": "9008-05",
-          "title": "Manual valve",
-          "componentType": "2 way valve DN 15"
+          "title": "Manual switch valve",
+          "componentType": "2-way valve DN 15"
         }
       },
       "9008-06": {
         "tooltip": {
           "yardTag": "9008-06",
-          "title": "Manual valve",
-          "componentType": "2 way valve DN 15"
+          "title": "Manual switch valve",
+          "componentType": "2-way valve DN 15"
         }
       },
       "9008-07": {
         "tooltip": {
           "yardTag": "9008-07",
-          "title": "Manual valve",
-          "componentType": "2 way valve DN 15"
+          "title": "Manual switch valve",
+          "componentType": "2-way valve DN 15"
         }
       },
       "9008-08": {
         "tooltip": {
           "yardTag": "9008-08",
-          "title": "Manual valve",
-          "componentType": "2 way valve DN 15"
+          "title": "Manual switch valve",
+          "componentType": "2-way valve DN 15"
         }
       },
       "9008-09": {
         "tooltip": {
           "yardTag": "9008-09",
-          "title": "Manual valve",
-          "componentType": "2 way valve DN 15"
+          "title": "Manual switch valve",
+          "componentType": "2-way valve DN 15"
         }
       },
       "9008-10": {
         "tooltip": {
           "yardTag": "9008-10",
-          "title": "Manual valve",
-          "componentType": "2 way valve DN 15"
+          "title": "Manual switch valve",
+          "componentType": "2-way valve DN 15"
         }
       },
       "9008-11": {
         "tooltip": {
           "yardTag": "9008-11",
-          "title": "Manual valve",
-          "componentType": "2 way valve DN 15"
+          "title": "Manual switch valve",
+          "componentType": "2-way valve DN 15"
         }
       },
       "9008-12": {
         "tooltip": {
           "yardTag": "9008-12",
-          "title": "Manual valve",
-          "componentType": "2 way valve DN 15"
+          "title": "Manual switch valve",
+          "componentType": "2-way valve DN 15"
         }
       },
       "9010-01": {
         "tooltip": {
           "yardTag": "9010-01",
-          "title": "Manual valve",
-          "componentType": "2 way valve DN 15"
+          "title": "Manual switch valve",
+          "componentType": "2-way valve DN 15"
         }
       },
       "9010-02": {
         "tooltip": {
           "yardTag": "9010-02",
-          "title": "Manual valve",
-          "componentType": "2 way valve DN 15"
+          "title": "Manual switch valve",
+          "componentType": "2-way valve DN 15"
         }
       },
       "9010-03": {
         "tooltip": {
           "yardTag": "9010-03",
-          "title": "Manual valve",
-          "componentType": "2 way valve DN 15"
+          "title": "Manual switch valve",
+          "componentType": "2-way valve DN 15"
         }
       },
       "9010-04": {
         "tooltip": {
           "yardTag": "9010-04",
-          "title": "Manual valve",
-          "componentType": "2 way valve DN 15"
+          "title": "Manual switch valve",
+          "componentType": "2-way valve DN 15"
         }
       },
       "9010-05": {
         "tooltip": {
           "yardTag": "9010-05",
-          "title": "Manual valve",
-          "componentType": "2 way valve DN 15"
+          "title": "Manual switch valve",
+          "componentType": "2-way valve DN 15"
         }
       },
       "9010-06": {
         "tooltip": {
           "yardTag": "9010-06",
-          "title": "Manual valve",
-          "componentType": "2 way valve DN 15"
+          "title": "Manual switch valve",
+          "componentType": "2-way valve DN 15"
         }
       },
       "pcm:??????": {
         "tooltip": {
           "yardTag": "??????",
-          "title": "Manual valve",
-          "componentType": "2 way valve DN 15"
+          "title": "Manual switch valve",
+          "componentType": "2-way valve DN 15"
         }
       }
     },
@@ -6380,134 +6398,134 @@
       "1095-01": {
         "tooltip": {
           "yardTag": "1095-01",
-          "title": "Manual pressure sensor",
-          "componentType": "Manual pressure sensor"
+          "title": "Manual pressure gauge",
+          "componentType": "Manual pressure gauge"
         }
       },
       "1095-03": {
         "tooltip": {
           "yardTag": "1095-03",
-          "title": "Manual pressure sensor",
-          "componentType": "Manual pressure sensor"
+          "title": "Manual pressure gauge",
+          "componentType": "Manual pressure gauge"
         }
       },
       "1095-04": {
         "tooltip": {
           "yardTag": "1095-04",
-          "title": "Manual pressure sensor",
-          "componentType": "Manual pressure sensor"
+          "title": "Manual pressure gauge",
+          "componentType": "Manual pressure gauge"
         }
       },
       "1095-06": {
         "tooltip": {
           "yardTag": "1095-06",
-          "title": "Manual pressure sensor",
-          "componentType": "Manual pressure sensor"
+          "title": "Manual pressure gauge",
+          "componentType": "Manual pressure gauge"
         }
       },
       "1095-07": {
         "tooltip": {
           "yardTag": "1095-07",
-          "title": "Manual pressure sensor",
-          "componentType": "Manual pressure sensor"
+          "title": "Manual pressure gauge",
+          "componentType": "Manual pressure gauge"
         }
       },
       "1095-09": {
         "tooltip": {
           "yardTag": "1095-09",
-          "title": "Manual pressure sensor",
-          "componentType": "Manual pressure sensor"
+          "title": "Manual pressure gauge",
+          "componentType": "Manual pressure gauge"
         }
       },
       "1095-10": {
         "tooltip": {
           "yardTag": "1095-10",
-          "title": "Manual pressure sensor",
-          "componentType": "Manual pressure sensor"
+          "title": "Manual pressure gauge",
+          "componentType": "Manual pressure gauge"
         }
       },
       "1095-11": {
         "tooltip": {
           "yardTag": "1095-11",
-          "title": "Manual pressure sensor",
-          "componentType": "Manual pressure sensor"
+          "title": "Manual pressure gauge",
+          "componentType": "Manual pressure gauge"
         }
       },
       "1095-12": {
         "tooltip": {
           "yardTag": "1095-12",
-          "title": "Manual pressure sensor",
-          "componentType": "Manual pressure sensor"
+          "title": "Manual pressure gauge",
+          "componentType": "Manual pressure gauge"
         }
       },
       "1095-13": {
         "tooltip": {
           "yardTag": "1095-13",
-          "title": "Manual pressure sensor",
-          "componentType": "Manual pressure sensor"
+          "title": "Manual pressure gauge",
+          "componentType": "Manual pressure gauge"
         }
       },
       "1095-14": {
         "tooltip": {
           "yardTag": "1095-14",
-          "title": "Manual pressure sensor",
-          "componentType": "Manual pressure sensor"
+          "title": "Manual pressure gauge",
+          "componentType": "Manual pressure gauge"
         }
       },
       "1096-01": {
         "tooltip": {
           "yardTag": "1096-01",
-          "title": "Manual pressure sensor",
-          "componentType": "Manual pressure sensor"
+          "title": "Manual pressure gauge",
+          "componentType": "Manual pressure gauge"
         }
       },
       "1096-02": {
         "tooltip": {
           "yardTag": "1096-02",
-          "title": "Manual pressure sensor",
-          "componentType": "Manual pressure sensor"
+          "title": "Manual pressure gauge",
+          "componentType": "Manual pressure gauge"
         }
       },
       "1096-05": {
         "tooltip": {
           "yardTag": "1096-05",
-          "title": "Manual pressure sensor",
-          "componentType": "Manual pressure sensor"
+          "title": "Manual pressure gauge",
+          "componentType": "Manual pressure gauge"
         }
       },
       "1096-06": {
         "tooltip": {
           "yardTag": "1096-06",
-          "title": "Manual pressure sensor",
-          "componentType": "Manual pressure sensor"
+          "title": "Manual pressure gauge",
+          "componentType": "Manual pressure gauge"
         }
       },
       "1096-07": {
         "tooltip": {
           "yardTag": "1096-07",
-          "title": "Manual pressure sensor",
-          "componentType": "Manual pressure sensor"
+          "title": "Manual pressure gauge",
+          "componentType": "Manual pressure gauge"
         }
       },
       "1096-08": {
         "tooltip": {
           "yardTag": "1096-08",
-          "title": "Manual pressure sensor",
-          "componentType": "Manual pressure sensor"
+          "title": "Manual pressure gauge",
+          "componentType": "Manual pressure gauge"
         }
       },
       "1096-09": {
         "tooltip": {
           "yardTag": "1096-09",
-          "title": "Manual pressure sensor",
-          "componentType": "Manual pressure sensor"
+          "title": "Manual pressure gauge",
+          "componentType": "Manual pressure gauge"
         }
       },
       "1188-03": {
         "tooltip": {
           "yardTag": "1188-03",
-          "title": "Manual pressure sensor",
-          "componentType": "Manual pressure sensor"
+          "title": "Manual pressure gauge",
+          "componentType": "Manual pressure gauge"
         }
       }
     },
@@ -7245,7 +7263,7 @@
           "yardTag": "1022",
           "technicalName": "dhw-pump",
           "mqttTopic": ".../dhw-pump",
-          "componentType": "Circulation pump boosting"
+          "componentType": "Boosting circulation pump"
         }
       },
       "1023": {
@@ -8186,7 +8204,7 @@
           "yardTag": "1066-03",
           "technicalName": "thrusters-switch-recovery",
           "mqttTopic": ".../thrusters-switch-recovery",
-          "componentType": "2 way valve DN 25"
+          "componentType": "2-way valve DN 25"
         }
       },
       "1067-01": {
@@ -8209,7 +8227,7 @@
           "yardTag": "1067-01",
           "technicalName": "pvt-switch-main-fwd",
           "mqttTopic": ".../pvt-switch-main-fwd",
-          "componentType": "2 way valve DN 25"
+          "componentType": "2-way valve DN 25"
         }
       },
       "1067-02": {
@@ -8232,7 +8250,7 @@
           "yardTag": "1067-02",
           "technicalName": "pvt-switch-main-aft",
           "mqttTopic": ".../pvt-switch-main-aft",
-          "componentType": "2 way valve DN 25"
+          "componentType": "2-way valve DN 25"
         }
       },
       "1067-03": {
@@ -8313,6 +8331,12 @@
                 "dhwLevelTank3",
                 null
               ],
+              "levelSwitch": [
+                "sensor:levelSwitch",
+                "dhw",
+                "dhwLevelSwitchTank3",
+                null
+              ],
               "temperature": [
                 "sensor:temperature",
                 "dhw",
@@ -8347,7 +8371,7 @@
             "tooltip": {
               "yardTag": "1055",
               "technicalName": "hot-water-tank-3",
-              "componentType": "Hot water tank",
+              "componentType": "Boiler tank",
               "title": "Tank 3"
             }
           }
@@ -8363,7 +8387,7 @@
           "yardTag": "1067-03",
           "technicalName": "dhw-switch-tank-3-inlet",
           "mqttTopic": ".../dhw-switch-tank-3-inlet",
-          "componentType": "2 way valve DN 25"
+          "componentType": "2-way valve DN 25"
         }
       },
       "1067-04": {
@@ -8444,6 +8468,12 @@
                 "dhwLevelTank3",
                 null
               ],
+              "levelSwitch": [
+                "sensor:levelSwitch",
+                "dhw",
+                "dhwLevelSwitchTank3",
+                null
+              ],
               "temperature": [
                 "sensor:temperature",
                 "dhw",
@@ -8478,7 +8508,7 @@
             "tooltip": {
               "yardTag": "1055",
               "technicalName": "hot-water-tank-3",
-              "componentType": "Hot water tank",
+              "componentType": "Boiler tank",
               "title": "Tank 3"
             }
           }
@@ -8494,7 +8524,7 @@
           "yardTag": "1067-04",
           "technicalName": "dhw-switch-tank-3-boosting-return",
           "mqttTopic": ".../dhw-switch-tank-3-boosting-return",
-          "componentType": "2 way valve DN 25"
+          "componentType": "2-way valve DN 25"
         }
       },
       "1067-05": {
@@ -8575,6 +8605,12 @@
                 "dhwLevelTank3",
                 null
               ],
+              "levelSwitch": [
+                "sensor:levelSwitch",
+                "dhw",
+                "dhwLevelSwitchTank3",
+                null
+              ],
               "temperature": [
                 "sensor:temperature",
                 "dhw",
@@ -8609,7 +8645,7 @@
             "tooltip": {
               "yardTag": "1055",
               "technicalName": "hot-water-tank-3",
-              "componentType": "Hot water tank",
+              "componentType": "Boiler tank",
               "title": "Tank 3"
             }
           }
@@ -8625,7 +8661,7 @@
           "yardTag": "1067-05",
           "technicalName": "dhw-switch-tank-3-outlet",
           "mqttTopic": ".../dhw-switch-tank-3-outlet",
-          "componentType": "2 way valve DN 25"
+          "componentType": "2-way valve DN 25"
         }
       },
       "1067-06": {
@@ -8706,6 +8742,12 @@
                 "dhwLevelTank3",
                 null
               ],
+              "levelSwitch": [
+                "sensor:levelSwitch",
+                "dhw",
+                "dhwLevelSwitchTank3",
+                null
+              ],
               "temperature": [
                 "sensor:temperature",
                 "dhw",
@@ -8740,7 +8782,7 @@
             "tooltip": {
               "yardTag": "1055",
               "technicalName": "hot-water-tank-3",
-              "componentType": "Hot water tank",
+              "componentType": "Boiler tank",
               "title": "Tank 3"
             }
           }
@@ -8756,7 +8798,7 @@
           "yardTag": "1067-06",
           "technicalName": "dhw-switch-tank-3-boosting-supply",
           "mqttTopic": ".../dhw-switch-tank-3-boosting-supply",
-          "componentType": "2 way valve DN 25"
+          "componentType": "2-way valve DN 25"
         }
       },
       "1067-07": {
@@ -8837,6 +8879,12 @@
                 "dhwLevelTank2",
                 null
               ],
+              "levelSwitch": [
+                "sensor:levelSwitch",
+                "dhw",
+                "dhwLevelSwitchTank2",
+                null
+              ],
               "temperature": [
                 "sensor:temperature",
                 "dhw",
@@ -8871,7 +8919,7 @@
             "tooltip": {
               "yardTag": "1054",
               "technicalName": "hot-water-tank-2",
-              "componentType": "Hot water tank",
+              "componentType": "Boiler tank",
               "title": "Tank 2"
             }
           }
@@ -8887,7 +8935,7 @@
           "yardTag": "1067-07",
           "technicalName": "dhw-switch-tank-2-inlet",
           "mqttTopic": ".../dhw-switch-tank-2-inlet",
-          "componentType": "2 way valve DN 25"
+          "componentType": "2-way valve DN 25"
         }
       },
       "1067-08": {
@@ -8968,6 +9016,12 @@
                 "dhwLevelTank2",
                 null
               ],
+              "levelSwitch": [
+                "sensor:levelSwitch",
+                "dhw",
+                "dhwLevelSwitchTank2",
+                null
+              ],
               "temperature": [
                 "sensor:temperature",
                 "dhw",
@@ -9002,7 +9056,7 @@
             "tooltip": {
               "yardTag": "1054",
               "technicalName": "hot-water-tank-2",
-              "componentType": "Hot water tank",
+              "componentType": "Boiler tank",
               "title": "Tank 2"
             }
           }
@@ -9018,7 +9072,7 @@
           "yardTag": "1067-08",
           "technicalName": "dhw-switch-tank-2-boosting-return",
           "mqttTopic": ".../dhw-switch-tank-2-boosting-return",
-          "componentType": "2 way valve DN 25"
+          "componentType": "2-way valve DN 25"
         }
       },
       "1067-09": {
@@ -9099,6 +9153,12 @@
                 "dhwLevelTank2",
                 null
               ],
+              "levelSwitch": [
+                "sensor:levelSwitch",
+                "dhw",
+                "dhwLevelSwitchTank2",
+                null
+              ],
               "temperature": [
                 "sensor:temperature",
                 "dhw",
@@ -9133,7 +9193,7 @@
             "tooltip": {
               "yardTag": "1054",
               "technicalName": "hot-water-tank-2",
-              "componentType": "Hot water tank",
+              "componentType": "Boiler tank",
               "title": "Tank 2"
             }
           }
@@ -9149,7 +9209,7 @@
           "yardTag": "1067-09",
           "technicalName": "dhw-switch-tank-2-outlet",
           "mqttTopic": ".../dhw-switch-tank-2-outlet",
-          "componentType": "2 way valve DN 25"
+          "componentType": "2-way valve DN 25"
         }
       },
       "1067-10": {
@@ -9230,6 +9290,12 @@
                 "dhwLevelTank2",
                 null
               ],
+              "levelSwitch": [
+                "sensor:levelSwitch",
+                "dhw",
+                "dhwLevelSwitchTank2",
+                null
+              ],
               "temperature": [
                 "sensor:temperature",
                 "dhw",
@@ -9264,7 +9330,7 @@
             "tooltip": {
               "yardTag": "1054",
               "technicalName": "hot-water-tank-2",
-              "componentType": "Hot water tank",
+              "componentType": "Boiler tank",
               "title": "Tank 2"
             }
           }
@@ -9280,7 +9346,7 @@
           "yardTag": "1067-10",
           "technicalName": "dhw-switch-tank-2-boosting-supply",
           "mqttTopic": ".../dhw-switch-tank-2-boosting-supply",
-          "componentType": "2 way valve DN 25"
+          "componentType": "2-way valve DN 25"
         }
       },
       "1067-11": {
@@ -9361,6 +9427,12 @@
                 "dhwLevelTank1",
                 null
               ],
+              "levelSwitch": [
+                "sensor:levelSwitch",
+                "dhw",
+                "dhwLevelSwitchTank1",
+                null
+              ],
               "temperature": [
                 "sensor:temperature",
                 "dhw",
@@ -9395,7 +9467,7 @@
             "tooltip": {
               "yardTag": "1053",
               "technicalName": "hot-water-tank-1",
-              "componentType": "Hot water tank",
+              "componentType": "Boiler tank",
               "title": "Tank 1"
             }
           }
@@ -9411,7 +9483,7 @@
           "yardTag": "1067-11",
           "technicalName": "dhw-switch-tank-1-inlet",
           "mqttTopic": ".../dhw-switch-tank-1-inlet",
-          "componentType": "2 way valve DN 25"
+          "componentType": "2-way valve DN 25"
         }
       },
       "1067-12": {
@@ -9492,6 +9564,12 @@
                 "dhwLevelTank1",
                 null
               ],
+              "levelSwitch": [
+                "sensor:levelSwitch",
+                "dhw",
+                "dhwLevelSwitchTank1",
+                null
+              ],
               "temperature": [
                 "sensor:temperature",
                 "dhw",
@@ -9526,7 +9604,7 @@
             "tooltip": {
               "yardTag": "1053",
               "technicalName": "hot-water-tank-1",
-              "componentType": "Hot water tank",
+              "componentType": "Boiler tank",
               "title": "Tank 1"
             }
           }
@@ -9542,7 +9620,7 @@
           "yardTag": "1067-12",
           "technicalName": "dhw-switch-tank-1-boosting-return",
           "mqttTopic": ".../dhw-switch-tank-1-boosting-return",
-          "componentType": "2 way valve DN 25"
+          "componentType": "2-way valve DN 25"
         }
       },
       "1067-13": {
@@ -9623,6 +9701,12 @@
                 "dhwLevelTank1",
                 null
               ],
+              "levelSwitch": [
+                "sensor:levelSwitch",
+                "dhw",
+                "dhwLevelSwitchTank1",
+                null
+              ],
               "temperature": [
                 "sensor:temperature",
                 "dhw",
@@ -9657,7 +9741,7 @@
             "tooltip": {
               "yardTag": "1053",
               "technicalName": "hot-water-tank-1",
-              "componentType": "Hot water tank",
+              "componentType": "Boiler tank",
               "title": "Tank 1"
             }
           }
@@ -9673,7 +9757,7 @@
           "yardTag": "1067-13",
           "technicalName": "dhw-switch-tank-1-outlet",
           "mqttTopic": ".../dhw-switch-tank-1-outlet",
-          "componentType": "2 way valve DN 25"
+          "componentType": "2-way valve DN 25"
         }
       },
       "1067-14": {
@@ -9754,6 +9838,12 @@
                 "dhwLevelTank1",
                 null
               ],
+              "levelSwitch": [
+                "sensor:levelSwitch",
+                "dhw",
+                "dhwLevelSwitchTank1",
+                null
+              ],
               "temperature": [
                 "sensor:temperature",
                 "dhw",
@@ -9788,7 +9878,7 @@
             "tooltip": {
               "yardTag": "1053",
               "technicalName": "hot-water-tank-1",
-              "componentType": "Hot water tank",
+              "componentType": "Boiler tank",
               "title": "Tank 1"
             }
           }
@@ -9804,7 +9894,7 @@
           "yardTag": "1067-14",
           "technicalName": "dhw-switch-tank-1-boosting-supply",
           "mqttTopic": ".../dhw-switch-tank-1-boosting-supply",
-          "componentType": "2 way valve DN 25"
+          "componentType": "2-way valve DN 25"
         }
       },
       "1067-15": {
@@ -9850,7 +9940,7 @@
           "yardTag": "1067-16",
           "technicalName": "dhw-switch-low-temperature",
           "mqttTopic": ".../dhw-switch-low-temperature",
-          "componentType": "2 way valve DN 25"
+          "componentType": "2-way valve DN 25"
         }
       },
       "1067-17": {
@@ -9873,7 +9963,7 @@
           "yardTag": "1067-17",
           "technicalName": "dhw-switch-heatpump",
           "mqttTopic": ".../dhw-switch-heatpump",
-          "componentType": "2 way valve DN 25"
+          "componentType": "2-way valve DN 25"
         }
       },
       "1067-18": {
@@ -9896,7 +9986,7 @@
           "yardTag": "1067-18",
           "technicalName": "dhw-switch-high-temperature",
           "mqttTopic": ".../dhw-switch-high-temperature",
-          "componentType": "2 way valve DN 25"
+          "componentType": "2-way valve DN 25"
         }
       },
       "1068-01": {
@@ -9919,7 +10009,7 @@
           "yardTag": "1068-01",
           "technicalName": "dc-switch-aft-4",
           "mqttTopic": ".../dc-switch-aft-4",
-          "componentType": "2 way valve DN 25"
+          "componentType": "2-way valve DN 25"
         }
       },
       "1068-02": {
@@ -9942,7 +10032,7 @@
           "yardTag": "1068-02",
           "technicalName": "dc-switch-aft-3",
           "mqttTopic": ".../dc-switch-aft-3",
-          "componentType": "2 way valve DN 25"
+          "componentType": "2-way valve DN 25"
         }
       },
       "1068-03": {
@@ -9965,7 +10055,7 @@
           "yardTag": "1068-03",
           "technicalName": "dc-switch-aft-2",
           "mqttTopic": ".../dc-switch-aft-2",
-          "componentType": "2 way valve DN 25"
+          "componentType": "2-way valve DN 25"
         }
       },
       "1068-04": {
@@ -9988,7 +10078,7 @@
           "yardTag": "1068-04",
           "technicalName": "dc-switch-aft-1",
           "mqttTopic": ".../dc-switch-aft-1",
-          "componentType": "2 way valve DN 25"
+          "componentType": "2-way valve DN 25"
         }
       },
       "1068-05": {
@@ -10011,7 +10101,7 @@
           "yardTag": "1068-05",
           "technicalName": "dc-switch-fwd-2",
           "mqttTopic": ".../dc-switch-fwd-2",
-          "componentType": "2 way valve DN 25"
+          "componentType": "2-way valve DN 25"
         }
       },
       "1068-06": {
@@ -10034,7 +10124,7 @@
           "yardTag": "1068-06",
           "technicalName": "dc-switch-fwd-1",
           "mqttTopic": ".../dc-switch-fwd-1",
-          "componentType": "2 way valve DN 25"
+          "componentType": "2-way valve DN 25"
         }
       },
       "1069-01": {
@@ -10057,7 +10147,7 @@
           "yardTag": "1069-01",
           "technicalName": "pvt-switch-owners",
           "mqttTopic": ".../pvt-switch-owners",
-          "componentType": "2 way valve DN 25"
+          "componentType": "2-way valve DN 25"
         }
       },
       "1069-02": {
@@ -10080,7 +10170,7 @@
           "yardTag": "1069-02",
           "technicalName": "dc-switch-ugrid-2",
           "mqttTopic": ".../dc-switch-ugrid-2",
-          "componentType": "2 way valve DN 25"
+          "componentType": "2-way valve DN 25"
         }
       },
       "1069-03": {
@@ -10103,7 +10193,7 @@
           "yardTag": "1069-03",
           "technicalName": "dc-switch-ugrid-1",
           "mqttTopic": ".../dc-switch-ugrid-1",
-          "componentType": "2 way valve DN 25"
+          "componentType": "2-way valve DN 25"
         }
       },
       "1069-04": {
@@ -10126,7 +10216,7 @@
           "yardTag": "1069-04",
           "technicalName": "drives-switch-shorepower-supply",
           "mqttTopic": ".../drives-switch-shorepower-supply",
-          "componentType": "2 way valve DN 25"
+          "componentType": "2-way valve DN 25"
         }
       },
       "1069-05": {
@@ -10149,7 +10239,7 @@
           "yardTag": "1069-05",
           "technicalName": "drives-switch-shorepower-return",
           "mqttTopic": ".../drives-switch-shorepower-return",
-          "componentType": "2 way valve DN 25"
+          "componentType": "2-way valve DN 25"
         }
       },
       "1069-06": {
@@ -10172,7 +10262,7 @@
           "yardTag": "1069-06",
           "technicalName": "drives-switch-propdrive-aft-1",
           "mqttTopic": ".../drives-switch-propdrive-aft-1",
-          "componentType": "2 way valve DN 25"
+          "componentType": "2-way valve DN 25"
         }
       },
       "1069-07": {
@@ -10195,7 +10285,7 @@
           "yardTag": "1069-07",
           "technicalName": "drives-switch-propdrive-fwd-1",
           "mqttTopic": ".../drives-switch-propdrive-fwd-1",
-          "componentType": "2 way valve DN 25"
+          "componentType": "2-way valve DN 25"
         }
       },
       "1069-08": {
@@ -10218,7 +10308,7 @@
           "yardTag": "1069-08",
           "technicalName": "drives-switch-propdrive-fwd-2",
           "mqttTopic": ".../drives-switch-propdrive-fwd-2",
-          "componentType": "2 way valve DN 25"
+          "componentType": "2-way valve DN 25"
         }
       },
       "1069-09": {
@@ -10241,7 +10331,7 @@
           "yardTag": "1069-09",
           "technicalName": "drives-switch-propdrive-aft-2",
           "mqttTopic": ".../drives-switch-propdrive-aft-2",
-          "componentType": "2 way valve DN 25"
+          "componentType": "2-way valve DN 25"
         }
       },
       "1071-02": {
@@ -10287,7 +10377,7 @@
           "yardTag": "1187-01",
           "technicalName": "adsorption-switch-dhw",
           "mqttTopic": ".../adsorption-switch-dhw",
-          "componentType": "2 way valve DN 25"
+          "componentType": "2-way valve DN 25"
         }
       },
       "1190-01": {
