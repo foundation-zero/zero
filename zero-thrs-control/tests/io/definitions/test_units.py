@@ -1,4 +1,7 @@
 from datetime import UTC, datetime
+from typing import Annotated
+
+from pydantic import Field
 
 from thrs.input_output.base import Stamped, ThrsValues
 from thrs.input_output.definitions.units import (
@@ -6,7 +9,6 @@ from thrs.input_output.definitions.units import (
     Dutypoint,
     PcsMode,
     Ratio,
-    TemperatureSetting,
     unit_for_annotation,
     unit_meta,
     zero_for_unit,
@@ -62,8 +64,8 @@ def test_initial_for_unnested():
     assert initial.c == PcsMode.OFF.value
 
 
-def test_unit_meta_of_a_type_built_on_another_is_that_of_its_base():
-    assert unit_meta(TemperatureSetting) == unit_meta(Celsius)
+def test_unit_meta_of_a_bounded_unit_is_that_of_the_unit():
+    assert unit_meta(Annotated[Celsius, Field(ge=0, le=100)]) == unit_meta(Celsius)
 
 
 def test_unit_meta_of_a_type_built_on_another_keeps_its_own():

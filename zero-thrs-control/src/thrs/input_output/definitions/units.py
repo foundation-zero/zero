@@ -136,17 +136,18 @@ GLYCOL_20_HEAT_TRANSFER_CONVERSION = (  # W/((l/min)*K), ~5% below water
     SPECIFIC_HEAT_GLYCOL_20 * DENSITY_GLYCOL_20 / 1000 / 60
 )
 
-_CELSIUS = UnitMeta(modelica_name="C", quantity="temperature")
-_KELVIN = UnitMeta(modelica_name="K", quantity="temperature_difference")
-_LITER_PER_MINUTE = UnitMeta(modelica_name="l_min", quantity="flow")
-_WATT = UnitMeta(modelica_name="Watt", quantity="power")
-_SECONDS = UnitMeta(modelica_name="s", quantity="duration")
-_LITER = UnitMeta(modelica_name="Liter", quantity="volume")
-
-type OptionalCelsius = Annotated[float | None, Field(ge=-273.15), _CELSIUS]
-type Celsius = Annotated[float, Field(ge=-273.15), _CELSIUS]
-type DeltaT = Annotated[float, _KELVIN]
-type LMin = Annotated[float, _LITER_PER_MINUTE]
+type OptionalCelsius = Annotated[
+    float | None,
+    Field(ge=-273.15),
+    UnitMeta(modelica_name="C", quantity="temperature"),
+]
+type Celsius = Annotated[
+    float, Field(ge=-273.15), UnitMeta(modelica_name="C", quantity="temperature")
+]
+type DeltaT = Annotated[
+    float, UnitMeta(modelica_name="K", quantity="temperature_difference")
+]
+type LMin = Annotated[float, UnitMeta(modelica_name="l_min", quantity="flow")]
 type Hz = Annotated[float, Field(ge=-0.1), UnitMeta(modelica_name="Hz")]
 # The validator holds a ratio between 0 and 1, which the Spec cannot read from it.
 _RATIO_BOUNDS = Field(json_schema_extra={"minimum": 0, "maximum": 1})
@@ -181,9 +182,9 @@ type FlowRatio = Annotated[
     UnitMeta(modelica_name="ratio", quantity="flow_ratio"),
 ]
 type Bar = Annotated[float, Field(ge=-1), UnitMeta(modelica_name="Bar")]
-type Watt = Annotated[float, _WATT]
+type Watt = Annotated[float, UnitMeta(modelica_name="Watt", quantity="power")]
 type WattMeter2 = Annotated[float, UnitMeta(modelica_name="W_m2")]
-type Seconds = Annotated[float, _SECONDS]
+type Seconds = Annotated[float, UnitMeta(modelica_name="s", quantity="duration")]
 type Joule = Annotated[float, UnitMeta(modelica_name="Joule")]
 type OptionalJoule = Annotated[float | None, UnitMeta(modelica_name="Joule")]
 type OnOff = Annotated[bool, UnitMeta(modelica_name="bool")]
@@ -193,18 +194,10 @@ type Operating = Annotated[bool, UnitMeta(modelica_name="bool")]
 type Empty = Annotated[bool, UnitMeta(modelica_name="bool")]
 type Tuning = tuple[float, float, float]
 type Overpressure = Annotated[float, UnitMeta(modelica_name="Bar")]
-type Liter = Annotated[float, Field(ge=0), _LITER]
+type Liter = Annotated[
+    float, Field(ge=0), UnitMeta(modelica_name="Liter", quantity="volume")
+]
 type Degree = Annotated[float, Field(ge=0, le=360), UnitMeta(modelica_name="Degree")]
-
-# The range a Parameter or setpoint of each quantity can take; a field narrows it further.
-# Each is built on float rather than on its unit: pydantic writes a bound on a type built
-# on another as `ge` or `le` in the Spec, not as the JSON Schema `minimum` or `maximum`.
-type TemperatureSetting = Annotated[float, Field(ge=0, le=100), _CELSIUS]
-type TemperatureDifferenceSetting = Annotated[float, Field(gt=0, le=20), _KELVIN]
-type FlowSetting = Annotated[float, Field(ge=0, le=100), _LITER_PER_MINUTE]
-type DurationSetting = Annotated[float, Field(ge=0, le=3600), _SECONDS]
-type PowerSetting = Annotated[float, Field(ge=0, le=10_000), _WATT]
-type VolumeSetting = Annotated[float, Field(ge=0, le=300), _LITER]
 
 
 class TankState(Enum):

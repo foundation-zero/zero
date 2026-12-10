@@ -1451,7 +1451,7 @@ export const DHW_CONTROL_VALUES_DEFINITION = {
   dhwHeatpump: {
     yardTag: "50001035",
     componentType: ControlComponentType.Heatpump,
-    fieldBounds: { temperatureSetpoint: { minimum: 0, maximum: 100 } },
+    fieldBounds: { temperatureSetpoint: { minimum: -273.15 } },
     path: ["thrs", "controller", "dhw", "controlValues", "dhwHeatpump"],
   },
   dhwPump: {
