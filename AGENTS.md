@@ -17,8 +17,9 @@ If you are an agent tasked with writing or modifying code, **read CODESTYLE.md f
 **[DESIGN.md](./DESIGN.md)** holds the design rules for zero-ui: tokens, components, layout and
 how data is shown. The Figma libraries are the source of truth; DESIGN.md translates them into code
 names, and [zero-ui/GAPS.md](./zero-ui/GAPS.md) lists where the code doesn't match Figma yet.
-[PRODUCT.md](./PRODUCT.md) says who uses the apps and where; [COPY.md](./COPY.md) says how their
-text is written.
+[PRODUCT.md](./PRODUCT.md) says who uses the apps and where; an app with its own product
+description (such as the Heat system, `zero-ui/src/modules/thrapp/PRODUCT.md`) is linked from it.
+[COPY.md](./COPY.md) says how their text is written.
 
 If you build or change UI in zero-ui, **read DESIGN.md first** and follow it. Break a rule only when
 explicitly asked, and say which one in your reply and PR.
