@@ -81,7 +81,7 @@ const TEXT_NODE = />([^<>{}\n]*[A-Za-z]{2,}[^<>{}\n]*)</g;
 
 const readSource = (file) => {
   const text = readFileSync(file, "utf8");
-  const kind = /\.generated\.ts$/.test(file) ? "generated" : "hardcoded";
+  const kind = file.endsWith(".generated.ts") ? "generated" : "hardcoded";
   for (const match of text.matchAll(PROP))
     rows.push({ kind, file, line: lineOf(text, match.index), key: match[1], text: match[3] });
   if (!file.endsWith(".vue")) return;
@@ -126,7 +126,7 @@ const readBackend = (file) => {
 
 for (const path of paths)
   for (const file of walk(resolve(ZERO_UI, path))) {
-    if (/\/i18n\/en\.json$/.test(file)) readI18n(file);
+    if (file.endsWith("/i18n/en.json")) readI18n(file);
     else if (/\.(vue|ts)$/.test(file) && !/\.(spec|test|d)\.ts$/.test(file)) readSource(file);
   }
 
