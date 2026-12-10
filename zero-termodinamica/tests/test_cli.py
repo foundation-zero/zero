@@ -1,7 +1,12 @@
 import os
+from collections.abc import Awaitable, Callable
 from unittest.mock import patch
 
+import pytest
+from faststream.asgi import HttpHandler
+from faststream.mqtt import MQTTBroker
 from pydantic_settings import CliApp
+from zero_modbus_bridge.bridge import ModbusBridge
 
 from zero_termodinamica import cli
 from zero_termodinamica.cli import RunCmd, StubCmd, ZeroTermodinamica
@@ -116,18 +121,22 @@ def test_stub_cmd_serves_termodinamica_topics():
     mock_stub.from_settings.return_value.run.assert_called_once_with()
 
 
-async def test_run_requires_the_gateway_for_health(monkeypatch):
+async def test_run_requires_the_gateway_for_health(monkeypatch: pytest.MonkeyPatch):
     runs = []
 
-    async def fake_run_with_health(broker, after_startup, health):
+    async def fake_run_with_health(
+        _broker: MQTTBroker,
+        after_startup: Callable[[], Awaitable[None]],
+        _health: HttpHandler,
+    ) -> None:
         runs.append(after_startup)
 
     health_bridges = []
-    monkeypatch.setattr(
-        cli,
-        "make_health_asgi",
-        lambda broker, bridge: health_bridges.append(bridge),
-    )
+
+    def fake_make_health_asgi(_broker: MQTTBroker, bridge: ModbusBridge) -> None:
+        health_bridges.append(bridge)
+
+    monkeypatch.setattr(cli, "make_health_asgi", fake_make_health_asgi)
 
     monkeypatch.setattr(cli, "run_with_health", fake_run_with_health)
 

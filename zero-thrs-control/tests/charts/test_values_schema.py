@@ -1,6 +1,6 @@
 import json
 from pathlib import Path
-from typing import get_args
+from typing import Any, get_args
 
 import pytest
 
@@ -15,23 +15,23 @@ MODE_NAMES = set(get_args(ModeName.__value__))
 
 
 @pytest.fixture(scope="module")
-def schema() -> dict:
+def schema() -> dict[str, Any]:
     return json.loads(SCHEMA_PATH.read_text())
 
 
-def test_control_types_enum_matches_mode_names(schema: dict):
+def test_control_types_enum_matches_mode_names(schema: dict[str, Any]):
     enum = schema["properties"]["control"]["properties"]["types"]["items"]["enum"]
 
     assert set(enum) == MODE_NAMES
 
 
-def test_simulation_type_enum_matches_mode_names(schema: dict):
+def test_simulation_type_enum_matches_mode_names(schema: dict[str, Any]):
     enum = schema["properties"]["simulation"]["properties"]["type"]["enum"]
 
     assert set(enum) == MODE_NAMES
 
 
-def test_simulation_type_default_is_a_mode_name(schema: dict):
+def test_simulation_type_default_is_a_mode_name(schema: dict[str, Any]):
     default = schema["properties"]["simulation"]["properties"]["type"]["default"]
 
     assert default in MODE_NAMES

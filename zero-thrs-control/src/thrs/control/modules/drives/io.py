@@ -1,5 +1,5 @@
 from datetime import UTC, datetime
-from typing import Annotated, Self
+from typing import Annotated, Self, override
 
 from pydantic import ConfigDict, computed_field
 from pydantic.alias_generators import to_snake
@@ -7,6 +7,7 @@ from pydantic.alias_generators import to_snake
 from thrs.input_output.base import (
     Stamped,
     ThrsValues,
+    TopicOverride,
     component_meta,
     computed_meta,
     valve_meta,
@@ -155,7 +156,7 @@ class DrivesSensorValues(AmcsModeSensorValues):
             yard_tag="45002079",
             component_type="propulsion_drive",
             included_in_fmu=False,
-            topic_override="150000-propulsion/pcs-aft-ara1",
+            topic_override=TopicOverride(path="150000-propulsion/pcs-aft-ara1"),
         ),
     ]
 
@@ -189,7 +190,7 @@ class DrivesSensorValues(AmcsModeSensorValues):
             yard_tag="45002079",
             component_type="propulsion_drive",
             included_in_fmu=False,
-            topic_override="150000-propulsion/pcs-aft-ara2",
+            topic_override=TopicOverride(path="150000-propulsion/pcs-aft-ara2"),
         ),
     ]
 
@@ -264,7 +265,7 @@ class DrivesSensorValues(AmcsModeSensorValues):
             yard_tag="45002080",
             component_type="propulsion_drive",
             included_in_fmu=False,
-            topic_override="150000-propulsion/pcs-fwd-ara1",
+            topic_override=TopicOverride(path="150000-propulsion/pcs-fwd-ara1"),
         ),
     ]
 
@@ -298,7 +299,7 @@ class DrivesSensorValues(AmcsModeSensorValues):
             yard_tag="45002080",
             component_type="propulsion_drive",
             included_in_fmu=False,
-            topic_override="150000-propulsion/pcs-fwd-ara2",
+            topic_override=TopicOverride(path="150000-propulsion/pcs-fwd-ara2"),
         ),
     ]
 
@@ -373,7 +374,7 @@ class DrivesSensorValues(AmcsModeSensorValues):
             yard_tag="45002001",
             component_type="shore_power_converter",
             included_in_fmu=False,
-            topic_override="45-dc-700v/shore-converter/07-11-tbc1a",
+            topic_override=TopicOverride(path="45-dc-700v/shore-converter/07-11-tbc1a"),
         ),
     ]
 
@@ -383,7 +384,7 @@ class DrivesSensorValues(AmcsModeSensorValues):
             yard_tag="45002001",
             component_type="shore_power_converter",
             included_in_fmu=False,
-            topic_override="45-dc-700v/shore-converter/07-11-tbc1b",
+            topic_override=TopicOverride(path="45-dc-700v/shore-converter/07-11-tbc1b"),
         ),
     ]
     drives_shorepower2a: Annotated[
@@ -392,7 +393,7 @@ class DrivesSensorValues(AmcsModeSensorValues):
             yard_tag="45002001",
             component_type="shore_power_converter",
             included_in_fmu=False,
-            topic_override="45-dc-700v/shore-converter/07-12-tbc1a",
+            topic_override=TopicOverride(path="45-dc-700v/shore-converter/07-12-tbc1a"),
         ),
     ]
     drives_shorepower2b: Annotated[
@@ -401,7 +402,7 @@ class DrivesSensorValues(AmcsModeSensorValues):
             yard_tag="45002001",
             component_type="shore_power_converter",
             included_in_fmu=False,
-            topic_override="45-dc-700v/shore-converter/07-12-tbc1b",
+            topic_override=TopicOverride(path="45-dc-700v/shore-converter/07-12-tbc1b"),
         ),
     ]
 
@@ -574,10 +575,14 @@ class DrivesControlValues(AmcsHeartbeatControlValues):
         valve_meta(yard_tag="50001069-08", component_type="valve", valve_type="switch"),
     ]
 
+    @override
     @classmethod
     def initial(cls, timestamp: datetime | None = None) -> Self:
-        """The starting control values: every component at its initial value, except
-        the valves that start away from 0."""
+        """The starting control values.
+
+        Every component is at its initial value, except the valves that start
+        away from 0.
+        """
         stamped_at = timestamp or datetime.now(UTC)
         values = super().initial(stamped_at)
         for valve, setpoint in (

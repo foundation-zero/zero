@@ -5,7 +5,7 @@ from contextlib import ExitStack
 from dataclasses import dataclass
 from datetime import timedelta
 from functools import reduce
-from typing import Any, Self
+from typing import Any, Self, override
 
 from thrs.input_output.base import ThrsValues
 from thrs.input_output.fmu_mapping import build_fmu_key_mapping
@@ -46,7 +46,7 @@ class CoSimulationParticipant:
     def fmu(self) -> Fmu:
         return self.resolve_fmu()
 
-    def __post_init__(self):
+    def __post_init__(self) -> None:
         self.fmu_key_input_mapping = reduce(
             operator.ior,
             [
@@ -77,12 +77,12 @@ class CoSimulationParticipant:
 class CoSimulationMaster(ExitStack, FmuLike):
     """Connect multiple FMU, behaving like a single FMU."""
 
-    def __init__(self, participants: list[CoSimulationParticipant]):
+    def __init__(self, participants: list[CoSimulationParticipant]) -> None:
         self._participants = participants
         self._previous_outputs: dict[str, Any] = {}
         self._compiled_couplings: list[dict[str, str]] = []
 
-        self.total_fmu_key_output_mapping = reduce(
+        self.total_fmu_key_output_mapping: dict[tuple[str, str], str] = reduce(
             operator.ior,
             [participant.fmu_key_output_mapping for participant in self._participants],
             {},
@@ -92,7 +92,7 @@ class CoSimulationMaster(ExitStack, FmuLike):
         self._compile_couplings()
         super().__init__()
 
-    def _set_initial_conditions(self):
+    def _set_initial_conditions(self) -> None:
         self._previous_outputs = {
             self.total_fmu_key_output_mapping[
                 (coupling.src_component, coupling.src_field)
@@ -101,8 +101,8 @@ class CoSimulationMaster(ExitStack, FmuLike):
             for coupling in participant.couplings
         }
 
-    def _compile_couplings(self):
-        def _src_fmu_key(coupling):
+    def _compile_couplings(self) -> None:
+        def _src_fmu_key(coupling: Coupling) -> str:
             src_fmu_key = self.total_fmu_key_output_mapping.get(
                 (
                     coupling.src_component,
@@ -125,6 +125,7 @@ class CoSimulationMaster(ExitStack, FmuLike):
             for participant in self._participants
         ]
 
+    @override
     def __enter__(self) -> Self:
         super().__enter__()
 

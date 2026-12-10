@@ -1,6 +1,6 @@
 from collections.abc import Callable
 from datetime import UTC, datetime
-from typing import Annotated
+from typing import Annotated, Protocol, override
 
 from thrs.classes.control import Control
 from thrs.control.state import ControlState
@@ -12,6 +12,7 @@ from thrs.input_output.root_types import (
     AmcsHeartbeatControlValues,
     AmcsModeSensorValues,
 )
+from thrs.orchestration.module import Module
 from thrs.orchestration.simulation import Simulation, SimulationResult
 
 
@@ -36,13 +37,15 @@ class SimpleSimulation(
         SimpleInOut, SimpleInOut, SimpleSimulationInputs, SimpleSimulationOutputs
     ]
 ):
-    def __init__(self, start_time):
+    # A fake: Simulation's own __init__ needs an FMU.
+    def __init__(self, start_time: datetime):  # pyrefly: ignore[missing-super-call]
         self.controls = []
         self._start_time = start_time
 
     async def start(self):
         pass
 
+    @override
     def tick(
         self, control_values: SimpleInOut
     ) -> SimulationResult[
@@ -62,6 +65,7 @@ class SimpleSimulation(
     def start_time(self):
         return self._start_time
 
+    @override
     def time(self):
         return datetime.now(UTC)
 
@@ -151,3 +155,12 @@ def simple_control_values(flow: float) -> SimpleInOut:
 
 class SimpleAlarms(BaseAlarms[SimpleInOut, SimpleInOut, SimpleControllerState]):
     pass
+
+
+type SimpleModule = Module[
+    SimpleInOut, SimpleInOut, SimpleParameters, SimpleMode, SimpleControllerState
+]
+
+
+class SimpleModuleFactory(Protocol):
+    def __call__(self, name: str = ...) -> SimpleModule: ...

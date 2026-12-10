@@ -27,7 +27,10 @@ export const getCustomField = <Module extends keyof ThrsDefinitions>(
 
 export const getField = <
   Type extends
-    SensorComponentType | ControlComponentType | ParametersType | ControllerStateComponentType,
+    | SensorComponentType
+    | ControlComponentType
+    | ParametersType
+    | ControllerStateComponentType,
   Section extends "sensorValues" | "controlValues" | "parameters" | "controllerState" =
     Type extends SensorComponentType
       ? "sensorValues"
@@ -126,16 +129,22 @@ export const injectFieldValueField = <T extends string = string>() =>
 
 export const provideFieldValueSource = <
   T extends
-    SensorComponentType | ControlComponentType | ParametersType | ControllerStateComponentType,
+    | SensorComponentType
+    | ControlComponentType
+    | ParametersType
+    | ControllerStateComponentType,
 >(
   value: ModuleField<T>,
 ) => provide("FieldValueSource", value);
 
 export const injectFieldValueSource = <
   T extends
-    SensorComponentType | ControlComponentType | ParametersType | ControllerStateComponentType,
+    | SensorComponentType
+    | ControlComponentType
+    | ParametersType
+    | ControllerStateComponentType,
 >(
-  fallback: ModuleField<T> | undefined = undefined,
+  fallback?: ModuleField<T>,
 ) => inject<ModuleField<T> | undefined>("FieldValueSource", fallback);
 
 export const getFieldValue = <T>(
@@ -215,6 +224,8 @@ export const getControllerStateDefinition = <K extends keyof ThrsDefinitions>(
 };
 
 export const serializeField = (field: ModuleField | undefined): string | undefined =>
+  // slice(0, 3) leaves out the custom data, the only object in a ModuleField.
+  // oxlint-disable-next-line typescript/no-base-to-string
   field?.slice(0, 3).join(".");
 
 export const deserializeField = (string: string): ModuleField | undefined => {

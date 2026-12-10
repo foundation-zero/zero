@@ -260,7 +260,7 @@ const VALVE_TYPES: Record<string, keyof typeof Thrs.ValveType> = {
 };
 
 const valveType = (type: unknown): keyof typeof Thrs.ValveType =>
-  VALVE_TYPES[`${type}`] ?? "Unknown";
+  VALVE_TYPES[String(type)] ?? "Unknown";
 
 // ============================================================================
 // AsyncAPI
@@ -555,7 +555,7 @@ const addControlValues = (context: ModuleContext): void => {
   for (const [property, actuator] of Object.entries(
     payload(thrsControl, channel)?.properties ?? {},
   )) {
-    const control = CONTROL_TYPES[`${actuator.component_type}`];
+    const control = CONTROL_TYPES[String(actuator.component_type)];
     // Not an actuator, such as `external_available`.
     if (!control) continue;
     const key = graphqlName(property);
@@ -565,7 +565,7 @@ const addControlValues = (context: ModuleContext): void => {
       topic: channel.address,
       path: [...path, key],
       payload: resolve(thrsControl, actuator),
-      componentType: `${actuator.component_type}`,
+      componentType: String(actuator.component_type),
     };
     const entry = {
       key,
@@ -846,10 +846,14 @@ const main = (): void => {
   }
   write(generate(readSpec("marpower.json"), readSpec("thrs-control.json")));
   // Format like the rest of the code, so a regeneration only differs where the Specs do.
-  execSync(`pnpm eslint --fix ${DEFINITIONS_OUTPUT} ${QUERIES_OUTPUT}`, {
-    cwd: ZERO_UI,
-    stdio: "inherit",
-  });
+  const outputs = `${DEFINITIONS_OUTPUT} ${QUERIES_OUTPUT}`;
+  execSync(
+    `pnpm oxlint --fix ${outputs} && pnpm eslint --fix ${outputs} && pnpm oxfmt ${outputs}`,
+    {
+      cwd: ZERO_UI,
+      stdio: "inherit",
+    },
+  );
   console.log(
     `Wrote ${path.relative(ZERO_UI, DEFINITIONS_OUTPUT)} and ${path.relative(ZERO_UI, QUERIES_OUTPUT)}.`,
   );

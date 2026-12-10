@@ -4,7 +4,7 @@ import { defineNetworkFixture, type NetworkFixture } from "@msw/playwright";
 import { test as base, expect } from "@playwright/test";
 import { http } from "msw";
 import { graphql } from "msw/graphql";
-import { Room } from "../../src/@types";
+import { Room } from "../../src/modules/domestic/types";
 import { AuthFixture, createAuthFixture } from "../integration/fixtures/auth";
 import { createSessionFixture, SessionFixture } from "../integration/fixtures/session";
 

@@ -11,7 +11,7 @@ const props = defineProps<{ selected?: boolean; class?: HTMLAttributes["class"] 
     :class="[
       cn(
         [
-          'border-primary/5 flex items-center justify-between gap-2 border px-6 py-4 transition-colors disabled:pointer-events-none disabled:opacity-50',
+          'flex items-center justify-between gap-2 border border-primary/5 px-6 py-4 transition-colors disabled:pointer-events-none disabled:opacity-50',
         ],
         props.class,
       ),

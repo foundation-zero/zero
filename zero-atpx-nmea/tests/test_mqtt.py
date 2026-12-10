@@ -77,7 +77,8 @@ def client(clock: FakeClock, exits: list[str]) -> RecoveringClient:
 def _attempts(clock: FakeClock, *outcomes: Exception | None):
     """Connect attempts ``ATTEMPT_INTERVAL`` apart that end as ``outcomes`` says (``None`` connects).
 
-    Once ``outcomes`` runs out, every attempt is refused."""
+    Once ``outcomes`` runs out, every attempt is refused.
+    """
     remaining = list(outcomes)
 
     async def attempt() -> None:
@@ -90,7 +91,7 @@ def _attempts(clock: FakeClock, *outcomes: Exception | None):
 
 
 async def test_refusal_is_retried(client: RecoveringClient, attempt: AsyncMock):
-    """zmqtt alone would give up on the first "not authorized" refusal."""
+    """On its own, zmqtt would give up on the first "not authorized" refusal."""
     attempt.side_effect = [REFUSED, None]
     await client._connect_with_retry()
     assert attempt.await_count == 2
@@ -171,7 +172,7 @@ async def test_exits_when_run_loop_fails(
     run_loop = AsyncMock(side_effect=MQTTProtocolError("Unexpected packet"))
     monkeypatch.setattr(zmqtt.MQTTClient, "_run_loop", run_loop)
     with pytest.raises(
-        Exited, match="^mqtt: client stopped: MQTTProtocolError: Unexpected packet"
+        Exited, match=r"^mqtt: client stopped: MQTTProtocolError: Unexpected packet"
     ):
         await client._run_loop()
 

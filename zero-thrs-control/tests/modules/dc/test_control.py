@@ -1,148 +1,298 @@
-from pytest import approx
+from datetime import timedelta
 
-from tests.helpers.simulation_runner import SimulationTestRunner
+import pytest
+
+from tests.modules.dc.conftest import (
+    CONVERTER_GROUPS,
+    UGRIDS,
+    ConverterGroup,
+    DcRunner,
+)
 from thrs.control.modules.dc.control import DcControl
-from thrs.control.modules.dc.io import DcSensorValues, DcSimulationInputs
-from thrs.control.modules.dc.state import DcParameters
+from thrs.control.modules.dc.io import (
+    DcControlValues,
+    DcSensorValues,
+    DcSimulationInputs,
+)
+from thrs.control.modules.dc.state import DcControllerState, DcParameters
 from thrs.input_output.base import Stamped
-from thrs.input_output.definitions.sensor import FlowSensor
-from thrs.input_output.definitions.simulation import ActiveHeatSource
+from thrs.input_output.definitions.control import Valve
+from thrs.input_output.definitions.simulation import Boundary
 
 
-def test_all_idle(
-    control: DcControl,
-    runner: SimulationTestRunner,
-    simulation_inputs_inactive: DcSimulationInputs,
+def _other_groups(group: ConverterGroup) -> list[ConverterGroup]:
+    return [other for other in CONVERTER_GROUPS if other != group]
+
+
+def test_every_group_stays_idle_without_running_converters(
+    runner: DcRunner, simulation_inputs_inactive: DcSimulationInputs
 ):
     runner.update_simulation_inputs(simulation_inputs_inactive)
 
-    sensor_values, *_ = runner.run(90)
+    for sensor_values, control_values, _ in runner.ticks_for(timedelta(minutes=5)):
+        for group in CONVERTER_GROUPS:
+            assert not group.pump(control_values).on.value
+            for branch in group.branches:
+                assert (
+                    group.switch(control_values, branch).setpoint.value == Valve.CLOSED
+                )
+                assert group.flow(sensor_values, branch) < 0.1
 
-    assert control.mode.brightloops_aft.is_idle
-    assert control.mode.brightloops_fwd.is_idle
-    assert control.mode.ugrids.is_idle
-
-    assert isinstance(sensor_values, DcSensorValues)
-    for _, sensor in sensor_values:
-        if isinstance(sensor, FlowSensor):
-            assert sensor.flow.value == approx(0.0, abs=0.01)
-
-
-def test_only_brightloops_aft(
-    control: DcControl,
-    runner: SimulationTestRunner,
-    simulation_inputs_brightloops_aft_active: DcSimulationInputs,
-):
-    runner.update_simulation_inputs(simulation_inputs_brightloops_aft_active)
-
-    sensor_values, *_ = runner.run(180)
-
-    assert control.mode.brightloops_aft.is_recovery
-    assert control.mode.brightloops_fwd.is_idle
-    assert control.mode.ugrids.is_idle
-
-    assert isinstance(sensor_values, DcSensorValues)
-    assert sensor_values.dc_flow_aft1.flow.value == approx(5, abs=0.1)
-    assert sensor_values.dc_flow_aft2.flow.value == approx(5, abs=0.1)
-    assert sensor_values.dc_flow_aft3.flow.value == approx(5, abs=0.1)
-    assert sensor_values.dc_flow_aft4.flow.value == approx(5, abs=0.1)
-    assert (
-        sensor_values.dc_temperature_aft1_return.temperature.value
-        > sensor_values.dc_temperature_aft_supply.temperature.value
-    )
+    for group in CONVERTER_GROUPS:
+        assert runner.mode_transitions(group.mode) == ["idle"]
 
 
-def test_only_one_brightloop(
-    control: DcControl,
-    runner: SimulationTestRunner,
+@pytest.mark.parametrize("all_running", [False, True], ids=["one", "all"])
+def test_each_running_converter_gets_the_flow_setpoint(
+    runner: DcRunner,
     simulation_inputs_inactive: DcSimulationInputs,
+    group: ConverterGroup,
+    all_running: bool,
 ):
-    simulation_inputs_aft1_active = simulation_inputs_inactive.model_copy(
-        update={"dc_brightloop_aft1": ActiveHeatSource(heat_flow=Stamped.stamp(500))}
-    )
-    runner.update_simulation_inputs(simulation_inputs_aft1_active)
+    running = tuple(group.branches) if all_running else (1,)
+    stopped = [branch for branch in group.branches if branch not in running]
 
-    sensor_values, *_ = runner.run(240)
+    def check_others_closed(
+        sensor_values: DcSensorValues,
+        control_values: DcControlValues,
+        _: DcControllerState,
+    ):
+        for branch in stopped:
+            assert group.switch(control_values, branch).setpoint.value == Valve.CLOSED
+            assert group.flow(sensor_values, branch) < 0.1
+        for other in _other_groups(group):
+            assert not other.pump(control_values).on.value
 
-    assert control.mode.brightloops_aft.is_recovery
-    assert control.mode.brightloops_fwd.is_idle
-    assert control.mode.ugrids.is_idle
-
-    assert isinstance(sensor_values, DcSensorValues)
-    assert sensor_values.dc_flow_aft1.flow.value == approx(5, abs=0.1)
-    assert sensor_values.dc_flow_aft2.flow.value == approx(0, abs=0.1)
-    assert sensor_values.dc_flow_aft3.flow.value == approx(0, abs=0.1)
-    assert sensor_values.dc_flow_aft4.flow.value == approx(0, abs=0.1)
-    assert (
-        sensor_values.dc_temperature_aft1_return.temperature.value
-        > sensor_values.dc_temperature_aft_supply.temperature.value
-    )
-
-
-def test_recovery(control: DcControl, runner: SimulationTestRunner):
-    control.update_parameters(
-        DcParameters(
-            recovery_temperature=45,
-            brightloop_return_temperature=45,
-            ugrid_return_temperature=45,
+    def at_flow_setpoint(sensor_values: DcSensorValues, *_: object) -> bool:
+        return all(
+            group.flow(sensor_values, branch)
+            == pytest.approx(group.flow_setpoint, abs=0.2)
+            for branch in running
         )
-    )
 
-    sensor_values, *_ = runner.run(1200)
+    runner.update_simulation_inputs(
+        group.with_running(simulation_inputs_inactive, *running)
+    )
+    runner.run_until(
+        at_flow_setpoint, within=timedelta(minutes=8), check=check_others_closed
+    )
+    for sensor_values, control_values, controller_state in runner.ticks_for(
+        timedelta(minutes=2)
+    ):
+        check_others_closed(sensor_values, control_values, controller_state)
+        assert at_flow_setpoint(sensor_values)
+        assert group.pump(control_values).on.value
 
-    assert control.mode.brightloops_aft.is_recovery
-    assert control.mode.brightloops_fwd.is_recovery
-    assert control.mode.ugrids.is_recovery
-
-    assert isinstance(sensor_values, DcSensorValues)
-    assert (
-        sensor_values.dc_temperature_aft1_return.temperature.value
-        > sensor_values.dc_temperature_aft_supply.temperature.value
-    )
-    assert (
-        sensor_values.dc_temperature_aft2_return.temperature.value
-        > sensor_values.dc_temperature_aft_supply.temperature.value
-    )
-    assert (
-        sensor_values.dc_temperature_aft3_return.temperature.value
-        > sensor_values.dc_temperature_aft_supply.temperature.value
-    )
-    assert (
-        sensor_values.dc_temperature_aft4_return.temperature.value
-        > sensor_values.dc_temperature_aft_supply.temperature.value
-    )
-    assert (
-        sensor_values.dc_temperature_fwd1_return.temperature.value
-        > sensor_values.dc_temperature_fwd_supply.temperature.value
-    )
-    assert (
-        sensor_values.dc_temperature_fwd2_return.temperature.value
-        > sensor_values.dc_temperature_fwd_supply.temperature.value
-    )
-    assert (
-        sensor_values.dc_temperature_ugrid1_return.temperature.value
-        > sensor_values.dc_temperature_ugrid_supply.temperature.value
-    )
-    assert (
-        sensor_values.dc_temperature_ugrid2_return.temperature.value
-        > sensor_values.dc_temperature_ugrid_supply.temperature.value
-    )
-
-    assert sensor_values.dc_temperature_recovery.temperature.value == approx(45, abs=1)
+    assert runner.mode_transitions(group.mode) == ["idle", "recovery"]
+    for other in _other_groups(group):
+        assert runner.mode_transitions(other.mode) == ["idle"]
 
 
-def test_heat_dump(control: DcControl, runner: SimulationTestRunner):
+def test_the_group_recirculates_until_its_warmup_temperature_then_feeds_the_ring(
+    control: DcControl,
+    runner: DcRunner,
+    simulation_inputs_inactive: DcSimulationInputs,
+    group: ConverterGroup,
+):
     control.update_parameters(
         DcParameters(
             recovery_temperature=50,
-            brightloop_return_temperature=50,
-            ugrid_return_temperature=50,
-            maximum_supply_temperature=45,
+            warmup_temperature=45,
+        )
+    )
+    runner.update_simulation_inputs(group.with_running(simulation_inputs_inactive, 1))
+
+    sensor_values, *_ = runner.run_until(
+        lambda _, control_values, __: (
+            group.mix(control_values).setpoint.value != Valve.MIXING_B_TO_AB
+        ),
+        within=timedelta(minutes=30),
+    )
+    assert group.return_temperature(sensor_values, 1) == pytest.approx(45, abs=1.5)
+
+    runner.run_until_stable(
+        lambda sensor_values, control_values, _: (
+            group.mix(control_values).setpoint.value == Valve.MIXING_A_TO_AB
+            and sensor_values.dc_temperature_recovery.temperature.value
+            == pytest.approx(50, abs=1.5)
+        ),
+        stable_for=timedelta(minutes=10),
+        within=timedelta(minutes=60),
+    )
+
+    assert runner.mode_transitions(group.mode) == ["idle", "recovery"]
+
+
+def test_recovery_holds_the_recovery_temperature(control: DcControl, runner: DcRunner):
+    control.update_parameters(
+        DcParameters(
+            recovery_temperature=45,
+            warmup_temperature=40,
         )
     )
 
-    sensor_values, *_ = runner.run(960)
+    runner.run_until_stable(
+        lambda sensor_values, *_: (
+            sensor_values.dc_temperature_recovery.temperature.value
+            == pytest.approx(45, abs=1)
+        ),
+        stable_for=timedelta(minutes=10),
+        within=timedelta(minutes=60),
+    )
 
-    assert isinstance(sensor_values, DcSensorValues)
-    assert sensor_values.dc_temperature_recovery.temperature.value == approx(50, abs=1)
-    assert sensor_values.dc_temperature_supply.temperature.value == approx(45, abs=1)
+    for group in CONVERTER_GROUPS:
+        assert runner.mode_transitions(group.mode) == ["idle", "recovery"]
+
+
+def test_the_heat_dump_holds_the_maximum_supply_temperature_when_recovery_takes_no_heat(
+    control: DcControl,
+    runner: DcRunner,
+    simulation_inputs_inactive: DcSimulationInputs,
+):
+    control.update_parameters(
+        DcParameters(
+            recovery_temperature=50,
+            warmup_temperature=45,
+            maximum_supply_temperature=55,
+        )
+    )
+    runner.update_simulation_inputs(
+        UGRIDS.with_running(simulation_inputs_inactive, *UGRIDS.branches).model_copy(
+            update={
+                "dc_dhw_supply": Boundary(
+                    temperature=Stamped.stamp(60), flow=Stamped.stamp(20)
+                )
+            }
+        )
+    )
+
+    runner.run_until_stable(
+        lambda sensor_values, *_: (
+            sensor_values.dc_temperature_supply.temperature.value
+            == pytest.approx(55, abs=0.7)
+        ),
+        stable_for=timedelta(minutes=10),
+        within=timedelta(minutes=40),
+    )
+
+    assert runner.mode_transitions(UGRIDS.mode) == ["idle", "recovery"]
+
+
+def test_idle_holds_the_mix_at_its_idle_position_after_recovery(
+    control: DcControl,
+    runner: DcRunner,
+    simulation_inputs_inactive: DcSimulationInputs,
+    group: ConverterGroup,
+):
+    control.update_parameters(
+        DcParameters(
+            warmup_temperature=45,
+            idle_mix_position=0.3,
+        )
+    )
+    runner.update_simulation_inputs(
+        group.with_running(simulation_inputs_inactive, *group.branches)
+    )
+    runner.run_until(
+        lambda _, control_values, __: group.mix(control_values).setpoint.value > 0.5,
+        within=timedelta(minutes=35),
+    )
+
+    runner.update_simulation_inputs(simulation_inputs_inactive)
+    runner.run_until(
+        lambda *_: group.mode(control.mode) == "idle",
+        within=timedelta(seconds=70),
+    )
+    for _, control_values, _ in runner.ticks_for(timedelta(minutes=5)):
+        assert group.mix(control_values).setpoint.value == 0.3
+        assert not group.pump(control_values).on.value
+        for branch in group.branches:
+            assert group.switch(control_values, branch).setpoint.value == Valve.CLOSED
+
+    assert runner.mode_transitions(group.mode) == ["idle", "recovery", "idle"]
+
+
+def test_a_stopped_converter_keeps_its_flow_for_the_run_on(
+    control: DcControl,
+    runner: DcRunner,
+    simulation_inputs_inactive: DcSimulationInputs,
+    group: ConverterGroup,
+):
+    minimum_flow = 0.8 * group.flow_setpoint
+    control.update_parameters(DcParameters(converter_run_on=120))
+    runner.update_simulation_inputs(
+        group.with_running(simulation_inputs_inactive, 1, 2)
+    )
+    runner.run_until_stable(
+        lambda sensor_values, *_: group.flow(sensor_values, 1) > minimum_flow,
+        stable_for=timedelta(seconds=30),
+        within=timedelta(minutes=5),
+    )
+
+    runner.update_simulation_inputs(group.with_running(simulation_inputs_inactive, 2))
+    for sensor_values, control_values, _ in runner.ticks_for(timedelta(seconds=115)):
+        assert group.switch(control_values, 1).setpoint.value == Valve.OPEN
+        assert group.flow(sensor_values, 1) > minimum_flow
+    runner.run_until(
+        lambda _, control_values, __: (
+            group.switch(control_values, 1).setpoint.value == Valve.CLOSED
+        ),
+        within=timedelta(seconds=10),
+    )
+    runner.run_until(
+        lambda sensor_values, *_: group.flow(sensor_values, 1) < 0.1,
+        within=timedelta(minutes=3),
+    )
+
+    assert runner.mode_transitions(group.mode) == ["idle", "recovery"]
+
+
+def test_the_pump_keeps_running_for_the_run_on_after_the_last_converter_stops(
+    control: DcControl,
+    runner: DcRunner,
+    simulation_inputs_inactive: DcSimulationInputs,
+    group: ConverterGroup,
+):
+    minimum_flow = 0.8 * group.flow_setpoint
+    control.update_parameters(DcParameters(converter_run_on=120))
+    runner.update_simulation_inputs(group.with_running(simulation_inputs_inactive, 1))
+    runner.run_until_stable(
+        lambda sensor_values, *_: group.flow(sensor_values, 1) > minimum_flow,
+        stable_for=timedelta(seconds=30),
+        within=timedelta(minutes=5),
+    )
+
+    runner.update_simulation_inputs(simulation_inputs_inactive)
+    for sensor_values, control_values, _ in runner.ticks_for(timedelta(seconds=115)):
+        assert group.mode(control.mode) == "recovery"
+        assert group.pump(control_values).on.value
+        assert group.flow(sensor_values, 1) > minimum_flow
+    runner.run_until(
+        lambda *_: group.mode(control.mode) == "idle",
+        within=timedelta(seconds=10),
+    )
+
+    assert runner.mode_transitions(group.mode) == ["idle", "recovery", "idle"]
+
+
+def test_a_restart_within_the_run_on_keeps_the_converter_cooled(
+    control: DcControl,
+    runner: DcRunner,
+    simulation_inputs_inactive: DcSimulationInputs,
+    group: ConverterGroup,
+):
+    running = group.with_running(simulation_inputs_inactive, 1)
+    runner.update_simulation_inputs(running)
+    runner.run_until(
+        lambda *_: group.mode(control.mode) == "recovery",
+        within=timedelta(seconds=5),
+    )
+
+    runner.update_simulation_inputs(simulation_inputs_inactive)
+    for _ in runner.ticks_for(timedelta(seconds=45)):
+        pass
+    runner.update_simulation_inputs(running)
+    for _, control_values, _ in runner.ticks_for(timedelta(minutes=2)):
+        assert group.switch(control_values, 1).setpoint.value == Valve.OPEN
+
+    assert runner.mode_transitions(group.mode) == ["idle", "recovery"]

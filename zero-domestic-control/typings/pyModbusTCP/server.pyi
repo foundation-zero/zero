@@ -2,6 +2,7 @@ from .constants import ENCAPSULATED_INTERFACE_TRANSPORT as ENCAPSULATED_INTERFAC
 from .utils import set_bit as set_bit, test_bit as test_bit
 from _typeshed import Incomplete
 from socketserver import BaseRequestHandler
+from typing import override
 
 logger: Incomplete
 
@@ -141,7 +142,9 @@ class ModbusServer:
     class ModbusService(BaseRequestHandler):
         @property
         def server_running(self): ...
+        @override
         def setup(self) -> None: ...
+        @override
         def handle(self) -> None: ...
     host: Incomplete
     port: Incomplete

@@ -1,5 +1,5 @@
 from dataclasses import dataclass
-from typing import Literal
+from typing import Any, Literal
 
 from thrs.control.modules.adsorption.control import ADSORPTION_MODULE_DESCRIPTION
 from thrs.control.modules.adsorption.io import (
@@ -72,232 +72,239 @@ from thrs.simulation.models.fmu_paths import (
 
 SEAWATER_TEMPERATURE = 20.0
 
-SIMULATION_INPUTS = {
-    "thrusters": ThrustersSimulationInputs(
-        thrusters_thruster_aft=Thruster(heat_flow=Stamped.stamp(9000.0)),
-        thrusters_thruster_fwd=Thruster(heat_flow=Stamped.stamp(4300.0)),
-        thrusters_seawater_supply=Boundary(
-            temperature=Stamped.stamp(SEAWATER_TEMPERATURE), flow=Stamped.stamp(64.0)
-        ),
-        thrusters_pcm_supply=TemperatureBoundary(temperature=Stamped.stamp(40.0)),
-        thrusters_pcs=Pcs(mode=Stamped.stamp(PcsMode.PROPULSION)),
-        mode=AmcsModeStatus(mode=Stamped.stamp(AmcsMode.EXTERNAL)),
+THRUSTERS_SIMULATION_INPUTS = ThrustersSimulationInputs(
+    thrusters_thruster_aft=Thruster(heat_flow=Stamped.stamp(9000.0)),
+    thrusters_thruster_fwd=Thruster(heat_flow=Stamped.stamp(4300.0)),
+    thrusters_seawater_supply=Boundary(
+        temperature=Stamped.stamp(SEAWATER_TEMPERATURE), flow=Stamped.stamp(64.0)
     ),
-    "pvt": PvtSimulationInputs(
-        pvt_main_fwd=HeatSource(heat_flow=Stamped.stamp(16000)),
-        pvt_main_aft=HeatSource(heat_flow=Stamped.stamp(16000)),
-        pvt_owners=HeatSource(heat_flow=Stamped.stamp(8000)),
-        pvt_pcm_supply=TemperatureBoundary(temperature=Stamped.stamp(50)),
-        pvt_seawater_supply=Boundary(
-            temperature=Stamped.stamp(SEAWATER_TEMPERATURE), flow=Stamped.stamp(50)
-        ),
-        mode=AmcsModeStatus(mode=Stamped.stamp(AmcsMode.EXTERNAL)),
+    thrusters_pcm_supply=TemperatureBoundary(temperature=Stamped.stamp(40.0)),
+    thrusters_pcs=Pcs(mode=Stamped.stamp(PcsMode.PROPULSION)),
+    mode=AmcsModeStatus(mode=Stamped.stamp(AmcsMode.EXTERNAL)),
+)
+
+PVT_SIMULATION_INPUTS = PvtSimulationInputs(
+    pvt_main_fwd=HeatSource(heat_flow=Stamped.stamp(16000)),
+    pvt_main_aft=HeatSource(heat_flow=Stamped.stamp(16000)),
+    pvt_owners=HeatSource(heat_flow=Stamped.stamp(8000)),
+    pvt_pcm_supply=TemperatureBoundary(temperature=Stamped.stamp(50)),
+    pvt_seawater_supply=Boundary(
+        temperature=Stamped.stamp(SEAWATER_TEMPERATURE), flow=Stamped.stamp(50)
     ),
-    "pcm": PcmSimulationInputs(
-        pcm_thrusters_supply=Boundary(
-            temperature=Stamped.stamp(70), flow=Stamped.stamp(40)
-        ),
-        pcm_pvt_supply=Boundary(temperature=Stamped.stamp(70), flow=Stamped.stamp(50)),
-        pcm_consumers_supply=TemperatureBoundary(temperature=Stamped.stamp(30)),
-        pcm_freshwater_supply=Boundary(
-            temperature=Stamped.stamp(40), flow=Stamped.stamp(0)
-        ),
-        mode=AmcsModeStatus(mode=Stamped.stamp(AmcsMode.EXTERNAL)),
+    mode=AmcsModeStatus(mode=Stamped.stamp(AmcsMode.EXTERNAL)),
+)
+
+PCM_SIMULATION_INPUTS = PcmSimulationInputs(
+    pcm_thrusters_supply=Boundary(
+        temperature=Stamped.stamp(70), flow=Stamped.stamp(40)
     ),
-    "consumers": ConsumersSimulationInputs(
-        consumers_dhw_supply=Boundary(
-            temperature=Stamped.stamp(30.0),
-            flow=Stamped.stamp(10.0),
-        ),
-        consumers_adsorption_supply=Boundary(
-            temperature=Stamped.stamp(30.0),
-            flow=Stamped.stamp(10.0),
-        ),
-        consumers_pcm_supply=Boundary(
-            temperature=Stamped.stamp(60.0), flow=Stamped.stamp(10.0)
-        ),
-        mode=AmcsModeStatus(mode=Stamped.stamp(AmcsMode.EXTERNAL)),
+    pcm_pvt_supply=Boundary(temperature=Stamped.stamp(70), flow=Stamped.stamp(50)),
+    pcm_consumers_supply=TemperatureBoundary(temperature=Stamped.stamp(30)),
+    pcm_freshwater_supply=Boundary(
+        temperature=Stamped.stamp(40), flow=Stamped.stamp(0)
     ),
-    "adsorption": AdsorptionSimulationInputs(
-        adsorption_cooling_supply=TemperatureBoundary(temperature=Stamped.stamp(20.0)),
-        adsorption_seawater_supply=Boundary(
-            temperature=Stamped.stamp(SEAWATER_TEMPERATURE), flow=Stamped.stamp(64.0)
-        ),
-        adsorption_available_cold_temperature=TemperatureBoundary(
-            temperature=Stamped.stamp(20.0)
-        ),
-        adsorption_available_hot_temperature=TemperatureBoundary(
-            temperature=Stamped.stamp(65.0)
-        ),
-        adsorption_available_seawater_temperature=TemperatureBoundary(
-            temperature=Stamped.stamp(SEAWATER_TEMPERATURE)
-        ),
-        adsorption_chiller=AdsorptionChiller(free_cooling=Stamped.stamp(False)),
-        adsorption_consumers_supply=Boundary(
-            temperature=Stamped.stamp(60.0), flow=Stamped.stamp(42.0)
-        ),
-        adsorption_dhw_supply=Boundary(
-            temperature=Stamped.stamp(40.0), flow=Stamped.stamp(45.0)
-        ),
-        mode=AmcsModeStatus(mode=Stamped.stamp(AmcsMode.EXTERNAL)),
+    mode=AmcsModeStatus(mode=Stamped.stamp(AmcsMode.EXTERNAL)),
+)
+
+CONSUMERS_SIMULATION_INPUTS = ConsumersSimulationInputs(
+    consumers_dhw_supply=Boundary(
+        temperature=Stamped.stamp(30.0),
+        flow=Stamped.stamp(10.0),
     ),
-    "high_temperature": HighTemperatureSimulationInputs(
-        thrusters_thruster_aft=Thruster(heat_flow=Stamped.stamp(9000.0)),
-        thrusters_thruster_fwd=Thruster(heat_flow=Stamped.stamp(0.0)),
-        thrusters_seawater_supply=Boundary(
-            temperature=Stamped.stamp(SEAWATER_TEMPERATURE),
-            flow=Stamped.stamp(64.0),
-        ),
-        thrusters_pcs=Pcs(mode=Stamped.stamp(PcsMode.PROPULSION)),
-        pvt_main_fwd=HeatSource(heat_flow=Stamped.stamp(0)),
-        pvt_main_aft=HeatSource(heat_flow=Stamped.stamp(0)),
-        pvt_owners=HeatSource(heat_flow=Stamped.stamp(0)),
-        pvt_seawater_supply=Boundary(
-            temperature=Stamped.stamp(SEAWATER_TEMPERATURE), flow=Stamped.stamp(50)
-        ),
-        pcm_freshwater_supply=Boundary(
-            temperature=Stamped.stamp(40.0),
-            flow=Stamped.stamp(0.0),
-        ),
-        consumers_adsorption_supply=Boundary(
-            temperature=Stamped.stamp(30.0),
-            flow=Stamped.stamp(0.0),
-        ),
-        consumers_dhw_supply=Boundary(
-            temperature=Stamped.stamp(30.0),
-            flow=Stamped.stamp(0.0),
-        ),
-        mode=AmcsModeStatus(mode=Stamped.stamp(AmcsMode.EXTERNAL)),
+    consumers_adsorption_supply=Boundary(
+        temperature=Stamped.stamp(30.0),
+        flow=Stamped.stamp(10.0),
     ),
-    "dhw": DhwSimulationInputs(
-        dhw_drives_supply=Boundary(
-            temperature=Stamped.stamp(50),
-            flow=Stamped.stamp(35),
-        ),
-        dhw_dc_supply=Boundary(
-            temperature=Stamped.stamp(60),
-            flow=Stamped.stamp(60),
-        ),
-        dhw_adsorption_supply=Boundary(
-            temperature=Stamped.stamp(40),
-            flow=Stamped.stamp(45),
-        ),
-        dhw_consumers_supply=Boundary(
-            temperature=Stamped.stamp(60),
-            flow=Stamped.stamp(60),
-        ),
-        dhw_freshwater_supply=OverpressureTemperatureBoundary(
-            temperature=Stamped.stamp(20),
-            overpressure=Stamped.stamp(0.1),
-        ),
-        dhw_hvac_exchanger=HvacExchanger(
-            heat_flow=Stamped.stamp(300), maximum_temperature=Stamped.stamp(36)
-        ),
-        dhw_seawater_supply=TemperatureBoundary(
-            temperature=Stamped.stamp(SEAWATER_TEMPERATURE)
-        ),
-        dhw_hotwater_demand=FlowBoundary(flow=Stamped.stamp(30)),
-        mode=AmcsModeStatus(mode=Stamped.stamp(AmcsMode.EXTERNAL)),
+    consumers_pcm_supply=Boundary(
+        temperature=Stamped.stamp(60.0), flow=Stamped.stamp(10.0)
     ),
-    "drives": DrivesSimulationInputs(
-        drives_oil_cooler_aft=HeatSource(heat_flow=Stamped.stamp(0)),
-        drives_oil_cooler_fwd=HeatSource(heat_flow=Stamped.stamp(0)),
-        drives_propdrive_aft1=PropulsionDrive(heat_flow=Stamped.stamp(2800)),
-        drives_propdrive_aft2=PropulsionDrive(heat_flow=Stamped.stamp(2800)),
-        drives_propdrive_fwd1=PropulsionDrive(heat_flow=Stamped.stamp(1250)),
-        drives_propdrive_fwd2=PropulsionDrive(heat_flow=Stamped.stamp(1250)),
-        drives_shorepower=ActiveHeatSource(heat_flow=Stamped.stamp(15000)),
-        drives_seawater_supply=Boundary(
-            temperature=Stamped.stamp(SEAWATER_TEMPERATURE), flow=Stamped.stamp(64)
-        ),
-        drives_dhw_supply=Boundary(
-            temperature=Stamped.stamp(50),
-            flow=Stamped.stamp(35),  # TODO: Validate if initials are correct
-        ),
-        mode=AmcsModeStatus(mode=Stamped.stamp(AmcsMode.EXTERNAL)),
+    mode=AmcsModeStatus(mode=Stamped.stamp(AmcsMode.EXTERNAL)),
+)
+
+ADSORPTION_SIMULATION_INPUTS = AdsorptionSimulationInputs(
+    adsorption_cooling_supply=TemperatureBoundary(temperature=Stamped.stamp(20.0)),
+    adsorption_seawater_supply=Boundary(
+        temperature=Stamped.stamp(SEAWATER_TEMPERATURE), flow=Stamped.stamp(64.0)
     ),
-    "dc": DcSimulationInputs(
-        dc_brightloop_fwd1=ActiveHeatSource(heat_flow=Stamped.stamp(0)),
-        dc_brightloop_fwd2=ActiveHeatSource(heat_flow=Stamped.stamp(0)),
-        dc_brightloop_aft1=ActiveHeatSource(heat_flow=Stamped.stamp(0)),
-        dc_brightloop_aft2=ActiveHeatSource(heat_flow=Stamped.stamp(0)),
-        dc_brightloop_aft3=ActiveHeatSource(heat_flow=Stamped.stamp(0)),
-        dc_brightloop_aft4=ActiveHeatSource(heat_flow=Stamped.stamp(0)),
-        dc_ugrid1=Ugrid(heat_flow=Stamped.stamp(2000)),
-        dc_ugrid2=Ugrid(heat_flow=Stamped.stamp(2000)),
-        dc_seawater_supply=Boundary(
-            temperature=Stamped.stamp(SEAWATER_TEMPERATURE), flow=Stamped.stamp(64)
-        ),
-        dc_dhw_supply=Boundary(
-            temperature=Stamped.stamp(60),
-            flow=Stamped.stamp(60),  # TODO: Validate if initials are correct
-        ),
-        mode=AmcsModeStatus(mode=Stamped.stamp(AmcsMode.EXTERNAL)),
+    adsorption_available_cold_temperature=TemperatureBoundary(
+        temperature=Stamped.stamp(20.0)
     ),
-    "thrs": ThrsSimulationInputs(
-        thrusters_thruster_aft=Thruster(heat_flow=Stamped.stamp(9000)),
-        thrusters_thruster_fwd=Thruster(heat_flow=Stamped.stamp(4300)),
-        thrusters_seawater_supply=Boundary(
-            temperature=Stamped.stamp(SEAWATER_TEMPERATURE), flow=Stamped.stamp(64)
-        ),
-        thrusters_pcs=Pcs(mode=Stamped.stamp(PcsMode.PROPULSION)),
-        pvt_main_fwd=HeatSource(heat_flow=Stamped.stamp(16000)),
-        pvt_main_aft=HeatSource(heat_flow=Stamped.stamp(16000)),
-        pvt_owners=HeatSource(heat_flow=Stamped.stamp(8000)),
-        pvt_seawater_supply=Boundary(
-            temperature=Stamped.stamp(SEAWATER_TEMPERATURE), flow=Stamped.stamp(64)
-        ),
-        pcm_freshwater_supply=Boundary(
-            temperature=Stamped.stamp(40), flow=Stamped.stamp(0)
-        ),
-        adsorption_cooling_supply=TemperatureBoundary(temperature=Stamped.stamp(20.0)),
-        adsorption_seawater_supply=Boundary(
-            temperature=Stamped.stamp(SEAWATER_TEMPERATURE), flow=Stamped.stamp(64.0)
-        ),
-        adsorption_available_hot_temperature=TemperatureBoundary(
-            temperature=Stamped.stamp(65.0)
-        ),
-        adsorption_available_cold_temperature=TemperatureBoundary(
-            temperature=Stamped.stamp(20.0)
-        ),
-        adsorption_available_seawater_temperature=TemperatureBoundary(
-            temperature=Stamped.stamp(SEAWATER_TEMPERATURE)
-        ),
-        adsorption_chiller=AdsorptionChiller(free_cooling=Stamped.stamp(False)),
-        dhw_freshwater_supply=OverpressureTemperatureBoundary(
-            temperature=Stamped.stamp(20), overpressure=Stamped.stamp(0.1)
-        ),
-        dhw_hvac_exchanger=HvacExchanger(
-            heat_flow=Stamped.stamp(300), maximum_temperature=Stamped.stamp(35)
-        ),
-        dhw_seawater_supply=TemperatureBoundary(
-            temperature=Stamped.stamp(SEAWATER_TEMPERATURE)
-        ),
-        dhw_hotwater_demand=FlowBoundary(flow=Stamped.stamp(20)),
-        dc_brightloop_fwd1=ActiveHeatSource(heat_flow=Stamped.stamp(0)),
-        dc_brightloop_fwd2=ActiveHeatSource(heat_flow=Stamped.stamp(0)),
-        dc_brightloop_aft1=ActiveHeatSource(heat_flow=Stamped.stamp(0)),
-        dc_brightloop_aft2=ActiveHeatSource(heat_flow=Stamped.stamp(0)),
-        dc_brightloop_aft3=ActiveHeatSource(heat_flow=Stamped.stamp(0)),
-        dc_brightloop_aft4=ActiveHeatSource(heat_flow=Stamped.stamp(0)),
-        dc_ugrid1=Ugrid(heat_flow=Stamped.stamp(2000)),
-        dc_ugrid2=Ugrid(heat_flow=Stamped.stamp(2000)),
-        dc_seawater_supply=Boundary(
-            temperature=Stamped.stamp(SEAWATER_TEMPERATURE), flow=Stamped.stamp(64)
-        ),
-        drives_oil_cooler_aft=HeatSource(heat_flow=Stamped.stamp(0)),
-        drives_oil_cooler_fwd=HeatSource(heat_flow=Stamped.stamp(0)),
-        drives_propdrive_aft1=PropulsionDrive(heat_flow=Stamped.stamp(2800)),
-        drives_propdrive_aft2=PropulsionDrive(heat_flow=Stamped.stamp(2800)),
-        drives_propdrive_fwd1=PropulsionDrive(heat_flow=Stamped.stamp(1250)),
-        drives_propdrive_fwd2=PropulsionDrive(heat_flow=Stamped.stamp(1250)),
-        drives_shorepower=ActiveHeatSource(heat_flow=Stamped.stamp(15000)),
-        drives_seawater_supply=Boundary(
-            temperature=Stamped.stamp(SEAWATER_TEMPERATURE), flow=Stamped.stamp(64)
-        ),
-        mode=AmcsModeStatus(mode=Stamped.stamp(AmcsMode.EXTERNAL)),
+    adsorption_available_hot_temperature=TemperatureBoundary(
+        temperature=Stamped.stamp(65.0)
     ),
-}
+    adsorption_available_seawater_temperature=TemperatureBoundary(
+        temperature=Stamped.stamp(SEAWATER_TEMPERATURE)
+    ),
+    adsorption_chiller=AdsorptionChiller(free_cooling=Stamped.stamp(False)),
+    adsorption_consumers_supply=Boundary(
+        temperature=Stamped.stamp(60.0), flow=Stamped.stamp(42.0)
+    ),
+    adsorption_dhw_supply=Boundary(
+        temperature=Stamped.stamp(40.0), flow=Stamped.stamp(45.0)
+    ),
+    mode=AmcsModeStatus(mode=Stamped.stamp(AmcsMode.EXTERNAL)),
+)
+
+HIGH_TEMPERATURE_SIMULATION_INPUTS = HighTemperatureSimulationInputs(
+    thrusters_thruster_aft=Thruster(heat_flow=Stamped.stamp(9000.0)),
+    thrusters_thruster_fwd=Thruster(heat_flow=Stamped.stamp(0.0)),
+    thrusters_seawater_supply=Boundary(
+        temperature=Stamped.stamp(SEAWATER_TEMPERATURE),
+        flow=Stamped.stamp(64.0),
+    ),
+    thrusters_pcs=Pcs(mode=Stamped.stamp(PcsMode.PROPULSION)),
+    pvt_main_fwd=HeatSource(heat_flow=Stamped.stamp(0)),
+    pvt_main_aft=HeatSource(heat_flow=Stamped.stamp(0)),
+    pvt_owners=HeatSource(heat_flow=Stamped.stamp(0)),
+    pvt_seawater_supply=Boundary(
+        temperature=Stamped.stamp(SEAWATER_TEMPERATURE), flow=Stamped.stamp(50)
+    ),
+    pcm_freshwater_supply=Boundary(
+        temperature=Stamped.stamp(40.0),
+        flow=Stamped.stamp(0.0),
+    ),
+    consumers_adsorption_supply=Boundary(
+        temperature=Stamped.stamp(30.0),
+        flow=Stamped.stamp(0.0),
+    ),
+    consumers_dhw_supply=Boundary(
+        temperature=Stamped.stamp(30.0),
+        flow=Stamped.stamp(0.0),
+    ),
+    mode=AmcsModeStatus(mode=Stamped.stamp(AmcsMode.EXTERNAL)),
+)
+
+DHW_SIMULATION_INPUTS = DhwSimulationInputs(
+    dhw_drives_supply=Boundary(
+        temperature=Stamped.stamp(50),
+        flow=Stamped.stamp(35),
+    ),
+    dhw_dc_supply=Boundary(
+        temperature=Stamped.stamp(60),
+        flow=Stamped.stamp(60),
+    ),
+    dhw_adsorption_supply=Boundary(
+        temperature=Stamped.stamp(40),
+        flow=Stamped.stamp(45),
+    ),
+    dhw_consumers_supply=Boundary(
+        temperature=Stamped.stamp(60),
+        flow=Stamped.stamp(60),
+    ),
+    dhw_freshwater_supply=OverpressureTemperatureBoundary(
+        temperature=Stamped.stamp(20),
+        overpressure=Stamped.stamp(0.1),
+    ),
+    dhw_hvac_exchanger=HvacExchanger(
+        heat_flow=Stamped.stamp(300), maximum_temperature=Stamped.stamp(36)
+    ),
+    dhw_seawater_supply=TemperatureBoundary(
+        temperature=Stamped.stamp(SEAWATER_TEMPERATURE)
+    ),
+    dhw_hotwater_demand=FlowBoundary(flow=Stamped.stamp(30)),
+    mode=AmcsModeStatus(mode=Stamped.stamp(AmcsMode.EXTERNAL)),
+)
+
+DRIVES_SIMULATION_INPUTS = DrivesSimulationInputs(
+    drives_oil_cooler_aft=HeatSource(heat_flow=Stamped.stamp(0)),
+    drives_oil_cooler_fwd=HeatSource(heat_flow=Stamped.stamp(0)),
+    drives_propdrive_aft1=PropulsionDrive(heat_flow=Stamped.stamp(2800)),
+    drives_propdrive_aft2=PropulsionDrive(heat_flow=Stamped.stamp(2800)),
+    drives_propdrive_fwd1=PropulsionDrive(heat_flow=Stamped.stamp(1250)),
+    drives_propdrive_fwd2=PropulsionDrive(heat_flow=Stamped.stamp(1250)),
+    drives_shorepower=ActiveHeatSource(heat_flow=Stamped.stamp(15000)),
+    drives_seawater_supply=Boundary(
+        temperature=Stamped.stamp(SEAWATER_TEMPERATURE), flow=Stamped.stamp(64)
+    ),
+    drives_dhw_supply=Boundary(
+        temperature=Stamped.stamp(50),
+        flow=Stamped.stamp(35),  # TODO: Validate if initials are correct
+    ),
+    mode=AmcsModeStatus(mode=Stamped.stamp(AmcsMode.EXTERNAL)),
+)
+
+DC_SIMULATION_INPUTS = DcSimulationInputs(
+    dc_brightloop_fwd1=ActiveHeatSource(heat_flow=Stamped.stamp(0)),
+    dc_brightloop_fwd2=ActiveHeatSource(heat_flow=Stamped.stamp(0)),
+    dc_brightloop_aft1=ActiveHeatSource(heat_flow=Stamped.stamp(0)),
+    dc_brightloop_aft2=ActiveHeatSource(heat_flow=Stamped.stamp(0)),
+    dc_brightloop_aft3=ActiveHeatSource(heat_flow=Stamped.stamp(0)),
+    dc_brightloop_aft4=ActiveHeatSource(heat_flow=Stamped.stamp(0)),
+    dc_ugrid1=Ugrid(heat_flow=Stamped.stamp(2000)),
+    dc_ugrid2=Ugrid(heat_flow=Stamped.stamp(2000)),
+    dc_seawater_supply=Boundary(
+        temperature=Stamped.stamp(SEAWATER_TEMPERATURE), flow=Stamped.stamp(64)
+    ),
+    dc_dhw_supply=Boundary(
+        temperature=Stamped.stamp(60),
+        flow=Stamped.stamp(60),  # TODO: Validate if initials are correct
+    ),
+    mode=AmcsModeStatus(mode=Stamped.stamp(AmcsMode.EXTERNAL)),
+)
+
+THRS_SIMULATION_INPUTS = ThrsSimulationInputs(
+    thrusters_thruster_aft=Thruster(heat_flow=Stamped.stamp(9000)),
+    thrusters_thruster_fwd=Thruster(heat_flow=Stamped.stamp(4300)),
+    thrusters_seawater_supply=Boundary(
+        temperature=Stamped.stamp(SEAWATER_TEMPERATURE), flow=Stamped.stamp(64)
+    ),
+    thrusters_pcs=Pcs(mode=Stamped.stamp(PcsMode.PROPULSION)),
+    pvt_main_fwd=HeatSource(heat_flow=Stamped.stamp(16000)),
+    pvt_main_aft=HeatSource(heat_flow=Stamped.stamp(16000)),
+    pvt_owners=HeatSource(heat_flow=Stamped.stamp(8000)),
+    pvt_seawater_supply=Boundary(
+        temperature=Stamped.stamp(SEAWATER_TEMPERATURE), flow=Stamped.stamp(64)
+    ),
+    pcm_freshwater_supply=Boundary(
+        temperature=Stamped.stamp(40), flow=Stamped.stamp(0)
+    ),
+    adsorption_cooling_supply=TemperatureBoundary(temperature=Stamped.stamp(20.0)),
+    adsorption_seawater_supply=Boundary(
+        temperature=Stamped.stamp(SEAWATER_TEMPERATURE), flow=Stamped.stamp(64.0)
+    ),
+    adsorption_available_hot_temperature=TemperatureBoundary(
+        temperature=Stamped.stamp(65.0)
+    ),
+    adsorption_available_cold_temperature=TemperatureBoundary(
+        temperature=Stamped.stamp(20.0)
+    ),
+    adsorption_available_seawater_temperature=TemperatureBoundary(
+        temperature=Stamped.stamp(SEAWATER_TEMPERATURE)
+    ),
+    adsorption_chiller=AdsorptionChiller(free_cooling=Stamped.stamp(False)),
+    dhw_freshwater_supply=OverpressureTemperatureBoundary(
+        temperature=Stamped.stamp(20), overpressure=Stamped.stamp(0.1)
+    ),
+    dhw_hvac_exchanger=HvacExchanger(
+        heat_flow=Stamped.stamp(300), maximum_temperature=Stamped.stamp(35)
+    ),
+    dhw_seawater_supply=TemperatureBoundary(
+        temperature=Stamped.stamp(SEAWATER_TEMPERATURE)
+    ),
+    dhw_hotwater_demand=FlowBoundary(flow=Stamped.stamp(20)),
+    dc_brightloop_fwd1=ActiveHeatSource(heat_flow=Stamped.stamp(0)),
+    dc_brightloop_fwd2=ActiveHeatSource(heat_flow=Stamped.stamp(0)),
+    dc_brightloop_aft1=ActiveHeatSource(heat_flow=Stamped.stamp(0)),
+    dc_brightloop_aft2=ActiveHeatSource(heat_flow=Stamped.stamp(0)),
+    dc_brightloop_aft3=ActiveHeatSource(heat_flow=Stamped.stamp(0)),
+    dc_brightloop_aft4=ActiveHeatSource(heat_flow=Stamped.stamp(0)),
+    dc_ugrid1=Ugrid(heat_flow=Stamped.stamp(2000)),
+    dc_ugrid2=Ugrid(heat_flow=Stamped.stamp(2000)),
+    dc_seawater_supply=Boundary(
+        temperature=Stamped.stamp(SEAWATER_TEMPERATURE), flow=Stamped.stamp(64)
+    ),
+    drives_oil_cooler_aft=HeatSource(heat_flow=Stamped.stamp(0)),
+    drives_oil_cooler_fwd=HeatSource(heat_flow=Stamped.stamp(0)),
+    drives_propdrive_aft1=PropulsionDrive(heat_flow=Stamped.stamp(2800)),
+    drives_propdrive_aft2=PropulsionDrive(heat_flow=Stamped.stamp(2800)),
+    drives_propdrive_fwd1=PropulsionDrive(heat_flow=Stamped.stamp(1250)),
+    drives_propdrive_fwd2=PropulsionDrive(heat_flow=Stamped.stamp(1250)),
+    drives_shorepower=ActiveHeatSource(heat_flow=Stamped.stamp(15000)),
+    drives_seawater_supply=Boundary(
+        temperature=Stamped.stamp(SEAWATER_TEMPERATURE), flow=Stamped.stamp(64)
+    ),
+    mode=AmcsModeStatus(mode=Stamped.stamp(AmcsMode.EXTERNAL)),
+)
 
 
 type ModeName = Literal[
@@ -317,7 +324,7 @@ type ModeName = Literal[
 @dataclass
 class Mode:
     name: ModeName
-    control_modules: dict[str, ModuleDescription]
+    control_modules: dict[str, ModuleDescription[Any, Any, Any, Any, Any]]
     simulation_description: SimulationDescription | None
 
 
@@ -331,8 +338,8 @@ MODES: list[Mode] = [
         control_modules={"thrusters": THRUSTERS_MODULE_DESCRIPTION},
         simulation_description=SimulationDescription(
             ThrustersSimulationOutputs,
-            Fmu(thrusters_path),
-            SIMULATION_INPUTS["thrusters"],
+            lambda: Fmu(thrusters_path),
+            THRUSTERS_SIMULATION_INPUTS,
         ),
     ),
     Mode(
@@ -340,8 +347,8 @@ MODES: list[Mode] = [
         control_modules={"pvt": PVT_MODULE_DESCRIPTION},
         simulation_description=SimulationDescription(
             PvtSimulationOutputs,
-            Fmu(pvt_path),
-            SIMULATION_INPUTS["pvt"],
+            lambda: Fmu(pvt_path),
+            PVT_SIMULATION_INPUTS,
         ),
     ),
     Mode(
@@ -349,8 +356,8 @@ MODES: list[Mode] = [
         control_modules={"pcm": PCM_MODULE_DESCRIPTION},
         simulation_description=SimulationDescription(
             PcmSimulationOutputs,
-            Fmu(pcm_path),
-            SIMULATION_INPUTS["pcm"],
+            lambda: Fmu(pcm_path),
+            PCM_SIMULATION_INPUTS,
         ),
     ),
     Mode(
@@ -358,8 +365,8 @@ MODES: list[Mode] = [
         control_modules={"consumers": CONSUMERS_MODULE_DESCRIPTION},
         simulation_description=SimulationDescription(
             ConsumersSimulationOutputs,
-            Fmu(consumers_path),
-            SIMULATION_INPUTS["consumers"],
+            lambda: Fmu(consumers_path),
+            CONSUMERS_SIMULATION_INPUTS,
         ),
     ),
     Mode(
@@ -367,8 +374,8 @@ MODES: list[Mode] = [
         control_modules={"adsorption": ADSORPTION_MODULE_DESCRIPTION},
         simulation_description=SimulationDescription(
             AdsorptionSimulationOutputs,
-            Fmu(adsorption_path),
-            SIMULATION_INPUTS["adsorption"],
+            lambda: Fmu(adsorption_path),
+            ADSORPTION_SIMULATION_INPUTS,
         ),
     ),
     Mode(
@@ -376,8 +383,8 @@ MODES: list[Mode] = [
         control_modules={"drives": DRIVES_MODULE_DESCRIPTION},
         simulation_description=SimulationDescription(
             DrivesSimulationOutputs,
-            Fmu(drives_path),
-            SIMULATION_INPUTS["drives"],
+            lambda: Fmu(drives_path),
+            DRIVES_SIMULATION_INPUTS,
         ),
     ),
     Mode(
@@ -385,8 +392,8 @@ MODES: list[Mode] = [
         control_modules={"dc": DC_MODULE_DESCRIPTION},
         simulation_description=SimulationDescription(
             DcSimulationOutputs,
-            Fmu(dc_path),
-            SIMULATION_INPUTS["dc"],
+            lambda: Fmu(dc_path),
+            DC_SIMULATION_INPUTS,
         ),
     ),
     Mode(
@@ -394,8 +401,8 @@ MODES: list[Mode] = [
         control_modules={"dhw": DHW_MODULE_DESCRIPTION},
         simulation_description=SimulationDescription(
             DhwSimulationOutputs,
-            Fmu(dhw_path),
-            SIMULATION_INPUTS["dhw"],
+            lambda: Fmu(dhw_path),
+            DHW_SIMULATION_INPUTS,
         ),
     ),
     Mode(
@@ -408,8 +415,8 @@ MODES: list[Mode] = [
         },
         simulation_description=SimulationDescription(
             HighTemperatureSimulationOutputs,
-            Fmu(high_temperature_path),
-            SIMULATION_INPUTS["high_temperature"],
+            lambda: Fmu(high_temperature_path),
+            HIGH_TEMPERATURE_SIMULATION_INPUTS,
         ),
     ),
     Mode(
@@ -426,8 +433,8 @@ MODES: list[Mode] = [
         },
         simulation_description=SimulationDescription(
             ThrsSimulationOutputs,
-            thrs_cosimulation,
-            SIMULATION_INPUTS["thrs"],
+            lambda: thrs_cosimulation,
+            THRS_SIMULATION_INPUTS,
         ),
     ),
 ]

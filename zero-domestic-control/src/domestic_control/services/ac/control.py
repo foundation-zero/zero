@@ -1,8 +1,9 @@
 import asyncio
 import logging
 from asyncio import TaskGroup, sleep
+from collections.abc import Callable, Coroutine, Generator
 from functools import partial
-from typing import Callable, Coroutine, Generator, assert_never
+from typing import assert_never
 
 from domestic_control.messages import (
     AirConditioning,
@@ -35,7 +36,7 @@ logger = logging.getLogger(__name__)
 
 
 class AcControl:
-    """This class is responsible for balancing the control messages between the control system and the termodinamica system
+    """This class is responsible for balancing the control messages between the control system and the termodinamica system.
 
     Managing Termodinamica comms means looping through the rooms and their properties and checking if the values have changed.
     This is done in a single process to prevent overloading the system with too many requests.
@@ -50,20 +51,20 @@ class AcControl:
         termodinamica: AcInterface,
         thrs: Thrs,
         data_collection: Sink,
-    ):
+    ) -> None:
         self._receiver = receiver
         self._control_messages: asyncio.Queue[
             RoomTemperatureSetpoint | RoomHumiditySetpoint | AcUpdate
         ] = asyncio.Queue()
         self._rooms = {
-            id: AirConditioning(
-                id=id,
+            room_id: AirConditioning(
+                id=room_id,
                 actual_temperature=None,
                 temperature_setpoint=None,
                 actual_humidity=None,
                 humidity_setpoint=None,
             )
-            for id in ROOM_INDICES.keys()
+            for room_id in ROOM_INDICES
         }
         self._data_collection = data_collection
         self._termodinamica = termodinamica
@@ -71,12 +72,16 @@ class AcControl:
         self._write_ops: asyncio.Queue[CommOp] = asyncio.Queue()
 
     def read_ops(self) -> Generator[Callable[[], tuple[str, AcProperty]]]:
-        def _read_data(op, id, prop):
-            result = op(id)
-            return id, prop(result)
+        def _read_data(
+            op: Callable[[str], float],
+            room_id: str,
+            prop: Callable[[float], AcProperty],
+        ) -> tuple[str, AcProperty]:
+            result = op(room_id)
+            return room_id, prop(result)
 
         while True:
-            for op, property in [
+            for op, prop in [
                 (
                     self._termodinamica.read_room_temperature_setpoint,
                     TemperatureSetpoint,
@@ -88,46 +93,42 @@ class AcControl:
                 ),
                 (self._termodinamica.read_room_humidity, ActualHumidity),
             ]:
-                for room_id in ROOM_INDICES.keys():
-                    yield partial(_read_data, op, room_id, property)
+                for room_id in ROOM_INDICES:
+                    yield partial(_read_data, op, room_id, prop)
 
-    async def _receive_control_messages(self):
+    async def _receive_control_messages(self) -> None:
         async for message in self._receiver.messages:
             if not isinstance(message, RoomCo2Setpoint):
                 await self._control_messages.put(message)
 
-    async def _termodinamica_comms(self):
+    async def _termodinamica_comms(self) -> None:
         reads = self.read_ops()
 
-        async def _step():
+        async def _step() -> None:
             if not self._write_ops.empty():
                 write = await self._write_ops.get()
                 write()
             else:
                 read = next(reads)
-                room_id, property = read()
-                old_value = property.get(self._rooms[room_id])
-                if old_value != property.value:
-                    logging.debug(
-                        f"Update for {room_id} {property}. Old value: {old_value}"
-                    )
-                    await self._control_messages.put(
-                        AcUpdate(room=room_id, value=property)
-                    )
-                    property.set(self._rooms[room_id])
+                room_id, prop = read()
+                old_value = prop.get(self._rooms[room_id])
+                if old_value != prop.value:
+                    logger.debug(f"Update for {room_id} {prop}. Old value: {old_value}")
+                    await self._control_messages.put(AcUpdate(room=room_id, value=prop))
+                    prop.set(self._rooms[room_id])
 
         while True:
             async with TaskGroup() as tg:
                 tg.create_task(_step())
                 tg.create_task(sleep(AC_CONTROL_BUS_INTERVAL))
 
-    async def _control_systems(self):
+    async def _control_systems(self) -> None:
         while True:
             message = await self._control_messages.get()
             if isinstance(message, RoomTemperatureSetpoint):
                 self._rooms[message.id].temperature_setpoint = message.temperature
                 # storing message to ensure type in lambda
-                logging.info(
+                logger.info(
                     f"Temperature setpoint changed: {message.id}: {message.temperature}"
                 )
                 msg_temp: RoomTemperatureSetpoint = message
@@ -145,7 +146,7 @@ class AcControl:
             elif isinstance(message, RoomHumiditySetpoint):
                 self._rooms[message.id].humidity_setpoint = message.humidity
                 msg_hum: RoomHumiditySetpoint = message
-                logging.info(
+                logger.info(
                     f"Humidity setpoint changed: {message.id}: {message.humidity}"
                 )
                 await self._write_ops.put(
@@ -160,7 +161,7 @@ class AcControl:
                 )
                 await self._data_collection.send(self._rooms[message.id])
             elif isinstance(message, AcUpdate):
-                logging.info(f"Ac update received: {message.room}: {message.value}")
+                logger.info(f"Ac update received: {message.room}: {message.value}")
                 if isinstance(message.value, TemperatureSetpoint):
                     await self._thrs.set_room_temperature_setpoint(
                         message.room, message.value.value
@@ -181,7 +182,7 @@ class AcControl:
         """
         await self._receiver.listen()
 
-        async def _run():
+        async def _run() -> None:
             async with TaskGroup() as tg:
                 tg.create_task(self._receive_control_messages())
                 tg.create_task(self._termodinamica_comms())

@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { SensorValue } from "@/modules/thrapp/mimics/providers";
 import {
   SailSelector,
   SailSelectorGroup,
@@ -7,7 +8,6 @@ import {
   SailSelectorPosition,
 } from "@common/components/sail-selector";
 import { tScoped } from "@common/lib/utils";
-import { SensorValue } from "@/modules/thrapp/mimics/providers";
 import { ConningCardSection, ConningCardSectionTitle } from "../conning-card";
 import { SAIL_SET_SOURCES } from "./sailing.consts";
 import { isValue, useSailSetGroups } from "./sailing.utils";

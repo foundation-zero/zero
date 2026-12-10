@@ -1,168 +1,175 @@
-/* Mermaid themeCSS: scoped to the diagram's SVG and shipped inside it. Colours are
-   zero-ui's CSS variables, so the diagram follows the front-end's light and dark theme;
-   the front-end also outlines each state in its mode's colour. Where nothing defines
-   them, in the preview, the PDF or the SVG opened as a file, the fallbacks draw it in
-   black and white. */
+/* The state cards' styling, scoped to the diagram's SVG and shipped inside it.
+   Colours are zero-ui's CSS variables, so the diagram follows the front-end's light
+   and dark theme; the front-end also colours each badge and outlines each card in
+   its mode's colour. Where nothing defines them, in the preview, the PDF or the SVG
+   opened as a file, the fallbacks draw it in black and white. */
 
-.node rect {
-  fill: var(--background, white);
-  stroke: var(--border, #888);
-  rx: 12px;
-  ry: 12px;
-}
-
-.node .nodeLabel,
-.node .nodeLabel p {
-  text-align: left;
-  font-size: 0.75rem;
-  line-height: 1.4;
+#manual-diagram {
+  display: block;
+  overflow: visible;
+  font-family: "Manual Diagram Inter", "Inter", sans-serif;
+  font-size: 16px;
+  font-weight: 400;
+  line-height: 1.5;
+  letter-spacing: normal;
+  text-transform: none;
   color: var(--foreground, black);
+  fill: var(--foreground, black);
 }
 
-.node .label > :first-child .nodeLabel {
-  font-family: "Manual Diagram Urbanist", "Urbanist", sans-serif;
-  font-size: 0.875rem;
-  line-height: 1.4;
+/* The cards were measured when they were drawn: keep the styling of the page they
+   are shown in, such as its rules for code and mode badges, from changing their
+   size. Every element the drawing makes starts from the browser's defaults. */
+#manual-diagram :is(div, span, p, ul, li, hr, code, a) {
+  all: revert;
+  box-sizing: border-box;
+}
+
+#manual-diagram foreignObject {
+  overflow: visible;
+}
+
+#manual-diagram .canvas {
+  position: relative;
+  width: max-content;
+}
+
+#manual-diagram .row {
+  display: flex;
+  align-items: flex-start;
+  gap: 116px;
+}
+
+#manual-diagram .state {
+  display: flex;
+  flex-direction: column;
+  flex-shrink: 0;
+  gap: 10px;
+  width: max-content;
+  max-width: 256px;
+  padding: 14px;
+  border: 2px solid var(--border, #888);
+  border-radius: 14px;
+  background: var(--background, white);
+}
+
+#manual-diagram .badge {
+  display: inline-flex;
+  align-items: center;
+  align-self: flex-start;
+  height: 26px;
+  padding: 0 12px;
+  border-radius: 14px;
+  font-size: 16px;
+  font-weight: 500;
+  line-height: 16px;
+  white-space: nowrap;
+  color: var(--inverse-foreground, white);
+  background: var(--muted-foreground, #444);
+}
+
+#manual-diagram hr {
+  width: 100%;
+  height: 0;
+  margin: 0;
+  border: 0;
+  border-top: 1px solid;
+  color: var(--border-subtle, #ccc);
+}
+
+#manual-diagram .section {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+#manual-diagram .section p {
+  margin: 0;
+  font-size: 14px;
   font-weight: 600;
+  line-height: 14px;
 }
 
-.node .nodeLabel b {
+#manual-diagram .section ul {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+#manual-diagram .section li {
+  font-size: 12px;
+  line-height: 16px;
+  color: var(--muted-foreground, #444);
+}
+
+#manual-diagram .section li::before {
+  content: "• ";
+}
+
+/* Parameter names, which the front-end links to the Controls page. Set in the
+   diagram's own font, as the front-end has no monospace font to measure them in. */
+#manual-diagram code {
+  font: inherit;
+  white-space: normal;
+  color: var(--brand-dull, currentColor);
+  text-decoration: underline;
+  text-decoration-thickness: from-font;
+  text-underline-offset: 2px;
+}
+
+#manual-diagram a {
+  color: inherit;
+  text-decoration: none;
+}
+
+#manual-diagram a:hover code {
+  color: var(--brand, currentColor);
+}
+
+#manual-diagram .label {
+  position: absolute;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 4px 12px;
+  border: 2px solid var(--brand-dull, #888);
+  border-radius: 16px;
   font-size: 10px;
-  font-weight: 600;
-  letter-spacing: 0.06em;
-  color: var(--muted-foreground, #444);
-  text-transform: uppercase;
-}
-
-.transition {
-  stroke: var(--muted-foreground, #444);
-  stroke-width: 1.25px;
-}
-
-marker path,
-#statediagram-barbEnd {
-  fill: var(--muted-foreground, #444);
-  stroke: var(--muted-foreground, #444);
-}
-
-.edgeLabel,
-.edgeLabel p,
-.edgeLabel rect,
-.labelBkg {
-  background-color: var(--background, white);
-  fill: var(--background, white);
-  font-size: 11px;
-  color: var(--muted-foreground, #444);
-}
-
-.state-start,
-circle.state-start {
-  fill: var(--foreground, black);
-  stroke: var(--foreground, black);
-}
-
-.edgeLabel div,
-.node .nodeLabel,
-.node .label div {
-  max-width: none !important;
-  white-space: nowrap !important;
-}
-
-/* Mermaid's base theme paints the rest in fixed light colours; repaint everything a
-   state diagram can draw. manual_render.py fails on any colour this leaves behind. */
-& {
-  fill: var(--foreground, black);
-}
-
-marker,
-.marker,
-[id$="-barbEnd"],
-defs [id$="-barbEnd"],
-[id$="-dependencyStart"],
-[id$="-dependencyEnd"] {
-  fill: var(--muted-foreground, #444);
-  stroke: var(--muted-foreground, #444);
-}
-
-.marker.cross {
-  stroke: var(--muted-foreground, #444);
-}
-
-.divider,
-.statediagram-state .divider,
-g.stateGroup line {
-  stroke: var(--border, #888);
-}
-
-.statediagram-state rect.divider,
-.statediagram-cluster .inner,
-.statediagram-cluster.statediagram-cluster .inner,
-.statediagram-cluster.statediagram-cluster-alt .inner,
-.stateGroup .composit,
-.stateGroup .alt-composit {
-  fill: var(--background, white);
-}
-
-.node circle.state-start,
-.node .fork-join {
-  fill: var(--foreground, black);
-  stroke: var(--foreground, black);
-}
-
-.node circle.state-end {
-  fill: var(--foreground, black);
-  stroke: var(--background, white);
-}
-
-.end-state-inner {
-  fill: var(--foreground, black);
-}
-
-.node polygon,
-.statediagram-cluster rect,
-.statediagram-note rect,
-.state-note,
-.stateLabel .box {
-  fill: var(--background, white);
-  stroke: var(--border, #888);
-}
-
-.cluster-label,
-.nodeLabel,
-.label div .edgeLabel,
-.statediagram-note .nodeLabel {
+  line-height: 14px;
+  text-align: center;
+  white-space: nowrap;
   color: var(--foreground, black);
+  background: var(--background, white);
+  transform: translate(-50%, -50%);
 }
 
-.statediagram .edgeLabel {
-  color: var(--muted-foreground, #444);
+#manual-diagram .edges {
+  position: absolute;
+  inset: 0;
+  overflow: visible;
+  pointer-events: none;
 }
 
-g.stateGroup text,
-g.stateGroup .state-title,
-.state-note text,
-.statediagram-note text,
-.stateLabel text,
-.edgeLabel .label text,
-.statediagramTitleText {
+#manual-diagram .edges path {
+  fill: none;
+  stroke: var(--brand-dull, #888);
+  stroke-width: 1.5px;
+}
+
+#manual-diagram .edges circle.initial {
   fill: var(--foreground, black);
 }
 
-/* End states, forks, joins and notes are paths with fixed fill and stroke attributes. */
-.node .outer-path > path[fill]:not([fill="none"]) {
-  fill: var(--background, white);
+.dark #manual-diagram :is(.state, .label) {
+  background: var(--dull);
 }
 
-.node .outer-path > path[stroke]:not([stroke="none"]) {
-  stroke: var(--foreground, black);
-}
-
-.node g:not([class]) > path[fill]:not([fill="none"]),
-.node g:not([class]) > path[stroke]:not([stroke="none"]) {
-  fill: var(--foreground, black);
-  stroke: var(--foreground, black);
-}
-
-.statediagram-note .outer-path > path[stroke]:not([stroke="none"]) {
-  stroke: var(--border, #888);
+/* On paper a parameter name is not a link, so it is not underlined as one. */
+@media print {
+  #manual-diagram code {
+    text-decoration: none;
+  }
 }

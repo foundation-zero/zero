@@ -1,6 +1,6 @@
 <script setup lang="ts">
-import { tScoped } from "@common/lib/utils";
 import { SensorValue } from "@/modules/thrapp/mimics/providers";
+import { tScoped } from "@common/lib/utils";
 import { ConningCardSection, ConningCardSectionTitle } from "../conning-card";
 import { Segment, Segments } from "../segments";
 import { STATION_IN_COMMAND_SOURCE, STATIONS } from "./sailing.consts";

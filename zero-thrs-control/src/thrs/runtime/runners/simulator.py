@@ -5,13 +5,12 @@ from thrs.runtime.runners.base import Runner
 
 
 class SimulationRunner[
-    C: CombinedValues,
     I: ThrsValues,
     O: ThrsValues,
 ](Runner):
     def __init__(
         self,
-        simulation_module: SimulationUnit[CombinedValues, C, I, O],
+        simulation_module: SimulationUnit[CombinedValues, I, O],
         liveness: Liveness,
     ) -> None:
         self._simulation_module = simulation_module

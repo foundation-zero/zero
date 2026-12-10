@@ -6,18 +6,13 @@ import { HTMLWrapper } from "../components/html-wrapper";
 import { getMimicDataProvider } from "../providers";
 import ConnectingCircuit from "./content/ConnectingCircuitContent.vue";
 
-const props = withDefaults(
-  defineProps<
-    MimicComponentInstanceProps &
-      TooltipComponentContext<MimicComponentType.ConnectingCircuit> & {
-        width?: number | string;
-        height?: number | string;
-
-        inverted?: boolean;
-      }
-  >(),
-  { inverted: false },
-);
+const props = defineProps<
+  MimicComponentInstanceProps &
+    TooltipComponentContext<MimicComponentType.ConnectingCircuit> & {
+      width?: number | string;
+      height?: number | string;
+    }
+>();
 
 const { getComponentState } = getMimicDataProvider();
 
@@ -36,7 +31,6 @@ const state = getComponentState();
           source,
           tooltip,
           custom,
-          inverted,
         }"
         :state="state"
       >

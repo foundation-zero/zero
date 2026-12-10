@@ -3,7 +3,6 @@ from datetime import timedelta
 
 import pytest
 from pydantic import ValidationError
-from pytest import approx
 
 from tests.modules.pcm.conftest import PcmRunner
 from thrs.control.modules.pcm.control import PcmControl
@@ -133,7 +132,9 @@ def _modules_get_flow_until(
     """Checks that a module gets `flow` until it reports `exhausted`, and none after."""
     previous_statuses: list[PcmChargeStatus] = []
 
-    def check(_, __, controller_state: PcmControllerState) -> None:
+    def check(
+        _: PcmSensorValues, __: PcmControlValues, controller_state: PcmControllerState
+    ) -> None:
         if in_mode() and previous_statuses:
             for status, flow_controller in zip(
                 previous_statuses, _flow_controllers(controller_state), strict=True
@@ -165,7 +166,7 @@ def test_idle_when_nothing_requested(runner: PcmRunner):
             flow_controller.enabled.value
             for flow_controller in _flow_controllers(controller_state)
         )
-        assert _module_flows(sensor_values) == approx([0] * 4, abs=0.1)
+        assert _module_flows(sensor_values) == pytest.approx([0] * 4, abs=0.1)
 
     assert runner.mode_transitions(lambda mode: mode.mode) == ["idle"]
 
@@ -178,7 +179,11 @@ def test_charging_until_all_modules_are_full(runner: PcmRunner, control: PcmCont
         lambda: control.mode.is_charging,
     )
 
-    def check_charging(sensor_values, control_values, controller_state) -> None:
+    def check_charging(
+        sensor_values: PcmSensorValues,
+        control_values: PcmControlValues,
+        controller_state: PcmControllerState,
+    ) -> None:
         check_flows(sensor_values, control_values, controller_state)
         if control.mode.is_charging:
             assert not control_values.pcm_pump.on.value
@@ -201,7 +206,7 @@ def test_charging_until_all_modules_are_full(runner: PcmRunner, control: PcmCont
         assert _all_modules(controller_state, PcmChargeStatus.FULL)
     sensor_values, *_ = runner.tick()
 
-    assert _module_flows(sensor_values) == approx([0] * 4, abs=0.1)
+    assert _module_flows(sensor_values) == pytest.approx([0] * 4, abs=0.1)
     assert runner.mode_transitions(lambda mode: mode.mode) == [
         "idle",
         "charging",
@@ -224,8 +229,9 @@ def test_no_charging_below_minimum_charging_temperature(
         assert control.mode.is_idle
     sensor_values, *_ = runner.tick()
 
-    assert sensor_values.pcm_temperature_producers_return.temperature.value == approx(
-        producers_temperature, abs=1
+    assert (
+        sensor_values.pcm_temperature_producers_return.temperature.value
+        == pytest.approx(producers_temperature, abs=1)
     )
 
 
@@ -304,14 +310,16 @@ def test_closed_modules_carry_no_flow_while_charging(
     runner.update_simulation_inputs(_with_freshwater_draw(simulation_inputs))
     _request(control, charging_requested=True)
 
-    def only_module1_active(_, __, controller_state: PcmControllerState) -> bool:
+    def only_module1_active(
+        _: PcmSensorValues, __: PcmControlValues, controller_state: PcmControllerState
+    ) -> bool:
         return control.mode.is_charging and [
             flow_controller.enabled.value
             for flow_controller in _flow_controllers(controller_state)
         ] == [True, False, False, False]
 
     def only_module1_flows(sensor_values: PcmSensorValues, *_) -> bool:
-        return _module_flows(sensor_values) == approx(
+        return _module_flows(sensor_values) == pytest.approx(
             [control.parameters.pcm_charge_flow, 0, 0, 0], abs=0.5
         )
 
@@ -333,7 +341,11 @@ def test_supplying_from_charged_modules(
     _request(control, supplying_requested=True)
     discharge_flow = control.parameters.pcm_discharge_flow
 
-    def check_supplying(_, control_values, controller_state) -> None:
+    def check_supplying(
+        _: PcmSensorValues,
+        control_values: PcmControlValues,
+        controller_state: PcmControllerState,
+    ) -> None:
         if control.mode.is_supplying:
             assert control_values.pcm_pump.on.value
             assert _switch_setpoints(control_values) == [
@@ -347,8 +359,12 @@ def test_supplying_from_charged_modules(
                 for flow_controller in _flow_controllers(controller_state)
             ] == [discharge_flow] * 4
 
-    def all_modules_discharging(sensor_values, _, controller_state) -> bool:
-        return _module_flows(sensor_values) == approx(
+    def all_modules_discharging(
+        sensor_values: PcmSensorValues,
+        _: PcmControlValues,
+        controller_state: PcmControllerState,
+    ) -> bool:
+        return _module_flows(sensor_values) == pytest.approx(
             [discharge_flow] * 4, abs=0.5
         ) and all(
             PcmChargingState(charge_controller.charging_state.value)
@@ -447,7 +463,9 @@ def test_switching_between_charging_and_supplying_waits_in_idle(
         lambda *_: control.mode.is_supplying, within=timedelta(minutes=5)
     )
 
-    assert _switch_positions(sensor_values) == approx(idle_switch_setpoints, abs=0.05)
+    assert _switch_positions(sensor_values) == pytest.approx(
+        idle_switch_setpoints, abs=0.05
+    )
     assert runner.mode_transitions(lambda mode: mode.mode) == [
         "idle",
         "charging",
@@ -465,12 +483,12 @@ def test_module_inlet_follows_the_switches(
     consumers_return = simulation_inputs.pcm_consumers_supply.temperature.value
 
     def inlet_at_consumers_return(sensor_values: PcmSensorValues, *_) -> bool:
-        return sensor_values.pcm_heat_module1.temperature_supply.value == approx(
+        return sensor_values.pcm_heat_module1.temperature_supply.value == pytest.approx(
             consumers_return, abs=0.5
         )
 
     def inlet_at_producers_return(sensor_values: PcmSensorValues, *_) -> bool:
-        return sensor_values.pcm_heat_module1.temperature_supply.value == approx(
+        return sensor_values.pcm_heat_module1.temperature_supply.value == pytest.approx(
             sensor_values.pcm_temperature_producers_return.temperature.value, abs=0.5
         )
 
@@ -484,11 +502,12 @@ def test_module_inlet_follows_the_switches(
 
     simulation_outputs = runner.simulation_outputs
     assert simulation_outputs is not None
-    assert sensor_values.consumers_flow_dhw.flow.value == approx(
+    assert sensor_values.consumers_flow_dhw.flow.value == pytest.approx(
         simulation_outputs.pcm_consumers_return.flow.value
     )
-    assert sensor_values.pcm_temperature_consumers_return.temperature.value == approx(
-        consumers_return
+    assert (
+        sensor_values.pcm_temperature_consumers_return.temperature.value
+        == pytest.approx(consumers_return)
     )
 
     _request(control, supplying_requested=False, charging_requested=True)

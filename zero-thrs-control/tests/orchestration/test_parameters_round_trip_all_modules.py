@@ -11,6 +11,7 @@ assert the restored parameters match what was changed - not the defaults.
 """
 
 from datetime import UTC, datetime
+from typing import Any
 from unittest import mock
 
 import pytest
@@ -26,13 +27,14 @@ from thrs.control.modules.drives.control import DRIVES_MODULE_DESCRIPTION
 from thrs.control.modules.pcm.control import PCM_MODULE_DESCRIPTION
 from thrs.control.modules.pvt.control import PVT_MODULE_DESCRIPTION
 from thrs.control.modules.thrusters.control import THRUSTERS_MODULE_DESCRIPTION
+from thrs.input_output.base import ThrsValues
 from thrs.orchestration.comms import MqttConnector
 from thrs.orchestration.config import Config
 from thrs.orchestration.module import Module, ModuleDescription
 from thrs.persistence.engine import InMemoryPersistentEngine
 from thrs.persistence.manager import PersistManager
 
-ALL_MODULE_DESCRIPTIONS: dict[str, ModuleDescription] = {
+ALL_MODULE_DESCRIPTIONS: dict[str, ModuleDescription[Any, Any, Any, Any, Any]] = {
     "adsorption": ADSORPTION_MODULE_DESCRIPTION,
     "consumers": CONSUMERS_MODULE_DESCRIPTION,
     "dc": DC_MODULE_DESCRIPTION,
@@ -44,10 +46,12 @@ ALL_MODULE_DESCRIPTIONS: dict[str, ModuleDescription] = {
 }
 
 
-def _mutate(value):
-    """Nudge a single scalar value to something different, without knowing the
-    field's semantics up front - validity against the model is checked by the
-    caller, which discards nudges that don't hold up."""
+def _mutate(value: object):
+    """Nudge a single scalar value to something different, without knowing the field's semantics.
+
+    Validity against the model is checked by the caller, which discards nudges
+    that don't hold up.
+    """
     if isinstance(value, bool):
         return not value
     if isinstance(value, int):
@@ -63,9 +67,8 @@ def _mutate(value):
     return value
 
 
-def _changed_from_defaults(parameters_cls):
-    """Build an instance of `parameters_cls` that differs from its hardcoded
-    defaults in at least one field.
+def _changed_from_defaults(parameters_cls: type[ThrsValues]):
+    """Build an instance of `parameters_cls` that differs from its hardcoded defaults in at least one field.
 
     Tries a nudge on every top-level field independently and keeps only the
     ones that still validate against the *whole* model - this safely skips
@@ -97,9 +100,9 @@ def _changed_from_defaults(parameters_cls):
     return parameters_cls.model_validate(values)
 
 
-@pytest.mark.parametrize("name,description", ALL_MODULE_DESCRIPTIONS.items())
+@pytest.mark.parametrize(("name", "description"), ALL_MODULE_DESCRIPTIONS.items())
 async def test_changed_parameter_is_stored_and_restored(
-    settings: Config, name: str, description: ModuleDescription
+    settings: Config, name: str, description: ModuleDescription[Any, Any, Any, Any, Any]
 ):
     defaults = description.parameters_cls()
     changed = _changed_from_defaults(description.parameters_cls)

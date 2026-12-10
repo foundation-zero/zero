@@ -56,7 +56,7 @@ export const getTooltipContext =
       type,
       index: arrayIndexIfMultiple,
       ...defaultContext,
-      ...(context ?? {}),
+      ...context,
     } as TooltipComponentContext<Type>;
   };
 

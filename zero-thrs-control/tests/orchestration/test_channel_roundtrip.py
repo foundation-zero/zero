@@ -1,5 +1,6 @@
 import asyncio
 from asyncio import create_task
+from collections.abc import Callable
 from datetime import UTC, datetime
 from unittest import mock
 
@@ -44,7 +45,7 @@ class DemoSimulationOutputs(ThrsValues):
     measured: float = 2.0
 
 
-async def _wait_until(predicate, timeout_s: float = 2.0):
+async def _wait_until(predicate: Callable[[], bool], timeout_s: float = 2.0):
     async with asyncio.timeout(timeout_s):
         while not predicate():  # noqa: ASYNC110
             await asyncio.sleep(0.01)
@@ -53,10 +54,12 @@ async def _wait_until(predicate, timeout_s: float = 2.0):
 async def test_actuated_control_values_roundtrip(
     settings: Config,
 ):
-    """The simulator merges sensor values and actuated control values into one
-    payload per component topic, like the AMCS publishes them. The control side
+    """The simulator merges sensor values and actuated control values into one payload per component topic.
+
+    That is how the AMCS publishes them. The control side
     picks both halves out of that shared payload, while plain-key commands on the
-    Command topics must not complete the actuated mapping."""
+    Command topics must not complete the actuated mapping.
+    """
 
     class SharedDemoSensorValues(ThrsValues):
         pump: sensor.Pump
@@ -70,9 +73,9 @@ async def test_actuated_control_values_roundtrip(
         SharedDemoSensorValues,
         SharedDemoControlValues,
         DemoParameters,
-        lambda *_args, **_kwargs: mock.Mock(),
+        lambda _parameters, _time: mock.Mock(),
         DemoControllerState,
-        mock.Mock,
+        lambda _time: mock.Mock(),
     )
 
     shared_sensor_model = SharedDemoSensorValues(

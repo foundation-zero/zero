@@ -1,7 +1,7 @@
 import re
 
 
-def hyphenize(text: str):
+def hyphenize(text: str) -> str:
     return text.replace("_", "-")
 
 
@@ -21,5 +21,5 @@ def snake_to_title(text: str) -> str:
 
 
 def ensure_list[T](x: T | list[T]) -> list[T]:
-    """Provide list or single object, return list in both cases"""
+    """Provide list or single object, return list in both cases."""
     return x if isinstance(x, list) else [x]

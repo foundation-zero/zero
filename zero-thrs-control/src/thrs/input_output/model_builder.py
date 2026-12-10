@@ -13,8 +13,7 @@ logger = logging.getLogger(__name__)
 
 
 class ModelBuilder[T](ABC):
-    """
-    ModelBuilders is used to build instances of a class
+    """ModelBuilders is used to build instances of a class.
 
     It accepts a class and one or more input calls. If those `input` calls give enough information
     to create a instance of that class, `result` will return an instance.
@@ -23,15 +22,14 @@ class ModelBuilder[T](ABC):
     """
 
     @abstractmethod
-    def input(self, field: str, json: str | bytes): ...
+    def input(self, field: str, json: str | bytes) -> None: ...
 
     @abstractmethod
     def result(self) -> T | None: ...
 
 
 class PartialModelBuilder[T: ThrsValues](ModelBuilder[T]):
-    """
-    ModelBuilder that handles partial input.
+    """ModelBuilder that handles partial input.
 
     Each input call is expected to set one field in the model. Given an `initial`
     model, the builder starts from it, and each input call overrides one of its
@@ -43,19 +41,19 @@ class PartialModelBuilder[T: ThrsValues](ModelBuilder[T]):
         cls: type[T],
         validation_context: WireContext | None = None,
         initial: T | None = None,
-    ):
+    ) -> None:
         self._cls = cls
         self._validation_context = validation_context
         self._value: T | None = initial
         self._values: dict[str, Any] = {} if initial is None else dict(initial)
-        self._fields: dict[str, TypeAdapter] = {
+        self._fields: dict[str, TypeAdapter[Any]] = {
             field_name: TypeAdapter(field.annotation)
             for field_name, field in cls.model_fields.items()
             if field.annotation is not None
         }
         self._on_complete: list[Callable[[T], object]] = []
 
-    def input(self, field: str, json: str | bytes):
+    def input(self, field: str, json: str | bytes) -> None:
         value = self._fields[field].validate_json(
             json, context=self._validation_context
         )
@@ -72,9 +70,11 @@ class PartialModelBuilder[T: ThrsValues](ModelBuilder[T]):
                 hook(self._value.model_copy(deep=True))
 
     def on_complete(self, hook: Callable[[T], object]) -> None:
-        """Call `hook` once with a copy of the model when it is first complete, or now
-        with a copy of the current one if it already is; a copy, so the hook can't
-        change the result."""
+        """Call `hook` once with a copy of the model when it is first complete.
+
+        If it already is, `hook` is called now with a copy of the current one; a
+        copy, so the hook can't change the result.
+        """
         if self._value is not None:
             hook(self._value.model_copy(deep=True))
         else:

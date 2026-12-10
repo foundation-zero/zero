@@ -9,6 +9,16 @@ on:
         description: "Optional JSON array of objects with file and path keys to update with the release version"
         type: string
         required: false
+    secrets:
+      GCP_COMMON_PROJECT_ID:
+        required: false
+      GCP_COMMON_WORKLOAD_IDENTITY_PROVIDER:
+        required: false
+      GCP_COMMON_SERVICE_ACCOUNT:
+        required: false
+
+permissions: {}
+
 jobs:
   helm-push:
     runs-on: ubuntu-latest
@@ -19,6 +29,7 @@ jobs:
       - name: Checkout code
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
+          persist-credentials: false
           fetch-depth: "0"
           fetch-tags: true
       - name: Generate Version
@@ -28,11 +39,12 @@ jobs:
         id: chart_info
         if: ${{ github.event_name == 'release' ||  github.ref == 'refs/heads/main' }}
         env:
+          HELM_CHART: ${{ inputs.helm_chart }}
           VERSION_UPDATES: ${{ inputs.version_updates }}
           VERSION: ${{ steps.version.outputs.version }}
         run: |
-          yq e -i '.version = strenv(VERSION)' ${{ inputs.helm_chart }}/Chart.yaml
-          yq e -i '.appVersion = strenv(VERSION)'  ${{ inputs.helm_chart }}/Chart.yaml
+          yq e -i '.version = strenv(VERSION)' "$HELM_CHART/Chart.yaml"
+          yq e -i '.appVersion = strenv(VERSION)' "$HELM_CHART/Chart.yaml"
           if [ -n "$VERSION_UPDATES" ]; then
             printf '%s' "$VERSION_UPDATES" | jq -c '.[]' | while IFS= read -r update; do
               update_file=$(printf '%s' "$update" | jq -r '.file')
@@ -62,9 +74,11 @@ jobs:
           helm repo add hasura https://hasura.github.io/helm-charts
           helm repo update
       - name: Publish Helm chart
+        env:
+          HELM_CHART: ${{ inputs.helm_chart }}
         run: |
-          CHART_NAME=$(yq '.name' '${{ inputs.helm_chart }}/Chart.yaml')
-          CHART_VERSION=$(yq '.version' '${{ inputs.helm_chart }}/Chart.yaml')
-          helm dependency build ${{ inputs.helm_chart }}
-          helm package ${{ inputs.helm_chart }}
-          helm push $CHART_NAME-$CHART_VERSION.tgz oci://europe-west1-docker.pkg.dev/common-449414/common
+          CHART_NAME=$(yq '.name' "$HELM_CHART/Chart.yaml")
+          CHART_VERSION=$(yq '.version' "$HELM_CHART/Chart.yaml")
+          helm dependency build "$HELM_CHART"
+          helm package "$HELM_CHART"
+          helm push "$CHART_NAME-$CHART_VERSION.tgz" oci://europe-west1-docker.pkg.dev/common-449414/common

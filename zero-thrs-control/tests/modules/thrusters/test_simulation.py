@@ -3,13 +3,12 @@ from datetime import UTC, datetime, timedelta
 import pytest
 from fmpy.fmi1 import FMICallException
 from pydantic import ValidationError
-from pytest import fixture
 
 from tests.helpers.collector import PolarsCollector
 from tests.helpers.simulation_inputs import simulator_input_field_setters
 from tests.helpers.simulation_runner import SimulationTestRunner
 from tests.modules.thrusters.conftest import ThrustersSimulation
-from thrs.control.modules.thrusters.control import ThrustersControl
+from thrs.control.modules.thrusters.control import ThrustersAlarms, ThrustersControl
 from thrs.control.modules.thrusters.io import (
     ThrustersSensorValues,
     ThrustersSimulationInputs,
@@ -17,10 +16,14 @@ from thrs.control.modules.thrusters.io import (
 )
 from thrs.input_output.definitions.control import Valve
 from thrs.orchestration.simulation import Simulation
+from thrs.simulation.fmu import Fmu
 
 
 def test_computed_collection(
-    simulation: ThrustersSimulation, simulation_inputs, control, alarms
+    simulation: ThrustersSimulation,
+    simulation_inputs: ThrustersSimulationInputs,
+    control: ThrustersControl,
+    alarms: ThrustersAlarms,
 ):
     collector = PolarsCollector()
     runner = SimulationTestRunner(simulation, simulation_inputs, control, alarms)
@@ -30,7 +33,12 @@ def test_computed_collection(
     assert "thrusters_temperature_recovery__temperature__C" in frame.columns
 
 
-def test_simulation(simulation, simulation_inputs, control, alarms):
+def test_simulation(
+    simulation: ThrustersSimulation,
+    simulation_inputs: ThrustersSimulationInputs,
+    control: ThrustersControl,
+    alarms: ThrustersAlarms,
+):
     runner = SimulationTestRunner(simulation, simulation_inputs, control, alarms)
 
     collector = PolarsCollector()
@@ -42,7 +50,7 @@ def test_simulation(simulation, simulation_inputs, control, alarms):
     assert result["time"].len() == 20
 
 
-@fixture(params=list(simulator_input_field_setters(ThrustersSimulationInputs)))
+@pytest.fixture(params=list(simulator_input_field_setters(ThrustersSimulationInputs)))
 def incorrect_simulation_inputs(
     simulation_inputs: ThrustersSimulationInputs, request: pytest.FixtureRequest
 ) -> ThrustersSimulationInputs:
@@ -52,13 +60,13 @@ def incorrect_simulation_inputs(
 
 def test_thrusters_simulation_inputs(
     incorrect_simulation_inputs: ThrustersSimulationInputs,
-    fmu,
+    thrusters_fmu: Fmu,
     control: ThrustersControl,
 ):
     simulation = Simulation(
         ThrustersSensorValues,
         ThrustersSimulationOutputs,
-        fmu,
+        thrusters_fmu,
         incorrect_simulation_inputs,
         datetime.now(UTC),
         timedelta(seconds=5),

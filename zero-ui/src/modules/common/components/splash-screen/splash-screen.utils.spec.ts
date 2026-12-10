@@ -92,7 +92,13 @@ const mountLauncher = (width: number, height: number, tileCounts: number[]) => {
     }),
   );
 
-  fitSplash(screen, header, area);
+  // A detached element has no computed style, so its padding would read as NaN.
+  document.body.append(screen);
+  try {
+    fitSplash(screen, header, area);
+  } finally {
+    screen.remove();
+  }
   return {
     size: screen.dataset.splashSize,
     columns: columns(),

@@ -613,7 +613,7 @@
                         },
                         "pluginVersion": "2.1.4",
                         "queryType": "table",
-                        "rawSql": "SELECT\n  date_bin('$__interval', timestamp) AS time,\n  CASE WHEN coalesce(component, '') <> '' AND coalesce(consumer, '') <> '' THEN component || ' · ' || consumer WHEN coalesce(consumer, '') <> '' THEN consumer WHEN coalesce(component, '') <> '' THEN component ELSE topic END AS \"Consumer\",\n  avg(active_power_total) AS \"Total active power\"\nFROM public.\"power_tags\"\nWHERE $__timeFilter(timestamp) AND (('$panel' = 'All' AND panel IN ('10P0-1', '10P0-3', '10P1', '10P2', '10P3')) OR panel = '$panel') AND ',' || '${consumer:csv}' || ',' LIKE '%,' || topic || ',%'\n  AND active_power_total IS NOT NULL\nGROUP BY 1, topic, component, consumer\nORDER BY 2, 1 ASC"
+                        "rawSql": "WITH g AS (\n  SELECT unnest(generate_series(date_bin('$__interval', CAST($__fromTime AS TIMESTAMP), TIMESTAMP '1970-01-01'), CAST($__toTime AS TIMESTAMP), CAST(concat($__interval_ms, ' milliseconds') AS INTERVAL))) AS time\n),\nq AS (\nSELECT\n  date_bin('$__interval', timestamp, TIMESTAMP '1970-01-01') AS time,\n  CASE WHEN coalesce(component, '') <> '' AND coalesce(consumer, '') <> '' THEN component || ' · ' || consumer WHEN coalesce(consumer, '') <> '' THEN consumer WHEN coalesce(component, '') <> '' THEN component ELSE topic END AS \"Consumer\",\n  avg(active_power_total) AS \"Total active power\"\nFROM public.\"power_tags\"\nWHERE $__timeFilter(timestamp) AND (('$panel' = 'All' AND panel IN ('10P0-1', '10P0-3', '10P1', '10P2', '10P3')) OR panel = '$panel') AND ',' || '${consumer:csv}' || ',' LIKE '%,' || topic || ',%'\n  AND active_power_total IS NOT NULL\nGROUP BY 1, topic, component, consumer\n),\ns AS (\n  SELECT DISTINCT \"Consumer\" FROM q\n),\nj AS (\n  SELECT g.time, s.\"Consumer\", q.\"Total active power\" FROM g CROSS JOIN s\n  LEFT JOIN q ON q.time = g.time AND q.\"Consumer\" = s.\"Consumer\"\n),\nk AS (\n  SELECT time, \"Consumer\",\n  CASE WHEN time > CAST($__toTime AS TIMESTAMP) - CAST(concat($__interval_ms, ' milliseconds') AS INTERVAL) THEN coalesce(\"Total active power\", LAG(\"Total active power\") OVER (PARTITION BY \"Consumer\" ORDER BY time)) WHEN time < CAST($__fromTime AS TIMESTAMP) THEN coalesce(\"Total active power\", LEAD(\"Total active power\") OVER (PARTITION BY \"Consumer\" ORDER BY time)) ELSE \"Total active power\" END AS \"Total active power\"\n  FROM j\n)\nSELECT time, \"Consumer\", \"Total active power\" FROM k\nUNION ALL\nSELECT CAST($__toTime AS TIMESTAMP) AS time, \"Consumer\", last_value(\"Total active power\" ORDER BY time) AS \"Total active power\" FROM k GROUP BY \"Consumer\"\nORDER BY 2, 1"
                       }
                     },
                     "refId": "A",
@@ -638,7 +638,9 @@
                   }
                 }
               ],
-              "queryOptions": {}
+              "queryOptions": {
+                "interval": "1m"
+              }
             }
           },
           "vizConfig": {
@@ -652,7 +654,7 @@
                     "lastNotNull"
                   ],
                   "displayMode": "list",
-                  "placement": "bottom",
+                  "placement": "right",
                   "showLegend": true
                 },
                 "tooltip": {
@@ -702,7 +704,7 @@
                       "type": "linear"
                     },
                     "showPoints": "never",
-                    "spanNulls": true,
+                    "spanNulls": false,
                     "stacking": {
                       "group": "A",
                       "mode": "none"
@@ -710,12 +712,14 @@
                     "thresholdsStyle": {
                       "mode": "off"
                     }
-                  }
+                  },
+                  "displayName": "${__field.labels.Consumer}"
                 },
                 "overrides": []
               }
             }
-          }
+          },
+          "description": "A break in a line: no value received in that interval."
         }
       },
       "panel-4": {
@@ -891,7 +895,7 @@
                         },
                         "pluginVersion": "2.1.4",
                         "queryType": "table",
-                        "rawSql": "SELECT\n  date_bin('$__interval', timestamp) AS time,\n  CASE WHEN coalesce(component, '') <> '' AND coalesce(consumer, '') <> '' THEN component || ' · ' || consumer WHEN coalesce(consumer, '') <> '' THEN consumer WHEN coalesce(component, '') <> '' THEN component ELSE topic END AS \"Consumer\",\n  avg(power_factor_total) AS \"Power factor\"\nFROM public.\"power_tags\"\nWHERE $__timeFilter(timestamp) AND (('$panel' = 'All' AND panel IN ('10P0-1', '10P0-3', '10P1', '10P2', '10P3')) OR panel = '$panel') AND ',' || '${consumer:csv}' || ',' LIKE '%,' || topic || ',%'\n  AND power_factor_total IS NOT NULL\nGROUP BY 1, topic, component, consumer\nORDER BY 2, 1 ASC"
+                        "rawSql": "WITH g AS (\n  SELECT unnest(generate_series(date_bin('$__interval', CAST($__fromTime AS TIMESTAMP), TIMESTAMP '1970-01-01'), CAST($__toTime AS TIMESTAMP), CAST(concat($__interval_ms, ' milliseconds') AS INTERVAL))) AS time\n),\nq AS (\nSELECT\n  date_bin('$__interval', timestamp, TIMESTAMP '1970-01-01') AS time,\n  CASE WHEN coalesce(component, '') <> '' AND coalesce(consumer, '') <> '' THEN component || ' · ' || consumer WHEN coalesce(consumer, '') <> '' THEN consumer WHEN coalesce(component, '') <> '' THEN component ELSE topic END AS \"Consumer\",\n  avg(power_factor_total) AS \"Power factor\"\nFROM public.\"power_tags\"\nWHERE $__timeFilter(timestamp) AND (('$panel' = 'All' AND panel IN ('10P0-1', '10P0-3', '10P1', '10P2', '10P3')) OR panel = '$panel') AND ',' || '${consumer:csv}' || ',' LIKE '%,' || topic || ',%'\n  AND power_factor_total IS NOT NULL\nGROUP BY 1, topic, component, consumer\n),\ns AS (\n  SELECT DISTINCT \"Consumer\" FROM q\n),\nj AS (\n  SELECT g.time, s.\"Consumer\", q.\"Power factor\" FROM g CROSS JOIN s\n  LEFT JOIN q ON q.time = g.time AND q.\"Consumer\" = s.\"Consumer\"\n),\nk AS (\n  SELECT time, \"Consumer\",\n  CASE WHEN time > CAST($__toTime AS TIMESTAMP) - CAST(concat($__interval_ms, ' milliseconds') AS INTERVAL) THEN coalesce(\"Power factor\", LAG(\"Power factor\") OVER (PARTITION BY \"Consumer\" ORDER BY time)) WHEN time < CAST($__fromTime AS TIMESTAMP) THEN coalesce(\"Power factor\", LEAD(\"Power factor\") OVER (PARTITION BY \"Consumer\" ORDER BY time)) ELSE \"Power factor\" END AS \"Power factor\"\n  FROM j\n)\nSELECT time, \"Consumer\", \"Power factor\" FROM k\nUNION ALL\nSELECT CAST($__toTime AS TIMESTAMP) AS time, \"Consumer\", last_value(\"Power factor\" ORDER BY time) AS \"Power factor\" FROM k GROUP BY \"Consumer\"\nORDER BY 2, 1"
                       }
                     },
                     "refId": "A",
@@ -916,7 +920,9 @@
                   }
                 }
               ],
-              "queryOptions": {}
+              "queryOptions": {
+                "interval": "1m"
+              }
             }
           },
           "vizConfig": {
@@ -930,7 +936,7 @@
                     "lastNotNull"
                   ],
                   "displayMode": "list",
-                  "placement": "bottom",
+                  "placement": "right",
                   "showLegend": true
                 },
                 "tooltip": {
@@ -980,7 +986,7 @@
                       "type": "linear"
                     },
                     "showPoints": "never",
-                    "spanNulls": true,
+                    "spanNulls": false,
                     "stacking": {
                       "group": "A",
                       "mode": "none"
@@ -988,12 +994,16 @@
                     "thresholdsStyle": {
                       "mode": "off"
                     }
-                  }
+                  },
+                  "min": -1,
+                  "max": 1,
+                  "displayName": "${__field.labels.Consumer}"
                 },
                 "overrides": []
               }
             }
-          }
+          },
+          "description": "A break in a line: no value received in that interval."
         }
       },
       "panel-6": {
@@ -1201,7 +1211,7 @@
                         },
                         "pluginVersion": "2.1.4",
                         "queryType": "table",
-                        "rawSql": "SELECT\n  date_bin('$__interval', timestamp) AS time,\n  CASE WHEN coalesce(component, '') <> '' AND coalesce(consumer, '') <> '' THEN component || ' · ' || consumer WHEN coalesce(consumer, '') <> '' THEN consumer WHEN coalesce(component, '') <> '' THEN component ELSE topic END AS \"Consumer\",\n  avg(active_power_a) AS \"Active power L1\"\nFROM public.\"power_tags\"\nWHERE $__timeFilter(timestamp) AND (('$panel' = 'All' AND panel IN ('10P0-1', '10P0-3', '10P1', '10P2', '10P3')) OR panel = '$panel') AND ',' || '${consumer:csv}' || ',' LIKE '%,' || topic || ',%'\n  AND active_power_a IS NOT NULL\nGROUP BY 1, topic, component, consumer\nORDER BY 2, 1 ASC"
+                        "rawSql": "WITH g AS (\n  SELECT unnest(generate_series(date_bin('$__interval', CAST($__fromTime AS TIMESTAMP), TIMESTAMP '1970-01-01'), CAST($__toTime AS TIMESTAMP), CAST(concat($__interval_ms, ' milliseconds') AS INTERVAL))) AS time\n),\nq AS (\nSELECT\n  date_bin('$__interval', timestamp, TIMESTAMP '1970-01-01') AS time,\n  CASE WHEN coalesce(component, '') <> '' AND coalesce(consumer, '') <> '' THEN component || ' · ' || consumer WHEN coalesce(consumer, '') <> '' THEN consumer WHEN coalesce(component, '') <> '' THEN component ELSE topic END AS \"Consumer\",\n  avg(active_power_a) AS \"Active power L1\"\nFROM public.\"power_tags\"\nWHERE $__timeFilter(timestamp) AND (('$panel' = 'All' AND panel IN ('10P0-1', '10P0-3', '10P1', '10P2', '10P3')) OR panel = '$panel') AND ',' || '${consumer:csv}' || ',' LIKE '%,' || topic || ',%'\n  AND active_power_a IS NOT NULL\nGROUP BY 1, topic, component, consumer\n),\ns AS (\n  SELECT DISTINCT \"Consumer\" FROM q\n),\nj AS (\n  SELECT g.time, s.\"Consumer\", q.\"Active power L1\" FROM g CROSS JOIN s\n  LEFT JOIN q ON q.time = g.time AND q.\"Consumer\" = s.\"Consumer\"\n),\nk AS (\n  SELECT time, \"Consumer\",\n  CASE WHEN time > CAST($__toTime AS TIMESTAMP) - CAST(concat($__interval_ms, ' milliseconds') AS INTERVAL) THEN coalesce(\"Active power L1\", LAG(\"Active power L1\") OVER (PARTITION BY \"Consumer\" ORDER BY time)) WHEN time < CAST($__fromTime AS TIMESTAMP) THEN coalesce(\"Active power L1\", LEAD(\"Active power L1\") OVER (PARTITION BY \"Consumer\" ORDER BY time)) ELSE \"Active power L1\" END AS \"Active power L1\"\n  FROM j\n)\nSELECT time, \"Consumer\", \"Active power L1\" FROM k\nUNION ALL\nSELECT CAST($__toTime AS TIMESTAMP) AS time, \"Consumer\", last_value(\"Active power L1\" ORDER BY time) AS \"Active power L1\" FROM k GROUP BY \"Consumer\"\nORDER BY 2, 1"
                       }
                     },
                     "refId": "A",
@@ -1226,7 +1236,9 @@
                   }
                 }
               ],
-              "queryOptions": {}
+              "queryOptions": {
+                "interval": "1m"
+              }
             }
           },
           "vizConfig": {
@@ -1290,7 +1302,7 @@
                       "type": "linear"
                     },
                     "showPoints": "never",
-                    "spanNulls": true,
+                    "spanNulls": false,
                     "stacking": {
                       "group": "A",
                       "mode": "none"
@@ -1298,12 +1310,14 @@
                     "thresholdsStyle": {
                       "mode": "off"
                     }
-                  }
+                  },
+                  "displayName": "${__field.labels.Consumer}"
                 },
                 "overrides": []
               }
             }
-          }
+          },
+          "description": "A break in a line: no value received in that interval."
         }
       },
       "panel-9": {
@@ -1479,7 +1493,7 @@
                         },
                         "pluginVersion": "2.1.4",
                         "queryType": "table",
-                        "rawSql": "SELECT\n  date_bin('$__interval', timestamp) AS time,\n  CASE WHEN coalesce(component, '') <> '' AND coalesce(consumer, '') <> '' THEN component || ' · ' || consumer WHEN coalesce(consumer, '') <> '' THEN consumer WHEN coalesce(component, '') <> '' THEN component ELSE topic END AS \"Consumer\",\n  avg(active_power_b) AS \"Active power L2\"\nFROM public.\"power_tags\"\nWHERE $__timeFilter(timestamp) AND (('$panel' = 'All' AND panel IN ('10P0-1', '10P0-3', '10P1', '10P2', '10P3')) OR panel = '$panel') AND ',' || '${consumer:csv}' || ',' LIKE '%,' || topic || ',%'\n  AND active_power_b IS NOT NULL\nGROUP BY 1, topic, component, consumer\nORDER BY 2, 1 ASC"
+                        "rawSql": "WITH g AS (\n  SELECT unnest(generate_series(date_bin('$__interval', CAST($__fromTime AS TIMESTAMP), TIMESTAMP '1970-01-01'), CAST($__toTime AS TIMESTAMP), CAST(concat($__interval_ms, ' milliseconds') AS INTERVAL))) AS time\n),\nq AS (\nSELECT\n  date_bin('$__interval', timestamp, TIMESTAMP '1970-01-01') AS time,\n  CASE WHEN coalesce(component, '') <> '' AND coalesce(consumer, '') <> '' THEN component || ' · ' || consumer WHEN coalesce(consumer, '') <> '' THEN consumer WHEN coalesce(component, '') <> '' THEN component ELSE topic END AS \"Consumer\",\n  avg(active_power_b) AS \"Active power L2\"\nFROM public.\"power_tags\"\nWHERE $__timeFilter(timestamp) AND (('$panel' = 'All' AND panel IN ('10P0-1', '10P0-3', '10P1', '10P2', '10P3')) OR panel = '$panel') AND ',' || '${consumer:csv}' || ',' LIKE '%,' || topic || ',%'\n  AND active_power_b IS NOT NULL\nGROUP BY 1, topic, component, consumer\n),\ns AS (\n  SELECT DISTINCT \"Consumer\" FROM q\n),\nj AS (\n  SELECT g.time, s.\"Consumer\", q.\"Active power L2\" FROM g CROSS JOIN s\n  LEFT JOIN q ON q.time = g.time AND q.\"Consumer\" = s.\"Consumer\"\n),\nk AS (\n  SELECT time, \"Consumer\",\n  CASE WHEN time > CAST($__toTime AS TIMESTAMP) - CAST(concat($__interval_ms, ' milliseconds') AS INTERVAL) THEN coalesce(\"Active power L2\", LAG(\"Active power L2\") OVER (PARTITION BY \"Consumer\" ORDER BY time)) WHEN time < CAST($__fromTime AS TIMESTAMP) THEN coalesce(\"Active power L2\", LEAD(\"Active power L2\") OVER (PARTITION BY \"Consumer\" ORDER BY time)) ELSE \"Active power L2\" END AS \"Active power L2\"\n  FROM j\n)\nSELECT time, \"Consumer\", \"Active power L2\" FROM k\nUNION ALL\nSELECT CAST($__toTime AS TIMESTAMP) AS time, \"Consumer\", last_value(\"Active power L2\" ORDER BY time) AS \"Active power L2\" FROM k GROUP BY \"Consumer\"\nORDER BY 2, 1"
                       }
                     },
                     "refId": "A",
@@ -1504,7 +1518,9 @@
                   }
                 }
               ],
-              "queryOptions": {}
+              "queryOptions": {
+                "interval": "1m"
+              }
             }
           },
           "vizConfig": {
@@ -1568,7 +1584,7 @@
                       "type": "linear"
                     },
                     "showPoints": "never",
-                    "spanNulls": true,
+                    "spanNulls": false,
                     "stacking": {
                       "group": "A",
                       "mode": "none"
@@ -1576,12 +1592,14 @@
                     "thresholdsStyle": {
                       "mode": "off"
                     }
-                  }
+                  },
+                  "displayName": "${__field.labels.Consumer}"
                 },
                 "overrides": []
               }
             }
-          }
+          },
+          "description": "A break in a line: no value received in that interval."
         }
       },
       "panel-11": {
@@ -1757,7 +1775,7 @@
                         },
                         "pluginVersion": "2.1.4",
                         "queryType": "table",
-                        "rawSql": "SELECT\n  date_bin('$__interval', timestamp) AS time,\n  CASE WHEN coalesce(component, '') <> '' AND coalesce(consumer, '') <> '' THEN component || ' · ' || consumer WHEN coalesce(consumer, '') <> '' THEN consumer WHEN coalesce(component, '') <> '' THEN component ELSE topic END AS \"Consumer\",\n  avg(active_power_c) AS \"Active power L3\"\nFROM public.\"power_tags\"\nWHERE $__timeFilter(timestamp) AND (('$panel' = 'All' AND panel IN ('10P0-1', '10P0-3', '10P1', '10P2', '10P3')) OR panel = '$panel') AND ',' || '${consumer:csv}' || ',' LIKE '%,' || topic || ',%'\n  AND active_power_c IS NOT NULL\nGROUP BY 1, topic, component, consumer\nORDER BY 2, 1 ASC"
+                        "rawSql": "WITH g AS (\n  SELECT unnest(generate_series(date_bin('$__interval', CAST($__fromTime AS TIMESTAMP), TIMESTAMP '1970-01-01'), CAST($__toTime AS TIMESTAMP), CAST(concat($__interval_ms, ' milliseconds') AS INTERVAL))) AS time\n),\nq AS (\nSELECT\n  date_bin('$__interval', timestamp, TIMESTAMP '1970-01-01') AS time,\n  CASE WHEN coalesce(component, '') <> '' AND coalesce(consumer, '') <> '' THEN component || ' · ' || consumer WHEN coalesce(consumer, '') <> '' THEN consumer WHEN coalesce(component, '') <> '' THEN component ELSE topic END AS \"Consumer\",\n  avg(active_power_c) AS \"Active power L3\"\nFROM public.\"power_tags\"\nWHERE $__timeFilter(timestamp) AND (('$panel' = 'All' AND panel IN ('10P0-1', '10P0-3', '10P1', '10P2', '10P3')) OR panel = '$panel') AND ',' || '${consumer:csv}' || ',' LIKE '%,' || topic || ',%'\n  AND active_power_c IS NOT NULL\nGROUP BY 1, topic, component, consumer\n),\ns AS (\n  SELECT DISTINCT \"Consumer\" FROM q\n),\nj AS (\n  SELECT g.time, s.\"Consumer\", q.\"Active power L3\" FROM g CROSS JOIN s\n  LEFT JOIN q ON q.time = g.time AND q.\"Consumer\" = s.\"Consumer\"\n),\nk AS (\n  SELECT time, \"Consumer\",\n  CASE WHEN time > CAST($__toTime AS TIMESTAMP) - CAST(concat($__interval_ms, ' milliseconds') AS INTERVAL) THEN coalesce(\"Active power L3\", LAG(\"Active power L3\") OVER (PARTITION BY \"Consumer\" ORDER BY time)) WHEN time < CAST($__fromTime AS TIMESTAMP) THEN coalesce(\"Active power L3\", LEAD(\"Active power L3\") OVER (PARTITION BY \"Consumer\" ORDER BY time)) ELSE \"Active power L3\" END AS \"Active power L3\"\n  FROM j\n)\nSELECT time, \"Consumer\", \"Active power L3\" FROM k\nUNION ALL\nSELECT CAST($__toTime AS TIMESTAMP) AS time, \"Consumer\", last_value(\"Active power L3\" ORDER BY time) AS \"Active power L3\" FROM k GROUP BY \"Consumer\"\nORDER BY 2, 1"
                       }
                     },
                     "refId": "A",
@@ -1782,7 +1800,9 @@
                   }
                 }
               ],
-              "queryOptions": {}
+              "queryOptions": {
+                "interval": "1m"
+              }
             }
           },
           "vizConfig": {
@@ -1846,7 +1866,7 @@
                       "type": "linear"
                     },
                     "showPoints": "never",
-                    "spanNulls": true,
+                    "spanNulls": false,
                     "stacking": {
                       "group": "A",
                       "mode": "none"
@@ -1854,12 +1874,14 @@
                     "thresholdsStyle": {
                       "mode": "off"
                     }
-                  }
+                  },
+                  "displayName": "${__field.labels.Consumer}"
                 },
                 "overrides": []
               }
             }
-          }
+          },
+          "description": "A break in a line: no value received in that interval."
         }
       },
       "panel-13": {
@@ -2035,7 +2057,7 @@
                         },
                         "pluginVersion": "2.1.4",
                         "queryType": "table",
-                        "rawSql": "SELECT\n  date_bin('$__interval', timestamp) AS time,\n  CASE WHEN coalesce(component, '') <> '' AND coalesce(consumer, '') <> '' THEN component || ' · ' || consumer WHEN coalesce(consumer, '') <> '' THEN consumer WHEN coalesce(component, '') <> '' THEN component ELSE topic END AS \"Consumer\",\n  avg(current_a) AS \"Current L1\"\nFROM public.\"power_tags\"\nWHERE $__timeFilter(timestamp) AND (('$panel' = 'All' AND panel IN ('10P0-1', '10P0-3', '10P1', '10P2', '10P3')) OR panel = '$panel') AND ',' || '${consumer:csv}' || ',' LIKE '%,' || topic || ',%'\n  AND current_a IS NOT NULL\nGROUP BY 1, topic, component, consumer\nORDER BY 2, 1 ASC"
+                        "rawSql": "WITH g AS (\n  SELECT unnest(generate_series(date_bin('$__interval', CAST($__fromTime AS TIMESTAMP), TIMESTAMP '1970-01-01'), CAST($__toTime AS TIMESTAMP), CAST(concat($__interval_ms, ' milliseconds') AS INTERVAL))) AS time\n),\nq AS (\nSELECT\n  date_bin('$__interval', timestamp, TIMESTAMP '1970-01-01') AS time,\n  CASE WHEN coalesce(component, '') <> '' AND coalesce(consumer, '') <> '' THEN component || ' · ' || consumer WHEN coalesce(consumer, '') <> '' THEN consumer WHEN coalesce(component, '') <> '' THEN component ELSE topic END AS \"Consumer\",\n  avg(current_a) AS \"Current L1\"\nFROM public.\"power_tags\"\nWHERE $__timeFilter(timestamp) AND (('$panel' = 'All' AND panel IN ('10P0-1', '10P0-3', '10P1', '10P2', '10P3')) OR panel = '$panel') AND ',' || '${consumer:csv}' || ',' LIKE '%,' || topic || ',%'\n  AND current_a IS NOT NULL\nGROUP BY 1, topic, component, consumer\n),\ns AS (\n  SELECT DISTINCT \"Consumer\" FROM q\n),\nj AS (\n  SELECT g.time, s.\"Consumer\", q.\"Current L1\" FROM g CROSS JOIN s\n  LEFT JOIN q ON q.time = g.time AND q.\"Consumer\" = s.\"Consumer\"\n),\nk AS (\n  SELECT time, \"Consumer\",\n  CASE WHEN time > CAST($__toTime AS TIMESTAMP) - CAST(concat($__interval_ms, ' milliseconds') AS INTERVAL) THEN coalesce(\"Current L1\", LAG(\"Current L1\") OVER (PARTITION BY \"Consumer\" ORDER BY time)) WHEN time < CAST($__fromTime AS TIMESTAMP) THEN coalesce(\"Current L1\", LEAD(\"Current L1\") OVER (PARTITION BY \"Consumer\" ORDER BY time)) ELSE \"Current L1\" END AS \"Current L1\"\n  FROM j\n)\nSELECT time, \"Consumer\", \"Current L1\" FROM k\nUNION ALL\nSELECT CAST($__toTime AS TIMESTAMP) AS time, \"Consumer\", last_value(\"Current L1\" ORDER BY time) AS \"Current L1\" FROM k GROUP BY \"Consumer\"\nORDER BY 2, 1"
                       }
                     },
                     "refId": "A",
@@ -2060,7 +2082,9 @@
                   }
                 }
               ],
-              "queryOptions": {}
+              "queryOptions": {
+                "interval": "1m"
+              }
             }
           },
           "vizConfig": {
@@ -2124,7 +2148,7 @@
                       "type": "linear"
                     },
                     "showPoints": "never",
-                    "spanNulls": true,
+                    "spanNulls": false,
                     "stacking": {
                       "group": "A",
                       "mode": "none"
@@ -2132,12 +2156,14 @@
                     "thresholdsStyle": {
                       "mode": "off"
                     }
-                  }
+                  },
+                  "displayName": "${__field.labels.Consumer}"
                 },
                 "overrides": []
               }
             }
-          }
+          },
+          "description": "A break in a line: no value received in that interval."
         }
       },
       "panel-15": {
@@ -2313,7 +2339,7 @@
                         },
                         "pluginVersion": "2.1.4",
                         "queryType": "table",
-                        "rawSql": "SELECT\n  date_bin('$__interval', timestamp) AS time,\n  CASE WHEN coalesce(component, '') <> '' AND coalesce(consumer, '') <> '' THEN component || ' · ' || consumer WHEN coalesce(consumer, '') <> '' THEN consumer WHEN coalesce(component, '') <> '' THEN component ELSE topic END AS \"Consumer\",\n  avg(current_b) AS \"Current L2\"\nFROM public.\"power_tags\"\nWHERE $__timeFilter(timestamp) AND (('$panel' = 'All' AND panel IN ('10P0-1', '10P0-3', '10P1', '10P2', '10P3')) OR panel = '$panel') AND ',' || '${consumer:csv}' || ',' LIKE '%,' || topic || ',%'\n  AND current_b IS NOT NULL\nGROUP BY 1, topic, component, consumer\nORDER BY 2, 1 ASC"
+                        "rawSql": "WITH g AS (\n  SELECT unnest(generate_series(date_bin('$__interval', CAST($__fromTime AS TIMESTAMP), TIMESTAMP '1970-01-01'), CAST($__toTime AS TIMESTAMP), CAST(concat($__interval_ms, ' milliseconds') AS INTERVAL))) AS time\n),\nq AS (\nSELECT\n  date_bin('$__interval', timestamp, TIMESTAMP '1970-01-01') AS time,\n  CASE WHEN coalesce(component, '') <> '' AND coalesce(consumer, '') <> '' THEN component || ' · ' || consumer WHEN coalesce(consumer, '') <> '' THEN consumer WHEN coalesce(component, '') <> '' THEN component ELSE topic END AS \"Consumer\",\n  avg(current_b) AS \"Current L2\"\nFROM public.\"power_tags\"\nWHERE $__timeFilter(timestamp) AND (('$panel' = 'All' AND panel IN ('10P0-1', '10P0-3', '10P1', '10P2', '10P3')) OR panel = '$panel') AND ',' || '${consumer:csv}' || ',' LIKE '%,' || topic || ',%'\n  AND current_b IS NOT NULL\nGROUP BY 1, topic, component, consumer\n),\ns AS (\n  SELECT DISTINCT \"Consumer\" FROM q\n),\nj AS (\n  SELECT g.time, s.\"Consumer\", q.\"Current L2\" FROM g CROSS JOIN s\n  LEFT JOIN q ON q.time = g.time AND q.\"Consumer\" = s.\"Consumer\"\n),\nk AS (\n  SELECT time, \"Consumer\",\n  CASE WHEN time > CAST($__toTime AS TIMESTAMP) - CAST(concat($__interval_ms, ' milliseconds') AS INTERVAL) THEN coalesce(\"Current L2\", LAG(\"Current L2\") OVER (PARTITION BY \"Consumer\" ORDER BY time)) WHEN time < CAST($__fromTime AS TIMESTAMP) THEN coalesce(\"Current L2\", LEAD(\"Current L2\") OVER (PARTITION BY \"Consumer\" ORDER BY time)) ELSE \"Current L2\" END AS \"Current L2\"\n  FROM j\n)\nSELECT time, \"Consumer\", \"Current L2\" FROM k\nUNION ALL\nSELECT CAST($__toTime AS TIMESTAMP) AS time, \"Consumer\", last_value(\"Current L2\" ORDER BY time) AS \"Current L2\" FROM k GROUP BY \"Consumer\"\nORDER BY 2, 1"
                       }
                     },
                     "refId": "A",
@@ -2338,7 +2364,9 @@
                   }
                 }
               ],
-              "queryOptions": {}
+              "queryOptions": {
+                "interval": "1m"
+              }
             }
           },
           "vizConfig": {
@@ -2402,7 +2430,7 @@
                       "type": "linear"
                     },
                     "showPoints": "never",
-                    "spanNulls": true,
+                    "spanNulls": false,
                     "stacking": {
                       "group": "A",
                       "mode": "none"
@@ -2410,12 +2438,14 @@
                     "thresholdsStyle": {
                       "mode": "off"
                     }
-                  }
+                  },
+                  "displayName": "${__field.labels.Consumer}"
                 },
                 "overrides": []
               }
             }
-          }
+          },
+          "description": "A break in a line: no value received in that interval."
         }
       },
       "panel-17": {
@@ -2591,7 +2621,7 @@
                         },
                         "pluginVersion": "2.1.4",
                         "queryType": "table",
-                        "rawSql": "SELECT\n  date_bin('$__interval', timestamp) AS time,\n  CASE WHEN coalesce(component, '') <> '' AND coalesce(consumer, '') <> '' THEN component || ' · ' || consumer WHEN coalesce(consumer, '') <> '' THEN consumer WHEN coalesce(component, '') <> '' THEN component ELSE topic END AS \"Consumer\",\n  avg(current_c) AS \"Current L3\"\nFROM public.\"power_tags\"\nWHERE $__timeFilter(timestamp) AND (('$panel' = 'All' AND panel IN ('10P0-1', '10P0-3', '10P1', '10P2', '10P3')) OR panel = '$panel') AND ',' || '${consumer:csv}' || ',' LIKE '%,' || topic || ',%'\n  AND current_c IS NOT NULL\nGROUP BY 1, topic, component, consumer\nORDER BY 2, 1 ASC"
+                        "rawSql": "WITH g AS (\n  SELECT unnest(generate_series(date_bin('$__interval', CAST($__fromTime AS TIMESTAMP), TIMESTAMP '1970-01-01'), CAST($__toTime AS TIMESTAMP), CAST(concat($__interval_ms, ' milliseconds') AS INTERVAL))) AS time\n),\nq AS (\nSELECT\n  date_bin('$__interval', timestamp, TIMESTAMP '1970-01-01') AS time,\n  CASE WHEN coalesce(component, '') <> '' AND coalesce(consumer, '') <> '' THEN component || ' · ' || consumer WHEN coalesce(consumer, '') <> '' THEN consumer WHEN coalesce(component, '') <> '' THEN component ELSE topic END AS \"Consumer\",\n  avg(current_c) AS \"Current L3\"\nFROM public.\"power_tags\"\nWHERE $__timeFilter(timestamp) AND (('$panel' = 'All' AND panel IN ('10P0-1', '10P0-3', '10P1', '10P2', '10P3')) OR panel = '$panel') AND ',' || '${consumer:csv}' || ',' LIKE '%,' || topic || ',%'\n  AND current_c IS NOT NULL\nGROUP BY 1, topic, component, consumer\n),\ns AS (\n  SELECT DISTINCT \"Consumer\" FROM q\n),\nj AS (\n  SELECT g.time, s.\"Consumer\", q.\"Current L3\" FROM g CROSS JOIN s\n  LEFT JOIN q ON q.time = g.time AND q.\"Consumer\" = s.\"Consumer\"\n),\nk AS (\n  SELECT time, \"Consumer\",\n  CASE WHEN time > CAST($__toTime AS TIMESTAMP) - CAST(concat($__interval_ms, ' milliseconds') AS INTERVAL) THEN coalesce(\"Current L3\", LAG(\"Current L3\") OVER (PARTITION BY \"Consumer\" ORDER BY time)) WHEN time < CAST($__fromTime AS TIMESTAMP) THEN coalesce(\"Current L3\", LEAD(\"Current L3\") OVER (PARTITION BY \"Consumer\" ORDER BY time)) ELSE \"Current L3\" END AS \"Current L3\"\n  FROM j\n)\nSELECT time, \"Consumer\", \"Current L3\" FROM k\nUNION ALL\nSELECT CAST($__toTime AS TIMESTAMP) AS time, \"Consumer\", last_value(\"Current L3\" ORDER BY time) AS \"Current L3\" FROM k GROUP BY \"Consumer\"\nORDER BY 2, 1"
                       }
                     },
                     "refId": "A",
@@ -2616,7 +2646,9 @@
                   }
                 }
               ],
-              "queryOptions": {}
+              "queryOptions": {
+                "interval": "1m"
+              }
             }
           },
           "vizConfig": {
@@ -2680,7 +2712,7 @@
                       "type": "linear"
                     },
                     "showPoints": "never",
-                    "spanNulls": true,
+                    "spanNulls": false,
                     "stacking": {
                       "group": "A",
                       "mode": "none"
@@ -2688,12 +2720,14 @@
                     "thresholdsStyle": {
                       "mode": "off"
                     }
-                  }
+                  },
+                  "displayName": "${__field.labels.Consumer}"
                 },
                 "overrides": []
               }
             }
-          }
+          },
+          "description": "A break in a line: no value received in that interval."
         }
       },
       "panel-19": {
@@ -2869,7 +2903,7 @@
                         },
                         "pluginVersion": "2.1.4",
                         "queryType": "table",
-                        "rawSql": "SELECT\n  date_bin('$__interval', timestamp) AS time,\n  CASE WHEN coalesce(component, '') <> '' AND coalesce(consumer, '') <> '' THEN component || ' · ' || consumer WHEN coalesce(consumer, '') <> '' THEN consumer WHEN coalesce(component, '') <> '' THEN component ELSE topic END AS \"Consumer\",\n  avg(voltage_an) AS \"Voltage L1-N\"\nFROM public.\"power_tags\"\nWHERE $__timeFilter(timestamp) AND (('$panel' = 'All' AND panel IN ('10P0-1', '10P0-3', '10P1', '10P2', '10P3')) OR panel = '$panel') AND ',' || '${consumer:csv}' || ',' LIKE '%,' || topic || ',%'\n  AND voltage_an IS NOT NULL\nGROUP BY 1, topic, component, consumer\nORDER BY 2, 1 ASC"
+                        "rawSql": "WITH g AS (\n  SELECT unnest(generate_series(date_bin('$__interval', CAST($__fromTime AS TIMESTAMP), TIMESTAMP '1970-01-01'), CAST($__toTime AS TIMESTAMP), CAST(concat($__interval_ms, ' milliseconds') AS INTERVAL))) AS time\n),\nq AS (\nSELECT\n  date_bin('$__interval', timestamp, TIMESTAMP '1970-01-01') AS time,\n  CASE WHEN coalesce(component, '') <> '' AND coalesce(consumer, '') <> '' THEN component || ' · ' || consumer WHEN coalesce(consumer, '') <> '' THEN consumer WHEN coalesce(component, '') <> '' THEN component ELSE topic END AS \"Consumer\",\n  avg(voltage_an) AS \"Voltage L1-N\"\nFROM public.\"power_tags\"\nWHERE $__timeFilter(timestamp) AND (('$panel' = 'All' AND panel IN ('10P0-1', '10P0-3', '10P1', '10P2', '10P3')) OR panel = '$panel') AND ',' || '${consumer:csv}' || ',' LIKE '%,' || topic || ',%'\n  AND voltage_an IS NOT NULL\nGROUP BY 1, topic, component, consumer\n),\ns AS (\n  SELECT DISTINCT \"Consumer\" FROM q\n),\nj AS (\n  SELECT g.time, s.\"Consumer\", q.\"Voltage L1-N\" FROM g CROSS JOIN s\n  LEFT JOIN q ON q.time = g.time AND q.\"Consumer\" = s.\"Consumer\"\n),\nk AS (\n  SELECT time, \"Consumer\",\n  CASE WHEN time > CAST($__toTime AS TIMESTAMP) - CAST(concat($__interval_ms, ' milliseconds') AS INTERVAL) THEN coalesce(\"Voltage L1-N\", LAG(\"Voltage L1-N\") OVER (PARTITION BY \"Consumer\" ORDER BY time)) WHEN time < CAST($__fromTime AS TIMESTAMP) THEN coalesce(\"Voltage L1-N\", LEAD(\"Voltage L1-N\") OVER (PARTITION BY \"Consumer\" ORDER BY time)) ELSE \"Voltage L1-N\" END AS \"Voltage L1-N\"\n  FROM j\n)\nSELECT time, \"Consumer\", \"Voltage L1-N\" FROM k\nUNION ALL\nSELECT CAST($__toTime AS TIMESTAMP) AS time, \"Consumer\", last_value(\"Voltage L1-N\" ORDER BY time) AS \"Voltage L1-N\" FROM k GROUP BY \"Consumer\"\nORDER BY 2, 1"
                       }
                     },
                     "refId": "A",
@@ -2894,7 +2928,9 @@
                   }
                 }
               ],
-              "queryOptions": {}
+              "queryOptions": {
+                "interval": "1m"
+              }
             }
           },
           "vizConfig": {
@@ -2958,7 +2994,7 @@
                       "type": "linear"
                     },
                     "showPoints": "never",
-                    "spanNulls": true,
+                    "spanNulls": false,
                     "stacking": {
                       "group": "A",
                       "mode": "none"
@@ -2966,12 +3002,16 @@
                     "thresholdsStyle": {
                       "mode": "off"
                     }
-                  }
+                  },
+                  "min": 200,
+                  "max": 260,
+                  "displayName": "${__field.labels.Consumer}"
                 },
                 "overrides": []
               }
             }
-          }
+          },
+          "description": "A break in a line: no value received in that interval."
         }
       },
       "panel-21": {
@@ -3147,7 +3187,7 @@
                         },
                         "pluginVersion": "2.1.4",
                         "queryType": "table",
-                        "rawSql": "SELECT\n  date_bin('$__interval', timestamp) AS time,\n  CASE WHEN coalesce(component, '') <> '' AND coalesce(consumer, '') <> '' THEN component || ' · ' || consumer WHEN coalesce(consumer, '') <> '' THEN consumer WHEN coalesce(component, '') <> '' THEN component ELSE topic END AS \"Consumer\",\n  avg(voltage_bn) AS \"Voltage L2-N\"\nFROM public.\"power_tags\"\nWHERE $__timeFilter(timestamp) AND (('$panel' = 'All' AND panel IN ('10P0-1', '10P0-3', '10P1', '10P2', '10P3')) OR panel = '$panel') AND ',' || '${consumer:csv}' || ',' LIKE '%,' || topic || ',%'\n  AND voltage_bn IS NOT NULL\nGROUP BY 1, topic, component, consumer\nORDER BY 2, 1 ASC"
+                        "rawSql": "WITH g AS (\n  SELECT unnest(generate_series(date_bin('$__interval', CAST($__fromTime AS TIMESTAMP), TIMESTAMP '1970-01-01'), CAST($__toTime AS TIMESTAMP), CAST(concat($__interval_ms, ' milliseconds') AS INTERVAL))) AS time\n),\nq AS (\nSELECT\n  date_bin('$__interval', timestamp, TIMESTAMP '1970-01-01') AS time,\n  CASE WHEN coalesce(component, '') <> '' AND coalesce(consumer, '') <> '' THEN component || ' · ' || consumer WHEN coalesce(consumer, '') <> '' THEN consumer WHEN coalesce(component, '') <> '' THEN component ELSE topic END AS \"Consumer\",\n  avg(voltage_bn) AS \"Voltage L2-N\"\nFROM public.\"power_tags\"\nWHERE $__timeFilter(timestamp) AND (('$panel' = 'All' AND panel IN ('10P0-1', '10P0-3', '10P1', '10P2', '10P3')) OR panel = '$panel') AND ',' || '${consumer:csv}' || ',' LIKE '%,' || topic || ',%'\n  AND voltage_bn IS NOT NULL\nGROUP BY 1, topic, component, consumer\n),\ns AS (\n  SELECT DISTINCT \"Consumer\" FROM q\n),\nj AS (\n  SELECT g.time, s.\"Consumer\", q.\"Voltage L2-N\" FROM g CROSS JOIN s\n  LEFT JOIN q ON q.time = g.time AND q.\"Consumer\" = s.\"Consumer\"\n),\nk AS (\n  SELECT time, \"Consumer\",\n  CASE WHEN time > CAST($__toTime AS TIMESTAMP) - CAST(concat($__interval_ms, ' milliseconds') AS INTERVAL) THEN coalesce(\"Voltage L2-N\", LAG(\"Voltage L2-N\") OVER (PARTITION BY \"Consumer\" ORDER BY time)) WHEN time < CAST($__fromTime AS TIMESTAMP) THEN coalesce(\"Voltage L2-N\", LEAD(\"Voltage L2-N\") OVER (PARTITION BY \"Consumer\" ORDER BY time)) ELSE \"Voltage L2-N\" END AS \"Voltage L2-N\"\n  FROM j\n)\nSELECT time, \"Consumer\", \"Voltage L2-N\" FROM k\nUNION ALL\nSELECT CAST($__toTime AS TIMESTAMP) AS time, \"Consumer\", last_value(\"Voltage L2-N\" ORDER BY time) AS \"Voltage L2-N\" FROM k GROUP BY \"Consumer\"\nORDER BY 2, 1"
                       }
                     },
                     "refId": "A",
@@ -3172,7 +3212,9 @@
                   }
                 }
               ],
-              "queryOptions": {}
+              "queryOptions": {
+                "interval": "1m"
+              }
             }
           },
           "vizConfig": {
@@ -3236,7 +3278,7 @@
                       "type": "linear"
                     },
                     "showPoints": "never",
-                    "spanNulls": true,
+                    "spanNulls": false,
                     "stacking": {
                       "group": "A",
                       "mode": "none"
@@ -3244,12 +3286,16 @@
                     "thresholdsStyle": {
                       "mode": "off"
                     }
-                  }
+                  },
+                  "min": 200,
+                  "max": 260,
+                  "displayName": "${__field.labels.Consumer}"
                 },
                 "overrides": []
               }
             }
-          }
+          },
+          "description": "A break in a line: no value received in that interval."
         }
       },
       "panel-23": {
@@ -3425,7 +3471,7 @@
                         },
                         "pluginVersion": "2.1.4",
                         "queryType": "table",
-                        "rawSql": "SELECT\n  date_bin('$__interval', timestamp) AS time,\n  CASE WHEN coalesce(component, '') <> '' AND coalesce(consumer, '') <> '' THEN component || ' · ' || consumer WHEN coalesce(consumer, '') <> '' THEN consumer WHEN coalesce(component, '') <> '' THEN component ELSE topic END AS \"Consumer\",\n  avg(voltage_cn) AS \"Voltage L3-N\"\nFROM public.\"power_tags\"\nWHERE $__timeFilter(timestamp) AND (('$panel' = 'All' AND panel IN ('10P0-1', '10P0-3', '10P1', '10P2', '10P3')) OR panel = '$panel') AND ',' || '${consumer:csv}' || ',' LIKE '%,' || topic || ',%'\n  AND voltage_cn IS NOT NULL\nGROUP BY 1, topic, component, consumer\nORDER BY 2, 1 ASC"
+                        "rawSql": "WITH g AS (\n  SELECT unnest(generate_series(date_bin('$__interval', CAST($__fromTime AS TIMESTAMP), TIMESTAMP '1970-01-01'), CAST($__toTime AS TIMESTAMP), CAST(concat($__interval_ms, ' milliseconds') AS INTERVAL))) AS time\n),\nq AS (\nSELECT\n  date_bin('$__interval', timestamp, TIMESTAMP '1970-01-01') AS time,\n  CASE WHEN coalesce(component, '') <> '' AND coalesce(consumer, '') <> '' THEN component || ' · ' || consumer WHEN coalesce(consumer, '') <> '' THEN consumer WHEN coalesce(component, '') <> '' THEN component ELSE topic END AS \"Consumer\",\n  avg(voltage_cn) AS \"Voltage L3-N\"\nFROM public.\"power_tags\"\nWHERE $__timeFilter(timestamp) AND (('$panel' = 'All' AND panel IN ('10P0-1', '10P0-3', '10P1', '10P2', '10P3')) OR panel = '$panel') AND ',' || '${consumer:csv}' || ',' LIKE '%,' || topic || ',%'\n  AND voltage_cn IS NOT NULL\nGROUP BY 1, topic, component, consumer\n),\ns AS (\n  SELECT DISTINCT \"Consumer\" FROM q\n),\nj AS (\n  SELECT g.time, s.\"Consumer\", q.\"Voltage L3-N\" FROM g CROSS JOIN s\n  LEFT JOIN q ON q.time = g.time AND q.\"Consumer\" = s.\"Consumer\"\n),\nk AS (\n  SELECT time, \"Consumer\",\n  CASE WHEN time > CAST($__toTime AS TIMESTAMP) - CAST(concat($__interval_ms, ' milliseconds') AS INTERVAL) THEN coalesce(\"Voltage L3-N\", LAG(\"Voltage L3-N\") OVER (PARTITION BY \"Consumer\" ORDER BY time)) WHEN time < CAST($__fromTime AS TIMESTAMP) THEN coalesce(\"Voltage L3-N\", LEAD(\"Voltage L3-N\") OVER (PARTITION BY \"Consumer\" ORDER BY time)) ELSE \"Voltage L3-N\" END AS \"Voltage L3-N\"\n  FROM j\n)\nSELECT time, \"Consumer\", \"Voltage L3-N\" FROM k\nUNION ALL\nSELECT CAST($__toTime AS TIMESTAMP) AS time, \"Consumer\", last_value(\"Voltage L3-N\" ORDER BY time) AS \"Voltage L3-N\" FROM k GROUP BY \"Consumer\"\nORDER BY 2, 1"
                       }
                     },
                     "refId": "A",
@@ -3450,7 +3496,9 @@
                   }
                 }
               ],
-              "queryOptions": {}
+              "queryOptions": {
+                "interval": "1m"
+              }
             }
           },
           "vizConfig": {
@@ -3514,7 +3562,7 @@
                       "type": "linear"
                     },
                     "showPoints": "never",
-                    "spanNulls": true,
+                    "spanNulls": false,
                     "stacking": {
                       "group": "A",
                       "mode": "none"
@@ -3522,12 +3570,16 @@
                     "thresholdsStyle": {
                       "mode": "off"
                     }
-                  }
+                  },
+                  "min": 200,
+                  "max": 260,
+                  "displayName": "${__field.labels.Consumer}"
                 },
                 "overrides": []
               }
             }
-          }
+          },
+          "description": "A break in a line: no value received in that interval."
         }
       },
       "panel-25": {
@@ -3687,7 +3739,7 @@
                         "x": 0,
                         "y": 0,
                         "width": 24,
-                        "height": 3,
+                        "height": 2,
                         "element": {
                           "kind": "ElementReference",
                           "name": "panel-1"
@@ -3749,8 +3801,8 @@
                                 "spec": {
                                   "x": 0,
                                   "y": 0,
-                                  "width": 12,
-                                  "height": 9,
+                                  "width": 24,
+                                  "height": 11,
                                   "element": {
                                     "kind": "ElementReference",
                                     "name": "panel-3"
@@ -3760,10 +3812,10 @@
                               {
                                 "kind": "GridLayoutItem",
                                 "spec": {
-                                  "x": 12,
-                                  "y": 0,
-                                  "width": 12,
-                                  "height": 9,
+                                  "x": 0,
+                                  "y": 11,
+                                  "width": 24,
+                                  "height": 11,
                                   "element": {
                                     "kind": "ElementReference",
                                     "name": "panel-5"
@@ -4227,9 +4279,9 @@
     ],
     "timeSettings": {
       "timezone": "browser",
-      "from": "now-24h",
+      "from": "now-6h",
       "to": "now",
-      "autoRefresh": "5s",
+      "autoRefresh": "30s",
       "autoRefreshIntervals": [
         "5s",
         "10s",
@@ -4267,52 +4319,37 @@
         }
       },
       {
-        "kind": "CustomVariable",
+        "kind": "QueryVariable",
         "spec": {
           "name": "panel",
-          "query": "All,10P0-1,10P0-3,10P1,10P2,10P3",
-          "current": {
-            "text": "All",
-            "value": "All"
-          },
-          "options": [
-            {
-              "selected": true,
-              "text": "All",
-              "value": "All"
-            },
-            {
-              "selected": false,
-              "text": "10P0-1",
-              "value": "10P0-1"
-            },
-            {
-              "selected": false,
-              "text": "10P0-3",
-              "value": "10P0-3"
-            },
-            {
-              "selected": false,
-              "text": "10P1",
-              "value": "10P1"
-            },
-            {
-              "selected": false,
-              "text": "10P2",
-              "value": "10P2"
-            },
-            {
-              "selected": false,
-              "text": "10P3",
-              "value": "10P3"
-            }
-          ],
-          "multi": false,
-          "includeAll": false,
           "label": "Panel",
+          "description": "Distribution panels that published in the last day.",
           "hide": "dontHide",
           "skipUrlSync": false,
-          "allowCustomValue": true
+          "multi": false,
+          "includeAll": true,
+          "allValue": "All",
+          "current": {
+            "text": "All",
+            "value": "$__all"
+          },
+          "options": [],
+          "refresh": "onDashboardLoad",
+          "regex": "",
+          "sort": "alphabeticalAsc",
+          "definition": "",
+          "allowCustomValue": true,
+          "query": {
+            "kind": "DataQuery",
+            "group": "info8fcc-greptimedb-datasource",
+            "version": "v0",
+            "datasource": {
+              "name": "${datasource}"
+            },
+            "spec": {
+              "__legacyStringValue": "SELECT DISTINCT panel FROM public.\"power_tags\" WHERE timestamp > now() - INTERVAL '1 day' AND panel IN ('10P0-1', '10P0-3', '10P1', '10P2', '10P3') ORDER BY 1"
+            }
+          }
         }
       },
       {
@@ -4339,12 +4376,12 @@
               "name": "${datasource}"
             },
             "spec": {
-              "__legacyStringValue": "SELECT topic AS __value, CASE WHEN coalesce(component, '') <> '' AND coalesce(consumer, '') <> '' THEN component || ' · ' || consumer WHEN coalesce(consumer, '') <> '' THEN consumer WHEN coalesce(component, '') <> '' THEN component ELSE topic END AS __text\nFROM public.\"power_tags\"\nWHERE (('$panel' = 'All' AND panel IN ('10P0-1', '10P0-3', '10P1', '10P2', '10P3')) OR panel = '$panel')\nGROUP BY topic, component, consumer\nORDER BY 2"
+              "__legacyStringValue": "SELECT topic AS __value, CASE WHEN coalesce(component, '') <> '' AND coalesce(consumer, '') <> '' THEN component || ' · ' || consumer WHEN coalesce(consumer, '') <> '' THEN consumer WHEN coalesce(component, '') <> '' THEN component ELSE topic END AS __text\nFROM public.\"power_tags\"\nWHERE timestamp > now() - INTERVAL '1 day' AND (('$panel' = 'All' AND panel IN ('10P0-1', '10P0-3', '10P1', '10P2', '10P3')) OR panel = '$panel')\nGROUP BY topic, component, consumer\nORDER BY 2"
             }
           },
           "regex": "",
           "sort": "alphabeticalAsc",
-          "definition": "SELECT topic AS __value, CASE WHEN coalesce(component, '') <> '' AND coalesce(consumer, '') <> '' THEN component || ' · ' || consumer WHEN coalesce(consumer, '') <> '' THEN consumer WHEN coalesce(component, '') <> '' THEN component ELSE topic END AS __text\nFROM public.\"power_tags\"\nWHERE (('$panel' = 'All' AND panel IN ('10P0-1', '10P0-3', '10P1', '10P2', '10P3')) OR panel = '$panel')\nGROUP BY topic, component, consumer\nORDER BY 2",
+          "definition": "SELECT topic AS __value, CASE WHEN coalesce(component, '') <> '' AND coalesce(consumer, '') <> '' THEN component || ' · ' || consumer WHEN coalesce(consumer, '') <> '' THEN consumer WHEN coalesce(component, '') <> '' THEN component ELSE topic END AS __text\nFROM public.\"power_tags\"\nWHERE timestamp > now() - INTERVAL '1 day' AND (('$panel' = 'All' AND panel IN ('10P0-1', '10P0-3', '10P1', '10P2', '10P3')) OR panel = '$panel')\nGROUP BY topic, component, consumer\nORDER BY 2",
           "options": [],
           "multi": true,
           "includeAll": true,

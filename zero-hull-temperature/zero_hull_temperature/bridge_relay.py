@@ -2,9 +2,12 @@
 
 import json
 import logging
+from collections.abc import Sequence
+from typing import override
 
 from faststream.mqtt import MQTTBroker, QoS
 from jsonpath_ng.parser import parse
+from pydantic import BaseModel
 from zero_modbus_bridge.bridge import TRANSIENT_PUBLISH_ERRORS, ModbusBridge
 from zero_modbus_bridge.io import ModbusTopic
 from zero_modbus_bridge.publisher import TopicPublisher
@@ -15,6 +18,7 @@ from zero_hull_temperature.addresses import (
     HULL_TEMPERATURE_TOPIC,
     PATH,
     TOPIC,
+    HullTemperaturesModel,
     create_publisher,
 )
 from zero_hull_temperature.mqtt import MqttValue
@@ -37,13 +41,13 @@ class RelaySwitchingBridge(ModbusBridge):
         reader: ModbusReader,
         publisher: TopicPublisher,
         broker: MQTTBroker,
-        topics: list[ModbusTopic],
+        topics: Sequence[ModbusTopic[BaseModel]],
         probe_interval: float = 10.0,
         *,
         activate_topic: str = TOPIC,
         activate_json_path: str = PATH,
         buffer_size: int,
-    ):
+    ) -> None:
         super().__init__(
             reader, publisher, topics, probe_interval, buffer_size=buffer_size
         )
@@ -51,14 +55,15 @@ class RelaySwitchingBridge(ModbusBridge):
         self._activate_topic = activate_topic
         self._activate_json_path = parse(activate_json_path)
 
+    @override
     @staticmethod
     def from_settings(  # pyrefly: ignore[bad-override]
         modbus_settings: ModbusSettings,
         broker: MQTTBroker,
         activate_topic: str = TOPIC,
         activate_json_path: str = PATH,
-    ) -> "RelaySwitchingBridge":
-        topics: list[ModbusTopic] = [HULL_TEMPERATURE_TOPIC]
+    ) -> RelaySwitchingBridge:
+        topics: list[ModbusTopic[HullTemperaturesModel]] = [HULL_TEMPERATURE_TOPIC]
         return RelaySwitchingBridge(
             ModbusReader(modbus_settings.modbus_client(), topics),
             create_publisher(broker),
@@ -72,11 +77,12 @@ class RelaySwitchingBridge(ModbusBridge):
             ),
         )
 
+    @override
     async def run_once(self) -> None:
-        await self._send_activate(True)
+        await self._send_activate(activate=True)
         await super().run_once()
 
-    async def _send_activate(self, activate: bool) -> None:
+    async def _send_activate(self, *, activate: bool) -> None:
         payload = self._activate_json_path.update_or_create(
             {}, MqttValue.model_construct(value=activate).model_dump(by_alias=True)
         )

@@ -10,7 +10,7 @@ const sailSystemUrl = computed(() => (ENV.VITE_SAIL_SYSTEM_URL ?? "").trim());
 </script>
 
 <template>
-  <div class="bg-background relative h-svh w-screen overflow-hidden">
+  <div class="relative h-svh w-screen overflow-hidden bg-background">
     <iframe
       :src="sailSystemUrl"
       class="h-full w-full border-0"

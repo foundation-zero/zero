@@ -24,8 +24,8 @@ const toggle = () => {
 <template>
   <section>
     <header
-      class="text-muted-foreground flex cursor-pointer justify-between pr-3 pb-2 pl-3 text-sm font-bold tracking-wider uppercase"
-      :class="{ 'border-primary/10 border-b': !isOpen }"
+      class="flex cursor-pointer justify-between pr-3 pb-2 pl-3 text-sm font-bold tracking-wider text-muted-foreground uppercase"
+      :class="{ 'border-b border-primary/10': !isOpen }"
       @click="toggle"
     >
       <span>{{ title }}</span>

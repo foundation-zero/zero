@@ -110,7 +110,8 @@ test*.sh                 Test runner scripts (see AGENTS.md).
 
 > **Auto-generated files:** `process_0_consts.vrl` and `atpx_0_consts.vrl` are written by
 > `zero-data` (see `zero-data/src/zero_data/vector_gen/`). Do not edit them by
-> hand — regenerate them from `zero-data` instead.
+> hand — regenerate them with `just generate-vector` in `zero-data` instead. zero-data's CI
+> fails when they differ from what it generates.
 
 ## Running it locally
 
@@ -134,6 +135,7 @@ Key environment variables (set in `docker-compose.yml`):
 | `ATPX_MQTT_HOST` / `ATPX_MQTT_PORT` | `vernemq` / `1883` | ATPX broker (real bus is `10.1.40.10` in prod). |
 | `ATPX_MQTT_TOPIC` | `atpx_raw/+/+` | ATPX topic filter; unset in prod → `atpx/+/+`. |
 | `GREPTIMEDB_HOST` / `GREPTIMEDB_PORT` | `greptimedb` / `4000` | Where rows are written. |
+| `VECTOR_DANGEROUSLY_ALLOW_ENV_VAR_INTERPOLATION` | `true` | Lets Vector 0.57+ substitute the variables above into the config; the clusters set it too. |
 
 ## Checking that it works, and running the tests
 

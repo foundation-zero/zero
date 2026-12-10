@@ -2,7 +2,6 @@ import logging
 import sys
 import tempfile
 from pathlib import Path
-from typing import TYPE_CHECKING
 
 import uvicorn
 from generator import DataGenerator
@@ -21,16 +20,19 @@ from loads.control import ConditionsStub, Control
 from loads.logging_config import setup_logging
 from loads.registry import (
     MessagingModule,
-    at_sensors,
-    fiber_optic_sensors,
     sail_system_sensors,
 )
 from loads.util import ensure_list
 
-# The seed code needs dev dependencies that the Docker image does not install.
-if TYPE_CHECKING:
-    from loads.registry.sheets import LoadsSheet
-    from sailpack.export_seed import SeedExport
+# The cheat sheet and seed code need dev dependencies that the Docker image does
+# not install.
+lazy from cheat_sheet.build import build_cheat_sheet
+lazy from cheat_sheet.pdf import write_pdf
+lazy from cheat_sheet.ui_dashboards import read_overview_groups
+lazy from cheat_sheet.xlsx import write_xlsx
+lazy from loads.registry.sheets import LoadsSheet, consistency_problems
+lazy from sailpack.export_seed import SeedExport, export_seed_sql
+lazy from sailpack.parse import parse_directory
 
 setup_logging()
 
@@ -50,7 +52,8 @@ class GenerateJWT(Settings):
     jwt_secret: str
 
     async def cli_cmd(self) -> None:
-        await generate_jwt(self, roles=self.roles, jwt_secret=self.jwt_secret)
+        token = generate_jwt(roles=self.roles, jwt_secret=self.jwt_secret)
+        print(f"JWT for roles ({self.roles}): {token}")
 
 
 class ConditionsStubCmd(Settings):
@@ -70,10 +73,10 @@ class ControlCli(Settings):
 
 async def _run_data_generator(
     settings: GeneratorSettings,
-    id: str,
+    generator_id: str,
     modules: list[MessagingModule] | MessagingModule,
-):
-    async with DataGenerator.init_from_settings(settings, id) as data_gen:
+) -> None:
+    async with DataGenerator.init_from_settings(settings, generator_id) as data_gen:
         configs: list[GeneratorConfig] = [
             config for module in ensure_list(modules) for config in module.gen_config()
         ]
@@ -88,26 +91,10 @@ class SailSystemSensorsStubCmd(GeneratorSettings):
         )
 
 
-class ATSensorsStubCmd(GeneratorSettings):
-    async def cli_cmd(self) -> None:
-        logger.info("Running A+T sensors stub...")
-        await _run_data_generator(self, "at_sensors_stub_generator", at_sensors)
-
-
-class FiberOpticSensorsStubCmd(GeneratorSettings):
-    async def cli_cmd(self) -> None:
-        logger.info("Running fiber optic sensors stub...")
-        await _run_data_generator(
-            self, "fiber_optic_sensors_stub_generator", fiber_optic_sensors
-        )
-
-
 class SensorsStubCmd(GeneratorSettings):
     async def cli_cmd(self) -> None:
         messaging_modules: list[MessagingModule] = [
             sail_system_sensors,
-            at_sensors,
-            fiber_optic_sensors,
         ]
 
         logger.info(
@@ -132,9 +119,7 @@ class SeedPaths(BaseSettings, cli_kebab_case=True):
     )
 
 
-def _download_consistent_sheet() -> "LoadsSheet":
-    from loads.registry.sheets import LoadsSheet, consistency_problems
-
+def _download_consistent_sheet() -> LoadsSheet:
     sheet = LoadsSheet.download()
     if problems := consistency_problems(sheet):
         for problem in problems:
@@ -146,12 +131,10 @@ def _download_consistent_sheet() -> "LoadsSheet":
 
 def _export_seed(
     paths: SeedPaths,
-    sheet: "LoadsSheet",
+    sheet: LoadsSheet,
     seed_output: Path,
     target_threshold_conflicts_output: Path,
-) -> "SeedExport":
-    from sailpack.export_seed import export_seed_sql
-
+) -> SeedExport:
     return export_seed_sql(
         input_source=paths.input,
         mapping_csv=sheet.sailpack_mapping,
@@ -190,7 +173,7 @@ class ExportSeedCmd(SeedPaths):
             )
 
 
-def _stale_seed_files(paths: SeedPaths, sheet: "LoadsSheet") -> list[Path]:
+def _stale_seed_files(paths: SeedPaths, sheet: LoadsSheet) -> list[Path]:
     with tempfile.TemporaryDirectory() as temp_dir:
         temp_path = Path(temp_dir)
         generated_seed = temp_path / paths.seed_output.name
@@ -242,12 +225,6 @@ class ExportCheatSheetCmd(BaseSettings, cli_kebab_case=True):
     pdf_output: Path = Path("src/cheat_sheet/out/cheat_sheet.pdf")
 
     async def cli_cmd(self) -> None:
-        from cheat_sheet.build import build_cheat_sheet
-        from cheat_sheet.pdf import write_pdf
-        from cheat_sheet.ui_dashboards import read_overview_groups
-        from cheat_sheet.xlsx import write_xlsx
-        from sailpack.parse import parse_directory
-
         sheet = _download_consistent_sheet()
         cheat_sheet = build_cheat_sheet(
             parse_directory(self.input),
@@ -276,8 +253,6 @@ class ZeroLoads(BaseSettings, cli_kebab_case=True):
     generate_jwt: CliSubCommand[GenerateJWT]
     conditions_stub: CliSubCommand[ConditionsStubCmd]
     control: CliSubCommand[ControlCli]
-    at_sensors_stub: CliSubCommand[ATSensorsStubCmd]
-    fiber_optic_sensors_stub: CliSubCommand[FiberOpticSensorsStubCmd]
     sail_system_sensors_stub: CliSubCommand[SailSystemSensorsStubCmd]
     sensors_stub: CliSubCommand[SensorsStubCmd]
     export_seed: CliSubCommand[ExportSeedCmd]

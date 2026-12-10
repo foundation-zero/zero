@@ -19,13 +19,12 @@ cleanup() {
     echo "Received termination signal. Shutting down kiosk..."
 
     # Terminate Cage/Chromium and wayvnc gracefully first
-    CAGE_PIDS=$(pgrep -x cage)
-    VNC_PIDS=$(pgrep -x wayvnc)
-    if [ -n "$CAGE_PIDS" ] || [ -n "$VNC_PIDS" ]; then
+    mapfile -t PIDS < <(pgrep -x cage; pgrep -x wayvnc)
+    if [ ${#PIDS[@]} -gt 0 ]; then
         echo "Stopping Cage and wayvnc..."
-        kill -TERM $CAGE_PIDS $VNC_PIDS 2>/dev/null
+        kill -TERM "${PIDS[@]}" 2>/dev/null
         sleep 1
-        kill -KILL $CAGE_PIDS $VNC_PIDS 2>/dev/null
+        kill -KILL "${PIDS[@]}" 2>/dev/null
     fi
 
     echo "Kiosk cleanup complete. Exiting cleanly."
@@ -54,12 +53,12 @@ start_vnc() {
             || echo "Warning: failed to set headless resolution; using default."
     fi
 
-    VNC_ARGS=""
+    VNC_ARGS=()
     if [ "$ENABLE_VNC_CONTROL" != "true" ]; then
-        VNC_ARGS="${VNC_ARGS} --disable-input"
+        VNC_ARGS+=(--disable-input)
     fi
 
-    wayvnc $VNC_ARGS 0.0.0.0 5900 > /tmp/wayvnc.log 2>&1
+    wayvnc "${VNC_ARGS[@]}" 0.0.0.0 5900 > /tmp/wayvnc.log 2>&1
 }
 
 start_cage_chromium() {
@@ -72,38 +71,40 @@ start_cage_chromium() {
     export GOOGLE_DEFAULT_CLIENT_SECRET="no"
     export DBUS_SESSION_BUS_ADDRESS="/dev/null"
 
-    CHROME_FLAGS="--ozone-platform=wayland \
-                --touch-events=enabled \
-                --enable-touch-drag-drop \
-                --kiosk \
-                --no-sandbox \
-                --no-first-run \
-                --no-default-browser-check \
-                --check-for-update-interval=31536000 \
-                --disable-session-crashed-bubble \
-                --noerrdialogs \
-                --disable-infobars \
-                --disable-dev-shm-usage \
-                --autoplay-policy=no-user-gesture-required \
-                --ignore-gpu-blocklist \
-                --enable-zero-copy \
-                --enable-gpu-rasterization \
-                --use-gl=angle \
-                --use-angle=gles \
-                --disable-component-extensions-with-background-pages \
-                --metrics-recording-only \
-                --disable-default-apps \
-                --disable-backgrounding-occluded-windows \
-                --disable-renderer-backgrounding \
-                --disable-background-timer-throttling \
-                --disable-features=Dbus,GCM,Translate,TranslateUI,OptimizationHints \
-                --disable-background-networking \
-                --disable-sync \
-                --force-dark-mode \
-                --gcm-registration-url=http://127.0.0.1:1"
+    CHROME_FLAGS=(
+        --ozone-platform=wayland
+        --touch-events=enabled
+        --enable-touch-drag-drop
+        --kiosk
+        --no-sandbox
+        --no-first-run
+        --no-default-browser-check
+        --check-for-update-interval=31536000
+        --disable-session-crashed-bubble
+        --noerrdialogs
+        --disable-infobars
+        --disable-dev-shm-usage
+        --autoplay-policy=no-user-gesture-required
+        --ignore-gpu-blocklist
+        --enable-zero-copy
+        --enable-gpu-rasterization
+        --use-gl=angle
+        --use-angle=gles
+        --disable-component-extensions-with-background-pages
+        --metrics-recording-only
+        --disable-default-apps
+        --disable-backgrounding-occluded-windows
+        --disable-renderer-backgrounding
+        --disable-background-timer-throttling
+        "--disable-features=Dbus,GCM,Translate,TranslateUI,OptimizationHints"
+        --disable-background-networking
+        --disable-sync
+        --force-dark-mode
+        --gcm-registration-url=http://127.0.0.1:1
+    )
 
     # Filter stderr log clutter for GCM/Dbus
-    cage -- chromium $CHROME_FLAGS "$URL" 2> >(grep -vE "google_apis/gcm|dbus/bus.cc|dbus/object_proxy.cc")
+    cage -- chromium "${CHROME_FLAGS[@]}" "$URL" 2> >(grep -vE "google_apis/gcm|dbus/bus.cc|dbus/object_proxy.cc")
 }
 
 # Make sure udev events in the container are fired

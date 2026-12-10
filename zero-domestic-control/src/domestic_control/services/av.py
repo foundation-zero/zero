@@ -1,6 +1,7 @@
 import re
+from collections.abc import AsyncGenerator, AsyncIterable, Coroutine
 from contextlib import asynccontextmanager
-from typing import Annotated, AsyncIterable, Coroutine, Literal
+from typing import Annotated, Literal
 
 from aiomqtt import Client as MqttClient
 from aiomqtt import Message
@@ -42,30 +43,28 @@ AFT_PORTS_INV = invert_dict(AFT_PORTS)
 def lookup_room_id(pdu: str, switch: int) -> str | None:
     if pdu == FWD_PDU:
         return FWD_PORTS_INV.get(switch)
-    elif pdu == AFT_PDU:
+    if pdu == AFT_PDU:
         return AFT_PORTS_INV.get(switch)
-    else:
-        raise ValueError(f"Unknown PDU {pdu}")
+    raise ValueError(f"Unknown PDU {pdu}")
 
 
 def lookup_pdu_switch(room_id: str) -> tuple[str, int]:
     if room_id in FWD_PORTS:
         return (FWD_PDU, FWD_PORTS[room_id])
-    elif room_id in AFT_PORTS:
+    if room_id in AFT_PORTS:
         return (AFT_PDU, AFT_PORTS[room_id])
-    else:
-        raise ValueError(f"Unknown room {room_id}")
+    raise ValueError(f"Unknown room {room_id}")
 
 
 class PortState(BaseModel):
-    """Port state of a Gude PDU"""
+    """Port state of a Gude PDU."""
 
     port: int
     state: Literal[0, 1]
 
 
 class Telemetry(BaseModel):
-    """Telemetry from a Gude PDU"""
+    """Telemetry from a Gude PDU."""
 
     timestamp: Annotated[
         int,
@@ -87,12 +86,12 @@ PDU_REGEX = re.compile(r"de/gudesystems/epc/([^/]+)/device/telemetry")
 
 
 class Gude:
-    """Domain representation of the Gude PDU MQTT interface"""
+    """Domain representation of the Gude PDU MQTT interface."""
 
-    def __init__(self, mqtt_client: MqttClient):
+    def __init__(self, mqtt_client: MqttClient) -> None:
         self._mqtt_client = mqtt_client
 
-    async def switch(self, pdu: str, port: int, state: bool):
+    async def switch(self, pdu: str, port: int, state: bool) -> None:
         await self._mqtt_client.publish(
             f"de/gudesystems/epc/{pdu}/cmdres/port/{port}", str(int(state)), qos=1
         )
@@ -105,7 +104,7 @@ class Gude:
                 return pdu, Telemetry.model_validate_json(message.payload)
         return None
 
-    async def listen_to_all_telemetry(self):
+    async def listen_to_all_telemetry(self) -> None:
         await self._mqtt_client.subscribe(
             "de/gudesystems/epc/+/device/telemetry", qos=1
         )
@@ -118,13 +117,13 @@ class Gude:
 
 
 class Av:
-    """AV switching control"""
+    """AV switching control."""
 
-    def __init__(self, gude: Gude, data: Sink):
+    def __init__(self, gude: Gude, data: Sink) -> None:
         self._gude = gude
         self._data = data
 
-    async def set_amplifier(self, room_id: str, on: bool):
+    async def set_amplifier(self, room_id: str, on: bool) -> None:
         pdu, switch = lookup_pdu_switch(room_id)
         await self._gude.switch(pdu, switch, on)
         # Also send directly to MQTT, telemetry is only send every so often, so this will be faster
@@ -135,20 +134,20 @@ class Av:
             )
         )
 
-    def validate_room_ids(self, ids: list[str]):
+    def validate_room_ids(self, ids: list[str]) -> None:
         if invalid := set(ids) - (set(FWD_PORTS.keys()) | set(AFT_PORTS.keys())):
             raise ValueError(f"Invalid room IDs {invalid}")
 
 
 class AvControl:
-    """AV control which collects and forwards the PDU telemetry to MQTT"""
+    """AV control which collects and forwards the PDU telemetry to MQTT."""
 
-    def __init__(self, gude: Gude, data: Sink):
+    def __init__(self, gude: Gude, data: Sink) -> None:
         self._gude = gude
         self._data = data
         self._last_states: dict[str, bool] = {}
 
-    async def handle_telemetry(self, pdu: str, telemetry: Telemetry):
+    async def handle_telemetry(self, pdu: str, telemetry: Telemetry) -> None:
         for port_state in telemetry.port_states:
             room_id = lookup_room_id(pdu, port_state.port)
             if room_id is not None:
@@ -167,7 +166,7 @@ class AvControl:
         """
         await self._gude.listen_to_all_telemetry()
 
-        async def _run():
+        async def _run() -> None:
             async for pdu, telemetry in self._gude.telemetries:
                 await self.handle_telemetry(pdu, telemetry)
 
@@ -175,7 +174,7 @@ class AvControl:
 
     @asynccontextmanager
     @staticmethod
-    async def init_from_settings(settings: Settings):
+    async def init_from_settings(settings: Settings) -> AsyncGenerator[AvControl]:
         async with MqttClient(settings.mqtt_host, settings.mqtt_port) as mqtt_client:
             sink = CompositeSink(
                 begin_sinks=[PostgresSink(create_async_engine(settings.pg_url))],

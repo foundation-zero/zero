@@ -71,7 +71,7 @@ sinks:
     client_id: vector-atpx-publish
     user: "${MQTT_USER}"
     password: "${MQTT_PASSWORD}"
-    topic: "{{ %mqtt_topic }}"
+    topic: "atpx/processed/{{ %mqtt_subtopic }}"
     encoding:
       codec: json
     # A broker outage must not backpressure atpx_parse, or atpx_raw writes stop

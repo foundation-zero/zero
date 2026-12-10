@@ -9,8 +9,8 @@ const props = defineProps<{
 const { type } = toRefs(props);
 
 // Values from -100 to 100 for symmetric, 0 to 100 for asymmetric
-const SYMMETRIC_VALUES = new Array(21).fill(0).map((_, index) => index * 10 - 100);
-const ASYMMETRIC_VALUES = new Array(21).fill(0).map((_, index) => index * 5);
+const SYMMETRIC_VALUES = Array.from({ length: 21 }, (_, index) => index * 10 - 100);
+const ASYMMETRIC_VALUES = Array.from({ length: 21 }, (_, index) => index * 5);
 
 const trackValues = computed(() =>
   props.type === "symmetric" ? SYMMETRIC_VALUES : ASYMMETRIC_VALUES,
@@ -28,7 +28,7 @@ provideTrackContext({ type });
       v-for="(value, index) in trackValues"
       :key="value"
       data-slot="position-slider-track-value"
-      class="border-border-subtle text-3xs relative w-0 border-l"
+      class="relative w-0 border-l border-border-subtle text-3xs"
       :data-value="value"
       :class="{
         'text-attention': value === 0,

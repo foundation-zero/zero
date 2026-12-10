@@ -18,9 +18,11 @@ def _connection_error() -> OperationalError:
 
 
 class _FailingSessionFactory:
-    """Stands in for `PostgresDatabase.session_factory` when Postgres can't be
-    reached at all - `async with database.session_factory() as session` raises
-    before a session is ever obtained."""
+    """Stands in for `PostgresDatabase.session_factory` when Postgres can't be reached at all.
+
+    `async with database.session_factory() as session` raises before a session
+    is ever obtained.
+    """
 
     def __call__(self):
         return self
@@ -28,12 +30,12 @@ class _FailingSessionFactory:
     async def __aenter__(self):
         raise _connection_error()
 
-    async def __aexit__(self, *exc_info):
+    async def __aexit__(self, *exc_info: object):
         return False
 
 
 class _WorkingSession:
-    async def execute(self, *args, **kwargs):
+    async def execute(self, *args: object, **kwargs: object):
         return None
 
 
@@ -44,11 +46,13 @@ class _WorkingSessionFactory:
     async def __aenter__(self):
         return _WorkingSession()
 
-    async def __aexit__(self, *exc_info):
+    async def __aexit__(self, *exc_info: object):
         return False
 
 
-def _fake_database(session_factory) -> PostgresDatabase:
+def _fake_database(
+    session_factory: _FailingSessionFactory | _WorkingSessionFactory,
+) -> PostgresDatabase:
     database = mock.Mock(spec=PostgresDatabase)
     database.session_factory = session_factory
     return database
@@ -82,8 +86,10 @@ async def test_uses_postgres_engine_when_reachable():
 
 
 async def test_uses_the_persist_managers_own_default_heartbeat():
-    """`setup_persistence_manager` doesn't configure a heartbeat - it always builds
-    a `PersistManager` at that class's own default (60s)."""
+    """`setup_persistence_manager` doesn't configure a heartbeat.
+
+    It always builds a `PersistManager` at that class's own default (60s).
+    """
     database = _fake_database(_WorkingSessionFactory())
 
     manager = await setup_persistence_manager(database, module_persistence_enabled=True)
