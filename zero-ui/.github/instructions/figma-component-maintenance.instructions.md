@@ -6,6 +6,9 @@ applyTo: "src/modules/**/components/**/index.ts, src/modules/**/components/**/*.
 
 # Figma Component Maintenance
 
+> Design rules (tokens, components, data display) are in [DESIGN.md](../../../DESIGN.md); Figma ↔ code
+> differences go in [zero-ui/GAPS.md](../../GAPS.md). This file adds the workflow for its scope.
+
 Use this workflow when the user asks to adjust an existing Figma-backed component rather than creating a brand new one.
 
 Treat `figma-component-authoring.instructions.md` as the baseline implementation standard, then apply the maintenance-specific rules below.
