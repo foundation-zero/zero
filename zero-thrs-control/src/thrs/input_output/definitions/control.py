@@ -18,7 +18,6 @@ from thrs.input_output.definitions.units import (
     DeltaT,
     Dutypoint,
     FreeCoolingMode,
-    HeatpumpTemperatureSetting,
     OnOff,
     PumpControlMode,
     Ratio,
@@ -181,9 +180,7 @@ class AdsorptionChiller(ThrsValues):
 
 class HeatPump(ThrsValues):
     on: Stamped[OnOff]
-    temperature_setpoint: Annotated[
-        Stamped[HeatpumpTemperatureSetting], field_meta(initial_value=50.0)
-    ]
+    temperature_setpoint: Annotated[Stamped[Celsius], field_meta(initial_value=50.0)]
 
     @model_validator(mode="wrap")
     @classmethod
