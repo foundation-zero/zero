@@ -24,8 +24,8 @@ export default toInstance<MimicComponentType.HeatPump>({
   },
   get tooltip() {
     return fieldTooltip(this.source, {
-      title: "Heat pump",
-      componentType: "Heat pump",
+      title: "Heatpump",
+      componentType: "Heatpump",
     });
   },
 });

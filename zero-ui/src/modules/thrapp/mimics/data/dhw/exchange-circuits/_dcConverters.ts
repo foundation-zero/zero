@@ -4,7 +4,7 @@ import { toExchangeCircuit } from "../../helpers";
 
 export default toExchangeCircuit({
   custom: {
-    circuitName: "DC Converters",
+    circuitName: "DC converters",
     modeModule: "dc",
   },
   source: getField(SensorComponentType.HeatTransferDevice, "dc", "dcDhwExchanger"),

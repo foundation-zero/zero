@@ -56,7 +56,7 @@ const props = defineProps<TooltipComponentContext<MimicComponentType.HeatPump>>(
           field="temperatureSetpoint"
         >
           <Partials.EditableListItem :source="parameters.temperatureSetpoint">
-            {{ items("temperature") }}
+            {{ items("temperatureSetpoint") }}
           </Partials.EditableListItem>
         </ControlValue>
 

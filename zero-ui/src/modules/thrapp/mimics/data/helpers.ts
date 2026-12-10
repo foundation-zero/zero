@@ -77,7 +77,7 @@ export const toPump = toSourceComponent<MimicComponentType.Pump>({
 
 export const toSwitchValve = toSourceComponent<MimicComponentType.SwitchValve>({
   title: "Switch valve",
-  componentType: "2 way valve DN 25",
+  componentType: "2-way valve DN 25",
 });
 
 export const toMixValve = toSourceComponent<MimicComponentType.MixValve>({
@@ -87,7 +87,7 @@ export const toMixValve = toSourceComponent<MimicComponentType.MixValve>({
 
 export const toFlowControlValve = toSourceComponent<MimicComponentType.FlowControlValve>({
   title: "Flow control valve",
-  componentType: "2 way valve DN 25",
+  componentType: "2-way valve DN 25",
 });
 
 export const toHeatExchanger = toSourceComponent<MimicComponentType.HeatExchanger>({
@@ -153,7 +153,12 @@ export const toManualPump = (yardTag: string, tooltip?: TooltipOverrides) =>
 export const toManualValve = (yardTag: string, tooltip?: TooltipOverrides) =>
   toInstance<MimicComponentType.ManualValve>({
     ...emptyFields,
-    tooltip: { yardTag, title: "Manual valve", componentType: "2 way valve DN 15", ...tooltip },
+    tooltip: {
+      yardTag,
+      title: "Manual switch valve",
+      componentType: "2-way valve DN 15",
+      ...tooltip,
+    },
   });
 
 export const toPressureGauge = (yardTag: string, tooltip?: TooltipOverrides) =>
@@ -161,8 +166,8 @@ export const toPressureGauge = (yardTag: string, tooltip?: TooltipOverrides) =>
     ...emptyFields,
     tooltip: {
       yardTag,
-      title: "Manual pressure sensor",
-      componentType: "Manual pressure sensor",
+      title: "Manual pressure gauge",
+      componentType: "Manual pressure gauge",
       ...tooltip,
     },
   });

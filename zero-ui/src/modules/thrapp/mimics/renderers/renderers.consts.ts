@@ -2,7 +2,6 @@ import AtmosphericPressure from "./AtmosphericPressureRenderer.vue";
 import Auto from "./AutoRenderer.vue";
 import BoilerTankControllerMode from "./BoilerTankControllerModeRenderer.vue";
 import BoilerTankMode from "./BoilerTankModeRenderer.vue";
-import BoilerTankTemperature from "./BoilerTankTemperatureRenderer.vue";
 import ChargeState from "./ChargeStateRenderer.vue";
 import ChargingMode from "./ChargingModeRenderer.vue";
 import Current from "./CurrentRenderer.vue";
@@ -54,9 +53,6 @@ export const FieldRenderer = {
   },
   get BoilerTankMode() {
     return BoilerTankMode;
-  },
-  get BoilerTankTemperature() {
-    return BoilerTankTemperature;
   },
   get BoilerTankControllerMode() {
     return BoilerTankControllerMode;

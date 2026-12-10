@@ -22,5 +22,5 @@ export default toPump(
       temperature: getField(ParametersType.Temperature, "dhw", "heatpumpTemperatureSetpoint"),
     },
   },
-  { componentType: "Circulation pump boosting" },
+  { componentType: "Boosting circulation pump" },
 );

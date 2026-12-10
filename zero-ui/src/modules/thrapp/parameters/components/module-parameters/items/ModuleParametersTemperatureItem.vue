@@ -1,15 +1,23 @@
 <script setup lang="ts">
+import { formatNumber, NumberFormatter } from "@/modules/common/lib/numbers";
 import { tScoped } from "@/modules/common/lib/utils";
 import { FieldEditor } from "@/modules/thrapp/mimics/editors";
 import { ModuleField, ParameterValueForm } from "@/modules/thrapp/mimics/providers";
 import { FieldRenderer } from "@/modules/thrapp/mimics/renderers";
 import { ParametersType } from "@/modules/thrapp/types/thrs";
+import { computed } from "vue";
 import * as Parameters from "..";
 
 const quantities = tScoped("quantities");
 const units = tScoped("units");
 
-defineProps<{ source: ModuleField<ParametersType.Temperature | ParametersType.dT> }>();
+const props = defineProps<{
+  source: ModuleField<ParametersType.Temperature | ParametersType.dT>;
+}>();
+
+const isDelta = computed(() => props.source[0] === ParametersType.dT);
+const formatDelta: NumberFormatter = (value, locale) =>
+  `${formatNumber.default(value, locale)} ${units("kelvin")}`;
 </script>
 
 <template>
@@ -23,11 +31,11 @@ defineProps<{ source: ModuleField<ParametersType.Temperature | ParametersType.dT
         <Parameters.ListItemInfo :source="source" />
       </Parameters.ListItemTitle>
       <Parameters.Quantity>
-        {{ quantities("temperature") }}
-        <Parameters.Unit>{{ units("celsius") }}</Parameters.Unit>
+        {{ isDelta ? quantities("temperatureDifference") : quantities("temperature") }}
+        <Parameters.Unit>{{ isDelta ? units("kelvin") : units("celsius") }}</Parameters.Unit>
       </Parameters.Quantity>
-      <FieldEditor.Temperature>
-        <FieldRenderer.Temperature />
+      <FieldEditor.Temperature :delta="isDelta">
+        <FieldRenderer.Temperature :format="isDelta ? formatDelta : undefined" />
       </FieldEditor.Temperature>
     </Parameters.ListItem>
   </ParameterValueForm>

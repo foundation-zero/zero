@@ -16,5 +16,5 @@ export default toHeatExchanger(
     },
     source: getField(SensorComponentType.HeatTransferDevice, "dhw", "dhwDcExchanger"),
   },
-  { title: "Heat Exchanger", componentType: "Heat Exchanger" },
+  { title: "Heat exchanger", componentType: "Heat exchanger" },
 );

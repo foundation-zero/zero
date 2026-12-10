@@ -102,6 +102,11 @@ export function getModuleModes(
       ? t("prefixed", { prefix: t(`prefixes.${module}.${target}`), label })
       : label;
 
+  // Unknown until the AMCS mode is loaded; never announce Advisory mode off before that.
+  if (amcsMode === undefined || amcsMode === null) {
+    return [];
+  }
+
   if (amcsMode !== AmcsMode.External) {
     const label = amcsMode && AMCS_MODES.includes(amcsMode) ? t(`amcs.${amcsMode}`) : undefined;
     return [{ mode: ModeBadgeMode.AdvisoryOff, label }];

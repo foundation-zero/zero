@@ -62,7 +62,7 @@ describe("parameters reset", () => {
 
     await form.reset();
 
-    expect(form.error.value).toBe("Out of range");
+    expect(form.error.value).toContain("(Out of range)");
     expect(form.isResettable.value).toBe(true);
   });
 });

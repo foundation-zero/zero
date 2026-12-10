@@ -19,7 +19,7 @@ defineProps<{
 
 const t = tScoped("thrapp.components.controlActions");
 
-const { isProcessing } = toRefs(useAutomationStore());
+const { isProcessing, failedModule } = toRefs(useAutomationStore());
 
 const isAutomatic = useAutomaticMode();
 const advisoryEnabled = useAdvisoryEnabled();
@@ -63,6 +63,14 @@ const toggleAutomaticMode = async () => {
         </template>
       </Switch>
     </div>
+
+    <span
+      v-if="failedModule === activeModule && !isProcessing"
+      role="alert"
+      class="text-xs text-destructive"
+    >
+      {{ t("switchFailed", { mode: isAutomatic ? t("automatedControl") : t("manualControl") }) }}
+    </span>
 
     <div class="ml-2 flex items-center gap-2">
       <ModeBadges
