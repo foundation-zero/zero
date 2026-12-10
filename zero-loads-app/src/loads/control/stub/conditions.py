@@ -1,5 +1,6 @@
 import asyncio
 import logging
+from collections.abc import AsyncGenerator
 from contextlib import asynccontextmanager
 
 from aiomqtt import Client
@@ -19,14 +20,14 @@ class ConditionsStub:
         mqtt_client: Client,
         topic: str = "loads/sensor_input",
         interval: int = INTERVAL,
-    ):
+    ) -> None:
         self._mqtt_client = mqtt_client
         self._topic = topic
         self._interval = interval
 
     @asynccontextmanager
     @staticmethod
-    async def init_from_settings(settings: Settings):
+    async def init_from_settings(settings: Settings) -> AsyncGenerator[ConditionsStub]:
         async with MqttClient(
             settings.mqtt_host,
             settings.mqtt_port,
@@ -36,8 +37,8 @@ class ConditionsStub:
         ) as mqtt_client:
             yield ConditionsStub(mqtt_client=mqtt_client)
 
-    async def run(self):
-        """Stub to publish conditions to MQTT for development purposes"""
+    async def run(self) -> None:
+        """Stub to publish conditions to MQTT for development purposes."""
         logger.info("Starting stub to publish conditions")
         while True:
             await self._mqtt_client.publish(

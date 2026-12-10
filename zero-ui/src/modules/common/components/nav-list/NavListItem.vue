@@ -6,9 +6,9 @@ defineProps<{ to: RouteLocationRaw; active?: boolean; disabled?: boolean }>();
 
 <template>
   <li
-    class="hover:bg-background rounded-md font-light transition-all duration-250"
+    class="rounded-md font-light transition-all duration-250 hover:bg-background"
     :class="{
-      'text-brand font-medium': active,
+      'font-medium text-brand': active,
       'text-muted-foreground': !active,
     }"
   >
@@ -21,7 +21,7 @@ defineProps<{ to: RouteLocationRaw; active?: boolean; disabled?: boolean }>();
     </RouterLink>
     <span
       v-else
-      class="text-primary/40 pointer-events-none flex items-center px-3 py-2"
+      class="pointer-events-none flex items-center px-3 py-2 text-primary/40"
     >
       <slot />
     </span>

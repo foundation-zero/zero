@@ -16,7 +16,8 @@ The application also writes to the bridges. `termodinamica/heat-pump/set` takes
 `{"power": bool, "setpoint_temperature": float}` (6..70 °C, whole degrees) and
 switches the heat pump; `termodinamica/heat-pump` reads the result back. Whoever
 sends it runs the external water pump, which may only stop once
-`compressor_speed` reads zero.
+`compressor_speed` reads zero. A command may be repeated every tick: one that
+writes what was applied less than a minute ago is not written again.
 
 ## Requirements
 

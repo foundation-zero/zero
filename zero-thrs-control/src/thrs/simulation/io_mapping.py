@@ -15,7 +15,7 @@ from thrs.input_output.fmu_mapping import (
 from thrs.orchestration.module import ModuleClassMap
 
 
-def get_value(model, component: str, field: str) -> Any:
+def get_value(model: ThrsValues, component: str, field: str) -> Any:
     val = getattr(getattr(model, component), field).value
     if isinstance(val, Enum):
         return val.value
@@ -69,7 +69,7 @@ class CombinedIoMapping[I: ThrsValues, O: ThrsValues](
         self,
         sensor_values_clss: ModuleClassMap,
         simulation_outputs_cls: type[O],
-    ):
+    ) -> None:
         self._sensor_values_clss = sensor_values_clss
         self._simulation_outputs_cls = simulation_outputs_cls
 
@@ -144,7 +144,7 @@ class ThrsModelIoMapping[
         self,
         sensor_values_cls: type[S],
         simulation_outputs_cls: type[O],
-    ):
+    ) -> None:
         self._sub = CombinedIoMapping({"": sensor_values_cls}, simulation_outputs_cls)
 
     def generate_inputs(

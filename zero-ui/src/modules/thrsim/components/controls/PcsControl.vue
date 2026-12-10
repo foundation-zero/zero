@@ -29,7 +29,7 @@ const { submit, isSubmitting, error, mode } = simulationInputsForm(props.compone
 </script>
 
 <template>
-  <div class="bg-background flex flex-col rounded-md border p-4 shadow-md">
+  <div class="flex flex-col rounded-md border bg-background p-4 shadow-md">
     <h3 class="overflow-hidden font-semibold text-ellipsis whitespace-nowrap capitalize">
       {{ toUpperCamelCase(componentName) }}
     </h3>
@@ -40,7 +40,7 @@ const { submit, isSubmitting, error, mode } = simulationInputsForm(props.compone
       </header>
       <div class="grid gap-6">
         <Select v-model="mode.value.value">
-          <SelectTrigger class="border-border w-full capitalize">
+          <SelectTrigger class="w-full border-border capitalize">
             <SelectValue
               class="capitalize"
               :placeholder="t('thrs.labels.selectMode')"

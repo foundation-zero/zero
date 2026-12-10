@@ -13,7 +13,6 @@ const circuits = getTooltipContexts(MimicComponentType.ConnectingCircuit, ["pvt:
       y="216.07"
       width="196"
       height="183"
-      inverted
       v-bind="circuits['pvt:owners']"
     />
   </g>

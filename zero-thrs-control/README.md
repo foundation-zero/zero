@@ -33,7 +33,7 @@ Run the lockstep with:
 ```bash
 just run_lockstep
 ```
-To use a different module (other than the default `dhw`), run `just run_lockstep module=<module_name>` where `<module_name>` is one of: `thrusters`, `pvt`, `pcm`, `consumers`, `high_temperature` or `dhw`.
+It runs the mode `thrs` by default. To run another, run `just run_lockstep <mode>`, where `<mode>` is one of: `thrusters`, `pvt`, `pcm`, `consumers`, `adsorption`, `drives`, `dc`, `high_temperature`, `dhw` or `thrs`. `high_temperature` and `thrs` run several modules together.
 
 ## Control
 
@@ -42,7 +42,7 @@ Run the control with:
 ```bash
 just run_control
 ```
-To use a different module (other than the default `dhw`), run `just run_control module=<module_name>` where `<module_name>` is one of: `thrusters`, `pvt`, `pcm`, `consumers`, `high_temperature` or `dhw`.
+It runs the mode `thrs` by default. To run another, run `just run_control <mode>`, with one of the modes under [Lockstep](#lockstep).
 
 ## Persistence
 
@@ -68,7 +68,7 @@ Run the simulator with:
 just run_simulation
 ```
 
-To use a different module (other than the default `dhw`), run `just run_simulation module=<module_name>` where `<module_name>` is one of: `thrusters`, `pvt`, `pcm`, `consumers`, `high_temperature` or `dhw`.
+It runs the mode `thrs` by default. To run another, run `just run_simulation <mode>`, with one of the modes under [Lockstep](#lockstep).
 
 The UI is located in [zero-ui](../zero-ui) at [http://localhost:5173/thrs/hmi](http://localhost:5173/thrs/hmi).
 

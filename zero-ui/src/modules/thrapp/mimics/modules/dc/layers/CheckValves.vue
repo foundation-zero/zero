@@ -1,10 +1,10 @@
 <script setup lang="ts">
 import { MimicComponentType } from "@/modules/thrapp/types";
 import { ComponentOrientation } from "../../../components";
+import { LayerFilterOption } from "../../../components/layer-filter/layer-filter.provider";
+import LayerFilter from "../../../components/layer-filter/LayerFilter.vue";
 import { getTooltipContexts } from "../../../data";
 import { CheckValveInstance, TagLabelInstance } from "../../../instances";
-import LayerFilter from "../../../components/layer-filter/LayerFilter.vue";
-import { LayerFilterOption } from "../../../components/layer-filter/layer-filter.provider";
 
 const checkValves = getTooltipContexts(MimicComponentType.CheckValve, [
   "1076-03",

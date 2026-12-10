@@ -37,10 +37,10 @@ check: lint format type_check test test_mqtt
 check_static: lint_no_fix format type_check
 
 lint:
-    uv run ruff check src tests docs/skills analysis
+    uv run ruff check
 
 lint_no_fix:
-    uv run ruff check --no-fix src tests docs/skills analysis
+    uv run ruff check --no-fix
 
 type_check:
     uv run pyrefly check
@@ -56,10 +56,10 @@ test_io *args:
     uv run pytest {{ cov }} -m "io" {{ args }}
 
 format:
-    uv run ruff format --check src tests docs/skills analysis
+    uv run ruff format --check
 
 format_fix:
-    uv run ruff format src tests docs/skills analysis
+    uv run ruff format
 
 build_fmu_compile_container:
     docker build . --platform linux/amd64 --tag fmu_compile_image --target fmu_compile
@@ -120,7 +120,8 @@ manual_publish module: _chromium
     uv run python {{ manual_scripts }}/manual_render.py check /tmp/thrs-manuals/{{ module }}.html
     cp /tmp/thrs-manuals/{{ module }}.html {{ manuals }}/{{ module }}.html
     if [ -f /tmp/thrs-manuals/{{ module }}.svg ]; then cp /tmp/thrs-manuals/{{ module }}.svg {{ manuals }}/{{ module }}.svg; else rm -f {{ manuals }}/{{ module }}.svg; fi
-    cd ../zero-ui && pnpm exec prettier --write src/modules/thrapp/documentation/{{ module }}.html
+    cd ../zero-ui && pnpm exec oxfmt src/modules/thrapp/documentation/{{ module }}.html
+    cd ../zero-ui && pnpm exec vitest run src/modules/thrapp/components/manual/manual.utils.spec.ts
     uv run python {{ manual_scripts }}/manual_render.py pdf /tmp/thrs-manuals/{{ module }}.html
 
 _chromium:
@@ -128,4 +129,4 @@ _chromium:
 
 manual_stamp module:
     uv run python {{ manual_scripts }}/manual_version.py {{ module }} {{ manuals }}/{{ module }}.html
-    cd ../zero-ui && pnpm exec prettier --write src/modules/thrapp/documentation/{{ module }}.html
+    cd ../zero-ui && pnpm exec oxfmt src/modules/thrapp/documentation/{{ module }}.html

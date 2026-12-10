@@ -28,10 +28,10 @@ const { t } = useI18n();
   >
     <ValueListItem :class="props.class">
       <span class="flex items-center gap-0.5">
-        <RiDropLine class="text-brand size-3.5" />
+        <RiDropLine class="size-3.5 text-brand" />
         {{ t("units.flow") }}
       </span>
-      <span class="text-foreground font-medium">
+      <span class="font-medium text-foreground">
         <FieldRenderer.FlowRate />
       </span>
     </ValueListItem>

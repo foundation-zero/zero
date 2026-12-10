@@ -1,4 +1,5 @@
 import json
+from collections.abc import AsyncIterator
 from typing import Annotated
 from unittest import mock
 
@@ -17,6 +18,7 @@ from thrs.input_output.base import (
     CombinedValues,
     Stamped,
     ThrsValues,
+    TopicOverride,
     component_meta,
     computed_meta,
 )
@@ -34,19 +36,23 @@ from thrs.orchestration.comms import (
     MergedModuleMqttMapping,
     ModuleMqttMapping,
     MqttConnector,
+    MqttReceiveMapping,
     PartialMqttMapping,
     SimulationChannels,
 )
+from thrs.orchestration.config import Config
 from thrs.orchestration.module import ModuleDescription
 
 
 class ValuesWithTopics(ThrsValues):
     go_with_the: FlowSensor
     go_with_the_topic: Annotated[
-        FlowSensor, component_meta(topic_override="flow-topic")
+        FlowSensor, component_meta(topic_override=TopicOverride(path="flow-topic"))
     ]
 
-    @computed_field(json_schema_extra=computed_meta(topic_override="flow-delta"))
+    @computed_field(
+        json_schema_extra=computed_meta(topic_override=TopicOverride(path="flow-delta"))
+    )
     @property
     def flow_delta(self) -> TemperatureDelta:
         return TemperatureDelta.from_temperature_sensors(
@@ -55,13 +61,24 @@ class ValuesWithTopics(ThrsValues):
         )
 
 
+class ValuesWithOwnDevice(ThrsValues):
+    flow: Annotated[
+        FlowSensor,
+        component_meta(
+            topic_override=TopicOverride(
+                prefix="device", path="flow", command_suffix="set"
+            )
+        ),
+    ]
+
+
 class ValuesWithOptional(ThrsValues):
     flow: FlowSensor
     mode: SimpleMode | None = None
 
 
 class MergeSensorValues(ThrsValues):
-    pump: FlowSensor
+    pump: FlowSensor | None
     temperature: TemperatureSensor
 
 
@@ -168,6 +185,13 @@ class TestPartialMqttMapping:
             "base/module/go-with-the",
             "base/flow-topic",
         }
+
+    def test_override_prefix_and_command_suffix(self):
+        values = PartialMqttMapping(ValuesWithOwnDevice, "base", "module")
+        commands = PartialMqttMapping(ValuesWithOwnDevice, "base", "module", "Command")
+
+        assert values.receive_topics() == {"device/flow"}
+        assert commands.receive_topics() == {"device/flow/set"}
 
     def test_builder(self):
         mapping = PartialMqttMapping(SimpleInOut, "base", "module")
@@ -289,20 +313,22 @@ class TestDirectMqttMappingAutoclear:
 
 
 class TestControlChannelsAutoclear:
-    def test_command_channels_consume(self, settings):
-        listeners: list = []
+    def test_command_channels_consume(self, settings: Config):
+        listeners: list[MqttReceiveMapping[object]] = []
         connector = mock.Mock()
         connector._register_listener.side_effect = listeners.append
-        connector._create_publisher.side_effect = lambda _mapping, *args, **kwargs: (
-            mock.AsyncMock()
-        )
+
+        def create_publisher(*_args: object, **_kwargs: object) -> mock.AsyncMock:
+            return mock.AsyncMock()
+
+        connector._create_publisher.side_effect = create_publisher
         description = ModuleDescription(
             SimpleInOut,
             SimpleInOut,
             SimpleParameters,
-            lambda *_args, **_kwargs: mock.Mock(),
+            lambda _parameters, _time: mock.Mock(),
             SimpleControllerState,
-            mock.Mock,
+            lambda _time: mock.Mock(),
         )
         channels = ControlChannels(connector, settings, "testmodule", description)
 
@@ -344,15 +370,17 @@ class TestControlChannelsPublishQos:
         ("qos_kwargs", "expected_qos"),
         [({}, 1), ({"publish_qos": 0}, 0)],
     )
-    def test_publishers_use_publish_qos(self, settings, qos_kwargs, expected_qos):
+    def test_publishers_use_publish_qos(
+        self, settings: Config, qos_kwargs: dict[str, int], expected_qos: int
+    ):
         connector = mock.Mock()
         description = ModuleDescription(
             SimpleInOut,
             SimpleInOut,
             SimpleParameters,
-            lambda *_args, **_kwargs: mock.Mock(),
+            lambda _parameters, _time: mock.Mock(),
             SimpleControllerState,
-            mock.Mock,
+            lambda _time: mock.Mock(),
         )
 
         ControlChannels(connector, settings, "testmodule", description, **qos_kwargs)
@@ -364,7 +392,7 @@ class TestControlChannelsPublishQos:
 
 
 class TestSimulationChannels:
-    def test_control_values_start_at_the_initial_values(self, settings):
+    def test_control_values_start_at_the_initial_values(self, settings: Config):
         initial = CombinedValues(values={"module1": SimpleInOut.initial()})
 
         channels = SimulationChannels(
@@ -480,7 +508,7 @@ class TestCombinedMqttMapping:
 
 
 @pytest.fixture
-async def mqtt_client(settings):
+async def mqtt_client(settings: Config) -> AsyncIterator[Client]:
     async with Client(settings.mqtt_host, settings.mqtt_port) as client:
         yield client
 
@@ -515,7 +543,9 @@ def combined_values(sensor1: FlowSensor, sensor2: FlowSensor):
     )
 
 
-async def test_mqtt_connector_dispatches_only_received_topics(mock_mqtt_client):
+async def test_mqtt_connector_dispatches_only_received_topics(
+    mock_mqtt_client: mock.AsyncMock,
+):
     connector = MqttConnector(mock_mqtt_client)
     mapping = PartialMqttMapping(ValuesWithTopics, "base", "module")
     connector._register_listener(mapping)
@@ -545,7 +575,7 @@ async def test_mqtt_connector_raises_pending_publishes_warning_threshold():
     assert client.pending_calls_threshold == PENDING_PUBLISHES_WARNING_THRESHOLD
 
 
-async def test_mqtt_connector_publisher_uses_mapping(mock_mqtt_client):
+async def test_mqtt_connector_publisher_uses_mapping(mock_mqtt_client: mock.AsyncMock):
     connector = MqttConnector(mock_mqtt_client)
     publisher = connector._create_publisher(
         ModuleMqttMapping(
@@ -677,3 +707,20 @@ class TestMergedModuleMqttMapping:
         # sensor-only components keep their plain payload
         temperature_payload = json.loads(topics["base/500000-thrs/module/temperature"])
         assert set(temperature_payload) == {"Temperature"}
+
+    def test_split_to_topics_leaves_out_a_sensor_component_not_read_yet(self):
+        sensor_values = CombinedValues(
+            {
+                "module": MergeSensorValues(
+                    pump=None,
+                    temperature=TemperatureSensor(temperature=Stamped.stamp(30.0)),
+                )
+            }
+        )
+
+        topics = merged_mapping().split_to_topics(
+            (sensor_values, merged_control_values())
+        )
+
+        pump_payload = json.loads(topics["base/500000-thrs/module/pump"])
+        assert set(pump_payload) == {"CC_DutyPoint", "CC_OnOff"}

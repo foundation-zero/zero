@@ -2,9 +2,9 @@
 import { usePreferredReducedMotion, useResizeObserver } from "@vueuse/core";
 import { onBeforeUnmount, onMounted, useTemplateRef } from "vue";
 import { useI18n } from "vue-i18n";
-import SplashDarkModeToggle from "./SplashDarkModeToggle.vue";
 import { SPLASH_GROUPS } from "./splash-screen.consts";
 import { fitSplash, playRipple, takeSplashEntry } from "./splash-screen.utils";
+import SplashDarkModeToggle from "./SplashDarkModeToggle.vue";
 import SplashScreenBackground from "./SplashScreenBackground.vue";
 import SplashScreenGroup from "./SplashScreenGroup.vue";
 import SplashScreenTile from "./SplashScreenTile.vue";
@@ -33,7 +33,7 @@ onBeforeUnmount(() => animations.forEach((animation) => animation.cancel()));
 <template>
   <div
     ref="root"
-    class="splash-screen text-foreground bg-background relative grid min-h-0 flex-1 grid-rows-[auto_1fr] overflow-y-auto"
+    class="splash-screen relative grid min-h-0 flex-1 grid-rows-[auto_1fr] overflow-y-auto bg-background text-foreground"
   >
     <SplashScreenBackground />
 

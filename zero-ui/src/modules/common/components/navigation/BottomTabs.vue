@@ -22,7 +22,7 @@ const { t } = useI18n();
     class="fixed bottom-0 w-full sm:hidden"
   >
     <div
-      class="bg-background/80 sm:bg-background absolute top-0 right-0 bottom-0 left-0 backdrop-blur-md transition-all"
+      class="absolute top-0 right-0 bottom-0 left-0 bg-background/80 backdrop-blur-md transition-all sm:bg-background"
       :class="{ 'border-t': hasScroll && !isBottom }"
     ></div>
 

@@ -1,16 +1,16 @@
 import logging
 import shutil
-from base64 import b64encode
+import weakref
 from collections.abc import Callable, Iterable
 from datetime import timedelta
 from pathlib import Path
-from tempfile import TemporaryDirectory, gettempdir
+from tempfile import mkdtemp
 from types import TracebackType
 from typing import Any, Protocol, Self, runtime_checkable
 
-from fmpy import extract, read_model_description
+from fmpy import extract
 from fmpy.fmi2 import FMU2Slave
-from fmpy.model_description import ModelDescription
+from fmpy.model_description import ModelDescription, read_model_description
 
 
 @runtime_checkable
@@ -47,10 +47,17 @@ class Fmu:
     def __init__(
         self,
         file: str,
-    ):
+    ) -> None:
         self._model_description = read_model_description(file)
 
-        self._extract_fmu_contents(file)
+        # Each instance extracts the .fmu itself and loads its binaries from there: it
+        # never locks another's, and no process (e.g. a pytest worker) can read an
+        # extraction another is still writing.
+        self._temp_unzip_dir = mkdtemp(prefix=f"fmu_instance_{Path(file).stem}_")
+        # The extraction lives as long as this Fmu, which is entered many times.
+        weakref.finalize(self, shutil.rmtree, self._temp_unzip_dir, ignore_errors=True)
+
+        extract(file, self._temp_unzip_dir)
 
         self._fmu_instance: FMU2Slave | None = None
         self._var_mapper = _var_mapper(self._model_description)
@@ -61,37 +68,7 @@ class Fmu:
             if var.causality == "output"
         ]
 
-    def _extract_fmu_contents(self, file):
-        file_path = Path(file).resolve()
-        file_key = b64encode(file_path.as_posix().encode()).decode().replace("=", "")
-        cache_root = Path(gettempdir()) / "thrs_fmu_cache"
-        cache_root.mkdir(parents=True, exist_ok=True)
-        self._cached_unzip_dir = cache_root / f"fmu_{file_key}"
-
-        if (
-            not self._cached_unzip_dir.exists()
-            or file_path.stat().st_mtime > self._cached_unzip_dir.stat().st_mtime
-        ):
-            if self._cached_unzip_dir.exists():
-                shutil.rmtree(self._cached_unzip_dir, ignore_errors=True)
-
-            extract(file_path, self._cached_unzip_dir)
-
-        # The cache is shared by every process (e.g. pytest workers), so each instance
-        # loads its binaries from a private copy and never locks another's.
-        self._temp_dir = TemporaryDirectory(
-            prefix=f"fmu_instance_{file_key}_",
-            ignore_cleanup_errors=True,
-        )
-        self._temp_unzip_dir = self._temp_dir.name
-
-        shutil.copytree(
-            self._cached_unzip_dir,
-            self._temp_unzip_dir,
-            dirs_exist_ok=True,
-        )
-
-    def initialize(self, inputs: dict[str, Any]):
+    def initialize(self, inputs: dict[str, Any]) -> FMU2Slave:
         fmu = FMU2Slave(
             guid=self._model_description.guid,
             unzipDirectory=self._temp_unzip_dir,
@@ -100,10 +77,15 @@ class Fmu:
             else None,
         )
         fmu.instantiate()
-        fmu.setupExperiment(tolerance=1e-6, startTime=0.0)
-        fmu.enterInitializationMode()
-        fmu.setReal(self._var_mapper(inputs.keys()), list(inputs.values()))
-        fmu.exitInitializationMode()
+        try:
+            fmu.setupExperiment(tolerance=1e-6, startTime=0.0)
+            fmu.enterInitializationMode()
+            fmu.setReal(self._var_mapper(inputs.keys()), list(inputs.values()))
+            fmu.exitInitializationMode()
+        except BaseException:
+            # Not stored in _fmu_instance yet, so no exit would free it.
+            fmu.freeInstance()
+            raise
         return fmu
 
     def __enter__(self) -> Self:
@@ -116,13 +98,22 @@ class Fmu:
         traceback: TracebackType | None,
     ) -> bool:
         if self._fmu_instance:
-            self._fmu_instance.terminate()
-            self._fmu_instance.freeInstance()
+            # Reset first: the next `with` must start a fresh instance even when
+            # terminating this one fails.
+            instance = self._fmu_instance
             self._fmu_instance = None
             self._time = 0.0
-        if value:
-            raise value
-        return True
+            try:
+                instance.terminate()
+            except Exception:
+                # A body that failed often leaves the FMU unable to terminate; its
+                # own error is the one to report.
+                if value is None:
+                    raise
+                logger.exception("Terminating the FMU failed after an earlier error")
+            finally:
+                instance.freeInstance()
+        return False
 
     def tick(
         self,
@@ -152,5 +143,5 @@ class Fmu:
         )
 
     @property
-    def solver_time(self):
+    def solver_time(self) -> float:
         return self._time

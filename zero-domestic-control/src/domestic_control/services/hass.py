@@ -2,6 +2,7 @@ import asyncio
 import logging
 import re
 from asyncio import TaskGroup
+from collections.abc import AsyncGenerator
 from contextlib import asynccontextmanager
 from datetime import datetime
 from typing import Literal, assert_never
@@ -20,12 +21,12 @@ logger = logging.getLogger(__name__)
 _id_replacer = re.compile(r"[-/]")
 
 
-def id_to_hass_id(id: str) -> str:
-    return _id_replacer.sub("_", id)
+def id_to_hass_id(item_id: str) -> str:
+    return _id_replacer.sub("_", item_id)
 
 
-def hass_id_to_id(hass_id: str, type: Literal["light_group", "blinds"]) -> str | None:
-    match type:
+def hass_id_to_id(hass_id: str, kind: Literal["light_group", "blinds"]) -> str | None:
+    match kind:
         case "light_group":
             return _LIGHT_GROUP_IDS_INV.get(hass_id.removeprefix("input_number."))
         case "blinds":
@@ -36,7 +37,7 @@ def hass_id_to_id(hass_id: str, type: Literal["light_group", "blinds"]) -> str |
 
 _LIGHT_GROUP_IDS = {
     val: id_to_hass_id(val)
-    for val in {
+    for val in (
         "owners-cabin/ambient",
         "owners-cabin/mood",
         "dutch-cabin/ambient",
@@ -78,12 +79,12 @@ _LIGHT_GROUP_IDS = {
         "owners-stairway/main",
         "guest-corridor/main",
         "polynesian-corrido/main",
-    }
+    )
 }
 
 _BLIND_IDS = {
     val: id_to_hass_id(val)
-    for val in {
+    for val in (
         "owners-cabin/main/shear",
         "owners-cabin/main/blind",
         "owners-cabin/port/shear",
@@ -118,7 +119,7 @@ _BLIND_IDS = {
         "main-deckhouse/shear",
         "owners-stairway/blind",
         "guest-corridor/blind",
-    }
+    )
 }
 
 
@@ -126,22 +127,22 @@ _LIGHT_GROUP_IDS_INV = invert_dict(_LIGHT_GROUP_IDS)
 _BLIND_IDS_INV = invert_dict(_BLIND_IDS)
 
 
-def id_to_room_id(id: str) -> str:
-    return id.split("/")[0]
+def id_to_room_id(item_id: str) -> str:
+    return item_id.split("/", maxsplit=1)[0]
 
 
 class Hass:
-    def __init__(self, client: HassClient):
+    def __init__(self, client: HassClient) -> None:
         self._client = client
 
-    async def set_lighting_group(self, lighting_group: LightingGroup):
+    async def set_lighting_group(self, lighting_group: LightingGroup) -> None:
         self.validate_lighting_group_ids([lighting_group.id])
         number = await self._client.async_get_domain("input_number")
         if number is None:
-            raise Exception("unable to find input_number domain")
+            raise LookupError("unable to find input_number domain")
         set_value = number.get_service("set_value")
         if set_value is None:
-            raise Exception("unable to find set_value service")
+            raise LookupError("unable to find set_value service")
         logger.info(
             f"sending {lighting_group.level} to input_number.{id_to_hass_id(lighting_group.id)}"
         )
@@ -150,9 +151,9 @@ class Hass:
             entity_id=f"input_number.{id_to_hass_id(lighting_group.id)}",
         )
 
-    async def set_lighting_group_all(self, level: float):
+    async def set_lighting_group_all(self, level: float) -> None:
         async with TaskGroup() as tg:
-            for lighting_group_id in _LIGHT_GROUP_IDS.keys():
+            for lighting_group_id in _LIGHT_GROUP_IDS:
                 tg.create_task(
                     self.set_lighting_group(
                         LightingGroup(
@@ -163,30 +164,30 @@ class Hass:
                     )
                 )
 
-    async def set_blind(self, blind: Blind):
+    async def set_blind(self, blind: Blind) -> None:
         self.validate_blind_group_ids([blind.id])
         cover = await self._client.async_get_domain("cover")
         if cover is None:
-            raise Exception("unable to find cover domain")
+            raise LookupError("unable to find cover domain")
         set_cover_position = cover.get_service("set_cover_position")
         if set_cover_position is None:
-            raise Exception("unable to find set_cover_position service")
+            raise LookupError("unable to find set_cover_position service")
         logger.info(f"sending {blind.level} to cover.{id_to_hass_id(blind.id)}")
         await set_cover_position.async_trigger(
             position=blind.level * 100, entity_id=f"cover.{id_to_hass_id(blind.id)}"
         )
 
-    def validate_lighting_group_ids(self, ids: list[str]):
+    def validate_lighting_group_ids(self, ids: list[str]) -> None:
         if invalid := set(ids) - set(_LIGHT_GROUP_IDS):
             raise ValueError(f"unknown lighting group IDs {invalid}")
 
-    def validate_blind_group_ids(self, ids: list[str]):
+    def validate_blind_group_ids(self, ids: list[str]) -> None:
         if invalid := set(ids) - set(_BLIND_IDS):
             raise ValueError(f"unknown blind group IDs {invalid}")
 
     @asynccontextmanager
     @staticmethod
-    async def init_from_settings(settings: Settings):
+    async def init_from_settings(settings: Settings) -> AsyncGenerator[Hass]:
         client = HassClient(
             settings.home_assistant_url, settings.home_assistant_token, use_async=True
         )
@@ -208,7 +209,7 @@ class InputNumberChanged(BaseModel):
     new_state: InputNumberChangedState
 
     @property
-    def id(self):
+    def id(self) -> str | None:
         return hass_id_to_id(self.entity_id, "light_group")
 
 
@@ -230,17 +231,17 @@ class CoverChanged(BaseModel):
     new_state: CoverChangeState
 
     @property
-    def id(self):
+    def id(self) -> str | None:
         return hass_id_to_id(self.entity_id, "blinds")
 
 
 class HassControl:
-    def __init__(self, hass: HassWsClient, data: Sink):
+    def __init__(self, hass: HassWsClient, data: Sink) -> None:
         self._hass = hass
         self._data = data
 
     # _run is wrapped into run_in_executor to avoid blocking the event loop
-    def _run(self, loop: asyncio.AbstractEventLoop):
+    def _run(self, loop: asyncio.AbstractEventLoop) -> None:
         with self._hass.listen_events("state_changed") as events:
             for event in events:
                 event_data = event.data
@@ -254,7 +255,7 @@ class HassControl:
                 if entity_id.startswith("input_number."):
                     number_change = InputNumberChanged.model_validate(event_data)
                     if (
-                        number_change.id in _LIGHT_GROUP_IDS.keys()
+                        number_change.id in _LIGHT_GROUP_IDS
                         and number_change.id is not None
                         and number_change.old_state.state
                         != number_change.new_state.state
@@ -269,7 +270,7 @@ class HassControl:
                 elif entity_id.startswith("cover."):
                     cover_change = CoverChanged.model_validate(event_data)
                     if (
-                        (cover_change.id in _BLIND_IDS.keys())
+                        (cover_change.id in _BLIND_IDS)
                         and cover_change.id is not None
                         and (
                             cover_change.old_state.attributes.current_position
@@ -284,6 +285,6 @@ class HassControl:
                         )
                         loop.create_task(self._data.send(blind_msg))
 
-    async def run(self):
+    async def run(self) -> None:
         loop = asyncio.get_event_loop()
         await loop.run_in_executor(None, self._run, loop)

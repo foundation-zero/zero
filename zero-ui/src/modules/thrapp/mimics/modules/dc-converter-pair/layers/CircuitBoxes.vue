@@ -1,6 +1,6 @@
 <script setup lang="ts">
-import { computed } from "vue";
 import { MimicComponentType } from "@/modules/thrapp/types";
+import { computed } from "vue";
 import { getTooltipContext, RegisterField } from "../../../data";
 import { ConnectingCircuitInstance } from "../../../instances";
 
@@ -18,7 +18,6 @@ const circuit = computed(() =>
       y="211"
       width="196"
       height="212"
-      inverted
       v-bind="circuit"
     />
   </g>

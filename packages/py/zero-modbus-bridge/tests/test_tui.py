@@ -1,3 +1,4 @@
+import re
 from typing import Annotated
 
 import pytest
@@ -35,7 +36,7 @@ class SensorModel(BaseModel):
     ]
 
 
-def _sensor_topic(start_register: int = 100) -> AnnotationModbusTopic:
+def _sensor_topic(start_register: int = 100) -> AnnotationModbusTopic[SensorModel]:
     return AnnotationModbusTopic(
         topic="test/sensor", model=SensorModel, start_register=start_register, unit_id=3
     )
@@ -115,7 +116,9 @@ def test_write_value_invalid_text_raises():
     handler = _handler()
     rows = build_rows([_sensor_topic()])
 
-    with pytest.raises(ValueError):
+    with pytest.raises(
+        ValueError, match=re.escape("could not convert string to float: 'not-a-number'")
+    ):
         write_value(handler, rows[0], "not-a-number")
 
 
@@ -145,13 +148,11 @@ async def test_tui_edit_rejects_invalid_value(monkeypatch: pytest.MonkeyPatch):
     tab = _ServerTab(title="stub", handler=handler, rows=build_rows([topic]))
     app = StubTui([tab])
     notifications: list[tuple[str, str]] = []
-    monkeypatch.setattr(
-        app,
-        "notify",
-        lambda message, severity="information", **_: notifications.append(
-            (message, severity)
-        ),
-    )
+
+    def notify(message: str, severity: str = "information", **_: object) -> None:
+        notifications.append((message, severity))
+
+    monkeypatch.setattr(app, "notify", notify)
 
     async with app.run_test() as pilot:
         app.query_one(DataTable).focus()
@@ -165,7 +166,7 @@ async def test_tui_edit_rejects_invalid_value(monkeypatch: pytest.MonkeyPatch):
 
 
 async def test_tui_scrolls_cursor_past_the_fold():
-    topics: list[ModbusTopic] = [
+    topics: list[ModbusTopic[SensorModel]] = [
         _sensor_topic(start_register=1000 + index * 10) for index in range(46)
     ]
     handler = MultiUnitDataHandler(topics)
@@ -232,5 +233,7 @@ def test_int16_row_reads_and_writes_signed_values():
     ("value", "scale_factor", "expected"),
     [(-18.5, 0.01, "-18.50"), (23.0, 0.1, "23.0"), (42.0, 1.0, "42")],
 )
-def test_format_value_shows_the_decimals_of_the_scale(value, scale_factor, expected):
+def test_format_value_shows_the_decimals_of_the_scale(
+    value: float, scale_factor: float, expected: str
+):
     assert format_value(value, "int16", scale_factor) == expected

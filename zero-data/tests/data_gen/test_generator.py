@@ -1,9 +1,13 @@
 import asyncio
-import datetime
+import contextlib
+import datetime as dt
+import logging
 import random
 from typing import Any
 from unittest.mock import AsyncMock, call, patch
 
+import pytest
+from aiomqtt import MqttError
 from freezegun import freeze_time
 from pydantic import TypeAdapter
 
@@ -26,7 +30,7 @@ async def test_marpower_generator():
     mock_client.__aexit__.return_value = mock_client
 
     jsonfyier = TypeAdapter(dict[str, dict[str, Any]])
-    now = datetime.datetime.now(datetime.UTC)
+    now = dt.datetime.now(dt.UTC)
 
     expected_calls = [
         call(
@@ -68,7 +72,7 @@ async def test_marpower_generator():
             try:
                 async with asyncio.timeout(0.1):
                     await gen.run()
-            except asyncio.TimeoutError:
+            except TimeoutError:
                 pass
 
             # Ensure the MQTT client was created once
@@ -76,6 +80,31 @@ async def test_marpower_generator():
             # Verify the publish calls
 
             assert mock_client.publish.call_args_list == expected_calls
+
+
+async def test_generator_skips_rounds_while_the_broker_is_down(
+    caplog: pytest.LogCaptureFixture,
+):
+    client = AsyncMock()
+    client.__aenter__.return_value = client
+    outages = iter([True, True, False, True])
+
+    async def publish(*_args: object) -> None:
+        if next(outages, False):
+            raise MqttError("Not connected to the MQTT broker")
+
+    client.publish.side_effect = publish
+    topics = [IOTopic("a", [IOValue("field1", "BOOLEAN")])]
+
+    with patch("zero_data.data_gen.generator.Client", return_value=client):
+        gen = MarpowerGenerator(0, MQTTConfig(host="mocked", port=1885), topics)
+        with caplog.at_level(logging.WARNING), contextlib.suppress(TimeoutError):
+            async with asyncio.timeout(0.1):
+                await gen.run()
+
+    assert client.publish.await_count > 4
+    warnings = [r for r in caplog.records if r.levelno == logging.WARNING]
+    assert len(warnings) == 2
 
 
 def test_marpower_generator_picks_named_values_for_enum_fields():

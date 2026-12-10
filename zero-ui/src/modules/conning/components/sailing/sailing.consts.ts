@@ -3,10 +3,11 @@ import { PositionId } from "@/modules/loads/types";
 import { getField } from "@/modules/thrapp/mimics/providers";
 import { SensorComponentType } from "@/modules/thrapp/types/thrs";
 import { demoNumber, demoState, withDemo } from "../../lib/demo.utils";
+import { atpxValue, withLive } from "../../lib/live.utils";
 
 /**
- * The sail set, the station in command and the weather aren't served yet (ZERO-2782), so each
- * value reads from its own placeholder field.
+ * Each value reads from its own placeholder field. The weather is live from the A+T processor; the
+ * sail set and the station in command have no source yet, so they stay placeholders outside the demo.
  */
 const sailingPlaceholder = () =>
   getField(SensorComponentType.Temperature, "thrusters", "placeholder");
@@ -39,7 +40,16 @@ export const STATION_IN_COMMAND_SOURCE = withDemo(sailingPlaceholder(), demoStat
 
 /** Temperatures in °C, the barometric pressure in hPa. */
 export const WEATHER_SOURCES = {
-  seaWaterTemperature: withDemo(sailingPlaceholder(), demoNumber(5, 25)),
-  barometricPressure: withDemo(sailingPlaceholder(), demoNumber(980, 1040)),
-  outsideAirTemperature: withDemo(sailingPlaceholder(), demoNumber(0, 30)),
+  seaWaterTemperature: withLive(
+    withDemo(sailingPlaceholder(), demoNumber(5, 25)),
+    atpxValue("waterTempDegc"),
+  ),
+  barometricPressure: withLive(
+    withDemo(sailingPlaceholder(), demoNumber(980, 1040)),
+    atpxValue("barometerMbar"),
+  ),
+  outsideAirTemperature: withLive(
+    withDemo(sailingPlaceholder(), demoNumber(0, 30)),
+    atpxValue("airTempDegc"),
+  ),
 };

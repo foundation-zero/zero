@@ -3,13 +3,13 @@ import { Switch } from "@/components/ui/switch";
 import { ResponsivePopup } from "@/modules/common/components/responsive-dialog";
 import { tScoped } from "@/modules/common/lib/utils";
 import { ManualModeToggleDialog } from "@/modules/thrapp/components/manual-mode-toggle";
+import { ControlledModule } from "@/modules/thrapp/lib/consts";
 import { ModeBadgeSize, ModeBadges } from "@/modules/thrapp/mimics/components/mode-badge";
 import { useAdvisoryEnabled, useAutomaticMode } from "@/modules/thrapp/state";
 import { useAutomationStore } from "@/modules/thrapp/stores/automation";
 import { ENV } from "@/settings";
 import { RiLock2Fill } from "@remixicon/vue";
 import { ref, toRefs } from "vue";
-import { ControlledModule } from "@/modules/thrapp/lib/consts";
 import AdvisoryModeTooltip from "./AdvisoryModeTooltip.vue";
 
 defineProps<{
@@ -53,11 +53,11 @@ const toggleAutomaticMode = async () => {
       <Switch
         :model-value="isAutomatic || showManualModeDialog"
         :disabled="isProcessing"
-        class="data-[state=unchecked]:*:data-[slot=switch-thumb]:bg-warning! data-[state=unchecked]:border-warning relative w-9 data-[state=checked]:*:data-[slot=switch-thumb]:translate-x-[calc(100%+8px)]"
+        class="relative w-9 data-[state=checked]:*:data-[slot=switch-thumb]:translate-x-[calc(100%+8px)] data-[state=unchecked]:border-warning data-[state=unchecked]:*:data-[slot=switch-thumb]:bg-warning!"
       >
         <template #default>
           <RiLock2Fill
-            class="text-brand absolute left-1 size-3"
+            class="absolute left-1 size-3 text-brand"
             :class="{ 'opacity-0': !isAutomatic }"
           />
         </template>

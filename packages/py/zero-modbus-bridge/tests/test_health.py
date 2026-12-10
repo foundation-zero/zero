@@ -4,7 +4,9 @@ import socket
 from unittest.mock import AsyncMock, MagicMock
 
 import pytest
-from faststream.asgi import make_ping_asgi
+import uvicorn
+from faststream.asgi import HttpHandler, make_ping_asgi
+from faststream.asgi.types import Message, Scope
 from faststream.mqtt import ReconnectConfig
 
 from zero_modbus_bridge import health
@@ -12,16 +14,18 @@ from zero_modbus_bridge.health import live, make_health_asgi, run_with_health
 from zero_modbus_bridge.mqtt import RecoveringBroker
 
 
-async def _probe(handler) -> int:
+async def _probe(handler: HttpHandler) -> int:
     """GET the handler like the kubelet does and return the status code."""
     sent = []
 
-    async def send(message):
+    async def send(message: Message) -> None:
         sent.append(message)
 
-    scope = {"type": "http", "method": "GET", "path": "/health", "headers": []}
+    scope: Scope = {"type": "http", "method": "GET", "path": "/health", "headers": []}
     await handler(scope, AsyncMock(), send)
-    return sent[0]["status"]
+    status = sent[0]["status"]
+    assert isinstance(status, int)
+    return status
 
 
 def _broker(*, answers: bool) -> MagicMock:
@@ -36,7 +40,9 @@ def _bridge(*, reading: bool) -> MagicMock:
     ("answers", "reading", "status"),
     [(True, True, 204), (False, True, 500), (True, False, 500)],
 )
-async def test_ready_while_broker_answers_and_gateway_reads(answers, reading, status):
+async def test_ready_while_broker_answers_and_gateway_reads(
+    answers: bool, reading: bool, status: int
+):
     broker = _broker(answers=answers)
     handler = make_health_asgi(broker, _bridge(reading=reading))
 
@@ -83,6 +89,17 @@ async def test_serves_both_probes_while_the_broker_is_unreachable(
     async def after_startup() -> None:
         raise AssertionError("ran without a broker")
 
+    # Stop uvicorn the way a SIGTERM does, so it closes its socket; cancelling its
+    # task would leave the socket open. FastStream's own exit() doesn't reach it.
+    uvicorn_servers: list[uvicorn.Server] = []
+
+    class RecordedServer(uvicorn.Server):
+        def __init__(self, config: uvicorn.Config) -> None:
+            super().__init__(config)
+            uvicorn_servers.append(self)
+
+    monkeypatch.setattr(uvicorn, "Server", RecordedServer)
+
     server = asyncio.create_task(
         run_with_health(broker, after_startup, make_ping_asgi(broker, timeout=1.0))
     )
@@ -97,6 +114,12 @@ async def test_serves_both_probes_while_the_broker_is_unreachable(
         else:
             pytest.fail("/health never came up")
     finally:
-        server.cancel()
+        for uvicorn_server in uvicorn_servers:
+            uvicorn_server.should_exit = True
+        # If uvicorn never started or doesn't stop, cancel it, so the test reports
+        # its own failure rather than a timeout.
+        _, still_running = await asyncio.wait({server}, timeout=5)
+        for task in still_running:
+            task.cancel()
         with contextlib.suppress(asyncio.CancelledError):
             await server

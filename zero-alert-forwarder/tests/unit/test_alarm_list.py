@@ -1,4 +1,5 @@
 from datetime import UTC, datetime, timedelta
+from typing import Any
 
 import pytest
 
@@ -20,7 +21,7 @@ def update(
     minutes: float = 0,
     tag: str = "PUMP-1",
     priority: AlertPriority = AlertPriority.ALARM,
-    **fields,
+    **fields: Any,
 ):
     return make_alert(
         priority=priority,

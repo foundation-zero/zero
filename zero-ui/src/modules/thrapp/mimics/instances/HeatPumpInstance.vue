@@ -44,7 +44,7 @@ const forwardedProps = reactiveOmit(props, ["registerField", "type"]);
     >
       <YardTag>{{ tooltip?.yardTag }}</YardTag>
       <AssetBoxTitle class="gap-1 py-1">
-        <RiTempHotLine class="text-brand inline h-4 w-4" />
+        <RiTempHotLine class="inline h-4 w-4 text-brand" />
         {{ tooltip?.title }}
       </AssetBoxTitle>
       <HeatPumpMode

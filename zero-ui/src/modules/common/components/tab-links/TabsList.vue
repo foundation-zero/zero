@@ -13,7 +13,7 @@ const delegatedProps = reactiveOmit(props, "class");
   <TabsList
     v-bind="delegatedProps"
     :class="
-      cn('text-primary inline-flex items-center justify-center rounded-full p-1', props.class)
+      cn('inline-flex items-center justify-center rounded-full p-1 text-primary', props.class)
     "
   >
     <slot />

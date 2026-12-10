@@ -19,8 +19,8 @@ const t = tScoped("thrapp.components.subNavigation");
 
 <template>
   <div :class="cn('flex items-center gap-3', props.class)">
-    <div class="bg-border-subtle hidden h-5 w-px shrink-0 lg:block" />
-    <span class="text-muted-foreground shrink-0 text-xs leading-5">{{ t("mode") }}</span>
+    <div class="hidden h-5 w-px shrink-0 bg-border-subtle lg:block" />
+    <span class="shrink-0 text-xs leading-5 text-muted-foreground">{{ t("mode") }}</span>
     <div class="flex min-w-0 flex-wrap items-center gap-2">
       <ModeBadges
         :module="module"

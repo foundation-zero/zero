@@ -9,14 +9,14 @@ MANUALS = Path(__file__).parents[3] / "zero-ui/src/modules/thrapp/documentation"
 
 
 @pytest.fixture
-def scripts(monkeypatch):
+def scripts(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.syspath_prepend(str(SCRIPTS))
 
 
 @pytest.mark.parametrize(
     "manual", sorted(MANUALS.glob("*.html")), ids=lambda path: path.stem
 )
-def test_published_manual_matches_control_version(manual, scripts):
+def test_published_manual_matches_control_version(manual: Path, scripts: None):
     manual_version = importlib.import_module("manual_version")
     module_facts = importlib.import_module("module_facts")
 
@@ -33,18 +33,36 @@ def test_published_manual_matches_control_version(manual, scripts):
 @pytest.mark.parametrize(
     "manual", sorted(MANUALS.glob("*.html")), ids=lambda path: path.stem
 )
-def test_published_diagram_matches_manual(manual, scripts):
+def test_published_diagram_matches_manual(manual: Path, scripts: None):
     manual_diagram = importlib.import_module("manual_diagram")
 
     assert manual_diagram.is_diagram_current(manual), (
-        f"{manual.stem}.svg does not match {manual.name}'s Mermaid block: it is "
+        f"{manual.stem}.svg does not match {manual.name}'s diagram block: it is "
         f"missing, out of date, or left over from a removed diagram. Render it with `just manual {manual.stem}` and publish it with "
         f"`just manual_publish {manual.stem}`."
     )
 
 
 @pytest.mark.parametrize(
+    "manual", sorted(MANUALS.glob("*.html")), ids=lambda path: path.stem
+)
+def test_published_diagram_is_one_the_state_cards_draw(manual: Path, scripts: None):
+    manual_diagram = importlib.import_module("manual_diagram")
+    state_diagram = importlib.import_module("state_diagram")
+
+    if (source := manual_diagram.diagram_source(manual.read_text())) is None:
+        return
+    try:
+        state_diagram.read_state_diagram(source)
+    except state_diagram.UnsupportedDiagramError as unsupported:
+        pytest.fail(
+            f"The state cards cannot draw {manual.name}'s diagram: it has {unsupported}. "
+            "Keep to the syntax in the thrs-module-manual skill's references/template.md."
+        )
+
+
+@pytest.mark.parametrize(
     "diagram", sorted(MANUALS.glob("*.svg")), ids=lambda path: path.stem
 )
-def test_published_diagram_is_well_formed_xml(diagram):
+def test_published_diagram_is_well_formed_xml(diagram: Path):
     ET.fromstring(diagram.read_text())  # noqa: S314

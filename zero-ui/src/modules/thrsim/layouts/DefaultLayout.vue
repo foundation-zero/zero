@@ -82,9 +82,9 @@ onUnmounted(stopPolling);
           class="flex items-center"
         >
           <span
-            class="hover:text-foreground text-disabled-foreground font-headers cursor-pointer rounded-none px-3 py-2 text-sm font-medium uppercase"
+            class="cursor-pointer rounded-none px-3 py-2 font-headers text-sm font-medium text-disabled-foreground uppercase hover:text-foreground"
             :class="{
-              'text-foreground border-attention border-b':
+              'border-b border-attention text-foreground':
                 currentRoute.name === 'thrsim/simulation',
             }"
           >

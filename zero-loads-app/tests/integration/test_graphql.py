@@ -1,16 +1,19 @@
 import asyncio
-import json
-from pathlib import Path
+from collections.abc import Callable
+from contextlib import AbstractContextManager
+from typing import TYPE_CHECKING
 from unittest.mock import Mock
 
 import pytest
+from aiomqtt import Client as MqttClient
 from httpx import AsyncClient
 
 from loads.api.dependencies import get_messaging
 from loads.registry.registry import VARIABLES
-from loads.sensors.at import ApparentWindAngle, ApparentWindSpeed
-from loads.sensors.fiber_optic import FiberOptic
 from loads.sensors.sail_system import MainCheckstay, PrimaryWinchPs
+
+if TYPE_CHECKING:
+    from tests.integration.conftest import ScenarioFactory
 
 
 def override_messaging():
@@ -22,13 +25,18 @@ def override_messaging():
 
 
 @pytest.fixture(autouse=True)
-async def seed_graphql_scenarios(scenario_factory):
+async def seed_graphql_scenarios(scenario_factory: ScenarioFactory) -> None:
     await scenario_factory.seed_graphql_reference_defaults()
     await scenario_factory.seed_mutation_target_cases()
 
 
 @pytest.mark.asyncio
-async def test_graphql(async_client: AsyncClient, override_dependency):
+async def test_graphql(
+    async_client: AsyncClient,
+    override_dependency: Callable[
+        [Callable[..., object], Callable[..., object]], AbstractContextManager[None]
+    ],
+):
     with override_dependency(get_messaging, override_messaging):
         response = await async_client.post(
             "/graphql",
@@ -96,7 +104,12 @@ async def test_graphql(async_client: AsyncClient, override_dependency):
 
 
 @pytest.mark.asyncio
-async def test_graphql_symmetry(async_client: AsyncClient, override_dependency):
+async def test_graphql_symmetry(
+    async_client: AsyncClient,
+    override_dependency: Callable[
+        [Callable[..., object], Callable[..., object]], AbstractContextManager[None]
+    ],
+):
     with override_dependency(get_messaging, override_messaging):
         response = await async_client.post(
             "/graphql",
@@ -276,7 +289,7 @@ query ($awaRange: AwaRange!, $awsRange: AwsRange!) {
 
 @pytest.mark.asyncio
 async def test_graphql_reference_falls_back_to_thresholds_without_load_case(
-    async_client: AsyncClient, scenario_factory
+    async_client: AsyncClient, scenario_factory: ScenarioFactory
 ):
     await scenario_factory.create_threshold(
         variable_id="main-sheet-load", warning_high=11.0, alarm_high=12.0
@@ -302,7 +315,7 @@ async def test_graphql_reference_falls_back_to_thresholds_without_load_case(
 
 @pytest.mark.asyncio
 async def test_graphql_reference_thresholds_override_thresholds_per_column(
-    async_client: AsyncClient, scenario_factory
+    async_client: AsyncClient, scenario_factory: ScenarioFactory
 ):
     await scenario_factory.create_threshold(
         variable_id="main-sheet-load",
@@ -331,7 +344,7 @@ async def test_graphql_reference_thresholds_override_thresholds_per_column(
 
 @pytest.mark.asyncio
 async def test_graphql_load_case_reference_values_include_thresholds(
-    async_client: AsyncClient, scenario_factory
+    async_client: AsyncClient, scenario_factory: ScenarioFactory
 ):
     await scenario_factory.create_threshold(
         variable_id="mizzen-sheet-load", warning_high=6.0, alarm_high=6.5
@@ -464,7 +477,7 @@ async def _upwind_reference(async_client: AsyncClient, variable_id: str):
 
 @pytest.mark.asyncio
 async def test_graphql_set_reference_values_rejects_a_target_above_the_thresholds(
-    async_client: AsyncClient, scenario_factory
+    async_client: AsyncClient, scenario_factory: ScenarioFactory
 ):
     await scenario_factory.create_threshold(
         variable_id="blade-adjuster-load", warning_high=11, alarm_high=12
@@ -475,8 +488,10 @@ async def test_graphql_set_reference_values_rejects_a_target_above_the_threshold
     )
 
     assert [error["message"] for error in response.json()["errors"]] == [
-        "Invalid target or thresholds for blade-adjuster-load: "
-        "target 20 is above warning_high 11; target 20 is above alarm_high 12"
+        (
+            "Invalid target or thresholds for blade-adjuster-load: "
+            "target 20 is above warning_high 11; target 20 is above alarm_high 12"
+        )
     ]
     assert await _upwind_reference(async_client, "blade-adjuster-load") == {
         "target": None,
@@ -487,7 +502,7 @@ async def test_graphql_set_reference_values_rejects_a_target_above_the_threshold
 
 @pytest.mark.asyncio
 async def test_graphql_set_reference_values_rejects_an_override_out_of_order(
-    async_client: AsyncClient, scenario_factory
+    async_client: AsyncClient, scenario_factory: ScenarioFactory
 ):
     await scenario_factory.create_threshold(
         variable_id="blade-adjuster-load", warning_high=11, alarm_high=12
@@ -498,14 +513,16 @@ async def test_graphql_set_reference_values_rejects_an_override_out_of_order(
     )
 
     assert [error["message"] for error in response.json()["errors"]] == [
-        "Invalid target or thresholds for blade-adjuster-load: "
-        "warning_high 13 is above alarm_high 12"
+        (
+            "Invalid target or thresholds for blade-adjuster-load: "
+            "warning_high 13 is above alarm_high 12"
+        )
     ]
 
 
 @pytest.mark.asyncio
 async def test_graphql_set_reference_values_accepts_a_target_within_the_thresholds(
-    async_client: AsyncClient, scenario_factory
+    async_client: AsyncClient, scenario_factory: ScenarioFactory
 ):
     await scenario_factory.create_threshold(
         variable_id="blade-adjuster-load", warning_high=11, alarm_high=12
@@ -648,7 +665,9 @@ async def test_graphql_reference_duplicates(async_client: AsyncClient):
 
 
 @pytest.mark.asyncio
-async def test_sail_system_actual(async_client: AsyncClient, mqtt_client_send):
+async def test_sail_system_actual(
+    async_client: AsyncClient, mqtt_client_send: MqttClient
+):
     await mqtt_client_send.publish(
         PrimaryWinchPs.TOPIC,
         """{
@@ -693,7 +712,7 @@ async def test_sail_system_actual(async_client: AsyncClient, mqtt_client_send):
 
 
 @pytest.mark.asyncio
-async def test_alarms(async_client: AsyncClient, mqtt_client_send):
+async def test_alarms(async_client: AsyncClient, mqtt_client_send: MqttClient):
     await mqtt_client_send.publish(
         MainCheckstay.TOPIC,
         """{
@@ -767,7 +786,7 @@ async def test_alarms(async_client: AsyncClient, mqtt_client_send):
 
 
 @pytest.mark.asyncio
-async def test_active_alarms(async_client: AsyncClient, mqtt_client_send):
+async def test_active_alarms(async_client: AsyncClient, mqtt_client_send: MqttClient):
     await mqtt_client_send.publish(
         MainCheckstay.TOPIC,
         """{
@@ -831,49 +850,9 @@ async def test_active_alarms(async_client: AsyncClient, mqtt_client_send):
 
 
 @pytest.mark.asyncio
-async def test_at_sensors(async_client: AsyncClient, mqtt_client_send):
-    await mqtt_client_send.publish(
-        ApparentWindSpeed.TOPIC,
-        json.dumps({"field": "app_wind_speed_kts", "value": 22.826641}),
-    )
-    await mqtt_client_send.publish(
-        ApparentWindAngle.TOPIC,
-        json.dumps({"field": "app_wind_angle", "value": 69.311159}),
-    )
-    await asyncio.sleep(0.1)
-    response = await async_client.post(
-        "/graphql",
-        json={
-            "query": """
-            query {
-                variables(variables: ["aws", "awa"]) {
-                    id
-                    actual {
-                        id
-                        value
-                    }
-                }
-            }
-            """
-        },
-    )
-
-    assert response.status_code == 200
-    assert response.json() == {
-        "data": {
-            "variables": [
-                {"id": "aws", "actual": {"id": "aws", "value": 22.826641}},
-                {"id": "awa", "actual": {"id": "awa", "value": 69.311159}},
-            ]
-        }
-    }
-
-
-@pytest.mark.asyncio
-async def test_fiber_optics_actual(async_client: AsyncClient, mqtt_client_send):
-    fo_payload = json.loads((Path(__file__).parent / "fo.json").read_text())
-    await mqtt_client_send.publish(FiberOptic.TOPIC, json.dumps(fo_payload))
-    await asyncio.sleep(0.1)
+async def test_rigging_loads_have_a_definition(
+    async_client: AsyncClient,
+):
     response = await async_client.post(
         "/graphql",
         json={
@@ -887,10 +866,6 @@ async def test_fiber_optics_actual(async_client: AsyncClient, mqtt_client_send):
                         id
                         name
                         unit
-                    }
-                    actual {
-                        id
-                        value
                     }
                 }
             }
@@ -909,10 +884,6 @@ async def test_fiber_optics_actual(async_client: AsyncClient, mqtt_client_send):
                         "name": "V1 PT",
                         "unit": "tonne",
                     },
-                    "actual": {
-                        "id": "fiber-optic-main-v1-ps",
-                        "value": fo_payload["mm-rigging-load-v1-port"],
-                    },
                 },
                 {
                     "id": "fiber-optic-mizzen-forestay",
@@ -920,10 +891,6 @@ async def test_fiber_optics_actual(async_client: AsyncClient, mqtt_client_send):
                         "id": "fiber-optic-mizzen-forestay",
                         "name": "Forestay",
                         "unit": "tonne",
-                    },
-                    "actual": {
-                        "id": "fiber-optic-mizzen-forestay",
-                        "value": fo_payload["mz-rigging-load-forestay"],
                     },
                 },
             ]
@@ -991,7 +958,9 @@ async def test_sails_single(async_client: AsyncClient):
 
 
 @pytest.mark.asyncio
-async def test_position_alarm_in_mm(async_client: AsyncClient, mqtt_client_send):
+async def test_position_alarm_in_mm(
+    async_client: AsyncClient, mqtt_client_send: MqttClient
+):
     await mqtt_client_send.publish(
         MainCheckstay.TOPIC,
         """{

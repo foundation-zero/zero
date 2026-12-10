@@ -1,13 +1,13 @@
 import re
 from collections.abc import Iterable
 from dataclasses import dataclass
-from datetime import date
+from datetime import datetime
 from pathlib import Path
 from typing import Any
 
-import matplotlib
+import matplotlib as mpl
 
-matplotlib.use("Agg")
+mpl.use("Agg")
 
 import matplotlib.pyplot as plt
 import pypdfium2 as pdfium
@@ -245,7 +245,7 @@ def _load_case_page(
     figure.text(
         0.95,
         0.015,
-        f"Port tack SailPack targets in tonnes · generated {date.today().isoformat()}",
+        f"Port tack SailPack targets in tonnes · generated {datetime.now().astimezone().date().isoformat()}",
         fontsize=6,
         color=MUTED_TEXT_COLOR,
         ha="right",

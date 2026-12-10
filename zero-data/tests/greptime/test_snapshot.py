@@ -76,7 +76,9 @@ def test_dump_table_ddl_rejects_unknown_table(
     connection: GreptimeConnection,
 ) -> None:
     missing = "zero_greptime_test_missing"
-    with connect(connection.with_dbname("public")) as handle:
-        # Greptime raises for an unknown table; the message names the table.
-        with pytest.raises(Exception, match=missing):
-            dump_table_ddl(handle, missing)
+    # Greptime raises for an unknown table; the message names the table.
+    with (
+        connect(connection.with_dbname("public")) as handle,
+        pytest.raises(Exception, match=missing),
+    ):
+        dump_table_ddl(handle, missing)

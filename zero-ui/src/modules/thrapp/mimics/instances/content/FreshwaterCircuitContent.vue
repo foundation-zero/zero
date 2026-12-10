@@ -48,7 +48,7 @@ const t = tScoped("labels");
       <ValueListHeader>
         <slot name="from">
           <slot name="fromIcon">
-            <RiArrowDownLine class="text-muted-foreground size-3" />
+            <RiArrowDownLine class="size-3 text-muted-foreground" />
           </slot>
           {{ t("from") }}
         </slot>
@@ -59,7 +59,7 @@ const t = tScoped("labels");
       <ValueListHeader>
         <slot name="to">
           <slot name="toIcon">
-            <RiArrowDownLine class="text-muted-foreground size-3" />
+            <RiArrowDownLine class="size-3 text-muted-foreground" />
           </slot>
           {{ t("to") }}
         </slot>

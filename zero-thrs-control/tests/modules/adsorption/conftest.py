@@ -1,9 +1,10 @@
 from datetime import UTC, datetime, timedelta
 
-from pytest import fixture
+import pytest
 
 from thrs.control.modules.adsorption.control import AdsorptionControl
 from thrs.control.modules.adsorption.io import (
+    AdsorptionControlValues,
     AdsorptionSensorValues,
     AdsorptionSimulationInputs,
     AdsorptionSimulationOutputs,
@@ -18,11 +19,17 @@ from thrs.input_output.definitions.simulation import (
 from thrs.input_output.definitions.system import AmcsMode, AmcsModeStatus
 from thrs.orchestration.simulation import Simulation
 from thrs.simulation.fmu import Fmu
-from thrs.simulation.models.fmu_paths import adsorption_path
+
+type AdsorptionSimulation = Simulation[
+    AdsorptionSensorValues,
+    AdsorptionControlValues,
+    AdsorptionSimulationInputs,
+    AdsorptionSimulationOutputs,
+]
 
 
-@fixture
-def simulation_inputs():
+@pytest.fixture
+def simulation_inputs() -> AdsorptionSimulationInputs:
     return AdsorptionSimulationInputs(
         adsorption_cooling_supply=TemperatureBoundary(temperature=Stamped.stamp(20.0)),
         adsorption_seawater_supply=Boundary(
@@ -48,19 +55,20 @@ def simulation_inputs():
     )
 
 
-@fixture
-def control(simulation):
+@pytest.fixture
+def control(simulation: AdsorptionSimulation) -> AdsorptionControl:
     return AdsorptionControl(AdsorptionParameters(), simulation.time)
 
 
-@fixture
-def simulation(simulation_inputs):
-    with Fmu(adsorption_path) as fmu:
-        yield Simulation(
-            AdsorptionSensorValues,
-            AdsorptionSimulationOutputs,
-            fmu,
-            simulation_inputs,
-            datetime.now(UTC),
-            timedelta(seconds=1),
-        )
+@pytest.fixture
+def simulation(
+    adsorption_fmu: Fmu, simulation_inputs: AdsorptionSimulationInputs
+) -> AdsorptionSimulation:
+    return Simulation(
+        AdsorptionSensorValues,
+        AdsorptionSimulationOutputs,
+        adsorption_fmu,
+        simulation_inputs,
+        datetime.now(UTC),
+        timedelta(seconds=1),
+    )

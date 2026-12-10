@@ -52,18 +52,18 @@ class PollingAlertSource:
         tables: Sequence[DayTables],
         interval: timedelta,
         now: Callable[[], datetime] = lambda: datetime.now(UTC),
-        liveness: Liveness = Liveness(None),
-        readiness: Readiness = Readiness(None),
+        liveness: Liveness | None = None,
+        readiness: Readiness | None = None,
         poll_timeout: timedelta = timedelta(seconds=10),
         history: History | None = None,
         history_window: timedelta = timedelta(0),
         history_timeout: timedelta = timedelta(seconds=60),
-    ):
+    ) -> None:
         self._tables = tables
         self._interval = interval
         self._now = now
-        self._liveness = liveness
-        self._readiness = readiness
+        self._liveness = Liveness(None) if liveness is None else liveness
+        self._readiness = Readiness(None) if readiness is None else readiness
         self._poll_timeout = poll_timeout
         self._history = history
         self._history_window = history_window

@@ -1,11 +1,9 @@
 -- Both sides of each ESI shore power converter module, in W: the AC power it draws from shore and the DC
 -- power it delivers to the 700 VDC bus (battery-side current × voltage), with its running state.
 --
--- The DC current reads an offset while a module is idle (AC = 0), measured on 14–24 Nov 2026:
--- 07-11-tbc1a −0.07 A, 07-11-tbc1b −0.11 A, 07-12-tbc1a +1.8 A (≈ +1.2 kW into the bus), 07-12-tbc1b −0.55 A.
--- An idle converter can't deliver power, so these are sensor offsets, not standby draw; the gold views count
--- a module only while it runs. The offset likely stays while a module runs: 07-12-tbc1a then reads about
--- 1.2 kW too much DC, and its loss about as much too little (efficiency 91 % against 89 % for 07-11-tbc1a).
+-- While a module is idle the DC current drifts away from 0 (07-12-tbc1a up to about +1.9 A, ≈ +1.2 kW). The
+-- converter re-calibrates its current offset each time it starts (ESI manual MMEN09, DC state 2), so the
+-- reading is correct while it runs; the gold views count a module only while it runs (ZERO-2737).
 select
     ts,
     topic,

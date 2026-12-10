@@ -1,9 +1,10 @@
 import logging
 from collections import defaultdict
+from collections.abc import Sequence
 from itertools import combinations
-from typing import Literal, Sequence
+from typing import Literal
 
-from sqlalchemy import Column, Subquery, cast, literal, or_, select, text
+from sqlalchemy import Column, Select, Subquery, cast, literal, or_, select, text
 from sqlalchemy.dialects.postgresql import ARRAY, TEXT, insert
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.sql.expression import ColumnElement
@@ -59,7 +60,6 @@ async def get_loads_reference_values(
     session: AsyncSession,
 ) -> list[ReferenceValue]:
     """Return all reference values that match the current sails, conditions and tack."""
-
     mapping_lookup = create_load_case_mapping_subq(case)
 
     query = select(ReferenceValues).where(
@@ -143,7 +143,6 @@ async def get_load_case(
     session: AsyncSession,
 ) -> LoadCase | None:
     """Return the load case that matches the current sails and conditions."""
-
     mapping_lookup = create_load_case_mapping_subq(case)
 
     query = select(LoadCases).where(LoadCases.id == mapping_lookup.scalar_subquery())
@@ -168,7 +167,6 @@ async def get_load_case(
 
 async def get_load_cases(session: AsyncSession) -> list[LoadCase]:
     """Return all load cases."""
-
     result = await session.execute(select(LoadCases))
     load_cases = result.scalars().all()
 
@@ -194,13 +192,12 @@ async def get_reference_values_by_case_ids(
     session: AsyncSession,
 ) -> dict[str, list[ReferenceValue]]:
     """Return all reference values for a tack grouped by load-case id."""
-
     if not load_case_ids:
         return {}
 
     load_case_id_col = cast(ReferenceValues.load_case_id, TEXT)
     query = select(load_case_id_col.label("load_case_id"), ReferenceValues).where(
-        load_case_id_col.in_([str(load_case_id) for load_case_id in load_case_ids]),
+        load_case_id_col.in_(load_case_ids),
         ReferenceValues.tack == tack.value,
     )
 
@@ -210,14 +207,14 @@ async def get_reference_values_by_case_ids(
         references_by_case[str(load_case_id)][str(reference.variable_id)] = reference
 
     return {
-        str(load_case_id): [
+        load_case_id: [
             merge_reference_value(
                 variable_id,
-                references_by_case[str(load_case_id)].get(variable_id),
+                references_by_case[load_case_id].get(variable_id),
                 thresholds.get(variable_id),
             )
             for variable_id in dict.fromkeys(
-                [*references_by_case[str(load_case_id)], *sorted(thresholds)]
+                [*references_by_case[load_case_id], *sorted(thresholds)]
             )
         ]
         for load_case_id in load_case_ids
@@ -228,7 +225,6 @@ async def get_sails_by_case_ids(
     load_case_ids: Sequence[str], session: AsyncSession
 ) -> dict[str, list[SailType]]:
     """Return all sails grouped by load-case id."""
-
     if not load_case_ids:
         return {}
 
@@ -237,9 +233,7 @@ async def get_sails_by_case_ids(
         select(load_case_id_col.label("load_case_id"), SailsTable)
         .join(SailSets, SailSets.sail_set_id == LoadCases.sail_set_id)
         .join(SailsTable, SailsTable.id == SailSets.sail_id)
-        .where(
-            load_case_id_col.in_([str(load_case_id) for load_case_id in load_case_ids])
-        )
+        .where(load_case_id_col.in_(load_case_ids))
     )
 
     result = await session.execute(query)
@@ -266,9 +260,8 @@ async def set_loads_reference_values(
     awa_ranges: list[AwaRange],
     aws_ranges: list[AwsRange],
     session: AsyncSession,
-):
+) -> None:
     """Insert or update reference values for a variable across multiple sail sets and conditions."""
-
     thresholds = await get_thresholds(session, [reference_value.id])
     effective_reference_value = merge_reference_value(
         reference_value.id, reference_value, thresholds.get(reference_value.id)
@@ -322,7 +315,7 @@ async def set_loads_reference_values(
 
 
 def resolve_variable_definitions(ids: Sequence[str]) -> list[VariableDefinition]:
-    return [VARIABLES[id] for id in ids if id in VARIABLES]
+    return [VARIABLES[variable_id] for variable_id in ids if variable_id in VARIABLES]
 
 
 def get_variables(ids: Sequence[str]) -> list[VariableType]:
@@ -339,9 +332,8 @@ def get_variables(ids: Sequence[str]) -> list[VariableType]:
             )
             for var in variables
         ]
-    else:
-        logger.info(f"No variables found for ids: {ids}")
-        return []
+    logger.info(f"No variables found for ids: {ids}")
+    return []
 
 
 async def get_sails(ids: Sequence[str] | None, session: AsyncSession) -> list[SailType]:
@@ -363,13 +355,14 @@ async def get_sails(ids: Sequence[str] | None, session: AsyncSession) -> list[Sa
             )
             for sail in sails
         ]
-    else:
-        logger.info(f"No sails found for ids: {ids}")
-        return []
+    logger.info(f"No sails found for ids: {ids}")
+    return []
 
 
 def get_alarms(ids: Sequence[str]) -> list[AlarmType]:
-    alarms: list[AlarmDefinition] = [ALARMS[id] for id in ids if id in ALARMS]
+    alarms: list[AlarmDefinition] = [
+        ALARMS[alarm_id] for alarm_id in ids if alarm_id in ALARMS
+    ]
 
     if alarms:
         return [
@@ -381,9 +374,8 @@ def get_alarms(ids: Sequence[str]) -> list[AlarmType]:
             )
             for alarm in alarms
         ]
-    else:
-        logger.info(f"No alarms found for ids: {ids}")
-        return []
+    logger.info(f"No alarms found for ids: {ids}")
+    return []
 
 
 def create_sail_set_subq(sailset: Sequence[str]) -> ScalarSelect[int]:
@@ -395,7 +387,7 @@ def create_sail_set_subq(sailset: Sequence[str]) -> ScalarSelect[int]:
     )
 
 
-def create_load_case_mapping_subq(case: CaseInput):
+def create_load_case_mapping_subq(case: CaseInput) -> Select[tuple[str]]:
     """Create query for a load-case mapping matching current ranges and sail set."""
     return (
         select(LoadCaseMappings.load_case_id)
@@ -412,7 +404,7 @@ def create_load_case_mapping_subq(case: CaseInput):
 def sails_exact(
     sails_column: Column[Sequence[str]], sails: Sequence[str]
 ) -> ColumnElement[bool]:
-    """Check if the sail set exactly matches the sails provided"""
+    """Check if the sail set exactly matches the sails provided."""
     return sails_column == cast(sorted(sails), ARRAY(TEXT))
 
 

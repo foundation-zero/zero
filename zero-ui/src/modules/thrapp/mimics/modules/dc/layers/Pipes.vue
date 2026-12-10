@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { useI18n } from "vue-i18n";
-import LayerFilter from "../../../components/layer-filter/LayerFilter.vue";
 import { LayerFilterOption } from "../../../components/layer-filter/layer-filter.provider";
+import LayerFilter from "../../../components/layer-filter/LayerFilter.vue";
 
 const { t } = useI18n();
 </script>
@@ -91,8 +91,7 @@ const { t } = useI18n();
         xml:space="preserve"
         font-family="Inter"
         font-size="10"
-        letter-spacing="0em"
-      >
+        letter-spacing="0em">
         <tspan
           x="1161.56"
           y="595.03"
@@ -106,8 +105,7 @@ const { t } = useI18n();
         xml:space="preserve"
         font-family="Inter"
         font-size="10"
-        letter-spacing="0em"
-      >
+        letter-spacing="0em">
         <tspan
           x="435.455"
           y="252.7"
@@ -220,8 +218,7 @@ const { t } = useI18n();
       xml:space="preserve"
       font-family="Inter"
       font-size="10"
-      letter-spacing="0em"
-    >
+      letter-spacing="0em">
       <tspan
         x="95.1484"
         y="15.5531"
@@ -235,8 +232,7 @@ const { t } = useI18n();
       xml:space="preserve"
       font-family="Inter"
       font-size="10"
-      letter-spacing="0em"
-    >
+      letter-spacing="0em">
       <tspan
         x="97.1484"
         y="489.247"
@@ -334,8 +330,7 @@ const { t } = useI18n();
         xml:space="preserve"
         font-family="Inter"
         font-size="12"
-        letter-spacing="0em"
-      >
+        letter-spacing="0em">
         <tspan
           x="4.24036"
           y="10.3636"

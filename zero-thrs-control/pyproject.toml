@@ -26,7 +26,7 @@ dynamic = ["version"]
 license-files = ["LICENSE"]
 
 [dependency-groups]
-dev = ["ruff==0.17.6", "pyrefly~=1.5", "playwright==1.65.2", "fonttools~=4.68"]
+dev = ["ruff~=0.17.6", "pyrefly~=1.5", "playwright==1.65.3", "fonttools~=4.68"]
 
 # Notebooks and plotting for the analysis/ folder; not installed in the images.
 analysis = [
@@ -41,6 +41,7 @@ analysis = [
   "pyside6~=6.12.0",
   "python-statemachine[diagrams]>=3.2.2,<4",
   "seaborn~=0.13.2",
+  "types-seaborn~=0.13.2",
 ]
 test = [
   "polars~=2.2.0",
@@ -53,6 +54,13 @@ test = [
 ]
 
 [tool.pytest.ini_options]
+strict = true
+filterwarnings = [
+  "error",
+  # asyncapi3's models name a field "schema", which shadows a pydantic attribute.
+  'ignore:Field name "schema" in "MultiFormatSchema" shadows:UserWarning',
+  'ignore:Field name "schema" in "GooglePubSubMessageBindings" shadows:UserWarning',
+]
 asyncio_default_fixture_loop_scope = "function"
 asyncio_mode = "auto"
 testpaths = ["tests"]
@@ -80,6 +88,7 @@ exclude_also = [
 [tool.pyrefly]
 project-includes = ["**/*.py*", "**/*.ipynb"]
 type-ignore-unknown-tag-behavior = "no-effect"
+preset = "strict"
 # Notebooks written against APIs that no longer exist.
 project-excludes = [
   "analysis/old_notebooks/paper_figures.ipynb",
@@ -89,6 +98,30 @@ project-excludes = [
 # notebooks import `tests.helpers` and `analysis` from the project root; the manual
 # skill's scripts import each other from their own directory.
 search-path = ["src", ".", "docs/skills/thrs-module-manual/scripts"]
+
+# On top of the strict preset.
+[tool.pyrefly.errors]
+invalid-abstract-method = "error"
+implicit-abstract-class = "error"
+invalid-cast = "error"
+implicit-reexport = "error"
+non-exhaustive-match-open-type = "error"
+no-any-return-implicit = "error"
+unnecessary-type-conversion = "error"
+untyped-import = "error"
+implicitly-defined-attribute = "error"
+missing-super-call = "error"
+unreachable = "error"
+unknown-return-type = "error"
+untyped-function-decorator = "error"
+unannotated-return = "error"
+
+# A test function returns nothing; `-> None` on each one would only add noise.
+[[tool.pyrefly.sub-config]]
+matches = "tests/**"
+
+[tool.pyrefly.sub-config.errors]
+unannotated-return = "ignore"
 
 [tool.ruff]
 fix = true
@@ -102,49 +135,55 @@ extend-exclude = [
 [tool.ruff.lint]
 select = ["ALL"]
 ignore = [
-  "E501",     # Formatter is in charge of line length
-  "FIX002",   # Allow for TODO's in the code
-  "COM812",   # Skip missing trailing commas, this prevents the formatter from collapsing long lines when it becomes possible 
-  "ERA001",   # Allow commented out code for now  
-  "ASYNC109", # TODO: determine if we want this
-  "PLR2004",  # TODO: Fix me
-  "LOG015",   # TODO: Fix me
-  "PLR09",    # Ignore too-many rules, they need more attention
-  "TRY00",    # TODO: Fix me
-  "D",        # Ignore docstring rules for now
-  "ANN",      # Ignore annotations rules for now
-  "TC",       # Ignore type check rules for now
-  "TD",       # Ignore type definition rules for now
-  "FBT",      # Ignore boolean trap rules for now
-  "PT",       # Ignore pytest rules for now
-  "C90",      # Ignore mccabe rules for now
-  "EM",       # Ignore error message rules for now
-  "ARG",      # Ignore unused arguments rules for now
-  "DTZ",      # Ignore datetime timezone rules for now
-  "CPY",      # Ignore copyright rules for now
-  "B017",     # TODO: Fix me
-  "SLF001",   # TODO: Fix me
+  "ANN",     # pyrefly strict already checks annotations
+  "D1",      # Docstrings where they help, not on every definition
+  "TC001",   # pydantic and strawberry read annotations at runtime
+  "TC002",   # pydantic and strawberry read annotations at runtime
+  "TC003",   # pydantic and strawberry read annotations at runtime
+  "TC006",   # `cast()` takes the type, not a string
+  "CPY",     # No copyright headers
+  "E501",    # The formatter owns line length
+  "COM812",  # Conflicts with the formatter
+  "G004",    # CODESTYLE: f-strings, in log calls too
+  "TD002",   # A plain `# TODO:` is the convention: no author
+  "TD003",   # A plain `# TODO:` is the convention: no issue link
+  "FIX002",  # TODO is the marker for deferred work (CODESTYLE)
+  "EM",      # Exception messages are written in the raise
+  "TRY003",  # Exception messages are written in the raise
+  "PLR09",   # TODO: fix me: long signatures and functions, need parameter objects or splitting
+  "C90",     # TODO: fix me: complex functions, need splitting
+  "FBT",     # TODO: fix me: boolean positional arguments, keyword-only changes every call site
+  "ARG",     # TODO: fix me: unused arguments, mostly interface implementations and fixtures
+  "DTZ",     # TODO: fix me: naive datetimes, making them aware touches simulation time
+  "SLF001",  # TODO: fix me: private access across modules, needs public accessors
+  "ERA001",  # TODO: fix me: commented-out IO definitions, keep or delete per device
 ]
-extend-unsafe-fixes = ["COM812"]
+
+[tool.ruff.lint.pydocstyle]
+convention = "google"
 
 [tool.ruff.lint.per-file-ignores]
-
 "tests/**" = [
-  "S101",   # We do want asserts in tests 
-  "SLF001", # Allow private member access in tests
+  "S101",    # pytest asserts
+  "PLR2004", # Expected values are written out
+  "SLF001",  # Tests inspect private state
 ]
-
 "docs/skills/**/scripts/*.py" = [
-  "T201",   # Command-line scripts print their results
-  "INP001", # Run as scripts, not imported as a package
+  "T201",    # Command-line scripts print their results
+  "INP001",  # Run as scripts, not imported as a package
 ]
-
 "**/*.ipynb" = [
-  "ERA001", # Allow commented out code in notebooks
+  "ERA001",  # Notebooks keep commented-out alternatives
 ]
-
 "analysis/**" = [
-  "S101", # Asserts narrow simulation results for the type checker
+  "S101",    # Asserts narrow simulation results for the type checker
+]
+"tests/modules/*/test_simulation.py" = [
+  "PT012",   # TODO: fix me: invalid-input tests tick in a loop inside `pytest.raises`
+]
+"tests/modules/{dc,high_temperature,thrs}/test_simulation.py" = [
+  "PT011",   # TODO: fix me: invalid-input tests accept any exception
+  "B017",    # TODO: fix me: invalid-input tests accept any exception
 ]
 
 [build-system]

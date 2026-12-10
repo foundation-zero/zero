@@ -11,7 +11,7 @@ const form = injectValueForm();
 
 <template>
   <TooltipListItem v-if="!automaticMode && advisoryEnabled">
-    <TooltipListItemTitle :class="{ 'text-destructive text-xs': !!form?.error }">
+    <TooltipListItemTitle :class="{ 'text-xs text-destructive': !!form?.error }">
       {{ form?.error }}
     </TooltipListItemTitle>
     <FieldEditor.Submit />

@@ -1,0 +1,9 @@
+# Placeholders for the required values that edge-flux supplies, so CI can lint and render this chart.
+mqtt:
+  host: mqtt.example.invalid
+  port: 1883
+greptime:
+  url: http://greptime.example.invalid:4000
+homeAssistant:
+  url: http://home-assistant.example.invalid:8123
+  websocketUrl: ws://home-assistant.example.invalid:8123/api/websocket

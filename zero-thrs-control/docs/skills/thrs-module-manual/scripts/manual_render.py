@@ -6,10 +6,10 @@ Run it from `zero-thrs-control`:
     uv run python docs/skills/thrs-module-manual/scripts/manual_render.py check /tmp/thrs-manuals/dhw.html
     uv run python docs/skills/thrs-module-manual/scripts/manual_render.py pdf /tmp/thrs-manuals/dhw.html
 
-`diagram` counts the prose above Tuning and, when the manual has a Mermaid block,
-writes `<module>.svg`, which the front-end shows in its place, and
-`<module>-diagram.png` to look at. `check` fails when `<module>.svg` is out of
-date, or exists for a manual without a Mermaid block. `pdf` prints `<module>.pdf`
+`diagram` counts the prose above Tuning and, when the manual has a diagram block,
+draws it as state cards to `<module>.svg`, which the front-end shows in its place,
+and `<module>-diagram.png` to look at. `check` fails when `<module>.svg` is out of
+date, or exists for a manual without a diagram block. `pdf` prints `<module>.pdf`
 from the manual and its SVG.
 """
 
@@ -22,23 +22,22 @@ from typing import Annotated
 from manual_diagram import (
     BASE_CSS,
     DIAGRAM_CSS,
-    MERMAID,
-    RENDER_DIAGRAM,
     SCREEN,
     SKILL,
+    STATE_CARDS,
     diagram_path,
     diagram_source,
     font_faces,
     is_diagram_current,
     missing_characters,
     stamp_diagram,
-    verified_mermaid,
     with_diagram,
     with_embedded_fonts,
 )
 from playwright.sync_api import Browser, Page, ViewportSize, sync_playwright
 from pydantic import BaseModel, Field
 from pydantic_settings import BaseSettings, CliApp, CliPositionalArg, CliSubCommand
+from state_diagram import UnsupportedDiagramError, plan_edges, read_state_diagram
 
 PRINT_CSS = SKILL / "assets/print.css"
 PROSE_WORD_LIMIT = 425
@@ -47,7 +46,16 @@ PAGE_MARGIN = "18mm"
 PRINTABLE = ViewportSize(width=658, height=986)
 # The front-end's colour variables diagram.css may use; any other colour in the SVG
 # would ignore the front-end's theme.
-THEME_VARIABLES = ["--background", "--foreground", "--muted-foreground", "--border"]
+THEME_VARIABLES = [
+    "--background",
+    "--foreground",
+    "--muted-foreground",
+    "--inverse-foreground",
+    "--border",
+    "--border-subtle",
+    "--brand",
+    "--brand-dull",
+]
 
 UNTHEMED_COLOURS = """(variables) => {
   const sentinels = document.createElement("style");
@@ -60,7 +68,7 @@ UNTHEMED_COLOURS = """(variables) => {
   const svg = document.querySelector("#manual-diagram");
   const unthemed = [svg, ...svg.querySelectorAll("*")].flatMap((element) => {
     const style = getComputedStyle(element);
-    return ["fill", "stroke", "color", "backgroundColor", "filter"]
+    return ["fill", "stroke", "color", "backgroundColor", "borderTopColor", "filter"]
       .filter((property) => !themed.has(style[property]))
       .map((property) => `<${element.tagName} class="${element.getAttribute("class") ?? ""}"> ${property}: ${style[property]}`);
   });
@@ -127,7 +135,7 @@ def render_manual(manual: Path) -> None:
         prose_words = page.evaluate(COUNT_PROSE_WORDS)
         if source is None:
             diagram_path(manual).unlink(missing_ok=True)
-            print(f'{manual.name} has no <pre class="mermaid"> diagram to render')
+            print(f'{manual.name} has no <pre class="mermaid"> diagram to draw')
         else:
             render_diagram(page, manual, source)
 
@@ -139,12 +147,20 @@ def render_manual(manual: Path) -> None:
 
 def render_diagram(page: Page, manual: Path, source: str) -> None:
     preview = manual.with_name(f"{manual.stem}-diagram.png")
-    page.add_script_tag(content=verified_mermaid(page.request.get(MERMAID).body()))
+    try:
+        diagram = read_state_diagram(source)
+    except UnsupportedDiagramError as unsupported:
+        raise SystemExit(
+            f"The state cards cannot draw {manual.name}'s diagram: it has {unsupported}. "
+            "Keep to the syntax in references/template.md."
+        ) from unsupported
     svg = page.evaluate(
-        RENDER_DIAGRAM, {"source": source, "css": DIAGRAM_CSS.read_text()}
-    )
-    page.evaluate(
-        "(svg) => { document.querySelector('pre.mermaid').outerHTML = svg; }", svg
+        STATE_CARDS.read_text(),
+        {
+            "diagram": diagram.model_dump(by_alias=True),
+            "edges": [edge.model_dump(by_alias=True) for edge in plan_edges(diagram)],
+            "css": DIAGRAM_CSS.read_text(),
+        },
     )
     unthemed = page.evaluate(UNTHEMED_COLOURS, THEME_VARIABLES)
     missing = missing_characters(page.evaluate(LABEL_FONTS))
@@ -152,7 +168,7 @@ def render_diagram(page: Page, manual: Path, source: str) -> None:
 
     if unthemed:
         raise SystemExit(
-            "These colours come from Mermaid's theme, not the front-end's, so they would "
+            "These colours are not the front-end's colour variables, so they would "
             f"not follow dark mode; restyle them in {DIAGRAM_CSS.name}:\n  "
             + "\n  ".join(unthemed)
         )
@@ -206,7 +222,7 @@ def print_manual(manual: Path) -> None:
 def check_diagram(manual: Path) -> None:
     if not is_diagram_current(manual):
         raise SystemExit(
-            f"{diagram_path(manual).name} does not match {manual.name}'s Mermaid "
+            f"{diagram_path(manual).name} does not match {manual.name}'s diagram "
             f"block; render it with `just manual {manual.stem}`"
         )
 
@@ -225,7 +241,7 @@ class DiagramCmd(ManualArgument):
 
 
 class CheckCmd(ManualArgument):
-    """Fail when <module>.svg does not match the manual's Mermaid block, or its absence."""
+    """Fail when <module>.svg does not match the manual's diagram block, or its absence."""
 
     def cli_cmd(self) -> None:
         check_diagram(self.manual)

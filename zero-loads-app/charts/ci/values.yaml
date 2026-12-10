@@ -1,0 +1,8 @@
+# Placeholders for the required values that edge-flux supplies, so CI can lint and render this chart.
+mqtt:
+  host: mqtt.example.invalid
+  existingSecret: ci-mqtt
+postgresql:
+  host: postgres.example.invalid
+  db: zero
+  existingSecret: ci-postgres

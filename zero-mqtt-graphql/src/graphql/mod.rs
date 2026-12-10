@@ -535,7 +535,6 @@ fn non_null(value: Option<GraphQlValue>) -> Option<GraphQlValue> {
 /// The output type of a field of `field_type`, with the object and enum
 /// types it needs.
 fn graphql_type_ref(name_prefix: &str, field_type: &FieldType) -> (TypeRef, Vec<Type>) {
-    #[allow(clippy::match_same_arms)]
     match field_type {
         FieldType::Float | FieldType::Float32 => (TypeRef::named(TypeRef::FLOAT), vec![]),
         FieldType::Int => (TypeRef::named(TypeRef::INT), vec![]),

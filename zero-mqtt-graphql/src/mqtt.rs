@@ -26,7 +26,7 @@ const PERMANENT_ERROR_ATTEMPTS: u32 = 10;
 /// Largest MQTT packet sent or received. rumqttc defaults to 10 KiB, which
 /// some topics exceed; a larger packet breaks the connection, and a retained
 /// one breaks it again on every reconnect.
-const MAX_PACKET_SIZE: usize = 1024 * 1024;
+const MAX_PACKET_SIZE: usize = 16 * 1024 * 1024;
 
 /// Publishes through the subscriber's connection. Resolves once the publish
 /// is queued; with QoS 1 the client retries until the broker acknowledges.
@@ -306,7 +306,10 @@ fn is_permanent(error: &ConnectionError) -> bool {
 /// Generate a unique suffix for the MQTT client ID from full-precision
 /// wall-clock nanoseconds, so concurrent instances and rapid restarts do not
 /// collide (brokers disconnect clients sharing an ID).
-#[allow(clippy::cast_possible_truncation)]
+#[expect(
+    clippy::cast_possible_truncation,
+    reason = "the low 64 bits of the nanoseconds are the ones that differ"
+)]
 fn rand_u64() -> u64 {
     use std::time::{SystemTime, UNIX_EPOCH};
     let nanos = SystemTime::now()

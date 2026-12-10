@@ -14,7 +14,7 @@ const { size } = injectPropertyListContext();
   <dd
     :class="
       cn(
-        'text-foreground flex flex-1 justify-end whitespace-nowrap',
+        'flex flex-1 justify-end whitespace-nowrap text-foreground',
         PROPERTY_VALUE_SIZES[size],
         props.class,
       )

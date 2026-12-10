@@ -1,7 +1,8 @@
 from collections.abc import Callable
 from dataclasses import dataclass
 from datetime import UTC, datetime
-from typing import Annotated, Any, Literal, Self, cast
+from types import NoneType, UnionType
+from typing import Annotated, Any, Literal, Self, cast, get_args, override
 
 from pydantic import BaseModel, ConfigDict, Field, ValidationInfo, model_validator
 from pydantic.alias_generators import to_pascal
@@ -15,7 +16,7 @@ from thrs.input_output.definitions.wire_context import is_set
 
 
 class ThrsValues(BaseModel):
-    """ThrsValues provides the conversion between the camel case in MQTT messages to Python underscores"""
+    """ThrsValues provides the conversion between the camel case in MQTT messages to Python underscores."""
 
     model_config = ConfigDict(
         alias_generator=to_pascal,
@@ -60,11 +61,13 @@ class ThrsValues(BaseModel):
 
     @classmethod
     def yard_tag(cls, field_name: str) -> str:
-        return cast(dict, cls.model_fields[field_name].json_schema_extra)["yard_tag"]
+        return cast(dict[str, Any], cls.model_fields[field_name].json_schema_extra)[
+            "yard_tag"
+        ]
 
 
 def _stamped_schema(schema: dict[str, Any]) -> None:
-    """A stamped value's JSON Schema, as the Spec describes it:
+    """A stamped value's JSON Schema, as the Spec describes it.
 
     - `TimeStamp` is not required, as a client's write may leave it out (see
       `Stamped._stamp_on_arrival`);
@@ -89,8 +92,10 @@ class Stamped[T](ThrsValues):
     @model_validator(mode="before")
     @classmethod
     def _stamp_on_arrival(cls, data: Any, info: ValidationInfo) -> Any:
-        """A client's write without a `TimeStamp` is stamped when it arrives;
-        everywhere else a value must carry its own."""
+        """A client's write without a `TimeStamp` is stamped when it arrives.
+
+        Everywhere else a value must carry its own.
+        """
         if (
             is_set(info.context)
             and isinstance(data, dict)
@@ -112,6 +117,7 @@ class Stamped[T](ThrsValues):
 class StampedWithSource[T](Stamped[T]):
     source: str
 
+    @override
     @staticmethod
     def stamp[V](value: V, source: str) -> StampedWithSource[V]:  # pyrefly: ignore[bad-override]
         return StampedWithSource(
@@ -127,6 +133,7 @@ class StampedWithSource[T](Stamped[T]):
             value=original.value, timestamp=original.timestamp, source=source
         )
 
+    @override
     @staticmethod
     def combine[V](  # pyrefly: ignore[bad-override]
         *stamped: Stamped[Any], value: V, source: str
@@ -157,12 +164,18 @@ def initial_component(component: Any, stamped_at: datetime) -> Any:
                     for field_name, field in component.model_fields.items()
                 }
             )
+    if isinstance(component, UnionType) and NoneType in get_args(component):
+        # An optional component, such as a device that may not be read yet
+        return None
     return zero_for_unit(unit_for_annotation(component))
 
 
 def initial_field(field: FieldInfo, stamped_at: datetime) -> Any:
-    """A field at its initial value: its `initial_value` override, stamped, else the
-    initial value of its component."""
+    """A field at its initial value.
+
+    That is its `initial_value` override, stamped, else the initial value of
+    its component.
+    """
     if isinstance(field.json_schema_extra, dict):
         override = field.json_schema_extra.get("initial_value")
         if override is not None:
@@ -173,7 +186,7 @@ def initial_field(field: FieldInfo, stamped_at: datetime) -> Any:
 def _factory[R, **P](
     cls: Callable[P, Any],
 ) -> Callable[[Callable[P, R]], Callable[P, R]]:
-    def inner(func):
+    def inner(func: Callable[P, R]) -> Callable[P, R]:
         return func
 
     return inner
@@ -218,11 +231,23 @@ type SpecialComponentType = Literal["valve"]
 type ComponentType = BaseComponentType | SpecialComponentType | None
 
 
+class TopicOverride(BaseModel):
+    """Where a component's topic differs from the module's.
+
+    A part left None keeps the module's. `command_suffix` replaces the suffix of the
+    topics that have one, the Commands.
+    """
+
+    prefix: str | None = None
+    path: str | None = None
+    command_suffix: str | None = None
+
+
 class BaseMeta(BaseModel):
     component_type: BaseComponentType | None = None
     yard_tag: str = ""
     included_in_fmu: bool = True
-    topic_override: str | None = None
+    topic_override: TopicOverride | None = None
 
 
 class ValveMeta(BaseMeta):
@@ -235,25 +260,27 @@ class ComponentMeta(ValveMeta):
 
 
 @_factory(BaseMeta)
-def computed_meta(**kwargs):
+def computed_meta(**kwargs: Any) -> dict[str, Any]:
     return ComponentMeta(**kwargs).model_dump()
 
 
 @_factory(BaseMeta)
-def component_meta(**kwargs):
+def component_meta(**kwargs: Any) -> Any:
     return Field(json_schema_extra=computed_meta(**kwargs))
 
 
 @_factory(ValveMeta)
-def valve_meta(**kwargs):
+def valve_meta(**kwargs: Any) -> Any:
     return Field(json_schema_extra=computed_meta(**kwargs))
 
 
-def get_topic(field: FieldInfo | ComputedFieldInfo) -> str | None:
+def get_topic_override(field: FieldInfo | ComputedFieldInfo) -> TopicOverride:
     if not field.json_schema_extra or not isinstance(field.json_schema_extra, dict):
-        return None
+        return TopicOverride()
 
-    return field.json_schema_extra.get("topic_override")  # pyrefly: ignore[bad-return]
+    return TopicOverride.model_validate(
+        field.json_schema_extra.get("topic_override") or {}
+    )
 
 
 def get_component_type(
@@ -283,7 +310,7 @@ class FieldMeta(BaseModel):
     initial_value: Any | None = None
 
 
-def field_meta(*args, **kwargs):
+def field_meta(*args: Any, **kwargs: Any) -> Any:
     return Field(
         json_schema_extra=FieldMeta(*args, **kwargs).model_dump(exclude_none=True)
     )

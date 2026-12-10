@@ -1,6 +1,8 @@
+import asyncio
+import contextlib
 from collections.abc import Sequence
 from datetime import datetime
-from typing import Annotated
+from typing import Annotated, Any
 from unittest.mock import AsyncMock, MagicMock
 
 import pytest
@@ -11,7 +13,7 @@ from zero_modbus_bridge.publisher import MqttPublisher
 from zero_modbus_bridge.reader import ModbusReader
 
 
-def _make_bridge(mock_modbus: MagicMock, topics: Sequence[ModbusTopic]):
+def _make_bridge(mock_modbus: MagicMock, topics: Sequence[ModbusTopic[BaseModel]]):
     mock_pub = MagicMock()
     mock_pub.publish = AsyncMock()
     mock_broker = MagicMock()
@@ -25,7 +27,7 @@ def _make_bridge(mock_modbus: MagicMock, topics: Sequence[ModbusTopic]):
     return bridge, mock_pub
 
 
-def _body(mock_pub: MagicMock) -> dict:
+def _body(mock_pub: MagicMock) -> dict[str, Any]:
     mock_pub.publish.assert_called_once()
     body = dict(mock_pub.publish.call_args.args[0])
     assert datetime.fromisoformat(body.pop("TimeStamp")).tzinfo is not None
@@ -120,12 +122,10 @@ async def test_run_once_with_extra_fields():
 
 @pytest.mark.asyncio
 async def test_run_multiple_cycles():
-    import asyncio
-
     mock_modbus = MagicMock(host="127.0.0.1", port=502, is_open=True)
     mock_modbus.read_holding_registers.return_value = [1]
 
-    topics: list[ModbusTopic] = [
+    topics: list[ModbusTopic[_PwrModel]] = [
         AnnotationModbusTopic(topic="test/pwr", model=_PwrModel)
     ]
     mock_pub = MagicMock()
@@ -143,8 +143,6 @@ async def test_run_multiple_cycles():
     task = asyncio.ensure_future(bridge.run())
     await asyncio.sleep(0.05)
     task.cancel()
-    try:
+    with contextlib.suppress(asyncio.CancelledError):
         await task
-    except asyncio.CancelledError:
-        pass
     assert mock_pub.publish.call_count >= 2

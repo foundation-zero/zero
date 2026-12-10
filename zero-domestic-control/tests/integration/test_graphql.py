@@ -1,7 +1,8 @@
+from fastapi import FastAPI
 from fastapi.testclient import TestClient
 
 
-def test_version(test_app):
+def test_version(test_app: FastAPI):
     client = TestClient(test_app)
     response = client.post("/graphql", json={"query": "query { version }"})
 

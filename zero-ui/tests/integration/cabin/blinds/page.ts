@@ -1,6 +1,7 @@
 import { SubscriptionInterceptor } from "@foundation-zero/graphql-subscriptions-mock";
 import { Locator, Page } from "@playwright/test";
-import { BlindsControl, Room } from "../../../../src/modules/domestic/types";
+import { DomesticBlinds } from "../../../../src/modules/domestic/gql/graphql";
+import { Room } from "../../../../src/modules/domestic/types";
 import allRooms from "../../../data/all-rooms";
 import { ZeroSubscriptions } from "../../../mocks/playwright";
 
@@ -30,7 +31,7 @@ export default class BlindsPage {
       rooms: [
         {
           ...room,
-          blinds: blinds.map<BlindsControl>((blind, index) => ({
+          blinds: blinds.map<DomesticBlinds>((blind, index) => ({
             ...blind,
             time: Date.now(),
             level: blindLevels[index] !== undefined ? blindLevels[index] : blind.level,

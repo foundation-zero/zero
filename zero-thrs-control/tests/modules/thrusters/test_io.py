@@ -1,5 +1,4 @@
 import pytest
-from pytest import approx
 
 from tests.modules.conftest import (
     compare_fmu_to_classes,
@@ -82,11 +81,11 @@ def test_set_module_temperature(
     assert result is not None
     assert (
         result.sensor_values.thrusters_temperature_supply.temperature.value
-        == approx(60, abs=0.1)
+        == pytest.approx(60, abs=0.1)
     )
     assert (
         result.sensor_values.thrusters_temperature_recovery_mix.temperature.value
-        == approx(60, abs=0.1)
+        == pytest.approx(60, abs=0.1)
     )
 
 

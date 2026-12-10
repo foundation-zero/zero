@@ -29,8 +29,10 @@ class FailingSnapshotStore(PersistentEngine):
 
 
 class CorruptSnapshotStore(PersistentEngine):
-    """Simulates a real `PostgresPersistentEngine` hitting a row with an
-    unrecognized `automation_mode` - the snapshot construction itself raises."""
+    """Simulates a real `PostgresPersistentEngine` hitting a row with an unrecognized `automation_mode`.
+
+    The snapshot construction itself raises.
+    """
 
     async def load(self, module_name: str) -> ModulePersistenceSnapshot | None:
         return ModulePersistenceSnapshot.model_validate(

@@ -1,12 +1,11 @@
 import { defineConfig, devices } from "@playwright/test";
-import { dirname } from "path";
+import path, { dirname } from "path";
 
 /**
  * Read environment variables from file.
  * https://github.com/motdotla/dotenv
  */
 import dotenv from "dotenv";
-import path from "path";
 import { fileURLToPath } from "url";
 
 const __filename = fileURLToPath(import.meta.url);

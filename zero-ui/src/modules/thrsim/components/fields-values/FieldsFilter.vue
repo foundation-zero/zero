@@ -25,7 +25,7 @@ const { series, selected } = getContext();
       >
         <span class="text-sm lg:text-base!">{{ field }}</span>
         <Badge
-          class="text-2xs py-0 max-lg:hidden lg:text-base"
+          class="py-0 text-2xs max-lg:hidden lg:text-base"
           variant="secondary"
         >
           {{ serie.length }}

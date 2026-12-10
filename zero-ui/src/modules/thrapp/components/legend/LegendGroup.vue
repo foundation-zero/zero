@@ -8,7 +8,7 @@ const props = defineProps<{ class?: HTMLAttributes["class"] }>();
 <template>
   <ul
     :class="
-      cn('bg-dull border-border grid grow gap-3 border-t border-b py-3 sm:gap-4', props.class)
+      cn('grid grow gap-3 border-t border-b border-border bg-dull py-3 sm:gap-4', props.class)
     "
   >
     <slot />

@@ -1,9 +1,9 @@
 <script setup lang="ts">
 import { Button } from "@/components/ui/button";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
+import { ICON_BUTTON_CLASS } from "@/modules/common/components/navigation";
 import { cn, tScoped } from "@/modules/common/lib/utils";
 import { RiBookOpenLine } from "@remixicon/vue";
-import { ICON_BUTTON_CLASS } from "@/modules/common/components/navigation";
 import { useThrappNavigation } from "./navigation.utils";
 
 const t = tScoped("thrapp.components.navigation");
@@ -21,9 +21,9 @@ const { documentation } = useThrappNavigation();
         :class="
           cn(
             ICON_BUTTON_CLASS,
-            'focus-visible:ring-brand hover:bg-foreground/5 relative rounded-xs focus-visible:ring-2',
+            'relative rounded-xs hover:bg-foreground/5 focus-visible:ring-2 focus-visible:ring-brand',
             documentation.active &&
-              'bg-foreground/5 text-foreground after:bg-attention after:absolute after:inset-x-0 after:bottom-0 after:mx-auto after:h-0.5 after:w-5 after:rounded-[1px]',
+              'bg-foreground/5 text-foreground after:absolute after:inset-x-0 after:bottom-0 after:mx-auto after:h-0.5 after:w-5 after:rounded-[1px] after:bg-attention',
           )
         "
       >

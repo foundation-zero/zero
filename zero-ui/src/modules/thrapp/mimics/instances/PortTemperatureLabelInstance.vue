@@ -40,12 +40,12 @@ const pointsRight = computed(() => (props.side === "right") === (props.port === 
     height="35"
   >
     <div
-      class="bg-muted flex h-full flex-col items-center justify-center gap-0.75 p-1"
+      class="flex h-full flex-col items-center justify-center gap-0.75 bg-muted p-1"
       :class="port === 'in' && 'flex-col-reverse'"
     >
       <span
         v-show="showTag"
-        class="text-brand text-2xs flex items-center leading-2.5"
+        class="flex items-center text-2xs leading-2.5 text-brand"
         :class="side === 'left' && 'flex-row-reverse'"
       >
         {{ t("units.temp") }}{{ t(`temperatureLabels.${port}`) }}
@@ -64,7 +64,7 @@ const pointsRight = computed(() => (props.side === "right") === (props.port === 
       >
         <span
           v-show="showValue"
-          class="text-muted-foreground text-xs leading-3 text-nowrap"
+          class="text-xs leading-3 text-nowrap text-muted-foreground"
         >
           <FieldRenderer.Temperature />
         </span>

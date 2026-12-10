@@ -1,13 +1,11 @@
 <script setup lang="ts">
+import AreaChart from "@/modules/domestic/admin/components/area-chart/AreaChart.vue";
+import { ValueTile } from "@/modules/domestic/admin/components/value-tile";
 import {
   TEMPERATURE_RANGE,
   TEMPERATURE_SETPOINT_RANGE,
   TEMPERATURE_THRESHOLDS,
 } from "@/modules/domestic/lib/consts";
-import { AirConditioningLog, Room } from "@/modules/domestic/types";
-import AreaChart from "@/modules/domestic/admin/components/area-chart/AreaChart.vue";
-import { ValueTile } from "@/modules/domestic/admin/components/value-tile";
-import { logToSeries } from "@common/lib/utils";
 import {
   extractActualHumidity,
   extractActualTemperature,
@@ -17,6 +15,8 @@ import {
   useDemoSensorValues,
   useThresholds,
 } from "@/modules/domestic/lib/utils";
+import { AirConditioningLog, Room } from "@/modules/domestic/types";
+import { logToSeries } from "@common/lib/utils";
 import { RiDropLine } from "@remixicon/vue";
 import { SeriesOption } from "echarts/types/dist/shared";
 import { computed } from "vue";
@@ -82,18 +82,18 @@ const { t } = useI18n();
     </template>
     <template #center>
       <span>{{ actualTemperature.toFixed(0) }}</span>
-      <sup class="text-rxs text-muted-foreground top-[-0.3em] font-extralight">&deg;</sup>
+      <sup class="top-[-0.3em] text-rxs font-extralight text-muted-foreground">&deg;</sup>
     </template>
     <template #bottom-left>
       <RiDropLine class="inline h-[1em] w-[1em]" />
       <span>
         <span class="ml-[0.5em] font-extrabold">{{ actualHumidity.toFixed(0) }}</span>
-        <span class="text-rsm ml-[0.25em] font-extralight">&percnt;</span>
+        <span class="ml-[0.25em] text-rsm font-extralight">&percnt;</span>
       </span>
     </template>
     <template #bottom-right>
       <span>
-        <span class="text-rsm text-muted-foreground font-light">{{ t("views.ac.setTo") }}</span>
+        <span class="text-rsm font-light text-muted-foreground">{{ t("views.ac.setTo") }}</span>
         <span class="ml-[0.25em] font-extrabold"> {{ temperatureSetpoint }} </span>
         <sup class="font-extralight">&deg;</sup>
       </span>

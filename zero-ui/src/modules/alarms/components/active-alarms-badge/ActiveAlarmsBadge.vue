@@ -10,7 +10,7 @@ const count = useUnacknowledgedAlarmCount();
   <!-- Not the shared Badge: its destructive variant has dark text, hard to read in dark mode. -->
   <span
     v-if="count"
-    class="bg-destructive ring-background flex h-7 min-w-7 items-center justify-center rounded-full px-2 text-sm font-semibold text-white tabular-nums ring-2"
+    class="flex h-7 min-w-7 items-center justify-center rounded-full bg-destructive px-2 text-sm font-semibold text-white tabular-nums ring-2 ring-background"
     data-testid="active-alarms-badge"
   >
     <span aria-hidden="true">{{ count }}</span>

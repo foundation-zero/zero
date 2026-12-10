@@ -9,7 +9,7 @@ defineProps<{ to: RouteLocationRaw }>();
 <template>
   <RouterLink
     :to="to"
-    class="focus-visible:ring-brand font-headers rounded-sm outline-none focus-visible:ring-2"
+    class="rounded-sm font-headers outline-none focus-visible:ring-2 focus-visible:ring-brand"
   >
     <TopNavAppLogo
       class="gap-1.5 max-sm:flex"

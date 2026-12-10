@@ -4,9 +4,9 @@ import { useAutomationStore } from "@/modules/thrapp/stores/automation";
 import { computed, toRefs } from "vue";
 import ControlState from "./ControlState.vue";
 import ModuleSelector from "./ModuleSelector.vue";
-import SubNavigationModes from "./SubNavigationModes.vue";
 import { SUB_MODULE_MODE_TARGETS } from "./sub-navigation.consts";
 import { getControlModule, getControlState } from "./sub-navigation.utils";
+import SubNavigationModes from "./SubNavigationModes.vue";
 
 /** Context of the selected module: module selector, its modes and how it is controlled. */
 const props = defineProps<SubNavigationProps>();
@@ -23,14 +23,14 @@ const modeTargets = computed(
 
 <template>
   <div
-    class="bg-background font-ui relative w-full border-b"
-    :class="controlState === 'manual' ? 'border-warning border-b-2' : 'border-border-subtle'"
+    class="relative w-full border-b bg-background font-ui"
+    :class="controlState === 'manual' ? 'border-b-2 border-warning' : 'border-border-subtle'"
     data-testid="sub-navigation"
     :data-control-state="controlState"
   >
     <div
       v-if="controlState === 'manual'"
-      class="bg-warning/8 pointer-events-none absolute inset-0"
+      class="pointer-events-none absolute inset-0 bg-warning/8"
     />
     <div
       class="relative flex flex-wrap items-center justify-between gap-x-6 gap-y-2.5 px-4 py-3 lg:flex-nowrap lg:px-6"

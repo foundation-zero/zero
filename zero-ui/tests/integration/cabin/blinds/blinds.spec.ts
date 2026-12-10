@@ -48,7 +48,7 @@ test.describe("Blinds", () => {
 
       await expect
         .poll(() => blindsPage.textValues())
-        .toEqual(targetLevels.map((level) => 100 - (level * 100).toString()));
+        .toEqual(targetLevels.map((level) => 100 - level * 100));
     });
   });
 

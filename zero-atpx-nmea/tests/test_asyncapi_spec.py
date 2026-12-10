@@ -54,7 +54,8 @@ class TestSpecTopLevel:
 
     def test_info_version_is_string(self, spec: dict[str, Any]) -> None:
         version = spec["info"]["version"]
-        assert isinstance(version, str) and len(version) > 0
+        assert isinstance(version, str)
+        assert len(version) > 0
 
     def test_info_description_mentions_broker_roles(self, spec: dict[str, Any]) -> None:
         desc = spec["info"]["description"]
@@ -187,8 +188,8 @@ class TestPerTypeSchemas:
 class TestFieldTypes:
     """Spot-check that numeric fields have correct JSON types."""
 
-    def _assert_type(self, props: dict, key: str, expected_type: str) -> None:
-        """Assert a property's type is ``[expected_type, \"null\"]``."""
+    def _assert_type(self, props: dict[str, Any], key: str, expected_type: str) -> None:
+        """Assert a property's type is ``[expected_type, "null"]``."""
         assert key in props, f"Missing key {key}"
         assert props[key]["type"] == [expected_type, "null"], (
             f"Expected {key}.type to be [{expected_type}, null], "
@@ -222,7 +223,7 @@ class TestFieldTypes:
     def test_all_fields_are_nullable(self, spec: dict[str, Any]) -> None:
         """Every property in every per-type schema must be nullable (NMEA fields can be empty → null).
 
-        Nullability is expressed as ``type: [T, \"null\"]`` (draft-2020-12 style)
+        Nullability is expressed as ``type: [T, "null"]`` (draft-2020-12 style)
         rather than a separate ``nullable`` keyword.
         """
         for nmea_type in documented_types():

@@ -2,7 +2,6 @@ use serde::Deserialize;
 
 #[derive(Debug, Deserialize, Clone)]
 #[serde(rename_all = "camelCase")]
-#[allow(dead_code)]
 pub struct UdpChannels {
     #[serde(rename = "@ip")]
     pub ip: String,
@@ -11,7 +10,6 @@ pub struct UdpChannels {
 }
 
 #[derive(Debug, Deserialize, Clone)]
-#[allow(dead_code)]
 pub struct Port {
     #[serde(rename = "@numport")]
     pub numport: u16,
@@ -26,11 +24,18 @@ pub struct Port {
 }
 
 #[derive(Debug, Deserialize, Clone)]
-#[allow(dead_code)]
+#[expect(
+    dead_code,
+    reason = "Var mirrors the XML; num, decimals, class, tags and description are unused"
+)]
 pub struct Var {
     #[serde(rename = "@num")]
     pub num: Option<u32>,
     #[serde(rename = "@type")]
+    #[expect(
+        clippy::struct_field_names,
+        reason = "`type` is a keyword and var_type names the XML attribute"
+    )]
     pub var_type: String,
     #[serde(rename = "@units")]
     pub units: Option<String>,
@@ -53,7 +58,6 @@ pub struct Var {
 }
 
 #[derive(Debug, Deserialize, Clone)]
-#[allow(dead_code)]
 pub struct Bit {
     #[serde(rename = "@num")]
     pub num: u8,

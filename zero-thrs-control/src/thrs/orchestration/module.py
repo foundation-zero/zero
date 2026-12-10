@@ -1,7 +1,7 @@
 import logging
 from collections.abc import Callable, Mapping
 from datetime import datetime
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, Any
 
 from thrs.classes.control import Control
 from thrs.control.state import AutomationMode, ControlModes, ControlState
@@ -30,7 +30,7 @@ class ModuleDescription[
     M: ThrsValues,
     CS: ThrsValues,
 ]:
-    """Description of a module with sensor values, control values, control parameters and controller state models and the control & alarm logic"""
+    """Description of a module with sensor values, control values, control parameters and controller state models and the control & alarm logic."""
 
     def __init__(
         self,
@@ -39,8 +39,8 @@ class ModuleDescription[
         parameters_cls: type[P],
         control: Callable[[P, Callable[[], datetime]], Control[S, C, P, M, CS]],
         controller_state_cls: type[CS],
-        alarms: Callable[[], BaseAlarms[S, C, CS]],
-    ):
+        alarms: Callable[[Callable[[], datetime]], BaseAlarms[S, C, CS]],
+    ) -> None:
         self.sensor_values_cls = sensor_values_cls
         self.control_values_cls = control_values_cls
         self.parameters_cls = parameters_cls
@@ -54,7 +54,7 @@ class Module[
     C: AmcsHeartbeatControlValues,
     P: ThrsValues,
     M: ThrsValues,
-    CS: ControlState,
+    CS: ControlState[Any, Any, Any],
 ]:
     def __init__(
         self,
@@ -64,7 +64,7 @@ class Module[
         time_fn: Callable[[], datetime],
         parameters: P | None = None,
         automation_mode: ControlModes = "manual",
-    ):
+    ) -> None:
         """Starts with the given parameters, or the defaults, and automation mode."""
         self._name = name
         self._control = Switching(
@@ -73,13 +73,13 @@ class Module[
             name=name,
         )
         self._control.switch_mode(AutomationMode(mode=automation_mode))
-        self._alarms = description.alarms()
+        self._alarms = description.alarms(time_fn)
         self._channels = channels
         # Manual starts from what the plant actuated
         channels.on_first_actuated_control_values(self._control.update_manual_controls)
 
     @property
-    def name(self):
+    def name(self) -> str:
         return self._name
 
     async def sync_control_channels_state(self) -> S | None:

@@ -19,8 +19,9 @@ class AmcsMode(IntEnum):
 
 
 class PumpControlMode(IntEnum):
-    """The Wilo `controlFunction` register (holding register 42), from the Wilo
-    Modbus datapoint list. THRS control sets only 1, 3 and 4; the others are
+    """The Wilo `controlFunction` register (holding register 42).
+
+    From the Wilo Modbus datapoint list. THRS control sets only 1, 3 and 4; the others are
     the generic modes a pump can also be set to on site, so that reading one
     back is not an unknown value.
     """

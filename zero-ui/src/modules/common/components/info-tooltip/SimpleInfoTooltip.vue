@@ -1,9 +1,9 @@
 <script setup lang="ts">
 import { PopoverArrow } from "@/components/ui/popover";
-import InfoTooltip from "./InfoTooltip.vue";
+import { useTranslations } from "@/modules/thrapp/mimics/tooltips";
 import { HTMLAttributes } from "vue";
 import { cn } from "../../lib/utils";
-import { useTranslations } from "@/modules/thrapp/mimics/tooltips";
+import InfoTooltip from "./InfoTooltip.vue";
 
 const props = defineProps<{
   iconClass?: HTMLAttributes["class"];
@@ -22,7 +22,7 @@ const { descriptions } = useTranslations();
     :icon-class="cn('fill-brand', props.iconClass)"
     :content-class="
       cn(
-        'bg-border-subtle text-foreground w-50 rounded-lg border-none px-3 py-1 text-base leading-8 font-normal shadow-none',
+        'w-50 rounded-lg border-none bg-border-subtle px-3 py-1 text-base leading-8 font-normal text-foreground shadow-none',
         props.contentClass,
       )
     "

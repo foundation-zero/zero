@@ -5,7 +5,7 @@ can be unit-tested with no broker. The FastStream app in :mod:`zero_atpx_nmea.ap
 is a thin shell around :func:`parse`.
 """
 
-import datetime
+import datetime as dt
 from decimal import Decimal
 from typing import Any
 
@@ -46,7 +46,7 @@ def _jsonable(value: Any) -> Any:
     """Convert a pynmea2-produced field value into a JSON-serializable primitive."""
     if isinstance(value, Decimal):
         return float(value)
-    if isinstance(value, (datetime.datetime, datetime.date, datetime.time)):
+    if isinstance(value, (dt.datetime, dt.date, dt.time)):
         return value.isoformat()
     return value
 
@@ -61,11 +61,11 @@ def parse(raw_sentence: str, topic: str) -> dict[str, Any] | None:
     the sentence fails checksum verification or otherwise can't be parsed —
     the caller is responsible for logging the drop.
     """
-    parts = topic.split("/")
-    if len(parts) < 4 or parts[0] != "atpx" or parts[1] != "nmea0183":
-        return None
-    sender, sentence_type = parts[-2], parts[-1]
-    envelope_type = sentence_type.lower()
+    match topic.split("/"):
+        case ["atpx", "nmea0183", *_, sender, sentence_type]:
+            envelope_type = sentence_type.lower()
+        case _:
+            return None
 
     try:
         msg = pynmea2.parse(raw_sentence, check=True)

@@ -1,7 +1,7 @@
 <script setup lang="ts">
-import { tScoped } from "@common/lib/utils";
 import { SensorValue } from "@/modules/thrapp/mimics/providers";
 import { FieldRenderer } from "@/modules/thrapp/mimics/renderers";
+import { tScoped } from "@common/lib/utils";
 import { ConningCardSection, ConningCardSectionTitle } from "../conning-card";
 import { MAST_BASE_LOAD_SOURCES, MAST_BASE_LOADS as loads } from "./mast-base-loads.consts";
 import MastBoat from "./MastBoat.vue";

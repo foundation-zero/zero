@@ -1,12 +1,21 @@
 import { getField } from "@/modules/thrapp/mimics/providers";
 import { SensorComponentType } from "@/modules/thrapp/types/thrs";
 import { RiCheckLine } from "@remixicon/vue";
+import { BATTERY_BANK_PACKS } from "../../graphql/queries";
 import { demoFrom, demoNumber, demoState, withDemo } from "../../lib/demo.utils";
+import { withLive } from "../../lib/live.utils";
+import {
+  batteriesChargingState,
+  batteriesEnergy,
+  batteriesStateOfCharge,
+  propulsionPower,
+  solarPowerTotal,
+} from "../../lib/marpower.utils";
 
 /**
- * The energy values are not in the specs yet (ZERO-2782), so each value reads
- * from its own THRS placeholder field. Wiring a value means giving it a real source and passing the
- * field it shows to its `SensorValue`, since a source's default field is not that value.
+ * Each energy value reads from its own THRS placeholder field. The batteries, the solar arrays and
+ * the propulsion are live from MarPower; the circuit loads, the total power, the time to full and
+ * the heat recovery have no source yet, so they stay placeholders outside the demo.
  */
 /**
  * The scales are in the units the THRS fields use (J, W), so the renderers that show the values
@@ -14,8 +23,14 @@ import { demoFrom, demoNumber, demoState, withDemo } from "../../lib/demo.utils"
  */
 const WATTHOUR = 3600; // J
 
-/** The battery bank as designed: 4.8 MWh, of which the lowest 15% is kept in reserve. */
-export const BATTERY_CAPACITY = 4.8e6 * WATTHOUR;
+/**
+ * The battery banks' nominal capacity, from the yard's documents: 22 packs of three 80 kWh strings,
+ * 5.28 MWh, where the design has 4.8 MWh. The lowest 15% is kept in reserve.
+ */
+const STRING_CAPACITY = 80e3 * WATTHOUR;
+export const BATTERY_CAPACITY =
+  Object.values(BATTERY_BANK_PACKS).reduce((strings, packs) => strings + packs * 3, 0) *
+  STRING_CAPACITY;
 export const BATTERY_RESERVE = 0.15;
 
 /** The heat storage as designed: 80 kWh, of which the lowest 12% is kept in reserve. */
@@ -29,14 +44,23 @@ const electricalPlaceholder = () =>
 const heatPlaceholder = () =>
   getField(SensorComponentType.HeatTransferDevice, "pcm", "placeholder");
 
-const batteryStateOfCharge = withDemo(drivePlaceholder(), demoNumber(0.2, 0.95));
+const batteryStateOfCharge = withLive(
+  withDemo(drivePlaceholder(), demoNumber(0.2, 0.95)),
+  batteriesStateOfCharge,
+);
 
 export const BATTERY_SOURCES = {
-  chargingState: withDemo(drivePlaceholder(), demoState(["charging", "discharging", "idle"])),
+  chargingState: withLive(
+    withDemo(drivePlaceholder(), demoState(["charging", "discharging", "idle"])),
+    batteriesChargingState,
+  ),
   stateOfCharge: batteryStateOfCharge,
-  energy: withDemo(
-    drivePlaceholder(),
-    demoFrom([batteryStateOfCharge], (soc) => soc * BATTERY_CAPACITY),
+  energy: withLive(
+    withDemo(
+      drivePlaceholder(),
+      demoFrom([batteryStateOfCharge], (soc) => soc * BATTERY_CAPACITY),
+    ),
+    batteriesEnergy,
   ),
   timeToFull: withDemo(drivePlaceholder(), demoNumber(30 * 60, 14 * 3600)), // s
 };
@@ -76,12 +100,12 @@ export const POWER_GROUPS = [
   {
     group: "propulsion",
     scale: "generation",
-    power: withDemo(drivePlaceholder(), demoNumber(-40e3, 80e3)),
+    power: withLive(withDemo(drivePlaceholder(), demoNumber(-40e3, 80e3)), propulsionPower),
   },
   {
     group: "solar",
     scale: "generation",
-    power: withDemo(electricalPlaceholder(), demoNumber(0, 100e3)),
+    power: withLive(withDemo(electricalPlaceholder(), demoNumber(0, 100e3)), solarPowerTotal),
   },
   {
     group: "consumption",

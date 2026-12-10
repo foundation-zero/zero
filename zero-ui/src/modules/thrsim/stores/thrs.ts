@@ -1,10 +1,9 @@
 import i18n from "@/i18n";
-import { PID } from "@/modules/common/types";
+import { PID, Stamped } from "@/modules/common/types";
 import { ControlledModule } from "@/modules/thrapp/lib/consts";
 import { controllerMutation, valueInputs } from "@/modules/thrapp/lib/mqtt-graphql.utils";
 import { useThrsHistory } from "@/modules/thrapp/stores/history";
 import { unstamp } from "@common/lib/utils";
-import { Stamped } from "@common/types";
 import { computed, ref, Ref, WritableComputedRef } from "vue";
 import { useSimulationStore } from "./simulation";
 

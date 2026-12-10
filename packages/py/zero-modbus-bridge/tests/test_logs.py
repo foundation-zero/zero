@@ -29,8 +29,10 @@ async def test_client_lines_name_the_broker_without_tracebacks(
     await run_loops[0]
 
     assert caplog.messages == [
-        "mqtt: Connection failed, retrying in 2.0s: "
-        "ConnectionRefusedError: [Errno 111] Connect call failed",
+        (
+            "mqtt: Connection failed, retrying in 2.0s: "
+            "ConnectionRefusedError: [Errno 111] Connect call failed"
+        ),
         "mqtt: Connection lost, reconnecting...",
     ]
     assert "Traceback" not in caplog.text

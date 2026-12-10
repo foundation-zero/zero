@@ -7,10 +7,11 @@ import { createParametersResetContext } from "./forms.parameters-reset";
 const DC_SETPOINT_DEFAULTS = {
   maximumSupplyTemperature: 63,
   recoveryTemperature: 60,
-  brightloopReturnTemperature: 60,
-  ugridReturnTemperature: 60,
+  warmupTemperature: 55,
   brightloopFlowSetpoint: 5,
   ugridFlowSetpoint: 15,
+  idleMixPosition: 0.2,
+  converterRunOn: 60,
 };
 
 const parameters = ref<Record<string, ParameterType | undefined>>({});

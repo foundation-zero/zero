@@ -415,7 +415,6 @@ fn equal_fields(
 /// but a rounded or clamped value is not; a [`FieldType::Float32`] compares
 /// at 32-bit precision, so `0.3` equals the `0.30000001192092896` its source
 /// keeps.
-#[allow(clippy::float_cmp)]
 pub(super) fn equal_value(
     state: &JsonValue,
     given: &JsonValue,
@@ -479,7 +478,7 @@ fn equal_string(state: &str, given: &str, field_type: Option<&FieldType>) -> boo
 }
 
 /// `number` rounded to the nearest 32-bit float.
-#[allow(
+#[expect(
     clippy::cast_possible_truncation,
     reason = "rounding to 32 bits is the point"
 )]

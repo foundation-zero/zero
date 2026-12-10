@@ -11,7 +11,7 @@ from zero_atpx_nmea.health import live, make_health_asgi
 
 def broker(*, answers: bool) -> MQTTBroker:
     mqtt_broker = MQTTBroker()
-    mqtt_broker.ping = AsyncMock(return_value=answers)
+    mqtt_broker.ping = AsyncMock(return_value=answers)  # pyrefly: ignore[method-assign]
     return mqtt_broker
 
 

@@ -6,7 +6,7 @@ export interface ValueFormContext {
   isPending: Ref<boolean>;
   isEditable: Ref<boolean>;
   hasFocus?: boolean;
-  submit(): void;
+  submit(): Promise<void>;
   undo(): void;
 }
 

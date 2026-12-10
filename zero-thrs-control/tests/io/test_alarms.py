@@ -1,3 +1,5 @@
+from datetime import UTC, datetime
+
 from thrs.input_output.alarms import BaseAlarms, Severity, alarm
 from thrs.input_output.base import ThrsValues
 
@@ -18,7 +20,7 @@ class MyAlarms(BaseAlarms[MySensorValues, None, None]):
 
 
 def test_alarms():
-    alarms = MyAlarms()
+    alarms = MyAlarms(lambda: datetime(2026, 1, 1, tzinfo=UTC))
     sensor_values = MySensorValues(sensor=10)
     alarm_list = alarms.check(sensor_values, None, controller_state=None)
     assert len(alarm_list) == 1

@@ -7,6 +7,7 @@ import {
   RiFlashlightLine,
   RiLightbulbAiLine,
   RiPlugLine,
+  RiPulseLine,
   RiRouteLine,
   RiSailboatLine,
   RiSteering2Line,
@@ -46,6 +47,12 @@ const ALL_SPLASH_GROUPS: SplashGroup[] = [
         to: "/loads",
         nameKey: "views.splash.apps.loads.title",
         icon: RiSailboatLine,
+      },
+      {
+        app: ZeroApps.fiberOptics,
+        to: "/fiber-optics",
+        nameKey: "views.splash.apps.fiberOptics.title",
+        icon: RiPulseLine,
       },
       {
         app: ZeroApps.conning,

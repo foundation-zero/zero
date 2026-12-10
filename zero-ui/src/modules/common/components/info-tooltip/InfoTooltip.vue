@@ -1,7 +1,7 @@
 <script setup lang="ts">
-import { useI18n } from "vue-i18n";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { HTMLAttributes } from "vue";
+import { useI18n } from "vue-i18n";
 import { cn } from "../../lib/utils";
 import { ZiInfoIcon } from "../icons";
 

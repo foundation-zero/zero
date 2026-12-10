@@ -21,7 +21,7 @@ const variant = computed(() => {
     data-slot="mast-lock-position"
     :class="
       cn(
-        'text-disabled-foreground flex flex-col items-center justify-center gap-3 rounded-xs pb-3 text-sm font-medium',
+        'flex flex-col items-center justify-center gap-3 rounded-xs pb-3 text-sm font-medium text-disabled-foreground',
         variant,
         props.class,
       )

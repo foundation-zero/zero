@@ -132,7 +132,7 @@ impl MqttHandler {
             Ok(payload) => payload,
             Err(e) => {
                 self.metrics.incr_publish_errors();
-                error!("failed to build payload for '{}': {}", topic, e);
+                error!("failed to build payload for '{topic}': {e}");
                 return Err(PublishError::Payload);
             }
         };
@@ -140,7 +140,7 @@ impl MqttHandler {
             Ok(payload) => payload,
             Err(e) => {
                 self.metrics.incr_publish_errors();
-                error!("failed to serialize payload for '{}': {}", topic, e);
+                error!("failed to serialize payload for '{topic}': {e}");
                 return Err(PublishError::Payload);
             }
         };
@@ -155,12 +155,12 @@ impl MqttHandler {
         {
             Ok(Ok(())) => {
                 self.metrics.incr_enqueued();
-                debug!("enqueued {} bytes to '{}'", payload_len, topic);
+                debug!("enqueued {payload_len} bytes to '{topic}'");
                 Ok(())
             }
             Ok(Err(e)) => {
                 self.metrics.incr_publish_errors();
-                error!("failed to publish to '{}': {}", topic, e);
+                error!("failed to publish to '{topic}': {e}");
                 Err(PublishError::Request)
             }
             Err(_elapsed) => {
@@ -169,9 +169,8 @@ impl MqttHandler {
                 // packet, which would be ten lines a second for the whole outage.
                 if should_log_repeated(timeouts) {
                     warn!(
-                        "publish to '{}' timed out after {:?}: broker not acknowledging, \
-                         dropping packet ({} timeouts so far)",
-                        topic, PUBLISH_TIMEOUT, timeouts
+                        "publish to '{topic}' timed out after {PUBLISH_TIMEOUT:?}: broker not acknowledging, \
+                         dropping packet ({timeouts} timeouts so far)"
                     );
                 }
                 Err(PublishError::Timeout)
@@ -228,8 +227,7 @@ impl MqttConnection {
                     }
                     let attempt = self.metrics.incr_reconnects();
                     warn!(
-                        "MQTT connection error (attempt {}): {} - reconnecting in {:?}",
-                        attempt, e, backoff
+                        "MQTT connection error (attempt {attempt}): {e} - reconnecting in {backoff:?}"
                     );
                     tokio::time::sleep(backoff).await;
                     backoff = (backoff * 2).min(MAX_BACKOFF);

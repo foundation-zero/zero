@@ -4,7 +4,7 @@ import asyncio
 import logging
 import time
 from collections import deque
-from collections.abc import Callable
+from collections.abc import Callable, Sequence
 from concurrent.futures import ThreadPoolExecutor
 from datetime import UTC, datetime
 from typing import Any
@@ -19,7 +19,7 @@ from zero_modbus_bridge.io import ModbusTopic
 from zero_modbus_bridge.publisher import MqttPublisher, TopicPublisher
 from zero_modbus_bridge.reader import ModbusReader
 from zero_modbus_bridge.settings import ModbusSettings
-from zero_modbus_bridge.writer import ModbusWriteError, ModbusWriter
+from zero_modbus_bridge.writer import ModbusWriteError, ModbusWriter, RegisterWrite
 
 logger = logging.getLogger(__name__)
 
@@ -41,19 +41,21 @@ class ModbusBridge:
         self,
         reader: ModbusReader,
         publisher: TopicPublisher,
-        topics: list[ModbusTopic],
+        topics: Sequence[ModbusTopic[BaseModel]],
         probe_interval: float = 10.0,
         *,
         buffer_size: int,
         writer: ModbusWriter | None = None,
-    ):
-        """``writer`` executes commands; it may share the reader's client, as all
-        Modbus I/O runs on one thread.
+    ) -> None:
+        """``writer`` executes commands, and may share the reader's client.
+
+        Sharing is safe, as all Modbus I/O runs on one thread.
 
         ``buffer_size`` bounds the in-memory queue of readings whose publish
         failed with a transient broker error (see ``TRANSIENT_PUBLISH_ERRORS``).
         They are replayed in order, with their original read time, once the
-        broker accepts again; when the queue is full the oldest is dropped."""
+        broker accepts again; when the queue is full the oldest is dropped.
+        """
         if buffer_size <= 0:
             raise ValueError("buffer_size must be > 0")
         self._buffer_size = buffer_size
@@ -71,6 +73,8 @@ class ModbusBridge:
             raise ValueError("probe_interval must be > 0")
         self._probe_interval = probe_interval
         self._last_read_at: float | None = None
+        # Per command topic, the writes last applied and when
+        self._applied: dict[str, tuple[list[RegisterWrite], float]] = {}
 
     def has_read_recently(self) -> bool:
         """Whether a probe read at least one topic in the last three probe intervals."""
@@ -93,10 +97,11 @@ class ModbusBridge:
     def from_settings(
         modbus_settings: ModbusSettings,
         broker: MQTTBroker,
-        topics: list[ModbusTopic],
+        topics: Sequence[ModbusTopic[BaseModel]],
         *,
         buffer_size: int,
-    ) -> "ModbusBridge":
+    ) -> ModbusBridge:
+        """Bridge reading and writing the gateway in ``modbus_settings``, publishing on ``broker``."""
         client = modbus_settings.modbus_client()
         publisher = MqttPublisher(broker, topics)
         return ModbusBridge(
@@ -114,12 +119,12 @@ class ModbusBridge:
         host: str,
         port: int,
         publisher: TopicPublisher,
-        topics: list[ModbusTopic],
+        topics: Sequence[ModbusTopic[BaseModel]],
         probe_interval: float = 10.0,
         *,
         modbus_timeout: float | None = None,
         buffer_size: int,
-    ) -> "ModbusBridge":
+    ) -> ModbusBridge:
         """Bridge sharing a publisher while dialing its own gateway address.
 
         ``modbus_timeout`` caps each blocking connect/read (``None`` = 30s
@@ -145,21 +150,48 @@ class ModbusBridge:
             self._modbus_thread, call, *args
         )
 
-    async def write(self, command: ModbusCommand, message: BaseModel) -> None:
-        """Write a validated command message to its unit.
+    async def write(self, command: ModbusCommand[Any], message: BaseModel) -> None:
+        """Write a validated command message to its unit, unless it was just written.
+
+        The same writes applied less than ``command.rewrite_after`` ago are skipped.
 
         A failed write is logged, not retried: the sender sees the state that
-        took effect on the read topics and sends again if needed.
+        took effect on the read topics and sends again if needed. A failed write,
+        or a probe that finds the gateway unreachable, makes the bridge forget
+        what it applied, so the next command is written rather than skipped as
+        applied.
         """
         if self._writer is None:
             raise RuntimeError("This bridge has no writer for commands")
         writes = command.to_writes(message)
+        applied = self._applied.get(command.topic)
+        if (
+            applied is not None
+            and applied[0] == writes
+            and time.monotonic() - applied[1] < command.rewrite_after.total_seconds()
+        ):
+            logger.debug("Command on %s already applied", command.topic)
+            return
+        # Forgotten until the write succeeds: a failed or cancelled write may
+        # have applied part of its batch.
+        self._applied.pop(command.topic, None)
         try:
             await self._on_modbus_thread(self._writer.write, command.unit_id, writes)
         except ModbusWriteError as exc:
-            logger.error("Command on %s not applied: %s", command.topic, exc)
+            logger.error(
+                "Command on %s not applied: %s: %s",
+                command.topic,
+                message.model_dump_json(),
+                exc,
+            )
+            return
+        self._applied[command.topic] = (writes, time.monotonic())
+        logger.info(
+            "Command on %s applied: %s", command.topic, message.model_dump_json()
+        )
 
     async def run(self) -> None:
+        """Probe every ``probe_interval`` seconds until cancelled."""
         loop = asyncio.get_running_loop()
         next_probe_at = loop.time()
         try:
@@ -173,6 +205,7 @@ class ModbusBridge:
             self._modbus_thread.shutdown(wait=False, cancel_futures=True)
 
     async def run_once(self) -> None:
+        """Read every topic once and publish it, after replaying the backlog."""
         readings = await self._probe()
         if readings:
             self._last_read_at = time.monotonic()
@@ -181,6 +214,8 @@ class ModbusBridge:
         drained = await self._flush()
         if readings is None:
             logger.warning("Modbus connection not available - skipping probe")
+            # The device may come back in another state than was written
+            self._applied.clear()
         else:
             self._enqueue(readings)
         if drained:
@@ -205,7 +240,8 @@ class ModbusBridge:
     async def _flush(self) -> bool:
         """Publish buffered readings oldest first; stop at the first failure.
 
-        Returns whether the buffer was drained."""
+        Returns whether the buffer was drained.
+        """
         replayed = 0
         while self._buffer:
             topic_name, payload, read_at = self._buffer[0]

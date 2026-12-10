@@ -19,7 +19,7 @@ class NtfyNotifier:
         client: httpx.AsyncClient,
         topic: str,
         token: SecretStr | None = None,
-    ):
+    ) -> None:
         self._client = client
         self._topic = topic
         self._headers = (

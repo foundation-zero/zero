@@ -30,9 +30,32 @@ export const LEVEL_BAR_SCALES = {
   },
 } as const;
 
+/** How thick the bar is, across its length. */
 export const LEVEL_BAR_SIZES = {
-  sm: "h-1",
-  md: "h-2",
+  horizontal: { sm: "h-1", md: "h-2" },
+  vertical: { sm: "w-1", md: "w-2" },
+} as const;
+
+/**
+ * A horizontal bar fills from the left, a vertical one from the bottom: per orientation the style
+ * that sizes a segment along the bar and the one that places it, and the classes of the track, its
+ * reserve and its fill.
+ */
+export const LEVEL_BAR_ORIENTATIONS = {
+  horizontal: {
+    length: "width",
+    start: "left",
+    track: "w-full border-x",
+    reserve: "inset-y-0 left-0 bg-linear-to-r transition-[width]",
+    fill: "inset-y-0 bg-linear-to-r transition-[left,width]",
+  },
+  vertical: {
+    length: "height",
+    start: "bottom",
+    track: "h-full border-y",
+    reserve: "inset-x-0 bottom-0 bg-linear-to-t transition-[height]",
+    fill: "inset-x-0 bg-linear-to-t transition-[bottom,height]",
+  },
 } as const;
 
 export const LEVEL_BAR_GAP = 2; // px

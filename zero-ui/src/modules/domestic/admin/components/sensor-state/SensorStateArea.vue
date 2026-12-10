@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { Table, TableBody } from "@/components/ui/table";
-import { RoomWithState, ShipArea } from "@/modules/domestic/types";
 import { compareByValidationStatus, getRoomState } from "@/modules/domestic/lib/utils";
+import { RoomWithState, ShipArea } from "@/modules/domestic/types";
 import { computed } from "vue";
 import SensorStateRow from "./SensorStateRow.vue";
 
@@ -25,7 +25,7 @@ const roomsWithState = computed<RoomWithState[]>(() =>
         v-bind="{ area }"
       />
     </header>
-    <Table class="bg-background rounded-md py-4">
+    <Table class="rounded-md bg-background py-4">
       <TableBody>
         <SensorStateRow
           v-for="{ room, state } in roomsWithState"

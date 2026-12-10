@@ -1,14 +1,14 @@
 <script setup lang="ts">
-import { computed } from "vue";
-import { BranchFields } from "../dc-converter-pair.types";
 import { MimicComponentType } from "@/modules/thrapp/types";
+import { computed } from "vue";
 import { ComponentOrientation } from "../../../components";
-import LayerFilter from "../../../components/layer-filter/LayerFilter.vue";
 import { LayerFilterOption } from "../../../components/layer-filter/layer-filter.provider";
+import LayerFilter from "../../../components/layer-filter/LayerFilter.vue";
 import { MANUAL_VALVE_WIDTH, ManualValveType } from "../../../components/manual-valve";
 import { getTooltipContext } from "../../../data";
 import { ManualValveInstance } from "../../../instances";
 import TagLabelInstance from "../../../instances/TagLabelInstance.vue";
+import { BranchFields } from "../dc-converter-pair.types";
 
 const props = defineProps<{ fields: BranchFields<MimicComponentType.ManualValve> }>();
 

@@ -1,6 +1,6 @@
 from datetime import datetime
 from enum import StrEnum
-from typing import Self
+from typing import Self, override
 
 from pydantic import BaseModel
 
@@ -8,6 +8,7 @@ from pydantic import BaseModel
 class _TolerantStrEnum(StrEnum):
     """Maps values the AMCS adds later to ``UNKNOWN`` instead of failing a poll."""
 
+    @override
     @classmethod
     def _missing_(cls, value: object) -> Self:
         return cls("Unknown")

@@ -1,7 +1,6 @@
 from datetime import timedelta
 
 import pytest
-from pytest import approx
 
 from tests.modules.thrusters.conftest import ThrustersRunner
 from thrs.control.modules.thrusters.control import (
@@ -54,7 +53,9 @@ def test_idle(runner: ThrustersRunner, simulation_inputs: ThrustersSimulationInp
     for sensor_values, control_values, _ in runner.ticks_for(timedelta(minutes=2)):
         assert not control_values.thrusters_pump1.on.value
         assert not control_values.thrusters_pump2.on.value
-        assert sensor_values.thrusters_flow_recovery.flow.value == approx(0, abs=0.1)
+        assert sensor_values.thrusters_flow_recovery.flow.value == pytest.approx(
+            0, abs=0.1
+        )
 
     assert _modes(runner) == ["idle"]
 
@@ -87,8 +88,9 @@ def test_warmup_until_mix_opens(runner: ThrustersRunner, control: ThrustersContr
                 recovery_temperature is None
                 or recovery_temperature < control.parameters.warmup_temperature
             ):
-                assert control_values.thrusters_mix_recovery.setpoint.value == approx(
-                    Valve.MIXING_B_TO_AB, abs=1e-2
+                assert (
+                    control_values.thrusters_mix_recovery.setpoint.value
+                    == pytest.approx(Valve.MIXING_B_TO_AB, abs=1e-2)
                 )
 
     _, control_values, controller_state = runner.run_until(
@@ -113,7 +115,7 @@ def test_recovery_temperature(
     sensor_values, *_ = runner.run_until_stable(
         lambda sensor_values, *_: (
             sensor_values.thrusters_temperature_recovery.temperature.value
-            == approx(control.parameters.recovery_temperature, abs=2)
+            == pytest.approx(control.parameters.recovery_temperature, abs=2)
         ),
         stable_for=timedelta(minutes=2),
         within=timedelta(minutes=20),
@@ -131,10 +133,10 @@ def test_recovery_temperature(
 
     simulation_outputs = runner.simulation_outputs
     assert simulation_outputs is not None
-    assert simulation_outputs.thrusters_pcm_return.flow.value == approx(
+    assert simulation_outputs.thrusters_pcm_return.flow.value == pytest.approx(
         simulation_outputs.thrusters_pcm_supply.flow.value, abs=1e-2
     )
-    assert sensor_values.thrusters_flow_recovery.flow.value == approx(
+    assert sensor_values.thrusters_flow_recovery.flow.value == pytest.approx(
         simulation_outputs.thrusters_pcm_return.flow.value, abs=1e-2
     )
     assert (
@@ -153,7 +155,7 @@ def test_recovery_single_thruster(
     sensor_values, *_ = runner.run_until_stable(
         lambda sensor_values, *_: (
             sensor_values.thrusters_temperature_recovery.temperature.value
-            == approx(
+            == pytest.approx(
                 control.parameters.recovery_temperature,
                 abs=5,  # TODO: tune control to decrease error margin and warm-up time
             )
@@ -163,7 +165,7 @@ def test_recovery_single_thruster(
     )
 
     assert control.mode.is_recovery
-    assert sensor_values.thrusters_flow_aft.flow.value == approx(0, abs=0.1)
+    assert sensor_values.thrusters_flow_aft.flow.value == pytest.approx(0, abs=0.1)
     assert sensor_values.thrusters_flow_fwd.flow.value > 0
 
 
@@ -214,8 +216,8 @@ def test_flow_thrusters_off(
 
     runner.run_until_stable(
         lambda sensor_values, *_: (
-            sensor_values.thrusters_flow_aft.flow.value == approx(0, abs=0.1)
-            and sensor_values.thrusters_flow_fwd.flow.value == approx(0, abs=0.1)
+            sensor_values.thrusters_flow_aft.flow.value == pytest.approx(0, abs=0.1)
+            and sensor_values.thrusters_flow_fwd.flow.value == pytest.approx(0, abs=0.1)
         ),
         stable_for=timedelta(minutes=1),
         within=timedelta(minutes=5),
@@ -235,7 +237,8 @@ def test_cooling_dumps_heat_to_seawater(
 
     sensor_values, *_ = runner.run_until_stable(
         lambda sensor_values, *_: (
-            sensor_values.thrusters_flow_recovery.flow.value == approx(0, abs=1e-2)
+            sensor_values.thrusters_flow_recovery.flow.value
+            == pytest.approx(0, abs=1e-2)
         ),
         stable_for=timedelta(minutes=1),
         within=timedelta(minutes=5),
@@ -253,8 +256,12 @@ def test_cooling_dumps_heat_to_seawater(
 
     simulation_outputs = runner.simulation_outputs
     assert simulation_outputs is not None
-    assert simulation_outputs.thrusters_pcm_supply.flow.value == approx(0, abs=1e-2)
-    assert simulation_outputs.thrusters_pcm_return.flow.value == approx(0, abs=1e-2)
+    assert simulation_outputs.thrusters_pcm_supply.flow.value == pytest.approx(
+        0, abs=1e-2
+    )
+    assert simulation_outputs.thrusters_pcm_return.flow.value == pytest.approx(
+        0, abs=1e-2
+    )
     assert (
         simulation_inputs.thrusters_seawater_supply.temperature.value
         < simulation_outputs.thrusters_seawater_return.temperature.value
@@ -290,9 +297,9 @@ def test_flow_cooling(
     runner.run_until_stable(
         lambda sensor_values, *_: (
             sensor_values.thrusters_flow_aft.flow.value
-            == approx(expected_flow(aft_active), abs=1)
+            == pytest.approx(expected_flow(aft_active), abs=1)
             and sensor_values.thrusters_flow_fwd.flow.value
-            == approx(expected_flow(fwd_active), abs=1)
+            == pytest.approx(expected_flow(fwd_active), abs=1)
         ),
         stable_for=timedelta(minutes=1),
         within=timedelta(minutes=5),
@@ -322,7 +329,7 @@ def test_heat_dump_with_cold_sea(
     runner.run_until_stable(
         lambda sensor_values, *_: (
             sensor_values.thrusters_temperature_supply.temperature.value
-            == approx(control.parameters.cooling_temperature, abs=1)
+            == pytest.approx(control.parameters.cooling_temperature, abs=1)
         ),
         stable_for=timedelta(minutes=1),
         within=timedelta(minutes=10),
@@ -352,7 +359,7 @@ def test_heat_dump_with_hot_sea(
     runner.run_until_stable(
         lambda sensor_values, *_: (
             sensor_values.thrusters_mix_exchanger.position_rel.value
-            == approx(Valve.MIXING_B_TO_AB, abs=1e-4)
+            == pytest.approx(Valve.MIXING_B_TO_AB, abs=1e-4)
         ),
         stable_for=timedelta(seconds=30),
         within=timedelta(minutes=10),

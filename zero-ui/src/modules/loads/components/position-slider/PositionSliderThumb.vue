@@ -30,7 +30,7 @@ const positionAsPercentage = ratioAsPercentage(position);
     data-slot="position-slider-thumb"
     :style="{ left: `${positionAsPercentage}%` }"
     :class="
-      cn('bg-primary absolute -my-1 h-full border-l transition-all duration-200', props.class, {
+      cn('absolute -my-1 h-full border-l bg-primary transition-all duration-200', props.class, {
         'border-warning': state === VariableState.Warning,
         'border-destructive': state === VariableState.Alarm,
         'border-foreground': state === VariableState.Neutral || state === VariableState.Unknown,

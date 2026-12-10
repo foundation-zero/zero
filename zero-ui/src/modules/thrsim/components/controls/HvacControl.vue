@@ -30,7 +30,7 @@ const { submit, isSubmitting, error, heatFlow, maximumTemperature } = simulation
 );
 </script>
 <template>
-  <div class="bg-background flex flex-col rounded-md border p-4 shadow-md">
+  <div class="flex flex-col rounded-md border bg-background p-4 shadow-md">
     <h3 class="flex items-center justify-between font-semibold capitalize">
       <label
         :for="`${componentName}-on`"

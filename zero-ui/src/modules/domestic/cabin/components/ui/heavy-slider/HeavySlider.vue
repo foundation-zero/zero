@@ -41,11 +41,11 @@ const positions = (modelValue: number[] | null = []) => {
   >
     <SliderTrack
       data-slot="slider-track"
-      class="bg-primary/10 relative h-1.5 w-full grow overflow-hidden rounded-2xl data-[orientation=vertical]:w-full"
+      class="relative h-1.5 w-full grow overflow-hidden rounded-2xl bg-primary/10 data-[orientation=vertical]:w-full"
     >
       <SliderRange
         data-slot="slider-range"
-        class="bg-brand absolute h-full data-[orientation=vertical]:w-full"
+        class="absolute h-full bg-brand data-[orientation=vertical]:w-full"
       />
     </SliderTrack>
     <SliderThumb
@@ -53,7 +53,7 @@ const positions = (modelValue: number[] | null = []) => {
       :key="i"
       :style="{ bottom: pos + '%' }"
       data-slot="slider-thumb"
-      class="transition-color border-brand bg-background ring-offset-background focus-visible:ring-ring absolute block h-3 w-10 translate-y-[65%] cursor-pointer rounded-full border-2 focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-none disabled:pointer-events-none disabled:cursor-default disabled:opacity-50"
+      class="transition-color absolute block h-3 w-10 translate-y-[65%] cursor-pointer rounded-full border-2 border-brand bg-background ring-offset-background focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:outline-none disabled:pointer-events-none disabled:cursor-default disabled:opacity-50"
     />
   </SliderRoot>
 </template>

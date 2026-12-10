@@ -2,18 +2,26 @@
 import { cn } from "@common/lib/utils";
 import { onMounted, useTemplateRef, watch } from "vue";
 import "./manual.css";
+import "./manual-app.css";
 import { paintModes } from "./manual.utils";
 
-const props = defineProps<{ html: string; class?: string }>();
+const props = defineProps<{
+  html: string;
+  /** Lay the manual out on A4, as the print view shows it. */
+  printed?: boolean;
+  class?: string;
+}>();
+const emit = defineEmits<{ rendered: [] }>();
 
 const article = useTemplateRef<HTMLElement>("article");
 
-onMounted(() => paintModes(article.value!));
-watch(
-  () => props.html,
-  () => paintModes(article.value!),
-  { flush: "post" },
-);
+const decorate = () => {
+  paintModes(article.value!);
+  emit("rendered");
+};
+
+onMounted(decorate);
+watch(() => props.html, decorate, { flush: "post" });
 </script>
 
 <template>
@@ -21,7 +29,7 @@ watch(
   <!-- eslint-disable vue/no-v-html -->
   <article
     ref="article"
-    :class="cn('manual', props.class)"
+    :class="cn('manual manual-app', printed && 'printed', props.class)"
     v-html="html"
   />
 </template>

@@ -1,3 +1,4 @@
+from collections.abc import AsyncIterator
 from typing import Any, cast
 from uuid import uuid4
 
@@ -7,9 +8,9 @@ from asgi_lifespan import LifespanManager
 from factory.base import DictFactory
 from factory.declarations import LazyFunction, Sequence
 from httpx import ASGITransport, AsyncClient
-from psycopg import connect
-from pytest import fixture
+from psycopg import Connection, connect
 from pytest_postgresql import factories
+from pytest_postgresql.executors import NoopExecutor
 from sqlalchemy import bindparam, select, text
 from sqlalchemy.dialects.postgresql import ARRAY, TEXT
 
@@ -25,12 +26,13 @@ from loads.api.schema import (
     Thresholds,
 )
 from loads.config import Settings
-from loads.registry import at_sensors, fiber_optic_sensors, sail_system_sensors
+from loads.registry import sail_system_sensors
 
 _INTEGRATION_SETTINGS = Settings()
 
 
 def clear_mutating_tables(
+    *,
     host: str,
     port: int,
     user: str,
@@ -38,19 +40,21 @@ def clear_mutating_tables(
     password: str | None,
     autocommit: bool,
 ):
-    with connect(
-        host=host,
-        port=port,
-        user=user,
-        dbname=dbname,
-        password=password,
-        autocommit=autocommit,
-    ) as conn:
-        with conn.cursor() as cursor:
-            cursor.execute("DELETE FROM loads.thresholds")
-            cursor.execute("DELETE FROM loads.reference_values")
-            cursor.execute("DELETE FROM loads.load_case_mappings")
-            cursor.execute("DELETE FROM loads.load_cases")
+    with (
+        connect(
+            host=host,
+            port=port,
+            user=user,
+            dbname=dbname,
+            password=password,
+            autocommit=autocommit,
+        ) as conn,
+        conn.cursor() as cursor,
+    ):
+        cursor.execute("DELETE FROM loads.thresholds")
+        cursor.execute("DELETE FROM loads.reference_values")
+        cursor.execute("DELETE FROM loads.load_case_mappings")
+        cursor.execute("DELETE FROM loads.load_cases")
 
 
 class ExistingDatabaseRef:
@@ -93,8 +97,8 @@ integration_postgresql = factories.postgresql(
 )
 
 
-@fixture(scope="session")
-def zero_db(integration_admin_noproc):
+@pytest.fixture(scope="session")
+def zero_db(integration_admin_noproc: NoopExecutor) -> ExistingDatabaseRef:
     return ExistingDatabaseRef(
         host=integration_admin_noproc.host,
         port=str(integration_admin_noproc.port),
@@ -105,12 +109,12 @@ def zero_db(integration_admin_noproc):
     )
 
 
-@fixture
-def integration_db_name(integration_postgresql):
+@pytest.fixture
+def integration_db_name(integration_postgresql: Connection) -> str:
     return integration_postgresql.info.dbname
 
 
-@fixture(autouse=True)
+@pytest.fixture(autouse=True)
 def configure_integration_db(integration_db_name: str):
     monkeypatch = pytest.MonkeyPatch()
     monkeypatch.setenv("PG_DB", integration_db_name)
@@ -123,25 +127,25 @@ def configure_integration_db(integration_db_name: str):
     monkeypatch.undo()
 
 
-async def _mqtt_client(settings):
+async def _mqtt_client(settings: Settings) -> AsyncIterator[MqttClient]:
     async with MqttClient(settings.mqtt_host, settings.mqtt_port) as client:
         yield client
 
 
-mqtt_client_receive = fixture(_mqtt_client)
-mqtt_client_send = fixture(_mqtt_client)
-mqtt_client_external = fixture(_mqtt_client)
+mqtt_client_receive = pytest.fixture(_mqtt_client)
+mqtt_client_send = pytest.fixture(_mqtt_client)
+mqtt_client_external = pytest.fixture(_mqtt_client)
 
 
-@fixture
-async def sessionmanager(settings: Settings):
+@pytest.fixture
+async def sessionmanager(settings: Settings) -> AsyncIterator[SessionManager]:
     manager = SessionManager()
     manager.initialize(settings.pg_url)
     yield manager
     await manager.close()
 
 
-@fixture(autouse=True)
+@pytest.fixture(autouse=True)
 async def reset_mutable_tables(sessionmanager: SessionManager):
     async with sessionmanager.connect() as connection:
         await connection.execute(text("DELETE FROM loads.thresholds"))
@@ -150,9 +154,13 @@ async def reset_mutable_tables(sessionmanager: SessionManager):
         await connection.execute(text("DELETE FROM loads.load_cases"))
 
 
+def _case_name(n: int) -> str:
+    return f"it-case-{n}"
+
+
 class LoadCaseFactory(DictFactory):
     id = LazyFunction(lambda: str(uuid4()))
-    name = Sequence(lambda n: f"it-case-{n}")
+    name = Sequence(_case_name)
     awa = 20.0
     aws = 22.0
     sail_set_id = 1
@@ -169,8 +177,8 @@ class ReferenceValueFactory(DictFactory):
     load_case_id = LazyFunction(lambda: str(uuid4()))
     variable_id = "main-sheet-load"
     tack = "port"
-    alarm_low = None
-    warning_low = None
+    alarm_low: float | None = None
+    warning_low: float | None = None
     target = 9.6
     warning_high = 13.5
     alarm_high = 15.0
@@ -186,7 +194,7 @@ class ScenarioFactory:
             result = await session.execute(
                 select(SailSetsCombined.id).where(SailSetsCombined.sails == sails_param)
             )
-            sail_set_id = result.scalar_one_or_none()
+            sail_set_id = cast(int | None, result.scalar_one_or_none())
             if sail_set_id is None:
                 raise ValueError(f"No sail_set found for sails={sorted(sails)}")
             return sail_set_id
@@ -198,7 +206,7 @@ class ScenarioFactory:
                     AwsRanges.aws_range == text(f"'{aws_range}'::numrange")
                 )
             )
-            aws_range_id = result.scalar_one_or_none()
+            aws_range_id = cast(int | None, result.scalar_one_or_none())
             if aws_range_id is None:
                 raise ValueError(f"No aws_range found for range={aws_range}")
             return aws_range_id
@@ -402,30 +410,32 @@ class ScenarioFactory:
         )
 
 
-@fixture
+@pytest.fixture
 def scenario_factory(sessionmanager: SessionManager) -> ScenarioFactory:
     return ScenarioFactory(sessionmanager)
 
 
-@fixture
-async def clear_retained_sensor_topics(settings: Settings):
+@pytest.fixture
+async def clear_retained_sensor_topics(settings: Settings) -> None:
     async with MqttClient(settings.mqtt_host, settings.mqtt_port) as client:
         topics = {
-            *at_sensors.topics,
-            *fiber_optic_sensors.topics,
             *sail_system_sensors.topics,
         }
         for topic in topics:
             await client.publish(topic, b"", retain=True)
 
 
-@fixture
-async def async_client(clear_retained_sensor_topics):
-    if api_dependencies.sessionmanager._engine is not None:
+@pytest.fixture
+async def async_client(
+    clear_retained_sensor_topics: None,  # noqa: ARG001 - requested for its side effect
+) -> AsyncIterator[AsyncClient]:
+    if api_dependencies.sessionmanager.initialized:
         await api_dependencies.sessionmanager.close()
 
-    async with LifespanManager(app) as manager:
-        async with AsyncClient(
+    async with (
+        LifespanManager(app) as manager,
+        AsyncClient(
             transport=ASGITransport(app=manager.app), base_url="http://test"
-        ) as client:
-            yield client
+        ) as client,
+    ):
+        yield client

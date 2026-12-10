@@ -1,26 +1,26 @@
 import asyncio
 import json
+from collections.abc import AsyncIterator
 
 import pytest
 from aiomqtt import Client as MqttClient
-from pytest import fixture
 
-import generator.gen as gen
-from generator import DataGenerator, GeneratorConfig, create_generator
+from generator import DataGenerator, GeneratorConfig, create_generator, gen
 from generator.base import Generator, JSONGenerator
+from generator.config import Settings
 
 
-async def _mqtt_client(settings):
+async def _mqtt_client(settings: Settings) -> AsyncIterator[MqttClient]:
     async with MqttClient(settings.mqtt_host, settings.mqtt_port) as client:
         yield client
 
 
-mqtt_client_send = fixture(_mqtt_client)
-mqtt_client_receive = fixture(_mqtt_client)
+mqtt_client_send = pytest.fixture(_mqtt_client)
+mqtt_client_receive = pytest.fixture(_mqtt_client)
 
 
 @pytest.mark.asyncio
-async def test_generator(mqtt_client_send, mqtt_client_receive):
+async def test_generator(mqtt_client_send: MqttClient, mqtt_client_receive: MqttClient):
     received_messages = []
     await mqtt_client_receive.subscribe("test", qos=1)
 
@@ -63,7 +63,7 @@ async def test_generator(mqtt_client_send, mqtt_client_receive):
 
 
 def test_create_generator():
-    test: dict[gen.GeneratorType, Generator] = {
+    test: dict[gen.GeneratorType, Generator[object]] = {
         "int": gen.int_(),
         "float": gen.float_(),
         "str": gen.str_(),
@@ -72,10 +72,11 @@ def test_create_generator():
         "choice": gen.choice(options=["a", "b"]),
     }
 
-    for type, generator in test.items():
-        if type == "choice":
+    for generator_type, generator in test.items():
+        if generator_type == "choice":
             assert isinstance(
-                create_generator(type, options=["a", "b"]), generator.__class__
+                create_generator(generator_type, options=["a", "b"]),
+                generator.__class__,
             )
         else:
-            assert create_generator(type).__class__ == generator.__class__
+            assert create_generator(generator_type).__class__ == generator.__class__

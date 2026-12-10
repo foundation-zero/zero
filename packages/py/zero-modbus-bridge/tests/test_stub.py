@@ -1,17 +1,17 @@
-from types import SimpleNamespace
 from typing import Annotated
 
 from pydantic import BaseModel
 from pyModbusTCP.constants import EXP_NONE, EXP_SLAVE_DEVICE_FAILURE
+from pyModbusTCP.server import ModbusServer
 
 from zero_modbus_bridge.io import AnnotationModbusTopic, ModbusField
 from zero_modbus_bridge.stub import MultiUnitDataHandler, Stub
 
 
-def _srv_info(unit_id: int):
-    return SimpleNamespace(
-        recv_frame=SimpleNamespace(mbap=SimpleNamespace(unit_id=unit_id))
-    )
+def _srv_info(unit_id: int) -> ModbusServer.ServerInfo:
+    srv_info = ModbusServer.ServerInfo()
+    srv_info.recv_frame.mbap.unit_id = unit_id
+    return srv_info
 
 
 class TwoRegistersModel(BaseModel):

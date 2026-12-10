@@ -66,8 +66,7 @@ impl std::fmt::Display for DecodeError {
             DecodeError::PayloadLength { expected, actual } => {
                 write!(
                     formatter,
-                    "expected {} payload bytes, received {}",
-                    expected, actual
+                    "expected {expected} payload bytes, received {actual}"
                 )
             }
         }
@@ -112,7 +111,7 @@ pub fn decode_pack<'p, 'b>(
                 string: string as u8 + 1,
                 module: module as u8 + 1,
                 voltages_v: std::array::from_fn(|cell| {
-                    int_at(voltages, voltage_start + cell) as f32 / MILLIVOLTS_PER_VOLT
+                    f32::from(int_at(voltages, voltage_start + cell)) / MILLIVOLTS_PER_VOLT
                 }),
                 temperatures_c: std::array::from_fn(|probe| {
                     int_at(temperatures, temperature_start + probe)
@@ -196,7 +195,7 @@ mod tests {
         let voltage_start = VOLTAGES_PER_STRING + 6 * VOLTAGES_PER_MODULE;
         assert_eq!(
             module.voltages_v[0],
-            voltage_start as f32 / MILLIVOLTS_PER_VOLT
+            f32::from(voltage_start as i16) / MILLIVOLTS_PER_VOLT
         );
         let temperature_start = TEMPERATURES_PER_STRING + 6 * TEMPERATURES_PER_MODULE;
         assert_eq!(

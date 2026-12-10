@@ -1,7 +1,7 @@
 <script setup lang="ts">
-import { cn } from "@common/lib/utils";
 import { DerivedValue } from "@/modules/thrapp/mimics/providers";
 import { FieldRenderer } from "@/modules/thrapp/mimics/renderers";
+import { cn } from "@common/lib/utils";
 import { computed, type HTMLAttributes } from "vue";
 import { useCompassAngle } from "../compass";
 import { GAUGE_BOTTOM, HEEL, HEEL_BOAT } from "./gauge.consts";
@@ -70,7 +70,7 @@ const heel = computed(() =>
       </g>
     </svg>
     <span
-      class="bg-dull text-foreground absolute top-[63.5px] left-1/2 -translate-x-1/2 px-1 py-0.5 text-sm leading-2.5 font-semibold"
+      class="absolute top-[63.5px] left-1/2 -translate-x-1/2 bg-dull px-1 py-0.5 text-sm leading-2.5 font-semibold text-foreground"
     >
       <!-- The readout shows the same value as the drawing, even when `angle` overrides the field. -->
       <DerivedValue :value="reading"><FieldRenderer.Degree /></DerivedValue>
