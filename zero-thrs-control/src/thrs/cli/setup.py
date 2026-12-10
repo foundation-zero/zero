@@ -139,7 +139,6 @@ async def setup_control_modules(
     control_modules: dict[str, ModuleDescription[Any, Any, Any, Any, Any]],
     time_fn: Callable[[], datetime],
     persistence: PersistManager,
-    publish_qos: int = 1,
 ) -> list[Module[Any, Any, Any, Any, Any]]:
     """Build the control modules.
 
@@ -164,9 +163,7 @@ async def setup_control_modules(
             Module(
                 module_name,
                 description=description,
-                channels=ControlChannels(
-                    connector, config, module_name, description, publish_qos=publish_qos
-                ),
+                channels=ControlChannels(connector, config, module_name, description),
                 time_fn=time_fn,
                 parameters=parameters,
                 automation_mode=automation_mode,

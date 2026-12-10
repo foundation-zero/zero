@@ -1,5 +1,4 @@
 import json
-import logging
 from collections.abc import AsyncIterator
 from typing import Annotated
 from unittest import mock
@@ -33,7 +32,6 @@ from thrs.input_output.definitions.sensor import (
 from thrs.input_output.definitions.wire_context import WireContext
 from thrs.orchestration.comms import (
     PENDING_PUBLISHES_WARNING_THRESHOLD,
-    PUBLISH_HOLD_OFF_SECONDS,
     PUBLISH_TIMEOUT_SECONDS,
     ControlChannels,
     DirectMqttMapping,
@@ -370,32 +368,6 @@ class TestControlChannelsAutoclear:
         assert channels.get_manual_controls() is None
 
 
-class TestControlChannelsPublishQos:
-    @pytest.mark.parametrize(
-        ("qos_kwargs", "expected_qos"),
-        [({}, 1), ({"publish_qos": 0}, 0)],
-    )
-    def test_publishers_use_publish_qos(
-        self, settings: Config, qos_kwargs: dict[str, int], expected_qos: int
-    ):
-        connector = mock.Mock()
-        description = ModuleDescription(
-            SimpleInOut,
-            SimpleInOut,
-            SimpleParameters,
-            lambda _parameters, _time: mock.Mock(),
-            SimpleControllerState,
-            lambda _time: mock.Mock(),
-        )
-
-        ControlChannels(connector, settings, "testmodule", description, **qos_kwargs)
-
-        publisher_qos = [
-            call.kwargs["qos"] for call in connector._create_publisher.call_args_list
-        ]
-        assert publisher_qos == [expected_qos] * 4
-
-
 class TestSimulationChannels:
     def test_control_values_start_at_the_initial_values(self, settings: Config):
         initial = CombinedValues(values={"module1": SimpleInOut.initial()})
@@ -617,42 +589,42 @@ async def test_mqtt_connector_publisher_uses_mapping(mock_mqtt_client: mock.Asyn
         mock.call(
             "devices_topic_prefix/500000-thrs/module/go-with-the/Command",
             mock.ANY,
-            qos=1,
+            qos=0,
             retain=False,
             timeout=PUBLISH_TIMEOUT_SECONDS,
         ),
         mock.call(
             "devices_topic_prefix/flow-topic/Command",
             mock.ANY,
-            qos=1,
+            qos=0,
             retain=False,
             timeout=PUBLISH_TIMEOUT_SECONDS,
         ),
         mock.call(
             "devices_topic_prefix/500000-thrs/module/go-with-the/Command",
             mock.ANY,
-            qos=1,
+            qos=0,
             retain=False,
             timeout=PUBLISH_TIMEOUT_SECONDS,
         ),
         mock.call(
             "devices_topic_prefix/flow-topic/Command",
             mock.ANY,
-            qos=1,
+            qos=0,
             retain=False,
             timeout=PUBLISH_TIMEOUT_SECONDS,
         ),
         mock.call(
             "devices_topic_prefix/500000-thrs/module/go-with-the/Command",
             mock.ANY,
-            qos=1,
+            qos=0,
             retain=False,
             timeout=PUBLISH_TIMEOUT_SECONDS,
         ),
         mock.call(
             "devices_topic_prefix/flow-topic/Command",
             mock.ANY,
-            qos=1,
+            qos=0,
             retain=False,
             timeout=PUBLISH_TIMEOUT_SECONDS,
         ),
@@ -666,7 +638,7 @@ async def test_mqtt_connector_publisher_uses_mapping(mock_mqtt_client: mock.Asyn
     calls = mock_mqtt_client.publish.call_args_list
     assert len(calls) == 6
     for call in calls:
-        assert call.kwargs["qos"] == 1
+        assert call.kwargs["qos"] == 0
         assert call.kwargs["retain"] is False
 
     payloads = [FlowSensor.model_validate_json(call.args[1]) for call in calls]
@@ -743,14 +715,6 @@ class TestMergedModuleMqttMapping:
         assert set(pump_payload) == {"CC_DutyPoint", "CC_OnOff"}
 
 
-class Clock:
-    def __init__(self) -> None:
-        self.now = 0.0
-
-    def __call__(self) -> float:
-        return self.now
-
-
 def reconnecting_client(error: str) -> mock.AsyncMock:
     client = mock.AsyncMock(zero_aiomqtt.Client)
     client.connected = True
@@ -777,40 +741,13 @@ def published_flows(client: mock.AsyncMock) -> list[float]:
     ]
 
 
-async def test_mqtt_connector_drops_publishes_while_disconnected(
-    caplog: pytest.LogCaptureFixture,
-):
-    caplog.set_level(logging.INFO, logger="thrs.orchestration.comms")
+async def test_mqtt_connector_drops_a_failed_publish_and_sends_the_next():
     client = reconnecting_client("Not connected to the MQTT broker")
-    connector = MqttConnector(client)
-    publish = command_publisher(connector)
+    publish = command_publisher(MqttConnector(client))
 
     await publish(values(1))
-    client.connected = False
-    await publish(values(2))
-    client.connected = True
     client.publish.side_effect = None
-    await publish(values(3))
-
-    # The failed attempt of 1, none of 2, and 3 after the reconnect: nothing is sent late
-    assert published_flows(client) == [1, 1, 3, 3]
-    assert [
-        record.levelname
-        for record in caplog.records
-        if record.name == "thrs.orchestration.comms"
-    ] == ["WARNING", "INFO"]
-
-
-async def test_mqtt_connector_holds_off_after_a_timeout_on_a_connection_it_still_has():
-    client = reconnecting_client("Operation timed out")
-    clock = Clock()
-    connector = MqttConnector(client, clock=clock)
-    publish = command_publisher(connector)
-
-    await publish(values(1))
-    clock.now += PUBLISH_HOLD_OFF_SECONDS - 1
     await publish(values(2))
-    clock.now += 1
-    await publish(values(3))
 
-    assert published_flows(client) == [1, 1, 3, 3]
+    # 1 failed and is not sent again; 2 goes out
+    assert published_flows(client) == [1, 1, 2, 2]

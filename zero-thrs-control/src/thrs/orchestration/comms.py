@@ -1,6 +1,5 @@
 import json
 import logging
-import time
 from asyncio import TaskGroup
 from collections import defaultdict
 from collections.abc import Awaitable, Callable, Coroutine, Iterable, Mapping
@@ -42,13 +41,9 @@ SIMULATION_OUTPUTS_TOPIC = "simulation-outputs"
 # has ~350 publishes in flight; aiomqtt's default of 10 warns on every tick.
 PENDING_PUBLISHES_WARNING_THRESHOLD = 1000
 # A tick waits for its publishes, and the tick writes the liveness heartbeat that
-# the probe wants younger than 10 s: aiomqtt's default of 10 s on a silent broker
-# would stall it that long.
+# the probe wants younger than 10 s: aiomqtt's default of 10 s would stall it that
+# long once a silent broker fills the socket buffer.
 PUBLISH_TIMEOUT_SECONDS = 5
-# After a failed publish the next ones are dropped at once, not each after its
-# timeout, until the client reconnects or, if it never noticed the connection
-# go, for one keepalive.
-PUBLISH_HOLD_OFF_SECONDS = zero_aiomqtt.KEEPALIVE_SECONDS
 
 
 def new_mqtt_client(hostname: str, **kwargs: Any) -> aiomqtt.Client:
@@ -395,7 +390,6 @@ class ControlChannels[
         config: Config,
         module_name: str,
         control_module: ModuleDescription[S, C, P, M, CS],
-        publish_qos: int = 1,
     ) -> None:
 
         sensor_values_mapping = PartialMqttMapping[S](
@@ -457,7 +451,6 @@ class ControlChannels[
                 config.mqtt_control_topic_suffix,
                 context=AMCS_WRITE_CONTEXT,
             ),
-            qos=publish_qos,
         )
         actuated_control_values_mapping = PartialMqttMapping[C](
             control_module.control_values_cls,
@@ -473,7 +466,6 @@ class ControlChannels[
                 module_name,
                 only_computed_fields=True,
             ),
-            qos=publish_qos,
         )
         self.send_controller_state = connector._create_publisher(
             PartialMqttMapping[CS](
@@ -481,7 +473,6 @@ class ControlChannels[
                 config.mqtt_controller_topic_prefix,
                 module_name,
             ),
-            qos=publish_qos,
         )
         self.send_actuated_control_values = connector._create_publisher(
             DirectMqttMapping[C].for_module(
@@ -490,7 +481,6 @@ class ControlChannels[
                 module_name,
                 type_topic="control-values",
             ),
-            qos=publish_qos,
         )
 
         self.get_sensor_values = sensor_values_mapping.result
@@ -550,14 +540,12 @@ class SimulationChannels[
             control_values_clss,
             config.mqtt_devices_topic_prefix,
         )
-        # Every tick overwrites these values, so a lost message is harmless
-        self._publish_merged = connector._create_publisher(self._merged_mapping, qos=0)
+        self._publish_merged = connector._create_publisher(self._merged_mapping)
         self.send_simulation_inputs = connector._create_publisher(
-            DirectMqttMapping(simulation_inputs_cls, simulation_inputs_topic), qos=0
+            DirectMqttMapping(simulation_inputs_cls, simulation_inputs_topic)
         )
         self.send_simulation_outputs = connector._create_publisher(
-            DirectMqttMapping(simulation_outputs_cls, simulation_outputs_topic),
-            qos=0,
+            DirectMqttMapping(simulation_outputs_cls, simulation_outputs_topic)
         )
 
         self.get_control_values = control_values_mapping.result
@@ -590,22 +578,16 @@ class DirectivesChannels:
 class MqttConnector:
     """Routes MQTT messages to the registered listeners and publishes through the client.
 
-    A publish that fails, as while the broker is away, is dropped and never sent later.
+    Publishes go out at QoS 0 and a failed one, as while the broker is away, is
+    dropped: every tick sends the full state again, so the next one replaces it.
     """
 
-    def __init__(
-        self,
-        mqtt_client: aiomqtt.Client | zero_aiomqtt.Client,
-        clock: Callable[[], float] = time.monotonic,
-    ) -> None:
+    def __init__(self, mqtt_client: aiomqtt.Client | zero_aiomqtt.Client) -> None:
         if isinstance(mqtt_client, aiomqtt.Client):
             mqtt_client.pending_calls_threshold = PENDING_PUBLISHES_WARNING_THRESHOLD
         self._mqtt_client = mqtt_client
         self._listeners: list[MqttReceiveMapping[object]] = []
         self._started = False
-        self._clock = clock
-        # While set, publishes are dropped until the client is connected and this time has passed
-        self._publish_again_at: float | None = None
 
     def _register_listener[T](self, receiver: MqttReceiveMapping[T]) -> None:
         if self._started:
@@ -614,10 +596,10 @@ class MqttConnector:
         self._listeners.append(receiver)
 
     def _create_publisher[T](
-        self, sender: MqttSendMapping[T], qos: int = 1, retain: bool = False
+        self, sender: MqttSendMapping[T], retain: bool = False
     ) -> Callable[[T], Awaitable[None]]:
         async def _publish(value: T) -> None:
-            await self._publish_by_mapping(sender, value, qos=qos, retain=retain)
+            await self._publish_by_mapping(sender, value, retain=retain)
 
         return _publish
 
@@ -638,10 +620,8 @@ class MqttConnector:
                         )
 
     async def _publish_by_mapping[T](
-        self, mapping: MqttSendMapping[T], value: T, qos: int, retain: bool
+        self, mapping: MqttSendMapping[T], value: T, retain: bool
     ) -> None:
-        if self._dropping_publishes():
-            return
         payloads = mapping.split_to_topics(value)
         try:
             async with TaskGroup() as tg:
@@ -651,31 +631,13 @@ class MqttConnector:
                         self._mqtt_client.publish(
                             topic,
                             payload,
-                            qos=qos,
+                            qos=0,
                             retain=retain,
                             timeout=PUBLISH_TIMEOUT_SECONDS,
                         )
                     )
         except* MqttError as group:
-            if self._publish_again_at is None:
-                logger.warning(
-                    f"Dropping MQTT publishes until the broker is back: {group.exceptions[0]}"
-                )
-            self._publish_again_at = self._clock() + PUBLISH_HOLD_OFF_SECONDS
-        else:
-            if self._publish_again_at is not None:
-                logger.info("Publishing to MQTT again")
-                self._publish_again_at = None
-
-    def _dropping_publishes(self) -> bool:
-        if self._publish_again_at is None:
-            return False
-        client = self._mqtt_client
-        if isinstance(client, zero_aiomqtt.Client) and not client.connected:
-            # The client noticed the outage: publish again as soon as it reconnects
-            self._publish_again_at = self._clock()
-            return True
-        return self._clock() < self._publish_again_at
+            logger.debug(f"Dropped MQTT publish: {group.exceptions[0]}")
 
     async def _start(self) -> None:
         for mapping in self._listeners:
