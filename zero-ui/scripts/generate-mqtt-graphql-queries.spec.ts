@@ -1,5 +1,12 @@
 import { describe, expect, it } from "vitest";
-import { parameterKind, resolve, Spec } from "./generate-mqtt-graphql-queries.ts";
+import {
+  bounds,
+  fieldBounds,
+  parameterKind,
+  resolve,
+  Schema,
+  Spec,
+} from "./generate-mqtt-graphql-queries.ts";
 
 describe("parameterKind", () => {
   it.each([
@@ -44,5 +51,62 @@ describe("resolve", () => {
       type: "number",
       "x-quantity": "dutypoint",
     });
+  });
+});
+
+describe("bounds", () => {
+  const spec: Spec = {
+    channels: {},
+    components: {
+      schemas: {
+        Celsius: { type: "number", minimum: -273.15, "x-quantity": "temperature" },
+        Ratio: { type: "number", minimum: 0, maximum: 1, "x-quantity": "ratio" },
+        Dutypoint: { $ref: "#/components/schemas/Ratio", minimum: 0.1 },
+        Cooldown: { type: "number", exclusiveMinimum: 0, maximum: 20 },
+        Stamped_Dutypoint_: {
+          type: "object",
+          properties: { Value: { $ref: "#/components/schemas/Dutypoint" } },
+        },
+        Stamped_OnOff_: { type: "object", properties: { Value: { type: "boolean" } } },
+      },
+    },
+  };
+  const boundsOf = (schema: Schema) => bounds(resolve(spec, schema)!);
+
+  it("takes a bound of a type built on another over its base's", () => {
+    expect(boundsOf({ $ref: "#/components/schemas/Dutypoint" })).toEqual({
+      minimum: 0.1,
+      maximum: 1,
+    });
+  });
+
+  it("takes a bound set beside a reference over the referenced type's", () => {
+    expect(boundsOf({ $ref: "#/components/schemas/Celsius", minimum: 40, maximum: 65 })).toEqual({
+      minimum: 40,
+      maximum: 65,
+    });
+  });
+
+  it("keeps exclusive bounds", () => {
+    expect(boundsOf({ $ref: "#/components/schemas/Cooldown" })).toEqual({
+      exclusiveMinimum: 0,
+      maximum: 20,
+    });
+  });
+
+  it("is nothing for a number without bounds", () => {
+    expect(boundsOf({ type: "number" })).toBeUndefined();
+  });
+
+  it("gives an actuator's stamped fields their value's bounds, by GraphQL name", () => {
+    const pump: Schema = {
+      type: "object",
+      properties: {
+        Dutypoint: { $ref: "#/components/schemas/Stamped_Dutypoint_" },
+        On: { $ref: "#/components/schemas/Stamped_OnOff_" },
+      },
+    };
+
+    expect(fieldBounds(spec, pump)).toEqual({ dutypoint: { minimum: 0.1, maximum: 1 } });
   });
 });

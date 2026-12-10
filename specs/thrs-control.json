@@ -4435,8 +4435,8 @@
           "DhwFlowRatioSetpoint": {
             "$ref": "#/components/schemas/FlowRatio",
             "default": 0.3,
-            "ge": 0.0,
-            "le": 1.0
+            "minimum": 0.0,
+            "maximum": 1.0
           },
           "AdsorptionEnabled": {
             "default": true,
@@ -4446,8 +4446,8 @@
           "AdsorptionFlowRatioSetpoint": {
             "$ref": "#/components/schemas/FlowRatio",
             "default": 0.3,
-            "ge": 0.0,
-            "le": 1.0
+            "minimum": 0.0,
+            "maximum": 1.0
           },
           "DhwFlowBalanceTuning": {
             "$ref": "#/components/schemas/Tuning",
@@ -4680,29 +4680,35 @@
       "DcParameters": {
         "properties": {
           "MaximumSupplyTemperature": {
-            "$ref": "#/components/schemas/thrs__input_output__definitions__units__Celsius__5",
+            "$ref": "#/components/schemas/thrs__input_output__definitions__units__TemperatureSetting__2",
             "default": 63,
-            "description": "Highest water temperature sent to the converter groups. Above it, the heat dump valve sends ring water through the seawater heat exchanger."
+            "description": "Highest water temperature sent to the converter groups. Above it, the heat dump valve sends ring water through the seawater heat exchanger.",
+            "minimum": 40,
+            "maximum": 65
           },
           "RecoveryTemperature": {
-            "$ref": "#/components/schemas/thrs__input_output__definitions__units__Celsius__5",
+            "$ref": "#/components/schemas/thrs__input_output__definitions__units__TemperatureSetting__2",
             "default": 60,
-            "description": "Water temperature the recovery mix valve holds for the DHW heat exchanger. Below the maximum supply temperature, and the warmup temperature at least 1 K below it."
+            "description": "Water temperature the recovery mix valve holds for the DHW heat exchanger. Below the maximum supply temperature, and the warmup temperature at least 1 K below it.",
+            "minimum": 40,
+            "maximum": 65
           },
           "BrightloopFlowSetpoint": {
-            "$ref": "#/components/schemas/thrs__input_output__definitions__units__LMin__2",
+            "$ref": "#/components/schemas/FlowSetting",
             "default": 5,
             "description": "Water flow through each open brightloop branch. The pump runs for this flow times the number of open switch valves."
           },
           "UgridFlowSetpoint": {
-            "$ref": "#/components/schemas/thrs__input_output__definitions__units__LMin__2",
+            "$ref": "#/components/schemas/FlowSetting",
             "default": 15,
             "description": "Water flow through each open µGrid branch. The pump runs for this flow times the number of open switch valves."
           },
           "WarmupTemperature": {
-            "$ref": "#/components/schemas/thrs__input_output__definitions__units__Celsius__6",
+            "$ref": "#/components/schemas/thrs__input_output__definitions__units__TemperatureSetting__3",
             "default": 55,
-            "description": "The temperature at which a converter group releases its water to recovery. It is the setpoint of each group's mix valve PID, on the hottest return temperature of the group's converters with flow. Below it, the valve sends more of the group's own return water back to its converters so they warm up. Once the returns run above it, the valve is fully open to the ring. Keep it at least 1 K below the recovery temperature, or the group mix and recovery mix valves fight over the same temperature."
+            "description": "The temperature at which a converter group releases its water to recovery. It is the setpoint of each group's mix valve PID, on the hottest return temperature of the group's converters with flow. Below it, the valve sends more of the group's own return water back to its converters so they warm up. Once the returns run above it, the valve is fully open to the ring. Keep it at least 1 K below the recovery temperature, or the group mix and recovery mix valves fight over the same temperature.",
+            "minimum": 20,
+            "maximum": 65
           },
           "IdleMixPosition": {
             "$ref": "#/components/schemas/ValvePosition",
@@ -4710,7 +4716,7 @@
             "description": "Position of a group's mix valve while none of its converters runs or is in its run-on: 0 sends all of the group's water back into the group, 1 all to the ring."
           },
           "ConverterRunOn": {
-            "$ref": "#/components/schemas/thrs__input_output__definitions__units__Seconds__2",
+            "$ref": "#/components/schemas/DurationSetting",
             "default": 60,
             "description": "How long a converter keeps its flow after it stops: its switch valve stays open and the group pump keeps running."
           },
@@ -4781,6 +4787,10 @@
         },
         "title": "DcParameters",
         "type": "object"
+      },
+      "DeltaT": {
+        "type": "number",
+        "x-quantity": "temperature_difference"
       },
       "DhwControlMode": {
         "properties": {
@@ -5003,47 +5013,47 @@
             "type": "boolean"
           },
           "HeatpumpFlowSetpoint": {
-            "$ref": "#/components/schemas/thrs__input_output__definitions__units__LMin__1",
+            "$ref": "#/components/schemas/FlowSetting",
             "default": 25
           },
           "HeatpumpTemperatureSetpoint": {
-            "$ref": "#/components/schemas/thrs__input_output__definitions__units__Celsius__1",
+            "$ref": "#/components/schemas/thrs__input_output__definitions__units__TemperatureSetting__4",
             "default": 65
           },
           "HtBoostingFlowSetpoint": {
-            "$ref": "#/components/schemas/thrs__input_output__definitions__units__LMin__1",
+            "$ref": "#/components/schemas/FlowSetting",
             "default": 10
           },
           "MinimumTankTemperature": {
-            "$ref": "#/components/schemas/thrs__input_output__definitions__units__Celsius__1",
+            "$ref": "#/components/schemas/thrs__input_output__definitions__units__TemperatureSetting__4",
             "default": 45
           },
           "MaximumTankTemperature": {
-            "$ref": "#/components/schemas/thrs__input_output__definitions__units__Celsius__1",
+            "$ref": "#/components/schemas/thrs__input_output__definitions__units__TemperatureSetting__4",
             "default": 60
           },
           "HtBoostingMinimumDelta": {
-            "$ref": "#/components/schemas/thrs__input_output__definitions__units__DeltaT__1",
+            "$ref": "#/components/schemas/TemperatureDifferenceSetting",
             "default": 3,
             "description": "Minimum delta T between the HT boosting source and the tank to start or continue HT boosting"
           },
           "BoostingStartupGrace": {
-            "$ref": "#/components/schemas/thrs__input_output__definitions__units__Seconds__2",
+            "$ref": "#/components/schemas/DurationSetting",
             "default": 180,
             "description": "Grace period after boosting starts on a source or tank before the stall guard checks heat transfer, covering valve travel, pump ramp and heatpump spin-up"
           },
           "BoostingStallWindow": {
-            "$ref": "#/components/schemas/thrs__input_output__definitions__units__Seconds__2",
+            "$ref": "#/components/schemas/DurationSetting",
             "default": 120,
             "description": "How long boosting heat transfer must stay below boosting_minimum_heat before the tank counts as stalled"
           },
           "BoostingStallLockout": {
-            "$ref": "#/components/schemas/thrs__input_output__definitions__units__Seconds__2",
+            "$ref": "#/components/schemas/DurationSetting",
             "default": 900,
             "description": "Lockout before a boosting source boosts a tank again after it stalled on that tank"
           },
           "BoostingMinimumHeat": {
-            "$ref": "#/components/schemas/thrs__input_output__definitions__units__Watt__2",
+            "$ref": "#/components/schemas/PowerSetting",
             "default": 1000,
             "description": "Minimum heat transfer to the tank in Watt (~1 kW) below which boosting is considered stalled"
           },
@@ -5063,19 +5073,20 @@
             "description": "Minimum output of the boosting pump controllers"
           },
           "FillingTemperatureSetpoint": {
-            "$ref": "#/components/schemas/thrs__input_output__definitions__units__Celsius__1",
+            "$ref": "#/components/schemas/thrs__input_output__definitions__units__TemperatureSetting__4",
             "default": 40
           },
           "MinimumTankLevel": {
-            "$ref": "#/components/schemas/thrs__input_output__definitions__units__Liter__1",
+            "$ref": "#/components/schemas/VolumeSetting",
             "default": 30
           },
           "MaximumTankLevel": {
-            "$ref": "#/components/schemas/thrs__input_output__definitions__units__Liter__2",
-            "default": 230
+            "$ref": "#/components/schemas/VolumeSetting",
+            "default": 230,
+            "maximum": 275
           },
           "FullLevelLowerBand": {
-            "$ref": "#/components/schemas/thrs__input_output__definitions__units__Liter__1",
+            "$ref": "#/components/schemas/VolumeSetting",
             "default": 200,
             "description": "Level above which a non-filling tank counts as full"
           },
@@ -5265,42 +5276,46 @@
       "DrivesParameters": {
         "properties": {
           "ShorepowerMaximumSupplyTemperature": {
-            "$ref": "#/components/schemas/thrs__input_output__definitions__units__Celsius__4",
+            "$ref": "#/components/schemas/thrs__input_output__definitions__units__TemperatureSetting__1",
             "default": 55,
-            "description": "Highest supply temperature while shore power is on, also while a pod runs. Above it, the water is cooled with seawater. The shore power converters have run on a supply up to about 50 °C on board; the P&ID gives 35 °C."
+            "description": "Highest supply temperature while shore power is on, also while a pod runs. Above it, the water is cooled with seawater. The shore power converters have run on a supply up to about 50 °C on board; the P&ID gives 35 °C.",
+            "maximum": 65
           },
           "PropulsionMaximumSupplyTemperature": {
-            "$ref": "#/components/schemas/thrs__input_output__definitions__units__Celsius__4",
+            "$ref": "#/components/schemas/thrs__input_output__definitions__units__TemperatureSetting__1",
             "default": 60,
-            "description": "Highest supply temperature with only the pods on. Above it, the water is cooled with seawater. The drives need their supply below 65 °C."
+            "description": "Highest supply temperature with only the pods on. Above it, the water is cooled with seawater. The drives need their supply below 65 °C.",
+            "maximum": 65
           },
           "ShorepowerRecoveryTemperature": {
-            "$ref": "#/components/schemas/thrs__input_output__definitions__units__Celsius__1",
+            "$ref": "#/components/schemas/thrs__input_output__definitions__units__TemperatureSetting__1",
             "default": 40,
-            "description": "While shore power is on, the PID setpoint for the water going to the DHW exchanger. Must be below the shore power maximum supply temperature."
+            "description": "While shore power is on, the PID setpoint for the water going to the DHW exchanger. Must be below the shore power maximum supply temperature.",
+            "maximum": 65
           },
           "PropulsionRecoveryTemperature": {
-            "$ref": "#/components/schemas/thrs__input_output__definitions__units__Celsius__1",
+            "$ref": "#/components/schemas/thrs__input_output__definitions__units__TemperatureSetting__1",
             "default": 50,
-            "description": "With only the pods on, the PID setpoint for the water going to the DHW exchanger. Must be below the propulsion maximum supply temperature."
+            "description": "With only the pods on, the PID setpoint for the water going to the DHW exchanger. Must be below the propulsion maximum supply temperature.",
+            "maximum": 65
           },
           "ShorepowerFlowSetpoint": {
-            "$ref": "#/components/schemas/thrs__input_output__definitions__units__LMin__2",
+            "$ref": "#/components/schemas/FlowSetting",
             "default": 20,
             "description": "Total flow the pump aims for through the shore power converters when only shore power is active."
           },
           "ShorepowerMinimumFlow": {
-            "$ref": "#/components/schemas/thrs__input_output__definitions__units__LMin__2",
+            "$ref": "#/components/schemas/FlowSetting",
             "default": 1,
             "description": "Flow below which the pump will run at minimum speed, since the converters will have closed their valves. Set it below the flow the converters draw at low load."
           },
           "PropulsionDrivesFlowSetpoint": {
-            "$ref": "#/components/schemas/thrs__input_output__definitions__units__LMin__2",
+            "$ref": "#/components/schemas/FlowSetting",
             "default": 30,
             "description": "Flow through the two drives of each pod."
           },
           "CooldownTemperatureDifference": {
-            "$ref": "#/components/schemas/thrs__input_output__definitions__units__DeltaT__2",
+            "$ref": "#/components/schemas/TemperatureDifferenceSetting",
             "default": 1,
             "description": "Difference between a drive's return and its supply below which cooldown stops."
           },
@@ -5348,9 +5363,15 @@
         "title": "DrivesParameters",
         "type": "object"
       },
+      "DurationSetting": {
+        "maximum": 3600,
+        "minimum": 0,
+        "type": "number",
+        "x-quantity": "duration"
+      },
       "Dutypoint": {
         "$ref": "#/components/schemas/Ratio",
-        "ge": 0.1,
+        "minimum": 0.1,
         "x-quantity": "dutypoint"
       },
       "ExchangerBoundary": {
@@ -5398,6 +5419,8 @@
         "type": "object"
       },
       "FlowRatio": {
+        "maximum": 1,
+        "minimum": 0,
         "type": "number",
         "x-quantity": "flow_ratio"
       },
@@ -5425,6 +5448,12 @@
         "title": "FlowSensor",
         "type": "object"
       },
+      "FlowSetting": {
+        "maximum": 100,
+        "minimum": 0,
+        "type": "number",
+        "x-quantity": "flow"
+      },
       "FreeCoolingMode": {
         "oneOf": [
           {
@@ -5449,7 +5478,7 @@
             "$ref": "#/components/schemas/Stamped_OnOff_"
           },
           "TemperatureSetpoint": {
-            "$ref": "#/components/schemas/Stamped_Celsius_",
+            "$ref": "#/components/schemas/Stamped_TemperatureSetting_",
             "included_in_fmu": true,
             "initial_value": 50.0
           }
@@ -5516,6 +5545,10 @@
         ],
         "title": "HvacExchanger",
         "type": "object"
+      },
+      "LMin": {
+        "type": "number",
+        "x-quantity": "flow"
       },
       "OnOff": {
         "type": "boolean"
@@ -5775,11 +5808,11 @@
       "PcmParameters": {
         "properties": {
           "PcmDischargeFlow": {
-            "$ref": "#/components/schemas/thrs__input_output__definitions__units__LMin__1",
+            "$ref": "#/components/schemas/LMin",
             "default": 5
           },
           "PcmChargeFlow": {
-            "$ref": "#/components/schemas/thrs__input_output__definitions__units__LMin__1",
+            "$ref": "#/components/schemas/LMin",
             "default": 5
           },
           "MinimumChargingTemperature": {
@@ -5937,6 +5970,12 @@
         "maximum": 10,
         "minimum": 0.25,
         "type": "number"
+      },
+      "PowerSetting": {
+        "maximum": 10000,
+        "minimum": 0,
+        "type": "number",
+        "x-quantity": "power"
       },
       "PropulsionDrive": {
         "properties": {
@@ -6300,6 +6339,8 @@
         "type": "object"
       },
       "Ratio": {
+        "maximum": 1,
+        "minimum": 0,
         "type": "number",
         "x-quantity": "ratio"
       },
@@ -6492,7 +6533,7 @@
           "Value": {
             "anyOf": [
               {
-                "$ref": "#/components/schemas/thrs__input_output__definitions__units__LMin__1"
+                "$ref": "#/components/schemas/LMin"
               },
               {
                 "type": "null"
@@ -6570,7 +6611,7 @@
       "Stamped_DeltaT_": {
         "properties": {
           "Value": {
-            "$ref": "#/components/schemas/thrs__input_output__definitions__units__DeltaT__1"
+            "$ref": "#/components/schemas/DeltaT"
           },
           "TimeStamp": {
             "format": "date-time",
@@ -6621,7 +6662,7 @@
       "Stamped_LMin_": {
         "properties": {
           "Value": {
-            "$ref": "#/components/schemas/thrs__input_output__definitions__units__LMin__1"
+            "$ref": "#/components/schemas/LMin"
           },
           "TimeStamp": {
             "format": "date-time",
@@ -6638,7 +6679,7 @@
       "Stamped_Liter_": {
         "properties": {
           "Value": {
-            "$ref": "#/components/schemas/thrs__input_output__definitions__units__Liter__1"
+            "$ref": "#/components/schemas/thrs__input_output__definitions__units__Liter__2"
           },
           "TimeStamp": {
             "format": "date-time",
@@ -6856,6 +6897,23 @@
         "title": "Stamped[TankState]",
         "type": "object"
       },
+      "Stamped_TemperatureSetting_": {
+        "properties": {
+          "Value": {
+            "$ref": "#/components/schemas/thrs__input_output__definitions__units__TemperatureSetting__4"
+          },
+          "TimeStamp": {
+            "format": "date-time",
+            "title": "Timestamp",
+            "type": "string"
+          }
+        },
+        "required": [
+          "Value"
+        ],
+        "title": "Stamped[TemperatureSetting]",
+        "type": "object"
+      },
       "Stamped_Union_Celsius__NoneType__": {
         "properties": {
           "Value": {
@@ -6885,7 +6943,7 @@
           "Value": {
             "anyOf": [
               {
-                "$ref": "#/components/schemas/thrs__input_output__definitions__units__DeltaT__1"
+                "$ref": "#/components/schemas/DeltaT"
               },
               {
                 "type": "null"
@@ -6957,7 +7015,7 @@
           "Value": {
             "anyOf": [
               {
-                "$ref": "#/components/schemas/thrs__input_output__definitions__units__Watt__1"
+                "$ref": "#/components/schemas/Watt"
               },
               {
                 "type": "null"
@@ -7022,7 +7080,7 @@
       "Stamped_Watt_": {
         "properties": {
           "Value": {
-            "$ref": "#/components/schemas/thrs__input_output__definitions__units__Watt__1"
+            "$ref": "#/components/schemas/Watt"
           },
           "TimeStamp": {
             "format": "date-time",
@@ -7205,6 +7263,12 @@
         ],
         "title": "TemperatureBoundary",
         "type": "object"
+      },
+      "TemperatureDifferenceSetting": {
+        "exclusiveMinimum": 0,
+        "maximum": 20,
+        "type": "number",
+        "x-quantity": "temperature_difference"
       },
       "TemperatureSensor": {
         "properties": {
@@ -8110,7 +8174,7 @@
             "default": 38
           },
           "CoolingFlow": {
-            "$ref": "#/components/schemas/thrs__input_output__definitions__units__LMin__1",
+            "$ref": "#/components/schemas/LMin",
             "default": 25
           },
           "RecoveryTemperature": {
@@ -8122,11 +8186,11 @@
             "default": 60
           },
           "ThrustersMinimumFlow": {
-            "$ref": "#/components/schemas/thrs__input_output__definitions__units__LMin__1",
+            "$ref": "#/components/schemas/LMin",
             "default": 5
           },
           "ThrustersMaximumFlow": {
-            "$ref": "#/components/schemas/thrs__input_output__definitions__units__LMin__1",
+            "$ref": "#/components/schemas/LMin",
             "default": 30
           },
           "PumpTuning": {
@@ -8280,8 +8344,17 @@
         "type": "object"
       },
       "ValvePosition": {
+        "maximum": 1,
+        "minimum": 0,
         "type": "number",
         "x-quantity": "valve_position"
+      },
+      "VolumeSetting": {
+        "$ref": "#/components/schemas/thrs__input_output__definitions__units__Liter__1"
+      },
+      "Watt": {
+        "type": "number",
+        "x-quantity": "power"
       },
       "WattMeter2": {
         "type": "number"
@@ -8393,47 +8466,18 @@
         "x-quantity": "temperature"
       },
       "thrs__input_output__definitions__units__Celsius__4": {
-        "maximum": 65,
-        "minimum": -273.15,
-        "type": "number",
-        "x-quantity": "temperature"
-      },
-      "thrs__input_output__definitions__units__Celsius__5": {
-        "maximum": 65,
-        "minimum": 40,
-        "type": "number",
-        "x-quantity": "temperature"
-      },
-      "thrs__input_output__definitions__units__Celsius__6": {
-        "minimum": 20,
-        "type": "number",
-        "x-quantity": "temperature"
-      },
-      "thrs__input_output__definitions__units__DeltaT__1": {
-        "type": "number",
-        "x-quantity": "temperature_difference"
-      },
-      "thrs__input_output__definitions__units__DeltaT__2": {
-        "exclusiveMinimum": 0,
-        "type": "number",
-        "x-quantity": "temperature_difference"
-      },
-      "thrs__input_output__definitions__units__LMin__1": {
-        "type": "number",
-        "x-quantity": "flow"
-      },
-      "thrs__input_output__definitions__units__LMin__2": {
+        "maximum": 100,
         "minimum": 0,
         "type": "number",
-        "x-quantity": "flow"
+        "x-quantity": "temperature"
       },
       "thrs__input_output__definitions__units__Liter__1": {
+        "maximum": 300,
         "minimum": 0,
         "type": "number",
         "x-quantity": "volume"
       },
       "thrs__input_output__definitions__units__Liter__2": {
-        "maximum": 275,
         "minimum": 0,
         "type": "number",
         "x-quantity": "volume"
@@ -8447,14 +8491,20 @@
         "type": "number",
         "x-quantity": "duration"
       },
-      "thrs__input_output__definitions__units__Watt__1": {
-        "type": "number",
-        "x-quantity": "power"
+      "thrs__input_output__definitions__units__TemperatureSetting__1": {
+        "$ref": "#/components/schemas/thrs__input_output__definitions__units__Celsius__4"
       },
-      "thrs__input_output__definitions__units__Watt__2": {
+      "thrs__input_output__definitions__units__TemperatureSetting__2": {
+        "$ref": "#/components/schemas/thrs__input_output__definitions__units__Celsius__4"
+      },
+      "thrs__input_output__definitions__units__TemperatureSetting__3": {
+        "$ref": "#/components/schemas/thrs__input_output__definitions__units__Celsius__4"
+      },
+      "thrs__input_output__definitions__units__TemperatureSetting__4": {
+        "maximum": 100,
         "minimum": 0,
         "type": "number",
-        "x-quantity": "power"
+        "x-quantity": "temperature"
       }
     },
     "messages": {

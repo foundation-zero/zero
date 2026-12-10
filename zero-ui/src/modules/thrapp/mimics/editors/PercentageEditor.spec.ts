@@ -1,3 +1,4 @@
+import { Bounds } from "@/modules/thrapp/types/thrs";
 import { mount } from "@vue/test-utils";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { ref } from "vue";
@@ -9,7 +10,8 @@ vi.mock("@/modules/thrapp/mimics/providers", () => ({
   getFieldValue: () => value,
 }));
 
-vi.mock("@/modules/thrapp/mimics/editors", () => ({
+vi.mock("@/modules/thrapp/mimics/editors", async () => ({
+  ...(await vi.importActual("./editors.utils")),
   FieldEditor: {
     Number: {
       name: "NumberEditorStub",
@@ -48,13 +50,36 @@ describe("percentage editing for flow ratios", () => {
     expect(value.value).toBe(0.45);
   });
 
-  it("uses percentage limits rather than flow-rate units", () => {
+  it("formats in percent with whole steps", () => {
     const wrapper = mount(PercentageEditor);
     const editor = wrapper.findComponent({ name: "NumberEditorStub" });
 
-    expect(editor.props("min")).toBe(0);
-    expect(editor.props("max")).toBe(100);
     expect(editor.props("step")).toBe(1);
     expect(editor.props("formatOptions")).toEqual({ unit: "percent", style: "unit" });
+  });
+});
+
+describe("percentage range from the Spec's bounds", () => {
+  const range = (bounds?: Bounds) => {
+    const editor = mount(PercentageEditor, {
+      global: { provide: { FieldValueBounds: bounds } },
+    }).findComponent({ name: "NumberEditorStub" });
+    return { min: editor.props("min"), max: editor.props("max") };
+  };
+
+  it("starts a dutypoint at the pump's minimum dutypoint", () => {
+    expect(range({ minimum: 0.1, maximum: 1 })).toEqual({ min: 10, max: 100 });
+  });
+
+  it("rounds a bound to hundredths of a percent", () => {
+    expect(range({ minimum: 0.07 }).min).toBe(7);
+  });
+
+  it("starts an exclusive bound one step inside it", () => {
+    expect(range({ exclusiveMinimum: 0, exclusiveMaximum: 1 })).toEqual({ min: 1, max: 99 });
+  });
+
+  it("leaves a value without bounds unbounded", () => {
+    expect(range()).toEqual({ min: undefined, max: undefined });
   });
 });

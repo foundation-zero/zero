@@ -1,6 +1,11 @@
 <script setup lang="ts" generic="Parameter extends ParametersType">
 import { ParametersType } from "@/modules/thrapp/types/thrs";
-import { ModuleField, provideFieldValueSource } from ".";
+import {
+  getParameterBounds,
+  ModuleField,
+  provideFieldValueBounds,
+  provideFieldValueSource,
+} from ".";
 import { createParameterFormContext, provideParameterValueForm } from "./forms.parameter";
 
 const props = defineProps<{
@@ -9,6 +14,7 @@ const props = defineProps<{
 
 provideParameterValueForm(createParameterFormContext(props.source));
 provideFieldValueSource(props.source);
+provideFieldValueBounds(getParameterBounds(props.source));
 </script>
 
 <template>
