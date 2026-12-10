@@ -1,11 +1,11 @@
 import { mount } from "@vue/test-utils";
 import { describe, expect, test } from "vitest";
 import { h } from "vue";
+import type { PropertyListVariant } from "./property-list.types";
 import PropertyLabel from "./PropertyLabel.vue";
 import PropertyLine from "./PropertyLine.vue";
 import PropertyList from "./PropertyList.vue";
 import PropertyValue from "./PropertyValue.vue";
-import type { PropertyListVariant } from "./property-list.types";
 
 const mountList = (variant?: PropertyListVariant) =>
   mount(() =>

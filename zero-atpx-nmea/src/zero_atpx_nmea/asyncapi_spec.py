@@ -1,5 +1,6 @@
-"""Builds the AsyncAPI 3.0.0 spec for zero-atpx-nmea: the consumer contract for
-its MQTT interface.
+"""Builds the AsyncAPI 3.0.0 spec for zero-atpx-nmea.
+
+It is the consumer contract for its MQTT interface.
 
 ``build_spec()`` returns the full AsyncAPI document (ready to serialise as
 ``asyncapi.json``) describing the raw NMEA input channel and one output channel
@@ -82,7 +83,7 @@ def _gather_envelope_for_type(nmea_type: str) -> dict[str, str]:
     names = [name for _, name, *_ in msg_type.fields]
     orig_name_by_env_key = (
         {name: name for name in names}
-        | {"nmea_time": name for name in names if name == "timestamp"}
+        | ({"nmea_time": "timestamp"} if "timestamp" in names else {})
         | {f"nmea_{name}": name for name in names if name in _NMEA_PREFIXED_FIELDS}
     )
 

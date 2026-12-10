@@ -255,7 +255,7 @@ def build_asyncapi(io_result: IOResult) -> dict[str, Any]:
 
     topics = sorted(managed_topics + EXTRA_TOPICS, key=lambda topic: topic.topic.topic)
 
-    subscribe_channels = {
+    subscribe_channels: dict[str, dict[str, Any]] = {
         f"subscribe{system}": {
             "address": f"marpower/{system}/#",
             "messages": {},

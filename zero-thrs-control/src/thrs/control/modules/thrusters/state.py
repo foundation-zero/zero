@@ -1,4 +1,4 @@
-from typing import Annotated
+from typing import Annotated, Self
 
 from pydantic import model_validator
 
@@ -42,7 +42,7 @@ class ThrustersParameters(ThrsValues):
     fwd_temperature_tuning: Tuning = (-0.01, -0.001, 0)
 
     @model_validator(mode="after")
-    def check_temperature_setpoints(self):
+    def check_temperature_setpoints(self) -> Self:
         if self.maximum_supply_temperature < self.recovery_temperature:
             raise ValueError(
                 "Maximum recovery temperature must be greater than recovery temperature"

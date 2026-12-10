@@ -24,21 +24,21 @@ export const DC_EXCHANGE_CIRCUIT_DATA = toFieldsMap({
   [MimicComponentType.ConnectingCircuit]: {
     aft: toConnectingCircuit(
       {
-        custom: { circuitName: "DC converters", modeModule: "dc" },
+        custom: { circuitName: "DC converters", modeModule: "dc", inverted: true },
         source: getField(SensorComponentType.HeatTransferDevice, "dc", "dcAftHeat"),
       },
       { componentType: "Brightloops AFT loop" },
     ),
     ugrid: toConnectingCircuit(
       {
-        custom: { circuitName: "DC converters", modeModule: "dc" },
+        custom: { circuitName: "DC converters", modeModule: "dc", inverted: true },
         source: getField(SensorComponentType.HeatTransferDevice, "dc", "dcUgridHeat"),
       },
       { componentType: "µGrids loop" },
     ),
     fwd: toConnectingCircuit(
       {
-        custom: { circuitName: "DC converters", modeModule: "dc" },
+        custom: { circuitName: "DC converters", modeModule: "dc", inverted: true },
         source: getField(SensorComponentType.HeatTransferDevice, "dc", "dcFwdHeat"),
       },
       { componentType: "Brightloops FWD loop" },

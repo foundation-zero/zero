@@ -1,13 +1,14 @@
 <script setup lang="ts">
-import { tScoped } from "@common/lib/utils";
 import { SensorValue } from "@/modules/thrapp/mimics/providers";
 import { FieldRenderer } from "@/modules/thrapp/mimics/renderers";
+import { tScoped } from "@common/lib/utils";
 import {
   ConningCardGroup,
   ConningCardGroupTitle,
   ConningCardSection,
   ConningCardSectionTitle,
 } from "../conning-card";
+import { Legend, LegendItem, LegendSwatch } from "../legend";
 import {
   LEVEL_BAR_SCALES,
   LevelBar,
@@ -17,7 +18,6 @@ import {
   LevelBarStack,
   LevelBarValues,
 } from "../level-bar";
-import { Legend, LegendItem, LegendSwatch } from "../legend";
 import { POWER_GROUPS, POWER_MAX, POWER_SOURCES } from "./energy.consts";
 
 /** A power bar fills with its magnitude, whether it is consumed or generated. */
@@ -96,7 +96,7 @@ const t = tScoped("conning.energy");
               :format-options="{ signDisplay: 'exceptZero' }"
             />
           </SensorValue>
-          <div class="text-muted-foreground flex flex-col gap-0.5 text-xs leading-3">
+          <div class="flex flex-col gap-0.5 text-xs leading-3 text-muted-foreground">
             <SensorValue :source="POWER_SOURCES.consumption">
               <FieldRenderer.Power :format-options="{ signDisplay: 'exceptZero' }" />
             </SensorValue>

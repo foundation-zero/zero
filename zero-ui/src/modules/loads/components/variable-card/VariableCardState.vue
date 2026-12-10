@@ -1,8 +1,8 @@
 <script setup lang="ts">
 import { cn, mmath } from "@/modules/common/lib/utils";
+import { Nullable } from "@/modules/common/types";
 import { computed, HTMLAttributes } from "vue";
 import { getContext } from ".";
-import { Nullable } from "@/modules/common/types";
 
 const props = defineProps<{
   class?: HTMLAttributes["class"];
@@ -41,7 +41,7 @@ const label = computed(() => {
 <template>
   <span
     v-if="label"
-    class="text-muted-foreground ml-1 overflow-x-hidden text-sm text-ellipsis"
+    class="ml-1 overflow-x-hidden text-sm text-ellipsis text-muted-foreground"
     :class="cn(props.class)"
   >
     {{ label }}

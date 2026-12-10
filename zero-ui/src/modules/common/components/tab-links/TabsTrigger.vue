@@ -16,7 +16,7 @@ const forwardedProps = useForwardProps(delegatedProps);
     v-bind="forwardedProps"
     :class="
       cn(
-        'ring-offset-background focus-visible:ring-ring data-[state=active]:border-attention text-disabled-foreground data-[state=active]:text-foreground hover:text-foreground border-brand/0 font-headers inline-flex h-12 cursor-pointer items-center justify-center border-b px-4 py-1.5 text-sm font-medium whitespace-nowrap uppercase transition-all duration-300 focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-none disabled:pointer-events-none disabled:opacity-50 md:h-14 md:text-base!',
+        'inline-flex h-12 cursor-pointer items-center justify-center border-b border-brand/0 px-4 py-1.5 font-headers text-sm font-medium whitespace-nowrap text-disabled-foreground uppercase ring-offset-background transition-all duration-300 hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:outline-none disabled:pointer-events-none disabled:opacity-50 data-[state=active]:border-attention data-[state=active]:text-foreground md:h-14 md:text-base!',
         props.class,
       )
     "

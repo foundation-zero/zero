@@ -78,7 +78,7 @@ const showLink = computed(() => !props.noLink && tooltipContext.value);
 <template>
   <span
     :class="
-      cn('text-disabled-foreground overflow-hidden text-sm font-medium text-ellipsis', props.class)
+      cn('overflow-hidden text-sm font-medium text-ellipsis text-disabled-foreground', props.class)
     "
   >
     <RouterLink
@@ -100,7 +100,7 @@ const showLink = computed(() => !props.noLink && tooltipContext.value);
 
     <RouterLink
       v-else-if="isParameter"
-      class="text-brand-dull cursor-pointer underline"
+      class="cursor-pointer text-brand-dull underline"
       target="_blank"
       rel="noopener noreferrer"
       :to="{

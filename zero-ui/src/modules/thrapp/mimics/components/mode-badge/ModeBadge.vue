@@ -28,7 +28,7 @@ const icons: Partial<Record<ModeBadgeMode, Component>> = {
 
 <template>
   <div
-    class="text-inverse-foreground bg-attention inline-flex items-center gap-1 font-medium text-nowrap transition-colors"
+    class="inline-flex items-center gap-1 bg-attention font-medium text-nowrap text-inverse-foreground transition-colors"
     :style="{
       backgroundColor: color,
     }"

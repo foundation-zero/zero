@@ -1,13 +1,11 @@
 <script setup lang="ts">
+import AreaChart from "@/modules/domestic/admin/components/area-chart/AreaChart.vue";
+import { ValueTile } from "@/modules/domestic/admin/components/value-tile";
 import {
   HUMIDITY_RANGE,
   HUMIDITY_SETPOINT_RANGE,
   HUMIDITY_THRESHOLDS,
 } from "@/modules/domestic/lib/consts";
-import { AirConditioningLog, Room } from "@/modules/domestic/types";
-import AreaChart from "@/modules/domestic/admin/components/area-chart/AreaChart.vue";
-import { ValueTile } from "@/modules/domestic/admin/components/value-tile";
-import { logToSeries } from "@common/lib/utils";
 import {
   extractActualHumidity,
   hasHumidityControl,
@@ -15,6 +13,8 @@ import {
   useDemoSensorValues,
   useSafeRange,
 } from "@/modules/domestic/lib/utils";
+import { AirConditioningLog, Room } from "@/modules/domestic/types";
+import { logToSeries } from "@common/lib/utils";
 import { SeriesOption } from "echarts/types/dist/shared";
 import { computed } from "vue";
 
@@ -70,13 +70,13 @@ const state = useSafeRange(HUMIDITY_THRESHOLDS, actualHumidity);
         :extra-series="setpointSeries"
       >
         <template #unit>
-          <span class="text-rxs ml-[0.2em] font-extralight">&percnt;</span>
+          <span class="ml-[0.2em] text-rxs font-extralight">&percnt;</span>
         </template>
       </AreaChart>
     </template>
     <template #center>
       <span>{{ actualHumidity.toFixed(0) }}</span>
-      <span class="text-r2xs text-muted-foreground ml-[0.25em] font-extralight">&percnt;</span>
+      <span class="ml-[0.25em] text-r2xs font-extralight text-muted-foreground">&percnt;</span>
     </template>
   </ValueTile>
 </template>

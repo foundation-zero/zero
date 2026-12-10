@@ -1,3 +1,5 @@
+from typing import Any
+
 from thrs.control.state import ControlState
 from thrs.input_output.base import ThrsValues
 from thrs.input_output.root_types import (
@@ -14,11 +16,17 @@ class ControlRunner[S: AmcsModeSensorValues](Runner):
     def __init__(
         self,
         control_modules: list[
-            Module[S, AmcsHeartbeatControlValues, ThrsValues, ThrsValues, ControlState]
+            Module[
+                S,
+                AmcsHeartbeatControlValues,
+                ThrsValues,
+                ThrsValues,
+                ControlState[Any, Any, Any],
+            ]
         ],
         liveness: Liveness,
         persistence: PersistManager,
-    ):
+    ) -> None:
         self._modules = control_modules
         self._liveness = liveness
         self._persistence = persistence

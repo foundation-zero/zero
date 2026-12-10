@@ -11,7 +11,7 @@ import time
 from collections.abc import Callable
 from dataclasses import replace
 from pathlib import Path
-from typing import Any, NoReturn
+from typing import Any, NoReturn, override
 
 import zmqtt
 from faststream.mqtt import MQTTBroker
@@ -66,7 +66,7 @@ class RecoveringClient(zmqtt.MQTTClient):
         clock: Callable[[], float] = time.monotonic,
         exit_process: Callable[[str], NoReturn] = exit_with_reason,
         **kwargs: Any,
-    ):
+    ) -> None:
         super().__init__(**kwargs)
         self._reconnect = replace(self._reconnect, retry_refusal=self._retry_refusal)
         self._name = name
@@ -74,6 +74,7 @@ class RecoveringClient(zmqtt.MQTTClient):
         self._exit_process = exit_process
         self._refused_since: float | None = None
 
+    @override
     async def _connect(self) -> None:
         """One attempt; zmqtt calls it for the initial connect and every reconnect."""
         # Anything but another refusal restarts the grace period.
@@ -102,6 +103,7 @@ class RecoveringClient(zmqtt.MQTTClient):
             )
         return True
 
+    @override
     async def _run_loop(self) -> None:
         # zmqtt doesn't restart a run loop that fails on a live connection,
         # which would leave the app running without a client.
@@ -118,10 +120,11 @@ class RecoveringClient(zmqtt.MQTTClient):
 class RecoveringBroker(MQTTBroker):
     """FastStream broker on a ``RecoveringClient``."""
 
-    def __init__(self, url: str, *, name: str = "mqtt", **kwargs: Any):
+    def __init__(self, url: str, *, name: str = "mqtt", **kwargs: Any) -> None:
         super().__init__(url, **kwargs)
         self._name = name
 
+    @override
     async def _connect(self) -> zmqtt.MQTTClient:
         # Same as MQTTBroker._connect, with our client class.
         client = RecoveringClient(name=self._name, **self._connection_kwargs)

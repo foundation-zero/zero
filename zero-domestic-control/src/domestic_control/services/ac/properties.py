@@ -12,7 +12,7 @@ class AcProperty(ABC):
     def get(ac: AirConditioning) -> float | None: ...
 
     @abstractmethod
-    def set(self, ac: AirConditioning): ...
+    def set(self, ac: AirConditioning) -> None: ...
 
 
 @dataclass
@@ -35,7 +35,7 @@ class ActualTemperature(AcProperty):
     def get(ac: AirConditioning) -> float | None:
         return ac.actual_temperature
 
-    def set(self, ac: AirConditioning):
+    def set(self, ac: AirConditioning) -> None:
         ac.actual_temperature = self.value
 
 
@@ -47,7 +47,7 @@ class TemperatureSetpoint(AcProperty):
     def get(ac: AirConditioning) -> float | None:
         return ac.temperature_setpoint
 
-    def set(self, ac: AirConditioning):
+    def set(self, ac: AirConditioning) -> None:
         ac.temperature_setpoint = self.value
 
 
@@ -59,7 +59,7 @@ class ActualHumidity(AcProperty):
     def get(ac: AirConditioning) -> float | None:
         return ac.actual_humidity
 
-    def set(self, ac: AirConditioning):
+    def set(self, ac: AirConditioning) -> None:
         ac.actual_humidity = self.value
 
 
@@ -71,5 +71,5 @@ class HumiditySetpoint(AcProperty):
     def get(ac: AirConditioning) -> float | None:
         return ac.humidity_setpoint
 
-    def set(self, ac: AirConditioning):
+    def set(self, ac: AirConditioning) -> None:
         ac.humidity_setpoint = self.value

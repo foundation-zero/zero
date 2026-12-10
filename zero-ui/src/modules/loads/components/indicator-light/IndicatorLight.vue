@@ -18,7 +18,7 @@ const delegatedProps = reactiveOmit(props, "class");
 <template>
   <div
     data-slot="indicator-light"
-    :class="cn('bg-muted size-7 rounded-full p-1', props.class)"
+    :class="cn('size-7 rounded-full bg-muted p-1', props.class)"
     v-bind="delegatedProps"
   >
     <div

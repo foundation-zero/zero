@@ -10,9 +10,9 @@ const disabled = inject<Ref<boolean>>("disabled");
 
 <template>
   <li
-    class="border-border/50 bg-background relative flex aspect-5/3 flex-col justify-between rounded border px-[0.625em] py-[0.3em] transition-all sm:aspect-4/3 2xl:aspect-16/10"
+    class="relative flex aspect-5/3 flex-col justify-between rounded border border-border/50 bg-background px-[0.625em] py-[0.3em] transition-all sm:aspect-4/3 2xl:aspect-16/10"
     :class="{
-      'hover:bg-primary/15 hover:text-primary cursor-pointer': selectable && !disabled,
+      'cursor-pointer hover:bg-primary/15 hover:text-primary': selectable && !disabled,
       'cursor-wait': disabled,
       [state ?? ValidationStatus.UNKNOWN]: true,
     }"
@@ -28,11 +28,11 @@ const disabled = inject<Ref<boolean>>("disabled");
       </slot>
       <span class="grow" />
       <slot name="top-right">
-        <RiAlertLine class="text-primary h-[1.25em] w-[1.25em]" />
+        <RiAlertLine class="h-[1.25em] w-[1.25em] text-primary" />
       </slot>
     </span>
 
-    <span class="text-primary relative flex place-items-baseline justify-center text-4xl font-bold">
+    <span class="relative flex place-items-baseline justify-center text-4xl font-bold text-primary">
       <slot name="center" />
     </span>
 

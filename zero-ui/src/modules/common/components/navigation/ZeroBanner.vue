@@ -15,7 +15,7 @@ const route = useRoute();
 </script>
 
 <template>
-  <div :class="cn('zero-banner dark text-foreground flex h-14 items-center', props.class)">
+  <div :class="cn('zero-banner dark flex h-14 items-center text-foreground', props.class)">
     <slot>
       <TopNavToolbar class="size-full border-0 px-6 md:px-6">
         <template #center>

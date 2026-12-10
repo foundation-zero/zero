@@ -20,7 +20,7 @@ const percentage = ratioAsPercentage(value, true);
       <span>{{ toInversedPercentage(percentage) }}</span>
     </span>
     <span
-      class="text-r3xs text-muted-foreground absolute -right-0.5 bottom-2 translate-x-full font-extralight"
+      class="absolute -right-0.5 bottom-2 translate-x-full text-r3xs font-extralight text-muted-foreground"
       >&percnt;</span
     >
   </span>

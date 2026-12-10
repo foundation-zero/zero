@@ -161,7 +161,7 @@ impl MqttConnection {
                     } else {
                         refusals = 0;
                     }
-                    warn!("MQTT connection error: {}. Retrying in {:?}...", e, backoff);
+                    warn!("MQTT connection error: {e}. Retrying in {backoff:?}...");
                     tokio::time::sleep(backoff).await;
                     backoff = (backoff * 2).min(MAX_BACKOFF);
                 }

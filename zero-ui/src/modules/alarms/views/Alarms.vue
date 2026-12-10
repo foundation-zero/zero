@@ -16,20 +16,20 @@ useIntervalFn(() => store.refresh(), POLL_INTERVAL_MS);
     <!-- After a failed refresh the last list may be outdated, so it is not shown. -->
     <div
       v-if="store.error"
-      class="border-destructive bg-destructive/10 rounded-md border px-4 py-3 text-sm"
+      class="rounded-md border border-destructive bg-destructive/10 px-4 py-3 text-sm"
       data-testid="alarms-error"
     >
       {{ t("alarms.error") }}
     </div>
     <div
       v-else-if="!store.loaded"
-      class="text-muted-foreground text-sm"
+      class="text-sm text-muted-foreground"
     >
       {{ t("alarms.loading") }}
     </div>
     <div
       v-else-if="store.offline"
-      class="border-warning bg-warning/10 rounded-md border px-4 py-3 text-sm"
+      class="rounded-md border border-warning bg-warning/10 px-4 py-3 text-sm"
       data-testid="alarms-offline"
     >
       {{ t("alarms.offline") }}
@@ -48,7 +48,7 @@ useIntervalFn(() => store.refresh(), POLL_INTERVAL_MS);
         />
         <p
           v-else
-          class="text-muted-foreground text-sm"
+          class="text-sm text-muted-foreground"
         >
           {{ t("alarms.empty.active") }}
         </p>
@@ -60,7 +60,7 @@ useIntervalFn(() => store.refresh(), POLL_INTERVAL_MS);
         <h2 class="text-lg font-medium">
           {{ t("alarms.sections.ended", { count: store.endedAlarms.length }) }}
         </h2>
-        <p class="text-muted-foreground text-sm">
+        <p class="text-sm text-muted-foreground">
           {{ t("alarms.endedNotice", { minutes: store.windowMinutes }) }}
         </p>
         <AlarmTable

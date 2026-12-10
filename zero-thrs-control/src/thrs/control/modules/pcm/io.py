@@ -1,5 +1,5 @@
 from datetime import UTC, datetime
-from typing import Annotated, Self, cast
+from typing import Annotated, Self, cast, override
 
 from pydantic import ConfigDict, computed_field
 from pydantic.alias_generators import to_snake
@@ -7,6 +7,7 @@ from pydantic.alias_generators import to_snake
 from thrs.input_output.base import (
     Stamped,
     ThrsValues,
+    TopicOverride,
     component_meta,
     computed_meta,
     valve_meta,
@@ -65,7 +66,9 @@ class PcmSensorValues(AmcsModeSensorValues):
             yard_tag="25001038-5",
             component_type="temperature_sensor",
             included_in_fmu=False,
-            topic_override="250000-fresh-water/hot/hot-temperature-to-pcm",
+            topic_override=TopicOverride(
+                path="250000-fresh-water/hot/hot-temperature-to-pcm"
+            ),
         ),
     ]
     freshwater_temperature_pcm_return: Annotated[
@@ -74,7 +77,9 @@ class PcmSensorValues(AmcsModeSensorValues):
             yard_tag="25001038-3",
             component_type="temperature_sensor",
             included_in_fmu=False,
-            topic_override="250000-fresh-water/hot/hot-temperature-from-pcm",
+            topic_override=TopicOverride(
+                path="250000-fresh-water/hot/hot-temperature-from-pcm"
+            ),
         ),
     ]
     pcm_flow_module1: Annotated[
@@ -99,7 +104,7 @@ class PcmSensorValues(AmcsModeSensorValues):
             yard_tag="25001139",
             component_type="flow_sensor",
             included_in_fmu=False,
-            topic_override="250000-fresh-water/hot/hot-flow-to-pcm",
+            topic_override=TopicOverride(path="250000-fresh-water/hot/hot-flow-to-pcm"),
         ),
     ]
     pcm_switch_charging_return: Annotated[
@@ -149,7 +154,9 @@ class PcmSensorValues(AmcsModeSensorValues):
             yard_tag="50001038-48",
             component_type="temperature_sensor",
             included_in_fmu=False,
-            topic_override="500000-thrs/consumers/consumers-temperature-dhw-return",
+            topic_override=TopicOverride(
+                path="500000-thrs/consumers/consumers-temperature-dhw-return"
+            ),
         ),
     ]
     consumers_temperature_adsorption_return: Annotated[
@@ -158,7 +165,9 @@ class PcmSensorValues(AmcsModeSensorValues):
             yard_tag="50001038-49",
             component_type="temperature_sensor",
             included_in_fmu=False,
-            topic_override="500000-thrs/consumers/consumers-temperature-adsorption-return",
+            topic_override=TopicOverride(
+                path="500000-thrs/consumers/consumers-temperature-adsorption-return"
+            ),
         ),
     ]
     consumers_flow_dhw: Annotated[
@@ -167,7 +176,9 @@ class PcmSensorValues(AmcsModeSensorValues):
             yard_tag="50001058-07",
             component_type="flow_sensor",
             included_in_fmu=False,
-            topic_override="500000-thrs/consumers/consumers-flow-dhw",
+            topic_override=TopicOverride(
+                path="500000-thrs/consumers/consumers-flow-dhw"
+            ),
         ),
     ]
     consumers_flow_adsorption: Annotated[
@@ -176,7 +187,9 @@ class PcmSensorValues(AmcsModeSensorValues):
             yard_tag="50001058-08",
             component_type="flow_sensor",
             included_in_fmu=False,
-            topic_override="500000-thrs/consumers/consumers-flow-adsorption",
+            topic_override=TopicOverride(
+                path="500000-thrs/consumers/consumers-flow-adsorption"
+            ),
         ),
     ]
     consumers_flow_bypass: Annotated[
@@ -185,7 +198,9 @@ class PcmSensorValues(AmcsModeSensorValues):
             yard_tag="50001192",
             component_type="flow_sensor",
             included_in_fmu=False,
-            topic_override="500000-thrs/consumers/consumers-flow-bypass",
+            topic_override=TopicOverride(
+                path="500000-thrs/consumers/consumers-flow-bypass"
+            ),
         ),
     ]
 
@@ -437,10 +452,14 @@ class PcmControlValues(AmcsHeartbeatControlValues):
         control.Pcm, component_meta(yard_tag="50001049", component_type="pcm")
     ] = control.Pcm(on=Stamped(value=False, timestamp=datetime.fromtimestamp(0, UTC)))
 
+    @override
     @classmethod
     def initial(cls, timestamp: datetime | None = None) -> Self:
-        """The starting control values: every component at its initial value, except
-        the valves that start away from 0."""
+        """The starting control values.
+
+        Every component is at its initial value, except the valves that start
+        away from 0.
+        """
         stamped_at = timestamp or datetime.now(UTC)
         values = super().initial(stamped_at)
         for valve, setpoint in (

@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { formatInt } from "@/modules/common/lib/utils";
+import { ComponentRecord } from "@/modules/thrapp/lib/consts";
 import { toRefs } from "vue";
 import { useI18n } from "vue-i18n";
 import AlertBox from "../components/AlertBox.vue";
@@ -10,7 +11,6 @@ import FieldsValues from "../components/fields-values/FieldsValues.vue";
 import FieldsValuesEmpty from "../components/fields-values/FieldsValuesEmpty.vue";
 import SimulationControls from "../components/SimulationControls.vue";
 import { SIMULATION, SIMULATION_FIELDS } from "../lib/consts.ts";
-import { ComponentRecord } from "@/modules/thrapp/lib/consts";
 import { useSimulationStore } from "../stores/simulation.ts";
 
 const { t } = useI18n();

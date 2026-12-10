@@ -8,12 +8,13 @@ ARG GF_GID="0"
 
 ENV GF_PATHS_PLUGINS="/var/lib/grafana-plugins"
 
-USER root
+# Users by uid: 0 is root, 472 the grafana user of Grafana's images.
+USER 0
 
 RUN mkdir -p "$GF_PATHS_PLUGINS" && \
-    chown -R grafana:${GF_GID} "$GF_PATHS_PLUGINS"
+    chown -R 472:${GF_GID} "$GF_PATHS_PLUGINS"
 
-USER grafana
+USER 472
 
 ARG GF_INSTALL_PLUGINS="grafana-metricsdrilldown-app,grafana-lokiexplore-app,grafana-polystat-panel,marcusolsson-treemap-panel,https://github.com/GreptimeTeam/greptimedb-grafana-datasource/releases/download/v3.0.4/info8fcc-greptimedb-datasource.zip;greptimedb-datasource"
 
@@ -23,12 +24,13 @@ RUN if [ ! -z "${GF_INSTALL_PLUGINS}" ]; then \
       set -e ; \
       for plugin in ${GF_INSTALL_PLUGINS}; do \
         IFS=$OLDIFS; \
-        if expr match "$plugin" '.*\;.*'; then \
-          pluginUrl=$(echo "$plugin" | cut -d';' -f 1); \
-          pluginInstallFolder=$(echo "$plugin" | cut -d';' -f 2); \
-          grafana cli --pluginUrl ${pluginUrl} --pluginsDir "${GF_PATHS_PLUGINS}" plugins install "${pluginInstallFolder}"; \
+        if [ "${plugin#*;}" != "$plugin" ]; then \
+          pluginUrl="${plugin%%;*}"; \
+          pluginInstallFolder="${plugin#*;}"; \
+          pluginInstallFolder="${pluginInstallFolder%%;*}"; \
+          grafana cli --pluginUrl "${pluginUrl}" --pluginsDir "${GF_PATHS_PLUGINS}" plugins install "${pluginInstallFolder}"; \
         else \
-          grafana cli --pluginsDir "${GF_PATHS_PLUGINS}" plugins install ${plugin}; \
+          grafana cli --pluginsDir "${GF_PATHS_PLUGINS}" plugins install "${plugin}"; \
         fi \
       done \
     fi

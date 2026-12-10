@@ -43,7 +43,7 @@ def test_output_client_id_from_env(monkeypatch: pytest.MonkeyPatch):
     [(InputMqttSettings, "atpx-mqtt"), (OutputMqttSettings, "mqtt")],
 )
 def test_brokers_ride_out_outages(
-    settings: type[InputMqttSettings] | type[OutputMqttSettings], name: str
+    settings: type[InputMqttSettings | OutputMqttSettings], name: str
 ):
     broker = settings(_env_file=None).make_broker()
     kwargs = broker._connection_kwargs

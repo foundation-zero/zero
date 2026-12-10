@@ -94,7 +94,10 @@ export type AdsorptionChillerControl = {
 };
 
 export type ControlValueFields =
-  keyof PumpControl | keyof ValveControl | keyof PcmControl | keyof HeatpumpControl;
+  | keyof PumpControl
+  | keyof ValveControl
+  | keyof PcmControl
+  | keyof HeatpumpControl;
 
 export type ControlFields = {
   [ControlComponentType.Pump]: (keyof PumpControl)[];
@@ -307,7 +310,11 @@ export type SensorType =
   | PyranometerSensor;
 
 export type ControlType =
-  PumpControl | ValveControl | PcmControl | HeatpumpControl | AdsorptionChillerControl;
+  | PumpControl
+  | ValveControl
+  | PcmControl
+  | HeatpumpControl
+  | AdsorptionChillerControl;
 
 export type ControllerStateType = DhwTankController | PIDController;
 export type Sensors = Record<string, SensorType>;

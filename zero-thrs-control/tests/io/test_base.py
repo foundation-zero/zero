@@ -1,7 +1,8 @@
+import re
 from datetime import UTC, datetime
 
+import pytest
 from pydantic import ValidationError
-from pytest import raises
 
 from thrs.control.state import ControlMode
 from thrs.input_output.base import Stamped, ThrsValues
@@ -123,7 +124,9 @@ def test_update_in_place_rejects_mismatched_list_length():
     source = _values(10.0)
     source.many = [*source.many, _flow_sensor(0.0, 0.0)]
 
-    with raises(ValueError):
+    with pytest.raises(
+        ValueError, match=re.escape("zip() argument 2 is longer than argument 1")
+    ):
         target.update_in_place(source)
 
 
@@ -145,7 +148,7 @@ def test_a_set_value_keeps_its_timestamp():
 
 
 def test_a_value_outside_a_set_needs_a_timestamp():
-    with raises(ValidationError):
+    with pytest.raises(ValidationError):
         Stamped[float].model_validate({"Value": 0.3})
-    with raises(ValidationError):
+    with pytest.raises(ValidationError):
         Stamped[float].model_validate({"Value": 0.3}, context=WireContext.ACTUATED)

@@ -16,8 +16,7 @@ import {
 import { getMimicDataProvider } from "../../providers";
 
 defineProps<
-  MimicComponentInstanceProps &
-    TooltipComponentContext<MimicComponentType.ConnectingCircuit> & { inverted?: boolean }
+  MimicComponentInstanceProps & TooltipComponentContext<MimicComponentType.ConnectingCircuit>
 >();
 
 const { getComponentState } = getMimicDataProvider();
@@ -28,8 +27,8 @@ const state = getComponentState();
   <CircuitBox :state="state">
     <CircuitBoxTitle class="gap-1 py-1">
       <span class="flex max-w-full flex-nowrap">
-        <RiArrowUpLine class="text-muted-foreground size-3" />
-        <RiArrowDownLine class="text-muted-foreground size-3" />
+        <RiArrowUpLine class="size-3 text-muted-foreground" />
+        <RiArrowDownLine class="size-3 text-muted-foreground" />
       </span>
       {{ custom.circuitName }}
     </CircuitBoxTitle>
@@ -50,16 +49,19 @@ const state = getComponentState();
       <ValueListTemperatureItem
         class="text-xs"
         :source="source"
-        :field="!inverted ? 'temperatureSupply' : 'temperatureReturn'"
+        :field="custom.inverted ? 'temperatureReturn' : 'temperatureSupply'"
         temperature-label="in"
       />
       <ValueListTemperatureItem
         class="text-xs"
         :source="source"
-        :field="!inverted ? 'temperatureReturn' : 'temperatureSupply'"
+        :field="custom.inverted ? 'temperatureSupply' : 'temperatureReturn'"
         temperature-label="out"
       />
-      <ValueListFlowItem :source="source" />
+      <ValueListFlowItem
+        v-if="!custom.unmeasuredFlow"
+        :source="source"
+      />
       <ValueListSeparator />
     </ValueList>
   </CircuitBox>

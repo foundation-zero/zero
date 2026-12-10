@@ -2,9 +2,9 @@ import { mount } from "@vue/test-utils";
 import { beforeEach, describe, expect, it } from "vitest";
 import { defineComponent, h, nextTick } from "vue";
 import { createLayerFilterContext, LayerFilterOption } from "../layer-filter/layer-filter.provider";
-import Label from "./Label.vue";
 import { LabelTarget } from "./label.types";
 import { provideLabelTarget } from "./label.utils";
+import Label from "./Label.vue";
 
 const TARGET: LabelTarget = { x: 100, y: 100, width: 32, height: 32 };
 

@@ -20,7 +20,7 @@ SimpleInputsDf = dataframify(SimpleInputs)
 
 
 @pytest.fixture
-def valid_dataframe():
+def valid_dataframe() -> pl.DataFrame:
     return pl.DataFrame(
         {
             "time": pl.datetime_range(
@@ -57,7 +57,7 @@ def test_dataframe():
     }
 
 
-def test_valid_inputs(valid_dataframe):
+def test_valid_inputs(valid_dataframe: pl.DataFrame):
     inputs = SimpleInputsDf(
         a={"heat_flow": Stamped.stamp(1.0)},
         b={"heat_flow": StampedDf.stamp(valid_dataframe)},
@@ -76,7 +76,7 @@ def test_invalid_inputs():
         StampedDf.stamp(invalid_dataframe)
 
 
-def test_inputs_selection(valid_dataframe):
+def test_inputs_selection(valid_dataframe: pl.DataFrame):
     inputs = SimpleInputsDf(
         a={"heat_flow": Stamped.stamp(1.0)},
         b={"heat_flow": StampedDf.stamp(valid_dataframe)},
@@ -96,13 +96,13 @@ def test_inputs_selection(valid_dataframe):
 
     with pytest.warns(match="Time"):
         values = inputs.get_values_at_time(datetime(2024, 1, 1)).model_dump()
-        assert values["a"]["heat_flow"]["value"] == 1.0
-        assert values["b"]["heat_flow"]["value"] == 1.0
+    assert values["a"]["heat_flow"]["value"] == 1.0
+    assert values["b"]["heat_flow"]["value"] == 1.0
 
     with pytest.warns(match="Time"):
         values = inputs.get_values_at_time(datetime(2026, 1, 1)).model_dump()
-        assert values["a"]["heat_flow"]["value"] == 1.0
-        assert values["b"]["heat_flow"]["value"] == 3.0
+    assert values["a"]["heat_flow"]["value"] == 1.0
+    assert values["b"]["heat_flow"]["value"] == 3.0
 
 
 def test_unit_for_annotation_stamped_df():

@@ -67,8 +67,7 @@ impl ListReassembler {
         let partial = self.lists.entry(list_id).or_default();
         if !partial.accept_counter(packet_index, counter) {
             debug!(
-                "list {}: packet {} with counter {} is a late or duplicate repeat; ignoring",
-                list_id, packet_index, counter
+                "list {list_id}: packet {packet_index} with counter {counter} is a late or duplicate repeat; ignoring"
             );
             return None;
         }

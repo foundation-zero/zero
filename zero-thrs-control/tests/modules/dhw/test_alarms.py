@@ -1,9 +1,36 @@
+from datetime import UTC, datetime, timedelta
+
+import pytest
+
 from thrs.control.modules.dhw.control import DhwAlarms
 from thrs.control.modules.dhw.io import DhwControlValues, DhwSensorValues
 from thrs.control.modules.dhw.state import DhwControllerState, DhwParameters
+from thrs.input_output.base import Stamped
+from thrs.input_output.definitions import sensor
 from thrs.input_output.definitions.units import TankState
 
 WARNING_CODE = "Tank in use below minimum temperature"
+STALE_CODE = "Heatpump reading stale"
+STARTED = datetime(2026, 1, 1, tzinfo=UTC)
+
+
+class _Clock:
+    def __init__(self) -> None:
+        self.now = STARTED
+
+    def __call__(self) -> datetime:
+        return self.now
+
+
+@pytest.fixture
+def clock() -> _Clock:
+    return _Clock()
+
+
+@pytest.fixture
+def alarms(clock: _Clock) -> DhwAlarms:
+    """Alarms checked on their own need no simulation, only a clock."""
+    return DhwAlarms(clock)
 
 
 def controller_state(
@@ -70,3 +97,79 @@ def test_cold_tank_not_in_use_raises_no_warning(
     )
 
     assert not [alarm for alarm in raised if alarm.code == WARNING_CODE]
+
+
+def _stale_alarms(
+    alarms: DhwAlarms, sensor_values: DhwSensorValues, parameters: DhwParameters
+) -> list[str]:
+    raised = alarms.check(
+        sensor_values,
+        DhwControlValues.initial(),
+        controller_state(TankState.STANDBY, parameters),
+    )
+    return [alarm.message for alarm in raised if alarm.code == STALE_CODE]
+
+
+def _read_heatpump(sensor_values: DhwSensorValues) -> None:
+    sensor_values.dhw_heatpump = sensor.Heatpump(
+        on=Stamped(value=False, timestamp=STARTED)
+    )
+
+
+@pytest.mark.parametrize(
+    ("age", "messages"),
+    [(30, []), (31, ["Heatpump last read 31 s ago"])],
+)
+def test_heatpump_reading_older_than_30_s_raises_warning(
+    alarms: DhwAlarms,
+    clock: _Clock,
+    sensor_values: DhwSensorValues,
+    parameters: DhwParameters,
+    age: int,
+    messages: list[str],
+):
+    _read_heatpump(sensor_values)
+    clock.now = STARTED + timedelta(seconds=age)
+
+    assert _stale_alarms(alarms, sensor_values, parameters) == messages
+
+
+@pytest.mark.parametrize(
+    ("running", "messages"),
+    [(30, []), (31, ["Heatpump not read since DHW started 31 s ago"])],
+)
+def test_heatpump_not_read_raises_warning_once_dhw_ran_30_s(
+    alarms: DhwAlarms,
+    clock: _Clock,
+    sensor_values: DhwSensorValues,
+    parameters: DhwParameters,
+    running: int,
+    messages: list[str],
+):
+    sensor_values.dhw_heatpump = None
+    # DHW gets its first Sensor values well after its alarms were built
+    clock.now = STARTED + timedelta(seconds=100)
+    assert _stale_alarms(alarms, sensor_values, parameters) == []
+
+    clock.now += timedelta(seconds=running)
+
+    assert _stale_alarms(alarms, sensor_values, parameters) == messages
+
+
+@pytest.mark.parametrize("read", [True, False])
+def test_heatpump_reading_stale_raises_no_warning_with_heatpump_boosting_disabled(
+    alarms: DhwAlarms,
+    clock: _Clock,
+    sensor_values: DhwSensorValues,
+    parameters: DhwParameters,
+    read: bool,
+):
+    if read:
+        _read_heatpump(sensor_values)
+    else:
+        sensor_values.dhw_heatpump = None
+    disabled = parameters.model_copy(update={"heatpump_boosting_enabled": False})
+    _stale_alarms(alarms, sensor_values, disabled)
+    clock.now = STARTED + timedelta(minutes=5)
+
+    assert _stale_alarms(alarms, sensor_values, disabled) == []

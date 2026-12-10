@@ -12,9 +12,9 @@ from .constants import (
 
 
 class VentilationInterface(ModbusRoomInterface):
-    """Interface to the ventilation system via Modbus"""
+    """Interface to the ventilation system via Modbus."""
 
-    def __init__(self, client: ModbusClient):
+    def __init__(self, client: ModbusClient) -> None:
         super().__init__(client, ROOM_INDICES)
 
     def read_room_co2(self, room: str) -> float:
@@ -27,7 +27,7 @@ class VentilationInterface(ModbusRoomInterface):
         return self._write(room, CO2_SETPOINT_START_ADDRESS, value)
 
     @staticmethod
-    def init_from_settings(settings: Settings):
+    def init_from_settings(settings: Settings) -> VentilationInterface:
         client = ModbusClient(
             host=settings.ventilation_host, port=settings.ventilation_port
         )
@@ -35,20 +35,20 @@ class VentilationInterface(ModbusRoomInterface):
 
 
 class Ventilation:
-    """Interface to the ventilation control"""
+    """Interface to the ventilation control."""
 
-    def __init__(self, control: ControlSend):
+    def __init__(self, control: ControlSend) -> None:
         self._control = control
         self._rooms = ROOM_INDICES.keys()
 
-    async def write_room_co2_setpoint(self, room: str, co2: float):
+    async def write_room_co2_setpoint(self, room: str, co2: float) -> None:
         self.validate_room_id(room)
         await self._control.send_room_co2_setpoint(room, co2)
 
-    def validate_room_id(self, id: str):
-        if id not in self._rooms:
-            raise ValueError(f"Invalid room ID {id}")
+    def validate_room_id(self, room_id: str) -> None:
+        if room_id not in self._rooms:
+            raise ValueError(f"Invalid room ID {room_id}")
 
-    def validate_room_ids(self, ids: list[str]):
+    def validate_room_ids(self, ids: list[str]) -> None:
         if invalid := set(ids) - set(self._rooms):
             raise ValueError(f"Invalid room IDs {invalid}")

@@ -50,12 +50,12 @@ const { t } = useI18n();
             {{ t("units.temp") }}<small>{{ t(`temperatureLabels.${temperatureLabel}`) }}</small>
           </span>
           <template v-else>
-            <RiTempColdLine class="text-heating-medium size-3.5" />
+            <RiTempColdLine class="size-3.5 text-heating-medium" />
             {{ t("units.temperature") }}
           </template>
         </slot>
       </span>
-      <span class="text-foreground font-medium">
+      <span class="font-medium text-foreground">
         <FieldRenderer.Temperature />
         <span v-if="setpoint != undefined">/</span>
         <FieldRenderer.Temperature

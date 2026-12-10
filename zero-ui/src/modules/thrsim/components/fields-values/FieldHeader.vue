@@ -5,7 +5,7 @@ const field = inject<string>("field")!;
 
 <template>
   <header
-    class="border-border-subtle text-muted-foreground col-span-full border-b border-dashed pb-3 text-2xl font-semibold capitalize"
+    class="col-span-full border-b border-dashed border-border-subtle pb-3 text-2xl font-semibold text-muted-foreground capitalize"
   >
     {{ field }}
   </header>

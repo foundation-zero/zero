@@ -1,2 +1,2 @@
-def hyphenize(text: str):
+def hyphenize(text: str) -> str:
     return text.replace("_", "-")

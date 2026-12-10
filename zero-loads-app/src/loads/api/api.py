@@ -46,7 +46,7 @@ class Query:
         variables: list[strawberry.ID] | None = None,
     ) -> list[Variable]:
         if variables is None:
-            variables = [strawberry.ID(var_id) for var_id in VARIABLES.keys()]
+            variables = [strawberry.ID(var_id) for var_id in VARIABLES]
         return [Variable(id=var_id) for var_id in variables]
 
     @strawberry.field
@@ -83,7 +83,7 @@ class Query:
         ] = None,
     ) -> list[AlarmType]:
         if alarms is None:
-            alarms = [strawberry.ID(alarm_id) for alarm_id in ALARMS.keys()]
+            alarms = [strawberry.ID(alarm_id) for alarm_id in ALARMS]
         valid_alarms = model_get_alarms([str(alarm_id) for alarm_id in alarms])
         if active is not None:
             return [alarm for alarm in valid_alarms if alarm.active(info) == active]  # pyrefly: ignore[bad-argument-type]

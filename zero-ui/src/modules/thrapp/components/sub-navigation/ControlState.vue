@@ -42,7 +42,7 @@ const returnFocus = (event: Event) => {
 <template>
   <AdvisoryModeTooltip
     v-if="state === 'advisoryDisabled'"
-    class="text-muted-foreground text-base leading-4 font-medium"
+    class="text-base leading-4 font-medium text-muted-foreground"
   />
 
   <Popover
@@ -62,13 +62,13 @@ const returnFocus = (event: Event) => {
         ref="toggleSwitch"
         :model-value="state === 'automatic' || isUnlocking"
         :disabled="isProcessing"
-        class="focus-visible:ring-brand data-[state=checked]:bg-brand-dull data-[state=unchecked]:border-warning data-[state=unchecked]:bg-neutral-grey-1000 relative h-6 w-12 cursor-pointer focus-visible:ring-2"
+        class="relative h-6 w-12 cursor-pointer focus-visible:ring-2 focus-visible:ring-brand data-[state=checked]:bg-brand-dull data-[state=unchecked]:border-warning data-[state=unchecked]:bg-neutral-grey-1000"
         thumb-class="size-6 data-[state=checked]:bg-border data-[state=unchecked]:bg-warning data-[state=checked]:translate-x-[23px] data-[state=unchecked]:-translate-x-px"
         @update:model-value="toggle"
       >
         <RiLockLine
           v-if="state === 'automatic'"
-          class="text-brand absolute left-2 size-4"
+          class="absolute left-2 size-4 text-brand"
         />
       </Switch>
     </PopoverAnchor>
@@ -76,7 +76,7 @@ const returnFocus = (event: Event) => {
     <PopoverContent
       align="end"
       :side-offset="12"
-      class="bg-background text-foreground w-auto rounded-2xl border-0 px-6 py-10 shadow-[0_0_4px_rgba(0,0,0,0.25)]"
+      class="w-auto rounded-2xl border-0 bg-background px-6 py-10 text-foreground shadow-[0_0_4px_rgba(0,0,0,0.25)]"
       @close-auto-focus="returnFocus"
     >
       <ManualModeToggleDialog

@@ -1,7 +1,5 @@
 <script setup lang="ts">
 import { computed } from "vue";
-import { MimicComponentBaseProps, MimicComponentState } from "..";
-import MimicComponent from "../MimicComponent.vue";
 import {
   MANUAL_PUMP_COLORS,
   PUMP_BASE_ORIENTATION,
@@ -13,7 +11,9 @@ import {
   PUMP_WIDTH,
   PumpProps,
   PumpState,
-} from "./index";
+} from ".";
+import { MimicComponentBaseProps, MimicComponentState } from "..";
+import MimicComponent from "../MimicComponent.vue";
 
 const props = withDefaults(defineProps<PumpProps & MimicComponentBaseProps>(), {
   state: MimicComponentState.Normal,

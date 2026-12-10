@@ -11,13 +11,14 @@ import logging
 from collections.abc import Generator
 from contextlib import contextmanager
 from contextvars import ContextVar
+from typing import override
 
 _broker_name: ContextVar[str | None] = ContextVar("broker_name", default=None)
 
 
 @contextmanager
 def log_prefix(broker_name: str) -> Generator[None]:
-    """zmqtt lines logged in this block, or by tasks started in it, start with the name."""
+    """Start the zmqtt lines logged in this block, or by tasks started in it, with the name."""
     token = _broker_name.set(broker_name)
     try:
         yield
@@ -26,6 +27,7 @@ def log_prefix(broker_name: str) -> Generator[None]:
 
 
 class _ZmqttFilter(logging.Filter):
+    @override
     def filter(self, record: logging.LogRecord) -> bool:
         message = record.getMessage()
         if record.exc_info and record.levelno < logging.ERROR:

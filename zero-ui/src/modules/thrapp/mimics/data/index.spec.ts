@@ -20,7 +20,7 @@ describe("findTooltipContext", () => {
     );
 
     expect(contexts.map(({ type, registerField }) => [type, registerField])).toEqual([
-      ["PowerConverter", "dc:ugrid-1"],
+      ["PowerConverter", "dc:ugrid-2"],
     ]);
   });
 

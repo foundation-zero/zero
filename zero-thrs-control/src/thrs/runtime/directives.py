@@ -13,7 +13,7 @@ class DirectiveHandling:
         channels: DirectivesChannels,
         mode: Mode,
         time_fn: Callable[[], datetime],
-    ):
+    ) -> None:
         self._channels = channels
         self._mode = mode
         self._time_fn = time_fn
@@ -25,10 +25,12 @@ class DirectiveHandling:
             )
         )
 
-    async def clear_previous(self):
+    async def clear_previous(self) -> None:
         await self._channels.send_simulation_status(None)
 
-    async def send_status(self, loop: ControllableLoop, status: SimulationStatus):
+    async def send_status(
+        self, loop: ControllableLoop, status: SimulationStatus
+    ) -> None:
         msg = SimulationStatusMessage(
             mode=self._mode.name,
             status=status,

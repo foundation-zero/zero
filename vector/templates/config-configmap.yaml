@@ -7,5 +7,5 @@ metadata:
   namespace: {{ $.Release.Namespace }}
 data:
   config.yaml: |-
-{{ $.Files.Get (printf "config-%s.yaml" $instance) | indent 4 }}
+{{ include "vector-config.config" (dict "root" $ "instance" $instance) | indent 4 }}
 {{- end }}

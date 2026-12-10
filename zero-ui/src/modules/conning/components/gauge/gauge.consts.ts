@@ -1,19 +1,22 @@
 import { getField } from "@/modules/thrapp/mimics/providers";
 import { SensorComponentType } from "@/modules/thrapp/types/thrs";
 import { demoNumber, withDemo } from "../../lib/demo.utils";
+import { atpxValue, withLive } from "../../lib/live.utils";
 import type { GaugeFade } from "./gauge.types";
 
 /**
- * The rudder angle and the heel in demo mode; live, they come from the A+T processor (see
- * `useAtpxGauges`). Both are in degrees: a negative rudder angle is to port; a negative heel is
- * starboard side down, as in the design.
+ * The rudder angle and the heel, live from the A+T processor. Both are in degrees: a negative
+ * rudder angle is to port; a negative heel is starboard side down, as in the design.
  */
 const gaugePlaceholder = () =>
   getField(SensorComponentType.Temperature, "thrusters", "placeholder");
 
 export const GAUGE_SOURCES = {
-  rudderAngle: withDemo(gaugePlaceholder(), demoNumber(-35, 35)),
-  heel: withDemo(gaugePlaceholder(), demoNumber(-25, 25)),
+  rudderAngle: withLive(
+    withDemo(gaugePlaceholder(), demoNumber(-35, 35)),
+    atpxValue("rudderAngleDeg"),
+  ),
+  heel: withLive(withDemo(gaugePlaceholder(), demoNumber(-25, 25)), atpxValue("heelAngleDeg")),
 };
 
 /** Both gauges have their zero straight down: compass angle 180°. */

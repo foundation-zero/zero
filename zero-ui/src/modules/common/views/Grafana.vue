@@ -14,7 +14,7 @@ const grafanaUrl = computed(() => toGrafanaUrl(route.params.dashboard as string 
 <template>
   <TopNav />
 
-  <main class="bg-background h-svh pt-20 md:pt-24">
+  <main class="h-svh bg-background pt-20 md:pt-24">
     <iframe
       v-if="grafanaUrl"
       :src="grafanaUrl"
@@ -28,11 +28,11 @@ const grafanaUrl = computed(() => toGrafanaUrl(route.params.dashboard as string 
       v-else
       class="flex h-full items-center justify-center px-6"
     >
-      <div class="bg-card border-border max-w-xl rounded-xl border p-8 text-center">
-        <h1 class="text-foreground text-xl font-semibold">
+      <div class="max-w-xl rounded-xl border border-border bg-card p-8 text-center">
+        <h1 class="text-xl font-semibold text-foreground">
           {{ t("views.grafana.notConfigured") }}
         </h1>
-        <p class="text-muted-foreground mt-3">
+        <p class="mt-3 text-muted-foreground">
           {{ t("views.grafana.configureEnv") }}
         </p>
         <RouterLink

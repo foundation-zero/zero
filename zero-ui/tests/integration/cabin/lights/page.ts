@@ -33,7 +33,7 @@ export default class LightsPage {
           ...room,
           lightingGroups: lights.map((light, index) => ({
             ...light,
-            level: lightLevels[index] !== undefined ? lightLevels[index] : light.value,
+            level: lightLevels[index] !== undefined ? lightLevels[index] : light.level,
             time: Date.now(),
           })),
         },

@@ -37,7 +37,7 @@ transforms:
     type: remap
     inputs: ["atpx_republished"]
     source: |
-      .republished_to = %mqtt_topic
+      .republished_to = "atpx/processed/" + string!(%mqtt_subtopic)
   # .timestamp is set to now() in atpx_1_parse.vrl, so it's non-deterministic;
   # strip it here so the test can do an exact diff against expected output.
   strip_timestamp:

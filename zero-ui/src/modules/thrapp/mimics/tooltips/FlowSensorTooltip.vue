@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import { SensorComponentType } from "@/modules/thrapp/types/thrs";
+import { computed } from "vue";
 import { useTranslations } from ".";
 import {
   MimicTooltip,
@@ -10,8 +12,6 @@ import {
   TooltipListHeader,
   TooltipListItemAction,
 } from "../../components/tooltip-list";
-import { SensorComponentType } from "@/modules/thrapp/types/thrs";
-import { computed } from "vue";
 import { MimicComponentType } from "../../types";
 import { SensorGraph } from "../components/sensor-graph";
 import { YardTag } from "../components/yard-tag";

@@ -1,6 +1,6 @@
 <script setup lang="ts">
-import { VALVE_OPEN_THRESHOLD } from "@/modules/thrapp/utils/consts";
 import { SensorComponentType } from "@/modules/thrapp/types/thrs";
+import { VALVE_OPEN_THRESHOLD } from "@/modules/thrapp/utils/consts";
 import { computed } from "vue";
 import { getMimicDataProvider, ModuleField } from "../../../providers";
 

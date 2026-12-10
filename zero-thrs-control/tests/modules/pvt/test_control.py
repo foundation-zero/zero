@@ -1,7 +1,6 @@
 from datetime import timedelta
 
 import pytest
-from pytest import approx
 
 from tests.modules.pvt.conftest import PvtRunner
 from thrs.control.modules.pvt.control import PvtControl
@@ -10,8 +9,13 @@ from thrs.control.modules.pvt.group import (
     RECOVERY_MIX_UPPER_BOUND,
     PvtGroupControlMode,
 )
-from thrs.control.modules.pvt.io import IDLE_MIX_POSITION, PvtSimulationInputs
-from thrs.control.modules.pvt.state import PvtControlMode
+from thrs.control.modules.pvt.io import (
+    IDLE_MIX_POSITION,
+    PvtControlValues,
+    PvtSensorValues,
+    PvtSimulationInputs,
+)
+from thrs.control.modules.pvt.state import PvtControllerState, PvtControlMode
 from thrs.input_output.base import Stamped
 from thrs.input_output.definitions.simulation import Boundary, HeatSource
 
@@ -50,9 +54,15 @@ def test_idle(runner: PvtRunner, simulation_inputs: PvtSimulationInputs):
         assert not control_values.pvt_pump_main_aft.on.value
         assert not control_values.pvt_pump_main_fwd.on.value
         assert not control_values.pvt_pump_owners.on.value
-        assert sensor_values.pvt_flow_main_aft_recovery.flow.value == approx(0, abs=0.1)
-        assert sensor_values.pvt_flow_main_fwd_recovery.flow.value == approx(0, abs=0.1)
-        assert sensor_values.pvt_flow_owners_recovery.flow.value == approx(0, abs=0.1)
+        assert sensor_values.pvt_flow_main_aft_recovery.flow.value == pytest.approx(
+            0, abs=0.1
+        )
+        assert sensor_values.pvt_flow_main_fwd_recovery.flow.value == pytest.approx(
+            0, abs=0.1
+        )
+        assert sensor_values.pvt_flow_owners_recovery.flow.value == pytest.approx(
+            0, abs=0.1
+        )
 
     assert _group_mode_transitions(runner) == [["idle"]] * 3
 
@@ -80,12 +90,17 @@ def test_groups_follow_their_own_strings(
     aft_strings = sensor_values.pvt_max_temperature_main_aft_strings.temperature.value
     fwd_strings = sensor_values.pvt_max_temperature_main_fwd_strings.temperature.value
     assert control.mode.aft.mode == "idle"
-    assert aft_strings is not None and fwd_strings is not None
+    assert aft_strings is not None
+    assert fwd_strings is not None
     assert aft_strings < fwd_strings
 
 
 def test_warmup_until_mix_opens(runner: PvtRunner, control: PvtControl):
-    def check_warmup(_, control_values, controller_state):
+    def check_warmup(
+        _: PvtSensorValues,
+        control_values: PvtControlValues,
+        controller_state: PvtControllerState,
+    ):
         if control.mode.aft.mode == "warmup":
             assert control_values.pvt_pump_main_aft.on.value
             assert (
@@ -113,9 +128,9 @@ def test_warmup_until_mix_opens(runner: PvtRunner, control: PvtControl):
 def test_recovery(runner: PvtRunner, control: PvtControl):
     recovery_temperature = control.parameters.recovery_temperature
 
-    def returns_at_recovery_temperature(sensor_values, *_) -> bool:
+    def returns_at_recovery_temperature(sensor_values: PvtSensorValues, *_) -> bool:
         return all(
-            temperature == approx(recovery_temperature, abs=1)
+            temperature == pytest.approx(recovery_temperature, abs=1)
             for temperature in (
                 sensor_values.pvt_temperature_main_aft_return.temperature.value,
                 sensor_values.pvt_temperature_main_fwd_return.temperature.value,
@@ -140,9 +155,9 @@ def test_recovery(runner: PvtRunner, control: PvtControl):
         sensor_values.pvt_flow_main_fwd_recovery.flow.value
         + sensor_values.pvt_flow_main_aft_recovery.flow.value
         + sensor_values.pvt_flow_owners_recovery.flow.value
-        == approx(simulation_outputs.pvt_pcm_return.flow.value, abs=1e-5)
+        == pytest.approx(simulation_outputs.pvt_pcm_return.flow.value, abs=1e-5)
     )
-    assert simulation_outputs.pvt_pcm_supply.flow.value == approx(
+    assert simulation_outputs.pvt_pcm_supply.flow.value == pytest.approx(
         simulation_outputs.pvt_pcm_return.flow.value, abs=1e-5
     )
 
@@ -232,8 +247,8 @@ def test_heat_dump(
         )
     )
 
-    def supply_at_maximum(sensor_values, *_) -> bool:
-        return sensor_values.pvt_temperature_supply.temperature.value == approx(
+    def supply_at_maximum(sensor_values: PvtSensorValues, *_) -> bool:
+        return sensor_values.pvt_temperature_supply.temperature.value == pytest.approx(
             maximum_supply_temperature, abs=3
         )
 

@@ -3,7 +3,6 @@ from datetime import timedelta
 import pytest
 from fmpy.fmi1 import FMICallException
 from pydantic import ValidationError
-from pytest import approx, fixture
 
 from tests.helpers.simulation_inputs import simulator_input_field_setters
 from tests.modules.consumers.conftest import ConsumersRunner, ConsumersSimulation
@@ -14,7 +13,7 @@ from thrs.input_output.definitions.simulation import Boundary
 from thrs.input_output.definitions.units import WATER_HEAT_TRANSFER_CONVERSION
 
 
-@fixture(
+@pytest.fixture(
     params=list(
         simulator_input_field_setters(
             ConsumersSimulationInputs,
@@ -25,7 +24,9 @@ from thrs.input_output.definitions.units import WATER_HEAT_TRANSFER_CONVERSION
         )
     )
 )
-def incorrect_simulation_inputs(simulation_inputs, request):
+def incorrect_simulation_inputs(
+    simulation_inputs: ConsumersSimulationInputs, request: pytest.FixtureRequest
+) -> ConsumersSimulationInputs:
     request.param(simulation_inputs, -9e7)
     return simulation_inputs
 
@@ -67,4 +68,4 @@ def test_dhw_exchanger_balances_heat(
     exchanger_heat = sensor_values.consumers_dhw_exchanger.heat.value
 
     assert exchanger_heat is not None
-    assert heat_to_dhw == approx(-exchanger_heat, rel=0.1)
+    assert heat_to_dhw == pytest.approx(-exchanger_heat, rel=0.1)

@@ -16,7 +16,7 @@ const isMultiLineEditor = injectMultiLineEditor();
   <span
     :class="
       cn(
-        'text-muted-foreground flex items-center text-sm',
+        'flex items-center text-sm text-muted-foreground',
         { 'text-disabled-foreground': form?.isPending.value, 'w-full': isMultiLineEditor },
         props.class,
       )

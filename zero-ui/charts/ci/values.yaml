@@ -1,0 +1,6 @@
+# Placeholders for the required values that edge-flux supplies, so CI can lint and render this chart.
+ui:
+  config:
+    VITE_GRAPHQL_URL: https://graphql.example.invalid/v1/graphql
+    VITE_GRAPHQL_WS_URL: wss://graphql.example.invalid/v1/graphql
+    VITE_LOADS_API_SERVER_URL: https://loads.example.invalid

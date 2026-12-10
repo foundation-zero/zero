@@ -98,11 +98,8 @@ def test_rejects_poll_interval_outside_range(seconds: str):
 
 
 def test_requires_topic():
-    with pytest.raises(ValidationError):
-        with patch.object(RunCmd, "cli_cmd"):
-            CliApp.run(
-                ZeroAlertForwarder, ["run", *REQUIRED[:-2]], cli_exit_on_error=False
-            )
+    with pytest.raises(ValidationError), patch.object(RunCmd, "cli_cmd"):
+        CliApp.run(ZeroAlertForwarder, ["run", *REQUIRED[:-2]], cli_exit_on_error=False)
 
 
 def test_alarm_list_defaults():
@@ -141,9 +138,8 @@ def test_rejects_alarm_list_interval_outside_range(seconds: str):
 
 
 def test_requires_a_subcommand():
-    with patch.object(RunCmd, "cli_cmd") as cli_cmd:
-        with pytest.raises(SettingsError):
-            CliApp.run(ZeroAlertForwarder, [], cli_exit_on_error=False)
+    with patch.object(RunCmd, "cli_cmd") as cli_cmd, pytest.raises(SettingsError):
+        CliApp.run(ZeroAlertForwarder, [], cli_exit_on_error=False)
 
     cli_cmd.assert_not_called()
 

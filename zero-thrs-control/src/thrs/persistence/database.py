@@ -17,12 +17,12 @@ class PostgresDatabase:
     engine: AsyncEngine
     session_factory: async_sessionmaker[AsyncSession]
 
-    def __init__(self, settings: Config):
+    def __init__(self, settings: Config) -> None:
         engine_echo = logging.getLogger().getEffectiveLevel() <= logging.DEBUG
         self._settings = settings
         self.init_engine(engine_echo=engine_echo)
 
-    def init_engine(self, engine_echo: bool = False):
+    def init_engine(self, engine_echo: bool = False) -> None:
         logger.debug("Initializing database engine...")
 
         self.engine = create_async_engine(
@@ -40,5 +40,5 @@ class PostgresDatabase:
             self.engine.url.render_as_string(hide_password=True),
         )
 
-    async def close(self):
+    async def close(self) -> None:
         await self.engine.dispose()

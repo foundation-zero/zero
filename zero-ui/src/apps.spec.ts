@@ -26,10 +26,10 @@ describe("INCLUDED_APPS", () => {
   });
 
   test("falls back to the default apps when none are configured", async () => {
-    expect(await loadIncludedApps()).toEqual(["loads", "thrs", "domestic"]);
+    expect(await loadIncludedApps()).toEqual(["loads", "fiberOptics", "thrs", "domestic"]);
   });
 
   test("falls back to the default apps when none of the configured apps are valid", async () => {
-    expect(await loadIncludedApps("foo,bar")).toEqual(["loads", "thrs", "domestic"]);
+    expect(await loadIncludedApps("foo,bar")).toEqual(["loads", "fiberOptics", "thrs", "domestic"]);
   });
 });

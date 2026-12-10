@@ -1,4 +1,5 @@
 import asyncio
+import contextlib
 import json
 import logging
 import re
@@ -21,6 +22,9 @@ from zero_modbus_bridge.io import ModbusTopic
 from zero_modbus_bridge.settings import MqttSettings
 from zero_modbus_bridge.stub import Stub
 
+# textual comes with zero-modbus-bridge's optional `tui` extra
+lazy from zero_modbus_bridge.tui import run_tui
+
 from zero_power_tags.io import (
     BridgeSpec,
     build_asyncapi,
@@ -40,6 +44,9 @@ dynamic_settings_config = SettingsConfigDict(
     env_prefix="",
     extra="allow",
 )
+
+
+_MAX_PORT = 65535
 
 
 def _panel_field_key(panel: str, field: Literal["host", "port"]) -> str:
@@ -69,10 +76,10 @@ class BridgeEndpoint(BaseModel):
 def _parse_port(panel: str, port_raw: str) -> int:
     """Parse and range-check a configured port; raises on anything outside 1..65535."""
     port = int(port_raw)
-    if not 1 <= port <= 65535:
+    if not 1 <= port <= _MAX_PORT:
         raise ValueError(
             f"Invalid port {port} for panel {panel} ({_panel_field_key(panel, 'port')}): "
-            "must be between 1 and 65535"
+            f"must be between 1 and {_MAX_PORT}"
         )
     return port
 
@@ -143,7 +150,7 @@ def stub_ports(
 
 def local_topic_groups(
     settings: PowerTagsSettings, specs: list[BridgeSpec], base_port: int
-) -> list[tuple[list[ModbusTopic], int]]:
+) -> list[tuple[list[ModbusTopic[BaseModel]], int]]:
     """One `(topics, port)` group per panel, ready for the local stub servers."""
     ports = stub_ports(settings, specs, base_port)
     return [(spec.topics, ports[spec.panel]) for spec in specs]
@@ -232,10 +239,6 @@ class TuiCmd(BaseSettings):
     default_register_value: float = 0.0
 
     def cli_cmd(self) -> None:
-        from zero_modbus_bridge.tui import (
-            run_tui,
-        )  # heavy TUI-only dep, import on demand
-
         specs = read_modbus_bridge_specs()
         run_tui(
             local_topic_groups(PowerTagsSettings(), specs, self.modbus_port),
@@ -275,7 +278,5 @@ class ZeroPowerTags(BaseSettings, cli_kebab_case=True):
     generate_asyncapi: CliSubCommand[AsyncApiCmd]
 
     def cli_cmd(self) -> None:
-        try:
+        with contextlib.suppress(KeyboardInterrupt):
             CliApp.run_subcommand(self)
-        except KeyboardInterrupt:
-            pass

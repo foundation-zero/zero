@@ -37,7 +37,7 @@ const form = injectValueForm();
           <NumberFieldDecrement class="text-brand" />
           <NumberFieldInput
             :autofocus="form?.hasFocus"
-            class="bg-muted h-9 rounded-xs"
+            class="h-9 rounded-xs bg-muted"
           />
           <NumberFieldIncrement class="text-brand" />
           <NumberFieldPrefix v-if="form?.isPending.value">

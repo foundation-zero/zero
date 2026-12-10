@@ -23,13 +23,12 @@ const exchangeCircuits = getTooltipContexts(MimicComponentType.ExchangeCircuit, 
     force-height
     height="193"
     v-bind="circuits['pcm:pvt']"
-    inverted
   >
     <template #fromIcon>
-      <RiArrowUpLine class="text-muted-foreground size-3" />
+      <RiArrowUpLine class="size-3 text-muted-foreground" />
     </template>
     <template #toIcon>
-      <RiArrowLeftLine class="text-muted-foreground size-3" />
+      <RiArrowLeftLine class="size-3 text-muted-foreground" />
     </template>
   </ConnectingCircuitInstance>
   <ConnectingCircuitInstance
@@ -38,13 +37,12 @@ const exchangeCircuits = getTooltipContexts(MimicComponentType.ExchangeCircuit, 
     force-height
     height="193"
     v-bind="circuits['pcm:thrusters']"
-    inverted
   >
     <template #fromIcon>
-      <RiArrowUpLine class="text-muted-foreground size-3" />
+      <RiArrowUpLine class="size-3 text-muted-foreground" />
     </template>
     <template #toIcon>
-      <RiArrowUpLine class="text-muted-foreground size-3" />
+      <RiArrowUpLine class="size-3 text-muted-foreground" />
     </template>
   </ConnectingCircuitInstance>
   <ConnectingCircuitInstance
@@ -53,13 +51,12 @@ const exchangeCircuits = getTooltipContexts(MimicComponentType.ExchangeCircuit, 
     force-height
     height="168"
     v-bind="circuits['pcm:freshwater']"
-    inverted
   >
     <template #fromIcon>
-      <RiArrowRightLine class="text-muted-foreground size-3" />
+      <RiArrowRightLine class="size-3 text-muted-foreground" />
     </template>
     <template #toIcon>
-      <RiArrowLeftLine class="text-muted-foreground size-3" />
+      <RiArrowLeftLine class="size-3 text-muted-foreground" />
     </template>
   </ConnectingCircuitInstance>
   <ExchangeCircuitInstance

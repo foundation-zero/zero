@@ -68,7 +68,7 @@ const selected = computed(() => {
       <List
         orientation="horizontal"
         :size="group.controls.length"
-        class="hover:border-brand/60 hover:border"
+        class="hover:border hover:border-brand/60"
         @click="setGroup(group)"
       >
         <ListItem

@@ -10,7 +10,7 @@ const { t } = useI18n();
 <template>
   <p
     v-if="loadCase"
-    class="text-muted-foreground text-xs leading-none font-medium whitespace-nowrap"
+    class="text-xs leading-none font-medium whitespace-nowrap text-muted-foreground"
   >
     {{
       t("loads.components.selectedLoadCase", {

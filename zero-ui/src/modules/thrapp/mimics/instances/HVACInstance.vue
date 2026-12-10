@@ -37,7 +37,7 @@ const forwardedProps = reactiveOmit(props, ["registerField", "type"]);
     >
       <YardTag>{{ tooltip?.yardTag }}</YardTag>
       <AssetBoxTitle class="gap-1 py-1">
-        <RiSnowflakeLine class="text-brand inline h-4 w-4" />
+        <RiSnowflakeLine class="inline h-4 w-4 text-brand" />
         {{ tooltip?.title }}
       </AssetBoxTitle>
       <ValueList dense>

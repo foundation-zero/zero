@@ -1,15 +1,24 @@
+import asyncio
 import re
-from unittest.mock import patch
+from collections.abc import AsyncIterator, Awaitable, Callable
+from unittest.mock import AsyncMock, MagicMock, patch
 
 import pytest
+from aiomqtt import Topic
+from faststream.asgi import HttpHandler
+from faststream.mqtt import MQTTBroker
 from pydantic_settings import CliApp
+from zero_modbus_bridge.bridge import ModbusBridge
+from zero_modbus_bridge.settings import ModbusSettings
 
 from zero_hull_temperature import cli
+from zero_hull_temperature.bridge_relay import buffer_size_for
 from zero_hull_temperature.cli import (
     ReadWithMqttCmd,
     RunCmd,
     StubCmd,
     ZeroHullTemperature,
+    build_asyncapi,
 )
 
 
@@ -50,20 +59,16 @@ def test_read_mqtt_skip():
 
 
 def test_asyncapi_payload_declares_timestamp():
-    from zero_hull_temperature.cli import build_asyncapi
-
     schemas = build_asyncapi()["components"]["schemas"]
     assert "TimeStamp" in schemas["HullTemperature"]["properties"]
 
 
 def test_buffer_size_covers_five_minutes():
-    from zero_hull_temperature.bridge_relay import buffer_size_for
-
     assert buffer_size_for(probe_interval=10, topic_count=1) == 30
 
 
 @pytest.fixture
-def required_env(monkeypatch: pytest.MonkeyPatch):
+def required_env(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setenv("MODBUS_HOST", "localhost")
     monkeypatch.setenv("MODBUS_PORT", "502")
     monkeypatch.setenv("MQTT_HOST", "localhost")
@@ -71,51 +76,62 @@ def required_env(monkeypatch: pytest.MonkeyPatch):
     monkeypatch.delenv("MQTT_CLIENT_ID", raising=False)
 
 
-def test_read_with_mqtt_default_client_id(required_env):
+@pytest.mark.usefixtures("required_env")
+def test_read_with_mqtt_default_client_id():
     cmd = ReadWithMqttCmd(_env_file=None)
     assert re.fullmatch(r"hull-temperature-[0-9a-f]{8}", cmd.mqtt_client_id)
 
 
-def test_read_with_mqtt_client_id_from_env(required_env, monkeypatch):
+@pytest.mark.usefixtures("required_env")
+def test_read_with_mqtt_client_id_from_env(monkeypatch: pytest.MonkeyPatch):
     monkeypatch.setenv("MQTT_CLIENT_ID", "custom-id")
     cmd = ReadWithMqttCmd(_env_file=None)
     assert cmd.mqtt_client_id == "custom-id"
 
 
-def test_run_default_client_id(required_env):
+@pytest.mark.usefixtures("required_env")
+def test_run_default_client_id():
     cmd = RunCmd(_env_file=None)
     assert re.fullmatch(r"hull-temperature-[0-9a-f]{8}", cmd.mqtt_client_id)
 
 
-def test_run_client_id_from_env(required_env, monkeypatch):
+@pytest.mark.usefixtures("required_env")
+def test_run_client_id_from_env(monkeypatch: pytest.MonkeyPatch):
     monkeypatch.setenv("MQTT_CLIENT_ID", "custom-id")
     cmd = RunCmd(_env_file=None)
     assert cmd.mqtt_client_id == "custom-id"
 
 
-def test_stub_default_client_id(required_env):
+@pytest.mark.usefixtures("required_env")
+def test_stub_default_client_id():
     cmd = StubCmd(_env_file=None)
     assert re.fullmatch(r"hull-temperature-stub-[0-9a-f]{8}", cmd.mqtt_client_id)
 
 
-def test_stub_client_id_from_env(required_env, monkeypatch):
+@pytest.mark.usefixtures("required_env")
+def test_stub_client_id_from_env(monkeypatch: pytest.MonkeyPatch):
     monkeypatch.setenv("MQTT_CLIENT_ID", "custom-id")
     cmd = StubCmd(_env_file=None)
     assert cmd.mqtt_client_id == "custom-id"
 
 
-async def test_run_requires_the_gateway_for_health(required_env, monkeypatch):
+@pytest.mark.usefixtures("required_env")
+async def test_run_requires_the_gateway_for_health(monkeypatch: pytest.MonkeyPatch):
     runs = []
 
-    async def fake_run_with_health(broker, after_startup, health):
+    async def fake_run_with_health(
+        _broker: MQTTBroker,
+        after_startup: Callable[[], Awaitable[None]],
+        _health: HttpHandler,
+    ) -> None:
         runs.append(after_startup)
 
     health_bridges = []
-    monkeypatch.setattr(
-        cli,
-        "make_health_asgi",
-        lambda broker, bridge: health_bridges.append(bridge),
-    )
+
+    def fake_make_health_asgi(_broker: MQTTBroker, bridge: ModbusBridge) -> None:
+        health_bridges.append(bridge)
+
+    monkeypatch.setattr(cli, "make_health_asgi", fake_make_health_asgi)
 
     monkeypatch.setattr(cli, "run_with_health", fake_run_with_health)
 
@@ -124,3 +140,49 @@ async def test_run_requires_the_gateway_for_health(required_env, monkeypatch):
     [after_startup] = runs
     [bridge] = health_bridges
     assert after_startup == bridge.run
+
+
+def _mqtt_client(messages: AsyncIterator[MagicMock]) -> AsyncMock:
+    client = AsyncMock()
+    client.__aenter__.return_value = client
+    client.messages = messages
+    return client
+
+
+@pytest.mark.usefixtures("required_env")
+async def test_stub_stops_following_the_topic_after_the_given_seconds():
+    waiting = asyncio.Event()
+
+    async def wait_for_messages() -> AsyncIterator[MagicMock]:
+        waiting.set()
+        await asyncio.Event().wait()
+        yield MagicMock()
+
+    client = _mqtt_client(wait_for_messages())
+    with patch("zero_hull_temperature.stub.MqttClient", return_value=client):
+        await StubCmd(_env_file=None, seconds=1).cli_cmd()
+
+    assert waiting.is_set()
+    assert asyncio.all_tasks() == {asyncio.current_task()}
+
+
+@pytest.mark.usefixtures("required_env")
+async def test_stub_switches_the_gateway_off_on_deactivate():
+    cmd = StubCmd(_env_file=None)
+
+    async def deactivate() -> AsyncIterator[MagicMock]:
+        yield MagicMock(
+            topic=Topic(cmd.activate_topic),
+            payload=b'{"HullTemperatureMeasurementOn": {"Value": false}}',
+        )
+
+    client = _mqtt_client(deactivate())
+    modbus = MagicMock()
+    with (
+        patch("zero_hull_temperature.stub.MqttClient", return_value=client),
+        patch.object(ModbusSettings, "modbus_server", return_value=modbus),
+    ):
+        await cmd.cli_cmd()
+
+    client.subscribe.assert_awaited_once_with(cmd.activate_topic)
+    modbus.stop.assert_called_once()

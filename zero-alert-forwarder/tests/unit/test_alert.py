@@ -6,7 +6,7 @@ from .conftest import make_alert
 
 
 @pytest.mark.parametrize(
-    "priority, severity",
+    ("priority", "severity"),
     [
         ("GEA", 5),
         ("Emergency", 5),

@@ -29,7 +29,7 @@ class GreptimeConnection(BaseSettings):
     # The database to connect to for raw-table operations. `public` is where Vector ingests.
     dbname: str = "public"
 
-    def with_dbname(self, dbname: str) -> "GreptimeConnection":
+    def with_dbname(self, dbname: str) -> GreptimeConnection:
         return self.model_copy(update={"dbname": dbname})
 
 

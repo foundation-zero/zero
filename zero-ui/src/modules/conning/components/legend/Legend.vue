@@ -7,7 +7,7 @@ const props = defineProps<{ class?: HTMLAttributes["class"] }>();
 </script>
 
 <template>
-  <ul :class="cn('text-foreground flex gap-2', props.class)">
+  <ul :class="cn('flex gap-2 text-foreground', props.class)">
     <slot />
   </ul>
 </template>

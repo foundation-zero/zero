@@ -30,17 +30,19 @@ def test_shore_power_group_from_converters():
     assert shorepower.total_power.value == 67_600
 
 
-def test_propulsion_drive_ignores_temperature_while_disabled():
-    disabled = sensor.PropulsionDrive(
-        active=Stamped.stamp(False),
-        temp_power_stage=Stamped.stamp(198),
+def _drive(active: bool, temp_power_stage: float) -> sensor.PropulsionDrive:
+    return sensor.PropulsionDrive(
+        active=Stamped.stamp(active),
+        temp_power_stage=Stamped.stamp(temp_power_stage),
         power=Stamped.stamp(0),
     )
-    enabled = sensor.PropulsionDrive(
-        active=Stamped.stamp(True),
-        temp_power_stage=Stamped.stamp(52),
-        power=Stamped.stamp(120_000),
-    )
 
-    assert disabled.temp_power_stage.value is None
-    assert enabled.temp_power_stage.value == 52
+
+def test_propulsion_drive_ignores_the_no_reading_temperature():
+    assert _drive(False, 198).temp_power_stage.value is None
+    assert _drive(True, 198).temp_power_stage.value is None
+
+
+def test_propulsion_drive_keeps_its_temperature_while_disabled():
+    assert _drive(False, 31).temp_power_stage.value == 31
+    assert _drive(True, 52).temp_power_stage.value == 52

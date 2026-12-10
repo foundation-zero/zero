@@ -1,6 +1,6 @@
 <script setup lang="ts">
-import { useI18n } from "vue-i18n";
 import { MimicComponentType } from "@/modules/thrapp/types";
+import { useI18n } from "vue-i18n";
 import { BypassArea } from "../../../components/bypass-area";
 import { PYRANO_METER_WIDTH } from "../../../components/pyrano-meter";
 import { getTooltipContexts } from "../../../data";

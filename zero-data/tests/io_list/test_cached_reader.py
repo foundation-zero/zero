@@ -76,6 +76,6 @@ def test_topics_are_stored_as_pickle(tmp_path: Path, source_file: Path) -> None:
     cached.read_io_list([source_file])
     topics_path = next((tmp_path / "cache").glob("*.pkl"))
     with topics_path.open("rb") as handle:
-        stored = pickle.load(handle)
+        stored = pickle.load(handle)  # noqa: S301 - the cache the test wrote
 
     assert stored == [IOTopic("telemetry/a", [IOValue("a", "REAL")])]

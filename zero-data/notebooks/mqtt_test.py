@@ -1,7 +1,8 @@
 import argparse
 import asyncio
-from collections import Counter
-from datetime import datetime
+import contextlib
+from argparse import Namespace
+from datetime import UTC, datetime
 from pathlib import Path
 
 import aiomqtt
@@ -18,7 +19,7 @@ vmq-admin session show --client_id --node --topic --topic=robustness_test_topic
 """
 
 
-async def producer(host: str, port: int):
+async def producer(host: str, port: int) -> None:
     message_number = 0
     client = aiomqtt.Client(host, port=port, identifier="test_client_producer")
     disconnected_time = None
@@ -29,17 +30,19 @@ async def producer(host: str, port: int):
                     await client.publish(TEST_TOPIC, payload=message_number, qos=2)
                     print(f"Published #{message_number}")
                     if disconnected_time is not None:
-                        print(f"Reconnected after {datetime.now() - disconnected_time}")
+                        print(
+                            f"Reconnected after {datetime.now(UTC) - disconnected_time}"
+                        )
                         disconnected_time = None
                     message_number += 1
 
                     await asyncio.sleep(1)
         except aiomqtt.MqttError:
-            disconnected_time = datetime.now()
+            disconnected_time = datetime.now(UTC)
             await asyncio.sleep(RECONNECT_INTERVAL)
 
 
-async def consumer(host: str, port: int):
+async def consumer(host: str, port: int) -> None:
     message_number = None
     client = aiomqtt.Client(
         host, port=port, clean_session=False, identifier="test_client_consumer"
@@ -52,7 +55,9 @@ async def consumer(host: str, port: int):
             async with client:
                 async for message in client.messages:
                     if disconnected_time is not None:
-                        print(f"Reconnected after {datetime.now() - disconnected_time}")
+                        print(
+                            f"Reconnected after {datetime.now(UTC) - disconnected_time}"
+                        )
                         disconnected_time = None
                     this_number = int(message.payload)
                     if message_number is None or message_number + 1 == this_number:
@@ -60,15 +65,16 @@ async def consumer(host: str, port: int):
                         message_number = this_number
                     else:
                         print(
-                            f"-------Message missed: Expected: {message_number + 1} Got: {str(message.payload)}"
+                            f"-------Message missed: Expected: {message_number + 1} Got: {message.payload!s}"
                         )
                         message_number = this_number
         except aiomqtt.MqttError:
-            disconnected_time = datetime.now()
+            disconnected_time = datetime.now(UTC)
             await asyncio.sleep(RECONNECT_INTERVAL)
 
-async def export_topics(host: str, port: int):
-    topics = dict()
+
+async def export_topics(host: str, port: int) -> None:
+    topics = {}
     out_dir = Path("data")
     client = aiomqtt.Client(
         host, port=port, clean_session=False, identifier="test_list_topics"
@@ -86,23 +92,29 @@ async def export_topics(host: str, port: int):
                     if message.topic not in topics:
                         topics[message.topic] = 0
                         (out_dir / Path(*directory)).mkdir(parents=True, exist_ok=True)
-                        with open(out_dir / Path(*directory) / file_name, "wb") as f:
-                            if type(message.payload) is bytes:
-                                f.write(message.payload)
+                        payload = (
+                            message.payload if type(message.payload) is bytes else b""
+                        )
+                        await asyncio.to_thread(
+                            (out_dir / Path(*directory) / file_name).write_bytes,
+                            payload,
+                        )
         except aiomqtt.MqttError as e:
             print(f"Disconnected ({e})")
             await asyncio.sleep(RECONNECT_INTERVAL)
 
 
-def parse_args():
+def parse_args() -> Namespace:
     parser = argparse.ArgumentParser()
-    parser.add_argument("mode", type=str, choices=["producer", "consumer", "list_topics"])
+    parser.add_argument(
+        "mode", type=str, choices=["producer", "consumer", "list_topics"]
+    )
     parser.add_argument("--host", type=str, default="localhost")
     parser.add_argument("--port", type=int, default=1883)
     return parser.parse_args()
 
 
-async def main():
+async def main() -> None:
     args = parse_args()
     if args.mode == "producer":
         await producer(args.host, args.port)
@@ -113,7 +125,5 @@ async def main():
 
 
 if __name__ == "__main__":
-    try:
+    with contextlib.suppress(KeyboardInterrupt):
         asyncio.run(main())
-    except KeyboardInterrupt:
-        pass

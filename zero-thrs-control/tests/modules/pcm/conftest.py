@@ -2,7 +2,7 @@ from datetime import UTC, datetime, timedelta
 from types import TracebackType
 from typing import Any, Self
 
-from pytest import fixture
+import pytest
 
 from tests.helpers.simulation_runner import SimulationTestRunner
 from thrs.control.modules.pcm.control import PcmAlarms, PcmControl
@@ -23,7 +23,6 @@ from thrs.input_output.definitions.simulation import Boundary, TemperatureBounda
 from thrs.input_output.definitions.system import AmcsMode, AmcsModeStatus
 from thrs.orchestration.simulation import Simulation
 from thrs.simulation.fmu import Fmu, FmuLike
-from thrs.simulation.models.fmu_paths import pcm_path
 
 type PcmSimulation = Simulation[
     PcmSensorValues,
@@ -86,13 +85,13 @@ class _ThrottledConsumersSwitch:
         return self._fmu.solver_time
 
 
-@fixture
-def control(simulation):
+@pytest.fixture
+def control(simulation: PcmSimulation) -> PcmControl:
     return PcmControl(PcmParameters(), simulation.time)
 
 
-@fixture
-def simulation_inputs():
+@pytest.fixture
+def simulation_inputs() -> PcmSimulationInputs:
     return PcmSimulationInputs(
         pcm_thrusters_supply=Boundary(
             temperature=Stamped.stamp(70), flow=Stamped.stamp(15)
@@ -106,25 +105,24 @@ def simulation_inputs():
     )
 
 
-@fixture
-def simulation(simulation_inputs):
-    with Fmu(pcm_path) as fmu:
-        yield Simulation(
-            PcmSensorValues,
-            PcmSimulationOutputs,
-            _ThrottledConsumersSwitch(fmu),
-            simulation_inputs,
-            datetime.now(UTC),
-            timedelta(seconds=1),
-        )
+@pytest.fixture
+def simulation(pcm_fmu: Fmu, simulation_inputs: PcmSimulationInputs) -> PcmSimulation:
+    return Simulation(
+        PcmSensorValues,
+        PcmSimulationOutputs,
+        _ThrottledConsumersSwitch(pcm_fmu),
+        simulation_inputs,
+        datetime.now(UTC),
+        timedelta(seconds=1),
+    )
 
 
-@fixture
-def alarms() -> PcmAlarms:
-    return PcmAlarms()
+@pytest.fixture
+def alarms(simulation: PcmSimulation) -> PcmAlarms:
+    return PcmAlarms(simulation.time)
 
 
-@fixture
+@pytest.fixture
 def runner(
     control: PcmControl,
     simulation: PcmSimulation,

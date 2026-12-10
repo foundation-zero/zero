@@ -23,7 +23,7 @@ const props = withDefaults(
   >
     <ZeroLogo />
     <span
-      :class="cn('text-disabled-foreground text-xs font-extralight uppercase', props.suffixClass)"
+      :class="cn('text-xs font-extralight text-disabled-foreground uppercase', props.suffixClass)"
     >
       <slot />
     </span>

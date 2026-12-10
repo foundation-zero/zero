@@ -1,92 +1,96 @@
 /* eslint-disable */
-import type { TypedDocumentNode as DocumentNode } from '@graphql-typed-document-node/core';
+import type { TypedDocumentNode as DocumentNode } from "@graphql-typed-document-node/core";
 export type Maybe<T> = T | null;
 export type InputMaybe<T> = T | null | undefined;
 export type Exact<T extends { [key: string]: unknown }> = { [K in keyof T]: T[K] };
 export type MakeOptional<T, K extends keyof T> = Omit<T, K> & { [SubKey in K]?: Maybe<T[SubKey]> };
 export type MakeMaybe<T, K extends keyof T> = Omit<T, K> & { [SubKey in K]: Maybe<T[SubKey]> };
-export type MakeEmpty<T extends { [key: string]: unknown }, K extends keyof T> = { [_ in K]?: never };
-export type Incremental<T> = T | { [P in keyof T]?: P extends ' $fragmentName' | '__typename' ? T[P] : never };
+export type MakeEmpty<T extends { [key: string]: unknown }, K extends keyof T> = {
+  [_ in K]?: never;
+};
+export type Incremental<T> =
+  | T
+  | { [P in keyof T]?: P extends " $fragmentName" | "__typename" ? T[P] : never };
 /** All built-in and custom scalars, mapped to their actual values */
 export type Scalars = {
-  ID: { input: string; output: string; }
-  String: { input: string; output: string; }
-  Boolean: { input: boolean; output: boolean; }
-  Int: { input: number; output: number; }
-  Float: { input: number; output: number; }
+  ID: { input: string; output: string };
+  String: { input: string; output: string };
+  Boolean: { input: boolean; output: boolean };
+  Int: { input: number; output: number };
+  Float: { input: number; output: number };
   /** Date with time (isoformat) */
-  DateTime: { input: any; output: any; }
+  DateTime: { input: any; output: any };
 };
 
 export type AcLogType = {
-  __typename?: 'AcLogType';
-  actualHumidity: Scalars['Float']['output'];
-  actualTemperature: Scalars['Float']['output'];
-  humiditySetpoint: Scalars['Float']['output'];
-  temperatureSetpoint: Scalars['Float']['output'];
-  timestamp: Scalars['DateTime']['output'];
+  __typename?: "AcLogType";
+  actualHumidity: Scalars["Float"]["output"];
+  actualTemperature: Scalars["Float"]["output"];
+  humiditySetpoint: Scalars["Float"]["output"];
+  temperatureSetpoint: Scalars["Float"]["output"];
+  timestamp: Scalars["DateTime"]["output"];
 };
 
 export type AmplifiersLogType = {
-  __typename?: 'AmplifiersLogType';
-  id: Scalars['String']['output'];
-  on: Scalars['Boolean']['output'];
-  timestamp: Scalars['DateTime']['output'];
+  __typename?: "AmplifiersLogType";
+  id: Scalars["String"]["output"];
+  on: Scalars["Boolean"]["output"];
+  timestamp: Scalars["DateTime"]["output"];
 };
 
 export type BlindsLogType = {
-  __typename?: 'BlindsLogType';
-  id: Scalars['String']['output'];
-  level: Scalars['Float']['output'];
-  roomId: Scalars['String']['output'];
-  timestamp: Scalars['DateTime']['output'];
+  __typename?: "BlindsLogType";
+  id: Scalars["String"]["output"];
+  level: Scalars["Float"]["output"];
+  roomId: Scalars["String"]["output"];
+  timestamp: Scalars["DateTime"]["output"];
 };
 
 /** Boolean expression to compare columns of type "Boolean". All fields are combined with logical 'AND'. */
 export type BooleanComparisonExp = {
-  _eq?: InputMaybe<Scalars['Boolean']['input']>;
-  _gt?: InputMaybe<Scalars['Boolean']['input']>;
-  _gte?: InputMaybe<Scalars['Boolean']['input']>;
-  _in?: InputMaybe<Array<Scalars['Boolean']['input']>>;
-  _isNull?: InputMaybe<Scalars['Boolean']['input']>;
-  _lt?: InputMaybe<Scalars['Boolean']['input']>;
-  _lte?: InputMaybe<Scalars['Boolean']['input']>;
-  _neq?: InputMaybe<Scalars['Boolean']['input']>;
-  _nin?: InputMaybe<Array<Scalars['Boolean']['input']>>;
+  _eq?: InputMaybe<Scalars["Boolean"]["input"]>;
+  _gt?: InputMaybe<Scalars["Boolean"]["input"]>;
+  _gte?: InputMaybe<Scalars["Boolean"]["input"]>;
+  _in?: InputMaybe<Array<Scalars["Boolean"]["input"]>>;
+  _isNull?: InputMaybe<Scalars["Boolean"]["input"]>;
+  _lt?: InputMaybe<Scalars["Boolean"]["input"]>;
+  _lte?: InputMaybe<Scalars["Boolean"]["input"]>;
+  _neq?: InputMaybe<Scalars["Boolean"]["input"]>;
+  _nin?: InputMaybe<Array<Scalars["Boolean"]["input"]>>;
 };
 
 /** ordering argument of a cursor */
 export enum CursorOrdering {
   /** ascending ordering of the cursor */
-  Asc = 'ASC',
+  Asc = "ASC",
   /** descending ordering of the cursor */
-  Desc = 'DESC'
+  Desc = "DESC",
 }
 
 /** columns and relationships of "domestic.air_conditioning" */
 export type DomesticAirConditioning = {
-  __typename?: 'DomesticAirConditioning';
-  actualHumidity?: Maybe<Scalars['Float']['output']>;
-  actualTemperature?: Maybe<Scalars['Float']['output']>;
-  humiditySetpoint?: Maybe<Scalars['Float']['output']>;
-  id: Scalars['String']['output'];
+  __typename?: "DomesticAirConditioning";
+  actualHumidity?: Maybe<Scalars["Float"]["output"]>;
+  actualTemperature?: Maybe<Scalars["Float"]["output"]>;
+  humiditySetpoint?: Maybe<Scalars["Float"]["output"]>;
+  id: Scalars["String"]["output"];
   /** An object relationship */
   room: DomesticRooms;
-  temperatureSetpoint?: Maybe<Scalars['Float']['output']>;
+  temperatureSetpoint?: Maybe<Scalars["Float"]["output"]>;
 };
 
 /** aggregated selection of "domestic.air_conditioning" */
 export type DomesticAirConditioningAggregate = {
-  __typename?: 'DomesticAirConditioningAggregate';
+  __typename?: "DomesticAirConditioningAggregate";
   aggregate?: Maybe<DomesticAirConditioningAggregateFields>;
   nodes: Array<DomesticAirConditioning>;
 };
 
 /** aggregate fields of "domestic.air_conditioning" */
 export type DomesticAirConditioningAggregateFields = {
-  __typename?: 'DomesticAirConditioningAggregateFields';
+  __typename?: "DomesticAirConditioningAggregateFields";
   avg?: Maybe<DomesticAirConditioningAvgFields>;
-  count: Scalars['Int']['output'];
+  count: Scalars["Int"]["output"];
   max?: Maybe<DomesticAirConditioningMaxFields>;
   min?: Maybe<DomesticAirConditioningMinFields>;
   stddev?: Maybe<DomesticAirConditioningStddevFields>;
@@ -98,20 +102,19 @@ export type DomesticAirConditioningAggregateFields = {
   variance?: Maybe<DomesticAirConditioningVarianceFields>;
 };
 
-
 /** aggregate fields of "domestic.air_conditioning" */
 export type DomesticAirConditioningAggregateFieldsCountArgs = {
   columns?: InputMaybe<Array<DomesticAirConditioningSelectColumn>>;
-  distinct?: InputMaybe<Scalars['Boolean']['input']>;
+  distinct?: InputMaybe<Scalars["Boolean"]["input"]>;
 };
 
 /** aggregate avg on columns */
 export type DomesticAirConditioningAvgFields = {
-  __typename?: 'DomesticAirConditioningAvgFields';
-  actualHumidity?: Maybe<Scalars['Float']['output']>;
-  actualTemperature?: Maybe<Scalars['Float']['output']>;
-  humiditySetpoint?: Maybe<Scalars['Float']['output']>;
-  temperatureSetpoint?: Maybe<Scalars['Float']['output']>;
+  __typename?: "DomesticAirConditioningAvgFields";
+  actualHumidity?: Maybe<Scalars["Float"]["output"]>;
+  actualTemperature?: Maybe<Scalars["Float"]["output"]>;
+  humiditySetpoint?: Maybe<Scalars["Float"]["output"]>;
+  temperatureSetpoint?: Maybe<Scalars["Float"]["output"]>;
 };
 
 /** Boolean expression to filter rows from the table "domestic.air_conditioning". All fields are combined with a logical 'AND'. */
@@ -130,52 +133,52 @@ export type DomesticAirConditioningBoolExp = {
 /** unique or primary key constraints on table "domestic.air_conditioning" */
 export enum DomesticAirConditioningConstraint {
   /** unique or primary key constraint on columns "id" */
-  AirConditioningPkey = 'air_conditioning_pkey'
+  AirConditioningPkey = "air_conditioning_pkey",
 }
 
 /** input type for incrementing numeric columns in table "domestic.air_conditioning" */
 export type DomesticAirConditioningIncInput = {
-  actualHumidity?: InputMaybe<Scalars['Float']['input']>;
-  actualTemperature?: InputMaybe<Scalars['Float']['input']>;
-  humiditySetpoint?: InputMaybe<Scalars['Float']['input']>;
-  temperatureSetpoint?: InputMaybe<Scalars['Float']['input']>;
+  actualHumidity?: InputMaybe<Scalars["Float"]["input"]>;
+  actualTemperature?: InputMaybe<Scalars["Float"]["input"]>;
+  humiditySetpoint?: InputMaybe<Scalars["Float"]["input"]>;
+  temperatureSetpoint?: InputMaybe<Scalars["Float"]["input"]>;
 };
 
 /** input type for inserting data into table "domestic.air_conditioning" */
 export type DomesticAirConditioningInsertInput = {
-  actualHumidity?: InputMaybe<Scalars['Float']['input']>;
-  actualTemperature?: InputMaybe<Scalars['Float']['input']>;
-  humiditySetpoint?: InputMaybe<Scalars['Float']['input']>;
-  id?: InputMaybe<Scalars['String']['input']>;
+  actualHumidity?: InputMaybe<Scalars["Float"]["input"]>;
+  actualTemperature?: InputMaybe<Scalars["Float"]["input"]>;
+  humiditySetpoint?: InputMaybe<Scalars["Float"]["input"]>;
+  id?: InputMaybe<Scalars["String"]["input"]>;
   room?: InputMaybe<DomesticRoomsObjRelInsertInput>;
-  temperatureSetpoint?: InputMaybe<Scalars['Float']['input']>;
+  temperatureSetpoint?: InputMaybe<Scalars["Float"]["input"]>;
 };
 
 /** aggregate max on columns */
 export type DomesticAirConditioningMaxFields = {
-  __typename?: 'DomesticAirConditioningMaxFields';
-  actualHumidity?: Maybe<Scalars['Float']['output']>;
-  actualTemperature?: Maybe<Scalars['Float']['output']>;
-  humiditySetpoint?: Maybe<Scalars['Float']['output']>;
-  id?: Maybe<Scalars['String']['output']>;
-  temperatureSetpoint?: Maybe<Scalars['Float']['output']>;
+  __typename?: "DomesticAirConditioningMaxFields";
+  actualHumidity?: Maybe<Scalars["Float"]["output"]>;
+  actualTemperature?: Maybe<Scalars["Float"]["output"]>;
+  humiditySetpoint?: Maybe<Scalars["Float"]["output"]>;
+  id?: Maybe<Scalars["String"]["output"]>;
+  temperatureSetpoint?: Maybe<Scalars["Float"]["output"]>;
 };
 
 /** aggregate min on columns */
 export type DomesticAirConditioningMinFields = {
-  __typename?: 'DomesticAirConditioningMinFields';
-  actualHumidity?: Maybe<Scalars['Float']['output']>;
-  actualTemperature?: Maybe<Scalars['Float']['output']>;
-  humiditySetpoint?: Maybe<Scalars['Float']['output']>;
-  id?: Maybe<Scalars['String']['output']>;
-  temperatureSetpoint?: Maybe<Scalars['Float']['output']>;
+  __typename?: "DomesticAirConditioningMinFields";
+  actualHumidity?: Maybe<Scalars["Float"]["output"]>;
+  actualTemperature?: Maybe<Scalars["Float"]["output"]>;
+  humiditySetpoint?: Maybe<Scalars["Float"]["output"]>;
+  id?: Maybe<Scalars["String"]["output"]>;
+  temperatureSetpoint?: Maybe<Scalars["Float"]["output"]>;
 };
 
 /** response of any mutation on the table "domestic.air_conditioning" */
 export type DomesticAirConditioningMutationResponse = {
-  __typename?: 'DomesticAirConditioningMutationResponse';
+  __typename?: "DomesticAirConditioningMutationResponse";
   /** number of rows affected by the mutation */
-  affectedRows: Scalars['Int']['output'];
+  affectedRows: Scalars["Int"]["output"];
   /** data from the rows affected by the mutation */
   returning: Array<DomesticAirConditioning>;
 };
@@ -206,57 +209,57 @@ export type DomesticAirConditioningOrderBy = {
 
 /** primary key columns input for table: domestic.air_conditioning */
 export type DomesticAirConditioningPkColumnsInput = {
-  id: Scalars['String']['input'];
+  id: Scalars["String"]["input"];
 };
 
 /** select columns of table "domestic.air_conditioning" */
 export enum DomesticAirConditioningSelectColumn {
   /** column name */
-  ActualHumidity = 'actualHumidity',
+  ActualHumidity = "actualHumidity",
   /** column name */
-  ActualTemperature = 'actualTemperature',
+  ActualTemperature = "actualTemperature",
   /** column name */
-  HumiditySetpoint = 'humiditySetpoint',
+  HumiditySetpoint = "humiditySetpoint",
   /** column name */
-  Id = 'id',
+  Id = "id",
   /** column name */
-  TemperatureSetpoint = 'temperatureSetpoint'
+  TemperatureSetpoint = "temperatureSetpoint",
 }
 
 /** input type for updating data in table "domestic.air_conditioning" */
 export type DomesticAirConditioningSetInput = {
-  actualHumidity?: InputMaybe<Scalars['Float']['input']>;
-  actualTemperature?: InputMaybe<Scalars['Float']['input']>;
-  humiditySetpoint?: InputMaybe<Scalars['Float']['input']>;
-  id?: InputMaybe<Scalars['String']['input']>;
-  temperatureSetpoint?: InputMaybe<Scalars['Float']['input']>;
+  actualHumidity?: InputMaybe<Scalars["Float"]["input"]>;
+  actualTemperature?: InputMaybe<Scalars["Float"]["input"]>;
+  humiditySetpoint?: InputMaybe<Scalars["Float"]["input"]>;
+  id?: InputMaybe<Scalars["String"]["input"]>;
+  temperatureSetpoint?: InputMaybe<Scalars["Float"]["input"]>;
 };
 
 /** aggregate stddev on columns */
 export type DomesticAirConditioningStddevFields = {
-  __typename?: 'DomesticAirConditioningStddevFields';
-  actualHumidity?: Maybe<Scalars['Float']['output']>;
-  actualTemperature?: Maybe<Scalars['Float']['output']>;
-  humiditySetpoint?: Maybe<Scalars['Float']['output']>;
-  temperatureSetpoint?: Maybe<Scalars['Float']['output']>;
+  __typename?: "DomesticAirConditioningStddevFields";
+  actualHumidity?: Maybe<Scalars["Float"]["output"]>;
+  actualTemperature?: Maybe<Scalars["Float"]["output"]>;
+  humiditySetpoint?: Maybe<Scalars["Float"]["output"]>;
+  temperatureSetpoint?: Maybe<Scalars["Float"]["output"]>;
 };
 
 /** aggregate stddevPop on columns */
 export type DomesticAirConditioningStddevPopFields = {
-  __typename?: 'DomesticAirConditioningStddevPopFields';
-  actualHumidity?: Maybe<Scalars['Float']['output']>;
-  actualTemperature?: Maybe<Scalars['Float']['output']>;
-  humiditySetpoint?: Maybe<Scalars['Float']['output']>;
-  temperatureSetpoint?: Maybe<Scalars['Float']['output']>;
+  __typename?: "DomesticAirConditioningStddevPopFields";
+  actualHumidity?: Maybe<Scalars["Float"]["output"]>;
+  actualTemperature?: Maybe<Scalars["Float"]["output"]>;
+  humiditySetpoint?: Maybe<Scalars["Float"]["output"]>;
+  temperatureSetpoint?: Maybe<Scalars["Float"]["output"]>;
 };
 
 /** aggregate stddevSamp on columns */
 export type DomesticAirConditioningStddevSampFields = {
-  __typename?: 'DomesticAirConditioningStddevSampFields';
-  actualHumidity?: Maybe<Scalars['Float']['output']>;
-  actualTemperature?: Maybe<Scalars['Float']['output']>;
-  humiditySetpoint?: Maybe<Scalars['Float']['output']>;
-  temperatureSetpoint?: Maybe<Scalars['Float']['output']>;
+  __typename?: "DomesticAirConditioningStddevSampFields";
+  actualHumidity?: Maybe<Scalars["Float"]["output"]>;
+  actualTemperature?: Maybe<Scalars["Float"]["output"]>;
+  humiditySetpoint?: Maybe<Scalars["Float"]["output"]>;
+  temperatureSetpoint?: Maybe<Scalars["Float"]["output"]>;
 };
 
 /** Streaming cursor of the table "domestic_air_conditioning" */
@@ -269,34 +272,34 @@ export type DomesticAirConditioningStreamCursorInput = {
 
 /** Initial value of the column from where the streaming should start */
 export type DomesticAirConditioningStreamCursorValueInput = {
-  actualHumidity?: InputMaybe<Scalars['Float']['input']>;
-  actualTemperature?: InputMaybe<Scalars['Float']['input']>;
-  humiditySetpoint?: InputMaybe<Scalars['Float']['input']>;
-  id?: InputMaybe<Scalars['String']['input']>;
-  temperatureSetpoint?: InputMaybe<Scalars['Float']['input']>;
+  actualHumidity?: InputMaybe<Scalars["Float"]["input"]>;
+  actualTemperature?: InputMaybe<Scalars["Float"]["input"]>;
+  humiditySetpoint?: InputMaybe<Scalars["Float"]["input"]>;
+  id?: InputMaybe<Scalars["String"]["input"]>;
+  temperatureSetpoint?: InputMaybe<Scalars["Float"]["input"]>;
 };
 
 /** aggregate sum on columns */
 export type DomesticAirConditioningSumFields = {
-  __typename?: 'DomesticAirConditioningSumFields';
-  actualHumidity?: Maybe<Scalars['Float']['output']>;
-  actualTemperature?: Maybe<Scalars['Float']['output']>;
-  humiditySetpoint?: Maybe<Scalars['Float']['output']>;
-  temperatureSetpoint?: Maybe<Scalars['Float']['output']>;
+  __typename?: "DomesticAirConditioningSumFields";
+  actualHumidity?: Maybe<Scalars["Float"]["output"]>;
+  actualTemperature?: Maybe<Scalars["Float"]["output"]>;
+  humiditySetpoint?: Maybe<Scalars["Float"]["output"]>;
+  temperatureSetpoint?: Maybe<Scalars["Float"]["output"]>;
 };
 
 /** update columns of table "domestic.air_conditioning" */
 export enum DomesticAirConditioningUpdateColumn {
   /** column name */
-  ActualHumidity = 'actualHumidity',
+  ActualHumidity = "actualHumidity",
   /** column name */
-  ActualTemperature = 'actualTemperature',
+  ActualTemperature = "actualTemperature",
   /** column name */
-  HumiditySetpoint = 'humiditySetpoint',
+  HumiditySetpoint = "humiditySetpoint",
   /** column name */
-  Id = 'id',
+  Id = "id",
   /** column name */
-  TemperatureSetpoint = 'temperatureSetpoint'
+  TemperatureSetpoint = "temperatureSetpoint",
 }
 
 export type DomesticAirConditioningUpdates = {
@@ -310,61 +313,60 @@ export type DomesticAirConditioningUpdates = {
 
 /** aggregate varPop on columns */
 export type DomesticAirConditioningVarPopFields = {
-  __typename?: 'DomesticAirConditioningVarPopFields';
-  actualHumidity?: Maybe<Scalars['Float']['output']>;
-  actualTemperature?: Maybe<Scalars['Float']['output']>;
-  humiditySetpoint?: Maybe<Scalars['Float']['output']>;
-  temperatureSetpoint?: Maybe<Scalars['Float']['output']>;
+  __typename?: "DomesticAirConditioningVarPopFields";
+  actualHumidity?: Maybe<Scalars["Float"]["output"]>;
+  actualTemperature?: Maybe<Scalars["Float"]["output"]>;
+  humiditySetpoint?: Maybe<Scalars["Float"]["output"]>;
+  temperatureSetpoint?: Maybe<Scalars["Float"]["output"]>;
 };
 
 /** aggregate varSamp on columns */
 export type DomesticAirConditioningVarSampFields = {
-  __typename?: 'DomesticAirConditioningVarSampFields';
-  actualHumidity?: Maybe<Scalars['Float']['output']>;
-  actualTemperature?: Maybe<Scalars['Float']['output']>;
-  humiditySetpoint?: Maybe<Scalars['Float']['output']>;
-  temperatureSetpoint?: Maybe<Scalars['Float']['output']>;
+  __typename?: "DomesticAirConditioningVarSampFields";
+  actualHumidity?: Maybe<Scalars["Float"]["output"]>;
+  actualTemperature?: Maybe<Scalars["Float"]["output"]>;
+  humiditySetpoint?: Maybe<Scalars["Float"]["output"]>;
+  temperatureSetpoint?: Maybe<Scalars["Float"]["output"]>;
 };
 
 /** aggregate variance on columns */
 export type DomesticAirConditioningVarianceFields = {
-  __typename?: 'DomesticAirConditioningVarianceFields';
-  actualHumidity?: Maybe<Scalars['Float']['output']>;
-  actualTemperature?: Maybe<Scalars['Float']['output']>;
-  humiditySetpoint?: Maybe<Scalars['Float']['output']>;
-  temperatureSetpoint?: Maybe<Scalars['Float']['output']>;
+  __typename?: "DomesticAirConditioningVarianceFields";
+  actualHumidity?: Maybe<Scalars["Float"]["output"]>;
+  actualTemperature?: Maybe<Scalars["Float"]["output"]>;
+  humiditySetpoint?: Maybe<Scalars["Float"]["output"]>;
+  temperatureSetpoint?: Maybe<Scalars["Float"]["output"]>;
 };
 
 /** columns and relationships of "domestic.amplifiers" */
 export type DomesticAmplifiers = {
-  __typename?: 'DomesticAmplifiers';
-  id: Scalars['String']['output'];
-  name?: Maybe<Scalars['String']['output']>;
-  on?: Maybe<Scalars['Boolean']['output']>;
+  __typename?: "DomesticAmplifiers";
+  id: Scalars["String"]["output"];
+  name?: Maybe<Scalars["String"]["output"]>;
+  on?: Maybe<Scalars["Boolean"]["output"]>;
   /** An object relationship */
   room: DomesticRooms;
 };
 
 /** aggregated selection of "domestic.amplifiers" */
 export type DomesticAmplifiersAggregate = {
-  __typename?: 'DomesticAmplifiersAggregate';
+  __typename?: "DomesticAmplifiersAggregate";
   aggregate?: Maybe<DomesticAmplifiersAggregateFields>;
   nodes: Array<DomesticAmplifiers>;
 };
 
 /** aggregate fields of "domestic.amplifiers" */
 export type DomesticAmplifiersAggregateFields = {
-  __typename?: 'DomesticAmplifiersAggregateFields';
-  count: Scalars['Int']['output'];
+  __typename?: "DomesticAmplifiersAggregateFields";
+  count: Scalars["Int"]["output"];
   max?: Maybe<DomesticAmplifiersMaxFields>;
   min?: Maybe<DomesticAmplifiersMinFields>;
 };
 
-
 /** aggregate fields of "domestic.amplifiers" */
 export type DomesticAmplifiersAggregateFieldsCountArgs = {
   columns?: InputMaybe<Array<DomesticAmplifiersSelectColumn>>;
-  distinct?: InputMaybe<Scalars['Boolean']['input']>;
+  distinct?: InputMaybe<Scalars["Boolean"]["input"]>;
 };
 
 /** Boolean expression to filter rows from the table "domestic.amplifiers". All fields are combined with a logical 'AND'. */
@@ -381,36 +383,36 @@ export type DomesticAmplifiersBoolExp = {
 /** unique or primary key constraints on table "domestic.amplifiers" */
 export enum DomesticAmplifiersConstraint {
   /** unique or primary key constraint on columns "id" */
-  AmplifiersPkey = 'amplifiers_pkey'
+  AmplifiersPkey = "amplifiers_pkey",
 }
 
 /** input type for inserting data into table "domestic.amplifiers" */
 export type DomesticAmplifiersInsertInput = {
-  id?: InputMaybe<Scalars['String']['input']>;
-  name?: InputMaybe<Scalars['String']['input']>;
-  on?: InputMaybe<Scalars['Boolean']['input']>;
+  id?: InputMaybe<Scalars["String"]["input"]>;
+  name?: InputMaybe<Scalars["String"]["input"]>;
+  on?: InputMaybe<Scalars["Boolean"]["input"]>;
   room?: InputMaybe<DomesticRoomsObjRelInsertInput>;
 };
 
 /** aggregate max on columns */
 export type DomesticAmplifiersMaxFields = {
-  __typename?: 'DomesticAmplifiersMaxFields';
-  id?: Maybe<Scalars['String']['output']>;
-  name?: Maybe<Scalars['String']['output']>;
+  __typename?: "DomesticAmplifiersMaxFields";
+  id?: Maybe<Scalars["String"]["output"]>;
+  name?: Maybe<Scalars["String"]["output"]>;
 };
 
 /** aggregate min on columns */
 export type DomesticAmplifiersMinFields = {
-  __typename?: 'DomesticAmplifiersMinFields';
-  id?: Maybe<Scalars['String']['output']>;
-  name?: Maybe<Scalars['String']['output']>;
+  __typename?: "DomesticAmplifiersMinFields";
+  id?: Maybe<Scalars["String"]["output"]>;
+  name?: Maybe<Scalars["String"]["output"]>;
 };
 
 /** response of any mutation on the table "domestic.amplifiers" */
 export type DomesticAmplifiersMutationResponse = {
-  __typename?: 'DomesticAmplifiersMutationResponse';
+  __typename?: "DomesticAmplifiersMutationResponse";
   /** number of rows affected by the mutation */
-  affectedRows: Scalars['Int']['output'];
+  affectedRows: Scalars["Int"]["output"];
   /** data from the rows affected by the mutation */
   returning: Array<DomesticAmplifiers>;
 };
@@ -439,24 +441,24 @@ export type DomesticAmplifiersOrderBy = {
 
 /** primary key columns input for table: domestic.amplifiers */
 export type DomesticAmplifiersPkColumnsInput = {
-  id: Scalars['String']['input'];
+  id: Scalars["String"]["input"];
 };
 
 /** select columns of table "domestic.amplifiers" */
 export enum DomesticAmplifiersSelectColumn {
   /** column name */
-  Id = 'id',
+  Id = "id",
   /** column name */
-  Name = 'name',
+  Name = "name",
   /** column name */
-  On = 'on'
+  On = "on",
 }
 
 /** input type for updating data in table "domestic.amplifiers" */
 export type DomesticAmplifiersSetInput = {
-  id?: InputMaybe<Scalars['String']['input']>;
-  name?: InputMaybe<Scalars['String']['input']>;
-  on?: InputMaybe<Scalars['Boolean']['input']>;
+  id?: InputMaybe<Scalars["String"]["input"]>;
+  name?: InputMaybe<Scalars["String"]["input"]>;
+  on?: InputMaybe<Scalars["Boolean"]["input"]>;
 };
 
 /** Streaming cursor of the table "domestic_amplifiers" */
@@ -469,19 +471,19 @@ export type DomesticAmplifiersStreamCursorInput = {
 
 /** Initial value of the column from where the streaming should start */
 export type DomesticAmplifiersStreamCursorValueInput = {
-  id?: InputMaybe<Scalars['String']['input']>;
-  name?: InputMaybe<Scalars['String']['input']>;
-  on?: InputMaybe<Scalars['Boolean']['input']>;
+  id?: InputMaybe<Scalars["String"]["input"]>;
+  name?: InputMaybe<Scalars["String"]["input"]>;
+  on?: InputMaybe<Scalars["Boolean"]["input"]>;
 };
 
 /** update columns of table "domestic.amplifiers" */
 export enum DomesticAmplifiersUpdateColumn {
   /** column name */
-  Id = 'id',
+  Id = "id",
   /** column name */
-  Name = 'name',
+  Name = "name",
   /** column name */
-  On = 'on'
+  On = "on",
 }
 
 export type DomesticAmplifiersUpdates = {
@@ -493,20 +495,20 @@ export type DomesticAmplifiersUpdates = {
 
 /** columns and relationships of "domestic.blinds" */
 export type DomesticBlinds = {
-  __typename?: 'DomesticBlinds';
-  group?: Maybe<Scalars['String']['output']>;
-  id: Scalars['String']['output'];
-  level?: Maybe<Scalars['Float']['output']>;
-  name?: Maybe<Scalars['String']['output']>;
-  opacity?: Maybe<Scalars['String']['output']>;
+  __typename?: "DomesticBlinds";
+  group?: Maybe<Scalars["String"]["output"]>;
+  id: Scalars["String"]["output"];
+  level?: Maybe<Scalars["Float"]["output"]>;
+  name?: Maybe<Scalars["String"]["output"]>;
+  opacity?: Maybe<Scalars["String"]["output"]>;
   /** An object relationship */
   room?: Maybe<DomesticRooms>;
-  roomId?: Maybe<Scalars['String']['output']>;
+  roomId?: Maybe<Scalars["String"]["output"]>;
 };
 
 /** aggregated selection of "domestic.blinds" */
 export type DomesticBlindsAggregate = {
-  __typename?: 'DomesticBlindsAggregate';
+  __typename?: "DomesticBlindsAggregate";
   aggregate?: Maybe<DomesticBlindsAggregateFields>;
   nodes: Array<DomesticBlinds>;
 };
@@ -517,9 +519,9 @@ export type DomesticBlindsAggregateBoolExp = {
 
 /** aggregate fields of "domestic.blinds" */
 export type DomesticBlindsAggregateFields = {
-  __typename?: 'DomesticBlindsAggregateFields';
+  __typename?: "DomesticBlindsAggregateFields";
   avg?: Maybe<DomesticBlindsAvgFields>;
-  count: Scalars['Int']['output'];
+  count: Scalars["Int"]["output"];
   max?: Maybe<DomesticBlindsMaxFields>;
   min?: Maybe<DomesticBlindsMinFields>;
   stddev?: Maybe<DomesticBlindsStddevFields>;
@@ -531,11 +533,10 @@ export type DomesticBlindsAggregateFields = {
   variance?: Maybe<DomesticBlindsVarianceFields>;
 };
 
-
 /** aggregate fields of "domestic.blinds" */
 export type DomesticBlindsAggregateFieldsCountArgs = {
   columns?: InputMaybe<Array<DomesticBlindsSelectColumn>>;
-  distinct?: InputMaybe<Scalars['Boolean']['input']>;
+  distinct?: InputMaybe<Scalars["Boolean"]["input"]>;
 };
 
 /** order by aggregate values of table "domestic.blinds" */
@@ -562,8 +563,8 @@ export type DomesticBlindsArrRelInsertInput = {
 
 /** aggregate avg on columns */
 export type DomesticBlindsAvgFields = {
-  __typename?: 'DomesticBlindsAvgFields';
-  level?: Maybe<Scalars['Float']['output']>;
+  __typename?: "DomesticBlindsAvgFields";
+  level?: Maybe<Scalars["Float"]["output"]>;
 };
 
 /** order by avg() on columns of table "domestic.blinds" */
@@ -588,34 +589,34 @@ export type DomesticBlindsBoolExp = {
 /** unique or primary key constraints on table "domestic.blinds" */
 export enum DomesticBlindsConstraint {
   /** unique or primary key constraint on columns "id" */
-  BlindsPkey = 'blinds_pkey'
+  BlindsPkey = "blinds_pkey",
 }
 
 /** input type for incrementing numeric columns in table "domestic.blinds" */
 export type DomesticBlindsIncInput = {
-  level?: InputMaybe<Scalars['Float']['input']>;
+  level?: InputMaybe<Scalars["Float"]["input"]>;
 };
 
 /** input type for inserting data into table "domestic.blinds" */
 export type DomesticBlindsInsertInput = {
-  group?: InputMaybe<Scalars['String']['input']>;
-  id?: InputMaybe<Scalars['String']['input']>;
-  level?: InputMaybe<Scalars['Float']['input']>;
-  name?: InputMaybe<Scalars['String']['input']>;
-  opacity?: InputMaybe<Scalars['String']['input']>;
+  group?: InputMaybe<Scalars["String"]["input"]>;
+  id?: InputMaybe<Scalars["String"]["input"]>;
+  level?: InputMaybe<Scalars["Float"]["input"]>;
+  name?: InputMaybe<Scalars["String"]["input"]>;
+  opacity?: InputMaybe<Scalars["String"]["input"]>;
   room?: InputMaybe<DomesticRoomsObjRelInsertInput>;
-  roomId?: InputMaybe<Scalars['String']['input']>;
+  roomId?: InputMaybe<Scalars["String"]["input"]>;
 };
 
 /** aggregate max on columns */
 export type DomesticBlindsMaxFields = {
-  __typename?: 'DomesticBlindsMaxFields';
-  group?: Maybe<Scalars['String']['output']>;
-  id?: Maybe<Scalars['String']['output']>;
-  level?: Maybe<Scalars['Float']['output']>;
-  name?: Maybe<Scalars['String']['output']>;
-  opacity?: Maybe<Scalars['String']['output']>;
-  roomId?: Maybe<Scalars['String']['output']>;
+  __typename?: "DomesticBlindsMaxFields";
+  group?: Maybe<Scalars["String"]["output"]>;
+  id?: Maybe<Scalars["String"]["output"]>;
+  level?: Maybe<Scalars["Float"]["output"]>;
+  name?: Maybe<Scalars["String"]["output"]>;
+  opacity?: Maybe<Scalars["String"]["output"]>;
+  roomId?: Maybe<Scalars["String"]["output"]>;
 };
 
 /** order by max() on columns of table "domestic.blinds" */
@@ -630,13 +631,13 @@ export type DomesticBlindsMaxOrderBy = {
 
 /** aggregate min on columns */
 export type DomesticBlindsMinFields = {
-  __typename?: 'DomesticBlindsMinFields';
-  group?: Maybe<Scalars['String']['output']>;
-  id?: Maybe<Scalars['String']['output']>;
-  level?: Maybe<Scalars['Float']['output']>;
-  name?: Maybe<Scalars['String']['output']>;
-  opacity?: Maybe<Scalars['String']['output']>;
-  roomId?: Maybe<Scalars['String']['output']>;
+  __typename?: "DomesticBlindsMinFields";
+  group?: Maybe<Scalars["String"]["output"]>;
+  id?: Maybe<Scalars["String"]["output"]>;
+  level?: Maybe<Scalars["Float"]["output"]>;
+  name?: Maybe<Scalars["String"]["output"]>;
+  opacity?: Maybe<Scalars["String"]["output"]>;
+  roomId?: Maybe<Scalars["String"]["output"]>;
 };
 
 /** order by min() on columns of table "domestic.blinds" */
@@ -651,9 +652,9 @@ export type DomesticBlindsMinOrderBy = {
 
 /** response of any mutation on the table "domestic.blinds" */
 export type DomesticBlindsMutationResponse = {
-  __typename?: 'DomesticBlindsMutationResponse';
+  __typename?: "DomesticBlindsMutationResponse";
   /** number of rows affected by the mutation */
-  affectedRows: Scalars['Int']['output'];
+  affectedRows: Scalars["Int"]["output"];
   /** data from the rows affected by the mutation */
   returning: Array<DomesticBlinds>;
 };
@@ -678,39 +679,39 @@ export type DomesticBlindsOrderBy = {
 
 /** primary key columns input for table: domestic.blinds */
 export type DomesticBlindsPkColumnsInput = {
-  id: Scalars['String']['input'];
+  id: Scalars["String"]["input"];
 };
 
 /** select columns of table "domestic.blinds" */
 export enum DomesticBlindsSelectColumn {
   /** column name */
-  Group = 'group',
+  Group = "group",
   /** column name */
-  Id = 'id',
+  Id = "id",
   /** column name */
-  Level = 'level',
+  Level = "level",
   /** column name */
-  Name = 'name',
+  Name = "name",
   /** column name */
-  Opacity = 'opacity',
+  Opacity = "opacity",
   /** column name */
-  RoomId = 'roomId'
+  RoomId = "roomId",
 }
 
 /** input type for updating data in table "domestic.blinds" */
 export type DomesticBlindsSetInput = {
-  group?: InputMaybe<Scalars['String']['input']>;
-  id?: InputMaybe<Scalars['String']['input']>;
-  level?: InputMaybe<Scalars['Float']['input']>;
-  name?: InputMaybe<Scalars['String']['input']>;
-  opacity?: InputMaybe<Scalars['String']['input']>;
-  roomId?: InputMaybe<Scalars['String']['input']>;
+  group?: InputMaybe<Scalars["String"]["input"]>;
+  id?: InputMaybe<Scalars["String"]["input"]>;
+  level?: InputMaybe<Scalars["Float"]["input"]>;
+  name?: InputMaybe<Scalars["String"]["input"]>;
+  opacity?: InputMaybe<Scalars["String"]["input"]>;
+  roomId?: InputMaybe<Scalars["String"]["input"]>;
 };
 
 /** aggregate stddev on columns */
 export type DomesticBlindsStddevFields = {
-  __typename?: 'DomesticBlindsStddevFields';
-  level?: Maybe<Scalars['Float']['output']>;
+  __typename?: "DomesticBlindsStddevFields";
+  level?: Maybe<Scalars["Float"]["output"]>;
 };
 
 /** order by stddev() on columns of table "domestic.blinds" */
@@ -720,8 +721,8 @@ export type DomesticBlindsStddevOrderBy = {
 
 /** aggregate stddevPop on columns */
 export type DomesticBlindsStddevPopFields = {
-  __typename?: 'DomesticBlindsStddevPopFields';
-  level?: Maybe<Scalars['Float']['output']>;
+  __typename?: "DomesticBlindsStddevPopFields";
+  level?: Maybe<Scalars["Float"]["output"]>;
 };
 
 /** order by stddevPop() on columns of table "domestic.blinds" */
@@ -731,8 +732,8 @@ export type DomesticBlindsStddevPopOrderBy = {
 
 /** aggregate stddevSamp on columns */
 export type DomesticBlindsStddevSampFields = {
-  __typename?: 'DomesticBlindsStddevSampFields';
-  level?: Maybe<Scalars['Float']['output']>;
+  __typename?: "DomesticBlindsStddevSampFields";
+  level?: Maybe<Scalars["Float"]["output"]>;
 };
 
 /** order by stddevSamp() on columns of table "domestic.blinds" */
@@ -750,18 +751,18 @@ export type DomesticBlindsStreamCursorInput = {
 
 /** Initial value of the column from where the streaming should start */
 export type DomesticBlindsStreamCursorValueInput = {
-  group?: InputMaybe<Scalars['String']['input']>;
-  id?: InputMaybe<Scalars['String']['input']>;
-  level?: InputMaybe<Scalars['Float']['input']>;
-  name?: InputMaybe<Scalars['String']['input']>;
-  opacity?: InputMaybe<Scalars['String']['input']>;
-  roomId?: InputMaybe<Scalars['String']['input']>;
+  group?: InputMaybe<Scalars["String"]["input"]>;
+  id?: InputMaybe<Scalars["String"]["input"]>;
+  level?: InputMaybe<Scalars["Float"]["input"]>;
+  name?: InputMaybe<Scalars["String"]["input"]>;
+  opacity?: InputMaybe<Scalars["String"]["input"]>;
+  roomId?: InputMaybe<Scalars["String"]["input"]>;
 };
 
 /** aggregate sum on columns */
 export type DomesticBlindsSumFields = {
-  __typename?: 'DomesticBlindsSumFields';
-  level?: Maybe<Scalars['Float']['output']>;
+  __typename?: "DomesticBlindsSumFields";
+  level?: Maybe<Scalars["Float"]["output"]>;
 };
 
 /** order by sum() on columns of table "domestic.blinds" */
@@ -772,17 +773,17 @@ export type DomesticBlindsSumOrderBy = {
 /** update columns of table "domestic.blinds" */
 export enum DomesticBlindsUpdateColumn {
   /** column name */
-  Group = 'group',
+  Group = "group",
   /** column name */
-  Id = 'id',
+  Id = "id",
   /** column name */
-  Level = 'level',
+  Level = "level",
   /** column name */
-  Name = 'name',
+  Name = "name",
   /** column name */
-  Opacity = 'opacity',
+  Opacity = "opacity",
   /** column name */
-  RoomId = 'roomId'
+  RoomId = "roomId",
 }
 
 export type DomesticBlindsUpdates = {
@@ -796,8 +797,8 @@ export type DomesticBlindsUpdates = {
 
 /** aggregate varPop on columns */
 export type DomesticBlindsVarPopFields = {
-  __typename?: 'DomesticBlindsVarPopFields';
-  level?: Maybe<Scalars['Float']['output']>;
+  __typename?: "DomesticBlindsVarPopFields";
+  level?: Maybe<Scalars["Float"]["output"]>;
 };
 
 /** order by varPop() on columns of table "domestic.blinds" */
@@ -807,8 +808,8 @@ export type DomesticBlindsVarPopOrderBy = {
 
 /** aggregate varSamp on columns */
 export type DomesticBlindsVarSampFields = {
-  __typename?: 'DomesticBlindsVarSampFields';
-  level?: Maybe<Scalars['Float']['output']>;
+  __typename?: "DomesticBlindsVarSampFields";
+  level?: Maybe<Scalars["Float"]["output"]>;
 };
 
 /** order by varSamp() on columns of table "domestic.blinds" */
@@ -818,8 +819,8 @@ export type DomesticBlindsVarSampOrderBy = {
 
 /** aggregate variance on columns */
 export type DomesticBlindsVarianceFields = {
-  __typename?: 'DomesticBlindsVarianceFields';
-  level?: Maybe<Scalars['Float']['output']>;
+  __typename?: "DomesticBlindsVarianceFields";
+  level?: Maybe<Scalars["Float"]["output"]>;
 };
 
 /** order by variance() on columns of table "domestic.blinds" */
@@ -829,18 +830,18 @@ export type DomesticBlindsVarianceOrderBy = {
 
 /** columns and relationships of "domestic.lighting_groups" */
 export type DomesticLightingGroups = {
-  __typename?: 'DomesticLightingGroups';
-  id: Scalars['String']['output'];
-  level?: Maybe<Scalars['Float']['output']>;
-  name?: Maybe<Scalars['String']['output']>;
+  __typename?: "DomesticLightingGroups";
+  id: Scalars["String"]["output"];
+  level?: Maybe<Scalars["Float"]["output"]>;
+  name?: Maybe<Scalars["String"]["output"]>;
   /** An object relationship */
   room?: Maybe<DomesticRooms>;
-  roomId?: Maybe<Scalars['String']['output']>;
+  roomId?: Maybe<Scalars["String"]["output"]>;
 };
 
 /** aggregated selection of "domestic.lighting_groups" */
 export type DomesticLightingGroupsAggregate = {
-  __typename?: 'DomesticLightingGroupsAggregate';
+  __typename?: "DomesticLightingGroupsAggregate";
   aggregate?: Maybe<DomesticLightingGroupsAggregateFields>;
   nodes: Array<DomesticLightingGroups>;
 };
@@ -851,9 +852,9 @@ export type DomesticLightingGroupsAggregateBoolExp = {
 
 /** aggregate fields of "domestic.lighting_groups" */
 export type DomesticLightingGroupsAggregateFields = {
-  __typename?: 'DomesticLightingGroupsAggregateFields';
+  __typename?: "DomesticLightingGroupsAggregateFields";
   avg?: Maybe<DomesticLightingGroupsAvgFields>;
-  count: Scalars['Int']['output'];
+  count: Scalars["Int"]["output"];
   max?: Maybe<DomesticLightingGroupsMaxFields>;
   min?: Maybe<DomesticLightingGroupsMinFields>;
   stddev?: Maybe<DomesticLightingGroupsStddevFields>;
@@ -865,11 +866,10 @@ export type DomesticLightingGroupsAggregateFields = {
   variance?: Maybe<DomesticLightingGroupsVarianceFields>;
 };
 
-
 /** aggregate fields of "domestic.lighting_groups" */
 export type DomesticLightingGroupsAggregateFieldsCountArgs = {
   columns?: InputMaybe<Array<DomesticLightingGroupsSelectColumn>>;
-  distinct?: InputMaybe<Scalars['Boolean']['input']>;
+  distinct?: InputMaybe<Scalars["Boolean"]["input"]>;
 };
 
 /** order by aggregate values of table "domestic.lighting_groups" */
@@ -896,8 +896,8 @@ export type DomesticLightingGroupsArrRelInsertInput = {
 
 /** aggregate avg on columns */
 export type DomesticLightingGroupsAvgFields = {
-  __typename?: 'DomesticLightingGroupsAvgFields';
-  level?: Maybe<Scalars['Float']['output']>;
+  __typename?: "DomesticLightingGroupsAvgFields";
+  level?: Maybe<Scalars["Float"]["output"]>;
 };
 
 /** order by avg() on columns of table "domestic.lighting_groups" */
@@ -920,30 +920,30 @@ export type DomesticLightingGroupsBoolExp = {
 /** unique or primary key constraints on table "domestic.lighting_groups" */
 export enum DomesticLightingGroupsConstraint {
   /** unique or primary key constraint on columns "id" */
-  LightingGroupsPkey = 'lighting_groups_pkey'
+  LightingGroupsPkey = "lighting_groups_pkey",
 }
 
 /** input type for incrementing numeric columns in table "domestic.lighting_groups" */
 export type DomesticLightingGroupsIncInput = {
-  level?: InputMaybe<Scalars['Float']['input']>;
+  level?: InputMaybe<Scalars["Float"]["input"]>;
 };
 
 /** input type for inserting data into table "domestic.lighting_groups" */
 export type DomesticLightingGroupsInsertInput = {
-  id?: InputMaybe<Scalars['String']['input']>;
-  level?: InputMaybe<Scalars['Float']['input']>;
-  name?: InputMaybe<Scalars['String']['input']>;
+  id?: InputMaybe<Scalars["String"]["input"]>;
+  level?: InputMaybe<Scalars["Float"]["input"]>;
+  name?: InputMaybe<Scalars["String"]["input"]>;
   room?: InputMaybe<DomesticRoomsObjRelInsertInput>;
-  roomId?: InputMaybe<Scalars['String']['input']>;
+  roomId?: InputMaybe<Scalars["String"]["input"]>;
 };
 
 /** aggregate max on columns */
 export type DomesticLightingGroupsMaxFields = {
-  __typename?: 'DomesticLightingGroupsMaxFields';
-  id?: Maybe<Scalars['String']['output']>;
-  level?: Maybe<Scalars['Float']['output']>;
-  name?: Maybe<Scalars['String']['output']>;
-  roomId?: Maybe<Scalars['String']['output']>;
+  __typename?: "DomesticLightingGroupsMaxFields";
+  id?: Maybe<Scalars["String"]["output"]>;
+  level?: Maybe<Scalars["Float"]["output"]>;
+  name?: Maybe<Scalars["String"]["output"]>;
+  roomId?: Maybe<Scalars["String"]["output"]>;
 };
 
 /** order by max() on columns of table "domestic.lighting_groups" */
@@ -956,11 +956,11 @@ export type DomesticLightingGroupsMaxOrderBy = {
 
 /** aggregate min on columns */
 export type DomesticLightingGroupsMinFields = {
-  __typename?: 'DomesticLightingGroupsMinFields';
-  id?: Maybe<Scalars['String']['output']>;
-  level?: Maybe<Scalars['Float']['output']>;
-  name?: Maybe<Scalars['String']['output']>;
-  roomId?: Maybe<Scalars['String']['output']>;
+  __typename?: "DomesticLightingGroupsMinFields";
+  id?: Maybe<Scalars["String"]["output"]>;
+  level?: Maybe<Scalars["Float"]["output"]>;
+  name?: Maybe<Scalars["String"]["output"]>;
+  roomId?: Maybe<Scalars["String"]["output"]>;
 };
 
 /** order by min() on columns of table "domestic.lighting_groups" */
@@ -973,9 +973,9 @@ export type DomesticLightingGroupsMinOrderBy = {
 
 /** response of any mutation on the table "domestic.lighting_groups" */
 export type DomesticLightingGroupsMutationResponse = {
-  __typename?: 'DomesticLightingGroupsMutationResponse';
+  __typename?: "DomesticLightingGroupsMutationResponse";
   /** number of rows affected by the mutation */
-  affectedRows: Scalars['Int']['output'];
+  affectedRows: Scalars["Int"]["output"];
   /** data from the rows affected by the mutation */
   returning: Array<DomesticLightingGroups>;
 };
@@ -998,33 +998,33 @@ export type DomesticLightingGroupsOrderBy = {
 
 /** primary key columns input for table: domestic.lighting_groups */
 export type DomesticLightingGroupsPkColumnsInput = {
-  id: Scalars['String']['input'];
+  id: Scalars["String"]["input"];
 };
 
 /** select columns of table "domestic.lighting_groups" */
 export enum DomesticLightingGroupsSelectColumn {
   /** column name */
-  Id = 'id',
+  Id = "id",
   /** column name */
-  Level = 'level',
+  Level = "level",
   /** column name */
-  Name = 'name',
+  Name = "name",
   /** column name */
-  RoomId = 'roomId'
+  RoomId = "roomId",
 }
 
 /** input type for updating data in table "domestic.lighting_groups" */
 export type DomesticLightingGroupsSetInput = {
-  id?: InputMaybe<Scalars['String']['input']>;
-  level?: InputMaybe<Scalars['Float']['input']>;
-  name?: InputMaybe<Scalars['String']['input']>;
-  roomId?: InputMaybe<Scalars['String']['input']>;
+  id?: InputMaybe<Scalars["String"]["input"]>;
+  level?: InputMaybe<Scalars["Float"]["input"]>;
+  name?: InputMaybe<Scalars["String"]["input"]>;
+  roomId?: InputMaybe<Scalars["String"]["input"]>;
 };
 
 /** aggregate stddev on columns */
 export type DomesticLightingGroupsStddevFields = {
-  __typename?: 'DomesticLightingGroupsStddevFields';
-  level?: Maybe<Scalars['Float']['output']>;
+  __typename?: "DomesticLightingGroupsStddevFields";
+  level?: Maybe<Scalars["Float"]["output"]>;
 };
 
 /** order by stddev() on columns of table "domestic.lighting_groups" */
@@ -1034,8 +1034,8 @@ export type DomesticLightingGroupsStddevOrderBy = {
 
 /** aggregate stddevPop on columns */
 export type DomesticLightingGroupsStddevPopFields = {
-  __typename?: 'DomesticLightingGroupsStddevPopFields';
-  level?: Maybe<Scalars['Float']['output']>;
+  __typename?: "DomesticLightingGroupsStddevPopFields";
+  level?: Maybe<Scalars["Float"]["output"]>;
 };
 
 /** order by stddevPop() on columns of table "domestic.lighting_groups" */
@@ -1045,8 +1045,8 @@ export type DomesticLightingGroupsStddevPopOrderBy = {
 
 /** aggregate stddevSamp on columns */
 export type DomesticLightingGroupsStddevSampFields = {
-  __typename?: 'DomesticLightingGroupsStddevSampFields';
-  level?: Maybe<Scalars['Float']['output']>;
+  __typename?: "DomesticLightingGroupsStddevSampFields";
+  level?: Maybe<Scalars["Float"]["output"]>;
 };
 
 /** order by stddevSamp() on columns of table "domestic.lighting_groups" */
@@ -1064,16 +1064,16 @@ export type DomesticLightingGroupsStreamCursorInput = {
 
 /** Initial value of the column from where the streaming should start */
 export type DomesticLightingGroupsStreamCursorValueInput = {
-  id?: InputMaybe<Scalars['String']['input']>;
-  level?: InputMaybe<Scalars['Float']['input']>;
-  name?: InputMaybe<Scalars['String']['input']>;
-  roomId?: InputMaybe<Scalars['String']['input']>;
+  id?: InputMaybe<Scalars["String"]["input"]>;
+  level?: InputMaybe<Scalars["Float"]["input"]>;
+  name?: InputMaybe<Scalars["String"]["input"]>;
+  roomId?: InputMaybe<Scalars["String"]["input"]>;
 };
 
 /** aggregate sum on columns */
 export type DomesticLightingGroupsSumFields = {
-  __typename?: 'DomesticLightingGroupsSumFields';
-  level?: Maybe<Scalars['Float']['output']>;
+  __typename?: "DomesticLightingGroupsSumFields";
+  level?: Maybe<Scalars["Float"]["output"]>;
 };
 
 /** order by sum() on columns of table "domestic.lighting_groups" */
@@ -1084,13 +1084,13 @@ export type DomesticLightingGroupsSumOrderBy = {
 /** update columns of table "domestic.lighting_groups" */
 export enum DomesticLightingGroupsUpdateColumn {
   /** column name */
-  Id = 'id',
+  Id = "id",
   /** column name */
-  Level = 'level',
+  Level = "level",
   /** column name */
-  Name = 'name',
+  Name = "name",
   /** column name */
-  RoomId = 'roomId'
+  RoomId = "roomId",
 }
 
 export type DomesticLightingGroupsUpdates = {
@@ -1104,8 +1104,8 @@ export type DomesticLightingGroupsUpdates = {
 
 /** aggregate varPop on columns */
 export type DomesticLightingGroupsVarPopFields = {
-  __typename?: 'DomesticLightingGroupsVarPopFields';
-  level?: Maybe<Scalars['Float']['output']>;
+  __typename?: "DomesticLightingGroupsVarPopFields";
+  level?: Maybe<Scalars["Float"]["output"]>;
 };
 
 /** order by varPop() on columns of table "domestic.lighting_groups" */
@@ -1115,8 +1115,8 @@ export type DomesticLightingGroupsVarPopOrderBy = {
 
 /** aggregate varSamp on columns */
 export type DomesticLightingGroupsVarSampFields = {
-  __typename?: 'DomesticLightingGroupsVarSampFields';
-  level?: Maybe<Scalars['Float']['output']>;
+  __typename?: "DomesticLightingGroupsVarSampFields";
+  level?: Maybe<Scalars["Float"]["output"]>;
 };
 
 /** order by varSamp() on columns of table "domestic.lighting_groups" */
@@ -1126,8 +1126,8 @@ export type DomesticLightingGroupsVarSampOrderBy = {
 
 /** aggregate variance on columns */
 export type DomesticLightingGroupsVarianceFields = {
-  __typename?: 'DomesticLightingGroupsVarianceFields';
-  level?: Maybe<Scalars['Float']['output']>;
+  __typename?: "DomesticLightingGroupsVarianceFields";
+  level?: Maybe<Scalars["Float"]["output"]>;
 };
 
 /** order by variance() on columns of table "domestic.lighting_groups" */
@@ -1137,7 +1137,7 @@ export type DomesticLightingGroupsVarianceOrderBy = {
 
 /** columns and relationships of "domestic.rooms" */
 export type DomesticRooms = {
-  __typename?: 'DomesticRooms';
+  __typename?: "DomesticRooms";
   /** An object relationship */
   airConditioning?: Maybe<DomesticAirConditioning>;
   airConditioningLog: Array<AcLogType>;
@@ -1149,83 +1149,74 @@ export type DomesticRooms = {
   /** An aggregate relationship */
   blindsAggregate: DomesticBlindsAggregate;
   blindsLog: Array<BlindsLogType>;
-  group?: Maybe<Scalars['String']['output']>;
-  id: Scalars['String']['output'];
+  group?: Maybe<Scalars["String"]["output"]>;
+  id: Scalars["String"]["output"];
   /** An array relationship */
   lightingGroups: Array<DomesticLightingGroups>;
   /** An aggregate relationship */
   lightingGroupsAggregate: DomesticLightingGroupsAggregate;
   lightingGroupsLog: Array<LightingGroupsLogType>;
-  name?: Maybe<Scalars['String']['output']>;
+  name?: Maybe<Scalars["String"]["output"]>;
   /** An object relationship */
   ventilation?: Maybe<DomesticVentilation>;
   ventilationLog: Array<VentilationLogType>;
 };
-
 
 /** columns and relationships of "domestic.rooms" */
 export type DomesticRoomsAirConditioningLogArgs = {
   period: TimePeriod;
 };
 
-
 /** columns and relationships of "domestic.rooms" */
 export type DomesticRoomsAmplifiersLogArgs = {
   period: TimePeriod;
 };
 
-
 /** columns and relationships of "domestic.rooms" */
 export type DomesticRoomsBlindsArgs = {
   distinctOn?: InputMaybe<Array<DomesticBlindsSelectColumn>>;
-  limit?: InputMaybe<Scalars['Int']['input']>;
-  offset?: InputMaybe<Scalars['Int']['input']>;
+  limit?: InputMaybe<Scalars["Int"]["input"]>;
+  offset?: InputMaybe<Scalars["Int"]["input"]>;
   orderBy?: InputMaybe<Array<DomesticBlindsOrderBy>>;
   where?: InputMaybe<DomesticBlindsBoolExp>;
 };
-
 
 /** columns and relationships of "domestic.rooms" */
 export type DomesticRoomsBlindsAggregateArgs = {
   distinctOn?: InputMaybe<Array<DomesticBlindsSelectColumn>>;
-  limit?: InputMaybe<Scalars['Int']['input']>;
-  offset?: InputMaybe<Scalars['Int']['input']>;
+  limit?: InputMaybe<Scalars["Int"]["input"]>;
+  offset?: InputMaybe<Scalars["Int"]["input"]>;
   orderBy?: InputMaybe<Array<DomesticBlindsOrderBy>>;
   where?: InputMaybe<DomesticBlindsBoolExp>;
 };
-
 
 /** columns and relationships of "domestic.rooms" */
 export type DomesticRoomsBlindsLogArgs = {
   period: TimePeriod;
 };
 
-
 /** columns and relationships of "domestic.rooms" */
 export type DomesticRoomsLightingGroupsArgs = {
   distinctOn?: InputMaybe<Array<DomesticLightingGroupsSelectColumn>>;
-  limit?: InputMaybe<Scalars['Int']['input']>;
-  offset?: InputMaybe<Scalars['Int']['input']>;
+  limit?: InputMaybe<Scalars["Int"]["input"]>;
+  offset?: InputMaybe<Scalars["Int"]["input"]>;
   orderBy?: InputMaybe<Array<DomesticLightingGroupsOrderBy>>;
   where?: InputMaybe<DomesticLightingGroupsBoolExp>;
 };
-
 
 /** columns and relationships of "domestic.rooms" */
 export type DomesticRoomsLightingGroupsAggregateArgs = {
   distinctOn?: InputMaybe<Array<DomesticLightingGroupsSelectColumn>>;
-  limit?: InputMaybe<Scalars['Int']['input']>;
-  offset?: InputMaybe<Scalars['Int']['input']>;
+  limit?: InputMaybe<Scalars["Int"]["input"]>;
+  offset?: InputMaybe<Scalars["Int"]["input"]>;
   orderBy?: InputMaybe<Array<DomesticLightingGroupsOrderBy>>;
   where?: InputMaybe<DomesticLightingGroupsBoolExp>;
 };
-
 
 /** columns and relationships of "domestic.rooms" */
 export type DomesticRoomsLightingGroupsLogArgs = {
   period: TimePeriod;
 };
-
 
 /** columns and relationships of "domestic.rooms" */
 export type DomesticRoomsVentilationLogArgs = {
@@ -1234,24 +1225,23 @@ export type DomesticRoomsVentilationLogArgs = {
 
 /** aggregated selection of "domestic.rooms" */
 export type DomesticRoomsAggregate = {
-  __typename?: 'DomesticRoomsAggregate';
+  __typename?: "DomesticRoomsAggregate";
   aggregate?: Maybe<DomesticRoomsAggregateFields>;
   nodes: Array<DomesticRooms>;
 };
 
 /** aggregate fields of "domestic.rooms" */
 export type DomesticRoomsAggregateFields = {
-  __typename?: 'DomesticRoomsAggregateFields';
-  count: Scalars['Int']['output'];
+  __typename?: "DomesticRoomsAggregateFields";
+  count: Scalars["Int"]["output"];
   max?: Maybe<DomesticRoomsMaxFields>;
   min?: Maybe<DomesticRoomsMinFields>;
 };
 
-
 /** aggregate fields of "domestic.rooms" */
 export type DomesticRoomsAggregateFieldsCountArgs = {
   columns?: InputMaybe<Array<DomesticRoomsSelectColumn>>;
-  distinct?: InputMaybe<Scalars['Boolean']['input']>;
+  distinct?: InputMaybe<Scalars["Boolean"]["input"]>;
 };
 
 /** Boolean expression to filter rows from the table "domestic.rooms". All fields are combined with a logical 'AND'. */
@@ -1274,7 +1264,7 @@ export type DomesticRoomsBoolExp = {
 /** unique or primary key constraints on table "domestic.rooms" */
 export enum DomesticRoomsConstraint {
   /** unique or primary key constraint on columns "id" */
-  RoomsPkey = 'rooms_pkey'
+  RoomsPkey = "rooms_pkey",
 }
 
 /** input type for inserting data into table "domestic.rooms" */
@@ -1282,34 +1272,34 @@ export type DomesticRoomsInsertInput = {
   airConditioning?: InputMaybe<DomesticAirConditioningObjRelInsertInput>;
   amplifier?: InputMaybe<DomesticAmplifiersObjRelInsertInput>;
   blinds?: InputMaybe<DomesticBlindsArrRelInsertInput>;
-  group?: InputMaybe<Scalars['String']['input']>;
-  id?: InputMaybe<Scalars['String']['input']>;
+  group?: InputMaybe<Scalars["String"]["input"]>;
+  id?: InputMaybe<Scalars["String"]["input"]>;
   lightingGroups?: InputMaybe<DomesticLightingGroupsArrRelInsertInput>;
-  name?: InputMaybe<Scalars['String']['input']>;
+  name?: InputMaybe<Scalars["String"]["input"]>;
   ventilation?: InputMaybe<DomesticVentilationObjRelInsertInput>;
 };
 
 /** aggregate max on columns */
 export type DomesticRoomsMaxFields = {
-  __typename?: 'DomesticRoomsMaxFields';
-  group?: Maybe<Scalars['String']['output']>;
-  id?: Maybe<Scalars['String']['output']>;
-  name?: Maybe<Scalars['String']['output']>;
+  __typename?: "DomesticRoomsMaxFields";
+  group?: Maybe<Scalars["String"]["output"]>;
+  id?: Maybe<Scalars["String"]["output"]>;
+  name?: Maybe<Scalars["String"]["output"]>;
 };
 
 /** aggregate min on columns */
 export type DomesticRoomsMinFields = {
-  __typename?: 'DomesticRoomsMinFields';
-  group?: Maybe<Scalars['String']['output']>;
-  id?: Maybe<Scalars['String']['output']>;
-  name?: Maybe<Scalars['String']['output']>;
+  __typename?: "DomesticRoomsMinFields";
+  group?: Maybe<Scalars["String"]["output"]>;
+  id?: Maybe<Scalars["String"]["output"]>;
+  name?: Maybe<Scalars["String"]["output"]>;
 };
 
 /** response of any mutation on the table "domestic.rooms" */
 export type DomesticRoomsMutationResponse = {
-  __typename?: 'DomesticRoomsMutationResponse';
+  __typename?: "DomesticRoomsMutationResponse";
   /** number of rows affected by the mutation */
-  affectedRows: Scalars['Int']['output'];
+  affectedRows: Scalars["Int"]["output"];
   /** data from the rows affected by the mutation */
   returning: Array<DomesticRooms>;
 };
@@ -1342,24 +1332,24 @@ export type DomesticRoomsOrderBy = {
 
 /** primary key columns input for table: domestic.rooms */
 export type DomesticRoomsPkColumnsInput = {
-  id: Scalars['String']['input'];
+  id: Scalars["String"]["input"];
 };
 
 /** select columns of table "domestic.rooms" */
 export enum DomesticRoomsSelectColumn {
   /** column name */
-  Group = 'group',
+  Group = "group",
   /** column name */
-  Id = 'id',
+  Id = "id",
   /** column name */
-  Name = 'name'
+  Name = "name",
 }
 
 /** input type for updating data in table "domestic.rooms" */
 export type DomesticRoomsSetInput = {
-  group?: InputMaybe<Scalars['String']['input']>;
-  id?: InputMaybe<Scalars['String']['input']>;
-  name?: InputMaybe<Scalars['String']['input']>;
+  group?: InputMaybe<Scalars["String"]["input"]>;
+  id?: InputMaybe<Scalars["String"]["input"]>;
+  name?: InputMaybe<Scalars["String"]["input"]>;
 };
 
 /** Streaming cursor of the table "domestic_rooms" */
@@ -1372,19 +1362,19 @@ export type DomesticRoomsStreamCursorInput = {
 
 /** Initial value of the column from where the streaming should start */
 export type DomesticRoomsStreamCursorValueInput = {
-  group?: InputMaybe<Scalars['String']['input']>;
-  id?: InputMaybe<Scalars['String']['input']>;
-  name?: InputMaybe<Scalars['String']['input']>;
+  group?: InputMaybe<Scalars["String"]["input"]>;
+  id?: InputMaybe<Scalars["String"]["input"]>;
+  name?: InputMaybe<Scalars["String"]["input"]>;
 };
 
 /** update columns of table "domestic.rooms" */
 export enum DomesticRoomsUpdateColumn {
   /** column name */
-  Group = 'group',
+  Group = "group",
   /** column name */
-  Id = 'id',
+  Id = "id",
   /** column name */
-  Name = 'name'
+  Name = "name",
 }
 
 export type DomesticRoomsUpdates = {
@@ -1396,26 +1386,26 @@ export type DomesticRoomsUpdates = {
 
 /** columns and relationships of "domestic.ventilation" */
 export type DomesticVentilation = {
-  __typename?: 'DomesticVentilation';
-  actualCo2?: Maybe<Scalars['Float']['output']>;
-  co2Setpoint?: Maybe<Scalars['Float']['output']>;
-  id: Scalars['String']['output'];
+  __typename?: "DomesticVentilation";
+  actualCo2?: Maybe<Scalars["Float"]["output"]>;
+  co2Setpoint?: Maybe<Scalars["Float"]["output"]>;
+  id: Scalars["String"]["output"];
   /** An object relationship */
   room: DomesticRooms;
 };
 
 /** aggregated selection of "domestic.ventilation" */
 export type DomesticVentilationAggregate = {
-  __typename?: 'DomesticVentilationAggregate';
+  __typename?: "DomesticVentilationAggregate";
   aggregate?: Maybe<DomesticVentilationAggregateFields>;
   nodes: Array<DomesticVentilation>;
 };
 
 /** aggregate fields of "domestic.ventilation" */
 export type DomesticVentilationAggregateFields = {
-  __typename?: 'DomesticVentilationAggregateFields';
+  __typename?: "DomesticVentilationAggregateFields";
   avg?: Maybe<DomesticVentilationAvgFields>;
-  count: Scalars['Int']['output'];
+  count: Scalars["Int"]["output"];
   max?: Maybe<DomesticVentilationMaxFields>;
   min?: Maybe<DomesticVentilationMinFields>;
   stddev?: Maybe<DomesticVentilationStddevFields>;
@@ -1427,18 +1417,17 @@ export type DomesticVentilationAggregateFields = {
   variance?: Maybe<DomesticVentilationVarianceFields>;
 };
 
-
 /** aggregate fields of "domestic.ventilation" */
 export type DomesticVentilationAggregateFieldsCountArgs = {
   columns?: InputMaybe<Array<DomesticVentilationSelectColumn>>;
-  distinct?: InputMaybe<Scalars['Boolean']['input']>;
+  distinct?: InputMaybe<Scalars["Boolean"]["input"]>;
 };
 
 /** aggregate avg on columns */
 export type DomesticVentilationAvgFields = {
-  __typename?: 'DomesticVentilationAvgFields';
-  actualCo2?: Maybe<Scalars['Float']['output']>;
-  co2Setpoint?: Maybe<Scalars['Float']['output']>;
+  __typename?: "DomesticVentilationAvgFields";
+  actualCo2?: Maybe<Scalars["Float"]["output"]>;
+  co2Setpoint?: Maybe<Scalars["Float"]["output"]>;
 };
 
 /** Boolean expression to filter rows from the table "domestic.ventilation". All fields are combined with a logical 'AND'. */
@@ -1455,44 +1444,44 @@ export type DomesticVentilationBoolExp = {
 /** unique or primary key constraints on table "domestic.ventilation" */
 export enum DomesticVentilationConstraint {
   /** unique or primary key constraint on columns "id" */
-  VentilationPkey = 'ventilation_pkey'
+  VentilationPkey = "ventilation_pkey",
 }
 
 /** input type for incrementing numeric columns in table "domestic.ventilation" */
 export type DomesticVentilationIncInput = {
-  actualCo2?: InputMaybe<Scalars['Float']['input']>;
-  co2Setpoint?: InputMaybe<Scalars['Float']['input']>;
+  actualCo2?: InputMaybe<Scalars["Float"]["input"]>;
+  co2Setpoint?: InputMaybe<Scalars["Float"]["input"]>;
 };
 
 /** input type for inserting data into table "domestic.ventilation" */
 export type DomesticVentilationInsertInput = {
-  actualCo2?: InputMaybe<Scalars['Float']['input']>;
-  co2Setpoint?: InputMaybe<Scalars['Float']['input']>;
-  id?: InputMaybe<Scalars['String']['input']>;
+  actualCo2?: InputMaybe<Scalars["Float"]["input"]>;
+  co2Setpoint?: InputMaybe<Scalars["Float"]["input"]>;
+  id?: InputMaybe<Scalars["String"]["input"]>;
   room?: InputMaybe<DomesticRoomsObjRelInsertInput>;
 };
 
 /** aggregate max on columns */
 export type DomesticVentilationMaxFields = {
-  __typename?: 'DomesticVentilationMaxFields';
-  actualCo2?: Maybe<Scalars['Float']['output']>;
-  co2Setpoint?: Maybe<Scalars['Float']['output']>;
-  id?: Maybe<Scalars['String']['output']>;
+  __typename?: "DomesticVentilationMaxFields";
+  actualCo2?: Maybe<Scalars["Float"]["output"]>;
+  co2Setpoint?: Maybe<Scalars["Float"]["output"]>;
+  id?: Maybe<Scalars["String"]["output"]>;
 };
 
 /** aggregate min on columns */
 export type DomesticVentilationMinFields = {
-  __typename?: 'DomesticVentilationMinFields';
-  actualCo2?: Maybe<Scalars['Float']['output']>;
-  co2Setpoint?: Maybe<Scalars['Float']['output']>;
-  id?: Maybe<Scalars['String']['output']>;
+  __typename?: "DomesticVentilationMinFields";
+  actualCo2?: Maybe<Scalars["Float"]["output"]>;
+  co2Setpoint?: Maybe<Scalars["Float"]["output"]>;
+  id?: Maybe<Scalars["String"]["output"]>;
 };
 
 /** response of any mutation on the table "domestic.ventilation" */
 export type DomesticVentilationMutationResponse = {
-  __typename?: 'DomesticVentilationMutationResponse';
+  __typename?: "DomesticVentilationMutationResponse";
   /** number of rows affected by the mutation */
-  affectedRows: Scalars['Int']['output'];
+  affectedRows: Scalars["Int"]["output"];
   /** data from the rows affected by the mutation */
   returning: Array<DomesticVentilation>;
 };
@@ -1521,45 +1510,45 @@ export type DomesticVentilationOrderBy = {
 
 /** primary key columns input for table: domestic.ventilation */
 export type DomesticVentilationPkColumnsInput = {
-  id: Scalars['String']['input'];
+  id: Scalars["String"]["input"];
 };
 
 /** select columns of table "domestic.ventilation" */
 export enum DomesticVentilationSelectColumn {
   /** column name */
-  ActualCo2 = 'actualCo2',
+  ActualCo2 = "actualCo2",
   /** column name */
-  Co2Setpoint = 'co2Setpoint',
+  Co2Setpoint = "co2Setpoint",
   /** column name */
-  Id = 'id'
+  Id = "id",
 }
 
 /** input type for updating data in table "domestic.ventilation" */
 export type DomesticVentilationSetInput = {
-  actualCo2?: InputMaybe<Scalars['Float']['input']>;
-  co2Setpoint?: InputMaybe<Scalars['Float']['input']>;
-  id?: InputMaybe<Scalars['String']['input']>;
+  actualCo2?: InputMaybe<Scalars["Float"]["input"]>;
+  co2Setpoint?: InputMaybe<Scalars["Float"]["input"]>;
+  id?: InputMaybe<Scalars["String"]["input"]>;
 };
 
 /** aggregate stddev on columns */
 export type DomesticVentilationStddevFields = {
-  __typename?: 'DomesticVentilationStddevFields';
-  actualCo2?: Maybe<Scalars['Float']['output']>;
-  co2Setpoint?: Maybe<Scalars['Float']['output']>;
+  __typename?: "DomesticVentilationStddevFields";
+  actualCo2?: Maybe<Scalars["Float"]["output"]>;
+  co2Setpoint?: Maybe<Scalars["Float"]["output"]>;
 };
 
 /** aggregate stddevPop on columns */
 export type DomesticVentilationStddevPopFields = {
-  __typename?: 'DomesticVentilationStddevPopFields';
-  actualCo2?: Maybe<Scalars['Float']['output']>;
-  co2Setpoint?: Maybe<Scalars['Float']['output']>;
+  __typename?: "DomesticVentilationStddevPopFields";
+  actualCo2?: Maybe<Scalars["Float"]["output"]>;
+  co2Setpoint?: Maybe<Scalars["Float"]["output"]>;
 };
 
 /** aggregate stddevSamp on columns */
 export type DomesticVentilationStddevSampFields = {
-  __typename?: 'DomesticVentilationStddevSampFields';
-  actualCo2?: Maybe<Scalars['Float']['output']>;
-  co2Setpoint?: Maybe<Scalars['Float']['output']>;
+  __typename?: "DomesticVentilationStddevSampFields";
+  actualCo2?: Maybe<Scalars["Float"]["output"]>;
+  co2Setpoint?: Maybe<Scalars["Float"]["output"]>;
 };
 
 /** Streaming cursor of the table "domestic_ventilation" */
@@ -1572,26 +1561,26 @@ export type DomesticVentilationStreamCursorInput = {
 
 /** Initial value of the column from where the streaming should start */
 export type DomesticVentilationStreamCursorValueInput = {
-  actualCo2?: InputMaybe<Scalars['Float']['input']>;
-  co2Setpoint?: InputMaybe<Scalars['Float']['input']>;
-  id?: InputMaybe<Scalars['String']['input']>;
+  actualCo2?: InputMaybe<Scalars["Float"]["input"]>;
+  co2Setpoint?: InputMaybe<Scalars["Float"]["input"]>;
+  id?: InputMaybe<Scalars["String"]["input"]>;
 };
 
 /** aggregate sum on columns */
 export type DomesticVentilationSumFields = {
-  __typename?: 'DomesticVentilationSumFields';
-  actualCo2?: Maybe<Scalars['Float']['output']>;
-  co2Setpoint?: Maybe<Scalars['Float']['output']>;
+  __typename?: "DomesticVentilationSumFields";
+  actualCo2?: Maybe<Scalars["Float"]["output"]>;
+  co2Setpoint?: Maybe<Scalars["Float"]["output"]>;
 };
 
 /** update columns of table "domestic.ventilation" */
 export enum DomesticVentilationUpdateColumn {
   /** column name */
-  ActualCo2 = 'actualCo2',
+  ActualCo2 = "actualCo2",
   /** column name */
-  Co2Setpoint = 'co2Setpoint',
+  Co2Setpoint = "co2Setpoint",
   /** column name */
-  Id = 'id'
+  Id = "id",
 }
 
 export type DomesticVentilationUpdates = {
@@ -1605,146 +1594,146 @@ export type DomesticVentilationUpdates = {
 
 /** aggregate varPop on columns */
 export type DomesticVentilationVarPopFields = {
-  __typename?: 'DomesticVentilationVarPopFields';
-  actualCo2?: Maybe<Scalars['Float']['output']>;
-  co2Setpoint?: Maybe<Scalars['Float']['output']>;
+  __typename?: "DomesticVentilationVarPopFields";
+  actualCo2?: Maybe<Scalars["Float"]["output"]>;
+  co2Setpoint?: Maybe<Scalars["Float"]["output"]>;
 };
 
 /** aggregate varSamp on columns */
 export type DomesticVentilationVarSampFields = {
-  __typename?: 'DomesticVentilationVarSampFields';
-  actualCo2?: Maybe<Scalars['Float']['output']>;
-  co2Setpoint?: Maybe<Scalars['Float']['output']>;
+  __typename?: "DomesticVentilationVarSampFields";
+  actualCo2?: Maybe<Scalars["Float"]["output"]>;
+  co2Setpoint?: Maybe<Scalars["Float"]["output"]>;
 };
 
 /** aggregate variance on columns */
 export type DomesticVentilationVarianceFields = {
-  __typename?: 'DomesticVentilationVarianceFields';
-  actualCo2?: Maybe<Scalars['Float']['output']>;
-  co2Setpoint?: Maybe<Scalars['Float']['output']>;
+  __typename?: "DomesticVentilationVarianceFields";
+  actualCo2?: Maybe<Scalars["Float"]["output"]>;
+  co2Setpoint?: Maybe<Scalars["Float"]["output"]>;
 };
 
 /** Boolean expression to compare columns of type "Float". All fields are combined with logical 'AND'. */
 export type FloatComparisonExp = {
-  _eq?: InputMaybe<Scalars['Float']['input']>;
-  _gt?: InputMaybe<Scalars['Float']['input']>;
-  _gte?: InputMaybe<Scalars['Float']['input']>;
-  _in?: InputMaybe<Array<Scalars['Float']['input']>>;
-  _isNull?: InputMaybe<Scalars['Boolean']['input']>;
-  _lt?: InputMaybe<Scalars['Float']['input']>;
-  _lte?: InputMaybe<Scalars['Float']['input']>;
-  _neq?: InputMaybe<Scalars['Float']['input']>;
-  _nin?: InputMaybe<Array<Scalars['Float']['input']>>;
+  _eq?: InputMaybe<Scalars["Float"]["input"]>;
+  _gt?: InputMaybe<Scalars["Float"]["input"]>;
+  _gte?: InputMaybe<Scalars["Float"]["input"]>;
+  _in?: InputMaybe<Array<Scalars["Float"]["input"]>>;
+  _isNull?: InputMaybe<Scalars["Boolean"]["input"]>;
+  _lt?: InputMaybe<Scalars["Float"]["input"]>;
+  _lte?: InputMaybe<Scalars["Float"]["input"]>;
+  _neq?: InputMaybe<Scalars["Float"]["input"]>;
+  _nin?: InputMaybe<Array<Scalars["Float"]["input"]>>;
 };
 
 /** Boolean expression to compare columns of type "Int". All fields are combined with logical 'AND'. */
 export type IntComparisonExp = {
-  _eq?: InputMaybe<Scalars['Int']['input']>;
-  _gt?: InputMaybe<Scalars['Int']['input']>;
-  _gte?: InputMaybe<Scalars['Int']['input']>;
-  _in?: InputMaybe<Array<Scalars['Int']['input']>>;
-  _isNull?: InputMaybe<Scalars['Boolean']['input']>;
-  _lt?: InputMaybe<Scalars['Int']['input']>;
-  _lte?: InputMaybe<Scalars['Int']['input']>;
-  _neq?: InputMaybe<Scalars['Int']['input']>;
-  _nin?: InputMaybe<Array<Scalars['Int']['input']>>;
+  _eq?: InputMaybe<Scalars["Int"]["input"]>;
+  _gt?: InputMaybe<Scalars["Int"]["input"]>;
+  _gte?: InputMaybe<Scalars["Int"]["input"]>;
+  _in?: InputMaybe<Array<Scalars["Int"]["input"]>>;
+  _isNull?: InputMaybe<Scalars["Boolean"]["input"]>;
+  _lt?: InputMaybe<Scalars["Int"]["input"]>;
+  _lte?: InputMaybe<Scalars["Int"]["input"]>;
+  _neq?: InputMaybe<Scalars["Int"]["input"]>;
+  _nin?: InputMaybe<Array<Scalars["Int"]["input"]>>;
 };
 
 export type LightingGroupsLogType = {
-  __typename?: 'LightingGroupsLogType';
-  id: Scalars['String']['output'];
-  level: Scalars['Float']['output'];
-  roomId: Scalars['String']['output'];
-  timestamp: Scalars['DateTime']['output'];
+  __typename?: "LightingGroupsLogType";
+  id: Scalars["String"]["output"];
+  level: Scalars["Float"]["output"];
+  roomId: Scalars["String"]["output"];
+  timestamp: Scalars["DateTime"]["output"];
 };
 
 export type MutationResponse = {
-  __typename?: 'MutationResponse';
-  code: Scalars['Int']['output'];
-  message: Scalars['String']['output'];
-  success: Scalars['Boolean']['output'];
+  __typename?: "MutationResponse";
+  code: Scalars["Int"]["output"];
+  message: Scalars["String"]["output"];
+  success: Scalars["Boolean"]["output"];
 };
 
 /** column ordering options */
 export enum OrderBy {
   /** in ascending order, nulls last */
-  Asc = 'ASC',
+  Asc = "ASC",
   /** in ascending order, nulls first */
-  AscNullsFirst = 'ASC_NULLS_FIRST',
+  AscNullsFirst = "ASC_NULLS_FIRST",
   /** in ascending order, nulls last */
-  AscNullsLast = 'ASC_NULLS_LAST',
+  AscNullsLast = "ASC_NULLS_LAST",
   /** in descending order, nulls first */
-  Desc = 'DESC',
+  Desc = "DESC",
   /** in descending order, nulls first */
-  DescNullsFirst = 'DESC_NULLS_FIRST',
+  DescNullsFirst = "DESC_NULLS_FIRST",
   /** in descending order, nulls last */
-  DescNullsLast = 'DESC_NULLS_LAST'
+  DescNullsLast = "DESC_NULLS_LAST",
 }
 
 /** Boolean expression to compare columns of type "String". All fields are combined with logical 'AND'. */
 export type StringComparisonExp = {
-  _eq?: InputMaybe<Scalars['String']['input']>;
-  _gt?: InputMaybe<Scalars['String']['input']>;
-  _gte?: InputMaybe<Scalars['String']['input']>;
+  _eq?: InputMaybe<Scalars["String"]["input"]>;
+  _gt?: InputMaybe<Scalars["String"]["input"]>;
+  _gte?: InputMaybe<Scalars["String"]["input"]>;
   /** does the column match the given case-insensitive pattern */
-  _ilike?: InputMaybe<Scalars['String']['input']>;
-  _in?: InputMaybe<Array<Scalars['String']['input']>>;
+  _ilike?: InputMaybe<Scalars["String"]["input"]>;
+  _in?: InputMaybe<Array<Scalars["String"]["input"]>>;
   /** does the column match the given POSIX regular expression, case insensitive */
-  _iregex?: InputMaybe<Scalars['String']['input']>;
-  _isNull?: InputMaybe<Scalars['Boolean']['input']>;
+  _iregex?: InputMaybe<Scalars["String"]["input"]>;
+  _isNull?: InputMaybe<Scalars["Boolean"]["input"]>;
   /** does the column match the given pattern */
-  _like?: InputMaybe<Scalars['String']['input']>;
-  _lt?: InputMaybe<Scalars['String']['input']>;
-  _lte?: InputMaybe<Scalars['String']['input']>;
-  _neq?: InputMaybe<Scalars['String']['input']>;
+  _like?: InputMaybe<Scalars["String"]["input"]>;
+  _lt?: InputMaybe<Scalars["String"]["input"]>;
+  _lte?: InputMaybe<Scalars["String"]["input"]>;
+  _neq?: InputMaybe<Scalars["String"]["input"]>;
   /** does the column NOT match the given case-insensitive pattern */
-  _nilike?: InputMaybe<Scalars['String']['input']>;
-  _nin?: InputMaybe<Array<Scalars['String']['input']>>;
+  _nilike?: InputMaybe<Scalars["String"]["input"]>;
+  _nin?: InputMaybe<Array<Scalars["String"]["input"]>>;
   /** does the column NOT match the given POSIX regular expression, case insensitive */
-  _niregex?: InputMaybe<Scalars['String']['input']>;
+  _niregex?: InputMaybe<Scalars["String"]["input"]>;
   /** does the column NOT match the given pattern */
-  _nlike?: InputMaybe<Scalars['String']['input']>;
+  _nlike?: InputMaybe<Scalars["String"]["input"]>;
   /** does the column NOT match the given POSIX regular expression, case sensitive */
-  _nregex?: InputMaybe<Scalars['String']['input']>;
+  _nregex?: InputMaybe<Scalars["String"]["input"]>;
   /** does the column NOT match the given SQL regular expression */
-  _nsimilar?: InputMaybe<Scalars['String']['input']>;
+  _nsimilar?: InputMaybe<Scalars["String"]["input"]>;
   /** does the column match the given POSIX regular expression, case sensitive */
-  _regex?: InputMaybe<Scalars['String']['input']>;
+  _regex?: InputMaybe<Scalars["String"]["input"]>;
   /** does the column match the given SQL regular expression */
-  _similar?: InputMaybe<Scalars['String']['input']>;
+  _similar?: InputMaybe<Scalars["String"]["input"]>;
 };
 
 export enum TimePeriod {
-  Day = 'DAY',
-  Hour = 'HOUR',
-  Week = 'WEEK'
+  Day = "DAY",
+  Hour = "HOUR",
+  Week = "WEEK",
 }
 
 export type VentilationLogType = {
-  __typename?: 'VentilationLogType';
-  actualCo2: Scalars['Float']['output'];
-  co2Setpoint: Scalars['Float']['output'];
-  id: Scalars['String']['output'];
-  timestamp: Scalars['DateTime']['output'];
+  __typename?: "VentilationLogType";
+  actualCo2: Scalars["Float"]["output"];
+  co2Setpoint: Scalars["Float"]["output"];
+  id: Scalars["String"]["output"];
+  timestamp: Scalars["DateTime"]["output"];
 };
 
 export type DomesticBlindsAggregateBoolExpCount = {
   arguments?: InputMaybe<Array<DomesticBlindsSelectColumn>>;
-  distinct?: InputMaybe<Scalars['Boolean']['input']>;
+  distinct?: InputMaybe<Scalars["Boolean"]["input"]>;
   filter?: InputMaybe<DomesticBlindsBoolExp>;
   predicate: IntComparisonExp;
 };
 
 export type DomesticLightingGroupsAggregateBoolExpCount = {
   arguments?: InputMaybe<Array<DomesticLightingGroupsSelectColumn>>;
-  distinct?: InputMaybe<Scalars['Boolean']['input']>;
+  distinct?: InputMaybe<Scalars["Boolean"]["input"]>;
   filter?: InputMaybe<DomesticLightingGroupsBoolExp>;
   predicate: IntComparisonExp;
 };
 
 /** mutation root */
 export type MutationRoot = {
-  __typename?: 'mutation_root';
+  __typename?: "mutation_root";
   /** delete data from the table: "domestic.air_conditioning" */
   deleteDomesticAirConditioning?: Maybe<DomesticAirConditioningMutationResponse>;
   /** delete single row from the table: "domestic.air_conditioning" */
@@ -1837,120 +1826,101 @@ export type MutationRoot = {
   updateDomesticVentilationMany?: Maybe<Array<Maybe<DomesticVentilationMutationResponse>>>;
 };
 
-
 /** mutation root */
 export type MutationRootDeleteDomesticAirConditioningArgs = {
   where: DomesticAirConditioningBoolExp;
 };
 
-
 /** mutation root */
 export type MutationRootDeleteDomesticAirConditioningByPkArgs = {
-  id: Scalars['String']['input'];
+  id: Scalars["String"]["input"];
 };
-
 
 /** mutation root */
 export type MutationRootDeleteDomesticAmplifiersArgs = {
   where: DomesticAmplifiersBoolExp;
 };
 
-
 /** mutation root */
 export type MutationRootDeleteDomesticAmplifiersByPkArgs = {
-  id: Scalars['String']['input'];
+  id: Scalars["String"]["input"];
 };
-
 
 /** mutation root */
 export type MutationRootDeleteDomesticBlindsArgs = {
   where: DomesticBlindsBoolExp;
 };
 
-
 /** mutation root */
 export type MutationRootDeleteDomesticBlindsByPkArgs = {
-  id: Scalars['String']['input'];
+  id: Scalars["String"]["input"];
 };
-
 
 /** mutation root */
 export type MutationRootDeleteDomesticLightingGroupsArgs = {
   where: DomesticLightingGroupsBoolExp;
 };
 
-
 /** mutation root */
 export type MutationRootDeleteDomesticLightingGroupsByPkArgs = {
-  id: Scalars['String']['input'];
+  id: Scalars["String"]["input"];
 };
-
 
 /** mutation root */
 export type MutationRootDeleteDomesticRoomsArgs = {
   where: DomesticRoomsBoolExp;
 };
 
-
 /** mutation root */
 export type MutationRootDeleteDomesticRoomsByPkArgs = {
-  id: Scalars['String']['input'];
+  id: Scalars["String"]["input"];
 };
-
 
 /** mutation root */
 export type MutationRootDeleteDomesticVentilationArgs = {
   where: DomesticVentilationBoolExp;
 };
 
-
 /** mutation root */
 export type MutationRootDeleteDomesticVentilationByPkArgs = {
-  id: Scalars['String']['input'];
+  id: Scalars["String"]["input"];
 };
-
 
 /** mutation root */
 export type MutationRootDomesticSetAmplifiersArgs = {
-  ids: Array<Scalars['ID']['input']>;
-  on: Scalars['Boolean']['input'];
+  ids: Array<Scalars["ID"]["input"]>;
+  on: Scalars["Boolean"]["input"];
 };
-
 
 /** mutation root */
 export type MutationRootDomesticSetBlindsArgs = {
-  ids: Array<Scalars['ID']['input']>;
-  level: Scalars['Float']['input'];
+  ids: Array<Scalars["ID"]["input"]>;
+  level: Scalars["Float"]["input"];
 };
-
 
 /** mutation root */
 export type MutationRootDomesticSetLightingGroupsArgs = {
-  ids?: InputMaybe<Array<Scalars['ID']['input']>>;
-  level: Scalars['Float']['input'];
+  ids?: InputMaybe<Array<Scalars["ID"]["input"]>>;
+  level: Scalars["Float"]["input"];
 };
-
 
 /** mutation root */
 export type MutationRootDomesticSetRoomCo2SetpointsArgs = {
-  co2: Scalars['Float']['input'];
-  ids: Array<Scalars['ID']['input']>;
+  co2: Scalars["Float"]["input"];
+  ids: Array<Scalars["ID"]["input"]>;
 };
-
 
 /** mutation root */
 export type MutationRootDomesticSetRoomHumiditySetpointsArgs = {
-  humidity: Scalars['Float']['input'];
-  ids: Array<Scalars['ID']['input']>;
+  humidity: Scalars["Float"]["input"];
+  ids: Array<Scalars["ID"]["input"]>;
 };
-
 
 /** mutation root */
 export type MutationRootDomesticSetRoomTemperatureSetpointsArgs = {
-  ids: Array<Scalars['ID']['input']>;
-  temperature: Scalars['Float']['input'];
+  ids: Array<Scalars["ID"]["input"]>;
+  temperature: Scalars["Float"]["input"];
 };
-
 
 /** mutation root */
 export type MutationRootInsertDomesticAirConditioningArgs = {
@@ -1958,13 +1928,11 @@ export type MutationRootInsertDomesticAirConditioningArgs = {
   onConflict?: InputMaybe<DomesticAirConditioningOnConflict>;
 };
 
-
 /** mutation root */
 export type MutationRootInsertDomesticAirConditioningOneArgs = {
   object: DomesticAirConditioningInsertInput;
   onConflict?: InputMaybe<DomesticAirConditioningOnConflict>;
 };
-
 
 /** mutation root */
 export type MutationRootInsertDomesticAmplifiersArgs = {
@@ -1972,13 +1940,11 @@ export type MutationRootInsertDomesticAmplifiersArgs = {
   onConflict?: InputMaybe<DomesticAmplifiersOnConflict>;
 };
 
-
 /** mutation root */
 export type MutationRootInsertDomesticAmplifiersOneArgs = {
   object: DomesticAmplifiersInsertInput;
   onConflict?: InputMaybe<DomesticAmplifiersOnConflict>;
 };
-
 
 /** mutation root */
 export type MutationRootInsertDomesticBlindsArgs = {
@@ -1986,13 +1952,11 @@ export type MutationRootInsertDomesticBlindsArgs = {
   onConflict?: InputMaybe<DomesticBlindsOnConflict>;
 };
 
-
 /** mutation root */
 export type MutationRootInsertDomesticBlindsOneArgs = {
   object: DomesticBlindsInsertInput;
   onConflict?: InputMaybe<DomesticBlindsOnConflict>;
 };
-
 
 /** mutation root */
 export type MutationRootInsertDomesticLightingGroupsArgs = {
@@ -2000,13 +1964,11 @@ export type MutationRootInsertDomesticLightingGroupsArgs = {
   onConflict?: InputMaybe<DomesticLightingGroupsOnConflict>;
 };
 
-
 /** mutation root */
 export type MutationRootInsertDomesticLightingGroupsOneArgs = {
   object: DomesticLightingGroupsInsertInput;
   onConflict?: InputMaybe<DomesticLightingGroupsOnConflict>;
 };
-
 
 /** mutation root */
 export type MutationRootInsertDomesticRoomsArgs = {
@@ -2014,13 +1976,11 @@ export type MutationRootInsertDomesticRoomsArgs = {
   onConflict?: InputMaybe<DomesticRoomsOnConflict>;
 };
 
-
 /** mutation root */
 export type MutationRootInsertDomesticRoomsOneArgs = {
   object: DomesticRoomsInsertInput;
   onConflict?: InputMaybe<DomesticRoomsOnConflict>;
 };
-
 
 /** mutation root */
 export type MutationRootInsertDomesticVentilationArgs = {
@@ -2028,13 +1988,11 @@ export type MutationRootInsertDomesticVentilationArgs = {
   onConflict?: InputMaybe<DomesticVentilationOnConflict>;
 };
 
-
 /** mutation root */
 export type MutationRootInsertDomesticVentilationOneArgs = {
   object: DomesticVentilationInsertInput;
   onConflict?: InputMaybe<DomesticVentilationOnConflict>;
 };
-
 
 /** mutation root */
 export type MutationRootUpdateDomesticAirConditioningArgs = {
@@ -2043,7 +2001,6 @@ export type MutationRootUpdateDomesticAirConditioningArgs = {
   where: DomesticAirConditioningBoolExp;
 };
 
-
 /** mutation root */
 export type MutationRootUpdateDomesticAirConditioningByPkArgs = {
   _inc?: InputMaybe<DomesticAirConditioningIncInput>;
@@ -2051,12 +2008,10 @@ export type MutationRootUpdateDomesticAirConditioningByPkArgs = {
   pkColumns: DomesticAirConditioningPkColumnsInput;
 };
 
-
 /** mutation root */
 export type MutationRootUpdateDomesticAirConditioningManyArgs = {
   updates: Array<DomesticAirConditioningUpdates>;
 };
-
 
 /** mutation root */
 export type MutationRootUpdateDomesticAmplifiersArgs = {
@@ -2064,19 +2019,16 @@ export type MutationRootUpdateDomesticAmplifiersArgs = {
   where: DomesticAmplifiersBoolExp;
 };
 
-
 /** mutation root */
 export type MutationRootUpdateDomesticAmplifiersByPkArgs = {
   _set?: InputMaybe<DomesticAmplifiersSetInput>;
   pkColumns: DomesticAmplifiersPkColumnsInput;
 };
 
-
 /** mutation root */
 export type MutationRootUpdateDomesticAmplifiersManyArgs = {
   updates: Array<DomesticAmplifiersUpdates>;
 };
-
 
 /** mutation root */
 export type MutationRootUpdateDomesticBlindsArgs = {
@@ -2085,7 +2037,6 @@ export type MutationRootUpdateDomesticBlindsArgs = {
   where: DomesticBlindsBoolExp;
 };
 
-
 /** mutation root */
 export type MutationRootUpdateDomesticBlindsByPkArgs = {
   _inc?: InputMaybe<DomesticBlindsIncInput>;
@@ -2093,12 +2044,10 @@ export type MutationRootUpdateDomesticBlindsByPkArgs = {
   pkColumns: DomesticBlindsPkColumnsInput;
 };
 
-
 /** mutation root */
 export type MutationRootUpdateDomesticBlindsManyArgs = {
   updates: Array<DomesticBlindsUpdates>;
 };
-
 
 /** mutation root */
 export type MutationRootUpdateDomesticLightingGroupsArgs = {
@@ -2107,7 +2056,6 @@ export type MutationRootUpdateDomesticLightingGroupsArgs = {
   where: DomesticLightingGroupsBoolExp;
 };
 
-
 /** mutation root */
 export type MutationRootUpdateDomesticLightingGroupsByPkArgs = {
   _inc?: InputMaybe<DomesticLightingGroupsIncInput>;
@@ -2115,12 +2063,10 @@ export type MutationRootUpdateDomesticLightingGroupsByPkArgs = {
   pkColumns: DomesticLightingGroupsPkColumnsInput;
 };
 
-
 /** mutation root */
 export type MutationRootUpdateDomesticLightingGroupsManyArgs = {
   updates: Array<DomesticLightingGroupsUpdates>;
 };
-
 
 /** mutation root */
 export type MutationRootUpdateDomesticRoomsArgs = {
@@ -2128,19 +2074,16 @@ export type MutationRootUpdateDomesticRoomsArgs = {
   where: DomesticRoomsBoolExp;
 };
 
-
 /** mutation root */
 export type MutationRootUpdateDomesticRoomsByPkArgs = {
   _set?: InputMaybe<DomesticRoomsSetInput>;
   pkColumns: DomesticRoomsPkColumnsInput;
 };
 
-
 /** mutation root */
 export type MutationRootUpdateDomesticRoomsManyArgs = {
   updates: Array<DomesticRoomsUpdates>;
 };
-
 
 /** mutation root */
 export type MutationRootUpdateDomesticVentilationArgs = {
@@ -2149,7 +2092,6 @@ export type MutationRootUpdateDomesticVentilationArgs = {
   where: DomesticVentilationBoolExp;
 };
 
-
 /** mutation root */
 export type MutationRootUpdateDomesticVentilationByPkArgs = {
   _inc?: InputMaybe<DomesticVentilationIncInput>;
@@ -2157,14 +2099,13 @@ export type MutationRootUpdateDomesticVentilationByPkArgs = {
   pkColumns: DomesticVentilationPkColumnsInput;
 };
 
-
 /** mutation root */
 export type MutationRootUpdateDomesticVentilationManyArgs = {
   updates: Array<DomesticVentilationUpdates>;
 };
 
 export type QueryRoot = {
-  __typename?: 'query_root';
+  __typename?: "query_root";
   airConditioningLog: Array<AcLogType>;
   amplifiersLog: Array<AmplifiersLogType>;
   blindsLog: Array<BlindsLogType>;
@@ -2204,181 +2145,158 @@ export type QueryRoot = {
   domesticVentilationAggregate: DomesticVentilationAggregate;
   /** fetch data from the table: "domestic.ventilation" using primary key columns */
   domesticVentilationByPk?: Maybe<DomesticVentilation>;
-  domesticVersion: Scalars['String']['output'];
+  domesticVersion: Scalars["String"]["output"];
   lightingGroupsLog: Array<LightingGroupsLogType>;
   ventilationLog: Array<VentilationLogType>;
 };
 
-
 export type QueryRootAirConditioningLogArgs = {
   period: TimePeriod;
-  roomId: Scalars['ID']['input'];
+  roomId: Scalars["ID"]["input"];
 };
-
 
 export type QueryRootAmplifiersLogArgs = {
   period: TimePeriod;
-  roomId: Scalars['ID']['input'];
+  roomId: Scalars["ID"]["input"];
 };
-
 
 export type QueryRootBlindsLogArgs = {
   period: TimePeriod;
-  roomId: Scalars['ID']['input'];
+  roomId: Scalars["ID"]["input"];
 };
-
 
 export type QueryRootDomesticAirConditioningArgs = {
   distinctOn?: InputMaybe<Array<DomesticAirConditioningSelectColumn>>;
-  limit?: InputMaybe<Scalars['Int']['input']>;
-  offset?: InputMaybe<Scalars['Int']['input']>;
+  limit?: InputMaybe<Scalars["Int"]["input"]>;
+  offset?: InputMaybe<Scalars["Int"]["input"]>;
   orderBy?: InputMaybe<Array<DomesticAirConditioningOrderBy>>;
   where?: InputMaybe<DomesticAirConditioningBoolExp>;
 };
-
 
 export type QueryRootDomesticAirConditioningAggregateArgs = {
   distinctOn?: InputMaybe<Array<DomesticAirConditioningSelectColumn>>;
-  limit?: InputMaybe<Scalars['Int']['input']>;
-  offset?: InputMaybe<Scalars['Int']['input']>;
+  limit?: InputMaybe<Scalars["Int"]["input"]>;
+  offset?: InputMaybe<Scalars["Int"]["input"]>;
   orderBy?: InputMaybe<Array<DomesticAirConditioningOrderBy>>;
   where?: InputMaybe<DomesticAirConditioningBoolExp>;
 };
 
-
 export type QueryRootDomesticAirConditioningByPkArgs = {
-  id: Scalars['String']['input'];
+  id: Scalars["String"]["input"];
 };
-
 
 export type QueryRootDomesticAmplifiersArgs = {
   distinctOn?: InputMaybe<Array<DomesticAmplifiersSelectColumn>>;
-  limit?: InputMaybe<Scalars['Int']['input']>;
-  offset?: InputMaybe<Scalars['Int']['input']>;
+  limit?: InputMaybe<Scalars["Int"]["input"]>;
+  offset?: InputMaybe<Scalars["Int"]["input"]>;
   orderBy?: InputMaybe<Array<DomesticAmplifiersOrderBy>>;
   where?: InputMaybe<DomesticAmplifiersBoolExp>;
 };
-
 
 export type QueryRootDomesticAmplifiersAggregateArgs = {
   distinctOn?: InputMaybe<Array<DomesticAmplifiersSelectColumn>>;
-  limit?: InputMaybe<Scalars['Int']['input']>;
-  offset?: InputMaybe<Scalars['Int']['input']>;
+  limit?: InputMaybe<Scalars["Int"]["input"]>;
+  offset?: InputMaybe<Scalars["Int"]["input"]>;
   orderBy?: InputMaybe<Array<DomesticAmplifiersOrderBy>>;
   where?: InputMaybe<DomesticAmplifiersBoolExp>;
 };
 
-
 export type QueryRootDomesticAmplifiersByPkArgs = {
-  id: Scalars['String']['input'];
+  id: Scalars["String"]["input"];
 };
-
 
 export type QueryRootDomesticBlindsArgs = {
   distinctOn?: InputMaybe<Array<DomesticBlindsSelectColumn>>;
-  limit?: InputMaybe<Scalars['Int']['input']>;
-  offset?: InputMaybe<Scalars['Int']['input']>;
+  limit?: InputMaybe<Scalars["Int"]["input"]>;
+  offset?: InputMaybe<Scalars["Int"]["input"]>;
   orderBy?: InputMaybe<Array<DomesticBlindsOrderBy>>;
   where?: InputMaybe<DomesticBlindsBoolExp>;
 };
-
 
 export type QueryRootDomesticBlindsAggregateArgs = {
   distinctOn?: InputMaybe<Array<DomesticBlindsSelectColumn>>;
-  limit?: InputMaybe<Scalars['Int']['input']>;
-  offset?: InputMaybe<Scalars['Int']['input']>;
+  limit?: InputMaybe<Scalars["Int"]["input"]>;
+  offset?: InputMaybe<Scalars["Int"]["input"]>;
   orderBy?: InputMaybe<Array<DomesticBlindsOrderBy>>;
   where?: InputMaybe<DomesticBlindsBoolExp>;
 };
 
-
 export type QueryRootDomesticBlindsByPkArgs = {
-  id: Scalars['String']['input'];
+  id: Scalars["String"]["input"];
 };
-
 
 export type QueryRootDomesticLightingGroupsArgs = {
   distinctOn?: InputMaybe<Array<DomesticLightingGroupsSelectColumn>>;
-  limit?: InputMaybe<Scalars['Int']['input']>;
-  offset?: InputMaybe<Scalars['Int']['input']>;
+  limit?: InputMaybe<Scalars["Int"]["input"]>;
+  offset?: InputMaybe<Scalars["Int"]["input"]>;
   orderBy?: InputMaybe<Array<DomesticLightingGroupsOrderBy>>;
   where?: InputMaybe<DomesticLightingGroupsBoolExp>;
 };
-
 
 export type QueryRootDomesticLightingGroupsAggregateArgs = {
   distinctOn?: InputMaybe<Array<DomesticLightingGroupsSelectColumn>>;
-  limit?: InputMaybe<Scalars['Int']['input']>;
-  offset?: InputMaybe<Scalars['Int']['input']>;
+  limit?: InputMaybe<Scalars["Int"]["input"]>;
+  offset?: InputMaybe<Scalars["Int"]["input"]>;
   orderBy?: InputMaybe<Array<DomesticLightingGroupsOrderBy>>;
   where?: InputMaybe<DomesticLightingGroupsBoolExp>;
 };
 
-
 export type QueryRootDomesticLightingGroupsByPkArgs = {
-  id: Scalars['String']['input'];
+  id: Scalars["String"]["input"];
 };
-
 
 export type QueryRootDomesticRoomsArgs = {
   distinctOn?: InputMaybe<Array<DomesticRoomsSelectColumn>>;
-  limit?: InputMaybe<Scalars['Int']['input']>;
-  offset?: InputMaybe<Scalars['Int']['input']>;
+  limit?: InputMaybe<Scalars["Int"]["input"]>;
+  offset?: InputMaybe<Scalars["Int"]["input"]>;
   orderBy?: InputMaybe<Array<DomesticRoomsOrderBy>>;
   where?: InputMaybe<DomesticRoomsBoolExp>;
 };
-
 
 export type QueryRootDomesticRoomsAggregateArgs = {
   distinctOn?: InputMaybe<Array<DomesticRoomsSelectColumn>>;
-  limit?: InputMaybe<Scalars['Int']['input']>;
-  offset?: InputMaybe<Scalars['Int']['input']>;
+  limit?: InputMaybe<Scalars["Int"]["input"]>;
+  offset?: InputMaybe<Scalars["Int"]["input"]>;
   orderBy?: InputMaybe<Array<DomesticRoomsOrderBy>>;
   where?: InputMaybe<DomesticRoomsBoolExp>;
 };
 
-
 export type QueryRootDomesticRoomsByPkArgs = {
-  id: Scalars['String']['input'];
+  id: Scalars["String"]["input"];
 };
-
 
 export type QueryRootDomesticVentilationArgs = {
   distinctOn?: InputMaybe<Array<DomesticVentilationSelectColumn>>;
-  limit?: InputMaybe<Scalars['Int']['input']>;
-  offset?: InputMaybe<Scalars['Int']['input']>;
+  limit?: InputMaybe<Scalars["Int"]["input"]>;
+  offset?: InputMaybe<Scalars["Int"]["input"]>;
   orderBy?: InputMaybe<Array<DomesticVentilationOrderBy>>;
   where?: InputMaybe<DomesticVentilationBoolExp>;
 };
-
 
 export type QueryRootDomesticVentilationAggregateArgs = {
   distinctOn?: InputMaybe<Array<DomesticVentilationSelectColumn>>;
-  limit?: InputMaybe<Scalars['Int']['input']>;
-  offset?: InputMaybe<Scalars['Int']['input']>;
+  limit?: InputMaybe<Scalars["Int"]["input"]>;
+  offset?: InputMaybe<Scalars["Int"]["input"]>;
   orderBy?: InputMaybe<Array<DomesticVentilationOrderBy>>;
   where?: InputMaybe<DomesticVentilationBoolExp>;
 };
 
-
 export type QueryRootDomesticVentilationByPkArgs = {
-  id: Scalars['String']['input'];
+  id: Scalars["String"]["input"];
 };
-
 
 export type QueryRootLightingGroupsLogArgs = {
   period: TimePeriod;
-  roomId: Scalars['ID']['input'];
+  roomId: Scalars["ID"]["input"];
 };
-
 
 export type QueryRootVentilationLogArgs = {
   period: TimePeriod;
-  roomId: Scalars['ID']['input'];
+  roomId: Scalars["ID"]["input"];
 };
 
 export type SubscriptionRoot = {
-  __typename?: 'subscription_root';
+  __typename?: "subscription_root";
   /** fetch data from the table: "domestic.air_conditioning" */
   domesticAirConditioning: Array<DomesticAirConditioning>;
   /** fetch aggregated fields from the table: "domestic.air_conditioning" */
@@ -2429,349 +2347,1789 @@ export type SubscriptionRoot = {
   domesticVentilationStream: Array<DomesticVentilation>;
 };
 
-
 export type SubscriptionRootDomesticAirConditioningArgs = {
   distinctOn?: InputMaybe<Array<DomesticAirConditioningSelectColumn>>;
-  limit?: InputMaybe<Scalars['Int']['input']>;
-  offset?: InputMaybe<Scalars['Int']['input']>;
+  limit?: InputMaybe<Scalars["Int"]["input"]>;
+  offset?: InputMaybe<Scalars["Int"]["input"]>;
   orderBy?: InputMaybe<Array<DomesticAirConditioningOrderBy>>;
   where?: InputMaybe<DomesticAirConditioningBoolExp>;
 };
-
 
 export type SubscriptionRootDomesticAirConditioningAggregateArgs = {
   distinctOn?: InputMaybe<Array<DomesticAirConditioningSelectColumn>>;
-  limit?: InputMaybe<Scalars['Int']['input']>;
-  offset?: InputMaybe<Scalars['Int']['input']>;
+  limit?: InputMaybe<Scalars["Int"]["input"]>;
+  offset?: InputMaybe<Scalars["Int"]["input"]>;
   orderBy?: InputMaybe<Array<DomesticAirConditioningOrderBy>>;
   where?: InputMaybe<DomesticAirConditioningBoolExp>;
 };
 
-
 export type SubscriptionRootDomesticAirConditioningByPkArgs = {
-  id: Scalars['String']['input'];
+  id: Scalars["String"]["input"];
 };
 
-
 export type SubscriptionRootDomesticAirConditioningStreamArgs = {
-  batchSize: Scalars['Int']['input'];
+  batchSize: Scalars["Int"]["input"];
   cursor: Array<InputMaybe<DomesticAirConditioningStreamCursorInput>>;
   where?: InputMaybe<DomesticAirConditioningBoolExp>;
 };
 
-
 export type SubscriptionRootDomesticAmplifiersArgs = {
   distinctOn?: InputMaybe<Array<DomesticAmplifiersSelectColumn>>;
-  limit?: InputMaybe<Scalars['Int']['input']>;
-  offset?: InputMaybe<Scalars['Int']['input']>;
+  limit?: InputMaybe<Scalars["Int"]["input"]>;
+  offset?: InputMaybe<Scalars["Int"]["input"]>;
   orderBy?: InputMaybe<Array<DomesticAmplifiersOrderBy>>;
   where?: InputMaybe<DomesticAmplifiersBoolExp>;
 };
-
 
 export type SubscriptionRootDomesticAmplifiersAggregateArgs = {
   distinctOn?: InputMaybe<Array<DomesticAmplifiersSelectColumn>>;
-  limit?: InputMaybe<Scalars['Int']['input']>;
-  offset?: InputMaybe<Scalars['Int']['input']>;
+  limit?: InputMaybe<Scalars["Int"]["input"]>;
+  offset?: InputMaybe<Scalars["Int"]["input"]>;
   orderBy?: InputMaybe<Array<DomesticAmplifiersOrderBy>>;
   where?: InputMaybe<DomesticAmplifiersBoolExp>;
 };
 
-
 export type SubscriptionRootDomesticAmplifiersByPkArgs = {
-  id: Scalars['String']['input'];
+  id: Scalars["String"]["input"];
 };
 
-
 export type SubscriptionRootDomesticAmplifiersStreamArgs = {
-  batchSize: Scalars['Int']['input'];
+  batchSize: Scalars["Int"]["input"];
   cursor: Array<InputMaybe<DomesticAmplifiersStreamCursorInput>>;
   where?: InputMaybe<DomesticAmplifiersBoolExp>;
 };
 
-
 export type SubscriptionRootDomesticBlindsArgs = {
   distinctOn?: InputMaybe<Array<DomesticBlindsSelectColumn>>;
-  limit?: InputMaybe<Scalars['Int']['input']>;
-  offset?: InputMaybe<Scalars['Int']['input']>;
+  limit?: InputMaybe<Scalars["Int"]["input"]>;
+  offset?: InputMaybe<Scalars["Int"]["input"]>;
   orderBy?: InputMaybe<Array<DomesticBlindsOrderBy>>;
   where?: InputMaybe<DomesticBlindsBoolExp>;
 };
-
 
 export type SubscriptionRootDomesticBlindsAggregateArgs = {
   distinctOn?: InputMaybe<Array<DomesticBlindsSelectColumn>>;
-  limit?: InputMaybe<Scalars['Int']['input']>;
-  offset?: InputMaybe<Scalars['Int']['input']>;
+  limit?: InputMaybe<Scalars["Int"]["input"]>;
+  offset?: InputMaybe<Scalars["Int"]["input"]>;
   orderBy?: InputMaybe<Array<DomesticBlindsOrderBy>>;
   where?: InputMaybe<DomesticBlindsBoolExp>;
 };
 
-
 export type SubscriptionRootDomesticBlindsByPkArgs = {
-  id: Scalars['String']['input'];
+  id: Scalars["String"]["input"];
 };
 
-
 export type SubscriptionRootDomesticBlindsStreamArgs = {
-  batchSize: Scalars['Int']['input'];
+  batchSize: Scalars["Int"]["input"];
   cursor: Array<InputMaybe<DomesticBlindsStreamCursorInput>>;
   where?: InputMaybe<DomesticBlindsBoolExp>;
 };
 
-
 export type SubscriptionRootDomesticLightingGroupsArgs = {
   distinctOn?: InputMaybe<Array<DomesticLightingGroupsSelectColumn>>;
-  limit?: InputMaybe<Scalars['Int']['input']>;
-  offset?: InputMaybe<Scalars['Int']['input']>;
+  limit?: InputMaybe<Scalars["Int"]["input"]>;
+  offset?: InputMaybe<Scalars["Int"]["input"]>;
   orderBy?: InputMaybe<Array<DomesticLightingGroupsOrderBy>>;
   where?: InputMaybe<DomesticLightingGroupsBoolExp>;
 };
-
 
 export type SubscriptionRootDomesticLightingGroupsAggregateArgs = {
   distinctOn?: InputMaybe<Array<DomesticLightingGroupsSelectColumn>>;
-  limit?: InputMaybe<Scalars['Int']['input']>;
-  offset?: InputMaybe<Scalars['Int']['input']>;
+  limit?: InputMaybe<Scalars["Int"]["input"]>;
+  offset?: InputMaybe<Scalars["Int"]["input"]>;
   orderBy?: InputMaybe<Array<DomesticLightingGroupsOrderBy>>;
   where?: InputMaybe<DomesticLightingGroupsBoolExp>;
 };
 
-
 export type SubscriptionRootDomesticLightingGroupsByPkArgs = {
-  id: Scalars['String']['input'];
+  id: Scalars["String"]["input"];
 };
 
-
 export type SubscriptionRootDomesticLightingGroupsStreamArgs = {
-  batchSize: Scalars['Int']['input'];
+  batchSize: Scalars["Int"]["input"];
   cursor: Array<InputMaybe<DomesticLightingGroupsStreamCursorInput>>;
   where?: InputMaybe<DomesticLightingGroupsBoolExp>;
 };
 
-
 export type SubscriptionRootDomesticRoomsArgs = {
   distinctOn?: InputMaybe<Array<DomesticRoomsSelectColumn>>;
-  limit?: InputMaybe<Scalars['Int']['input']>;
-  offset?: InputMaybe<Scalars['Int']['input']>;
+  limit?: InputMaybe<Scalars["Int"]["input"]>;
+  offset?: InputMaybe<Scalars["Int"]["input"]>;
   orderBy?: InputMaybe<Array<DomesticRoomsOrderBy>>;
   where?: InputMaybe<DomesticRoomsBoolExp>;
 };
-
 
 export type SubscriptionRootDomesticRoomsAggregateArgs = {
   distinctOn?: InputMaybe<Array<DomesticRoomsSelectColumn>>;
-  limit?: InputMaybe<Scalars['Int']['input']>;
-  offset?: InputMaybe<Scalars['Int']['input']>;
+  limit?: InputMaybe<Scalars["Int"]["input"]>;
+  offset?: InputMaybe<Scalars["Int"]["input"]>;
   orderBy?: InputMaybe<Array<DomesticRoomsOrderBy>>;
   where?: InputMaybe<DomesticRoomsBoolExp>;
 };
 
-
 export type SubscriptionRootDomesticRoomsByPkArgs = {
-  id: Scalars['String']['input'];
+  id: Scalars["String"]["input"];
 };
 
-
 export type SubscriptionRootDomesticRoomsStreamArgs = {
-  batchSize: Scalars['Int']['input'];
+  batchSize: Scalars["Int"]["input"];
   cursor: Array<InputMaybe<DomesticRoomsStreamCursorInput>>;
   where?: InputMaybe<DomesticRoomsBoolExp>;
 };
 
-
 export type SubscriptionRootDomesticVentilationArgs = {
   distinctOn?: InputMaybe<Array<DomesticVentilationSelectColumn>>;
-  limit?: InputMaybe<Scalars['Int']['input']>;
-  offset?: InputMaybe<Scalars['Int']['input']>;
+  limit?: InputMaybe<Scalars["Int"]["input"]>;
+  offset?: InputMaybe<Scalars["Int"]["input"]>;
   orderBy?: InputMaybe<Array<DomesticVentilationOrderBy>>;
   where?: InputMaybe<DomesticVentilationBoolExp>;
 };
-
 
 export type SubscriptionRootDomesticVentilationAggregateArgs = {
   distinctOn?: InputMaybe<Array<DomesticVentilationSelectColumn>>;
-  limit?: InputMaybe<Scalars['Int']['input']>;
-  offset?: InputMaybe<Scalars['Int']['input']>;
+  limit?: InputMaybe<Scalars["Int"]["input"]>;
+  offset?: InputMaybe<Scalars["Int"]["input"]>;
   orderBy?: InputMaybe<Array<DomesticVentilationOrderBy>>;
   where?: InputMaybe<DomesticVentilationBoolExp>;
 };
 
-
 export type SubscriptionRootDomesticVentilationByPkArgs = {
-  id: Scalars['String']['input'];
+  id: Scalars["String"]["input"];
 };
 
-
 export type SubscriptionRootDomesticVentilationStreamArgs = {
-  batchSize: Scalars['Int']['input'];
+  batchSize: Scalars["Int"]["input"];
   cursor: Array<InputMaybe<DomesticVentilationStreamCursorInput>>;
   where?: InputMaybe<DomesticVentilationBoolExp>;
 };
 
-export type GetVersionQueryVariables = Exact<{ [key: string]: never; }>;
+export type GetVersionQueryVariables = Exact<{ [key: string]: never }>;
 
+export type GetVersionQuery = { __typename?: "query_root"; version: string };
 
-export type GetVersionQuery = { __typename?: 'query_root', version: string };
-
-export type BlindsItemFragment = { __typename?: 'DomesticBlinds', id: string, name?: string | null, level?: number | null, roomId?: string | null, opacity?: string | null, group?: string | null } & { ' $fragmentName'?: 'BlindsItemFragment' };
+export type BlindsItemFragment = {
+  __typename?: "DomesticBlinds";
+  id: string;
+  name?: string | null;
+  level?: number | null;
+  roomId?: string | null;
+  opacity?: string | null;
+  group?: string | null;
+} & { " $fragmentName"?: "BlindsItemFragment" };
 
 export type SetBlindsLevelMutationVariables = Exact<{
-  ids: Array<Scalars['ID']['input']> | Scalars['ID']['input'];
-  level: Scalars['Float']['input'];
+  ids: Array<Scalars["ID"]["input"]> | Scalars["ID"]["input"];
+  level: Scalars["Float"]["input"];
 }>;
 
-
-export type SetBlindsLevelMutation = { __typename?: 'mutation_root', setBlinds: (
-    { __typename?: 'MutationResponse' }
-    & { ' $fragmentRefs'?: { 'MutationResponseFragment': MutationResponseFragment } }
-  ) };
+export type SetBlindsLevelMutation = {
+  __typename?: "mutation_root";
+  setBlinds: { __typename?: "MutationResponse" } & {
+    " $fragmentRefs"?: { MutationResponseFragment: MutationResponseFragment };
+  };
+};
 
 export type GetRoomAirConditioningLogQueryVariables = Exact<{
   period: TimePeriod;
 }>;
 
-
-export type GetRoomAirConditioningLogQuery = { __typename?: 'query_root', rooms: Array<{ __typename?: 'DomesticRooms', id: string, name?: string | null, airConditioningLog: Array<{ __typename?: 'AcLogType', timestamp: any, actualTemperature: number, temperatureSetpoint: number, actualHumidity: number, humiditySetpoint: number }> }> };
+export type GetRoomAirConditioningLogQuery = {
+  __typename?: "query_root";
+  rooms: Array<{
+    __typename?: "DomesticRooms";
+    id: string;
+    name?: string | null;
+    airConditioningLog: Array<{
+      __typename?: "AcLogType";
+      timestamp: any;
+      actualTemperature: number;
+      temperatureSetpoint: number;
+      actualHumidity: number;
+      humiditySetpoint: number;
+    }>;
+  }>;
+};
 
 export type GetRoomVentilationLogQueryVariables = Exact<{
   period: TimePeriod;
 }>;
 
+export type GetRoomVentilationLogQuery = {
+  __typename?: "query_root";
+  rooms: Array<{
+    __typename?: "DomesticRooms";
+    id: string;
+    name?: string | null;
+    ventilationLog: Array<{
+      __typename?: "VentilationLogType";
+      timestamp: any;
+      actualCo2: number;
+      co2Setpoint: number;
+    }>;
+  }>;
+};
 
-export type GetRoomVentilationLogQuery = { __typename?: 'query_root', rooms: Array<{ __typename?: 'DomesticRooms', id: string, name?: string | null, ventilationLog: Array<{ __typename?: 'VentilationLogType', timestamp: any, actualCo2: number, co2Setpoint: number }> }> };
+export type MutationResponseFragment = {
+  __typename?: "MutationResponse";
+  code: number;
+  success: boolean;
+  message: string;
+} & { " $fragmentName"?: "MutationResponseFragment" };
 
-export type MutationResponseFragment = { __typename?: 'MutationResponse', code: number, success: boolean, message: string } & { ' $fragmentName'?: 'MutationResponseFragment' };
-
-export type LightGroupItemFragment = { __typename?: 'DomesticLightingGroups', id: string, name?: string | null, level?: number | null, roomId?: string | null } & { ' $fragmentName'?: 'LightGroupItemFragment' };
+export type LightGroupItemFragment = {
+  __typename?: "DomesticLightingGroups";
+  id: string;
+  name?: string | null;
+  level?: number | null;
+  roomId?: string | null;
+} & { " $fragmentName"?: "LightGroupItemFragment" };
 
 export type GetLightGroupsByRoomSubscriptionVariables = Exact<{
-  roomId: Scalars['String']['input'];
+  roomId: Scalars["String"]["input"];
 }>;
 
-
-export type GetLightGroupsByRoomSubscription = { __typename?: 'subscription_root', lightingGroups: Array<(
-    { __typename?: 'DomesticLightingGroups' }
-    & { ' $fragmentRefs'?: { 'LightGroupItemFragment': LightGroupItemFragment } }
-  )> };
+export type GetLightGroupsByRoomSubscription = {
+  __typename?: "subscription_root";
+  lightingGroups: Array<
+    { __typename?: "DomesticLightingGroups" } & {
+      " $fragmentRefs"?: { LightGroupItemFragment: LightGroupItemFragment };
+    }
+  >;
+};
 
 export type SetLightLevelMutationVariables = Exact<{
-  id: Scalars['ID']['input'];
-  level: Scalars['Float']['input'];
+  id: Scalars["ID"]["input"];
+  level: Scalars["Float"]["input"];
 }>;
 
-
-export type SetLightLevelMutation = { __typename?: 'mutation_root', setLightingGroup: (
-    { __typename?: 'MutationResponse' }
-    & { ' $fragmentRefs'?: { 'MutationResponseFragment': MutationResponseFragment } }
-  ) };
+export type SetLightLevelMutation = {
+  __typename?: "mutation_root";
+  setLightingGroup: { __typename?: "MutationResponse" } & {
+    " $fragmentRefs"?: { MutationResponseFragment: MutationResponseFragment };
+  };
+};
 
 export type SetGroupLightLevelMutationVariables = Exact<{
-  ids: Array<Scalars['ID']['input']> | Scalars['ID']['input'];
-  level: Scalars['Float']['input'];
+  ids: Array<Scalars["ID"]["input"]> | Scalars["ID"]["input"];
+  level: Scalars["Float"]["input"];
 }>;
 
+export type SetGroupLightLevelMutation = {
+  __typename?: "mutation_root";
+  setLightingGroups: { __typename?: "MutationResponse" } & {
+    " $fragmentRefs"?: { MutationResponseFragment: MutationResponseFragment };
+  };
+};
 
-export type SetGroupLightLevelMutation = { __typename?: 'mutation_root', setLightingGroups: (
-    { __typename?: 'MutationResponse' }
-    & { ' $fragmentRefs'?: { 'MutationResponseFragment': MutationResponseFragment } }
-  ) };
+export type RoomItemFragment = {
+  __typename?: "DomesticRooms";
+  id: string;
+  name?: string | null;
+  group?: string | null;
+  lightingGroups: Array<{
+    __typename?: "DomesticLightingGroups";
+    id: string;
+    name?: string | null;
+    level?: number | null;
+  }>;
+  blinds: Array<{
+    __typename?: "DomesticBlinds";
+    id: string;
+    name?: string | null;
+    level?: number | null;
+    opacity?: string | null;
+    group?: string | null;
+  }>;
+  airConditioning?: {
+    __typename?: "DomesticAirConditioning";
+    temperatureSetpoint?: number | null;
+    humiditySetpoint?: number | null;
+    actualTemperature?: number | null;
+    actualHumidity?: number | null;
+  } | null;
+  ventilation?: {
+    __typename?: "DomesticVentilation";
+    co2Setpoint?: number | null;
+    actualCo2?: number | null;
+  } | null;
+  amplifier?: { __typename?: "DomesticAmplifiers"; on?: boolean | null } | null;
+} & { " $fragmentName"?: "RoomItemFragment" };
 
-export type RoomItemFragment = { __typename?: 'DomesticRooms', id: string, name?: string | null, group?: string | null, lightingGroups: Array<{ __typename?: 'DomesticLightingGroups', id: string, name?: string | null, level?: number | null }>, blinds: Array<{ __typename?: 'DomesticBlinds', id: string, name?: string | null, level?: number | null, opacity?: string | null, group?: string | null }>, airConditioning?: { __typename?: 'DomesticAirConditioning', temperatureSetpoint?: number | null, humiditySetpoint?: number | null, actualTemperature?: number | null, actualHumidity?: number | null } | null, ventilation?: { __typename?: 'DomesticVentilation', co2Setpoint?: number | null, actualCo2?: number | null } | null, amplifier?: { __typename?: 'DomesticAmplifiers', on?: boolean | null } | null } & { ' $fragmentName'?: 'RoomItemFragment' };
+export type GetAllRoomsQueryVariables = Exact<{ [key: string]: never }>;
 
-export type GetAllRoomsQueryVariables = Exact<{ [key: string]: never; }>;
-
-
-export type GetAllRoomsQuery = { __typename?: 'query_root', rooms: Array<{ __typename?: 'DomesticRooms', id: string, name?: string | null, group?: string | null }> };
+export type GetAllRoomsQuery = {
+  __typename?: "query_root";
+  rooms: Array<{
+    __typename?: "DomesticRooms";
+    id: string;
+    name?: string | null;
+    group?: string | null;
+  }>;
+};
 
 export type SubscribeToRoomSubscriptionVariables = Exact<{
-  roomId: Scalars['String']['input'];
+  roomId: Scalars["String"]["input"];
 }>;
 
+export type SubscribeToRoomSubscription = {
+  __typename?: "subscription_root";
+  domesticRooms: Array<
+    { __typename?: "DomesticRooms" } & { " $fragmentRefs"?: { RoomItemFragment: RoomItemFragment } }
+  >;
+};
 
-export type SubscribeToRoomSubscription = { __typename?: 'subscription_root', domesticRooms: Array<(
-    { __typename?: 'DomesticRooms' }
-    & { ' $fragmentRefs'?: { 'RoomItemFragment': RoomItemFragment } }
-  )> };
+export type SubscribeToRoomsSubscriptionVariables = Exact<{ [key: string]: never }>;
 
-export type SubscribeToRoomsSubscriptionVariables = Exact<{ [key: string]: never; }>;
-
-
-export type SubscribeToRoomsSubscription = { __typename?: 'subscription_root', rooms: Array<(
-    { __typename?: 'DomesticRooms' }
-    & { ' $fragmentRefs'?: { 'RoomItemFragment': RoomItemFragment } }
-  )> };
+export type SubscribeToRoomsSubscription = {
+  __typename?: "subscription_root";
+  rooms: Array<
+    { __typename?: "DomesticRooms" } & { " $fragmentRefs"?: { RoomItemFragment: RoomItemFragment } }
+  >;
+};
 
 export type GetRoomByIdQueryVariables = Exact<{
-  roomId: Scalars['String']['input'];
+  roomId: Scalars["String"]["input"];
 }>;
 
-
-export type GetRoomByIdQuery = { __typename?: 'query_root', rooms: Array<(
-    { __typename?: 'DomesticRooms' }
-    & { ' $fragmentRefs'?: { 'RoomItemFragment': RoomItemFragment } }
-  )> };
+export type GetRoomByIdQuery = {
+  __typename?: "query_root";
+  rooms: Array<
+    { __typename?: "DomesticRooms" } & { " $fragmentRefs"?: { RoomItemFragment: RoomItemFragment } }
+  >;
+};
 
 export type SetTemperatureSetpointForRoomMutationVariables = Exact<{
-  ids: Array<Scalars['ID']['input']> | Scalars['ID']['input'];
-  temperature: Scalars['Float']['input'];
+  ids: Array<Scalars["ID"]["input"]> | Scalars["ID"]["input"];
+  temperature: Scalars["Float"]["input"];
 }>;
 
-
-export type SetTemperatureSetpointForRoomMutation = { __typename?: 'mutation_root', setRoomTemperatureSetpoints: (
-    { __typename?: 'MutationResponse' }
-    & { ' $fragmentRefs'?: { 'MutationResponseFragment': MutationResponseFragment } }
-  ) };
+export type SetTemperatureSetpointForRoomMutation = {
+  __typename?: "mutation_root";
+  setRoomTemperatureSetpoints: { __typename?: "MutationResponse" } & {
+    " $fragmentRefs"?: { MutationResponseFragment: MutationResponseFragment };
+  };
+};
 
 export type SetAmplifierMutationVariables = Exact<{
-  ids: Array<Scalars['ID']['input']> | Scalars['ID']['input'];
-  on: Scalars['Boolean']['input'];
+  ids: Array<Scalars["ID"]["input"]> | Scalars["ID"]["input"];
+  on: Scalars["Boolean"]["input"];
 }>;
 
-
-export type SetAmplifierMutation = { __typename?: 'mutation_root', setAmplifiers: (
-    { __typename?: 'MutationResponse' }
-    & { ' $fragmentRefs'?: { 'MutationResponseFragment': MutationResponseFragment } }
-  ) };
+export type SetAmplifierMutation = {
+  __typename?: "mutation_root";
+  setAmplifiers: { __typename?: "MutationResponse" } & {
+    " $fragmentRefs"?: { MutationResponseFragment: MutationResponseFragment };
+  };
+};
 
 export type SetRoomHumiditySetpointsMutationVariables = Exact<{
-  ids: Array<Scalars['ID']['input']> | Scalars['ID']['input'];
-  humidity: Scalars['Float']['input'];
+  ids: Array<Scalars["ID"]["input"]> | Scalars["ID"]["input"];
+  humidity: Scalars["Float"]["input"];
 }>;
 
-
-export type SetRoomHumiditySetpointsMutation = { __typename?: 'mutation_root', setRoomHumiditySetpoints: (
-    { __typename?: 'MutationResponse' }
-    & { ' $fragmentRefs'?: { 'MutationResponseFragment': MutationResponseFragment } }
-  ) };
+export type SetRoomHumiditySetpointsMutation = {
+  __typename?: "mutation_root";
+  setRoomHumiditySetpoints: { __typename?: "MutationResponse" } & {
+    " $fragmentRefs"?: { MutationResponseFragment: MutationResponseFragment };
+  };
+};
 
 export type SetRoomCo2SetpointsMutationVariables = Exact<{
-  ids: Array<Scalars['ID']['input']> | Scalars['ID']['input'];
-  co2: Scalars['Float']['input'];
+  ids: Array<Scalars["ID"]["input"]> | Scalars["ID"]["input"];
+  co2: Scalars["Float"]["input"];
 }>;
 
+export type SetRoomCo2SetpointsMutation = {
+  __typename?: "mutation_root";
+  setRoomCo2Setpoints: { __typename?: "MutationResponse" } & {
+    " $fragmentRefs"?: { MutationResponseFragment: MutationResponseFragment };
+  };
+};
 
-export type SetRoomCo2SetpointsMutation = { __typename?: 'mutation_root', setRoomCo2Setpoints: (
-    { __typename?: 'MutationResponse' }
-    & { ' $fragmentRefs'?: { 'MutationResponseFragment': MutationResponseFragment } }
-  ) };
-
-export const BlindsItemFragmentDoc = {"kind":"Document","definitions":[{"kind":"FragmentDefinition","name":{"kind":"Name","value":"BlindsItem"},"typeCondition":{"kind":"NamedType","name":{"kind":"Name","value":"DomesticBlinds"}},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"id"}},{"kind":"Field","name":{"kind":"Name","value":"name"}},{"kind":"Field","name":{"kind":"Name","value":"level"}},{"kind":"Field","name":{"kind":"Name","value":"roomId"}},{"kind":"Field","name":{"kind":"Name","value":"opacity"}},{"kind":"Field","name":{"kind":"Name","value":"group"}}]}}]} as unknown as DocumentNode<BlindsItemFragment, unknown>;
-export const MutationResponseFragmentDoc = {"kind":"Document","definitions":[{"kind":"FragmentDefinition","name":{"kind":"Name","value":"MutationResponse"},"typeCondition":{"kind":"NamedType","name":{"kind":"Name","value":"MutationResponse"}},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"code"}},{"kind":"Field","name":{"kind":"Name","value":"success"}},{"kind":"Field","name":{"kind":"Name","value":"message"}}]}}]} as unknown as DocumentNode<MutationResponseFragment, unknown>;
-export const LightGroupItemFragmentDoc = {"kind":"Document","definitions":[{"kind":"FragmentDefinition","name":{"kind":"Name","value":"LightGroupItem"},"typeCondition":{"kind":"NamedType","name":{"kind":"Name","value":"DomesticLightingGroups"}},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"id"}},{"kind":"Field","name":{"kind":"Name","value":"name"}},{"kind":"Field","name":{"kind":"Name","value":"level"}},{"kind":"Field","name":{"kind":"Name","value":"roomId"}}]}}]} as unknown as DocumentNode<LightGroupItemFragment, unknown>;
-export const RoomItemFragmentDoc = {"kind":"Document","definitions":[{"kind":"FragmentDefinition","name":{"kind":"Name","value":"RoomItem"},"typeCondition":{"kind":"NamedType","name":{"kind":"Name","value":"DomesticRooms"}},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"id"}},{"kind":"Field","name":{"kind":"Name","value":"name"}},{"kind":"Field","name":{"kind":"Name","value":"group"}},{"kind":"Field","name":{"kind":"Name","value":"lightingGroups"},"arguments":[{"kind":"Argument","name":{"kind":"Name","value":"orderBy"},"value":{"kind":"ObjectValue","fields":[{"kind":"ObjectField","name":{"kind":"Name","value":"id"},"value":{"kind":"EnumValue","value":"ASC"}}]}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"id"}},{"kind":"Field","name":{"kind":"Name","value":"name"}},{"kind":"Field","name":{"kind":"Name","value":"level"}}]}},{"kind":"Field","name":{"kind":"Name","value":"blinds"},"arguments":[{"kind":"Argument","name":{"kind":"Name","value":"orderBy"},"value":{"kind":"ObjectValue","fields":[{"kind":"ObjectField","name":{"kind":"Name","value":"id"},"value":{"kind":"EnumValue","value":"ASC"}}]}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"id"}},{"kind":"Field","name":{"kind":"Name","value":"name"}},{"kind":"Field","name":{"kind":"Name","value":"level"}},{"kind":"Field","name":{"kind":"Name","value":"opacity"}},{"kind":"Field","name":{"kind":"Name","value":"group"}}]}},{"kind":"Field","name":{"kind":"Name","value":"airConditioning"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"temperatureSetpoint"}},{"kind":"Field","name":{"kind":"Name","value":"humiditySetpoint"}},{"kind":"Field","name":{"kind":"Name","value":"actualTemperature"}},{"kind":"Field","name":{"kind":"Name","value":"actualHumidity"}}]}},{"kind":"Field","name":{"kind":"Name","value":"ventilation"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"co2Setpoint"}},{"kind":"Field","name":{"kind":"Name","value":"actualCo2"}}]}},{"kind":"Field","name":{"kind":"Name","value":"amplifier"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"on"}}]}}]}}]} as unknown as DocumentNode<RoomItemFragment, unknown>;
-export const GetVersionDocument = {"kind":"Document","definitions":[{"kind":"OperationDefinition","operation":"query","name":{"kind":"Name","value":"GetVersion"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","alias":{"kind":"Name","value":"version"},"name":{"kind":"Name","value":"domesticVersion"}}]}}]} as unknown as DocumentNode<GetVersionQuery, GetVersionQueryVariables>;
-export const SetBlindsLevelDocument = {"kind":"Document","definitions":[{"kind":"OperationDefinition","operation":"mutation","name":{"kind":"Name","value":"SetBlindsLevel"},"variableDefinitions":[{"kind":"VariableDefinition","variable":{"kind":"Variable","name":{"kind":"Name","value":"ids"}},"type":{"kind":"NonNullType","type":{"kind":"ListType","type":{"kind":"NonNullType","type":{"kind":"NamedType","name":{"kind":"Name","value":"ID"}}}}}},{"kind":"VariableDefinition","variable":{"kind":"Variable","name":{"kind":"Name","value":"level"}},"type":{"kind":"NonNullType","type":{"kind":"NamedType","name":{"kind":"Name","value":"Float"}}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","alias":{"kind":"Name","value":"setBlinds"},"name":{"kind":"Name","value":"domesticSetBlinds"},"arguments":[{"kind":"Argument","name":{"kind":"Name","value":"ids"},"value":{"kind":"Variable","name":{"kind":"Name","value":"ids"}}},{"kind":"Argument","name":{"kind":"Name","value":"level"},"value":{"kind":"Variable","name":{"kind":"Name","value":"level"}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"FragmentSpread","name":{"kind":"Name","value":"MutationResponse"}}]}}]}},{"kind":"FragmentDefinition","name":{"kind":"Name","value":"MutationResponse"},"typeCondition":{"kind":"NamedType","name":{"kind":"Name","value":"MutationResponse"}},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"code"}},{"kind":"Field","name":{"kind":"Name","value":"success"}},{"kind":"Field","name":{"kind":"Name","value":"message"}}]}}]} as unknown as DocumentNode<SetBlindsLevelMutation, SetBlindsLevelMutationVariables>;
-export const GetRoomAirConditioningLogDocument = {"kind":"Document","definitions":[{"kind":"OperationDefinition","operation":"query","name":{"kind":"Name","value":"GetRoomAirConditioningLog"},"variableDefinitions":[{"kind":"VariableDefinition","variable":{"kind":"Variable","name":{"kind":"Name","value":"period"}},"type":{"kind":"NonNullType","type":{"kind":"NamedType","name":{"kind":"Name","value":"TimePeriod"}}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","alias":{"kind":"Name","value":"rooms"},"name":{"kind":"Name","value":"domesticRooms"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"id"}},{"kind":"Field","name":{"kind":"Name","value":"name"}},{"kind":"Field","name":{"kind":"Name","value":"airConditioningLog"},"arguments":[{"kind":"Argument","name":{"kind":"Name","value":"period"},"value":{"kind":"Variable","name":{"kind":"Name","value":"period"}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"timestamp"}},{"kind":"Field","name":{"kind":"Name","value":"actualTemperature"}},{"kind":"Field","name":{"kind":"Name","value":"temperatureSetpoint"}},{"kind":"Field","name":{"kind":"Name","value":"actualHumidity"}},{"kind":"Field","name":{"kind":"Name","value":"humiditySetpoint"}}]}}]}}]}}]} as unknown as DocumentNode<GetRoomAirConditioningLogQuery, GetRoomAirConditioningLogQueryVariables>;
-export const GetRoomVentilationLogDocument = {"kind":"Document","definitions":[{"kind":"OperationDefinition","operation":"query","name":{"kind":"Name","value":"GetRoomVentilationLog"},"variableDefinitions":[{"kind":"VariableDefinition","variable":{"kind":"Variable","name":{"kind":"Name","value":"period"}},"type":{"kind":"NonNullType","type":{"kind":"NamedType","name":{"kind":"Name","value":"TimePeriod"}}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","alias":{"kind":"Name","value":"rooms"},"name":{"kind":"Name","value":"domesticRooms"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"id"}},{"kind":"Field","name":{"kind":"Name","value":"name"}},{"kind":"Field","name":{"kind":"Name","value":"ventilationLog"},"arguments":[{"kind":"Argument","name":{"kind":"Name","value":"period"},"value":{"kind":"Variable","name":{"kind":"Name","value":"period"}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"timestamp"}},{"kind":"Field","name":{"kind":"Name","value":"actualCo2"}},{"kind":"Field","name":{"kind":"Name","value":"co2Setpoint"}}]}}]}}]}}]} as unknown as DocumentNode<GetRoomVentilationLogQuery, GetRoomVentilationLogQueryVariables>;
-export const GetLightGroupsByRoomDocument = {"kind":"Document","definitions":[{"kind":"OperationDefinition","operation":"subscription","name":{"kind":"Name","value":"GetLightGroupsByRoom"},"variableDefinitions":[{"kind":"VariableDefinition","variable":{"kind":"Variable","name":{"kind":"Name","value":"roomId"}},"type":{"kind":"NonNullType","type":{"kind":"NamedType","name":{"kind":"Name","value":"String"}}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","alias":{"kind":"Name","value":"lightingGroups"},"name":{"kind":"Name","value":"domesticLightingGroups"},"arguments":[{"kind":"Argument","name":{"kind":"Name","value":"where"},"value":{"kind":"ObjectValue","fields":[{"kind":"ObjectField","name":{"kind":"Name","value":"roomId"},"value":{"kind":"ObjectValue","fields":[{"kind":"ObjectField","name":{"kind":"Name","value":"_eq"},"value":{"kind":"Variable","name":{"kind":"Name","value":"roomId"}}}]}}]}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"FragmentSpread","name":{"kind":"Name","value":"LightGroupItem"}}]}}]}},{"kind":"FragmentDefinition","name":{"kind":"Name","value":"LightGroupItem"},"typeCondition":{"kind":"NamedType","name":{"kind":"Name","value":"DomesticLightingGroups"}},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"id"}},{"kind":"Field","name":{"kind":"Name","value":"name"}},{"kind":"Field","name":{"kind":"Name","value":"level"}},{"kind":"Field","name":{"kind":"Name","value":"roomId"}}]}}]} as unknown as DocumentNode<GetLightGroupsByRoomSubscription, GetLightGroupsByRoomSubscriptionVariables>;
-export const SetLightLevelDocument = {"kind":"Document","definitions":[{"kind":"OperationDefinition","operation":"mutation","name":{"kind":"Name","value":"SetLightLevel"},"variableDefinitions":[{"kind":"VariableDefinition","variable":{"kind":"Variable","name":{"kind":"Name","value":"id"}},"type":{"kind":"NonNullType","type":{"kind":"NamedType","name":{"kind":"Name","value":"ID"}}}},{"kind":"VariableDefinition","variable":{"kind":"Variable","name":{"kind":"Name","value":"level"}},"type":{"kind":"NonNullType","type":{"kind":"NamedType","name":{"kind":"Name","value":"Float"}}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","alias":{"kind":"Name","value":"setLightingGroup"},"name":{"kind":"Name","value":"domesticSetLightingGroups"},"arguments":[{"kind":"Argument","name":{"kind":"Name","value":"ids"},"value":{"kind":"ListValue","values":[{"kind":"Variable","name":{"kind":"Name","value":"id"}}]}},{"kind":"Argument","name":{"kind":"Name","value":"level"},"value":{"kind":"Variable","name":{"kind":"Name","value":"level"}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"FragmentSpread","name":{"kind":"Name","value":"MutationResponse"}}]}}]}},{"kind":"FragmentDefinition","name":{"kind":"Name","value":"MutationResponse"},"typeCondition":{"kind":"NamedType","name":{"kind":"Name","value":"MutationResponse"}},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"code"}},{"kind":"Field","name":{"kind":"Name","value":"success"}},{"kind":"Field","name":{"kind":"Name","value":"message"}}]}}]} as unknown as DocumentNode<SetLightLevelMutation, SetLightLevelMutationVariables>;
-export const SetGroupLightLevelDocument = {"kind":"Document","definitions":[{"kind":"OperationDefinition","operation":"mutation","name":{"kind":"Name","value":"SetGroupLightLevel"},"variableDefinitions":[{"kind":"VariableDefinition","variable":{"kind":"Variable","name":{"kind":"Name","value":"ids"}},"type":{"kind":"NonNullType","type":{"kind":"ListType","type":{"kind":"NonNullType","type":{"kind":"NamedType","name":{"kind":"Name","value":"ID"}}}}}},{"kind":"VariableDefinition","variable":{"kind":"Variable","name":{"kind":"Name","value":"level"}},"type":{"kind":"NonNullType","type":{"kind":"NamedType","name":{"kind":"Name","value":"Float"}}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","alias":{"kind":"Name","value":"setLightingGroups"},"name":{"kind":"Name","value":"domesticSetLightingGroups"},"arguments":[{"kind":"Argument","name":{"kind":"Name","value":"ids"},"value":{"kind":"Variable","name":{"kind":"Name","value":"ids"}}},{"kind":"Argument","name":{"kind":"Name","value":"level"},"value":{"kind":"Variable","name":{"kind":"Name","value":"level"}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"FragmentSpread","name":{"kind":"Name","value":"MutationResponse"}}]}}]}},{"kind":"FragmentDefinition","name":{"kind":"Name","value":"MutationResponse"},"typeCondition":{"kind":"NamedType","name":{"kind":"Name","value":"MutationResponse"}},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"code"}},{"kind":"Field","name":{"kind":"Name","value":"success"}},{"kind":"Field","name":{"kind":"Name","value":"message"}}]}}]} as unknown as DocumentNode<SetGroupLightLevelMutation, SetGroupLightLevelMutationVariables>;
-export const GetAllRoomsDocument = {"kind":"Document","definitions":[{"kind":"OperationDefinition","operation":"query","name":{"kind":"Name","value":"GetAllRooms"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","alias":{"kind":"Name","value":"rooms"},"name":{"kind":"Name","value":"domesticRooms"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"id"}},{"kind":"Field","name":{"kind":"Name","value":"name"}},{"kind":"Field","name":{"kind":"Name","value":"group"}}]}}]}}]} as unknown as DocumentNode<GetAllRoomsQuery, GetAllRoomsQueryVariables>;
-export const SubscribeToRoomDocument = {"kind":"Document","definitions":[{"kind":"OperationDefinition","operation":"subscription","name":{"kind":"Name","value":"SubscribeToRoom"},"variableDefinitions":[{"kind":"VariableDefinition","variable":{"kind":"Variable","name":{"kind":"Name","value":"roomId"}},"type":{"kind":"NonNullType","type":{"kind":"NamedType","name":{"kind":"Name","value":"String"}}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"domesticRooms"},"arguments":[{"kind":"Argument","name":{"kind":"Name","value":"where"},"value":{"kind":"ObjectValue","fields":[{"kind":"ObjectField","name":{"kind":"Name","value":"id"},"value":{"kind":"ObjectValue","fields":[{"kind":"ObjectField","name":{"kind":"Name","value":"_eq"},"value":{"kind":"Variable","name":{"kind":"Name","value":"roomId"}}}]}}]}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"FragmentSpread","name":{"kind":"Name","value":"RoomItem"}}]}}]}},{"kind":"FragmentDefinition","name":{"kind":"Name","value":"RoomItem"},"typeCondition":{"kind":"NamedType","name":{"kind":"Name","value":"DomesticRooms"}},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"id"}},{"kind":"Field","name":{"kind":"Name","value":"name"}},{"kind":"Field","name":{"kind":"Name","value":"group"}},{"kind":"Field","name":{"kind":"Name","value":"lightingGroups"},"arguments":[{"kind":"Argument","name":{"kind":"Name","value":"orderBy"},"value":{"kind":"ObjectValue","fields":[{"kind":"ObjectField","name":{"kind":"Name","value":"id"},"value":{"kind":"EnumValue","value":"ASC"}}]}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"id"}},{"kind":"Field","name":{"kind":"Name","value":"name"}},{"kind":"Field","name":{"kind":"Name","value":"level"}}]}},{"kind":"Field","name":{"kind":"Name","value":"blinds"},"arguments":[{"kind":"Argument","name":{"kind":"Name","value":"orderBy"},"value":{"kind":"ObjectValue","fields":[{"kind":"ObjectField","name":{"kind":"Name","value":"id"},"value":{"kind":"EnumValue","value":"ASC"}}]}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"id"}},{"kind":"Field","name":{"kind":"Name","value":"name"}},{"kind":"Field","name":{"kind":"Name","value":"level"}},{"kind":"Field","name":{"kind":"Name","value":"opacity"}},{"kind":"Field","name":{"kind":"Name","value":"group"}}]}},{"kind":"Field","name":{"kind":"Name","value":"airConditioning"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"temperatureSetpoint"}},{"kind":"Field","name":{"kind":"Name","value":"humiditySetpoint"}},{"kind":"Field","name":{"kind":"Name","value":"actualTemperature"}},{"kind":"Field","name":{"kind":"Name","value":"actualHumidity"}}]}},{"kind":"Field","name":{"kind":"Name","value":"ventilation"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"co2Setpoint"}},{"kind":"Field","name":{"kind":"Name","value":"actualCo2"}}]}},{"kind":"Field","name":{"kind":"Name","value":"amplifier"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"on"}}]}}]}}]} as unknown as DocumentNode<SubscribeToRoomSubscription, SubscribeToRoomSubscriptionVariables>;
-export const SubscribeToRoomsDocument = {"kind":"Document","definitions":[{"kind":"OperationDefinition","operation":"subscription","name":{"kind":"Name","value":"SubscribeToRooms"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","alias":{"kind":"Name","value":"rooms"},"name":{"kind":"Name","value":"domesticRooms"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"FragmentSpread","name":{"kind":"Name","value":"RoomItem"}}]}}]}},{"kind":"FragmentDefinition","name":{"kind":"Name","value":"RoomItem"},"typeCondition":{"kind":"NamedType","name":{"kind":"Name","value":"DomesticRooms"}},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"id"}},{"kind":"Field","name":{"kind":"Name","value":"name"}},{"kind":"Field","name":{"kind":"Name","value":"group"}},{"kind":"Field","name":{"kind":"Name","value":"lightingGroups"},"arguments":[{"kind":"Argument","name":{"kind":"Name","value":"orderBy"},"value":{"kind":"ObjectValue","fields":[{"kind":"ObjectField","name":{"kind":"Name","value":"id"},"value":{"kind":"EnumValue","value":"ASC"}}]}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"id"}},{"kind":"Field","name":{"kind":"Name","value":"name"}},{"kind":"Field","name":{"kind":"Name","value":"level"}}]}},{"kind":"Field","name":{"kind":"Name","value":"blinds"},"arguments":[{"kind":"Argument","name":{"kind":"Name","value":"orderBy"},"value":{"kind":"ObjectValue","fields":[{"kind":"ObjectField","name":{"kind":"Name","value":"id"},"value":{"kind":"EnumValue","value":"ASC"}}]}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"id"}},{"kind":"Field","name":{"kind":"Name","value":"name"}},{"kind":"Field","name":{"kind":"Name","value":"level"}},{"kind":"Field","name":{"kind":"Name","value":"opacity"}},{"kind":"Field","name":{"kind":"Name","value":"group"}}]}},{"kind":"Field","name":{"kind":"Name","value":"airConditioning"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"temperatureSetpoint"}},{"kind":"Field","name":{"kind":"Name","value":"humiditySetpoint"}},{"kind":"Field","name":{"kind":"Name","value":"actualTemperature"}},{"kind":"Field","name":{"kind":"Name","value":"actualHumidity"}}]}},{"kind":"Field","name":{"kind":"Name","value":"ventilation"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"co2Setpoint"}},{"kind":"Field","name":{"kind":"Name","value":"actualCo2"}}]}},{"kind":"Field","name":{"kind":"Name","value":"amplifier"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"on"}}]}}]}}]} as unknown as DocumentNode<SubscribeToRoomsSubscription, SubscribeToRoomsSubscriptionVariables>;
-export const GetRoomByIdDocument = {"kind":"Document","definitions":[{"kind":"OperationDefinition","operation":"query","name":{"kind":"Name","value":"GetRoomById"},"variableDefinitions":[{"kind":"VariableDefinition","variable":{"kind":"Variable","name":{"kind":"Name","value":"roomId"}},"type":{"kind":"NonNullType","type":{"kind":"NamedType","name":{"kind":"Name","value":"String"}}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","alias":{"kind":"Name","value":"rooms"},"name":{"kind":"Name","value":"domesticRooms"},"arguments":[{"kind":"Argument","name":{"kind":"Name","value":"where"},"value":{"kind":"ObjectValue","fields":[{"kind":"ObjectField","name":{"kind":"Name","value":"id"},"value":{"kind":"ObjectValue","fields":[{"kind":"ObjectField","name":{"kind":"Name","value":"_eq"},"value":{"kind":"Variable","name":{"kind":"Name","value":"roomId"}}}]}}]}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"FragmentSpread","name":{"kind":"Name","value":"RoomItem"}}]}}]}},{"kind":"FragmentDefinition","name":{"kind":"Name","value":"RoomItem"},"typeCondition":{"kind":"NamedType","name":{"kind":"Name","value":"DomesticRooms"}},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"id"}},{"kind":"Field","name":{"kind":"Name","value":"name"}},{"kind":"Field","name":{"kind":"Name","value":"group"}},{"kind":"Field","name":{"kind":"Name","value":"lightingGroups"},"arguments":[{"kind":"Argument","name":{"kind":"Name","value":"orderBy"},"value":{"kind":"ObjectValue","fields":[{"kind":"ObjectField","name":{"kind":"Name","value":"id"},"value":{"kind":"EnumValue","value":"ASC"}}]}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"id"}},{"kind":"Field","name":{"kind":"Name","value":"name"}},{"kind":"Field","name":{"kind":"Name","value":"level"}}]}},{"kind":"Field","name":{"kind":"Name","value":"blinds"},"arguments":[{"kind":"Argument","name":{"kind":"Name","value":"orderBy"},"value":{"kind":"ObjectValue","fields":[{"kind":"ObjectField","name":{"kind":"Name","value":"id"},"value":{"kind":"EnumValue","value":"ASC"}}]}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"id"}},{"kind":"Field","name":{"kind":"Name","value":"name"}},{"kind":"Field","name":{"kind":"Name","value":"level"}},{"kind":"Field","name":{"kind":"Name","value":"opacity"}},{"kind":"Field","name":{"kind":"Name","value":"group"}}]}},{"kind":"Field","name":{"kind":"Name","value":"airConditioning"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"temperatureSetpoint"}},{"kind":"Field","name":{"kind":"Name","value":"humiditySetpoint"}},{"kind":"Field","name":{"kind":"Name","value":"actualTemperature"}},{"kind":"Field","name":{"kind":"Name","value":"actualHumidity"}}]}},{"kind":"Field","name":{"kind":"Name","value":"ventilation"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"co2Setpoint"}},{"kind":"Field","name":{"kind":"Name","value":"actualCo2"}}]}},{"kind":"Field","name":{"kind":"Name","value":"amplifier"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"on"}}]}}]}}]} as unknown as DocumentNode<GetRoomByIdQuery, GetRoomByIdQueryVariables>;
-export const SetTemperatureSetpointForRoomDocument = {"kind":"Document","definitions":[{"kind":"OperationDefinition","operation":"mutation","name":{"kind":"Name","value":"SetTemperatureSetpointForRoom"},"variableDefinitions":[{"kind":"VariableDefinition","variable":{"kind":"Variable","name":{"kind":"Name","value":"ids"}},"type":{"kind":"NonNullType","type":{"kind":"ListType","type":{"kind":"NonNullType","type":{"kind":"NamedType","name":{"kind":"Name","value":"ID"}}}}}},{"kind":"VariableDefinition","variable":{"kind":"Variable","name":{"kind":"Name","value":"temperature"}},"type":{"kind":"NonNullType","type":{"kind":"NamedType","name":{"kind":"Name","value":"Float"}}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","alias":{"kind":"Name","value":"setRoomTemperatureSetpoints"},"name":{"kind":"Name","value":"domesticSetRoomTemperatureSetpoints"},"arguments":[{"kind":"Argument","name":{"kind":"Name","value":"ids"},"value":{"kind":"Variable","name":{"kind":"Name","value":"ids"}}},{"kind":"Argument","name":{"kind":"Name","value":"temperature"},"value":{"kind":"Variable","name":{"kind":"Name","value":"temperature"}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"FragmentSpread","name":{"kind":"Name","value":"MutationResponse"}}]}}]}},{"kind":"FragmentDefinition","name":{"kind":"Name","value":"MutationResponse"},"typeCondition":{"kind":"NamedType","name":{"kind":"Name","value":"MutationResponse"}},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"code"}},{"kind":"Field","name":{"kind":"Name","value":"success"}},{"kind":"Field","name":{"kind":"Name","value":"message"}}]}}]} as unknown as DocumentNode<SetTemperatureSetpointForRoomMutation, SetTemperatureSetpointForRoomMutationVariables>;
-export const SetAmplifierDocument = {"kind":"Document","definitions":[{"kind":"OperationDefinition","operation":"mutation","name":{"kind":"Name","value":"SetAmplifier"},"variableDefinitions":[{"kind":"VariableDefinition","variable":{"kind":"Variable","name":{"kind":"Name","value":"ids"}},"type":{"kind":"NonNullType","type":{"kind":"ListType","type":{"kind":"NonNullType","type":{"kind":"NamedType","name":{"kind":"Name","value":"ID"}}}}}},{"kind":"VariableDefinition","variable":{"kind":"Variable","name":{"kind":"Name","value":"on"}},"type":{"kind":"NonNullType","type":{"kind":"NamedType","name":{"kind":"Name","value":"Boolean"}}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","alias":{"kind":"Name","value":"setAmplifiers"},"name":{"kind":"Name","value":"domesticSetAmplifiers"},"arguments":[{"kind":"Argument","name":{"kind":"Name","value":"ids"},"value":{"kind":"Variable","name":{"kind":"Name","value":"ids"}}},{"kind":"Argument","name":{"kind":"Name","value":"on"},"value":{"kind":"Variable","name":{"kind":"Name","value":"on"}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"FragmentSpread","name":{"kind":"Name","value":"MutationResponse"}}]}}]}},{"kind":"FragmentDefinition","name":{"kind":"Name","value":"MutationResponse"},"typeCondition":{"kind":"NamedType","name":{"kind":"Name","value":"MutationResponse"}},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"code"}},{"kind":"Field","name":{"kind":"Name","value":"success"}},{"kind":"Field","name":{"kind":"Name","value":"message"}}]}}]} as unknown as DocumentNode<SetAmplifierMutation, SetAmplifierMutationVariables>;
-export const SetRoomHumiditySetpointsDocument = {"kind":"Document","definitions":[{"kind":"OperationDefinition","operation":"mutation","name":{"kind":"Name","value":"SetRoomHumiditySetpoints"},"variableDefinitions":[{"kind":"VariableDefinition","variable":{"kind":"Variable","name":{"kind":"Name","value":"ids"}},"type":{"kind":"NonNullType","type":{"kind":"ListType","type":{"kind":"NonNullType","type":{"kind":"NamedType","name":{"kind":"Name","value":"ID"}}}}}},{"kind":"VariableDefinition","variable":{"kind":"Variable","name":{"kind":"Name","value":"humidity"}},"type":{"kind":"NonNullType","type":{"kind":"NamedType","name":{"kind":"Name","value":"Float"}}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","alias":{"kind":"Name","value":"setRoomHumiditySetpoints"},"name":{"kind":"Name","value":"domesticSetRoomHumiditySetpoints"},"arguments":[{"kind":"Argument","name":{"kind":"Name","value":"ids"},"value":{"kind":"Variable","name":{"kind":"Name","value":"ids"}}},{"kind":"Argument","name":{"kind":"Name","value":"humidity"},"value":{"kind":"Variable","name":{"kind":"Name","value":"humidity"}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"FragmentSpread","name":{"kind":"Name","value":"MutationResponse"}}]}}]}},{"kind":"FragmentDefinition","name":{"kind":"Name","value":"MutationResponse"},"typeCondition":{"kind":"NamedType","name":{"kind":"Name","value":"MutationResponse"}},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"code"}},{"kind":"Field","name":{"kind":"Name","value":"success"}},{"kind":"Field","name":{"kind":"Name","value":"message"}}]}}]} as unknown as DocumentNode<SetRoomHumiditySetpointsMutation, SetRoomHumiditySetpointsMutationVariables>;
-export const SetRoomCo2SetpointsDocument = {"kind":"Document","definitions":[{"kind":"OperationDefinition","operation":"mutation","name":{"kind":"Name","value":"SetRoomCo2Setpoints"},"variableDefinitions":[{"kind":"VariableDefinition","variable":{"kind":"Variable","name":{"kind":"Name","value":"ids"}},"type":{"kind":"NonNullType","type":{"kind":"ListType","type":{"kind":"NonNullType","type":{"kind":"NamedType","name":{"kind":"Name","value":"ID"}}}}}},{"kind":"VariableDefinition","variable":{"kind":"Variable","name":{"kind":"Name","value":"co2"}},"type":{"kind":"NonNullType","type":{"kind":"NamedType","name":{"kind":"Name","value":"Float"}}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","alias":{"kind":"Name","value":"setRoomCo2Setpoints"},"name":{"kind":"Name","value":"domesticSetRoomCo2Setpoints"},"arguments":[{"kind":"Argument","name":{"kind":"Name","value":"ids"},"value":{"kind":"Variable","name":{"kind":"Name","value":"ids"}}},{"kind":"Argument","name":{"kind":"Name","value":"co2"},"value":{"kind":"Variable","name":{"kind":"Name","value":"co2"}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"FragmentSpread","name":{"kind":"Name","value":"MutationResponse"}}]}}]}},{"kind":"FragmentDefinition","name":{"kind":"Name","value":"MutationResponse"},"typeCondition":{"kind":"NamedType","name":{"kind":"Name","value":"MutationResponse"}},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"code"}},{"kind":"Field","name":{"kind":"Name","value":"success"}},{"kind":"Field","name":{"kind":"Name","value":"message"}}]}}]} as unknown as DocumentNode<SetRoomCo2SetpointsMutation, SetRoomCo2SetpointsMutationVariables>;
+export const BlindsItemFragmentDoc = {
+  kind: "Document",
+  definitions: [
+    {
+      kind: "FragmentDefinition",
+      name: { kind: "Name", value: "BlindsItem" },
+      typeCondition: { kind: "NamedType", name: { kind: "Name", value: "DomesticBlinds" } },
+      selectionSet: {
+        kind: "SelectionSet",
+        selections: [
+          { kind: "Field", name: { kind: "Name", value: "id" } },
+          { kind: "Field", name: { kind: "Name", value: "name" } },
+          { kind: "Field", name: { kind: "Name", value: "level" } },
+          { kind: "Field", name: { kind: "Name", value: "roomId" } },
+          { kind: "Field", name: { kind: "Name", value: "opacity" } },
+          { kind: "Field", name: { kind: "Name", value: "group" } },
+        ],
+      },
+    },
+  ],
+} as unknown as DocumentNode<BlindsItemFragment, unknown>;
+export const MutationResponseFragmentDoc = {
+  kind: "Document",
+  definitions: [
+    {
+      kind: "FragmentDefinition",
+      name: { kind: "Name", value: "MutationResponse" },
+      typeCondition: { kind: "NamedType", name: { kind: "Name", value: "MutationResponse" } },
+      selectionSet: {
+        kind: "SelectionSet",
+        selections: [
+          { kind: "Field", name: { kind: "Name", value: "code" } },
+          { kind: "Field", name: { kind: "Name", value: "success" } },
+          { kind: "Field", name: { kind: "Name", value: "message" } },
+        ],
+      },
+    },
+  ],
+} as unknown as DocumentNode<MutationResponseFragment, unknown>;
+export const LightGroupItemFragmentDoc = {
+  kind: "Document",
+  definitions: [
+    {
+      kind: "FragmentDefinition",
+      name: { kind: "Name", value: "LightGroupItem" },
+      typeCondition: { kind: "NamedType", name: { kind: "Name", value: "DomesticLightingGroups" } },
+      selectionSet: {
+        kind: "SelectionSet",
+        selections: [
+          { kind: "Field", name: { kind: "Name", value: "id" } },
+          { kind: "Field", name: { kind: "Name", value: "name" } },
+          { kind: "Field", name: { kind: "Name", value: "level" } },
+          { kind: "Field", name: { kind: "Name", value: "roomId" } },
+        ],
+      },
+    },
+  ],
+} as unknown as DocumentNode<LightGroupItemFragment, unknown>;
+export const RoomItemFragmentDoc = {
+  kind: "Document",
+  definitions: [
+    {
+      kind: "FragmentDefinition",
+      name: { kind: "Name", value: "RoomItem" },
+      typeCondition: { kind: "NamedType", name: { kind: "Name", value: "DomesticRooms" } },
+      selectionSet: {
+        kind: "SelectionSet",
+        selections: [
+          { kind: "Field", name: { kind: "Name", value: "id" } },
+          { kind: "Field", name: { kind: "Name", value: "name" } },
+          { kind: "Field", name: { kind: "Name", value: "group" } },
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "lightingGroups" },
+            arguments: [
+              {
+                kind: "Argument",
+                name: { kind: "Name", value: "orderBy" },
+                value: {
+                  kind: "ObjectValue",
+                  fields: [
+                    {
+                      kind: "ObjectField",
+                      name: { kind: "Name", value: "id" },
+                      value: { kind: "EnumValue", value: "ASC" },
+                    },
+                  ],
+                },
+              },
+            ],
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                { kind: "Field", name: { kind: "Name", value: "id" } },
+                { kind: "Field", name: { kind: "Name", value: "name" } },
+                { kind: "Field", name: { kind: "Name", value: "level" } },
+              ],
+            },
+          },
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "blinds" },
+            arguments: [
+              {
+                kind: "Argument",
+                name: { kind: "Name", value: "orderBy" },
+                value: {
+                  kind: "ObjectValue",
+                  fields: [
+                    {
+                      kind: "ObjectField",
+                      name: { kind: "Name", value: "id" },
+                      value: { kind: "EnumValue", value: "ASC" },
+                    },
+                  ],
+                },
+              },
+            ],
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                { kind: "Field", name: { kind: "Name", value: "id" } },
+                { kind: "Field", name: { kind: "Name", value: "name" } },
+                { kind: "Field", name: { kind: "Name", value: "level" } },
+                { kind: "Field", name: { kind: "Name", value: "opacity" } },
+                { kind: "Field", name: { kind: "Name", value: "group" } },
+              ],
+            },
+          },
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "airConditioning" },
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                { kind: "Field", name: { kind: "Name", value: "temperatureSetpoint" } },
+                { kind: "Field", name: { kind: "Name", value: "humiditySetpoint" } },
+                { kind: "Field", name: { kind: "Name", value: "actualTemperature" } },
+                { kind: "Field", name: { kind: "Name", value: "actualHumidity" } },
+              ],
+            },
+          },
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "ventilation" },
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                { kind: "Field", name: { kind: "Name", value: "co2Setpoint" } },
+                { kind: "Field", name: { kind: "Name", value: "actualCo2" } },
+              ],
+            },
+          },
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "amplifier" },
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [{ kind: "Field", name: { kind: "Name", value: "on" } }],
+            },
+          },
+        ],
+      },
+    },
+  ],
+} as unknown as DocumentNode<RoomItemFragment, unknown>;
+export const GetVersionDocument = {
+  kind: "Document",
+  definitions: [
+    {
+      kind: "OperationDefinition",
+      operation: "query",
+      name: { kind: "Name", value: "GetVersion" },
+      selectionSet: {
+        kind: "SelectionSet",
+        selections: [
+          {
+            kind: "Field",
+            alias: { kind: "Name", value: "version" },
+            name: { kind: "Name", value: "domesticVersion" },
+          },
+        ],
+      },
+    },
+  ],
+} as unknown as DocumentNode<GetVersionQuery, GetVersionQueryVariables>;
+export const SetBlindsLevelDocument = {
+  kind: "Document",
+  definitions: [
+    {
+      kind: "OperationDefinition",
+      operation: "mutation",
+      name: { kind: "Name", value: "SetBlindsLevel" },
+      variableDefinitions: [
+        {
+          kind: "VariableDefinition",
+          variable: { kind: "Variable", name: { kind: "Name", value: "ids" } },
+          type: {
+            kind: "NonNullType",
+            type: {
+              kind: "ListType",
+              type: {
+                kind: "NonNullType",
+                type: { kind: "NamedType", name: { kind: "Name", value: "ID" } },
+              },
+            },
+          },
+        },
+        {
+          kind: "VariableDefinition",
+          variable: { kind: "Variable", name: { kind: "Name", value: "level" } },
+          type: {
+            kind: "NonNullType",
+            type: { kind: "NamedType", name: { kind: "Name", value: "Float" } },
+          },
+        },
+      ],
+      selectionSet: {
+        kind: "SelectionSet",
+        selections: [
+          {
+            kind: "Field",
+            alias: { kind: "Name", value: "setBlinds" },
+            name: { kind: "Name", value: "domesticSetBlinds" },
+            arguments: [
+              {
+                kind: "Argument",
+                name: { kind: "Name", value: "ids" },
+                value: { kind: "Variable", name: { kind: "Name", value: "ids" } },
+              },
+              {
+                kind: "Argument",
+                name: { kind: "Name", value: "level" },
+                value: { kind: "Variable", name: { kind: "Name", value: "level" } },
+              },
+            ],
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                { kind: "FragmentSpread", name: { kind: "Name", value: "MutationResponse" } },
+              ],
+            },
+          },
+        ],
+      },
+    },
+    {
+      kind: "FragmentDefinition",
+      name: { kind: "Name", value: "MutationResponse" },
+      typeCondition: { kind: "NamedType", name: { kind: "Name", value: "MutationResponse" } },
+      selectionSet: {
+        kind: "SelectionSet",
+        selections: [
+          { kind: "Field", name: { kind: "Name", value: "code" } },
+          { kind: "Field", name: { kind: "Name", value: "success" } },
+          { kind: "Field", name: { kind: "Name", value: "message" } },
+        ],
+      },
+    },
+  ],
+} as unknown as DocumentNode<SetBlindsLevelMutation, SetBlindsLevelMutationVariables>;
+export const GetRoomAirConditioningLogDocument = {
+  kind: "Document",
+  definitions: [
+    {
+      kind: "OperationDefinition",
+      operation: "query",
+      name: { kind: "Name", value: "GetRoomAirConditioningLog" },
+      variableDefinitions: [
+        {
+          kind: "VariableDefinition",
+          variable: { kind: "Variable", name: { kind: "Name", value: "period" } },
+          type: {
+            kind: "NonNullType",
+            type: { kind: "NamedType", name: { kind: "Name", value: "TimePeriod" } },
+          },
+        },
+      ],
+      selectionSet: {
+        kind: "SelectionSet",
+        selections: [
+          {
+            kind: "Field",
+            alias: { kind: "Name", value: "rooms" },
+            name: { kind: "Name", value: "domesticRooms" },
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                { kind: "Field", name: { kind: "Name", value: "id" } },
+                { kind: "Field", name: { kind: "Name", value: "name" } },
+                {
+                  kind: "Field",
+                  name: { kind: "Name", value: "airConditioningLog" },
+                  arguments: [
+                    {
+                      kind: "Argument",
+                      name: { kind: "Name", value: "period" },
+                      value: { kind: "Variable", name: { kind: "Name", value: "period" } },
+                    },
+                  ],
+                  selectionSet: {
+                    kind: "SelectionSet",
+                    selections: [
+                      { kind: "Field", name: { kind: "Name", value: "timestamp" } },
+                      { kind: "Field", name: { kind: "Name", value: "actualTemperature" } },
+                      { kind: "Field", name: { kind: "Name", value: "temperatureSetpoint" } },
+                      { kind: "Field", name: { kind: "Name", value: "actualHumidity" } },
+                      { kind: "Field", name: { kind: "Name", value: "humiditySetpoint" } },
+                    ],
+                  },
+                },
+              ],
+            },
+          },
+        ],
+      },
+    },
+  ],
+} as unknown as DocumentNode<
+  GetRoomAirConditioningLogQuery,
+  GetRoomAirConditioningLogQueryVariables
+>;
+export const GetRoomVentilationLogDocument = {
+  kind: "Document",
+  definitions: [
+    {
+      kind: "OperationDefinition",
+      operation: "query",
+      name: { kind: "Name", value: "GetRoomVentilationLog" },
+      variableDefinitions: [
+        {
+          kind: "VariableDefinition",
+          variable: { kind: "Variable", name: { kind: "Name", value: "period" } },
+          type: {
+            kind: "NonNullType",
+            type: { kind: "NamedType", name: { kind: "Name", value: "TimePeriod" } },
+          },
+        },
+      ],
+      selectionSet: {
+        kind: "SelectionSet",
+        selections: [
+          {
+            kind: "Field",
+            alias: { kind: "Name", value: "rooms" },
+            name: { kind: "Name", value: "domesticRooms" },
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                { kind: "Field", name: { kind: "Name", value: "id" } },
+                { kind: "Field", name: { kind: "Name", value: "name" } },
+                {
+                  kind: "Field",
+                  name: { kind: "Name", value: "ventilationLog" },
+                  arguments: [
+                    {
+                      kind: "Argument",
+                      name: { kind: "Name", value: "period" },
+                      value: { kind: "Variable", name: { kind: "Name", value: "period" } },
+                    },
+                  ],
+                  selectionSet: {
+                    kind: "SelectionSet",
+                    selections: [
+                      { kind: "Field", name: { kind: "Name", value: "timestamp" } },
+                      { kind: "Field", name: { kind: "Name", value: "actualCo2" } },
+                      { kind: "Field", name: { kind: "Name", value: "co2Setpoint" } },
+                    ],
+                  },
+                },
+              ],
+            },
+          },
+        ],
+      },
+    },
+  ],
+} as unknown as DocumentNode<GetRoomVentilationLogQuery, GetRoomVentilationLogQueryVariables>;
+export const GetLightGroupsByRoomDocument = {
+  kind: "Document",
+  definitions: [
+    {
+      kind: "OperationDefinition",
+      operation: "subscription",
+      name: { kind: "Name", value: "GetLightGroupsByRoom" },
+      variableDefinitions: [
+        {
+          kind: "VariableDefinition",
+          variable: { kind: "Variable", name: { kind: "Name", value: "roomId" } },
+          type: {
+            kind: "NonNullType",
+            type: { kind: "NamedType", name: { kind: "Name", value: "String" } },
+          },
+        },
+      ],
+      selectionSet: {
+        kind: "SelectionSet",
+        selections: [
+          {
+            kind: "Field",
+            alias: { kind: "Name", value: "lightingGroups" },
+            name: { kind: "Name", value: "domesticLightingGroups" },
+            arguments: [
+              {
+                kind: "Argument",
+                name: { kind: "Name", value: "where" },
+                value: {
+                  kind: "ObjectValue",
+                  fields: [
+                    {
+                      kind: "ObjectField",
+                      name: { kind: "Name", value: "roomId" },
+                      value: {
+                        kind: "ObjectValue",
+                        fields: [
+                          {
+                            kind: "ObjectField",
+                            name: { kind: "Name", value: "_eq" },
+                            value: { kind: "Variable", name: { kind: "Name", value: "roomId" } },
+                          },
+                        ],
+                      },
+                    },
+                  ],
+                },
+              },
+            ],
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                { kind: "FragmentSpread", name: { kind: "Name", value: "LightGroupItem" } },
+              ],
+            },
+          },
+        ],
+      },
+    },
+    {
+      kind: "FragmentDefinition",
+      name: { kind: "Name", value: "LightGroupItem" },
+      typeCondition: { kind: "NamedType", name: { kind: "Name", value: "DomesticLightingGroups" } },
+      selectionSet: {
+        kind: "SelectionSet",
+        selections: [
+          { kind: "Field", name: { kind: "Name", value: "id" } },
+          { kind: "Field", name: { kind: "Name", value: "name" } },
+          { kind: "Field", name: { kind: "Name", value: "level" } },
+          { kind: "Field", name: { kind: "Name", value: "roomId" } },
+        ],
+      },
+    },
+  ],
+} as unknown as DocumentNode<
+  GetLightGroupsByRoomSubscription,
+  GetLightGroupsByRoomSubscriptionVariables
+>;
+export const SetLightLevelDocument = {
+  kind: "Document",
+  definitions: [
+    {
+      kind: "OperationDefinition",
+      operation: "mutation",
+      name: { kind: "Name", value: "SetLightLevel" },
+      variableDefinitions: [
+        {
+          kind: "VariableDefinition",
+          variable: { kind: "Variable", name: { kind: "Name", value: "id" } },
+          type: {
+            kind: "NonNullType",
+            type: { kind: "NamedType", name: { kind: "Name", value: "ID" } },
+          },
+        },
+        {
+          kind: "VariableDefinition",
+          variable: { kind: "Variable", name: { kind: "Name", value: "level" } },
+          type: {
+            kind: "NonNullType",
+            type: { kind: "NamedType", name: { kind: "Name", value: "Float" } },
+          },
+        },
+      ],
+      selectionSet: {
+        kind: "SelectionSet",
+        selections: [
+          {
+            kind: "Field",
+            alias: { kind: "Name", value: "setLightingGroup" },
+            name: { kind: "Name", value: "domesticSetLightingGroups" },
+            arguments: [
+              {
+                kind: "Argument",
+                name: { kind: "Name", value: "ids" },
+                value: {
+                  kind: "ListValue",
+                  values: [{ kind: "Variable", name: { kind: "Name", value: "id" } }],
+                },
+              },
+              {
+                kind: "Argument",
+                name: { kind: "Name", value: "level" },
+                value: { kind: "Variable", name: { kind: "Name", value: "level" } },
+              },
+            ],
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                { kind: "FragmentSpread", name: { kind: "Name", value: "MutationResponse" } },
+              ],
+            },
+          },
+        ],
+      },
+    },
+    {
+      kind: "FragmentDefinition",
+      name: { kind: "Name", value: "MutationResponse" },
+      typeCondition: { kind: "NamedType", name: { kind: "Name", value: "MutationResponse" } },
+      selectionSet: {
+        kind: "SelectionSet",
+        selections: [
+          { kind: "Field", name: { kind: "Name", value: "code" } },
+          { kind: "Field", name: { kind: "Name", value: "success" } },
+          { kind: "Field", name: { kind: "Name", value: "message" } },
+        ],
+      },
+    },
+  ],
+} as unknown as DocumentNode<SetLightLevelMutation, SetLightLevelMutationVariables>;
+export const SetGroupLightLevelDocument = {
+  kind: "Document",
+  definitions: [
+    {
+      kind: "OperationDefinition",
+      operation: "mutation",
+      name: { kind: "Name", value: "SetGroupLightLevel" },
+      variableDefinitions: [
+        {
+          kind: "VariableDefinition",
+          variable: { kind: "Variable", name: { kind: "Name", value: "ids" } },
+          type: {
+            kind: "NonNullType",
+            type: {
+              kind: "ListType",
+              type: {
+                kind: "NonNullType",
+                type: { kind: "NamedType", name: { kind: "Name", value: "ID" } },
+              },
+            },
+          },
+        },
+        {
+          kind: "VariableDefinition",
+          variable: { kind: "Variable", name: { kind: "Name", value: "level" } },
+          type: {
+            kind: "NonNullType",
+            type: { kind: "NamedType", name: { kind: "Name", value: "Float" } },
+          },
+        },
+      ],
+      selectionSet: {
+        kind: "SelectionSet",
+        selections: [
+          {
+            kind: "Field",
+            alias: { kind: "Name", value: "setLightingGroups" },
+            name: { kind: "Name", value: "domesticSetLightingGroups" },
+            arguments: [
+              {
+                kind: "Argument",
+                name: { kind: "Name", value: "ids" },
+                value: { kind: "Variable", name: { kind: "Name", value: "ids" } },
+              },
+              {
+                kind: "Argument",
+                name: { kind: "Name", value: "level" },
+                value: { kind: "Variable", name: { kind: "Name", value: "level" } },
+              },
+            ],
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                { kind: "FragmentSpread", name: { kind: "Name", value: "MutationResponse" } },
+              ],
+            },
+          },
+        ],
+      },
+    },
+    {
+      kind: "FragmentDefinition",
+      name: { kind: "Name", value: "MutationResponse" },
+      typeCondition: { kind: "NamedType", name: { kind: "Name", value: "MutationResponse" } },
+      selectionSet: {
+        kind: "SelectionSet",
+        selections: [
+          { kind: "Field", name: { kind: "Name", value: "code" } },
+          { kind: "Field", name: { kind: "Name", value: "success" } },
+          { kind: "Field", name: { kind: "Name", value: "message" } },
+        ],
+      },
+    },
+  ],
+} as unknown as DocumentNode<SetGroupLightLevelMutation, SetGroupLightLevelMutationVariables>;
+export const GetAllRoomsDocument = {
+  kind: "Document",
+  definitions: [
+    {
+      kind: "OperationDefinition",
+      operation: "query",
+      name: { kind: "Name", value: "GetAllRooms" },
+      selectionSet: {
+        kind: "SelectionSet",
+        selections: [
+          {
+            kind: "Field",
+            alias: { kind: "Name", value: "rooms" },
+            name: { kind: "Name", value: "domesticRooms" },
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                { kind: "Field", name: { kind: "Name", value: "id" } },
+                { kind: "Field", name: { kind: "Name", value: "name" } },
+                { kind: "Field", name: { kind: "Name", value: "group" } },
+              ],
+            },
+          },
+        ],
+      },
+    },
+  ],
+} as unknown as DocumentNode<GetAllRoomsQuery, GetAllRoomsQueryVariables>;
+export const SubscribeToRoomDocument = {
+  kind: "Document",
+  definitions: [
+    {
+      kind: "OperationDefinition",
+      operation: "subscription",
+      name: { kind: "Name", value: "SubscribeToRoom" },
+      variableDefinitions: [
+        {
+          kind: "VariableDefinition",
+          variable: { kind: "Variable", name: { kind: "Name", value: "roomId" } },
+          type: {
+            kind: "NonNullType",
+            type: { kind: "NamedType", name: { kind: "Name", value: "String" } },
+          },
+        },
+      ],
+      selectionSet: {
+        kind: "SelectionSet",
+        selections: [
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "domesticRooms" },
+            arguments: [
+              {
+                kind: "Argument",
+                name: { kind: "Name", value: "where" },
+                value: {
+                  kind: "ObjectValue",
+                  fields: [
+                    {
+                      kind: "ObjectField",
+                      name: { kind: "Name", value: "id" },
+                      value: {
+                        kind: "ObjectValue",
+                        fields: [
+                          {
+                            kind: "ObjectField",
+                            name: { kind: "Name", value: "_eq" },
+                            value: { kind: "Variable", name: { kind: "Name", value: "roomId" } },
+                          },
+                        ],
+                      },
+                    },
+                  ],
+                },
+              },
+            ],
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [{ kind: "FragmentSpread", name: { kind: "Name", value: "RoomItem" } }],
+            },
+          },
+        ],
+      },
+    },
+    {
+      kind: "FragmentDefinition",
+      name: { kind: "Name", value: "RoomItem" },
+      typeCondition: { kind: "NamedType", name: { kind: "Name", value: "DomesticRooms" } },
+      selectionSet: {
+        kind: "SelectionSet",
+        selections: [
+          { kind: "Field", name: { kind: "Name", value: "id" } },
+          { kind: "Field", name: { kind: "Name", value: "name" } },
+          { kind: "Field", name: { kind: "Name", value: "group" } },
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "lightingGroups" },
+            arguments: [
+              {
+                kind: "Argument",
+                name: { kind: "Name", value: "orderBy" },
+                value: {
+                  kind: "ObjectValue",
+                  fields: [
+                    {
+                      kind: "ObjectField",
+                      name: { kind: "Name", value: "id" },
+                      value: { kind: "EnumValue", value: "ASC" },
+                    },
+                  ],
+                },
+              },
+            ],
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                { kind: "Field", name: { kind: "Name", value: "id" } },
+                { kind: "Field", name: { kind: "Name", value: "name" } },
+                { kind: "Field", name: { kind: "Name", value: "level" } },
+              ],
+            },
+          },
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "blinds" },
+            arguments: [
+              {
+                kind: "Argument",
+                name: { kind: "Name", value: "orderBy" },
+                value: {
+                  kind: "ObjectValue",
+                  fields: [
+                    {
+                      kind: "ObjectField",
+                      name: { kind: "Name", value: "id" },
+                      value: { kind: "EnumValue", value: "ASC" },
+                    },
+                  ],
+                },
+              },
+            ],
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                { kind: "Field", name: { kind: "Name", value: "id" } },
+                { kind: "Field", name: { kind: "Name", value: "name" } },
+                { kind: "Field", name: { kind: "Name", value: "level" } },
+                { kind: "Field", name: { kind: "Name", value: "opacity" } },
+                { kind: "Field", name: { kind: "Name", value: "group" } },
+              ],
+            },
+          },
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "airConditioning" },
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                { kind: "Field", name: { kind: "Name", value: "temperatureSetpoint" } },
+                { kind: "Field", name: { kind: "Name", value: "humiditySetpoint" } },
+                { kind: "Field", name: { kind: "Name", value: "actualTemperature" } },
+                { kind: "Field", name: { kind: "Name", value: "actualHumidity" } },
+              ],
+            },
+          },
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "ventilation" },
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                { kind: "Field", name: { kind: "Name", value: "co2Setpoint" } },
+                { kind: "Field", name: { kind: "Name", value: "actualCo2" } },
+              ],
+            },
+          },
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "amplifier" },
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [{ kind: "Field", name: { kind: "Name", value: "on" } }],
+            },
+          },
+        ],
+      },
+    },
+  ],
+} as unknown as DocumentNode<SubscribeToRoomSubscription, SubscribeToRoomSubscriptionVariables>;
+export const SubscribeToRoomsDocument = {
+  kind: "Document",
+  definitions: [
+    {
+      kind: "OperationDefinition",
+      operation: "subscription",
+      name: { kind: "Name", value: "SubscribeToRooms" },
+      selectionSet: {
+        kind: "SelectionSet",
+        selections: [
+          {
+            kind: "Field",
+            alias: { kind: "Name", value: "rooms" },
+            name: { kind: "Name", value: "domesticRooms" },
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [{ kind: "FragmentSpread", name: { kind: "Name", value: "RoomItem" } }],
+            },
+          },
+        ],
+      },
+    },
+    {
+      kind: "FragmentDefinition",
+      name: { kind: "Name", value: "RoomItem" },
+      typeCondition: { kind: "NamedType", name: { kind: "Name", value: "DomesticRooms" } },
+      selectionSet: {
+        kind: "SelectionSet",
+        selections: [
+          { kind: "Field", name: { kind: "Name", value: "id" } },
+          { kind: "Field", name: { kind: "Name", value: "name" } },
+          { kind: "Field", name: { kind: "Name", value: "group" } },
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "lightingGroups" },
+            arguments: [
+              {
+                kind: "Argument",
+                name: { kind: "Name", value: "orderBy" },
+                value: {
+                  kind: "ObjectValue",
+                  fields: [
+                    {
+                      kind: "ObjectField",
+                      name: { kind: "Name", value: "id" },
+                      value: { kind: "EnumValue", value: "ASC" },
+                    },
+                  ],
+                },
+              },
+            ],
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                { kind: "Field", name: { kind: "Name", value: "id" } },
+                { kind: "Field", name: { kind: "Name", value: "name" } },
+                { kind: "Field", name: { kind: "Name", value: "level" } },
+              ],
+            },
+          },
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "blinds" },
+            arguments: [
+              {
+                kind: "Argument",
+                name: { kind: "Name", value: "orderBy" },
+                value: {
+                  kind: "ObjectValue",
+                  fields: [
+                    {
+                      kind: "ObjectField",
+                      name: { kind: "Name", value: "id" },
+                      value: { kind: "EnumValue", value: "ASC" },
+                    },
+                  ],
+                },
+              },
+            ],
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                { kind: "Field", name: { kind: "Name", value: "id" } },
+                { kind: "Field", name: { kind: "Name", value: "name" } },
+                { kind: "Field", name: { kind: "Name", value: "level" } },
+                { kind: "Field", name: { kind: "Name", value: "opacity" } },
+                { kind: "Field", name: { kind: "Name", value: "group" } },
+              ],
+            },
+          },
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "airConditioning" },
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                { kind: "Field", name: { kind: "Name", value: "temperatureSetpoint" } },
+                { kind: "Field", name: { kind: "Name", value: "humiditySetpoint" } },
+                { kind: "Field", name: { kind: "Name", value: "actualTemperature" } },
+                { kind: "Field", name: { kind: "Name", value: "actualHumidity" } },
+              ],
+            },
+          },
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "ventilation" },
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                { kind: "Field", name: { kind: "Name", value: "co2Setpoint" } },
+                { kind: "Field", name: { kind: "Name", value: "actualCo2" } },
+              ],
+            },
+          },
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "amplifier" },
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [{ kind: "Field", name: { kind: "Name", value: "on" } }],
+            },
+          },
+        ],
+      },
+    },
+  ],
+} as unknown as DocumentNode<SubscribeToRoomsSubscription, SubscribeToRoomsSubscriptionVariables>;
+export const GetRoomByIdDocument = {
+  kind: "Document",
+  definitions: [
+    {
+      kind: "OperationDefinition",
+      operation: "query",
+      name: { kind: "Name", value: "GetRoomById" },
+      variableDefinitions: [
+        {
+          kind: "VariableDefinition",
+          variable: { kind: "Variable", name: { kind: "Name", value: "roomId" } },
+          type: {
+            kind: "NonNullType",
+            type: { kind: "NamedType", name: { kind: "Name", value: "String" } },
+          },
+        },
+      ],
+      selectionSet: {
+        kind: "SelectionSet",
+        selections: [
+          {
+            kind: "Field",
+            alias: { kind: "Name", value: "rooms" },
+            name: { kind: "Name", value: "domesticRooms" },
+            arguments: [
+              {
+                kind: "Argument",
+                name: { kind: "Name", value: "where" },
+                value: {
+                  kind: "ObjectValue",
+                  fields: [
+                    {
+                      kind: "ObjectField",
+                      name: { kind: "Name", value: "id" },
+                      value: {
+                        kind: "ObjectValue",
+                        fields: [
+                          {
+                            kind: "ObjectField",
+                            name: { kind: "Name", value: "_eq" },
+                            value: { kind: "Variable", name: { kind: "Name", value: "roomId" } },
+                          },
+                        ],
+                      },
+                    },
+                  ],
+                },
+              },
+            ],
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [{ kind: "FragmentSpread", name: { kind: "Name", value: "RoomItem" } }],
+            },
+          },
+        ],
+      },
+    },
+    {
+      kind: "FragmentDefinition",
+      name: { kind: "Name", value: "RoomItem" },
+      typeCondition: { kind: "NamedType", name: { kind: "Name", value: "DomesticRooms" } },
+      selectionSet: {
+        kind: "SelectionSet",
+        selections: [
+          { kind: "Field", name: { kind: "Name", value: "id" } },
+          { kind: "Field", name: { kind: "Name", value: "name" } },
+          { kind: "Field", name: { kind: "Name", value: "group" } },
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "lightingGroups" },
+            arguments: [
+              {
+                kind: "Argument",
+                name: { kind: "Name", value: "orderBy" },
+                value: {
+                  kind: "ObjectValue",
+                  fields: [
+                    {
+                      kind: "ObjectField",
+                      name: { kind: "Name", value: "id" },
+                      value: { kind: "EnumValue", value: "ASC" },
+                    },
+                  ],
+                },
+              },
+            ],
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                { kind: "Field", name: { kind: "Name", value: "id" } },
+                { kind: "Field", name: { kind: "Name", value: "name" } },
+                { kind: "Field", name: { kind: "Name", value: "level" } },
+              ],
+            },
+          },
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "blinds" },
+            arguments: [
+              {
+                kind: "Argument",
+                name: { kind: "Name", value: "orderBy" },
+                value: {
+                  kind: "ObjectValue",
+                  fields: [
+                    {
+                      kind: "ObjectField",
+                      name: { kind: "Name", value: "id" },
+                      value: { kind: "EnumValue", value: "ASC" },
+                    },
+                  ],
+                },
+              },
+            ],
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                { kind: "Field", name: { kind: "Name", value: "id" } },
+                { kind: "Field", name: { kind: "Name", value: "name" } },
+                { kind: "Field", name: { kind: "Name", value: "level" } },
+                { kind: "Field", name: { kind: "Name", value: "opacity" } },
+                { kind: "Field", name: { kind: "Name", value: "group" } },
+              ],
+            },
+          },
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "airConditioning" },
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                { kind: "Field", name: { kind: "Name", value: "temperatureSetpoint" } },
+                { kind: "Field", name: { kind: "Name", value: "humiditySetpoint" } },
+                { kind: "Field", name: { kind: "Name", value: "actualTemperature" } },
+                { kind: "Field", name: { kind: "Name", value: "actualHumidity" } },
+              ],
+            },
+          },
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "ventilation" },
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                { kind: "Field", name: { kind: "Name", value: "co2Setpoint" } },
+                { kind: "Field", name: { kind: "Name", value: "actualCo2" } },
+              ],
+            },
+          },
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "amplifier" },
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [{ kind: "Field", name: { kind: "Name", value: "on" } }],
+            },
+          },
+        ],
+      },
+    },
+  ],
+} as unknown as DocumentNode<GetRoomByIdQuery, GetRoomByIdQueryVariables>;
+export const SetTemperatureSetpointForRoomDocument = {
+  kind: "Document",
+  definitions: [
+    {
+      kind: "OperationDefinition",
+      operation: "mutation",
+      name: { kind: "Name", value: "SetTemperatureSetpointForRoom" },
+      variableDefinitions: [
+        {
+          kind: "VariableDefinition",
+          variable: { kind: "Variable", name: { kind: "Name", value: "ids" } },
+          type: {
+            kind: "NonNullType",
+            type: {
+              kind: "ListType",
+              type: {
+                kind: "NonNullType",
+                type: { kind: "NamedType", name: { kind: "Name", value: "ID" } },
+              },
+            },
+          },
+        },
+        {
+          kind: "VariableDefinition",
+          variable: { kind: "Variable", name: { kind: "Name", value: "temperature" } },
+          type: {
+            kind: "NonNullType",
+            type: { kind: "NamedType", name: { kind: "Name", value: "Float" } },
+          },
+        },
+      ],
+      selectionSet: {
+        kind: "SelectionSet",
+        selections: [
+          {
+            kind: "Field",
+            alias: { kind: "Name", value: "setRoomTemperatureSetpoints" },
+            name: { kind: "Name", value: "domesticSetRoomTemperatureSetpoints" },
+            arguments: [
+              {
+                kind: "Argument",
+                name: { kind: "Name", value: "ids" },
+                value: { kind: "Variable", name: { kind: "Name", value: "ids" } },
+              },
+              {
+                kind: "Argument",
+                name: { kind: "Name", value: "temperature" },
+                value: { kind: "Variable", name: { kind: "Name", value: "temperature" } },
+              },
+            ],
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                { kind: "FragmentSpread", name: { kind: "Name", value: "MutationResponse" } },
+              ],
+            },
+          },
+        ],
+      },
+    },
+    {
+      kind: "FragmentDefinition",
+      name: { kind: "Name", value: "MutationResponse" },
+      typeCondition: { kind: "NamedType", name: { kind: "Name", value: "MutationResponse" } },
+      selectionSet: {
+        kind: "SelectionSet",
+        selections: [
+          { kind: "Field", name: { kind: "Name", value: "code" } },
+          { kind: "Field", name: { kind: "Name", value: "success" } },
+          { kind: "Field", name: { kind: "Name", value: "message" } },
+        ],
+      },
+    },
+  ],
+} as unknown as DocumentNode<
+  SetTemperatureSetpointForRoomMutation,
+  SetTemperatureSetpointForRoomMutationVariables
+>;
+export const SetAmplifierDocument = {
+  kind: "Document",
+  definitions: [
+    {
+      kind: "OperationDefinition",
+      operation: "mutation",
+      name: { kind: "Name", value: "SetAmplifier" },
+      variableDefinitions: [
+        {
+          kind: "VariableDefinition",
+          variable: { kind: "Variable", name: { kind: "Name", value: "ids" } },
+          type: {
+            kind: "NonNullType",
+            type: {
+              kind: "ListType",
+              type: {
+                kind: "NonNullType",
+                type: { kind: "NamedType", name: { kind: "Name", value: "ID" } },
+              },
+            },
+          },
+        },
+        {
+          kind: "VariableDefinition",
+          variable: { kind: "Variable", name: { kind: "Name", value: "on" } },
+          type: {
+            kind: "NonNullType",
+            type: { kind: "NamedType", name: { kind: "Name", value: "Boolean" } },
+          },
+        },
+      ],
+      selectionSet: {
+        kind: "SelectionSet",
+        selections: [
+          {
+            kind: "Field",
+            alias: { kind: "Name", value: "setAmplifiers" },
+            name: { kind: "Name", value: "domesticSetAmplifiers" },
+            arguments: [
+              {
+                kind: "Argument",
+                name: { kind: "Name", value: "ids" },
+                value: { kind: "Variable", name: { kind: "Name", value: "ids" } },
+              },
+              {
+                kind: "Argument",
+                name: { kind: "Name", value: "on" },
+                value: { kind: "Variable", name: { kind: "Name", value: "on" } },
+              },
+            ],
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                { kind: "FragmentSpread", name: { kind: "Name", value: "MutationResponse" } },
+              ],
+            },
+          },
+        ],
+      },
+    },
+    {
+      kind: "FragmentDefinition",
+      name: { kind: "Name", value: "MutationResponse" },
+      typeCondition: { kind: "NamedType", name: { kind: "Name", value: "MutationResponse" } },
+      selectionSet: {
+        kind: "SelectionSet",
+        selections: [
+          { kind: "Field", name: { kind: "Name", value: "code" } },
+          { kind: "Field", name: { kind: "Name", value: "success" } },
+          { kind: "Field", name: { kind: "Name", value: "message" } },
+        ],
+      },
+    },
+  ],
+} as unknown as DocumentNode<SetAmplifierMutation, SetAmplifierMutationVariables>;
+export const SetRoomHumiditySetpointsDocument = {
+  kind: "Document",
+  definitions: [
+    {
+      kind: "OperationDefinition",
+      operation: "mutation",
+      name: { kind: "Name", value: "SetRoomHumiditySetpoints" },
+      variableDefinitions: [
+        {
+          kind: "VariableDefinition",
+          variable: { kind: "Variable", name: { kind: "Name", value: "ids" } },
+          type: {
+            kind: "NonNullType",
+            type: {
+              kind: "ListType",
+              type: {
+                kind: "NonNullType",
+                type: { kind: "NamedType", name: { kind: "Name", value: "ID" } },
+              },
+            },
+          },
+        },
+        {
+          kind: "VariableDefinition",
+          variable: { kind: "Variable", name: { kind: "Name", value: "humidity" } },
+          type: {
+            kind: "NonNullType",
+            type: { kind: "NamedType", name: { kind: "Name", value: "Float" } },
+          },
+        },
+      ],
+      selectionSet: {
+        kind: "SelectionSet",
+        selections: [
+          {
+            kind: "Field",
+            alias: { kind: "Name", value: "setRoomHumiditySetpoints" },
+            name: { kind: "Name", value: "domesticSetRoomHumiditySetpoints" },
+            arguments: [
+              {
+                kind: "Argument",
+                name: { kind: "Name", value: "ids" },
+                value: { kind: "Variable", name: { kind: "Name", value: "ids" } },
+              },
+              {
+                kind: "Argument",
+                name: { kind: "Name", value: "humidity" },
+                value: { kind: "Variable", name: { kind: "Name", value: "humidity" } },
+              },
+            ],
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                { kind: "FragmentSpread", name: { kind: "Name", value: "MutationResponse" } },
+              ],
+            },
+          },
+        ],
+      },
+    },
+    {
+      kind: "FragmentDefinition",
+      name: { kind: "Name", value: "MutationResponse" },
+      typeCondition: { kind: "NamedType", name: { kind: "Name", value: "MutationResponse" } },
+      selectionSet: {
+        kind: "SelectionSet",
+        selections: [
+          { kind: "Field", name: { kind: "Name", value: "code" } },
+          { kind: "Field", name: { kind: "Name", value: "success" } },
+          { kind: "Field", name: { kind: "Name", value: "message" } },
+        ],
+      },
+    },
+  ],
+} as unknown as DocumentNode<
+  SetRoomHumiditySetpointsMutation,
+  SetRoomHumiditySetpointsMutationVariables
+>;
+export const SetRoomCo2SetpointsDocument = {
+  kind: "Document",
+  definitions: [
+    {
+      kind: "OperationDefinition",
+      operation: "mutation",
+      name: { kind: "Name", value: "SetRoomCo2Setpoints" },
+      variableDefinitions: [
+        {
+          kind: "VariableDefinition",
+          variable: { kind: "Variable", name: { kind: "Name", value: "ids" } },
+          type: {
+            kind: "NonNullType",
+            type: {
+              kind: "ListType",
+              type: {
+                kind: "NonNullType",
+                type: { kind: "NamedType", name: { kind: "Name", value: "ID" } },
+              },
+            },
+          },
+        },
+        {
+          kind: "VariableDefinition",
+          variable: { kind: "Variable", name: { kind: "Name", value: "co2" } },
+          type: {
+            kind: "NonNullType",
+            type: { kind: "NamedType", name: { kind: "Name", value: "Float" } },
+          },
+        },
+      ],
+      selectionSet: {
+        kind: "SelectionSet",
+        selections: [
+          {
+            kind: "Field",
+            alias: { kind: "Name", value: "setRoomCo2Setpoints" },
+            name: { kind: "Name", value: "domesticSetRoomCo2Setpoints" },
+            arguments: [
+              {
+                kind: "Argument",
+                name: { kind: "Name", value: "ids" },
+                value: { kind: "Variable", name: { kind: "Name", value: "ids" } },
+              },
+              {
+                kind: "Argument",
+                name: { kind: "Name", value: "co2" },
+                value: { kind: "Variable", name: { kind: "Name", value: "co2" } },
+              },
+            ],
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                { kind: "FragmentSpread", name: { kind: "Name", value: "MutationResponse" } },
+              ],
+            },
+          },
+        ],
+      },
+    },
+    {
+      kind: "FragmentDefinition",
+      name: { kind: "Name", value: "MutationResponse" },
+      typeCondition: { kind: "NamedType", name: { kind: "Name", value: "MutationResponse" } },
+      selectionSet: {
+        kind: "SelectionSet",
+        selections: [
+          { kind: "Field", name: { kind: "Name", value: "code" } },
+          { kind: "Field", name: { kind: "Name", value: "success" } },
+          { kind: "Field", name: { kind: "Name", value: "message" } },
+        ],
+      },
+    },
+  ],
+} as unknown as DocumentNode<SetRoomCo2SetpointsMutation, SetRoomCo2SetpointsMutationVariables>;

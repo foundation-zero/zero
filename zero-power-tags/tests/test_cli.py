@@ -1,9 +1,11 @@
 import logging
 import os
 import re
+from collections.abc import Awaitable, Callable
 from unittest.mock import AsyncMock, MagicMock
 
 import pytest
+from faststream.asgi import HttpHandler
 from faststream.mqtt import MQTTBroker
 from zero_modbus_bridge.bridge import ModbusBridge
 from zero_modbus_bridge.mqtt import RecoveringBroker
@@ -13,6 +15,7 @@ from zero_power_tags.cli import (
     PowerTagsSettings,
     RunCmd,
     StubCmd,
+    buffer_size_for,
     configured_modbus_ports,
     deployed_specs,
     local_topic_groups,
@@ -49,7 +52,10 @@ class TestConfiguredModbusPorts:
 
     def test_invalid_port_raises(self):
         settings = _settings(port_10p0_1="not-a-port")
-        with pytest.raises(ValueError):
+        with pytest.raises(
+            ValueError,
+            match=re.escape("invalid literal for int() with base 10: 'not-a-port'"),
+        ):
             configured_modbus_ports(settings, [_spec("10P0-1")])
 
 
@@ -70,7 +76,7 @@ class TestResolveBridgeEndpoints:
         )
         assert endpoints[0].port == 1502
 
-    def test_unconfigured_panels_are_skipped(self, caplog):
+    def test_unconfigured_panels_are_skipped(self, caplog: pytest.LogCaptureFixture):
         settings = _settings(host_10p0_1="192.168.0.10")
         with caplog.at_level(logging.WARNING):
             endpoints = resolve_bridge_endpoints(
@@ -136,19 +142,17 @@ def test_make_broker_accepts_kwargs_on_real_broker():
 
 
 def test_buffer_size_covers_five_minutes_of_one_bridge():
-    from zero_power_tags.cli import buffer_size_for
-
     assert buffer_size_for(probe_interval=10, topic_count=43) == 30 * 43
     assert buffer_size_for(probe_interval=1, topic_count=2) == 300 * 2
 
 
-def test_run_cmd_default_client_id(monkeypatch):
+def test_run_cmd_default_client_id(monkeypatch: pytest.MonkeyPatch):
     monkeypatch.delenv("MQTT_CLIENT_ID", raising=False)
     cmd = RunCmd(_env_file=None, mqtt_host="broker", mqtt_port=1883)
     assert re.fullmatch(r"power-tags-[0-9a-f]{8}", cmd.mqtt_client_id)
 
 
-def test_run_cmd_client_id_from_env(monkeypatch):
+def test_run_cmd_client_id_from_env(monkeypatch: pytest.MonkeyPatch):
     monkeypatch.setenv("MQTT_CLIENT_ID", "custom-id")
     cmd = RunCmd(_env_file=None, mqtt_host="broker", mqtt_port=1883)
     assert cmd.mqtt_client_id == "custom-id"
@@ -169,7 +173,11 @@ async def test_run_cmd_runs_a_bridge_per_configured_panel_on_the_outage_broker(
     )
     runs = []
 
-    async def fake_run_with_health(broker, after_startup, health) -> None:
+    async def fake_run_with_health(
+        broker: MQTTBroker,
+        after_startup: Callable[[], Awaitable[None]],
+        health: HttpHandler,
+    ) -> None:
         runs.append((broker, after_startup, health))
 
     monkeypatch.setattr(cli, "run_with_health", fake_run_with_health)
@@ -186,11 +194,12 @@ async def test_run_cmd_runs_a_bridge_per_configured_panel_on_the_outage_broker(
     await after_startup()
 
     # Gateways are optional for power-tags, so /health only pings the broker.
-    broker.ping = AsyncMock(return_value=True)
+    ping = AsyncMock(return_value=True)
+    monkeypatch.setattr(broker, "ping", ping)
     send = AsyncMock()
     await health({"type": "http", "method": "GET"}, AsyncMock(), send)
     assert send.await_args_list[0].args[0]["status"] == 204
-    broker.ping.assert_awaited_once_with(4.0)
+    ping.assert_awaited_once_with(4.0)
 
     assert isinstance(broker, RecoveringBroker)
     assert broker._connection_kwargs["reconnect"].max_attempts is None

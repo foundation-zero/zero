@@ -112,7 +112,7 @@ const option = ref<ECBasicOption>({
       :style="{
         bottom: `${relativeThresholds[i]}%`,
       }"
-      class="border-border text-rsm absolute w-full border-b border-dashed p-0.5 text-right font-light"
+      class="absolute w-full border-b border-dashed border-border p-0.5 text-right text-rsm font-light"
     >
       <span>{{ formatInt(threshold) }}</span> <slot name="unit" />
     </span>

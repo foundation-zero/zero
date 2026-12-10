@@ -22,9 +22,9 @@ const props = defineProps<{
   >
     <ValueListItem :class="props.class">
       <span class="flex items-center gap-0.5">
-        <RiFireLine class="text-heating-medium size-3.5" />
+        <RiFireLine class="size-3.5 text-heating-medium" />
       </span>
-      <span class="text-foreground font-medium">
+      <span class="font-medium text-foreground">
         <FieldRenderer.Heat :value="value" />
       </span>
     </ValueListItem>

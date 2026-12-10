@@ -15,7 +15,7 @@ const target = computed(() => (colorMode.value === "dark" ? "light" : "dark"));
 <template>
   <button
     type="button"
-    class="text-brand focus-visible:outline-brand grid size-13.5 cursor-pointer place-items-center rounded-xl bg-(--splash-switch-bg) focus-visible:outline-2 focus-visible:outline-offset-4 max-[999px]:size-11"
+    class="grid size-13.5 cursor-pointer place-items-center rounded-xl bg-(--splash-switch-bg) text-brand focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-brand max-[999px]:size-11"
     :aria-label="t(`views.splash.switchTo.${target}`)"
     @click="setColorMode(target)"
   >

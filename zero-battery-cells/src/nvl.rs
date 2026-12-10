@@ -51,7 +51,7 @@ impl PackSpec {
     /// becomes `FOX_05_42_3_...`); all packs share one layout.
     pub fn for_list_id(&self, list_id: u16) -> Result<PackSpec> {
         let pack = crate::mapping::pack_name(list_id)
-            .with_context(|| format!("list {} is not a known list id", list_id))?;
+            .with_context(|| format!("list {list_id} is not a known list id"))?;
         let old_tail = self.pack.replace('-', "_");
         let stem = self.prefix.strip_suffix(&old_tail).with_context(|| {
             format!(
@@ -170,8 +170,8 @@ fn cell_index(name: &str, prefix: &str, marker: &str) -> Option<usize> {
 /// Load and parse one pack declaration file from disk.
 pub fn load_declaration(path: &str) -> Result<PackSpec> {
     let content =
-        std::fs::read_to_string(path).with_context(|| format!("Failed to read {}", path))?;
-    parse_declaration(&content).with_context(|| format!("Failed to parse {}", path))
+        std::fs::read_to_string(path).with_context(|| format!("Failed to read {path}"))?;
+    parse_declaration(&content).with_context(|| format!("Failed to parse {path}"))
 }
 
 /// Parse a `VAR_GLOBAL ... END_VAR` declaration into a [`PackSpec`].
@@ -206,16 +206,13 @@ fn pack_identity(variables: &[VarDecl]) -> Result<(&'static str, u16, String)> {
 
     let mut segments = prefix.rsplit('_').filter(|segment| !segment.is_empty());
     let (Some(index), Some(number)) = (segments.next(), segments.next()) else {
-        bail!(
-            "cannot derive a pack name from variable prefix '{}'",
-            prefix
-        );
+        bail!("cannot derive a pack name from variable prefix '{prefix}'");
     };
     let derived = format!("{number}-{index}");
     let list_id = crate::mapping::list_id(&derived)?;
     let pack = crate::mapping::pack_name(list_id)
         .filter(|known| *known == derived)
-        .with_context(|| format!("pack {} is not a known pack", derived))?;
+        .with_context(|| format!("pack {derived} is not a known pack"))?;
     Ok((pack, list_id, prefix.trim_end_matches('_').to_string()))
 }
 
@@ -357,7 +354,7 @@ pub fn parse_var_declarations(declarations: &str) -> std::result::Result<Vec<Var
         Err::Incomplete(_) => "incomplete declaration data".to_string(),
     })?;
 
-    if !rest.iter().all(|byte| byte.is_ascii_whitespace()) {
+    if !rest.iter().all(u8::is_ascii_whitespace) {
         return Err(format!(
             "unexpected trailing text '{}' after END_VAR",
             preview(rest)
@@ -395,8 +392,8 @@ const UNSUPPORTED_TYPES: &[&str] = &[
 fn item(input: &[u8]) -> DeclResult<'_, Option<(Vec<String>, DeclType)>> {
     let (input, _) = multispace0(input)?;
     alt((
-        map(line_comment, |_| None),
-        map(block_comment, |_| None),
+        map(line_comment, |()| None),
+        map(block_comment, |()| None),
         map(declaration, Some),
     ))
     .parse(input)
@@ -513,6 +510,7 @@ fn preview(rest: &[u8]) -> String {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use std::fmt::Write;
 
     fn var(name: &str, base: IecBase, elements: u32) -> VarDecl {
         VarDecl {
@@ -656,11 +654,12 @@ END_VAR",
     }
 
     fn cell_template(names: &[&str], cell_type: &str) -> String {
-        let body: String = names
-            .iter()
-            .map(|name| format!("FOX_05_41_1_{name} : {cell_type};\n"))
-            .collect();
-        format!("VAR_GLOBAL\n{body}END_VAR")
+        let mut template = String::from("VAR_GLOBAL\n");
+        for name in names {
+            writeln!(template, "FOX_05_41_1_{name} : {cell_type};").unwrap();
+        }
+        template.push_str("END_VAR");
+        template
     }
 
     #[test]

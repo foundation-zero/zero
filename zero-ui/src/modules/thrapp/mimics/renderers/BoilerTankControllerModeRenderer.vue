@@ -14,7 +14,7 @@ const props = defineProps<{
   <div
     :class="
       cn(
-        'text-inverse-foreground bg-attention inline-flex items-center gap-1 rounded-md px-2 py-0.5 text-sm font-medium',
+        'inline-flex items-center gap-1 rounded-md bg-attention px-2 py-0.5 text-sm font-medium text-inverse-foreground',
         props.class,
       )
     "

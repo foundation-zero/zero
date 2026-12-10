@@ -1,7 +1,6 @@
 import pytest
 from fmpy.fmi1 import FMICallException
 from pydantic import ValidationError
-from pytest import fixture
 
 from tests.helpers.simulation_inputs import simulator_input_field_setters
 from tests.modules.pcm.conftest import PcmSimulation
@@ -12,7 +11,7 @@ from thrs.input_output.definitions.control import Valve
 from thrs.input_output.definitions.simulation import Boundary
 
 
-@fixture
+@pytest.fixture
 def simulation_inputs(simulation_inputs: PcmSimulationInputs) -> PcmSimulationInputs:
     return simulation_inputs.model_copy(
         update={
@@ -23,7 +22,7 @@ def simulation_inputs(simulation_inputs: PcmSimulationInputs) -> PcmSimulationIn
     )
 
 
-@fixture(
+@pytest.fixture(
     params=list(
         simulator_input_field_setters(
             PcmSimulationInputs,
@@ -36,7 +35,9 @@ def simulation_inputs(simulation_inputs: PcmSimulationInputs) -> PcmSimulationIn
         )
     )
 )
-def incorrect_simulation_inputs(simulation_inputs, request):
+def incorrect_simulation_inputs(
+    simulation_inputs: PcmSimulationInputs, request: pytest.FixtureRequest
+) -> PcmSimulationInputs:
     request.param(simulation_inputs, -9e7)
     return simulation_inputs
 

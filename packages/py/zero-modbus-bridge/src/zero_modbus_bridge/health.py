@@ -1,7 +1,6 @@
-"""``/health`` and ``/live`` for the bridge apps' readiness and liveness probes
-(docs/adr/0001-dependency-outages.md).
+"""``/health`` and ``/live`` for the bridge apps' readiness and liveness probes.
 
-The reason a pod is not ready is in the logs of zmqtt and the bridge.
+See docs/adr/0001-dependency-outages.md. The reason a pod is not ready is in the logs of zmqtt and the bridge.
 """
 
 from collections.abc import Awaitable, Callable
@@ -22,7 +21,8 @@ def make_health_asgi(broker: MQTTBroker, bridge: ModbusBridge) -> HttpHandler:
     """204 while the bridge reads its gateway and the broker answers a ping, else 500.
 
     For an app whose gateway is required; otherwise use FastStream's
-    ``make_ping_asgi``."""
+    ``make_ping_asgi``.
+    """
 
     @get(include_in_schema=False)
     async def health(scope: Scope) -> AsgiResponse:
@@ -34,8 +34,11 @@ def make_health_asgi(broker: MQTTBroker, bridge: ModbusBridge) -> HttpHandler:
 
 @get(include_in_schema=False)
 async def live(scope: Scope) -> AsgiResponse:
-    """204 whenever it gets to run: the liveness probe restarts a pod whose
-    event loop is stuck. It checks no dependency (ADR 0001)."""
+    """204 whenever it gets to run.
+
+    The liveness probe restarts a pod whose event loop is stuck. It checks no
+    dependency (ADR 0001).
+    """
     return AsgiResponse(b"", 204)
 
 
@@ -44,8 +47,11 @@ async def run_with_health(
     after_startup: Callable[[], Awaitable[None]],
     health: HttpHandler,
 ) -> None:
-    """Run ``after_startup`` once the broker is connected, serving ``health``
-    at ``/health`` and ``live`` at ``/live`` on ``HEALTH_PORT`` from the start."""
+    """Run ``after_startup`` once the broker is connected.
+
+    ``health`` is served at ``/health`` and ``live`` at ``/live`` on
+    ``HEALTH_PORT`` from the start.
+    """
     app = AsgiFastStream(
         broker,
         asgi_routes=[("/health", health), ("/live", live)],

@@ -14,7 +14,7 @@ const t = tScoped("thrapp.mimics.heatExchanger.modes");
 
 <template>
   <div
-    class="text-inverse-foreground bg-attention inline rounded-md px-2 py-0.5 text-sm font-medium transition-colors"
+    class="inline rounded-md bg-attention px-2 py-0.5 text-sm font-medium text-inverse-foreground transition-colors"
     :style="{
       backgroundColor: color,
     }"

@@ -1,12 +1,13 @@
 import pytest
 
+from thrs.control.modules.thrusters.control import ThrustersControl
 from thrs.control.modules.thrusters.io import ThrustersSensorValues
 from thrs.input_output.base import Stamped
 from thrs.input_output.definitions.sensor import Pcs
 from thrs.input_output.definitions.units import PcsMode
 
 
-def test_activate_pump(thrusters_control):
+def test_activate_pump(thrusters_control: ThrustersControl):
     assert thrusters_control._active_pump is None
     thrusters_control._activate_pump(ThrustersSensorValues.initial())
     assert (
@@ -28,7 +29,7 @@ def test_activate_pump(thrusters_control):
     )
 
 
-def test_activate_pump_on_mode(thrusters_control):
+def test_activate_pump_on_mode(thrusters_control: ThrustersControl):
     pcs_off = ThrustersSensorValues.initial()
     pcs_propulsion = pcs_off.model_copy(
         update={"thrusters_pcs": Pcs(mode=Stamped.stamp(PcsMode.PROPULSION))}
@@ -51,7 +52,7 @@ def test_activate_pump_on_mode(thrusters_control):
     assert thrusters_control._active_pump is None
 
 
-def test_error_in_mode_change_raises(thrusters_control):
+def test_error_in_mode_change_raises(thrusters_control: ThrustersControl):
     pcs_propulsion = ThrustersSensorValues.initial().model_copy(
         update={"thrusters_pcs": Pcs(mode=Stamped.stamp(PcsMode.PROPULSION))}
     )

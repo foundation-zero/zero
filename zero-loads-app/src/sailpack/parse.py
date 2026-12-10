@@ -1,8 +1,11 @@
+import logging
 from pathlib import Path
 
 import polars as pl
 from bs4 import BeautifulSoup
 from bs4.element import NavigableString, Tag
+
+logger = logging.getLogger(__name__)
 
 
 def parse_directory(input_source: Path) -> pl.DataFrame:
@@ -23,14 +26,14 @@ def parse_directory(input_source: Path) -> pl.DataFrame:
 
 
 def parse_sailpack(file_path: Path) -> pl.DataFrame:
-    with open(file_path, "r", encoding="latin-1", errors="ignore") as f:
+    with file_path.open(encoding="latin-1", errors="ignore") as f:
         soup = BeautifulSoup(f, "html.parser")
 
     calc_id = (
         soup.find("b", string="Calculation ID").find_next("i").get_text(strip=True)  # pyrefly: ignore[missing-attribute]
     )
 
-    frames = [*parse_tables(file_path, soup), extract_notes(soup)]
+    frames = [*parse_tables(soup), extract_notes(soup)]
 
     return pl.concat(frames, how="diagonal").with_columns(
         pl.lit(calc_id).alias("Calculation ID"),
@@ -65,49 +68,42 @@ def extract_notes(soup: BeautifulSoup) -> pl.DataFrame:
 
         if "TWS/TWA" in text:
             result.update(
-                {
-                    k: v
-                    for k, v in (
-                        part.split(":", 1) for part in text.split(" - ") if ":" in part
-                    )
-                }
+                dict(part.split(":", 1) for part in text.split(" - ") if ":" in part)
             )
 
         if "BS" in text:
             result.update(
-                {
-                    k: v
-                    for k, v in (
-                        part.split(":", 1) for part in text.split(" - ") if ":" in part
-                    )
-                }
+                dict(part.split(":", 1) for part in text.split(" - ") if ":" in part)
             )
 
     return pl.DataFrame(result).with_columns(pl.lit("NOTES").alias("table_description"))
 
 
-def expand_header(header: list):
+def expand_header(header: list[Tag]) -> list[str]:
     expanded_header = []
     for th in header:
-        expanded_header.extend([th.get_text(strip=True)] * int(th.get("colspan", 1)))
+        expanded_header.extend(
+            [th.get_text(strip=True)] * int(str(th.get("colspan", "1")))
+        )
     return expanded_header
 
 
-def merge_headers(headers: list[list]) -> list[str]:
-    if not headers:
-        return []
-    elif len(headers) == 1:
-        return headers[0]
-    elif len(headers) == 2:
-        return [
-            f"{second} - {first}" if first else second
-            for first, second in zip(headers[0], headers[1])
-        ]
-    else:
-        raise ValueError(f"More than two head rows found: {headers}")
+def merge_headers(headers: list[list[str]]) -> list[str]:
+    match headers:
+        case []:
+            return []
+        case [only]:
+            return only
+        case [upper, lower]:
+            return [
+                f"{second} - {first}" if first else second
+                for first, second in zip(upper, lower, strict=False)
+            ]
+        case _:
+            raise ValueError(f"More than two head rows found: {headers}")
 
 
-def parse_tables(file_path: Path, soup: BeautifulSoup) -> list[pl.DataFrame]:
+def parse_tables(soup: BeautifulSoup) -> list[pl.DataFrame]:
     tables = soup.find_all("table")
     result = []
     for table in tables:
@@ -143,10 +139,9 @@ def parse_tables(file_path: Path, soup: BeautifulSoup) -> list[pl.DataFrame]:
                     pl.lit(table_description).alias("table_description"),
                 )
             )
-        except Exception as e:
-            print(
-                f"Error parsing table: {table_description}, rows: {rows}, header: {header}"
+        except Exception as e:  # noqa: BLE001 - a table that doesn't parse is reported and skipped
+            logger.warning(
+                f"Error parsing table: {table_description}, rows: {rows}, header: {header}: {e}"
             )
-            print(e)
 
     return result

@@ -157,6 +157,7 @@ async def test_every_row_reaches_the_alarm_list():
         alarm.tag: alarm
         for alarm in alarms.message(datetime(2026, 10, 22, 17, 0, tzinfo=UTC)).alarms
     }
-    assert listed["PUMP-1"].active and listed["PUMP-1"].acknowledged
+    assert listed["PUMP-1"].active
+    assert listed["PUMP-1"].acknowledged
     assert not listed["PUMP-2"].active
     assert notifier.notified == [1]

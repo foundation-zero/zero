@@ -1,0 +1,4 @@
+rules:
+  # `$/` paths are new and actionlint rejects them, so local actions and workflows keep `./`.
+  self-repository:
+    disable: true

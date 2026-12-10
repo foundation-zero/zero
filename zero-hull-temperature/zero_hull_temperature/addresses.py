@@ -271,7 +271,7 @@ class HullTemperature(BaseModel):
 
 
 # Modbus reading is strictly the flat model; publishing wraps it to maintain MQTT compatibility
-HULL_TEMPERATURE_TOPIC = AnnotationModbusTopic(
+HULL_TEMPERATURE_TOPIC = AnnotationModbusTopic[HullTemperaturesModel](
     topic="hull-temperature/temperatures",
     model=HullTemperaturesModel,
 )

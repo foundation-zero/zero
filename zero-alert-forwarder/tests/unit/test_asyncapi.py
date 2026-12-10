@@ -1,3 +1,5 @@
+from typing import Any
+
 from zero_alert_forwarder.asyncapi import build_asyncapi
 from zero_alert_forwarder.mqtt import ALARM_LIST_TOPIC
 
@@ -23,7 +25,7 @@ def test_every_reference_resolves():
     ]["schemas"].keys()
 
 
-def _resolve(spec: dict, reference: str) -> object:
+def _resolve(spec: dict[str, Any], reference: str) -> object:
     node: object = spec
     for segment in reference.removeprefix("#/").split("/"):
         node = node.get(segment) if isinstance(node, dict) else None

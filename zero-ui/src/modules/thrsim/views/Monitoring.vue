@@ -1,6 +1,9 @@
 <script setup lang="ts">
 import { formatInt } from "@/modules/common/lib/utils";
 import { CONTROL_FIELDS, ControlledModule, SENSOR_FIELDS } from "@/modules/thrapp/lib/consts";
+import { MONITORING_PAGE_QUERIES } from "@/modules/thrapp/lib/queries.consts";
+import { useThrsHistory } from "@/modules/thrapp/stores/history";
+import { storeToRefs } from "pinia";
 import { inject, Ref, toRef, watchEffect } from "vue";
 import { useI18n } from "vue-i18n";
 import {
@@ -10,9 +13,6 @@ import {
   FieldsValues,
   FieldsValuesEmpty,
 } from "../components/fields-values";
-import { MONITORING_PAGE_QUERIES } from "@/modules/thrapp/lib/queries.consts";
-import { useThrsHistory } from "@/modules/thrapp/stores/history";
-import { storeToRefs } from "pinia";
 
 const { t } = useI18n();
 

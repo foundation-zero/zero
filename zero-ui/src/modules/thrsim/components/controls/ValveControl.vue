@@ -1,5 +1,4 @@
 <script setup lang="ts">
-import { useI18n } from "vue-i18n";
 import { Button } from "@/components/ui/button";
 import {
   NumberField,
@@ -9,11 +8,12 @@ import {
   NumberFieldInput,
 } from "@/components/ui/number-field";
 import { ControlledModule } from "@/modules/thrapp/lib/consts";
-import { controlForm } from "@/modules/thrsim/stores/thrs";
 import { ValveControl } from "@/modules/thrapp/types/thrs";
+import { controlForm } from "@/modules/thrsim/stores/thrs";
 import { toUpperCamelCase } from "@common/lib/utils";
 import { RiLoader2Line, RiSendPlaneLine } from "@remixicon/vue";
 import { toRef } from "vue";
+import { useI18n } from "vue-i18n";
 
 const props = defineProps<{
   values: ValveControl;
@@ -35,11 +35,11 @@ const { submit, isSubmitting, error, setpoint } = controlForm(
 const { t } = useI18n();
 </script>
 <template>
-  <div class="bg-background flex flex-col rounded-md border p-4 shadow-md">
+  <div class="flex flex-col rounded-md border bg-background p-4 shadow-md">
     <h3 class="overflow-hidden font-semibold text-ellipsis whitespace-nowrap capitalize">
       {{ toUpperCamelCase(componentName) }}
     </h3>
-    <p class="text-muted-foreground text-xs">{{ yardTag }} / {{ valveType }}</p>
+    <p class="text-xs text-muted-foreground">{{ yardTag }} / {{ valveType }}</p>
     <div class="mt-6 grid gap-1.5">
       <header class="text-2xs tracking-wide uppercase">{{ t("thrs.labels.setpoint") }}</header>
       <div class="flex items-center gap-2">

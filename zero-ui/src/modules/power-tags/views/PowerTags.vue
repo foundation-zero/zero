@@ -36,13 +36,13 @@ useIntervalFn(() => store.refresh(), POLL_INTERVAL_MS);
   <article class="flex flex-col gap-4">
     <div
       v-if="store.fetching && !store.sortedPanels.length"
-      class="text-muted-foreground text-sm"
+      class="text-sm text-muted-foreground"
     >
       {{ t("powerTags.loading") }}
     </div>
     <div
       v-else-if="store.error"
-      class="text-destructive text-sm"
+      class="text-sm text-destructive"
     >
       {{ t("powerTags.error") }}
     </div>
@@ -67,7 +67,7 @@ useIntervalFn(() => store.refresh(), POLL_INTERVAL_MS);
       </div>
       <div
         :data-testid="`power-tags-panel-${store.activePanel}`"
-        class="bg-background border-border-subtle mx-auto w-full rounded-md border"
+        class="mx-auto w-full rounded-md border border-border-subtle bg-background"
         :class="{ 'max-w-6xl': !store.showAll }"
       >
         <Table :data-testid="`power-tags-table-${store.activePanel}`">
@@ -124,7 +124,7 @@ useIntervalFn(() => store.refresh(), POLL_INTERVAL_MS);
     </template>
     <div
       v-else
-      class="text-muted-foreground text-sm"
+      class="text-sm text-muted-foreground"
     >
       {{ t("powerTags.loading") }}
     </div>

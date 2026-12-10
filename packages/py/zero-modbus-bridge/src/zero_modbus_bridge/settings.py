@@ -1,3 +1,5 @@
+"""Settings for the MQTT broker and the Modbus gateway, from the environment or ``.env``."""
+
 from secrets import token_hex
 from typing import Any
 
@@ -6,7 +8,7 @@ from faststream.security import SASLPlaintext
 from pydantic import Field
 from pydantic_settings import BaseSettings, SettingsConfigDict
 from pyModbusTCP.client import ModbusClient
-from pyModbusTCP.server import ModbusServer
+from pyModbusTCP.server import DataHandler, ModbusServer
 
 from zero_modbus_bridge.mqtt import RecoveringBroker, exit_with_reason
 
@@ -20,6 +22,8 @@ model_config = SettingsConfigDict(
 
 
 class MqttSettings(BaseSettings):
+    """The MQTT broker's address and credentials."""
+
     model_config = model_config
 
     mqtt_host: str
@@ -50,6 +54,8 @@ class MqttSettings(BaseSettings):
 
 
 class ModbusSettings(BaseSettings):
+    """The Modbus gateway's address, and how often the bridge reads it."""
+
     model_config = model_config
 
     modbus_host: str
@@ -57,9 +63,11 @@ class ModbusSettings(BaseSettings):
     modbus_probe_interval: int = 10
 
     def modbus_client(self) -> ModbusClient:
+        """A client for the gateway; its user opens the connection."""
         return ModbusClient(self.modbus_host, self.modbus_port, auto_open=False)
 
-    def modbus_server(self, data_handler=None) -> ModbusServer:
+    def modbus_server(self, data_handler: DataHandler | None = None) -> ModbusServer:
+        """A server on the gateway's address, serving ``data_handler``'s registers."""
         return ModbusServer(
             self.modbus_host, self.modbus_port, no_block=True, data_hdl=data_handler
         )

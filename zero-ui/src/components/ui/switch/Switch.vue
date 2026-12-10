@@ -34,7 +34,7 @@ useAutoFocus<HTMLButtonElement>(useTemplateRef("switch"), props.autofocus);
     v-bind="forwarded"
     :class="
       cn(
-        'peer bg-dull focus-visible:border-ring focus-visible:ring-ring/50 border-border inline-flex h-[1.15rem] w-8 shrink-0 items-center rounded-full border shadow-xs transition-all outline-none focus-visible:ring-[3px] disabled:cursor-not-allowed disabled:opacity-50',
+        'peer inline-flex h-[1.15rem] w-8 shrink-0 items-center rounded-full border border-border bg-dull shadow-xs transition-all outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 disabled:cursor-not-allowed disabled:opacity-50',
         props.class,
       )
     "
@@ -44,7 +44,7 @@ useAutoFocus<HTMLButtonElement>(useTemplateRef("switch"), props.autofocus);
       data-slot="switch-thumb"
       :class="
         cn(
-          'bg-background data-[state=unchecked]:bg-muted-foreground data-[state=checked]:bg-attention pointer-events-none block size-3 rounded-full ring-0 transition-transform data-[state=checked]:translate-x-[calc(100%+3.5px)] data-[state=unchecked]:translate-x-0.5',
+          'pointer-events-none block size-3 rounded-full bg-background ring-0 transition-transform data-[state=checked]:translate-x-[calc(100%+3.5px)] data-[state=checked]:bg-attention data-[state=unchecked]:translate-x-0.5 data-[state=unchecked]:bg-muted-foreground',
           props.thumbClass,
         )
       "

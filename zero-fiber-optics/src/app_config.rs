@@ -1,6 +1,10 @@
 use serde::Deserialize;
 
 #[derive(Debug, Deserialize, Clone)]
+#[expect(
+    clippy::struct_field_names,
+    reason = "the fields are read from the MQTT_* environment variables"
+)]
 pub struct AppConfig {
     pub mqtt_host: String,
     pub mqtt_port: u16,

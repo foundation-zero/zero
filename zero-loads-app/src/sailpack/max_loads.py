@@ -92,13 +92,13 @@ def read_max_loads(max_loads_csv: str) -> pl.DataFrame:
         ],
         schema={
             "variable": pl.String,
-            **{column: pl.Float64 for column in THRESHOLD_COLUMNS},
+            **dict.fromkeys(THRESHOLD_COLUMNS, pl.Float64),
         },
     )
 
     out_of_order = max_loads.filter(
         pl.any_horizontal(
-            (pl.col(lower) > pl.col(higher)).fill_null(False)
+            (pl.col(lower) > pl.col(higher)).fill_null(value=False)
             for lower, higher in combinations(THRESHOLD_COLUMNS, 2)
         )
     )

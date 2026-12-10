@@ -8,7 +8,7 @@ const props = defineProps<{ class?: HTMLAttributes["class"] }>();
 <template>
   <div>
     <hgroup
-      :class="cn('bg-background border-border grid gap-2 rounded-md border p-3', props.class)"
+      :class="cn('grid gap-2 rounded-md border border-border bg-background p-3', props.class)"
     >
       <slot />
     </hgroup>

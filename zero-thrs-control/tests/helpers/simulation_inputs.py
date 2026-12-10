@@ -1,3 +1,4 @@
+from collections.abc import Collection
 from functools import partial
 from typing import cast
 
@@ -8,7 +9,9 @@ from thrs.input_output.base import ThrsValues
 from thrs.input_output.fmu_mapping import included_in_fmu
 
 
-def simulator_input_field_setters(cls: type[ThrsValues], ignore=None):
+def simulator_input_field_setters(
+    cls: type[ThrsValues], ignore: Collection[str | tuple[str, str]] | None = None
+):
     if ignore is None:
         ignore = []
     for component_name, component in cls.model_fields.items():
@@ -21,7 +24,12 @@ def simulator_input_field_setters(cls: type[ThrsValues], ignore=None):
                 continue
             if included_in_fmu(field):
 
-                def _setter(component_name, field_name, simulation_inputs, value):
+                def _setter(
+                    component_name: str,
+                    field_name: str,
+                    simulation_inputs: ThrsValues,
+                    value: float,
+                ):
                     component = getattr(simulation_inputs, component_name)
                     # We can't just update the value because we validate changes.
                     # BaseModel.model_copy skips validation

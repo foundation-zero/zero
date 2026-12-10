@@ -1,11 +1,12 @@
 import { getField } from "@/modules/thrapp/mimics/providers";
 import { SensorComponentType } from "@/modules/thrapp/types/thrs";
+import { MAST_LOAD_VARIABLES } from "../../graphql/queries";
 import { demoNumber, withDemo } from "../../lib/demo.utils";
+import { loadsValue, withLive } from "../../lib/live.utils";
 
 /**
- * The mast base loads aren't served to the Conning yet (ZERO-2782; the Loads API has them as
- * `main-mast-compression-load` and `mizzen-mast-compression-load`), so each reads from its own
- * placeholder field.
+ * The mast base loads come from the Loads API rather than THRS; the placeholder field only gives
+ * each load a source of its own to hang its live and demo values on.
  */
 const mastPlaceholder = () => getField(SensorComponentType.Temperature, "thrusters", "placeholder");
 
@@ -15,8 +16,14 @@ export type Mast = (typeof MASTS)[number];
 
 /** The compression at the foot of each mast, in tonnes. */
 export const MAST_BASE_LOAD_SOURCES: Record<Mast, ReturnType<typeof mastPlaceholder>> = {
-  mizzen: withDemo(mastPlaceholder(), demoNumber(40, 90)),
-  main: withDemo(mastPlaceholder(), demoNumber(60, 120)),
+  mizzen: withLive(
+    withDemo(mastPlaceholder(), demoNumber(40, 90)),
+    loadsValue(MAST_LOAD_VARIABLES.mizzen),
+  ),
+  main: withLive(
+    withDemo(mastPlaceholder(), demoNumber(60, 120)),
+    loadsValue(MAST_LOAD_VARIABLES.main),
+  ),
 };
 
 /**

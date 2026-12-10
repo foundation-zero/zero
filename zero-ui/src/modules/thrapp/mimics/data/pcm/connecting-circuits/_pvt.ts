@@ -7,6 +7,7 @@ export default toConnectingCircuit(
     custom: {
       circuitName: "PVT",
       modeModule: "pvt",
+      inverted: true,
     },
     source: getField(SensorComponentType.HeatTransferDevice, "pvt", "pvtPcmHeat"),
   },

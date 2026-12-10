@@ -13,7 +13,7 @@ const props = defineProps<{
     role="group"
     :class="
       cn(
-        'group/input-group border-input bg-muted relative flex w-full items-center rounded-md border outline-none [&>input]:rounded-r-md',
+        'group/input-group relative flex w-full items-center rounded-md border border-input bg-muted outline-none [&>input]:rounded-r-md',
         'h-9 min-w-0 has-[>textarea]:h-auto',
 
         // Variants based on alignment.
@@ -23,7 +23,7 @@ const props = defineProps<{
         'has-[>[data-align=block-end]]:h-auto has-[>[data-align=block-end]]:flex-col has-[>[data-align=block-end]]:[&>input]:pt-3',
 
         // Focus state.
-        'has-[[data-slot=input-group-control]:focus-visible]:ring-ring has-[[data-slot=input-group-control]:focus-visible]:ring-1',
+        'has-[[data-slot=input-group-control]:focus-visible]:ring-1 has-[[data-slot=input-group-control]:focus-visible]:ring-ring',
 
         props.class,
       )

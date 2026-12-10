@@ -1,9 +1,9 @@
 <script setup lang="ts">
-import { computed } from "vue";
-import { BranchFields } from "../dc-converter-pair.types";
 import { MimicComponentType } from "@/modules/thrapp/types";
+import { computed } from "vue";
 import { getTooltipContext } from "../../../data";
 import { PowerConverterInstance } from "../../../instances";
+import { BranchFields } from "../dc-converter-pair.types";
 
 const props = defineProps<{ fields: BranchFields<MimicComponentType.PowerConverter> }>();
 

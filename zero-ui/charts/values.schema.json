@@ -32,11 +32,7 @@
               "type": "string"
             }
           },
-          "required": [
-            "VITE_GRAPHQL_URL",
-            "VITE_GRAPHQL_WS_URL",
-            "VITE_LOADS_API_SERVER_URL"
-          ]
+          "required": ["VITE_GRAPHQL_URL", "VITE_GRAPHQL_WS_URL", "VITE_LOADS_API_SERVER_URL"]
         }
       },
       "required": ["config"]

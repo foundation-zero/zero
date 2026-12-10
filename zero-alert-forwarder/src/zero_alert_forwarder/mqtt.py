@@ -38,7 +38,7 @@ class AlarmListPublisher:
         publisher: Publisher,
         interval: timedelta,
         now: Callable[[], datetime] = lambda: datetime.now(UTC),
-    ):
+    ) -> None:
         self._alarms = alarms
         self._connection = connection
         self._publisher = publisher

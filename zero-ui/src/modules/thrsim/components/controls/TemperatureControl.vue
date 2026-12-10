@@ -32,7 +32,7 @@ const { submit, isSubmitting, error, temperature } = simulationInputsForm(
 </script>
 
 <template>
-  <div class="bg-background flex flex-col rounded-md border p-4 shadow-md">
+  <div class="flex flex-col rounded-md border bg-background p-4 shadow-md">
     <h3 class="overflow-hidden font-semibold text-ellipsis whitespace-nowrap capitalize">
       {{ toUpperCamelCase(componentName) }}
     </h3>

@@ -3,9 +3,9 @@ from pathlib import Path
 
 import polars as pl
 
-from ..atpx_meta import RawField, classify_fields
-from ..base import ReaderBase
-from ..types import IOResult
+from zero_data.io_list.atpx_meta import RawField, classify_fields
+from zero_data.io_list.base import ReaderBase
+from zero_data.io_list.types import IOResult
 
 
 class AtpxReader(ReaderBase):

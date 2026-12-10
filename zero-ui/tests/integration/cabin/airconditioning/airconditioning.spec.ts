@@ -15,7 +15,7 @@ const test = testBase.extend<{ aircoPage: AirconditioningPage }>({
 
       aircoPage.setInsideTemperature(
         dutchCabin,
-        dutchCabin.airConditioning.actualTemperature ?? 20,
+        dutchCabin.airConditioning?.actualTemperature ?? 20,
       );
       await expect(aircoPage.actualTemperature).toBeVisible();
 

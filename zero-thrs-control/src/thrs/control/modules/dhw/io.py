@@ -1,4 +1,3 @@
-from datetime import UTC, datetime
 from typing import Annotated
 
 from pydantic import ConfigDict, Field, computed_field
@@ -7,6 +6,7 @@ from pydantic.alias_generators import to_snake
 from thrs.input_output.base import (
     Stamped,
     ThrsValues,
+    TopicOverride,
     component_meta,
     computed_meta,
     valve_meta,
@@ -188,7 +188,9 @@ class DhwSensorValues(AmcsModeSensorValues):
             yard_tag="50001058-03",
             component_type="flow_sensor",
             included_in_fmu=False,
-            topic_override="500000-thrs/drives/drives-flow-recovery",
+            topic_override=TopicOverride(
+                path="500000-thrs/drives/drives-flow-recovery"
+            ),
         ),
     ]
 
@@ -198,7 +200,9 @@ class DhwSensorValues(AmcsModeSensorValues):
             yard_tag="50001058-07",
             component_type="flow_sensor",
             included_in_fmu=False,
-            topic_override="500000-thrs/consumers/consumers-flow-dhw",
+            topic_override=TopicOverride(
+                path="500000-thrs/consumers/consumers-flow-dhw"
+            ),
         ),
     ]
     consumers_temperature_dhw_supply: Annotated[
@@ -207,7 +211,9 @@ class DhwSensorValues(AmcsModeSensorValues):
             yard_tag="50001038-53",
             component_type="temperature_sensor",
             included_in_fmu=False,
-            topic_override="500000-thrs/consumers/consumers-temperature-dhw-supply",
+            topic_override=TopicOverride(
+                path="500000-thrs/consumers/consumers-temperature-dhw-supply"
+            ),
         ),
     ]
 
@@ -247,14 +253,17 @@ class DhwSensorValues(AmcsModeSensorValues):
             flow_source=sensor.extract_source_yardtag(self, "dhw_flow_dc"),
         )
 
+    # None until zero-termodinamica's bridge has read the heat pump; boosting with
+    # it needs a recent reading, the rest of DHW does not.
     dhw_heatpump: Annotated[
-        sensor.Heatpump,
+        sensor.Heatpump | None,
         component_meta(
-            yard_tag="50001035", component_type="heatpump", included_in_fmu=False
+            yard_tag="50001035",
+            component_type="heatpump",
+            included_in_fmu=False,
+            topic_override=TopicOverride(prefix="termodinamica", path="heat-pump"),
         ),
-    ] = sensor.Heatpump(
-        on=Stamped(value=False, timestamp=datetime.fromtimestamp(0, UTC))
-    )
+    ] = None
 
     @property
     def _boosting_switches(self) -> list[sensor.Valve]:
@@ -472,11 +481,18 @@ class DhwControlValues(AmcsHeartbeatControlValues):
     dhw_pump: Annotated[
         control.Pump, component_meta(yard_tag="50001022", component_type="pump")
     ]
+    # Without zero-termodinamica's bridge the actuated values are complete without
+    # the heat pump, so DHW still sends its Commands.
     dhw_heatpump: Annotated[
-        control.HeatPump, component_meta(yard_tag="50001035", component_type="heatpump")
-    ] = Field(
-        default_factory=control.HeatPump.initial
-    )  # TODO: Fix when heatpump is available on MQTT
+        control.HeatPump,
+        component_meta(
+            yard_tag="50001035",
+            component_type="heatpump",
+            topic_override=TopicOverride(
+                prefix="termodinamica", path="heat-pump", command_suffix="set"
+            ),
+        ),
+    ] = Field(default_factory=control.HeatPump.initial)
     dhw_flowcontrol_dc: Annotated[
         control.Valve,
         valve_meta(

@@ -12,7 +12,7 @@ class VentilationProperty(ABC):
     def get(room: Ventilation) -> float | None: ...
 
     @abstractmethod
-    def set(self, room: Ventilation): ...
+    def set(self, room: Ventilation) -> None: ...
 
 
 @dataclass
@@ -29,7 +29,7 @@ class ActualCo2(VentilationProperty):
     def get(room: Ventilation) -> float | None:
         return room.actual_co2
 
-    def set(self, room: Ventilation):
+    def set(self, room: Ventilation) -> None:
         room.actual_co2 = self.value
 
 
@@ -41,5 +41,5 @@ class Co2Setpoint(VentilationProperty):
     def get(room: Ventilation) -> float | None:
         return room.co2_setpoint
 
-    def set(self, room: Ventilation):
+    def set(self, room: Ventilation) -> None:
         room.co2_setpoint = self.value

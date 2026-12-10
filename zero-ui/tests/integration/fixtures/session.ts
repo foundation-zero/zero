@@ -1,8 +1,8 @@
 import { PlaywrightTestArgs, TestFixture } from "@playwright/test";
-import { Rooms } from "../../../src/modules/domestic/graphql/types.generated";
+import { Room } from "../../../src/modules/domestic/types";
 
 export interface SessionFixture {
-  setRoom(room: Rooms): Promise<void>;
+  setRoom(room: Room): Promise<void>;
 }
 
 export const createSessionFixture = (): [
@@ -13,11 +13,11 @@ export const createSessionFixture = (): [
   },
 ] => [
   async ({ page }, use) => {
-    const setRoom = async (room: Rooms) => {
+    const setRoom = async (room: Room) => {
       await page.evaluate((room) => window.localStorage.setItem("currentRoomId", room.id), room);
     };
 
-    use({ setRoom });
+    await use({ setRoom });
   },
   {
     scope: "test",

@@ -1,4 +1,4 @@
-from typing import Annotated
+from typing import Annotated, Self
 
 from pydantic import model_validator
 
@@ -29,7 +29,7 @@ class AdsorptionParameters(ThrsValues):
     free_cooling_enabled: bool = False
 
     @model_validator(mode="after")
-    def check_temperature_setpoints(self):
+    def check_temperature_setpoints(self) -> Self:
         if self.adsorption_hot_trigger <= self.adsorption_hot_minimum:
             raise ValueError(
                 "Hot trigger temperature must be greater than hot minimum temperature"

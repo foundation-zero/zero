@@ -1,5 +1,7 @@
 import importlib.util
+from collections.abc import Callable
 from pathlib import Path
+from types import ModuleType
 
 import pytest
 
@@ -12,7 +14,7 @@ MODULE_FACTS = (
 
 
 @pytest.fixture
-def module_facts():
+def module_facts() -> ModuleType:
     spec = importlib.util.spec_from_file_location("module_facts", MODULE_FACTS)
     assert spec is not None
     assert spec.loader is not None
@@ -22,8 +24,11 @@ def module_facts():
 
 
 @pytest.fixture
-def edit_source(monkeypatch, tmp_path):
-    def edit(module, old: str, new: str):
+def edit_source(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> Callable[[ModuleType, str, str], None]:
+    def edit(module: ModuleType, old: str, new: str) -> None:
+        assert module.__file__ is not None
         source = Path(module.__file__).read_text()
         assert old in source
         edited = tmp_path / Path(module.__file__).name
@@ -33,12 +38,12 @@ def edit_source(monkeypatch, tmp_path):
     return edit
 
 
-def test_fingerprint_is_stable(module_facts):
+def test_fingerprint_is_stable(module_facts: ModuleType):
     assert module_facts.fingerprint("dhw") == module_facts.fingerprint("dhw")
 
 
 def test_changed_constant_of_a_sub_control_changes_fingerprint(
-    module_facts, edit_source
+    module_facts: ModuleType, edit_source: Callable[[ModuleType, str, str], None]
 ):
     before = module_facts.fingerprint("pvt")
 
@@ -51,7 +56,9 @@ def test_changed_constant_of_a_sub_control_changes_fingerprint(
     assert module_facts.fingerprint("pvt") != before
 
 
-def test_changed_control_loop_check_changes_fingerprint(module_facts, edit_source):
+def test_changed_control_loop_check_changes_fingerprint(
+    module_facts: ModuleType, edit_source: Callable[[ModuleType, str, str], None]
+):
     before = module_facts.fingerprint("dhw")
 
     edit_source(
@@ -63,7 +70,9 @@ def test_changed_control_loop_check_changes_fingerprint(module_facts, edit_sourc
     assert module_facts.fingerprint("dhw") != before
 
 
-def test_changed_helper_class_changes_fingerprint(module_facts, edit_source):
+def test_changed_helper_class_changes_fingerprint(
+    module_facts: ModuleType, edit_source: Callable[[ModuleType, str, str], None]
+):
     before = module_facts.fingerprint("dhw")
 
     edit_source(dhw_control, "and tank.enabled\n", "")
