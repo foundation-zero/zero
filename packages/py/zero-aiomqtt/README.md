@@ -23,6 +23,10 @@ async with Client(settings.mqtt_host, port=settings.mqtt_port) as client:
   carries on across reconnects.
 - `publish` raises `aiomqtt.MqttError` while disconnected, as aiomqtt v3
   does; the app decides whether to drop or retry. The keepalive is 15 s.
+- A `publish` that times out drops the connection and reconnects. A broker
+  that stopped answering without closing the connection (node or network
+  loss) then fails the next publishes at once, not each after its timeout,
+  and `connected` turns false without waiting up to two keepalives.
 - `connected` says whether the client is connected; serve it from the app's
   own readiness endpoint.
 - A broker that keeps refusing the connection (a refused CONNACK, such as
@@ -37,4 +41,5 @@ Differences from aiomqtt 3:
 - `subscribe` while disconnected, or when the send fails, is remembered and
   returns `None`; aiomqtt 3 raises.
 - `publish` while disconnected raises `MqttError`; aiomqtt 3 raises `ConnectError`.
+- A `publish` that times out drops the connection; aiomqtt keeps it.
 - `messages` is an attribute, as in aiomqtt 2; in aiomqtt 3 it is a method.
