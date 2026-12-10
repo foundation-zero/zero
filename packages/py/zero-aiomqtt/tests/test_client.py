@@ -403,6 +403,25 @@ async def test_a_publish_that_times_out_drops_the_connection():
     assert back.published == [("a", b"sent")]
 
 
+async def test_a_timeout_from_a_lost_connection_leaves_the_next_one_up():
+    lost, back = FakeConnection(silent=True), FakeConnection()
+    broker = FakeBroker(lost, back)
+    harness = Harness(broker)
+
+    async with harness.client as client:
+        await until(lambda: client.connected)
+        publishing = asyncio.ensure_future(client.publish("a", b"late", timeout=0.05))
+        await asyncio.sleep(0)
+        lost.drop()
+        await until(lambda: len(broker.attempts) == 2 and client.connected)
+        with pytest.raises(aiomqtt.MqttError, match="Operation timed out"):
+            await publishing
+        assert client.connected
+        await client.publish("a", b"sent")
+
+    assert back.published == [("a", b"sent")]
+
+
 async def test_retries_with_backoff_capped_at_30_s():
     harness = Harness(FakeBroker(*[UNREACHABLE] * 7, FakeConnection()))
 

@@ -223,7 +223,9 @@ class Client:
                     topic, payload, qos, retain, properties, timeout=math.inf
                 )
         except TimeoutError:
-            self._unresponsive.set()
+            # Not when the connection it went out on was replaced in the meantime
+            if self._client is client:
+                self._unresponsive.set()
             raise aiomqtt.MqttError("Operation timed out") from None
 
     def _running_task(self) -> asyncio.Task[None]:
