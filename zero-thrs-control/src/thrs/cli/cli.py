@@ -185,8 +185,6 @@ class LockstepCmd(BaseSettings):
             mode.control_modules,
             time_fn=simulation_module.time,
             persistence=persistence,
-            # Lockstep trades delivery guarantees for speed; every tick republishes these values
-            publish_qos=0,
         )
 
         runner = LockstepRunner(control_modules, simulation_module, persistence)

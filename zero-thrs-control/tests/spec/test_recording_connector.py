@@ -209,7 +209,6 @@ def test_recording_connector_register_listener(settings: Config):
         payload_type=DummyPayloadModel,
         direction="receive",
         component_type=None,
-        qos=None,
         retain=False,
     )
 
@@ -229,7 +228,7 @@ def test_recording_connector_create_publisher(settings: Config):
     connector = RecordingConnector(settings)
     sender = DirectMqttMapping(DummyPayloadModel, "devices/actuator/control-mode")
 
-    connector._create_publisher(sender, qos=2, retain=True)
+    connector._create_publisher(sender, retain=True)
 
     assert len(connector.topics) == 1
     topic = connector.topics[0]
@@ -238,7 +237,6 @@ def test_recording_connector_create_publisher(settings: Config):
         payload_type=DummyPayloadModel,
         direction="send",
         component_type=None,
-        qos=2,
         retain=True,
     )
 
@@ -330,7 +328,6 @@ def test_collect_topics_wires_channels(settings: Config):
             payload_type=AutomationMode,
             direction="send",
             component_type=None,
-            qos=1,
             retain=False,
         ),
         TopicMapping(
@@ -338,7 +335,6 @@ def test_collect_topics_wires_channels(settings: Config):
             payload_type=ThrsValues,
             direction="send",
             component_type=None,
-            qos=1,
             retain=False,
         ),
         TopicMapping(
@@ -346,7 +342,6 @@ def test_collect_topics_wires_channels(settings: Config):
             payload_type=ThrsValues,
             direction="send",
             component_type=None,
-            qos=1,
             retain=False,
         ),
         TopicMapping(
@@ -354,7 +349,6 @@ def test_collect_topics_wires_channels(settings: Config):
             payload_type=ThrsValues,
             direction="send",
             component_type=None,
-            qos=1,
             retain=False,
         ),
         TopicMapping(
@@ -362,7 +356,6 @@ def test_collect_topics_wires_channels(settings: Config):
             payload_type=ThrsValues,
             direction="send",
             component_type=None,
-            qos=1,
             retain=False,
         ),
         TopicMapping(
@@ -370,7 +363,6 @@ def test_collect_topics_wires_channels(settings: Config):
             payload_type=ThrsValues,
             direction="send",
             component_type=None,
-            qos=0,
             retain=False,
         ),
         TopicMapping(
@@ -378,7 +370,6 @@ def test_collect_topics_wires_channels(settings: Config):
             payload_type=ThrsValues,
             direction="send",
             component_type=None,
-            qos=0,
             retain=False,
         ),
         TopicMapping(
@@ -386,7 +377,6 @@ def test_collect_topics_wires_channels(settings: Config):
             payload_type=SimulationStatusMessage,
             direction="send",
             component_type=None,
-            qos=1,
             retain=True,
         ),
     ]
