@@ -240,7 +240,11 @@ Rules:
   Documentation tab scrolls a wide figure; the PDF shrinks it to the page width.
 - **Only this syntax**: `state "…" as id`, `id : …` lines, `[*] --> id` once,
   `a --> b : …`, `class ids Mode`, `direction` and `%%` comments. Anything else —
-  a composite state (`state x { … }`), a note, an arrow into `[*]`, an arrow
-  from a state to itself, or two arrows between the same states in the same
-  direction — the cards cannot draw, and step 5 fails on it. Put such detail in
-  the prose or the caption instead.
+  a note, an arrow into `[*]`, an arrow from a state to itself, or two arrows
+  between the same states in the same direction — the cards cannot draw, and
+  step 5 fails on it. Put such detail in the prose or the caption instead.
+- **Several machines**: wrap each in a composite state, `state "Shore power" as
+  shorepower { … }`, with its own states, transitions and `[*] -->`. Each is
+  drawn as its own row under its name. Only `class` lines and comments may stand
+  outside them; a composite state inside another, or an arrow between two
+  machines, the cards cannot draw.
