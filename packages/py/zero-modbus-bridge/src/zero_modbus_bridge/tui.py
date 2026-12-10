@@ -8,11 +8,11 @@ Development helper for the services that read from Modbus gateways
 import logging
 from collections.abc import Sequence
 from dataclasses import dataclass
-from typing import Literal, cast
+from typing import ClassVar, Literal, cast, override
 
 from pydantic import BaseModel
 from textual.app import App, ComposeResult
-from textual.binding import Binding
+from textual.binding import Binding, BindingType
 from textual.screen import ModalScreen
 from textual.widgets import (
     DataTable,
@@ -50,7 +50,7 @@ class FieldRow(BaseModel):
     unit: str | None = None
 
 
-def _register_of(topic: ModbusTopic, field: ModbusField) -> int:
+def _register_of(topic: ModbusTopic[BaseModel], field: ModbusField) -> int:
     if field.offset is not None:
         return topic.start_register + field.offset
     if field.register is not None:
@@ -58,7 +58,7 @@ def _register_of(topic: ModbusTopic, field: ModbusField) -> int:
     raise ValueError("ModbusField has neither register nor offset")
 
 
-def _field_unit(topic: ModbusTopic, name: str) -> str | None:
+def _field_unit(topic: ModbusTopic[BaseModel], name: str) -> str | None:
     field = topic.model.model_fields.get(name)
     if field is None:
         return None
@@ -70,7 +70,7 @@ def _field_unit(topic: ModbusTopic, name: str) -> str | None:
 
 
 def _editable_row(
-    topic: ModbusTopic, names: list[str], index: int, field: ModbusField
+    topic: ModbusTopic[BaseModel], names: list[str], index: int, field: ModbusField
 ) -> FieldRow:
     """One editable row; converter-driven fields fall back to the register label.
 
@@ -90,7 +90,7 @@ def _editable_row(
     )
 
 
-def _topic_rows(topic: ModbusTopic) -> list[FieldRow]:
+def _topic_rows(topic: ModbusTopic[BaseModel]) -> list[FieldRow]:
     """Editable rows for one topic; coil/bool fields are skipped."""
     names = list(extract_modbus_fields(topic.model))
     return [
@@ -100,7 +100,7 @@ def _topic_rows(topic: ModbusTopic) -> list[FieldRow]:
     ]
 
 
-def build_rows(topics: Sequence[ModbusTopic]) -> list[FieldRow]:
+def build_rows(topics: Sequence[ModbusTopic[BaseModel]]) -> list[FieldRow]:
     """Flatten a topic group into editable field rows.
 
     Annotation-driven topics name rows after the model field; converter-driven
@@ -110,6 +110,7 @@ def build_rows(topics: Sequence[ModbusTopic]) -> list[FieldRow]:
 
 
 def human_value(handler: MultiUnitDataHandler, row: FieldRow) -> float:
+    """The row's register value, scaled."""
     if row.data_type == "float32":
         return handler.read_float(row.unit_id, row.address) * row.scale_factor
     raw = handler.read_register(row.unit_id, row.address)
@@ -120,12 +121,14 @@ def human_value(handler: MultiUnitDataHandler, row: FieldRow) -> float:
 def format_value(
     value: float, data_type: EditableDataType, scale_factor: float = 1.0
 ) -> str:
+    """Show a value with the decimals its scale factor gives; float32 to 6 significant digits."""
     if data_type == "float32":
         return f"{value:g}"
     return f"{value:.{scale_decimals(scale_factor)}f}"
 
 
 def write_value(handler: MultiUnitDataHandler, row: FieldRow, text: str) -> None:
+    """Write a typed-in value to the row's register, unscaled; integers are clamped to their type."""
     value = float(text) / row.scale_factor
     if row.data_type == "float32":
         handler.set_float(row.unit_id, row.address, value)
@@ -148,15 +151,16 @@ class _ServerTab:
 class EditScreen(ModalScreen[str | None]):
     """Modal input for a single field value."""
 
-    BINDINGS = [
+    BINDINGS: ClassVar[list[BindingType]] = [
         Binding("escape", "dismiss(None)", "Cancel"),
     ]
 
-    def __init__(self, row: FieldRow, current: str):
+    def __init__(self, row: FieldRow, current: str) -> None:
         super().__init__()
         self._row = row
         self._current = current
 
+    @override
     def compose(self) -> ComposeResult:
         unit = f" [{self._row.unit}]" if self._row.unit else ""
         yield Label(
@@ -165,13 +169,15 @@ class EditScreen(ModalScreen[str | None]):
         yield Input(value=self._current, id="value")
 
     def on_mount(self) -> None:
+        """Focus the input."""
         self.query_one(Input).focus()
 
     def on_input_submitted(self, event: Input.Submitted) -> None:
+        """Close the dialog with the typed value."""
         self.dismiss(event.value)
 
 
-class StubTui(App):
+class StubTui(App[None]):
     """Textual app rendering one tab per stub server."""
 
     TITLE = "Modbus Stub"
@@ -187,17 +193,18 @@ class StubTui(App):
     }
     """
 
-    BINDINGS = [
+    BINDINGS: ClassVar[list[BindingType]] = [
         Binding("q", "quit", "Quit"),
         Binding("/", "focus_filter", "Filter"),
     ]
 
-    def __init__(self, tabs: list[_ServerTab]):
+    def __init__(self, tabs: list[_ServerTab]) -> None:
         super().__init__()
         self._tabs = tabs
         self._filter = ""
         self._editing: tuple[int, int] = (0, 0)
 
+    @override
     def compose(self) -> ComposeResult:
         yield Header()
         yield Input(placeholder="Filter (/ to focus)", id="filter")
@@ -208,13 +215,14 @@ class StubTui(App):
         yield Footer()
 
     def on_mount(self) -> None:
-        for index, tab in enumerate(self._tabs):
+        """Add each tab's columns and rows."""
+        for index, _tab in enumerate(self._tabs):
             table = self._table(index)
             table.cursor_type = "row"
             table.add_columns("Unit", "Topic", "Name", "Reg", "Type", "Value", "Unit")
             self._render_tab(index)
 
-    def _table(self, index: int) -> DataTable:
+    def _table(self, index: int) -> DataTable[str]:
         return self.query_one(f"#table-{index}", DataTable)
 
     def _active_index(self) -> int:
@@ -279,14 +287,17 @@ class StubTui(App):
         self._render_tab(index)
 
     def action_focus_filter(self) -> None:
+        """Focus the filter."""
         self.query_one("#filter", Input).focus()
 
     def on_input_changed(self, event: Input.Changed) -> None:
+        """Show only the rows that match the filter."""
         if event.input.id == "filter":
             self._filter = event.value
             self._render_tab(self._active_index())
 
     def on_data_table_row_selected(self, event: DataTable.RowSelected) -> None:
+        """Edit the selected row's value."""
         if event.row_key.value is None:
             return
         index = self._active_index()
@@ -294,7 +305,7 @@ class StubTui(App):
 
 
 def run_tui(
-    topic_groups: Sequence[tuple[Sequence[ModbusTopic], int]],
+    topic_groups: Sequence[tuple[Sequence[ModbusTopic[BaseModel]], int]],
     bind_host: str = "0.0.0.0",
     default_value: int = 0,
     float_default: float | None = None,

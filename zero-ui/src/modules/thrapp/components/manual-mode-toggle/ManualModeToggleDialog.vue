@@ -1,10 +1,10 @@
 <script setup lang="ts">
 import { Button } from "@/components/ui/button";
 import { InputGroup, InputGroupAddon, InputGroupInput } from "@/components/ui/input-group";
+import { cn } from "@/modules/common/lib/utils";
 import { useAutomationStore } from "@/modules/thrapp/stores/automation";
 import { ENV } from "@/settings";
 import { RiLock2Line } from "@remixicon/vue";
-import { cn } from "@/modules/common/lib/utils";
 import { HTMLAttributes, inject, Ref } from "vue";
 import { useI18n } from "vue-i18n";
 import { useManualModeUnlock } from "./manual-mode-toggle.utils";

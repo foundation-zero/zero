@@ -58,7 +58,7 @@ export const createParameterFormContext = <Parameter extends ParametersType>(
 
   function update(value: ParameterDefinitionMap[Parameter]) {
     dirtyValue.value = value;
-    _submit();
+    void _submit();
   }
 
   return {

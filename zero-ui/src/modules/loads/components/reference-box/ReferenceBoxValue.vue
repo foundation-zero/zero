@@ -1,10 +1,10 @@
 <script setup lang="ts">
+import AnimatedNumber from "@/modules/common/components/animated-number/AnimatedNumber.vue";
 import { cn } from "@/modules/common/lib/utils";
+import { Nullable } from "@/modules/common/types";
 import { HTMLAttributes } from "vue";
 import { formatLoadFn } from "../../lib/utils";
-import { Nullable } from "@/modules/common/types";
 import { VariableUnit } from "../../types";
-import AnimatedNumber from "@/modules/common/components/animated-number/AnimatedNumber.vue";
 
 const props = defineProps<{
   class?: HTMLAttributes["class"];
@@ -18,7 +18,7 @@ const props = defineProps<{
     data-slot="target-box-value"
     :class="
       cn(
-        'border-attention text-constructive font-headers relative rounded-sm border px-2 text-sm font-semibold',
+        'relative rounded-sm border border-attention px-2 font-headers text-sm font-semibold text-constructive',
         props.class,
       )
     "

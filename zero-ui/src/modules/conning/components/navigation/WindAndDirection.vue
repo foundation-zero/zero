@@ -1,7 +1,7 @@
 <script setup lang="ts">
-import { tScoped } from "@common/lib/utils";
 import { DerivedValue, SensorValue } from "@/modules/thrapp/mimics/providers";
 import { FieldRenderer } from "@/modules/thrapp/mimics/renderers";
+import { tScoped } from "@common/lib/utils";
 import { Compass, CompassArrow, CompassBoat, CompassLine, CompassWedge } from "../compass";
 import { Legend, LegendItem, LegendSwatch } from "../legend";
 import { NAVIGATION_SOURCES as SOURCES } from "./navigation.consts";
@@ -50,22 +50,30 @@ const t = tScoped("conning.navigation");
           <SensorValue :source="SOURCES.trueWindDirection"><FieldRenderer.Degree /></SensorValue>
         </span>
       </LegendItem>
-      <LegendItem>
-        <LegendSwatch class="bg-brand" />
-        <span>
-          {{ t("twa") }}:
-          <SensorValue :source="SOURCES.trueWindAngle"><FieldRenderer.Degree /></SensorValue>
-          {{ t("tws") }}:
-          <SensorValue :source="SOURCES.trueWindSpeed"><FieldRenderer.Knots /></SensorValue>
+      <LegendItem class="items-start">
+        <LegendSwatch class="mt-1 bg-brand" />
+        <span class="flex flex-col gap-2">
+          <span>
+            {{ t("twa") }}:
+            <SensorValue :source="SOURCES.trueWindAngle"><FieldRenderer.Degree /></SensorValue>
+          </span>
+          <span>
+            {{ t("tws") }}:
+            <SensorValue :source="SOURCES.trueWindSpeed"><FieldRenderer.Knots /></SensorValue>
+          </span>
         </span>
       </LegendItem>
-      <LegendItem>
-        <LegendSwatch class="bg-attention" />
-        <span>
-          {{ t("awa") }}:
-          <SensorValue :source="SOURCES.apparentWindAngle"><FieldRenderer.Degree /></SensorValue>
-          {{ t("aws") }}:
-          <SensorValue :source="SOURCES.apparentWindSpeed"><FieldRenderer.Knots /></SensorValue>
+      <LegendItem class="items-start">
+        <LegendSwatch class="mt-1 bg-attention" />
+        <span class="flex flex-col gap-2">
+          <span>
+            {{ t("awa") }}:
+            <SensorValue :source="SOURCES.apparentWindAngle"><FieldRenderer.Degree /></SensorValue>
+          </span>
+          <span>
+            {{ t("aws") }}:
+            <SensorValue :source="SOURCES.apparentWindSpeed"><FieldRenderer.Knots /></SensorValue>
+          </span>
         </span>
       </LegendItem>
       <LegendItem>

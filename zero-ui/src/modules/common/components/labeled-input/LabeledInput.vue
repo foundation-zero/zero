@@ -39,7 +39,7 @@ const hasFocus = ref(false);
       class="absolute px-3 transition-all duration-150"
       :class="{
         'top-1/2 -translate-y-1/2 text-sm': !hasFocus && !modelValue,
-        'text-2xs text-disabled-foreground top-0.75 translate-none': hasFocus || modelValue,
+        'top-0.75 translate-none text-2xs text-disabled-foreground': hasFocus || modelValue,
       }"
       >{{ props.title }}</label
     >

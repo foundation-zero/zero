@@ -1,7 +1,6 @@
 from datetime import datetime
 
 import pytest
-from pytest import approx
 
 from tests.modules.conftest import (
     compare_fmu_to_classes,
@@ -94,8 +93,10 @@ def test_dhw_hvac_exchanger_computed_field():
 
     exchanger = values.dhw_hvac_exchanger
     assert isinstance(exchanger, sensor.HeatTransferDevice)
-    assert exchanger.delta_t.value == approx(-20.0)
-    assert exchanger.heat.value == approx(30.0 * -20.0 * WATER_HEAT_TRANSFER_CONVERSION)
+    assert exchanger.delta_t.value == pytest.approx(-20.0)
+    assert exchanger.heat.value == pytest.approx(
+        30.0 * -20.0 * WATER_HEAT_TRANSFER_CONVERSION
+    )
 
 
 def test_dhw_heatpump_computed_field():
@@ -126,8 +127,10 @@ def test_dhw_heatpump_computed_field():
 
     heatpump = values.dhw_heatpump_heat
     assert isinstance(heatpump, sensor.HeatTransferDevice)
-    assert heatpump.delta_t.value == approx(20.0)
-    assert heatpump.heat.value == approx(20.0 * 20.0 * WATER_HEAT_TRANSFER_CONVERSION)
+    assert heatpump.delta_t.value == pytest.approx(20.0)
+    assert heatpump.heat.value == pytest.approx(
+        20.0 * 20.0 * WATER_HEAT_TRANSFER_CONVERSION
+    )
 
 
 def test_computed_field_timestamp_uses_oldest():

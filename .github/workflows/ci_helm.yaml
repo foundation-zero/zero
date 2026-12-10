@@ -1,0 +1,64 @@
+name: "Helm: Lint"
+on:
+  pull_request:
+    paths:
+      - "**/Chart.yaml"
+      - "**/Chart.lock"
+      - "**/.helmignore"
+      - "**/templates/**"
+      - "**/values.yaml"
+      - "**/values.schema.json"
+      # The vector chart also reads its config and VRL files.
+      - vector/**
+      - justfile
+      - .github/workflows/ci_helm.yaml
+  push:
+    branches:
+      - main
+    paths:
+      - "**/Chart.yaml"
+      - "**/Chart.lock"
+      - "**/.helmignore"
+      - "**/templates/**"
+      - "**/values.yaml"
+      - "**/values.schema.json"
+      # The vector chart also reads its config and VRL files.
+      - vector/**
+      - justfile
+      - .github/workflows/ci_helm.yaml
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event_name == 'pull_request' && github.ref || github.run_id }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+permissions: {}
+
+jobs:
+  lint:
+    timeout-minutes: 10
+    runs-on: ubuntu-latest
+    permissions:
+      contents: "read"
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+      - uses: extractions/setup-just@53165ef7e734c5c07cb06b3c8e7b647c5aa16db3 # v4
+        with:
+          just-version: "1.59.0"
+      - name: Read the pinned versions from the justfile
+        id: versions
+        run: |
+          echo "helm=$(just --evaluate helm_version)" >> "$GITHUB_OUTPUT"
+          echo "kubernetes=$(just --evaluate kubernetes_version)" >> "$GITHUB_OUTPUT"
+      - uses: azure/setup-helm@2f5e7bc67f1f9972ab16657bb795f36d8f04de0e # v5
+        with:
+          version: ${{ steps.versions.outputs.helm }}
+      # The job's checkout is thrown away, so the rendered charts can go into it,
+      # where the kubeconform container sees them.
+      - name: Lint and render the charts
+        run: just lint_helm rendered-charts
+      - name: Validate the rendered charts with kubeconform
+        uses: docker://ghcr.io/yannh/kubeconform:v0.8.0-alpine@sha256:6b90a5f23d846140ce0194fe050b1995e546eba938f3a6bf10c039dd5e24588f
+        with:
+          args: -strict -summary -kubernetes-version ${{ steps.versions.outputs.kubernetes }} rendered-charts

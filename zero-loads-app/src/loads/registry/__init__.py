@@ -1,18 +1,23 @@
 from .messaging import (
     MessagingModule,
-    at_sensors,
-    fiber_optic_sensors,
     sail_system_sensors,
 )
-from .registry import ALARMS, VARIABLES, AlarmDefinition, VariableDefinition
+from .registry import (
+    ALARMS,
+    SENSOR_VARIABLES,
+    VARIABLES,
+    AlarmDefinition,
+    SensorVariable,
+    VariableDefinition,
+)
 
 __all__ = [
     "ALARMS",
-    "AlarmDefinition",
+    "SENSOR_VARIABLES",
     "VARIABLES",
+    "AlarmDefinition",
     "MessagingModule",
+    "SensorVariable",
     "VariableDefinition",
-    "at_sensors",
-    "fiber_optic_sensors",
     "sail_system_sensors",
 ]

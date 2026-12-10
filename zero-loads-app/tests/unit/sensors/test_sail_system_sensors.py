@@ -1,8 +1,8 @@
 from abc import ABC
 from typing import Annotated
 
+import pytest
 from pydantic import Field
-from pytest import fixture, raises
 
 from loads.registry.registry import (
     _build_loads_model_variable_definitions,
@@ -21,8 +21,8 @@ from loads.sensors.sail_system import (
 from loads.sensors.units import VariableMeta
 
 
-@fixture
-def message():
+@pytest.fixture
+def message() -> dict[str, int | bool]:
     return {
         "load": 1500,
         "relative_position": 500,
@@ -44,7 +44,7 @@ class SailSystemSensor(LoadsModel, ABC):
     max_load: Annotated[MaxLoad, Field(validation_alias="max_load")]
 
 
-def test_validate_message(message):
+def test_validate_message(message: dict[str, int | bool]):
     sensor = SailSystemSensor.model_validate(message)
     assert sensor.load == 15.0
     assert sensor.relative_position == 0.5
@@ -113,7 +113,7 @@ def test_nested_alias_uses_strictest_bounds():
     )
 
 
-def test_build_alarm_defintitions(message):
+def test_build_alarm_defintitions(message: dict[str, int | bool]):
     sensor = SailSystemSensor.model_validate(message)
     variable_definitions = _build_loads_model_variable_definitions(SailSystemSensor)
     alarm_definitions = _build_sail_system_alarm_definitions(
@@ -132,7 +132,7 @@ def test_build_alarm_defintitions(message):
     assert alarm.unit == "tonne"
 
 
-def test_technical_name_overrides_derived_variable_id(message):
+def test_technical_name_overrides_derived_variable_id(message: dict[str, int | bool]):
     class TechnicalNameSensor(LoadsModel, ABC):
         TOPIC = "test-topic"
 
@@ -195,7 +195,7 @@ def test_alarm_value_from_requires_a_field_with_a_unit():
         MissingPositionSensor
     )
 
-    with raises(ValueError, match="takes its value from 'position'"):
+    with pytest.raises(ValueError, match="takes its value from 'position'"):
         _build_sail_system_alarm_definitions(
             MissingPositionSensor, variable_definitions
         )

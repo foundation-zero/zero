@@ -1,4 +1,4 @@
-from typing import Annotated
+from typing import Annotated, Self
 
 from pydantic import Field, model_validator
 
@@ -46,7 +46,7 @@ class PvtParameters(ThrsValues):
     )
 
     @model_validator(mode="after")
-    def check_temperature_setpoints(self):
+    def check_temperature_setpoints(self) -> Self:
         if self.recovery_temperature < self.warmup_temperature:
             raise ValueError(
                 "Recovery temperature must be greater than warmup temperature"

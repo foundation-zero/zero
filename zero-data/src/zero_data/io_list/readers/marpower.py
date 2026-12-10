@@ -1,10 +1,13 @@
+from collections.abc import Iterator
 from pathlib import Path
+from typing import Any
 
 import polars as pl
 from openpyxl import load_workbook
+from openpyxl.worksheet.worksheet import Worksheet
 
-from ..base import ReaderBase
-from ..types import IOResult, IOTopic, IOValue
+from zero_data.io_list.base import ReaderBase
+from zero_data.io_list.types import IOResult, IOTopic, IOValue
 
 _DATA_TYPES = {
     "Float": "REAL",
@@ -21,14 +24,25 @@ _DATA_TYPES = {
     "DateTime": "TIMESTAMP",
 }
 
+# Yard tags the workbook gets wrong, by Marpower tag: (as in the workbook, as on board).
+# Each applies only while the workbook still holds the wrong tag.
+_YARD_TAG_CORRECTIONS = {
+    "COLDWATER_CAPTAINS_CABIN_FLOW": ("25001007_12", "25001037_12"),
+    "COLDWATER_CREW_CABIN_PS_MID_FLOW": ("25001007_6", "25001037_6"),
+    "COLDWATER_CREW_CABIN_SB_FWD_FLOW": ("25001007_4", "25001037_4"),
+    "HOTWATER_CREW_CABIN_SB_AFT_FLOW": ("25001007_11", "25001037_11"),
+    "HOTWATER_CREW_CABIN_SB_MID_FLOW": ("25001007_9", "25001037_9"),
+    "GreyWaterFwd_Volume": ("34001025-03", "34001025-04"),
+}
+
 
 class MarpowerReader(ReaderBase):
-    def __init__(self):
+    def __init__(self) -> None:
         self.topic_prefix = ""
 
     @staticmethod
-    def _read_headers(workbook):
-        """Determine the header starting from the first non-empty row of the Excel sheet"""
+    def _read_headers(workbook: Worksheet) -> Iterator[str]:
+        """Determine the header starting from the first non-empty row of the Excel sheet."""
         last_main_header = None
         for col in workbook.columns:
             if col[0].value is None and col[1].value is None:
@@ -37,15 +51,14 @@ class MarpowerReader(ReaderBase):
                 last_main_header = col[0].value
 
             headers = [
-                header
+                MarpowerReader.convert_value(header)
                 for header in [last_main_header, col[1].value]
-                if header is not None
             ]
-            yield " ".join(headers)
+            yield " ".join(header for header in headers if header is not None)
 
     @staticmethod
-    def _normalize_marpower_io_list(df: pl.DataFrame):
-        """Normalize the IO list by renaming columns and filtering out unnecessary rows"""
+    def _normalize_marpower_io_list(df: pl.DataFrame) -> pl.DataFrame:
+        """Normalize the IO list by renaming columns and filtering out unnecessary rows."""
         renamed_df = df.rename(lambda c: c.replace(" ", "_").lower())
         filter_df = (
             renamed_df.filter(pl.col("deleted").is_null())
@@ -63,8 +76,18 @@ class MarpowerReader(ReaderBase):
             raise ValueError(
                 f"Missing target types in _DATA_TYPES mapping: {missing_target_types}"
             )
-        typed_df = filter_df.with_columns(
-            pl.col("target_type").replace_strict(_DATA_TYPES).alias("data_type")
+        yard_tag = pl.col("yard_tag").cast(pl.String)
+        for tag, (wrong, right) in _YARD_TAG_CORRECTIONS.items():
+            yard_tag = (
+                pl.when((pl.col("tag") == tag) & (pl.col("yard_tag") == wrong))
+                .then(pl.lit(right))
+                .otherwise(yard_tag)
+            )
+        typed_df = (
+            filter_df.with_columns(
+                pl.col("target_type").replace_strict(_DATA_TYPES).alias("data_type"),
+                yard_tag=yard_tag,
+            )
         ).with_columns(tag=pl.col("tag").str.replace_all(r"-|\.", "_"))
         return typed_df.select(
             [
@@ -101,7 +124,7 @@ class MarpowerReader(ReaderBase):
         )
 
     def _get_io_topics(self, df: pl.DataFrame) -> list[IOTopic]:
-        """Get the IO topics from the DataFrame"""
+        """Get the IO topics from the DataFrame."""
         result = []
         for row in (
             df.drop_nulls("mqtt_topic")
@@ -113,22 +136,25 @@ class MarpowerReader(ReaderBase):
             values = [
                 IOValue.from_json_path(json_path=jp, data_type=dt, yard_tag=yt)
                 for jp, dt, yt in zip(
-                    row["mqtt_json_path"], row["data_type"], row["yard_tag"]
+                    row["mqtt_json_path"],
+                    row["data_type"],
+                    row["yard_tag"],
+                    strict=False,
                 )
             ]
             result.append(IOTopic(topic, values))
         return result
 
-    def determine_topic(self, row: dict) -> str:
-        """Create the topic out of a fixed prefix and a name that is a function of the IO list"""
+    def determine_topic(self, row: dict[str, Any]) -> str:
+        """Create the topic out of a fixed prefix and a name that is a function of the IO list."""
         return (
             self.topic_prefix
             + row["mqtt_topic"].replace(" ", "-").replace("+", "").lower()
         )
 
     @classmethod
-    def _read_bordered_column(cls, ws, col: int):
-        """Read a column from the Excel sheet, returning only the values with borders"""
+    def _read_bordered_column(cls, ws: Worksheet, col: int) -> Iterator[str | None]:
+        """Read a column from the Excel sheet, returning only the values with borders."""
         last_val = None
         for cell in next(ws.iter_cols(col, col, 3)):
             if cell.border.top is not None and cell.border.top.style is not None:
@@ -137,7 +163,7 @@ class MarpowerReader(ReaderBase):
 
     @classmethod
     def _read_marpower_excel(cls, path: Path) -> pl.DataFrame:
-        """Read the AMCS Excel file and return a DataFrame"""
+        """Read the AMCS Excel file and return a DataFrame."""
         workbook = load_workbook(path, data_only=True)
         headers = cls._read_headers(workbook["IO-List"])
         data = {
@@ -147,7 +173,7 @@ class MarpowerReader(ReaderBase):
         return pl.DataFrame(data).filter(~pl.all_horizontal(pl.all().is_null()))
 
     def read_io_list(self, paths: list[Path]) -> IOResult:
-        """Read the IO list from the given paths and return an IOResult"""
+        """Read the IO list from the given paths and return an IOResult."""
         io_lists = [
             self._normalize_marpower_io_list(self._read_marpower_excel(path))
             for path in paths

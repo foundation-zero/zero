@@ -21,8 +21,8 @@ const { t } = useI18n();
     field="deltaT"
   >
     <ValueListItem :class="props.class">
-      <span class="text-brand text-sm">{{ t("units.deltaT") }}</span>
-      <span class="text-foreground font-medium">
+      <span class="text-sm text-brand">{{ t("units.deltaT") }}</span>
+      <span class="font-medium text-foreground">
         <FieldRenderer.Auto :value="value" />
       </span>
     </ValueListItem>

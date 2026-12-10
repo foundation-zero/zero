@@ -1,14 +1,15 @@
 from datetime import UTC, datetime
+from typing import ClassVar
 from unittest.mock import AsyncMock, MagicMock
 
 import pytest
 from faststream.mqtt import MQTTBroker
+from faststream.mqtt.publisher.usecase import MQTTPublisher
 from pydantic import BaseModel, Field
 
 from tests.conftest import FloatModel
 from zero_modbus_bridge.io import AnnotationModbusTopic
 from zero_modbus_bridge.publisher import (
-    MQTTPublisher,
     MqttPublisher,
     ParametrizedMQTTPublisher,
     timestamped_body,
@@ -39,7 +40,7 @@ async def test_publisher_unknown_topic_noop():
 
 
 class TestParametrizedMQTTPublisher:
-    PARAMS = {
+    PARAMS: ClassVar[dict[str, dict[str, object]]] = {
         "panel": {"description": "Panel", "enum": ["10P1", "10P2"]},
         "slug": {"description": "Slug", "enum": ["pump-a", "pump-b"]},
     }
@@ -155,7 +156,7 @@ def test_schema_declares_timestamp_field():
 
 def test_timestamped_body_requires_timezone():
     with pytest.raises(ValueError, match="timezone"):
-        timestamped_body(FloatModel(value=1), datetime(2026, 10, 13))
+        timestamped_body(FloatModel(value=1), datetime(2026, 10, 13))  # noqa: DTZ001 - naive on purpose
 
 
 def test_timestamped_body_uses_field_aliases():

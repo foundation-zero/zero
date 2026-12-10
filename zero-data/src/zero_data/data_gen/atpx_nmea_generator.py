@@ -1,5 +1,4 @@
-"""
-Mock data generator for A+T (ATPX) NMEA 0183 traffic.
+"""Mock data generator for A+T (ATPX) NMEA 0183 traffic.
 
 Publishes raw NMEA 0183 sentences to `atpx/nmea0183/<sender>/<TYPE>`, the input
 the standalone `zero-atpx-nmea` service parses and republishes to
@@ -13,7 +12,7 @@ import random
 from collections.abc import Callable
 from dataclasses import dataclass
 
-from aiomqtt import Client
+from zero_aiomqtt import Client
 
 from zero_data.config import MQTTConfig
 from zero_data.data_gen.generator import BaseGenerator
@@ -44,6 +43,10 @@ def _static(body: str) -> Callable[[], str]:
     return lambda: body
 
 
+def _depth_below_transducer(metres: float) -> str:
+    return f"SDDBT,{metres * 3.281:.1f},f,{metres:.1f},M,{metres * 0.547:.1f},F"
+
+
 # Real A+T captures (see zero-atpx-nmea/tests/test_parser.py). Simple scalar
 # sentences carry a fresh reading each cycle; interdependent position/time ones
 # are replayed verbatim to stay parseable.
@@ -53,9 +56,7 @@ _CORPUS: list[_NmeaSpec] = [
     _NmeaSpec(
         "3141",
         "DBT",
-        lambda: (lambda m: f"SDDBT,{m * 3.281:.1f},f,{m:.1f},M,{m * 0.547:.1f},F")(
-            random.uniform(2, 40)
-        ),
+        lambda: _depth_below_transducer(random.uniform(2, 40)),
     ),
     _NmeaSpec("3141", "DPT", lambda: f"SDDPT,{random.uniform(2, 40):.1f},0.0,21.1"),
     _NmeaSpec(
@@ -86,14 +87,14 @@ _CORPUS: list[_NmeaSpec] = [
 class AtpxNmeaGenerator(BaseGenerator):
     def __init__(
         self,
-        interval: int | float,
+        interval: float,
         mqtt_config: MQTTConfig,
         corpus: list[_NmeaSpec] = _CORPUS,
-    ):
+    ) -> None:
         super().__init__(interval, mqtt_config)
         self._corpus = corpus
 
-    async def send_messages(self, client: Client):
+    async def send_messages(self, client: Client) -> None:
         logger.info(f"Sending ATPX NMEA sentences for {len(self._corpus)} types")
         for spec in self._corpus:
             payload = _sentence(spec.body())

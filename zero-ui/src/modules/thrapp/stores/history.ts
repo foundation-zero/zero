@@ -49,7 +49,7 @@ export const useThrsHistory = defineStore("thrsHistory", () => {
   watch(activeQuery, () => {
     latestRequest++;
     data.value = undefined;
-    refresh();
+    void refresh();
   });
 
   const mutate = (query: DocumentInput, variables: Record<string, unknown>) => {

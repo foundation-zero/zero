@@ -1,8 +1,8 @@
 <script setup lang="ts">
 import { useI18n } from "vue-i18n";
 import { BypassArea } from "../../../components/bypass-area";
-import LayerFilter from "../../../components/layer-filter/LayerFilter.vue";
 import { LayerFilterOption } from "../../../components/layer-filter/layer-filter.provider";
+import LayerFilter from "../../../components/layer-filter/LayerFilter.vue";
 
 const { t } = useI18n();
 </script>
@@ -72,8 +72,7 @@ const { t } = useI18n();
           xml:space="preserve"
           font-family="Inter"
           font-size="12"
-          letter-spacing="0em"
-        >
+          letter-spacing="0em">
           <tspan
             x="128.739"
             y="10.3636"

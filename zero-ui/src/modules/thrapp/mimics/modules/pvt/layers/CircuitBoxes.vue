@@ -20,11 +20,11 @@ const hotWaterCircuits = getTooltipContexts(MimicComponentType.ConnectingCircuit
       v-bind="hotWaterCircuits['pvt:pcm']"
     >
       <template #from>
-        <RiArrowRightLine class="text-muted-foreground size-3" />
+        <RiArrowRightLine class="size-3 text-muted-foreground" />
         {{ t("in") }}
       </template>
       <template #to>
-        <RiArrowDownLine class="text-muted-foreground size-3" />
+        <RiArrowDownLine class="size-3 text-muted-foreground" />
         {{ t("out") }}
       </template>
     </ConnectingCircuitInstance>

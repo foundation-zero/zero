@@ -10,7 +10,7 @@ const props = defineProps<{ class?: HTMLAttributes["class"] }>();
   <span
     :class="
       cn(
-        'border-border-subtle bg-background text-attention flex h-4 items-center justify-center rounded-full border px-2 text-[10px] leading-2.5 whitespace-nowrap',
+        'flex h-4 items-center justify-center rounded-full border border-border-subtle bg-background px-2 text-[10px] leading-2.5 whitespace-nowrap text-attention',
         props.class,
       )
     "

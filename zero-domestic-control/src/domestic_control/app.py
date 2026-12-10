@@ -2,24 +2,30 @@ import logging
 import os
 import sys
 from asyncio import TaskGroup
+from collections.abc import AsyncGenerator, AsyncIterator, Awaitable, Callable
 from contextlib import asynccontextmanager
 from dataclasses import dataclass
-from datetime import datetime, timedelta, timezone
+from datetime import UTC, datetime, timedelta
 from enum import Enum
 from functools import partial, wraps
-from typing import Annotated, Awaitable, Callable, ParamSpec, TypeVar, assert_never
+from typing import (
+    Annotated,
+    Any,
+    assert_never,
+)
 
 import strawberry
 from aiomqtt import Client as MqttClient
-from fastapi import Depends, FastAPI, Request
-from sqlalchemy import TextClause, text
-from sqlalchemy.ext.asyncio import create_async_engine
+from fastapi import Depends, FastAPI, Request, Response
+from sqlalchemy import Row, TextClause, text
+from sqlalchemy.ext.asyncio import AsyncEngine, create_async_engine
 from strawberry.dataloader import DataLoader
 from strawberry.experimental.pydantic.conversion_types import (
     StrawberryTypeFromPydantic,
 )
 from strawberry.fastapi import BaseContext, GraphQLRouter
 from strawberry.schema.config import StrawberryConfig
+from strawberry.types.field import StrawberryField
 
 from domestic_control.config import Settings
 from domestic_control.history import (
@@ -55,14 +61,18 @@ logger = logging.getLogger(__name__)
 
 
 class LogDataLoader:
-    def __init__(self, engine):
+    def __init__(self, engine: AsyncEngine) -> None:
         self._engine = engine
-        self._loaders = {}
+        self._loaders: dict[
+            tuple[type[GreptimeLog], "TimePeriod"], DataLoader[str, list[Row[Any]]]
+        ] = {}
 
-    def _create_loader(self, cls: type[GreptimeLog], period: "TimePeriod"):
+    def _create_loader(
+        self, cls: type[GreptimeLog], period: "TimePeriod"
+    ) -> DataLoader[str, list[Row[Any]]]:
         async def loader(
             cls: type[GreptimeLog], period: "TimePeriod", room_ids: list[str]
-        ):
+        ) -> list[list[Row[Any]]]:
             result = await cls.query(
                 engine=self._engine,
                 room_ids=room_ids,
@@ -75,9 +85,9 @@ class LogDataLoader:
         self._loaders[(cls, period)] = DataLoader(load_fn=partial(loader, cls, period))
         return self._loaders[(cls, period)]
 
-    async def load_log[T: GreptimeLog](
-        self, cls: type[T], room_id: str, period: "TimePeriod"
-    ) -> list[T]:
+    async def load_log(
+        self, cls: type[GreptimeLog], room_id: str, period: "TimePeriod"
+    ) -> list[Row[Any]]:
         loader = self._loaders.get((cls, period)) or self._create_loader(cls, period)
         return await loader.load(room_id)
 
@@ -92,11 +102,11 @@ class MyContext(BaseContext):
     log_data_loader: LogDataLoader
 
 
-def log_data_loader(request: Request):
+def log_data_loader(request: Request) -> LogDataLoader:
     return LogDataLoader(request.app.state.greptime_engine)
 
 
-async def mqtt_client():
+async def mqtt_client() -> AsyncIterator[MqttClient]:
     async with MqttClient(settings.mqtt_host, settings.mqtt_port) as client:
         yield client
 
@@ -104,7 +114,7 @@ async def mqtt_client():
 async def data_collection(
     request: Request,
     mqtt_client: Annotated[MqttClient, Depends(mqtt_client)],
-):
+) -> AsyncIterator[CompositeSink]:
     yield CompositeSink(
         begin_sinks=[PostgresSink(request.app.state.postgres_engine)],
         sinks=[
@@ -113,7 +123,7 @@ async def data_collection(
     )
 
 
-async def hass_client():
+async def hass_client() -> AsyncIterator[Hass]:
     async with Hass.init_from_settings(settings) as hass:
         yield hass
 
@@ -121,15 +131,19 @@ async def hass_client():
 async def av(
     mqtt_client: Annotated[MqttClient, Depends(mqtt_client)],
     data_collection: Annotated[Sink, Depends(data_collection)],
-):
+) -> AsyncIterator[Av]:
     yield Av(Gude(mqtt_client), data_collection)
 
 
-async def ac(mqtt_client: Annotated[MqttClient, Depends(mqtt_client)]):
+async def ac(
+    mqtt_client: Annotated[MqttClient, Depends(mqtt_client)],
+) -> AsyncIterator[Ac]:
     yield Ac(ControlSend(mqtt_client))
 
 
-async def ventilation(mqtt_client: Annotated[MqttClient, Depends(mqtt_client)]):
+async def ventilation(
+    mqtt_client: Annotated[MqttClient, Depends(mqtt_client)],
+) -> AsyncIterator[Ventilation]:
     yield Ventilation(ControlSend(mqtt_client))
 
 
@@ -160,36 +174,30 @@ class TimePeriod(Enum):
     def interval_sql(self) -> TextClause:
         if self == TimePeriod.HOUR:
             return text("INTERVAL 5 minutes")
-        elif self == TimePeriod.DAY:
+        if self == TimePeriod.DAY:
             return text("INTERVAL 1 hours")
-        elif self == TimePeriod.WEEK:
+        if self == TimePeriod.WEEK:
             return text("INTERVAL 12 hours")
-        else:
-            assert_never(self)
+        assert_never(self)
 
     def start_time(self) -> datetime:
         if self == TimePeriod.HOUR:
             return self.end_time() - timedelta(hours=1)
-        elif self == TimePeriod.DAY:
+        if self == TimePeriod.DAY:
             return self.end_time() - timedelta(days=1)
-        elif self == TimePeriod.WEEK:
+        if self == TimePeriod.WEEK:
             return self.end_time() - timedelta(weeks=1)
-        else:
-            assert_never(self)
+        assert_never(self)
 
     def end_time(self) -> datetime:
-        return datetime.now(tz=timezone.utc)
+        return datetime.now(tz=UTC)
 
 
 def log_field[T: GreptimeLog](
     model: type[T], gmodel: type[StrawberryTypeFromPydantic[T]]
-) -> Callable[
-    ["Query", strawberry.Info[MyContext], strawberry.ID, TimePeriod],
-    Awaitable[list[StrawberryTypeFromPydantic[T]]],
-]:
-    @strawberry.field(graphql_type=list[gmodel])
+) -> StrawberryField:
     async def resolver(
-        self,
+        self: "Query",  # noqa: ARG001 - strawberry passes the parent object
         info: strawberry.Info[MyContext],
         room_id: strawberry.ID,
         period: TimePeriod,
@@ -197,9 +205,10 @@ def log_field[T: GreptimeLog](
         result = await info.context.log_data_loader.load_log(
             model, str(room_id), period
         )
-        return [gmodel.from_pydantic(row) for row in result]
+        # from_pydantic reads the model's fields off each row by attribute.
+        return [gmodel.from_pydantic(row) for row in result]  # pyrefly: ignore[bad-argument-type]
 
-    return resolver
+    return strawberry.field(resolver, graphql_type=list[gmodel])
 
 
 @strawberry.experimental.pydantic.type(model=AcLog)
@@ -256,11 +265,7 @@ class Query:
     lighting_groups_log = log_field(LightingGroupsLog, LightingGroupsLogType)  # pyrefly: ignore[bad-argument-type]
 
 
-P = ParamSpec("P")
-R = TypeVar("R")
-
-
-def raise_taskgroup_exception(
+def raise_taskgroup_exception[**P, R](
     func: Callable[P, Awaitable[R]],
 ) -> Callable[P, Awaitable[R]]:
     """Decorator that re-raises exceptions raised inside a taskgroup."""
@@ -270,7 +275,7 @@ def raise_taskgroup_exception(
         try:
             return await func(*args, **kwargs)
         except* Exception as egroup:
-            raise egroup.exceptions[0]
+            raise egroup.exceptions[0] from egroup
 
     return wrapper
 
@@ -288,7 +293,7 @@ class Mutation:
             strawberry.argument(description="desired temperature in degrees Celsius"),
         ],
     ) -> MutationResponse:
-        info.context.ac.validate_room_ids([str(id) for id in ids])
+        info.context.ac.validate_room_ids([str(room_id) for room_id in ids])
 
         async with TaskGroup() as tg:
             for room_id in ids:
@@ -317,7 +322,7 @@ class Mutation:
             ),
         ],
     ) -> MutationResponse:
-        info.context.ac.validate_room_ids([str(id) for id in ids])
+        info.context.ac.validate_room_ids([str(room_id) for room_id in ids])
         async with TaskGroup() as tg:
             for room_id in ids:
                 tg.create_task(
@@ -342,7 +347,7 @@ class Mutation:
             strawberry.argument(description="desired CO2 level in ppm"),
         ],
     ) -> MutationResponse:
-        info.context.ventilation.validate_room_ids([str(id) for id in ids])
+        info.context.ventilation.validate_room_ids([str(room_id) for room_id in ids])
         async with TaskGroup() as tg:
             for room_id in ids:
                 tg.create_task(
@@ -367,7 +372,7 @@ class Mutation:
             strawberry.argument(description="desired brightness as ratio 0..1"),
         ],
     ) -> MutationResponse:
-        info.context.hass.validate_blind_group_ids([str(id) for id in ids])
+        info.context.hass.validate_blind_group_ids([str(blind_id) for blind_id in ids])
         async with TaskGroup() as tg:
             for blind_id in ids:
                 tg.create_task(
@@ -393,7 +398,9 @@ class Mutation:
         ids: list[strawberry.ID] | None,
     ) -> MutationResponse:
         if ids is not None:
-            info.context.hass.validate_lighting_group_ids([str(id) for id in ids])
+            info.context.hass.validate_lighting_group_ids(
+                [str(group_id) for group_id in ids]
+            )
             async with TaskGroup() as tg:
                 for lighting_group_id in ids:
                     tg.create_task(
@@ -410,20 +417,19 @@ class Mutation:
                 success=True,
                 message=f"Lighting group(s) {ids} set to {level}",
             )
-        else:
-            await info.context.hass.set_lighting_group_all(level=level)
-            return MutationResponse(
-                code=200,
-                success=True,
-                message=f"All lighting groups set to {level}",
-            )
+        await info.context.hass.set_lighting_group_all(level=level)
+        return MutationResponse(
+            code=200,
+            success=True,
+            message=f"All lighting groups set to {level}",
+        )
 
     @strawberry.mutation
     @raise_taskgroup_exception
     async def set_amplifiers(
         self, ids: list[strawberry.ID], info: strawberry.Info[MyContext], on: bool
     ) -> MutationResponse:
-        info.context.av.validate_room_ids([str(id) for id in ids])
+        info.context.av.validate_room_ids([str(room_id) for room_id in ids])
         async with TaskGroup() as tg:
             for room_id in ids:
                 tg.create_task(info.context.av.set_amplifier(room_id, on=on))
@@ -440,7 +446,7 @@ schema = strawberry.Schema(
 
 
 @asynccontextmanager
-async def lifespan(app: FastAPI):
+async def lifespan(app: FastAPI) -> AsyncGenerator[None]:
     """Manage application lifecycle including database engines and sinks."""
     # Startup
 
@@ -466,9 +472,10 @@ app.include_router(
 
 
 @app.middleware("http")
-async def log_request(request: Request, call_next):
+async def log_request(
+    request: Request, call_next: Callable[[Request], Awaitable[Response]]
+) -> Response:
     body = (await request.body()).decode("utf-8")
     clean_body = body.replace("\n", "").replace("\r", "").strip()
     logger.info(f"Request: {clean_body}")
-    response = await call_next(request)
-    return response
+    return await call_next(request)

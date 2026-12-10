@@ -1,9 +1,10 @@
-"""A manual's Mermaid diagram and the SVG rendered from it.
+"""A manual's state diagram and the SVG drawn from it.
 
-The manual keeps the Mermaid source as the thing to edit; manual_render.py renders
-it to `<module>.svg` next to the manual, stamped with a hash of everything it was
-rendered from, and the front-end shows the SVG in its place. A manual without a
-Mermaid block, for a module without a state machine, has no SVG.
+The manual keeps the diagram's source, in Mermaid's `stateDiagram-v2` syntax, as the
+thing to edit; manual_render.py draws it as state cards to `<module>.svg` next to the
+manual, stamped with a hash of everything it was drawn from, and the front-end shows
+the SVG in its place. A manual without a diagram block, for a module without a state
+machine, has no SVG.
 tests/manuals/test_published_manuals.py fails when a published SVG is out of date.
 """
 
@@ -21,8 +22,10 @@ from playwright.sync_api import ViewportSize
 
 SKILL = Path(__file__).parents[1]
 REPOSITORY = SKILL.parents[3]
-MERMAID = "https://cdn.jsdelivr.net/npm/mermaid@12.2.0/dist/mermaid.min.js"
-MERMAID_SHA256 = "a8a6a6f805b074a8261a2825c86f99c8054acb3b35f50bb7e24a4f9f2c3c3b9f"
+STATE_CARDS = SKILL / "assets/state-cards.js"
+STATE_DIAGRAM = SKILL / "scripts/state_diagram.py"
+# This file: it subsets and embeds the fonts.
+MANUAL_DIAGRAM = Path(__file__)
 DIAGRAM_CSS = SKILL / "assets/diagram.css"
 BASE_CSS = SKILL / "assets/base.css"
 # The front-end's own font files, so labels are measured as the front-end draws them.
@@ -42,23 +45,6 @@ EMBEDDED_FONTS = {
 }
 SCREEN = ViewportSize(width=1280, height=900)
 
-RENDER_DIAGRAM = """async ({ source, css }) => {
-  mermaid.initialize({
-    startOnLoad: false,
-    theme: "base",
-    fontFamily: '"Manual Diagram Inter", Inter, sans-serif',
-    themeCSS: css,
-    // The default "neo" look strokes boxes with a fixed-colour gradient.
-    look: "classic",
-    state: { useMaxWidth: true },
-    deterministicIds: true,
-  });
-  const { svg } = await mermaid.render("manual-diagram", source);
-  // Mermaid returns HTML markup such as a bare <br>; a standalone .svg must be XML.
-  const parsed = new DOMParser().parseFromString(svg, "text/html");
-  return new XMLSerializer().serializeToString(parsed.querySelector("svg"));
-}"""
-
 MERMAID_BLOCK = re.compile(r'<pre class="mermaid">(.*?)</pre>', re.DOTALL)
 DIAGRAM_HASH = re.compile(r'data-diagram-hash="(?P<hash>[0-9a-f]+)"')
 
@@ -76,15 +62,17 @@ def subset_font(file: Path, text: str) -> bytes:
     options.flavor = "woff"
     subsetter = subset.Subsetter(options)
     subsetter.populate(text=text)
-    font = subset.load_font(str(file), options)
-    subsetter.subset(font)
-    woff = io.BytesIO()
-    subset.save_font(font, woff, options)
+    with subset.load_font(str(file), options) as font:
+        subsetter.subset(font)
+        woff = io.BytesIO()
+        subset.save_font(font, woff, options)
     return woff.getvalue()
 
 
 def with_embedded_fonts(svg: str, source: str) -> str:
-    text = html.unescape(source)
+    # diagram.css puts a bullet before each action, which is not in the source when
+    # the manual leaves it out; the subset must carry it all the same.
+    text = f"{html.unescape(source)}•"
     faces = "".join(
         f'@font-face {{ font-family: "{family}"; font-weight: 100 900; '
         f"src: url(data:font/woff;base64,{base64.b64encode(subset_font(file, text)).decode()}); }}"
@@ -96,7 +84,8 @@ def with_embedded_fonts(svg: str, source: str) -> str:
 
 
 def font_characters(font: Path | BinaryIO) -> set[int]:
-    return set(TTFont(font).getBestCmap() or {})
+    with TTFont(font) as ttfont:
+        return set(ttfont.getBestCmap() or {})
 
 
 def missing_characters(labels: list[tuple[str, str]]) -> list[str]:
@@ -124,22 +113,11 @@ def diagram_source(html: str) -> str | None:
 def diagram_hash(source: str) -> str:
     rendered_from = hashlib.sha256()
     rendered_from.update(source.encode())
-    rendered_from.update(MERMAID_SHA256.encode())
-    rendered_from.update(RENDER_DIAGRAM.encode())
     rendered_from.update(f"{SCREEN['width']}x{SCREEN['height']}".encode())
     rendered_from.update(font_faces().encode())
-    for path in (DIAGRAM_CSS, BASE_CSS):
+    for path in (MANUAL_DIAGRAM, STATE_DIAGRAM, STATE_CARDS, DIAGRAM_CSS, BASE_CSS):
         rendered_from.update(path.read_bytes())
     return rendered_from.hexdigest()[:16]
-
-
-def verified_mermaid(script: bytes) -> str:
-    if hashlib.sha256(script).hexdigest() != MERMAID_SHA256:
-        raise SystemExit(
-            f"{MERMAID} does not match MERMAID_SHA256; after upgrading Mermaid, "
-            "set MERMAID_SHA256 to the new file's hash"
-        )
-    return script.decode()
 
 
 def stamp_diagram(svg: str, source: str) -> str:

@@ -10,6 +10,8 @@ on:
 
 concurrency: release-draft
 
+permissions: {}
+
 jobs:
   draft-release:
     runs-on: ubuntu-latest
@@ -21,6 +23,8 @@ jobs:
       REPO: ${{ github.repository }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
 
       - name: Require the commit to be on main
         env:
@@ -63,7 +67,7 @@ jobs:
 
           if [ -n "$tags" ]; then
             echo "::error::Target commit $SHA already has tag(s); refusing to create another release tag."
-            echo "$tags" | sed 's/^/- /'
+            while IFS= read -r tag; do echo "- $tag"; done <<< "$tags"
             exit 1
           fi
 

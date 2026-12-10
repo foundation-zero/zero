@@ -9,7 +9,7 @@ import { MAST_BASE_LOADS as loads } from "./mast-base-loads.consts";
     :viewBox="`0 0 ${loads.width} ${loads.height}`"
     :width="loads.width"
     :height="loads.height"
-    class="stroke-border-subtle absolute top-0 left-0"
+    class="absolute top-0 left-0 stroke-border-subtle"
     aria-hidden="true"
   >
     <line

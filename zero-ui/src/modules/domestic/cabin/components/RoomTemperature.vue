@@ -23,7 +23,7 @@ const { t } = useI18n();
       >-</span
     >
 
-    <div class="text-muted-foreground text-r5xs">
+    <div class="text-r5xs text-muted-foreground">
       <label class="mr-1.5 font-extralight">{{ t("labels.outside") }}</label>
       <span
         id="outsideTemperature"

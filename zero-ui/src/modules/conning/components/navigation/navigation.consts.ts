@@ -1,23 +1,47 @@
 import { getField } from "@/modules/thrapp/mimics/providers";
 import { SensorComponentType } from "@/modules/thrapp/types/thrs";
 import { demoNumber, withDemo } from "../../lib/demo.utils";
+import { atpxValue, withLive } from "../../lib/live.utils";
 
 /**
- * Wind, heading and speed come from NMEA, which the THRS bridge doesn't serve (ZERO-2782), so each
- * value reads from its own placeholder field until a navigation source exists. Demo angles are in
- * degrees, speeds in knots.
+ * Wind, heading and speed, live from the A+T processor. Angles are in degrees, speeds in knots. The
+ * bearing has no source yet, so it stays a placeholder outside the demo.
  */
 const navigationPlaceholder = () =>
   getField(SensorComponentType.Temperature, "thrusters", "placeholder");
 
 export const NAVIGATION_SOURCES = {
-  trueWindDirection: withDemo(navigationPlaceholder(), demoNumber(0, 360)),
-  trueWindAngle: withDemo(navigationPlaceholder(), demoNumber(0, 180)),
-  trueWindSpeed: withDemo(navigationPlaceholder(), demoNumber(5, 30)),
-  apparentWindAngle: withDemo(navigationPlaceholder(), demoNumber(-180, 180)),
-  apparentWindSpeed: withDemo(navigationPlaceholder(), demoNumber(5, 35)),
-  heading: withDemo(navigationPlaceholder(), demoNumber(0, 360)),
+  trueWindDirection: withLive(
+    withDemo(navigationPlaceholder(), demoNumber(0, 360)),
+    atpxValue("trueWindDirDegt"),
+  ),
+  trueWindAngle: withLive(
+    withDemo(navigationPlaceholder(), demoNumber(-180, 180)),
+    atpxValue("trueWindAngle"),
+  ),
+  trueWindSpeed: withLive(
+    withDemo(navigationPlaceholder(), demoNumber(5, 30)),
+    atpxValue("trueWindSpeedKts"),
+  ),
+  apparentWindAngle: withLive(
+    withDemo(navigationPlaceholder(), demoNumber(-180, 180)),
+    atpxValue("appWindAngle"),
+  ),
+  apparentWindSpeed: withLive(
+    withDemo(navigationPlaceholder(), demoNumber(5, 35)),
+    atpxValue("appWindSpeedKts"),
+  ),
+  heading: withLive(
+    withDemo(navigationPlaceholder(), demoNumber(0, 360)),
+    atpxValue("headingDegt"),
+  ),
   bearing: withDemo(navigationPlaceholder(), demoNumber(0, 360)),
-  speedOverGround: withDemo(navigationPlaceholder(), demoNumber(0, 15)),
-  speedThroughWater: withDemo(navigationPlaceholder(), demoNumber(0, 15)),
+  speedOverGround: withLive(
+    withDemo(navigationPlaceholder(), demoNumber(0, 15)),
+    atpxValue("gnssSogKts"),
+  ),
+  speedThroughWater: withLive(
+    withDemo(navigationPlaceholder(), demoNumber(0, 15)),
+    atpxValue("boatSpeedKts"),
+  ),
 };

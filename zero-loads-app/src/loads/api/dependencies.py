@@ -1,23 +1,21 @@
 import logging
 import sys
 from asyncio import Task, create_task
-from collections.abc import Sequence
+from collections.abc import AsyncGenerator, Sequence
 from contextlib import asynccontextmanager
 from datetime import timedelta
 from itertools import groupby
+from typing import Annotated
 
 import strawberry
 from aiomqtt import Client as MqttClient
 from fastapi import Depends, FastAPI, Request
 from strawberry.dataloader import DataLoader
-from typing_extensions import Annotated
 
 from loads.config import settings
 from loads.registry import (
     ALARMS,
-    VARIABLES,
-    at_sensors,
-    fiber_optic_sensors,
+    SENSOR_VARIABLES,
     sail_system_sensors,
 )
 
@@ -46,8 +44,8 @@ sessionmanager = SessionManager()
 
 
 @asynccontextmanager
-async def lifespan(app: FastAPI):
-    """Function that handles startup and shutdown events (https://fastapi.tiangolo.com/advanced/events/)"""
+async def lifespan(app: FastAPI) -> AsyncGenerator[None]:
+    """Function that handles startup and shutdown events (https://fastapi.tiangolo.com/advanced/events/)."""
     sessionmanager.initialize(settings.pg_url)
     async with MqttClient(
         settings.mqtt_host,
@@ -58,14 +56,14 @@ async def lifespan(app: FastAPI):
     ) as mqtt:
         messaging = Messaging(
             mqtt_client=mqtt,
-            modules=[sail_system_sensors, at_sensors, fiber_optic_sensors],
-            variable_definitions=VARIABLES,
+            modules=[sail_system_sensors],
+            variable_definitions=SENSOR_VARIABLES,
             alarm_definitions=ALARMS,
             max_message_age=timedelta(seconds=settings.mqtt_max_message_age_s),
         )
         run_task = create_task(await messaging.run())
 
-        def _finish(task: Task):
+        def _finish(task: Task[None]) -> None:
             if err := task.exception():
                 logger.critical("Messaging failed", exc_info=err)
                 sys.exit(1)
@@ -75,7 +73,7 @@ async def lifespan(app: FastAPI):
 
         yield
         run_task.cancel()
-        if sessionmanager._engine is not None:
+        if sessionmanager.initialized:
             await sessionmanager.close()
 
 
@@ -104,15 +102,15 @@ async def get_reference_values(
             for value in values:
                 by_id_case[(value.id, case)] = value
 
-    return [by_id_case.get((var_id, case), None) for var_id, case in keys]
+    return [by_id_case.get((var_id, case)) for var_id, case in keys]
 
 
 async def get_variables(
-    ids: Sequence[str], context: LoadsContext
+    ids: Sequence[str],
 ) -> list[VariableType | None]:
     variables = model_get_variables(ids)
     vars_by_id = {str(var.id): var for var in variables}
-    result: list[None | VariableType] = [vars_by_id.get(var_id) for var_id in ids]
+    result: list[VariableType | None] = [vars_by_id.get(var_id) for var_id in ids]
 
     return result
 
@@ -171,7 +169,7 @@ async def get_context(
             cache=False,
         ),
         variables_loader=DataLoader(
-            load_fn=lambda keys: get_variables(keys, context),
+            load_fn=get_variables,
             cache=False,
         ),
     )

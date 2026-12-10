@@ -12,7 +12,9 @@ class ModulePersistenceSnapshot(BaseModel):
     control_mode: ControlModes = "manual"
 
     @classmethod
-    def from_controller_state(cls, state: ControlState) -> ModulePersistenceSnapshot:
+    def from_controller_state(
+        cls, state: ControlState[Any, Any, Any]
+    ) -> ModulePersistenceSnapshot:
         return cls(
             parameters=state.parameters.model_dump(mode="json"),
             control_mode=state.automation_mode.mode,

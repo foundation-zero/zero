@@ -1,4 +1,5 @@
 import asyncio
+import contextlib
 import json
 import logging
 from secrets import token_hex
@@ -19,10 +20,15 @@ from zero_modbus_bridge.io import ModbusTopic
 from zero_modbus_bridge.reader import ModbusReader
 from zero_modbus_bridge.settings import ModbusSettings, MqttSettings
 
+# textual comes with zero-modbus-bridge's optional `tui` extra
+lazy from zero_modbus_bridge.tui import run_tui
+
 from zero_hull_temperature.addresses import (
     HULL_TEMPERATURE_TOPIC,
     PATH,
     TOPIC,
+    HullTemperature,
+    HullTemperaturesModel,
     create_publisher,
 )
 from zero_hull_temperature.bridge_relay import RelaySwitchingBridge
@@ -60,7 +66,7 @@ class ReadWithMqttCmd(ModbusSettings, MqttSettings):
 class ReadSkipMqttCmd(ModbusSettings):
     async def cli_cmd(self) -> None:
         modbus = self.modbus_client()
-        topics: list[ModbusTopic] = [HULL_TEMPERATURE_TOPIC]
+        topics: list[ModbusTopic[HullTemperaturesModel]] = [HULL_TEMPERATURE_TOPIC]
         reader = ModbusReader(modbus, topics)
         modbus.open()
         try:
@@ -88,18 +94,14 @@ class StubCmd(ModbusSettings, MqttSettings):
             if self.seconds == -1:
                 await task
             else:
-                await asyncio.sleep(self.seconds)
-                task.cancel()
+                with contextlib.suppress(TimeoutError):
+                    await asyncio.wait_for(task, self.seconds)
 
 
 class TuiCmd(ModbusSettings):
     temperature: float = 20
 
     def cli_cmd(self) -> None:
-        from zero_modbus_bridge.tui import (
-            run_tui,
-        )  # heavy TUI-only dep, import on demand
-
         run_tui(
             [([HULL_TEMPERATURE_TOPIC], self.modbus_port)],
             bind_host=self.modbus_host,
@@ -127,8 +129,6 @@ class RunCmd(ModbusSettings, MqttSettings):
 
 class SchemaCmd(BaseModel):
     async def cli_cmd(self) -> None:
-        from zero_hull_temperature.addresses import HullTemperature
-
         print(HullTemperature.model_json_schema())
 
 
@@ -169,7 +169,5 @@ class ZeroHullTemperature(BaseSettings, cli_kebab_case=True):
     print_asyncapi: CliSubCommand[AsyncApiCmd]
 
     def cli_cmd(self) -> None:
-        try:
+        with contextlib.suppress(KeyboardInterrupt):
             CliApp.run_subcommand(self)
-        except KeyboardInterrupt:
-            pass

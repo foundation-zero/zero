@@ -231,10 +231,11 @@
         "items": {
           "recoveryTemperature": "Recovery temperature",
           "maximumSupplyTemperature": "Maximum supply temperature",
-          "brightloopReturnTemperature": "Brightloop return temperature",
-          "ugridReturnTemperature": "µGrid return temperature",
+          "warmupTemperature": "Warmup temperature",
           "brightloopFlowSetpoint": "Brightloop flow",
-          "ugridFlowSetpoint": "µGrid flow"
+          "ugridFlowSetpoint": "µGrid flow",
+          "converterRunOn": "Converter run-on",
+          "idleMixPosition": "Idle mix position"
         },
         "temperatureSettings": {
           "title": "Temperature settings",
@@ -375,7 +376,13 @@
       },
       "documentation": {
         "title": "Documentation",
-        "empty": "No documentation for this module yet."
+        "empty": "No documentation for this module yet.",
+        "outline": "On this page",
+        "version": "Control version",
+        "issued": "Issued",
+        "viewPrinted": "View printed manual",
+        "print": "Print or save as PDF",
+        "back": "Back to documentation"
       }
     },
     "dialogs": {
@@ -495,6 +502,7 @@
         "pidError": "Error = target − actual",
         "heatExchange": "Heat exchange = ΔT × flow × heat capacity",
         "heatGeneration": "Heat generation = ΔT × flow × heat capacity",
+        "pcmFreshwaterHeat": "The heat the PCM gives to the fresh water, as the PCM calculates it from its fresh water flow 25001139 and the temperatures 25001038-5 (to the PCM) and 25001038-3 (from the PCM). The hot water loop itself has no flow sensor.",
         "thrustersSeawaterExchanger": "Temperature values depend on the position of the 3-way switch valves 1091-01 and 1091-02. When in position A the weighted average of 1038-01 and 1038-02 is used. When in position B, the value of 1038-30 is used.",
         "minimumTankTemperature": "A full tank below this temperature needs a boost."
       },

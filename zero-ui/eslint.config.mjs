@@ -1,9 +1,11 @@
 import pluginJs from "@eslint/js";
-import vueConfigPrettier from "@vue/eslint-config-prettier";
 import vueConfigTypescript from "@vue/eslint-config-typescript";
-import prettier from "eslint-plugin-prettier/recommended";
+import prettier from "eslint-config-prettier/flat";
+import oxlint from "eslint-plugin-oxlint";
+import unusedImports from "eslint-plugin-unused-imports";
 import pluginVue from "eslint-plugin-vue";
 import globals from "globals";
+import path from "node:path";
 import tseslint from "typescript-eslint";
 
 /** @type {import('eslint').Linter.Config[]} */
@@ -16,31 +18,10 @@ export default [
   pluginJs.configs.recommended,
   {
     rules: {
-      "no-unused-vars": [
-        "warn",
-        {
-          argsIgnorePattern: "^_",
-          varsIgnorePattern: "^_",
-          caughtErrorsIgnorePattern: "^_",
-        },
-      ],
       "no-undef": "off",
     },
   },
   ...tseslint.configs.recommended,
-  {
-    rules: {
-      "@typescript-eslint/no-unused-vars": [
-        "warn",
-        {
-          argsIgnorePattern: "^_",
-          varsIgnorePattern: "^_",
-          caughtErrorsIgnorePattern: "^_",
-        },
-      ],
-      "@typescript-eslint/no-explicit-any": "warn",
-    },
-  },
   ...pluginVue.configs["flat/recommended"],
   {
     files: ["**/*.{js,mjs,cjs,ts,vue}"],
@@ -51,22 +32,9 @@ export default [
   {
     rules: {
       ...vueConfigTypescript.rules,
-      ...vueConfigPrettier.rules,
       "vue/multi-word-component-names": "off",
       "vue/require-default-prop": "off",
       "@typescript-eslint/no-require-imports": "off",
-      // Folders resolve to their index file, so import the folder itself.
-      "no-restricted-imports": [
-        "error",
-        {
-          patterns: [
-            {
-              regex: "/index\\.(ts|js)$",
-              message: "Import the folder instead of its index file.",
-            },
-          ],
-        },
-      ],
     },
   },
   {
@@ -90,8 +58,33 @@ export default [
     },
   },
   {
+    // The GraphQL codegen output starts with an eslint-disable it doesn't need.
+    files: ["src/modules/domestic/gql/**"],
+    linterOptions: { reportUnusedDisableDirectives: "off" },
+  },
+  {
     ignores: ["node_modules", ".nuxt", ".output", "dist", ".vite", "docs/dist", "docs/.vitepress"],
   },
-  // prettier
+  // oxfmt formats the code; this turns off the rules that would fight it.
   prettier,
+  // oxlint runs the rules in .oxlintrc.json; this turns them off in ESLint.
+  ...(await oxlint.buildFromConfigFile(path.join(import.meta.dirname, ".oxlintrc.json"))),
+  {
+    // oxlint cannot see what a .vue template uses, so ESLint checks unused imports and variables in
+    // .vue files, and removes the unused imports on --fix.
+    files: ["**/*.vue"],
+    plugins: { "unused-imports": unusedImports },
+    rules: {
+      "@typescript-eslint/no-unused-vars": "off",
+      "unused-imports/no-unused-imports": "warn",
+      "unused-imports/no-unused-vars": [
+        "warn",
+        {
+          argsIgnorePattern: "^_",
+          varsIgnorePattern: "^_",
+          caughtErrorsIgnorePattern: "^_",
+        },
+      ],
+    },
+  },
 ];

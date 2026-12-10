@@ -1,5 +1,5 @@
 import logging
-from contextlib import nullcontext
+from contextlib import AbstractContextManager, nullcontext
 from pathlib import Path
 
 import polars as pl
@@ -78,7 +78,7 @@ def test_channel_address_is_the_processor_topic():
         ),
     ],
 )
-def test_check_fields(fields: list[str], expectation):
+def test_check_fields(fields: list[str], expectation: AbstractContextManager[object]):
     with expectation:
         check_fields(a_t_fields((5376, "heading_degt")), fields)
 
@@ -90,6 +90,8 @@ def test_check_fields_warns_on_a_shared_name(caplog: pytest.LogCaptureFixture):
         )
 
     assert caplog.messages == [
-        "Field ids 1280, 5376 share the name heading_degt; "
-        "its channel carries whichever of them atprocessor_0 sends"
+        (
+            "Field ids 1280, 5376 share the name heading_degt; "
+            "its channel carries whichever of them atprocessor_0 sends"
+        )
     ]

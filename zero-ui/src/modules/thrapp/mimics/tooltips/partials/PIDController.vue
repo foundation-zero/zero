@@ -8,6 +8,7 @@
       : ParametersType.Flow | ParametersType.FlowControl
   "
 >
+import { SimpleInfoTooltip } from "@/modules/common/components/info-tooltip";
 import {
   ControllerStateComponentType,
   ParametersType,
@@ -19,7 +20,6 @@ import * as Partials from ".";
 import { useTranslations } from "..";
 import { ControllerStateValue, ModuleField, ParameterValue } from "../../providers";
 import { FieldRenderer } from "../../renderers";
-import { SimpleInfoTooltip } from "@/modules/common/components/info-tooltip";
 const { items, sources } = useTranslations();
 
 const props = defineProps<{

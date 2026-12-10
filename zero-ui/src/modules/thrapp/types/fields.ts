@@ -14,12 +14,18 @@ import type { DcConverterGroup, PvtGroup } from "../state";
 
 export type ComponentFields<
   Type extends
-    ControlComponentType | SensorComponentType | ParametersType | ControllerStateComponentType,
+    | ControlComponentType
+    | SensorComponentType
+    | ParametersType
+    | ControllerStateComponentType,
 > = Record<MimicComponentType, Record<string, Type>>;
 
 export type ComponentTypeFields<
   Type extends
-    ControlComponentType | SensorComponentType | ParametersType | ControllerStateComponentType,
+    | ControlComponentType
+    | SensorComponentType
+    | ParametersType
+    | ControllerStateComponentType,
   Fields extends ComponentFields<Type>,
 > = Fields;
 
@@ -42,7 +48,11 @@ export type ParameterFields<Fields extends ComponentFields<ParametersType>> = Co
 export type SourceFields<
   Fields extends {
     [Type in MimicComponentType]:
-      SensorComponentType | ControlComponentType | ParametersType | undefined | null;
+      | SensorComponentType
+      | ControlComponentType
+      | ParametersType
+      | undefined
+      | null;
   },
 > = Fields;
 
@@ -95,9 +105,13 @@ export type SensorFieldDefinitions = SensorFields<{
   [MimicComponentType.ConnectingCircuit]: EmptyObject;
   [MimicComponentType.FreshwaterCircuit]: {
     flowIn:
-      SensorComponentType.Flow | SensorComponentType.FlowOnly | SensorComponentType.CalculatedFlow;
+      | SensorComponentType.Flow
+      | SensorComponentType.FlowOnly
+      | SensorComponentType.CalculatedFlow;
     flowOut:
-      SensorComponentType.Flow | SensorComponentType.FlowOnly | SensorComponentType.CalculatedFlow;
+      | SensorComponentType.Flow
+      | SensorComponentType.FlowOnly
+      | SensorComponentType.CalculatedFlow;
     tIn: SensorComponentType.Temperature | SensorComponentType.CalculatedTemperature;
     tOut: SensorComponentType.Temperature;
   };
@@ -278,7 +292,8 @@ export type ParameterFieldDefinitions = ParameterFields<{
 
 export type PIDController<
   Type extends SensorComponentType.Temperature | SensorComponentType.Flow =
-    SensorComponentType.Temperature | SensorComponentType.Flow,
+    | SensorComponentType.Temperature
+    | SensorComponentType.Flow,
   Parameter extends ParametersType = Type extends SensorComponentType.Temperature
     ? ParametersType.Temperature
     : ParametersType.Flow | ParametersType.FlowControl,
@@ -327,6 +342,13 @@ export type CustomFieldDefinitions = CustomFields<{
     modeModule?: keyof ControlStatus["modules"];
     /** Only show the modes of these targets of `modeModule`, e.g. one PVT group. */
     modeTargets?: (PvtGroup | DcConverterGroup)[];
+    /** Its source's supply and return are named from the other module's side, so it comes in
+     * at the return and goes out at the supply. */
+    inverted?: boolean;
+    /** Its source's flow is not the circuit's own, e.g. the PCM's flow for the fresh water loop. */
+    unmeasuredFlow?: boolean;
+    /** Key of the description that explains its heat. */
+    heatDescription?: string;
   };
   [MimicComponentType.FreshwaterCircuit]: {
     width?: number | string;
@@ -417,7 +439,8 @@ export type SourceFieldDefinitions = SourceFields<{
   [MimicComponentType.BoilerTank]: undefined;
   [MimicComponentType.ExchangeCircuit]: SensorComponentType.HeatTransferDevice;
   [MimicComponentType.DcConverter]:
-    SensorComponentType.BrightloopGroup | SensorComponentType.UgridGroup;
+    | SensorComponentType.BrightloopGroup
+    | SensorComponentType.UgridGroup;
   [MimicComponentType.PropulsionDrive]: SensorComponentType.PropulsionDrive;
   [MimicComponentType.PropulsionCooler]: SensorComponentType.HeatTransferDevice;
   [MimicComponentType.ShorePowerConverter]: SensorComponentType.ShorePowerGroup;
@@ -454,7 +477,6 @@ export type ExtractComponentFields<Type extends MimicComponentType> = ExtractSen
   ExtractSourceFields<Type> &
   ExtractControllerStateFields<Type>;
 
-// eslint-disable-next-line @typescript-eslint/no-unused-vars
 const EMPTY_OBJECT = {};
 type EmptyObject = typeof EMPTY_OBJECT;
 

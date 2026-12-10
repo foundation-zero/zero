@@ -1,9 +1,9 @@
 <script setup lang="ts">
 import { ResponsivePopup } from "@/modules/common/components/responsive-dialog";
+import ResponsivePopupTitle from "@/modules/common/components/responsive-dialog/ResponsivePopupTitle.vue";
 import { computed } from "vue";
 import { useRouter } from "vue-router";
 import { createTooltipContext, provideTooltipContext } from ".";
-import ResponsivePopupTitle from "@/modules/common/components/responsive-dialog/ResponsivePopupTitle.vue";
 
 const tooltipContext = createTooltipContext();
 provideTooltipContext(tooltipContext);

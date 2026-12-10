@@ -1,7 +1,7 @@
 <script setup lang="ts">
-import { tScoped } from "@common/lib/utils";
 import { SensorValue } from "@/modules/thrapp/mimics/providers";
 import { FieldRenderer } from "@/modules/thrapp/mimics/renderers";
+import { tScoped } from "@common/lib/utils";
 import {
   ConningCardSection,
   ConningCardSectionHeader,
@@ -18,6 +18,7 @@ import {
 import { PropertyLabel, PropertyLine, PropertyList, PropertyValue } from "../property-list";
 import BatteryChargingBadge from "./BatteryChargingBadge.vue";
 import { BATTERY_CAPACITY, BATTERY_RESERVE, BATTERY_SOURCES } from "./energy.consts";
+import { toChargingState } from "./energy.utils";
 
 const t = tScoped("conning.energy");
 </script>
@@ -33,11 +34,17 @@ const t = tScoped("conning.energy");
 
     <LevelBarRow>
       <LevelBarStack>
-        <SensorValue :source="BATTERY_SOURCES.stateOfCharge">
-          <LevelBar
-            :aria-label="t('stateOfCharge')"
-            :reserve="BATTERY_RESERVE"
-          />
+        <SensorValue
+          v-slot="{ value: chargingState }"
+          :source="BATTERY_SOURCES.chargingState"
+        >
+          <SensorValue :source="BATTERY_SOURCES.stateOfCharge">
+            <LevelBar
+              :aria-label="t('stateOfCharge')"
+              :reserve="BATTERY_RESERVE"
+              :flow="toChargingState(chargingState)"
+            />
+          </SensorValue>
         </SensorValue>
         <LevelBarLabels>
           <LevelBarLabel :at="0"><FieldRenderer.Percentage :value="0" /></LevelBarLabel>

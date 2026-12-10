@@ -23,12 +23,14 @@ bridge between the control code and the person standing in front of the hardware
 Deliverable, per module, written to `/tmp/thrs-manuals/` — manuals are not
 committed to this service:
 
-- `<module>.html` — the manual as an HTML fragment, with the Mermaid source of
-  its state diagram embedded. This is what the front-end shows in its
-  Documentation tab. The prose above *Tuning* stays within **425 words**; the
-  parameter and alarm sections run as long as they need (see *Length* below).
-- `<module>.svg` — the diagram rendered from that source in step 5. The
-  front-end shows it in place of the Mermaid block; it never runs Mermaid itself.
+- `<module>.html` — the manual as an HTML fragment, with the source of its
+  state diagram, in Mermaid's `stateDiagram-v2` syntax, embedded. This is what
+  the front-end shows in its Documentation tab. The prose above *Tuning* stays
+  within **425 words**; the parameter and alarm sections run as long as they
+  need (see *Length* below).
+- `<module>.svg` — the diagram drawn from that source as state cards in step 5.
+  The front-end shows it in place of the diagram block, with the cards and
+  lines where the drawing put them; it does not lay the diagram out itself.
   A module without a state machine has no diagram, so no SVG.
 
 Once it passes the checks, ask whether to publish it to the front-end (step 7).
@@ -43,7 +45,7 @@ usually starts from a failing `tests/manuals/test_published_manuals.py`, which
 means the manual's control version is stale; if the code changed but nothing
 the manual says did, `just manual_stamp <module>` re-stamps the published manual
 instead. The same test fails when a published `<module>.svg` is out of date, for
-example after a change to its Mermaid source or to `assets/diagram.css`;
+example after a change to its diagram source or to `assets/diagram.css`;
 render and publish it again.
 
 ## 1. Extract the facts
@@ -133,11 +135,15 @@ that fires it. Keep both. Translate `_set_valves_to_boosting_heatpump` into
 "open the heatpump source valve", not into nothing. A box with only a name in it
 has lost the engineering content and is not worth the space it takes.
 
-**The shipped figure** you write by hand as a Mermaid `stateDiagram-v2`, embedded
-in the manual. Mermaid rather than a drawing because the next person edits text
-instead of redrawing a picture; step 5 renders it to an SVG that uses the
-front-end's own colour variables, which colours each state by its mode and
-follows dark mode. `references/template.md` has the house style.
+**The shipped figure** you write by hand in Mermaid's `stateDiagram-v2` syntax,
+embedded in the manual. Text rather than a drawing, because the next person
+edits text instead of redrawing a picture. Step 5 draws it as the design has it,
+not with Mermaid: each state a card with its mode badge and entry and exit
+actions, in a row, with transitions to the right above the row and to the left
+below it. The SVG uses the front-end's own colour variables, so the front-end
+colours each card by its mode and it follows dark mode. The drawing reads only
+the subset of the syntax in `references/template.md`, where the house style is;
+step 5 fails on anything else.
 
 Before shipping, compare the two pictures state by state and edge by edge. Same
 states, same transitions, same direction. If your figure is missing an edge, the
@@ -156,12 +162,15 @@ Three things that come up nearly every time:
   wait for behaviour that will never come.
 - **Two states that swap back and forth.** Keep them as two separate arrows with
   their own conditions — the conditions are different in each direction, and a
-  merged label reads as nothing at all. If the labels collide, fix the layout
-  (`direction`, shorter lines), not the content.
-- **Check the rendered figure, don't trust the source.** Mermaid lays out the
-  graph itself, and long edge labels can make it far wider than tall. Look at
-  the diagram preview from step 5; switch `direction` or break label lines with
-  `<br/>` if it is wider than about 4:1.
+  merged label reads as nothing at all. The drawing routes them apart, one above
+  the row and one below; if labels still crowd, shorten their lines, not the
+  content.
+- **Check the drawn figure, don't trust the source.** States are drawn left to
+  right in the order you declare them, the start state first, so declare them in
+  the order the module moves through them. Long label lines widen the gaps
+  between cards; the Documentation tab scrolls a wide figure and the PDF shrinks
+  it to the page. Look at the diagram preview from step 5; if it is much wider
+  than the page, break label lines with `<br/>` and shorten bullets.
 
 ## 4. Write it
 
@@ -345,26 +354,32 @@ just manual <module>
 ```
 
 It stamps `/tmp/thrs-manuals/<module>.html` with the control version it
-describes, then renders the Mermaid block, if there is one, to `<module>.svg`
-in headless Chromium, installing Chromium first if needed. Mermaid comes from
-jsDelivr and the render fails unless the file matches `MERMAID_SHA256` in
-`scripts/manual_diagram.py`; after upgrading Mermaid, set it to the new file's hash. The version is a hash of the
-step-1 output and of the module's source files, sub-controls included; the SVG
-carries a hash of everything it was rendered from: the Mermaid source, the
-Mermaid file and its settings, the viewport, the stylesheets in `assets/` and
-the front-end's fonts. A unit test fails
-when either no longer matches.
+describes, then draws the diagram block, if there is one, as state cards to
+`<module>.svg` in headless Chromium, installing Chromium first if needed.
+`scripts/state_diagram.py` reads the diagram and routes its transitions;
+`assets/state-cards.js` lays the cards out and draws the transitions between
+them. Every card, label and line keeps the size and place measured there, so a
+reader's browser does not lay the diagram out again, only sets its text. The version is a hash of the step-1 output and of the module's source
+files, sub-controls included; the SVG carries a hash of everything it was drawn
+from: the diagram source, those two files, the viewport, the stylesheets in
+`assets/` and the front-end's fonts. A unit test fails when either no longer
+matches.
 
-The render uses the house diagram styling in `assets/diagram.css` and the
-front-end's fonts, so the SVG is what the reader sees. It embeds those fonts,
-cut down to the characters of the Mermaid source, so the SVG also draws the same
-when opened as a file. Every colour in it must
-come from the front-end's colour variables, so it follows dark mode; the render
-fails on any colour Mermaid paints itself, which a new diagram feature such as a
-note or a composite state can bring in. Restyle it in `assets/diagram.css`. It also writes
-`<module>-diagram.png` and counts the words of prose above *Tuning* against the
-limit. Look at the PNG — it is the quickest way to see the diagram as the reader
-will. Render again after every change to the Mermaid block.
+The drawing fails when the diagram uses syntax the cards do not cover — a
+composite state, a note, an arrow into `[*]`, an arrow from a state to itself,
+two arrows between the same states in the same direction, or more than one
+start marker. The error names the line or construct: rewrite it within the
+syntax in `references/template.md`.
+
+The drawing uses the house styling in `assets/diagram.css` and the front-end's
+fonts, so the SVG is what the reader sees. It embeds those fonts, cut down to the
+characters of the diagram source, so the SVG also draws the same when opened as
+a file. Every colour in it must come from the front-end's colour variables, so it
+follows dark mode; the drawing fails on any other colour. Restyle it in
+`assets/diagram.css`. It also writes `<module>-diagram.png` and counts the words
+of prose above *Tuning* against the limit. Look at the PNG — it is the quickest
+way to see the diagram as the reader will. Draw it again after every change to
+the diagram block.
 
 ## 6. Check it before handing it over
 
@@ -401,7 +416,7 @@ board, so publishing is the user's call, not a default — a draft they still wa
 to review, or a manual for a branch that has not shipped, must not land there.
 
 On yes, check the SVG is current, copy the fragment and its SVG, if any, in, format the
-fragment with zero-ui's Prettier, which CI checks and which leaves the Mermaid block's content as it is,
+fragment with zero-ui's oxfmt, which CI checks and which leaves the diagram block's content as it is,
 and print the PDF:
 
 ```bash
@@ -410,6 +425,15 @@ just manual_publish <module>
 
 It writes `/tmp/thrs-manuals/<module>.pdf` from the manual and its SVG, printed
 plainly in black and white by `assets/print.css`; hand it over for the crew.
+
+Before printing, it runs zero-ui's published-manual test, which CI runs too:
+**every parameter links to the Controls page.** Each name in the tuning tables
+links to that parameter on its module's Controls page, which selects it. A name
+the page has no row for would link to nothing, and the test names it. Usually it
+is misspelled — fix it against the step-1 output, then render and publish again.
+If it is spelled right, the control has a parameter the Controls page does not
+show yet; tell the user rather than renaming it, since the page needs a new row.
+Do not hand over a manual that fails it.
 
 The tab picks up every file in that directory; nothing needs registering. The
 file name is the module tab it appears under (`dhw`, `pvt`, `pcm`, `thrusters`,

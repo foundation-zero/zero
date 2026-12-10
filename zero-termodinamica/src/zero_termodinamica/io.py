@@ -1,7 +1,7 @@
 import json
 import os
 from pathlib import Path
-from typing import Annotated
+from typing import Annotated, Any
 
 from pydantic import BaseModel, Field
 from zero_modbus_bridge.io import AnnotationModbusTopic, ModbusField, ModbusTopic
@@ -140,8 +140,10 @@ class SlaveUnit(BaseModel):
 
 
 class HeatPump(SlaveUnit):
-    """The HPB. The external water pump may only stop once ``compressor_speed``
-    reads zero."""
+    """The HPB.
+
+    The external water pump may only stop once ``compressor_speed`` reads zero.
+    """
 
     water_pump_speed: Annotated[
         float | None,
@@ -161,8 +163,11 @@ class HeatPump(SlaveUnit):
 
 
 class ColdRoom(SlaveUnit):
-    """The fridge or freezer. Temperatures are signed (two's complement): the
-    fridge runs at 1..20 °C, the freezer at -5..-20 °C."""
+    """The fridge or freezer.
+
+    Temperatures are signed (two's complement): the fridge runs at 1..20 °C,
+    the freezer at -5..-20 °C.
+    """
 
     setpoint_temperature: Annotated[
         float | None,
@@ -185,7 +190,7 @@ MODEL_REGISTRY: dict[str, type[BaseModel]] = {
 }
 
 
-def _parse_topic(t: dict, unit_id: int) -> ModbusTopic:
+def _parse_topic(t: dict[str, Any], unit_id: int) -> ModbusTopic[BaseModel]:
     """Build a ModbusTopic from a JSON bridge entry, validating model key."""
     model_key = t.get("model", "")
     if model_key not in MODEL_REGISTRY:
@@ -211,12 +216,12 @@ def _parse_topic(t: dict, unit_id: int) -> ModbusTopic:
     )
 
 
-def read_modbus_topics() -> list[ModbusTopic]:
+def read_modbus_topics() -> list[ModbusTopic[Any]]:
     json_path = os.environ.get(
         "MODBUS_BRIDGES_PATH",
         str(Path(__file__).parent / "../../modbus_bridges.json"),
     )
-    with open(json_path, "r", encoding="utf-8") as f:
+    with Path(json_path).open(encoding="utf-8") as f:
         raw = json.load(f)
 
     return [_parse_topic(t, unit["unit_id"]) for unit in raw for t in unit["topics"]]

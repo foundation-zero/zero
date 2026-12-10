@@ -1,5 +1,4 @@
-"""
-Mock data generator for ATPX (A+T) MQTT traffic.
+"""Mock data generator for ATPX (A+T) MQTT traffic.
 
 Unlike Marpower/SailSystem, ATPX has no "one topic, many fields" JSON model:
 vector's `atpx_1_parse.vrl` consumes one MQTT message per (field, source) on
@@ -12,7 +11,7 @@ field for each reporting source every cycle — no grouping or merge windows.
 import logging
 import random
 
-from aiomqtt import Client
+from zero_aiomqtt import Client
 
 from zero_data.config import MQTTConfig
 from zero_data.data_gen.generator import BaseGenerator
@@ -28,22 +27,22 @@ _SOURCES = [
 class AtpxGenerator(BaseGenerator):
     def __init__(
         self,
-        interval: int | float,
+        interval: float,
         mqtt_config: MQTTConfig,
         field_ids: list[int],
         topic_prefix: str = "atpx",
-    ):
+    ) -> None:
         super().__init__(interval, mqtt_config)
         self._field_ids = field_ids
         self._topic_prefix = topic_prefix
 
-    def serialize_message(self, message) -> str:
+    def serialize_message(self, message: float) -> str:
         return str(message)
 
     def _generate_value(self) -> float:
         return round(random.uniform(0.0, 100.0), 2)
 
-    async def send_messages(self, client: Client):
+    async def send_messages(self, client: Client) -> None:
         """Publish one value per field, for every source."""
         logger.info(f"Sending ATPX values for {len(self._field_ids)} fields")
         for field_id in self._field_ids:

@@ -27,14 +27,14 @@ const route = useRoute();
 
 <template>
   <TooltipProvider>
-    <header :class="cn('bg-background relative z-20 shrink-0', props.class)">
+    <header :class="cn('relative z-20 shrink-0 bg-background', props.class)">
       <div class="max-desktop:hidden">
         <ZeroBanner />
 
         <component
           :is="$slots.nav ? 'nav' : 'div'"
           :aria-label="$slots.nav ? (navLabel ?? t('labels.mainNavigation')) : undefined"
-          class="border-border-subtle font-ui flex h-[73px] items-center gap-6 border-b px-6"
+          class="flex h-[73px] items-center gap-6 border-b border-border-subtle px-6 font-ui"
         >
           <span class="mr-4 flex">
             <slot name="logo" />
@@ -48,7 +48,7 @@ const route = useRoute();
       </div>
 
       <ZeroBanner
-        class="desktop:hidden gap-2"
+        class="gap-2 desktop:hidden"
         :class="$slots['compact-menu'] ? 'px-2 md:px-4' : 'px-4'"
       >
         <slot name="compact-menu" />

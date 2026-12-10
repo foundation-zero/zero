@@ -1,0 +1,6 @@
+# Placeholders for the required values that edge-flux supplies, so CI can lint and render this chart.
+mysql:
+  hosts: [mysql.example.invalid]
+  existingSecret: ci-mysql
+ntfy:
+  topic: ci

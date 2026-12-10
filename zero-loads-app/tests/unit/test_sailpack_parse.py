@@ -1,7 +1,9 @@
+from pathlib import Path
+
 from sailpack.parse import parse_sailpack
 
 
-def test_parse_sailpack_skips_tables_without_rows(tmp_path):
+def test_parse_sailpack_skips_tables_without_rows(tmp_path: Path):
     file_path = tmp_path / "load_case.htm"
     file_path.write_text(
         """

@@ -1,4 +1,4 @@
-from typing import Annotated
+from typing import Annotated, Self
 
 from pydantic import Field, model_validator
 
@@ -123,7 +123,7 @@ class DhwParameters(ThrsValues):
     drives_flow_tuning: Tuning = (-0.01, -0.001, 0.0)
 
     @model_validator(mode="after")
-    def check_tank_setpoints(self):
+    def check_tank_setpoints(self) -> Self:
         if self.minimum_tank_temperature > self.maximum_tank_temperature:
             raise ValueError(
                 "Maximum tank temperature must be greater than minimum tank temperature"

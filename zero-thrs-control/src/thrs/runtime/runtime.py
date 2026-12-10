@@ -11,12 +11,12 @@ class Runtime:
         loop: Loop,
         runner: Runner,
         connector: MqttConnector,
-    ):
+    ) -> None:
         self._loop = loop
         self._runner = runner
         self._connector = connector
 
-    async def start(self):
+    async def start(self) -> None:
         """Run the MQTT connector and the loop that ticks the runner."""
         async with TaskGroup() as tg:
             tg.create_task(await self._connector.run())

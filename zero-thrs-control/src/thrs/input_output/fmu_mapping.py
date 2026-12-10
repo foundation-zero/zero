@@ -1,8 +1,11 @@
 import operator
+from collections.abc import Callable, Iterable, Iterator
 from datetime import datetime
 from itertools import groupby as _groupby
-from typing import Any, cast, overload
+from types import NoneType, UnionType
+from typing import Any, cast, get_args, overload
 
+from more_itertools import one
 from pydantic.fields import ComputedFieldInfo, FieldInfo
 
 from thrs.input_output.base import (
@@ -12,7 +15,9 @@ from thrs.input_output.base import (
 from thrs.input_output.definitions.units import unit_for_annotation, unit_meta
 
 
-def groupby(iterable, key):
+def groupby[T](
+    iterable: Iterable[T], key: Callable[[T], str]
+) -> Iterator[tuple[str, Iterator[T]]]:
 
     data = sorted(iterable, key=key)
     return _groupby(data, key)
@@ -31,6 +36,9 @@ def _field_type(field: FieldInfo | ComputedFieldInfo) -> type[ThrsValues]:
     annotation = (
         field.return_type if isinstance(field, ComputedFieldInfo) else field.annotation
     )
+    # An optional component, such as a device that may not be read yet
+    if isinstance(annotation, UnionType):
+        annotation = one(arg for arg in get_args(annotation) if arg is not NoneType)
     return cast(type[ThrsValues], annotation)
 
 
@@ -51,7 +59,6 @@ def build_fmu_key_mapping(
     cls: type[ThrsValues], fmu_only: bool = True
 ) -> dict[tuple[str, str], str]:
     """Return a dict mapping a (component_name, field_name) tuple to a Modelica name str for a ThrsValues model."""
-
     components: dict[str, FieldInfo | ComputedFieldInfo] = {
         **cls.model_fields,
         **cls.model_computed_fields,
@@ -84,7 +91,7 @@ def extract_non_fmu_values(
     def _lookup_values(
         simulation_input: ThrsValues,
         sensor_component_field: FieldInfo | ComputedFieldInfo,
-    ):
+    ) -> dict[str, Any]:
         component_type = _field_type(sensor_component_field)
         component_excluded = not included_in_fmu(sensor_component_field)
         return {
@@ -154,7 +161,7 @@ def build_outputs_from_fmu(
 
     # first part is the component name, second part is the field name, third (if any) is the unit
     # ignore third, build dict of dict of first part and second part
-    def _split_component_field(key: str):
+    def _split_component_field(key: str) -> tuple[str, str]:
         component, field, *_ = key.split("__")
         return component, field
 

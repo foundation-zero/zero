@@ -80,7 +80,7 @@ const commit = async () => {
 
       <label
         data-testid="temperatureSetpointLabel"
-        class="text-muted-foreground text-r5xs font-extralight"
+        class="text-r5xs font-extralight text-muted-foreground"
         :class="{ invisible: isOff }"
         >{{ t("labels.setTo") }}</label
       >
