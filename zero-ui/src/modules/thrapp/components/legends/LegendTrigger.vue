@@ -13,7 +13,7 @@ const { t } = useI18n();
 <template>
   <ResponsivePopup
     v-model:open="isOpen"
-    class="bg-muted max-h-[90vh]! w-screen! max-w-360! px-0 pb-0 sm:w-[95vw]!"
+    class="max-h-[90vh]! w-screen! max-w-360! bg-muted px-0 pb-0 sm:w-[95vw]!"
     :title="t('thrapp.labels.legend')"
   >
     <template #title>

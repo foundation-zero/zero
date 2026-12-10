@@ -4,6 +4,7 @@ import { alarmRoutes } from "./modules/alarms/router";
 import { grafanaRoute, sailSystemRoute, sharedRoutes } from "./modules/common/router";
 import { conningRoutes } from "./modules/conning/router";
 import { domesticRoutes } from "./modules/domestic/router";
+import { fiberOpticsRoutes } from "./modules/fiber-optics/router";
 import { loadsRoutes } from "./modules/loads/router";
 import { powerRoutes } from "./modules/power-tags/router";
 import { thrappRoutes } from "./modules/thrapp/router";
@@ -19,6 +20,7 @@ const appRoutes: Record<ZeroApps, RouteRecordRaw> = {
   [ZeroApps.powerTags]: powerRoutes,
   [ZeroApps.alarms]: alarmRoutes,
   [ZeroApps.conning]: conningRoutes,
+  [ZeroApps.fiberOptics]: fiberOpticsRoutes,
 };
 
 const includedRoutes = INCLUDED_APPS.map((app) => appRoutes[app]);

@@ -1,7 +1,6 @@
+from collections.abc import Callable
 from dataclasses import dataclass
-from typing import Annotated, Callable, Literal, TypeAlias
-
-from pydantic import Field
+from typing import Annotated, Literal, TypeAlias
 
 from loads.util import hyphenize
 
@@ -30,7 +29,7 @@ class VariableMeta:
     def is_alarm(self) -> bool:
         return self.type == "alarm"
 
-    def override(self, other: "VariableMeta") -> "VariableMeta":
+    def override(self, other: VariableMeta) -> VariableMeta:
         return VariableMeta(
             unit=other.unit or self.unit,
             name=other.name or self.name,
@@ -61,8 +60,8 @@ class VariableMeta:
 
 @dataclass
 class ScalingMeta:
-    conversion: Callable
-    inverse_conversion: Callable
+    conversion: Callable[[int], float]
+    inverse_conversion: Callable[[float], int]
 
 
 def per_mille_to_ratio(value: int) -> float:
@@ -105,13 +104,3 @@ MinPosition: TypeAlias = Annotated[
 ]
 Alarm: TypeAlias = Annotated[bool, VariableMeta(type="alarm")]
 Lock: TypeAlias = Annotated[bool, VariableMeta(unit="bool", type="actual")]
-Speed: TypeAlias = Annotated[
-    float,
-    Field(ge=0),
-    VariableMeta(unit="knots"),
-]
-Angle: TypeAlias = Annotated[
-    float,
-    Field(ge=-180, le=180),
-    VariableMeta(unit="degrees"),
-]

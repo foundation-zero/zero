@@ -17,5 +17,7 @@ a change to the package rebuilds and retests the service.
 Each package has its own `pyproject.toml`, `uv.lock`, `justfile` and CI
 workflow in `.github/workflows`; there is no uv workspace.
 
+- [zero-aiomqtt](zero-aiomqtt): reconnect loop for aiomqtt 2.x apps, until
+  aiomqtt 3 reconnects by itself.
 - [zero-modbus-bridge](zero-modbus-bridge): Modbus-TCP to MQTT bridge with
   AsyncAPI generation.

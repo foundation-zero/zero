@@ -20,7 +20,7 @@ class Forwarder:
         attempts: int,
         retry_delay: timedelta,
         alarms: AlarmList | None = None,
-    ):
+    ) -> None:
         self._source = source
         self._notifier = notifier
         self._min_rank = min_priority.rank
@@ -43,12 +43,13 @@ class Forwarder:
         for attempt in range(1, self._attempts + 1):
             try:
                 await self._notifier.notify(alert)
-                logger.info(f"Forwarded alert {alert.id}: {alert.description}")
-                return
             except Exception:
                 logger.exception(
                     f"Forwarding alert {alert.id} failed (attempt {attempt}/{self._attempts})"
                 )
                 if attempt < self._attempts:
                     await asyncio.sleep(self._retry_delay.total_seconds())
+            else:
+                logger.info(f"Forwarded alert {alert.id}: {alert.description}")
+                return
         logger.error(f"Giving up on alert {alert.id}: {alert.description}")

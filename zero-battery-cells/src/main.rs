@@ -158,7 +158,7 @@ async fn await_tasks(tasks: &mut JoinSet<()>) -> Result<()> {
 
         result = tasks.join_next() => match result {
             Some(Ok(())) => Err(anyhow::anyhow!("a pipeline task stopped")),
-            Some(Err(e)) => Err(anyhow::anyhow!("a pipeline task failed: {}", e)),
+            Some(Err(e)) => Err(anyhow::anyhow!("a pipeline task failed: {e}")),
             None => Ok(()),
         },
 
@@ -167,7 +167,7 @@ async fn await_tasks(tasks: &mut JoinSet<()>) -> Result<()> {
     tasks.abort_all();
     while let Some(result) = tasks.join_next().await {
         match result {
-            Err(e) if !e.is_cancelled() => error!("Pipeline task failed during shutdown: {}", e),
+            Err(e) if !e.is_cancelled() => error!("Pipeline task failed during shutdown: {e}"),
             _ => {}
         }
     }
@@ -190,8 +190,7 @@ async fn shutdown_signal() -> Result<()> {
 fn mqtt_client_id() -> String {
     let nanos = SystemTime::now()
         .duration_since(UNIX_EPOCH)
-        .map(|since| since.as_nanos())
-        .unwrap_or_default();
+        .map_or_default(|since| since.as_nanos());
     format!("zero-battery-cells-{:05x}", nanos % 0xffff_ffff_ffff)
 }
 
@@ -208,10 +207,10 @@ async fn dissect(recording: Option<&str>) -> Result<()> {
 
 /// Replay a recording of `u32 LE length + datagram` records through the decoder.
 fn dissect_file(decoder: &mut Decoder, prefix: &str, path: &str) -> Result<()> {
-    let recording = std::fs::read(path).with_context(|| format!("Failed to read {}", path))?;
+    let recording = std::fs::read(path).with_context(|| format!("Failed to read {path}"))?;
     let parsed: nom::IResult<&[u8], Vec<&[u8]>> =
         many0(length_data(le_u32)).parse(recording.as_slice());
-    let (rest, records) = parsed.map_err(|error| anyhow::anyhow!("{} in {}", error, path))?;
+    let (rest, records) = parsed.map_err(|error| anyhow::anyhow!("{error} in {path}"))?;
     if !rest.is_empty() {
         bail!(
             "truncated or malformed recording: {} unexpected byte(s) in {}",
@@ -231,11 +230,11 @@ fn dissect_file(decoder: &mut Decoder, prefix: &str, path: &str) -> Result<()> {
 
 /// Bind UDP and print streams as they arrive; ctrl-c ends the session.
 async fn dissect_live(decoder: &mut Decoder, prefix: &str, port: u16) -> Result<()> {
-    let address = format!("0.0.0.0:{}", port);
+    let address = format!("0.0.0.0:{port}");
     let socket = UdpSocket::bind(&address)
         .await
-        .with_context(|| format!("Failed to bind UDP port {}", address))?;
-    println!("listening on {} (ctrl-c ends the session)", address);
+        .with_context(|| format!("Failed to bind UDP port {address}"))?;
+    println!("listening on {address} (ctrl-c ends the session)");
 
     let mut buffer = vec![0u8; 65535];
     loop {
@@ -245,7 +244,7 @@ async fn dissect_live(decoder: &mut Decoder, prefix: &str, port: u16) -> Result<
                     Ok((amount, source)) => {
                         print_datagram(decoder, prefix, source, &buffer[..amount]);
                     }
-                    Err(error) => println!("receive error: {}", error),
+                    Err(error) => println!("receive error: {error}"),
                 }
             }
             _ = tokio::signal::ctrl_c() => break,
@@ -265,7 +264,7 @@ fn print_datagram(decoder: &mut Decoder, prefix: &str, source: SocketAddr, bytes
                 }
             }
         }
-        Err(reason) => println!("from {}: dropped: {:#}", source, reason),
+        Err(reason) => println!("from {source}: dropped: {reason:#}"),
     }
 }
 
@@ -299,7 +298,7 @@ mod tests {
         let readiness = Readiness::new(&path, "mqtt: connecting");
 
         // Longer than the 15 minute not-ready exit this replaced.
-        let outage = Duration::from_secs(20 * 60);
+        let outage = Duration::from_mins(20);
         let pipeline = tokio::time::timeout(outage, run_pipeline(&config, "test", readiness));
 
         assert!(

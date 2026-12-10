@@ -23,7 +23,7 @@ export const useAutomaticMode = () => {
         ?.controlMode?.automatic;
     },
     set(value: boolean) {
-      setAutomatedControl(currentDefinition.value)(value);
+      void setAutomatedControl(currentDefinition.value)(value);
     },
   });
 };

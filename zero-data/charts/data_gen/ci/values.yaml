@@ -1,0 +1,4 @@
+# Placeholders for the required values that edge-flux supplies, so CI can lint and render this chart.
+mqtt:
+  host: mqtt.example.invalid
+  port: 1883

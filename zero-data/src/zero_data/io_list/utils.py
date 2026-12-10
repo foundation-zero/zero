@@ -5,15 +5,21 @@ from zero_data.io_list.types import IOTopic
 
 logger = logging.getLogger(__name__)
 
+_NESTED_TOPIC_PARTS = 3
+
 
 def detect_same_format(
     topics: list[IOTopic],
 ) -> tuple[list[IOTopic], list[IOTopic], list[IOTopic]]:
     """Detect topics with the same format and group them into a wildcard."""
-    nested_topics = [topic for topic in topics if len(topic.topic.split("/")) >= 3]
-    unnested_topics = [topic for topic in topics if len(topic.topic.split("/")) < 3]
+    nested_topics = [
+        topic for topic in topics if len(topic.topic.split("/")) >= _NESTED_TOPIC_PARTS
+    ]
+    unnested_topics = [
+        topic for topic in topics if len(topic.topic.split("/")) < _NESTED_TOPIC_PARTS
+    ]
 
-    def _nesting(topic: IOTopic):
+    def _nesting(topic: IOTopic) -> list[str]:
         """Extract the nesting from the topic."""
         return topic.topic.split("/")[:-1]
 

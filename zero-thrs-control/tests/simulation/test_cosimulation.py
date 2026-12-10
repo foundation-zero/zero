@@ -1,5 +1,5 @@
 from datetime import datetime, timedelta
-from typing import Any, Self
+from typing import Any, Self, override
 
 from pydantic import computed_field
 
@@ -36,20 +36,25 @@ from thrs.simulation.io_mapping import CombinedIoMapping
 
 
 class MockFmu(Fmu):
-    def __init__(self, outputs: dict[str, Any]):
+    # A fake: Fmu's own __init__ reads an FMU file.
+    def __init__(self, outputs: dict[str, Any]):  # pyrefly: ignore[missing-super-call]
         self.inputs: list[dict[str, Any]] = []
         self._outputs = outputs
 
+    @override
     def tick(self, inputs: dict[str, Any], duration: timedelta) -> dict[str, Any]:
         self.inputs.append(dict(inputs))
         return self._outputs
 
+    @override
     def __enter__(self) -> Self:
         return self
 
+    @override
     def __exit__(self, *_) -> bool:  # pyrefly: ignore[bad-override]
         return True
 
+    @override
     @property
     def solver_time(self) -> float:
         return 0.0

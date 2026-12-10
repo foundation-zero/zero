@@ -1,5 +1,6 @@
 import logging
 from datetime import datetime, timedelta
+from typing import Any
 
 from thrs.control.state import ControlState
 from thrs.persistence.engine import PersistentEngine
@@ -9,8 +10,10 @@ logger: logging.Logger = logging.getLogger(__name__)
 
 
 class PersistManager:
-    """Loads module configuration on start and writes it back on change, with a
-    periodic heartbeat."""
+    """Loads module configuration on start and writes it back on change.
+
+    A periodic heartbeat writes it too.
+    """
 
     def __init__(
         self,
@@ -23,8 +26,10 @@ class PersistManager:
         self._persisted: dict[str, tuple[ModulePersistenceSnapshot, datetime]] = {}
 
     async def load(self, module_name: str) -> ModulePersistenceSnapshot | None:
-        """The module's stored configuration, if there is one. Raises if the
-        persistence engine fails or the stored row doesn't validate."""
+        """The module's stored configuration, if there is one.
+
+        Raises if the persistence engine fails or the stored row doesn't validate.
+        """
         snapshot = await self._persistence_engine.load(module_name)
         if snapshot is None:
             logger.info("No stored config found for module %s", module_name)
@@ -39,10 +44,14 @@ class PersistManager:
         )
         return snapshot
 
-    async def persist(self, module_name: str, controller_state: ControlState) -> bool:
-        """Write the configuration in a module's controller state if it changed or the
-        heartbeat expired. Returns whether a write was performed. Raises if the
-        persistence engine fails."""
+    async def persist(
+        self, module_name: str, controller_state: ControlState[Any, Any, Any]
+    ) -> bool:
+        """Write the configuration in a module's controller state if it changed or the heartbeat expired.
+
+        Returns whether a write was performed. Raises if the persistence engine
+        fails.
+        """
         snapshot = ModulePersistenceSnapshot.from_controller_state(controller_state)
 
         persisted = self._persisted.get(module_name)

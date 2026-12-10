@@ -18,7 +18,6 @@ class Collector[R](Protocol):
 class PolarsCollector(Collector[pl.DataFrame]):
     def __init__(self):
         self._data = []
-        self._schema_overrides = None
 
     def collect(
         self,

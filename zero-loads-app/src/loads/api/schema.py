@@ -1,4 +1,4 @@
-from typing import Sequence
+from collections.abc import Sequence
 
 from sqlalchemy import Column, Float, ForeignKey, Integer, MetaData, String
 from sqlalchemy.dialects.postgresql import ARRAY, NUMRANGE, UUID

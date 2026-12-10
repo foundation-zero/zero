@@ -1,13 +1,13 @@
 <script setup lang="ts">
-import { MimicComponentBaseProps } from "..";
-import MimicComponent from "../MimicComponent.vue";
 import {
   PRESSURE_SENSOR_BASE_ORIENTATION,
   PRESSURE_SENSOR_BODY_FILL,
   PRESSURE_SENSOR_HEIGHT,
   PRESSURE_SENSOR_MARK_COLOR,
   PRESSURE_SENSOR_WIDTH,
-} from "./index";
+} from ".";
+import { MimicComponentBaseProps } from "..";
+import MimicComponent from "../MimicComponent.vue";
 
 withDefaults(defineProps<MimicComponentBaseProps>(), {
   orientation: PRESSURE_SENSOR_BASE_ORIENTATION,

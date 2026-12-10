@@ -24,28 +24,34 @@ from thrs.orchestration.module import ModuleDescription
 
 def brightloops_aft_parameters(dc_parameters: DcParameters) -> ConvertersParameters:
     return ConvertersParameters(
-        converter_return_temperature=dc_parameters.brightloop_return_temperature,
+        converter_warmup_temperature=dc_parameters.warmup_temperature,
         converter_flow_setpoint=dc_parameters.brightloop_flow_setpoint,
         warmup_mix_tuning=dc_parameters.brightloops_aft_mix_tuning,
         pump_tuning=dc_parameters.brightloops_aft_pump_tuning,
+        idle_mix_position=dc_parameters.idle_mix_position,
+        run_on=dc_parameters.converter_run_on,
     )
 
 
 def brightloops_fwd_parameters(dc_parameters: DcParameters) -> ConvertersParameters:
     return ConvertersParameters(
-        converter_return_temperature=dc_parameters.brightloop_return_temperature,
+        converter_warmup_temperature=dc_parameters.warmup_temperature,
         converter_flow_setpoint=dc_parameters.brightloop_flow_setpoint,
         warmup_mix_tuning=dc_parameters.brightloops_fwd_mix_tuning,
         pump_tuning=dc_parameters.brightloops_fwd_pump_tuning,
+        idle_mix_position=dc_parameters.idle_mix_position,
+        run_on=dc_parameters.converter_run_on,
     )
 
 
 def ugrids_parameters(dc_parameters: DcParameters) -> ConvertersParameters:
     return ConvertersParameters(
-        converter_return_temperature=dc_parameters.ugrid_return_temperature,
+        converter_warmup_temperature=dc_parameters.warmup_temperature,
         converter_flow_setpoint=dc_parameters.ugrid_flow_setpoint,
         warmup_mix_tuning=dc_parameters.ugrids_mix_tuning,
         pump_tuning=dc_parameters.ugrids_pump_tuning,
+        idle_mix_position=dc_parameters.idle_mix_position,
+        run_on=dc_parameters.converter_run_on,
     )
 
 
@@ -63,9 +69,6 @@ class DcControl(
         self._time = time_fn
         self._current_values = DcControlValues.initial(self._time())
 
-        self._init_controllers(parameters)
-
-    def _init_controllers(self, parameters: DcParameters):
         self._heat_dump_controller = PidController[Ratio, Celsius](
             initial=self._current_values.dc_mix_exchanger.setpoint.value,
             setpoint=lambda: self._parameters.maximum_supply_temperature,
@@ -129,7 +132,7 @@ class DcControl(
     def parameters(self) -> DcParameters:
         return self._parameters
 
-    def update_parameters(self, parameters: DcParameters):
+    def update_parameters(self, parameters: DcParameters) -> None:
         self._parameters = parameters
         self._brightloops_aft_control.update_parameters(
             brightloops_aft_parameters(parameters)
@@ -190,7 +193,7 @@ class DcControl(
             ),
         )
 
-    def _control_heat_dump(self, sensor_values: DcSensorValues):
+    def _control_heat_dump(self, sensor_values: DcSensorValues) -> None:
         if self._heat_dump_controller.enabled():
             self._current_values.dc_mix_exchanger.setpoint = Stamped(
                 value=self._heat_dump_controller(
@@ -199,7 +202,7 @@ class DcControl(
                 timestamp=self._time(),
             )
 
-    def _control_recovery_mix(self, sensor_values: DcSensorValues):
+    def _control_recovery_mix(self, sensor_values: DcSensorValues) -> None:
         if self._recovery_mix_controller.enabled():
             self._current_values.dc_mix_recovery.setpoint = Stamped(
                 value=self._recovery_mix_controller(
@@ -213,7 +216,7 @@ class DcControl(
         brightloops_aft_control_values: ConvertersControlValues,
         brightloops_fwd_control_values: ConvertersControlValues,
         ugrids_control_values: ConvertersControlValues,
-    ):
+    ) -> None:
         self._current_values.dc_pump_aft = brightloops_aft_control_values.pump
         self._current_values.dc_pump_fwd = brightloops_fwd_control_values.pump
         self._current_values.dc_pump_ugrid = ugrids_control_values.pump
@@ -326,7 +329,7 @@ class DcControl(
         }
 
 
-class DcAlarms(BaseAlarms):
+class DcAlarms(BaseAlarms[DcSensorValues, DcControlValues, DcControllerState]):
     pass
 
 

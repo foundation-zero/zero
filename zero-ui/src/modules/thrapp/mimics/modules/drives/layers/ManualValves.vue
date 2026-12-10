@@ -1,12 +1,12 @@
 <script setup lang="ts">
 import { MimicComponentType } from "@/modules/thrapp/types";
 import { ComponentOrientation } from "../../../components";
+import { LayerFilterOption } from "../../../components/layer-filter/layer-filter.provider";
+import LayerFilter from "../../../components/layer-filter/LayerFilter.vue";
 import { MANUAL_VALVE_WIDTH, ManualValveType } from "../../../components/manual-valve";
 import { getTooltipContexts } from "../../../data";
 import { ManualValveInstance } from "../../../instances";
 import TagLabelInstance from "../../../instances/TagLabelInstance.vue";
-import LayerFilter from "../../../components/layer-filter/LayerFilter.vue";
-import { LayerFilterOption } from "../../../components/layer-filter/layer-filter.provider";
 
 const manualValves = getTooltipContexts(MimicComponentType.ManualValve, [
   "1087-04",

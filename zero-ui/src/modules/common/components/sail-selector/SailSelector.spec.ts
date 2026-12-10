@@ -1,11 +1,11 @@
 import { mount } from "@vue/test-utils";
 import { describe, expect, test } from "vitest";
 import { h, ref, type VNodeChild } from "vue";
+import type { SailSelectorVariant } from "./sail-selector.types";
 import SailSelector from "./SailSelector.vue";
 import SailSelectorGroup from "./SailSelectorGroup.vue";
 import SailSelectorItem from "./SailSelectorItem.vue";
 import SailSelectorPosition from "./SailSelectorPosition.vue";
-import type { SailSelectorVariant } from "./sail-selector.types";
 
 const mountSelector = (variant: SailSelectorVariant, item: () => VNodeChild) =>
   mount(() =>

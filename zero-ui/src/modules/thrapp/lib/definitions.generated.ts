@@ -898,13 +898,10 @@ export const DC_CONTROL_VALUES_DEFINITION = {
 export const DC_PARAMETERS_DEFINITION = {
   brightloopFlowSetpoint: {
     componentType: ParametersType.Flow,
+    description:
+      "Water flow through each open brightloop branch. The pump runs for this flow times the number of open switch valves.",
     default: 5,
     path: ["thrs", "controller", "dc", "parameters", "brightloopFlowSetpoint"],
-  },
-  brightloopReturnTemperature: {
-    componentType: ParametersType.Temperature,
-    default: 60,
-    path: ["thrs", "controller", "dc", "parameters", "brightloopReturnTemperature"],
   },
   brightloopsAftMixTuning: {
     componentType: ParametersType.Tuning,
@@ -926,13 +923,29 @@ export const DC_PARAMETERS_DEFINITION = {
     default: [0.01, 0.001, 0],
     path: ["thrs", "controller", "dc", "parameters", "brightloopsFwdPumpTuning"],
   },
+  converterRunOn: {
+    componentType: ParametersType.Duration,
+    description:
+      "How long a converter keeps its flow after it stops: its switch valve stays open and the group pump keeps running.",
+    default: 60,
+    path: ["thrs", "controller", "dc", "parameters", "converterRunOn"],
+  },
   heatDumpTuning: {
     componentType: ParametersType.Tuning,
     default: [0.01, 0.001, 0.001],
     path: ["thrs", "controller", "dc", "parameters", "heatDumpTuning"],
   },
+  idleMixPosition: {
+    componentType: ParametersType.FlowControl,
+    description:
+      "Position of a group's mix valve while none of its converters runs or is in its run-on: 0 sends all of the group's water back into the group, 1 all to the ring.",
+    default: 0.2,
+    path: ["thrs", "controller", "dc", "parameters", "idleMixPosition"],
+  },
   maximumSupplyTemperature: {
     componentType: ParametersType.Temperature,
+    description:
+      "Highest water temperature sent to the converter groups. Above it, the heat dump valve sends ring water through the seawater heat exchanger.",
     default: 63,
     path: ["thrs", "controller", "dc", "parameters", "maximumSupplyTemperature"],
   },
@@ -943,18 +956,17 @@ export const DC_PARAMETERS_DEFINITION = {
   },
   recoveryTemperature: {
     componentType: ParametersType.Temperature,
+    description:
+      "Water temperature the recovery mix valve holds for the DHW heat exchanger. Below the maximum supply temperature, and the warmup temperature at least 1 K below it.",
     default: 60,
     path: ["thrs", "controller", "dc", "parameters", "recoveryTemperature"],
   },
   ugridFlowSetpoint: {
     componentType: ParametersType.Flow,
+    description:
+      "Water flow through each open µGrid branch. The pump runs for this flow times the number of open switch valves.",
     default: 15,
     path: ["thrs", "controller", "dc", "parameters", "ugridFlowSetpoint"],
-  },
-  ugridReturnTemperature: {
-    componentType: ParametersType.Temperature,
-    default: 60,
-    path: ["thrs", "controller", "dc", "parameters", "ugridReturnTemperature"],
   },
   ugridsMixTuning: {
     componentType: ParametersType.Tuning,
@@ -965,6 +977,13 @@ export const DC_PARAMETERS_DEFINITION = {
     componentType: ParametersType.Tuning,
     default: [0.01, 0.001, 0],
     path: ["thrs", "controller", "dc", "parameters", "ugridsPumpTuning"],
+  },
+  warmupTemperature: {
+    componentType: ParametersType.Temperature,
+    description:
+      "The temperature at which a converter group releases its water to recovery. It is the setpoint of each group's mix valve PID, on the hottest return temperature of the group's converters with flow. Below it, the valve sends more of the group's own return water back to its converters so they warm up. Once the returns run above it, the valve is fully open to the ring. Keep it at least 1 K below the recovery temperature, or the group mix and recovery mix valves fight over the same temperature.",
+    default: 55,
+    path: ["thrs", "controller", "dc", "parameters", "warmupTemperature"],
   },
 } as const satisfies ParameterDefinitions;
 
@@ -2253,7 +2272,7 @@ export const FRESH_WATER_HOT_SENSOR_VALUES_DEFINITION = {
     path: ["marpower", "_250000FreshWater", "hot", "hotFlowCrewCabinPsMid"],
   },
   hotFlowCrewCabinSbAft: {
-    yardTag: "25001007-11",
+    yardTag: "25001037-11",
     componentType: SensorComponentType.FlowOnly,
     path: ["marpower", "_250000FreshWater", "hot", "hotFlowCrewCabinSbAft"],
   },
@@ -2263,7 +2282,7 @@ export const FRESH_WATER_HOT_SENSOR_VALUES_DEFINITION = {
     path: ["marpower", "_250000FreshWater", "hot", "hotFlowCrewCabinSbFwd"],
   },
   hotFlowCrewCabinSbMid: {
-    yardTag: "25001007-9",
+    yardTag: "25001037-9",
     componentType: SensorComponentType.FlowOnly,
     path: ["marpower", "_250000FreshWater", "hot", "hotFlowCrewCabinSbMid"],
   },

@@ -10,7 +10,7 @@ const props = defineProps<{
 <template>
   <span
     data-slot="action"
-    :class="cn('text-muted-foreground font-ui text-xs font-normal underline', props.class)"
+    :class="cn('font-ui text-xs font-normal text-muted-foreground underline', props.class)"
   >
     <slot />
   </span>

@@ -1,6 +1,6 @@
 from datetime import timedelta
 
-from pytest import approx
+import pytest
 
 from tests.modules.consumers.conftest import ConsumersRunner, ConsumersSimulation
 from thrs.control.modules.consumers.control import ConsumersControl
@@ -32,7 +32,7 @@ def _distributed_as(ratios: list[float]):
     def condition(sensor_values: ConsumersSensorValues, *_) -> bool:
         flows = _flows(sensor_values)
         total = sum(flows)
-        return total > 1 and [flow / total for flow in flows] == approx(
+        return total > 1 and [flow / total for flow in flows] == pytest.approx(
             ratios, abs=0.02
         )
 
@@ -113,7 +113,7 @@ def test_only_bypass(runner: ConsumersRunner, control: ConsumersControl):
     assert _switch_setpoints(control_values) == [Valve.CLOSED, Valve.CLOSED]
     simulation_outputs = runner.simulation_outputs
     assert simulation_outputs is not None
-    assert sensor_values.consumers_flow_bypass.flow.value == approx(
+    assert sensor_values.consumers_flow_bypass.flow.value == pytest.approx(
         simulation_outputs.consumers_pcm_return.flow.value, abs=0.1
     )
 

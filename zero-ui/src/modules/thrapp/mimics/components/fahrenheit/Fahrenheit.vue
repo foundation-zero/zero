@@ -58,7 +58,7 @@ const props = defineProps<MimicComponentBaseProps>();
           <slot name="tag" />
         </div>
         <header
-          class="text-foreground font-heading text-base leading-6 font-bold tracking-widest uppercase"
+          class="font-heading text-base leading-6 font-bold tracking-widest text-foreground uppercase"
         >
           <slot name="title" />
         </header>

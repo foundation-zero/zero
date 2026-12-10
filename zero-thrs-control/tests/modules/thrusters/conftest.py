@@ -1,6 +1,7 @@
 from datetime import UTC, datetime, timedelta
+from unittest.mock import Mock
 
-from pytest import fixture
+import pytest
 
 from tests.helpers.simulation_runner import SimulationTestRunner
 from thrs.control.modules.thrusters.control import ThrustersAlarms, ThrustersControl
@@ -26,7 +27,6 @@ from thrs.input_output.definitions.system import AmcsMode, AmcsModeStatus
 from thrs.input_output.definitions.units import PcsMode
 from thrs.orchestration.simulation import Simulation
 from thrs.simulation.fmu import Fmu
-from thrs.simulation.models.fmu_paths import thrusters_path
 
 type ThrustersSimulation = Simulation[
     ThrustersSensorValues,
@@ -46,8 +46,8 @@ type ThrustersRunner = SimulationTestRunner[
 ]
 
 
-@fixture
-def simulation_inputs():
+@pytest.fixture
+def simulation_inputs() -> ThrustersSimulationInputs:
     return ThrustersSimulationInputs(
         thrusters_thruster_aft=Thruster(heat_flow=Stamped.stamp(9000)),
         thrusters_thruster_fwd=Thruster(heat_flow=Stamped.stamp(4300)),
@@ -60,35 +60,31 @@ def simulation_inputs():
     )
 
 
-@fixture
-def control(simulation, postgres_db):
+@pytest.fixture
+def control(simulation: ThrustersSimulation, postgres_db: Mock) -> ThrustersControl:
     return ThrustersControl(ThrustersParameters(), simulation.time)
 
 
-@fixture
-def simulation(fmu, simulation_inputs) -> ThrustersSimulation:
+@pytest.fixture
+def simulation(
+    thrusters_fmu: Fmu, simulation_inputs: ThrustersSimulationInputs
+) -> ThrustersSimulation:
     return Simulation(
         ThrustersSensorValues,
         ThrustersSimulationOutputs,
-        fmu,
+        thrusters_fmu,
         simulation_inputs,
         datetime.now(UTC),
         timedelta(seconds=1),
     )
 
 
-@fixture
-def fmu():
-    with Fmu(thrusters_path) as fmu:
-        yield fmu
+@pytest.fixture
+def alarms(simulation: ThrustersSimulation) -> ThrustersAlarms:
+    return ThrustersAlarms(simulation.time)
 
 
-@fixture
-def alarms() -> ThrustersAlarms:
-    return ThrustersAlarms()
-
-
-@fixture
+@pytest.fixture
 def runner(
     control: ThrustersControl,
     simulation: ThrustersSimulation,

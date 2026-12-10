@@ -8,7 +8,7 @@ defineProps<{ orientation?: "horizontal" | "vertical"; size?: number; class?: st
   <ul
     :class="[
       cn(
-        'border-primary/10 bg-background grid overflow-hidden rounded-md border hover:cursor-pointer',
+        'grid overflow-hidden rounded-md border border-primary/10 bg-background hover:cursor-pointer',
         $props.class,
       ),
       { 'divide-y': orientation === 'vertical', 'divide-x': orientation !== 'vertical' },

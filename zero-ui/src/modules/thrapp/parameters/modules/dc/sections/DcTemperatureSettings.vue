@@ -25,14 +25,9 @@ const t = tScoped("thrapp.parameters.dc");
         {{ t("items.maximumSupplyTemperature") }}
       </ParameterItems.Temperature>
       <ParameterItems.Temperature
-        :source="getField(ParametersType.Temperature, 'dc', 'brightloopReturnTemperature')"
+        :source="getField(ParametersType.Temperature, 'dc', 'warmupTemperature')"
       >
-        {{ t("items.brightloopReturnTemperature") }}
-      </ParameterItems.Temperature>
-      <ParameterItems.Temperature
-        :source="getField(ParametersType.Temperature, 'dc', 'ugridReturnTemperature')"
-      >
-        {{ t("items.ugridReturnTemperature") }}
+        {{ t("items.warmupTemperature") }}
       </ParameterItems.Temperature>
     </Parameters.List>
   </Parameters.Card>

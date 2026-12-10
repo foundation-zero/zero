@@ -9,7 +9,7 @@ const props = defineProps<{ class?: HTMLAttributes["class"] }>();
   <header
     :class="
       cn(
-        'text-foreground font-headers flex max-w-full flex-nowrap items-center text-sm font-bold tracking-wider uppercase',
+        'flex max-w-full flex-nowrap items-center font-headers text-sm font-bold tracking-wider text-foreground uppercase',
         props.class,
       )
     "

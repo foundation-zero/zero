@@ -24,6 +24,8 @@ describe("getAngleBetween", () => {
     [10, 350, -20],
     [340, 160, 180],
     [0, 0, 0],
+    [180, -179, 1],
+    [-179, 180, -1],
   ])("turns from %d° to %d° by %d°", (from, to, expected) => {
     expect(getAngleBetween(from, to)).toBe(expected);
   });

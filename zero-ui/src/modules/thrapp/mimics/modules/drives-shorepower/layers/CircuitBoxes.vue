@@ -13,7 +13,6 @@ const circuits = getTooltipContexts(MimicComponentType.ConnectingCircuit, ["driv
       y="235.41"
       width="196"
       height="212"
-      inverted
       v-bind="circuits['drives:shorepower']"
     />
   </g>

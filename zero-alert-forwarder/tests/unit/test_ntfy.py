@@ -1,4 +1,5 @@
 import json
+from collections.abc import Callable
 from datetime import UTC, datetime
 
 import httpx
@@ -12,7 +13,8 @@ from .conftest import make_alert
 
 
 def notifier(
-    handler, token: SecretStr | None = None
+    handler: Callable[[httpx.Request], httpx.Response],
+    token: SecretStr | None = None,
 ) -> tuple[NtfyNotifier, list[httpx.Request]]:
     requests: list[httpx.Request] = []
 

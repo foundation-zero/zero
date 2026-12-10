@@ -515,10 +515,10 @@ provides-extras = ["tui"]
 [package.metadata.requires-dev]
 dev = [
     { name = "pyrefly", specifier = "~=1.5" },
-    { name = "ruff", specifier = ">=0.17.2,<0.18" },
+    { name = "ruff", specifier = "~=0.17.6" },
 ]
 test = [
-    { name = "pytest", specifier = ">=9.1.1,<10" },
+    { name = "pytest", specifier = "~=9.2.0" },
     { name = "pytest-asyncio", specifier = ">=1.1.0,<2" },
     { name = "pytest-cov", specifier = ">=7.1.0,<8" },
 ]

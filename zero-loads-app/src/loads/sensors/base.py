@@ -1,21 +1,18 @@
+from collections.abc import Callable
 from functools import reduce
-from typing import Any, Callable, ClassVar, cast, get_type_hints
+from typing import Any, ClassVar, Self, cast, get_type_hints
 
-import generator.gen as gen
 from annotated_types import Ge, Le
-from generator import Generator, GeneratorConfig, create_generator
+from generator import Generator, GeneratorConfig, create_generator, gen
 from generator.base import JSONGenerator
 from pydantic import AliasGenerator, BaseModel, ConfigDict
 
 from loads.sensors.units import ScalingMeta, VariableMeta
-
-from ..util import camel_to_title, hyphenize, snake_to_title
+from loads.util import camel_to_title, hyphenize, snake_to_title
 
 
 class LoadsModel(BaseModel):
-    """
-    Pydantic model that supports generation of mock data
-    and customization of the underlaying transport format of that mocked data.
+    """Pydantic model that generates mock data, in a transport format it can customize.
 
     Suggestion: move both capabilities to zero-generator for better SOLID adherence.
     """
@@ -30,14 +27,12 @@ class LoadsModel(BaseModel):
     TOPIC: ClassVar[str]
 
     @classmethod
-    def make_generator(cls) -> Generator:
+    def make_generator(cls) -> Generator[str]:
         return JSONGenerator(
             {
-                str(
-                    field_info.validation_alias
-                    if field_info.validation_alias
-                    else field
-                ): cls._create_generator(field_info.annotation, field_info.metadata)
+                str(field_info.validation_alias or field): cls._create_generator(
+                    field_info.annotation, field_info.metadata
+                )
                 for field, field_info in cls.model_fields.items()
             },
         )
@@ -52,27 +47,25 @@ class LoadsModel(BaseModel):
         )
 
     @classmethod
-    def _create_generator(cls, base_type: Any, meta: list[Any]) -> Generator:
+    def _create_generator(cls, base_type: Any, meta: list[Any]) -> Generator[object]:
         """Create a data generator based on the type and constraints."""
-
         minimum = cls.extract_minimum(meta)
         maximum = cls.extract_maximum(meta)
 
         if inverse_conversion := cls._extract_inverse_scaling_conversion(meta):
-            type = gen.validate_type(
+            generator_type = gen.validate_type(
                 cls._type_name(get_type_hints(inverse_conversion).get("return"))
             )
             lt = inverse_conversion(minimum) if minimum else 0
             gt = inverse_conversion(maximum) if maximum else 100
         else:
-            type = gen.validate_type(cls._type_name(base_type))
-            lt = minimum if minimum else 0
-            gt = maximum if maximum else 100
+            generator_type = gen.validate_type(cls._type_name(base_type))
+            lt = minimum or 0
+            gt = maximum or 100
 
-        if type in ("int", "float"):
-            return create_generator(type, lt=lt, gt=gt)
-        else:
-            return create_generator(type)
+        if generator_type in ("int", "float"):
+            return create_generator(generator_type, lt=lt, gt=gt)
+        return create_generator(generator_type)
 
     @staticmethod
     def extract_minimum(meta: list[Any]) -> float | None:
@@ -83,7 +76,9 @@ class LoadsModel(BaseModel):
         return next((cast(float, m.le) for m in meta if isinstance(m, Le)), None)
 
     @staticmethod
-    def _extract_inverse_scaling_conversion(meta: list[Any]) -> Callable | None:
+    def _extract_inverse_scaling_conversion(
+        meta: list[Any],
+    ) -> Callable[[float], int] | None:
         for m in meta:
             if isinstance(m, ScalingMeta):
                 return m.inverse_conversion
@@ -98,11 +93,10 @@ class LoadsModel(BaseModel):
                 lambda a, b: a.override(b),
                 [base, *variable_metas],
             )
-        else:
-            return base
+        return base
 
     @classmethod
-    def class_display_name(cls):
+    def class_display_name(cls) -> str:
         return camel_to_title(cls.__name__)
 
     @classmethod
@@ -115,7 +109,7 @@ class LoadsModel(BaseModel):
         )
 
     @staticmethod
-    def extract_scaling_conversion(meta: list[Any]) -> Callable | None:
+    def extract_scaling_conversion(meta: list[Any]) -> Callable[[int], float] | None:
         for m in meta:
             if isinstance(m, ScalingMeta):
                 return m.conversion
@@ -129,5 +123,5 @@ class LoadsModel(BaseModel):
             return str(tp)
 
     @classmethod
-    def parse_message_payload(cls, payload: str | bytes):
+    def parse_message_payload(cls, payload: str | bytes) -> Self:
         return cls.model_validate_json(payload)
