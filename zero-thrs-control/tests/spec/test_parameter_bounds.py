@@ -6,7 +6,7 @@ from thrs.control.modules.dc.state import DcParameters
 from thrs.control.modules.dhw.state import DhwParameters
 from thrs.control.modules.drives.state import DrivesParameters
 from thrs.input_output.base import ThrsValues
-from thrs.spec.asyncapi import _SpecJsonSchema
+from thrs.spec.asyncapi import _NamedEnumsJsonSchema
 
 
 def _resolve(schema: dict[str, Any], definitions: dict[str, Any]) -> dict[str, Any]:
@@ -20,7 +20,7 @@ def _resolve(schema: dict[str, Any], definitions: dict[str, Any]) -> dict[str, A
 def _numeric_properties(
     parameters: type[ThrsValues],
 ) -> dict[str, dict[str, Any]]:
-    schema = parameters.model_json_schema(schema_generator=_SpecJsonSchema)
+    schema = parameters.model_json_schema(schema_generator=_NamedEnumsJsonSchema)
     definitions = schema.get("$defs", {})
     resolved = {
         name: _resolve(property_schema, definitions)
