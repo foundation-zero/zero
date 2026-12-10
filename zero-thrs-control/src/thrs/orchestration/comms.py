@@ -41,9 +41,9 @@ SIMULATION_OUTPUTS_TOPIC = "simulation-outputs"
 # has ~350 publishes in flight; aiomqtt's default of 10 warns on every tick.
 PENDING_PUBLISHES_WARNING_THRESHOLD = 1000
 # A tick waits for its publishes, and the tick writes the liveness heartbeat that
-# the probe wants younger than 10 s: aiomqtt's default of 10 s would stall it that
-# long once a silent broker fills the socket buffer.
-PUBLISH_TIMEOUT_SECONDS = 5
+# the probe wants younger than 10 s. Once a silent broker fills the socket buffer,
+# publishes wait until one times out and the client drops the connection.
+PUBLISH_TIMEOUT_SECONDS = 2
 
 
 def new_mqtt_client(hostname: str, **kwargs: Any) -> aiomqtt.Client:
