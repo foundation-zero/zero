@@ -8,9 +8,9 @@ import {
   NumberFieldInput,
 } from "@/components/ui/number-field";
 import { CO2_SETPOINT_RANGE } from "@/modules/domestic/lib/consts";
+import { hasCO2Control, updateSetpointWhenControlsHaveChanged } from "@/modules/domestic/lib/utils";
 import { useRoomStore } from "@/modules/domestic/stores/rooms";
 import { ResponsivePopup } from "@common/components/responsive-dialog";
-import { hasCO2Control, updateSetpointWhenControlsHaveChanged } from "@/modules/domestic/lib/utils";
 
 import { RiSettingsLine } from "@remixicon/vue";
 import { computed, ref, toRefs } from "vue";

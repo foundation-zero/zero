@@ -27,7 +27,7 @@ const delegatedProps = reactiveOmit(props, "class");
     v-bind="delegatedProps"
     :class="cn('h-33.25 w-37 max-w-full justify-between px-2 py-2', props.class)"
   >
-    <MastLockLabel class="text-foreground w-full">
+    <MastLockLabel class="w-full text-foreground">
       <slot />
     </MastLockLabel>
 
@@ -41,7 +41,7 @@ const delegatedProps = reactiveOmit(props, "class");
 
       <hr
         v-if="overhoist !== undefined"
-        class="border-border-subtle my-2 w-full"
+        class="my-2 w-full border-border-subtle"
       />
 
       <MastLockCompactPosition :state="locked">

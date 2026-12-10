@@ -20,6 +20,7 @@ dependencies = [
     "more-itertools>=10.0.0",
     "psycopg[binary]>=3.2.0,<4.0.0",
     "stringcase~=1.2.0",
+    "zero-aiomqtt",
 ]
 dynamic = ["version"]
 
@@ -33,7 +34,7 @@ dev = [
     "pandas>=3.0.6,<4",
     "pyrefly~=1.5",
     "python-dotenv>=1.1.0,<2",
-    "ruff>=0.17.2,<0.18",
+    "ruff~=0.17.6",
     "types-openpyxl>=3.1.5.20250602,<4",
     "sqlalchemy>=2.0.43,<3",
     "adbc-driver-postgresql>=1.11.0,<2",
@@ -46,7 +47,7 @@ dev = [
 ]
 test = [
     "freezegun>=1.5.5,<2",
-    "pytest>=9.1.1,<10",
+    "pytest~=9.2.0",
     "pytest-asyncio>=1.5,<1.6",
     "pytest-env>=1.1.5,<2",
     "pytest-mock>=3.14.0,<4",
@@ -56,14 +57,58 @@ test = [
 [tool.pyrefly]
 project-includes = ["**/*.py*", "**/*.ipynb"]
 type-ignore-unknown-tag-behavior = "no-effect"
+preset = "strict"
 # The import root first, so modules are named as they are imported; the greptime
 # tests import their helpers as `tests.greptime.conftest`.
 search-path = ["src", "."]
+
+# On top of the strict preset.
+[tool.pyrefly.errors]
+invalid-abstract-method = "error"
+implicit-abstract-class = "error"
+invalid-cast = "error"
+implicit-reexport = "error"
+non-exhaustive-match-open-type = "error"
+no-any-return-implicit = "error"
+unnecessary-type-conversion = "error"
+untyped-import = "error"
+implicitly-defined-attribute = "error"
+missing-super-call = "error"
+unreachable = "error"
+unknown-return-type = "error"
+untyped-function-decorator = "error"
+unannotated-return = "error"
+
+# A test function returns nothing; `-> None` on each one would only add noise.
+[[tool.pyrefly.sub-config]]
+matches = "tests/**"
+
+[tool.pyrefly.sub-config.errors]
+unannotated-return = "ignore"
+
+# marimo writes the notebook's cell signatures itself on every save, and its mo.cache
+# decorator is untyped.
+[[tool.pyrefly.sub-config]]
+matches = "notebooks/energy_report.py"
+
+[tool.pyrefly.sub-config.errors]
+implicit-any-parameter = "ignore"
+untyped-function-decorator = "ignore"
+unannotated-return = "ignore"
+
+[tool.uv.sources]
+zero-aiomqtt = { path = "../packages/py/zero-aiomqtt", editable = true }
 
 [tool.uv]
 default-groups = ["dev", "test"]
 
 [tool.pytest.ini_options]
+strict = true
+filterwarnings = [
+  "error",
+  # openpyxl warns about the IO-list workbooks, which carry no default style.
+  "ignore:Workbook contains no default style:UserWarning:openpyxl",
+]
 asyncio_default_fixture_loop_scope = "function"
 asyncio_mode = "auto"
 testpaths = ["tests"]
@@ -88,7 +133,59 @@ exclude_also = [
 fix = true
 
 [tool.ruff.lint]
-select = ["E4", "E7", "E9", "F", "W", "I"]
+select = ["ALL"]
+ignore = [
+  "ANN",     # pyrefly strict already checks annotations
+  "D1",      # Docstrings where they help, not on every definition
+  "TC001",   # pydantic and strawberry read annotations at runtime
+  "TC002",   # pydantic and strawberry read annotations at runtime
+  "TC003",   # pydantic and strawberry read annotations at runtime
+  "TC006",   # `cast()` takes the type, not a string
+  "CPY",     # No copyright headers
+  "E501",    # The formatter owns line length
+  "COM812",  # Conflicts with the formatter
+  "G004",    # CODESTYLE: f-strings, in log calls too
+  "TD002",   # A plain `# TODO:` is the convention: no author
+  "TD003",   # A plain `# TODO:` is the convention: no issue link
+  "FIX002",  # TODO is the marker for deferred work (CODESTYLE)
+  "EM",      # Exception messages are written in the raise
+  "TRY003",  # Exception messages are written in the raise
+  "S608",    # TODO: fix me: SQL built with f-strings, move to bound parameters
+  "PLR09",   # TODO: fix me: long signatures and functions, need parameter objects or splitting
+  "C90",     # TODO: fix me: complex functions, need splitting
+  "FBT",     # TODO: fix me: boolean positional arguments, keyword-only changes every call site
+  "ARG",     # TODO: fix me: unused arguments, mostly interface implementations and fixtures
+]
+
+[tool.ruff.lint.pydocstyle]
+convention = "google"
+
+[tool.ruff.lint.per-file-ignores]
+"tests/**" = [
+  "S101",    # pytest asserts
+  "PLR2004", # Expected values are written out
+  "SLF001",  # Tests inspect private state
+]
+"src/zero_data/greptime/cli.py" = [
+  "T201",    # The CLI prints its output
+]
+"src/zero_data/data_gen/**" = [
+  "S311",    # random generates test data, never secrets
+]
+"**/notebooks/**" = [
+  "T201",    # Notebooks print their results
+  "INP001",  # Notebooks are not packages
+]
+"**/*.ipynb" = [
+  "ERA001",  # Notebooks keep commented-out alternatives
+  "A004",    # IPython's `display`
+]
+"notebooks/energy_report.py" = [
+  "PLC0415", # marimo cells import inside their function
+  "PLR1711", # marimo writes each cell's closing return
+  "N803",    # marimo passes the notebook's constants between cells
+  "N806",    # marimo cells define the notebook's constants
+]
 
 [tool.dotenv]
 location = ".env"

@@ -79,7 +79,7 @@ impl Readiness {
         // A panic while holding the lock leaves the status valid, so a poisoned lock is usable.
         self.status
             .lock()
-            .unwrap_or_else(|poisoned| poisoned.into_inner())
+            .unwrap_or_else(std::sync::PoisonError::into_inner)
     }
 
     /// Write via a rename, so the probe never reads a half-written file.
@@ -101,15 +101,14 @@ impl Readiness {
 pub fn write_termination_message(message: &str) {
     if let Err(e) = std::fs::write(TERMINATION_LOG, message) {
         // Outside Kubernetes the file does not exist; the log line says the same.
-        debug!("Failed to write {}: {}", TERMINATION_LOG, e);
+        debug!("Failed to write {TERMINATION_LOG}: {e}");
     }
 }
 
 fn utc_clock(time: SystemTime) -> String {
     let seconds = time
         .duration_since(UNIX_EPOCH)
-        .map(|since| since.as_secs())
-        .unwrap_or_default()
+        .map_or_default(|since| since.as_secs())
         % 86_400;
     format!(
         "{:02}:{:02}:{:02}",

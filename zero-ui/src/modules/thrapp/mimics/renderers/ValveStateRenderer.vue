@@ -1,6 +1,6 @@
 <script setup lang="ts">
-import { useI18n } from "vue-i18n";
 import { toRef } from "vue";
+import { useI18n } from "vue-i18n";
 import { FieldRendererProps } from ".";
 import { VALVE_OPEN_THRESHOLD } from "../../utils/consts";
 import { getFieldValue } from "../providers";

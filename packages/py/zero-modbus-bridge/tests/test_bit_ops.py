@@ -1,3 +1,5 @@
+import re
+
 import pytest
 
 from zero_modbus_bridge.bit_ops import (
@@ -39,8 +41,8 @@ def test_float_to_lsw_registers_zero():
 
 def test_is_finite_float_rejects_nan_sentinel():
     # 0xFFC00000 decodes to NaN - the invalid-value sentinel
-    sentinel = lsw_registers_to_float([0xFFC0, 0x0000])
-    assert is_finite_float(sentinel) is False
+    nan_reading = lsw_registers_to_float([0xFFC0, 0x0000])
+    assert is_finite_float(nan_reading) is False
 
 
 def test_is_finite_float_accepts_normal():
@@ -76,7 +78,7 @@ def test_int16_to_uint16_round_trip():
         (1, ModbusField(register=1), 1),
     ],
 )
-def test_to_raw_is_the_inverse_of_reading(value, field, raw):
+def test_to_raw_is_the_inverse_of_reading(value: float, field: ModbusField, raw: int):
     assert to_raw(value, field) == raw
     assert (
         apply_modbus_field(
@@ -94,6 +96,8 @@ def test_to_raw_is_the_inverse_of_reading(value, field, raw):
         (1.0, ModbusField(register=1, data_type="float32")),
     ],
 )
-def test_to_raw_rejects_what_doesnt_fit(value, field):
-    with pytest.raises(ValueError):
+def test_to_raw_rejects_what_doesnt_fit(value: float, field: ModbusField):
+    with pytest.raises(
+        ValueError, match=re.escape(f"{value} doesn't fit a {field.data_type} register")
+    ):
         to_raw(value, field)

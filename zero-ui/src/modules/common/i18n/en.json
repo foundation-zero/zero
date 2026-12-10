@@ -59,6 +59,7 @@
   },
   "apps": {
     "loads": "Loads",
+    "fiberOptics": "Fiber optics",
     "thrs": "Heat",
     "thrsim": "THRSIM",
     "domestic": "Domestic Control",
@@ -154,6 +155,9 @@
         },
         "loads": {
           "title": "Loads"
+        },
+        "fiberOptics": {
+          "title": "Fiber optics"
         },
         "sailSystem": {
           "title": "Sail systems HMI"

@@ -35,7 +35,7 @@ const borderColor = computed(() => {
       :style="{ 'background-color': borderColor }"
     />
     <div
-      class="bg-background pointer-events-none grow overflow-hidden rounded-tr-md rounded-br-md border border-dashed p-2 pb-1 transition-all"
+      class="pointer-events-none grow overflow-hidden rounded-tr-md rounded-br-md border border-dashed bg-background p-2 pb-1 transition-all"
       :style="{
         'border-color': borderColor,
         'border-width': strokeWidth + 'px',

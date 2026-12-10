@@ -11,6 +11,7 @@ import {
   VARIABLE_DEFINITIONS,
   VARIABLE_REFERENCE_VALUES,
 } from "../graphql/queries/variables";
+import { useApparentWind } from "../lib/atpx.utils";
 import { AWA_VALUES, AWS_VALUES } from "../lib/consts";
 import {
   Dashboard,
@@ -24,6 +25,7 @@ import {
 } from "../lib/consts.dashboards";
 import { POSITIONS_WITH_SAILS, SailId, SAILS } from "../lib/consts.sails";
 import { VARIABLE_IDS } from "../lib/consts.variables";
+import { isRiggingLoad, useRiggingLoads } from "../lib/fiber-optics.utils";
 import { findInRange, unique } from "../lib/utils";
 import {
   AWA,
@@ -187,10 +189,7 @@ export const useVariablesStore = defineStore("loads-variables", () => {
   /*** VARIABLES ***/
 
   const currentVariables = computed(() => {
-    // Always query for AWA and AWS
-    const base = selectedDashboard.value.groups
-      .flatMap((g) => g.variables.map(([id]) => id))
-      .concat(["awa", "aws"]);
+    const base = selectedDashboard.value.groups.flatMap((g) => g.variables.map(([id]) => id));
 
     // Also fetch overhoist counterparts for mast locks so
     // VariableGridItem can resolve overhoist without hiding
@@ -215,7 +214,7 @@ export const useVariablesStore = defineStore("loads-variables", () => {
   const { data: actuals, executeQuery: updateActuals } = useQuery<QueryVariableActual>({
     query: VARIABLE_ACTUALS,
     variables: computed(() => ({
-      variables: currentVariables.value,
+      variables: currentVariables.value.filter((id) => !isRiggingLoad(id)),
     })),
     requestPolicy: "network-only",
     context: LOADS_CONTEXT,
@@ -236,6 +235,8 @@ export const useVariablesStore = defineStore("loads-variables", () => {
 
   const selectedLoadCase = computed(() => referenceValues.value?.loadCase ?? null);
 
+  const { actualOf: riggingLoadActual, refresh: refreshRiggingLoads } = useRiggingLoads();
+
   const variables = computed<MaybeVariable[]>(() => {
     if (!definitions.value) {
       return [];
@@ -243,22 +244,31 @@ export const useVariablesStore = defineStore("loads-variables", () => {
 
     return currentVariables.value.map<MaybeVariable>((varId) => {
       const definition = definitions.value?.variables.find((def) => def.id === varId);
-      const actual = actuals.value?.variables.find((act) => act.id === varId);
+      const actual = isRiggingLoad(varId)
+        ? riggingLoadActual(varId)
+        : actuals.value?.variables.find((act) => act.id === varId)?.actual;
       const reference = referenceValues.value?.variables.find((ref) => ref.id === varId);
       return {
         id: varId,
         variable: definition?.variable,
-        actual: actual?.actual,
+        actual,
         reference: reference?.reference,
       };
     });
   });
 
+  const { awa: currentAWA, aws: currentAWS, refresh: refreshApparentWind } = useApparentWind();
+
   const { resume: startPolling, pause: stopPolling } = useIntervalFn(
-    updateActuals,
+    () => {
+      updateActuals();
+      void refreshApparentWind();
+      void refreshRiggingLoads();
+    },
     UPDATE_INTERVAL_MS,
     {
       immediate: false,
+      immediateCallback: true,
     },
   );
 
@@ -278,16 +288,15 @@ export const useVariablesStore = defineStore("loads-variables", () => {
     }
   };
 
-  const currentAWS = computed(
-    () => actuals.value?.variables.find((v) => v.id === "aws")?.actual.value,
-  );
-  const currentAWA = computed(
-    () => actuals.value?.variables.find((v) => v.id === "awa")?.actual.value,
-  );
-
   const lockWindConditions = () => {
-    selectedAWA.value = findInRange(currentAWA.value ?? 0, AWA_VALUES)?.id ?? selectedAWA.value;
-    selectedAWS.value = findInRange(currentAWS.value ?? 0, AWS_VALUES)?.id ?? selectedAWS.value;
+    if (currentAWA.value !== undefined) {
+      // AWA is negative with the wind from port; the tack has a selector of its own.
+      selectedAWA.value =
+        findInRange(Math.abs(currentAWA.value), AWA_VALUES)?.id ?? selectedAWA.value;
+    }
+    if (currentAWS.value !== undefined) {
+      selectedAWS.value = findInRange(currentAWS.value, AWS_VALUES)?.id ?? selectedAWS.value;
+    }
   };
 
   return {

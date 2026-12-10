@@ -25,7 +25,7 @@ const rowKey = (alarm: Alarm) => `${alarm.system}/${alarm.tag}/${alarm.location}
 </script>
 
 <template>
-  <div class="bg-background border-border-subtle w-full rounded-md border">
+  <div class="w-full rounded-md border border-border-subtle bg-background">
     <Table>
       <TableHeader>
         <TableRow>
@@ -58,7 +58,7 @@ const rowKey = (alarm: Alarm) => `${alarm.system}/${alarm.tag}/${alarm.location}
             <div class="truncate font-medium">
               {{ alarm.description ?? alarm.tag ?? "—" }}
             </div>
-            <div class="text-muted-foreground truncate text-xs">
+            <div class="truncate text-xs text-muted-foreground">
               {{ [alarm.system, alarm.tag].filter(Boolean).join(" · ") }}
             </div>
           </TableCell>

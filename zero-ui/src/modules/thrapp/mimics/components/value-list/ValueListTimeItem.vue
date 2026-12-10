@@ -13,10 +13,10 @@ const { t } = useI18n();
 <template>
   <ValueListItem :class="props.class">
     <span class="flex items-center gap-0.5">
-      <RiTimeLine class="text-attention-dull size-3.5" />
+      <RiTimeLine class="size-3.5 text-attention-dull" />
       {{ t("units.estimatedTime") }}
     </span>
-    <span class="text-foreground font-medium">
+    <span class="font-medium text-foreground">
       <FieldRenderer.TimeRemaining :value="value" />
     </span>
   </ValueListItem>

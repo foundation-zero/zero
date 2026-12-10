@@ -1,9 +1,9 @@
 <script setup lang="ts">
 import { BoilerTankState, ControllerStateComponentType } from "@/modules/thrapp/types/thrs";
 import { computed } from "vue";
-import { getField, getMimicDataProvider } from "../../../providers";
-import LayerFilter from "../../../components/layer-filter/LayerFilter.vue";
 import { LayerFilterOption } from "../../../components/layer-filter/layer-filter.provider";
+import LayerFilter from "../../../components/layer-filter/LayerFilter.vue";
+import { getField, getMimicDataProvider } from "../../../providers";
 
 /**
  * Pipes Layer

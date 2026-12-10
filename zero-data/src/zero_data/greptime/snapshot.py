@@ -30,7 +30,7 @@ _KEEPALIVE_INTERVAL_S = 10
 _KEEPALIVE_COUNT = 6
 
 
-def open_handle(connection: GreptimeConnection) -> "psycopg.Connection":
+def open_handle(connection: GreptimeConnection) -> psycopg.Connection:
     """A Greptime connection over the Postgres wire endpoint, auto-committing DDL.
 
     A peer that stops answering fails the statement in flight with `OperationalError`.
@@ -53,7 +53,7 @@ def open_handle(connection: GreptimeConnection) -> "psycopg.Connection":
 @contextmanager
 def connect(
     connection: GreptimeConnection,
-) -> Generator["psycopg.Connection"]:
+) -> Generator[psycopg.Connection]:
     """`open_handle`, closed on exit."""
     handle = open_handle(connection)
     try:
@@ -62,7 +62,7 @@ def connect(
         handle.close()
 
 
-def dump_table_ddl(handle: "psycopg.Connection", table: str) -> str:
+def dump_table_ddl(handle: psycopg.Connection, table: str) -> str:
     """The replayable `CREATE TABLE` DDL for one raw table, via `SHOW CREATE TABLE`.
 
     Greptime returns two columns (table name, create statement); we keep the statement.
@@ -94,7 +94,7 @@ def write_snapshot(
 
 
 def ensure_databases(
-    handle: "psycopg.Connection",
+    handle: psycopg.Connection,
     databases: tuple[str, ...] = DBT_DATABASES,
 ) -> None:
     """Create the databases dbt materializes into if absent."""

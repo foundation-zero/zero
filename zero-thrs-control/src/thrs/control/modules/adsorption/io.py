@@ -1,5 +1,5 @@
 from datetime import UTC, datetime
-from typing import Annotated, Self
+from typing import Annotated, Self, override
 
 from pydantic import ConfigDict, Field, computed_field
 from pydantic.alias_generators import to_snake
@@ -7,6 +7,7 @@ from pydantic.alias_generators import to_snake
 from thrs.input_output.base import (
     Stamped,
     ThrsValues,
+    TopicOverride,
     component_meta,
     computed_meta,
     valve_meta,
@@ -127,7 +128,9 @@ class AdsorptionSensorValues(AmcsModeSensorValues):
             yard_tag="50001038-42",
             component_type="temperature_sensor",
             included_in_fmu=False,
-            topic_override="500000-thrs/cooling/cooling-temperature-adsorption-return",
+            topic_override=TopicOverride(
+                path="500000-thrs/cooling/cooling-temperature-adsorption-return"
+            ),
         ),
     ]
     cooling_temperature_adsorption_supply: Annotated[
@@ -136,7 +139,9 @@ class AdsorptionSensorValues(AmcsModeSensorValues):
             yard_tag="50001038-43",
             component_type="temperature_sensor",
             included_in_fmu=False,
-            topic_override="500000-thrs/cooling/cooling-temperature-adsorption-supply",
+            topic_override=TopicOverride(
+                path="500000-thrs/cooling/cooling-temperature-adsorption-supply"
+            ),
         ),
     ]
     cooling_flow_adsorption: Annotated[
@@ -145,7 +150,9 @@ class AdsorptionSensorValues(AmcsModeSensorValues):
             yard_tag="50001058-05",
             component_type="flow_sensor",
             included_in_fmu=False,
-            topic_override="500000-thrs/cooling/cooling-flow-adsorption",
+            topic_override=TopicOverride(
+                path="500000-thrs/cooling/cooling-flow-adsorption"
+            ),
         ),
     ]
     adsorption_available_hot_temperature: Annotated[
@@ -370,10 +377,14 @@ class AdsorptionControlValues(AmcsHeartbeatControlValues):
         )
     )
 
+    @override
     @classmethod
     def initial(cls, timestamp: datetime | None = None) -> Self:
-        """The starting control values: every component at its initial value, except
-        the valves that start away from 0."""
+        """The starting control values.
+
+        Every component is at its initial value, except the valves that start
+        away from 0.
+        """
         stamped_at = timestamp or datetime.now(UTC)
         values = super().initial(stamped_at)
         for valve, setpoint in (

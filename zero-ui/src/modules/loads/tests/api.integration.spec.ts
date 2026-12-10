@@ -1,12 +1,19 @@
 import { ENV } from "@/settings";
 import { Client, fetchExchange, OperationResult } from "@urql/vue";
 import { describe, expect, test } from "vitest";
-import { VARIABLE_ACTUALS, VARIABLE_DEFINITIONS } from "../graphql/queries/variables";
+import { RIGGING_LOADS } from "../graphql/queries/fiber-optics";
+import {
+  VARIABLE_ACTUALS,
+  VARIABLE_DEFINITIONS,
+  VARIABLE_REFERENCE_VALUES,
+} from "../graphql/queries/variables";
 import { AWA_VALUES, AWS_VALUES } from "../lib/consts";
 import { DASHBOARDS } from "../lib/consts.dashboards";
 import { SailId } from "../lib/consts.sails";
+import { isRiggingLoad } from "../lib/fiber-optics.utils";
 import { AWA, NumRangeId } from "../types";
 import {
+  QueryRiggingLoads,
   QueryVariableActual,
   QueryVariableDefinition,
   QueryVariableReference,
@@ -51,13 +58,16 @@ const getReferenceValues = async (
   awsRange: NumRangeId = AWS_VALUES[0].id,
   tack: "port" | "starboard" = "starboard",
 ) => {
-  return (_referenceValues ??= await client.query<QueryVariableReference>(VARIABLE_ACTUALS, {
-    variables,
-    sailset,
-    awaRange,
-    awsRange,
-    tack,
-  }));
+  return (_referenceValues ??= await client.query<QueryVariableReference>(
+    VARIABLE_REFERENCE_VALUES,
+    {
+      variables,
+      sailset,
+      awaRange,
+      awsRange,
+      tack,
+    },
+  ));
 };
 
 describe("Loads API", () => {
@@ -90,18 +100,21 @@ describe("Loads API", () => {
   });
 
   describe("Actuals", () => {
+    // The dashboards read the rigging loads from the MQTT GraphQL API.
+    const loadsApiActuals = usedVariables.filter((id) => !isRiggingLoad(id));
+
     test("query does not return errors", async () => {
-      const actuals = await getActuals(usedVariables);
+      const actuals = await getActuals(loadsApiActuals);
 
       expect(actuals.error).toBeUndefined();
     });
 
     test("query returns data", async () => {
-      const actuals = await getActuals(usedVariables);
+      const actuals = await getActuals(loadsApiActuals);
 
       expect(actuals.data).toBeDefined();
       expect(actuals.data?.variables).toBeInstanceOf(Array);
-      expect(actuals.data?.variables.length).toEqual(usedVariables.length);
+      expect(actuals.data?.variables.length).toEqual(loadsApiActuals.length);
     });
   });
 
@@ -118,6 +131,24 @@ describe("Loads API", () => {
       expect(referenceValues.data).toBeDefined();
       expect(referenceValues.data?.variables).toBeInstanceOf(Array);
       expect(referenceValues.data?.variables.length).toEqual(usedVariables.length);
+    });
+  });
+});
+
+const mqttGraphqlClient = new Client({
+  url: `${ENV.VITE_MQTT_GRAPHQL_API_SERVER}/graphql`,
+  exchanges: [fetchExchange],
+  preferGetMethod: false,
+});
+
+// An unknown field fails the whole query, so this checks the API knows every rigging load.
+describe("MQTT GraphQL API", () => {
+  describe("Rigging loads", () => {
+    test("query does not return errors", async () => {
+      const result = await mqttGraphqlClient.query<QueryRiggingLoads>(RIGGING_LOADS, {});
+
+      expect(result.error).toBeUndefined();
+      expect(result.data?.fiberOptics).not.toBeNull();
     });
   });
 });

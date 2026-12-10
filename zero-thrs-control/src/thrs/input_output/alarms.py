@@ -1,6 +1,7 @@
 from collections import Counter
-from collections.abc import Callable
+from collections.abc import Callable, Iterator
 from dataclasses import dataclass
+from datetime import datetime
 from enum import Enum
 from functools import wraps
 from inspect import getmembers
@@ -20,7 +21,9 @@ class Alarm:
 
 
 class BaseAlarms[SensorValues, ControlValues, ControllerState]:
-    def __init__(self) -> None:
+    def __init__(self, time_fn: Callable[[], datetime]) -> None:
+        """Takes the module's clock, the one its control runs on."""
+        self._time = time_fn
         self._checks = getmembers(
             self, lambda f: hasattr(f, "__alarm_code__") and f.__alarm_code__
         )
@@ -37,7 +40,7 @@ class BaseAlarms[SensorValues, ControlValues, ControllerState]:
         control_values: ControlValues,
         controller_state: ControllerState,
     ) -> list[Alarm]:
-        def _check():
+        def _check() -> Iterator[Alarm]:
             for _, f in self._checks:
                 alarm = f(sensor_values, control_values, controller_state)
                 if alarm is not None:
@@ -49,7 +52,7 @@ class BaseAlarms[SensorValues, ControlValues, ControllerState]:
 def alarm[**P](
     code: str, severity: Severity
 ) -> Callable[[Callable[P, str | None]], Callable[P, Alarm | None]]:
-    def _check(f: Callable[P, str | None]):
+    def _check(f: Callable[P, str | None]) -> Callable[P, Alarm | None]:
         @wraps(f)
         def _do(*args: P.args, **kwargs: P.kwargs) -> Alarm | None:
             message = f(*args, **kwargs)

@@ -1,12 +1,13 @@
 import asyncio
 import json
 from asyncio import create_task
+from collections.abc import AsyncIterator, Callable
 from unittest.mock import MagicMock
 
 import pytest
 from aiomqtt import Client as MqttClient
+from fastapi import FastAPI
 from fastapi.testclient import TestClient
-from pytest import fixture
 
 from domestic_control.app import data_collection
 from domestic_control.config import Settings
@@ -22,37 +23,34 @@ from domestic_control.services.av import (
 from domestic_control.services.stubs.av import AV_STUB_TELEMETRY_INTERVAL, AvStub
 
 
-@fixture
-def settings():
+@pytest.fixture
+def settings() -> Settings:
     return Settings()
 
 
-async def _mqtt_client(settings):
+async def _mqtt_client(settings: Settings) -> AsyncIterator[MqttClient]:
     async with MqttClient(settings.mqtt_host, settings.mqtt_port) as client:
         yield client
 
 
-mqtt_client = fixture(_mqtt_client)
-mqtt_client2 = fixture(_mqtt_client)
-mqtt_client3 = fixture(_mqtt_client)
+mqtt_client = pytest.fixture(_mqtt_client)
+mqtt_client2 = pytest.fixture(_mqtt_client)
+mqtt_client3 = pytest.fixture(_mqtt_client)
 
 
-async def expect_result(fn, result, timeout):
+async def expect_result(fn: Callable[[], object], result: object, within: float):
     try:
-        async with asyncio.timeout(timeout):
+        async with asyncio.timeout(within):
             while True:
                 if fn() == result:
                     return True
                 await asyncio.sleep(0.05)
+    except TimeoutError:
         return False
-    except asyncio.TimeoutError:
-        return False
-    except Exception as e:
-        raise e
 
 
 @pytest.mark.timeout(10)
-async def test_stub(mqtt_client, mqtt_client2):
+async def test_stub(mqtt_client: MqttClient, mqtt_client2: MqttClient):
     stub = AvStub(mqtt_client)
 
     received = []
@@ -76,7 +74,7 @@ async def test_stub(mqtt_client, mqtt_client2):
 
 
 @pytest.mark.timeout(10)
-async def test_av_send(mqtt_client, mqtt_client2):
+async def test_av_send(mqtt_client: MqttClient, mqtt_client2: MqttClient):
     av = Av(Gude(mqtt_client), DataCollection(mqtt_client))
     stub = AvStub(mqtt_client2)
 
@@ -92,7 +90,9 @@ async def test_av_send(mqtt_client, mqtt_client2):
 
 
 @pytest.mark.timeout(10)
-async def test_av_control_receive(mqtt_client, mqtt_client2, mqtt_client3):
+async def test_av_control_receive(
+    mqtt_client: MqttClient, mqtt_client2: MqttClient, mqtt_client3: MqttClient
+):
     av_control = AvControl(Gude(mqtt_client), DataCollection(mqtt_client))
     stub = AvStub(mqtt_client2)
 
@@ -116,7 +116,7 @@ async def test_av_control_receive(mqtt_client, mqtt_client2, mqtt_client3):
 
 
 @pytest.mark.timeout(10)
-async def test_av_through_gq(mqtt_client, test_app):
+async def test_av_through_gq(mqtt_client: MqttClient, test_app: FastAPI):
     data_collection_mock = MagicMock(spec=DataCollection)
     await mqtt_client.subscribe("domestic/amplifiers")
     client = TestClient(test_app)

@@ -7,6 +7,7 @@ export default toConnectingCircuit(
     custom: {
       circuitName: "Thrusters",
       modeModule: "thrusters",
+      inverted: true,
     },
     source: getField(SensorComponentType.HeatTransferDevice, "thrusters", "thrustersPcmHeat"),
   },

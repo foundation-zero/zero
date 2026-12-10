@@ -1,22 +1,27 @@
-import pytest
-from sqlalchemy import inspect, select, text
+from typing import TYPE_CHECKING
 
+import pytest
+from sqlalchemy import Connection, inspect, select, text
+
+from loads.api.db import SessionManager
 from loads.api.schema import Base, ReferenceValues
-from loads.config import Settings
 from loads.registry import VARIABLES
+
+if TYPE_CHECKING:
+    from tests.integration.conftest import ScenarioFactory
 
 
 @pytest.fixture(autouse=True)
-async def seed_api_db_scenarios(scenario_factory):
+async def seed_api_db_scenarios(scenario_factory: ScenarioFactory) -> None:
     await scenario_factory.seed_graphql_reference_defaults()
 
 
 @pytest.mark.asyncio
-async def test_declarative_base_matches_db(settings: Settings, sessionmanager):
+async def test_declarative_base_matches_db(sessionmanager: SessionManager):
     async with sessionmanager.connect() as conn:
         schema = "loads"
 
-        def get_db_objects_and_columns(sync_conn, schema=schema):
+        def get_db_objects_and_columns(sync_conn: Connection, schema: str = schema):
             inspector = inspect(sync_conn)
             db_tables = set(inspector.get_table_names(schema=schema))
             db_views = set(inspector.get_view_names(schema=schema))
@@ -46,7 +51,9 @@ async def test_declarative_base_matches_db(settings: Settings, sessionmanager):
 
 
 @pytest.mark.asyncio
-async def test_reference_values_variable_ids_in_registry(sessionmanager):
+async def test_reference_values_variable_ids_in_registry(
+    sessionmanager: SessionManager,
+):
     async with sessionmanager.session() as session:
         query = select(ReferenceValues.variable_id).distinct()
         result = await session.execute(query)
@@ -59,7 +66,7 @@ async def test_reference_values_variable_ids_in_registry(sessionmanager):
 
 @pytest.mark.asyncio
 async def test_reference_values_include_fixture_sentinel(
-    sessionmanager, scenario_factory
+    sessionmanager: SessionManager, scenario_factory: ScenarioFactory
 ):
     sentinel_target = 777.77
     await scenario_factory.seed_sentinel_reference(target=sentinel_target)

@@ -7,6 +7,7 @@ from zero_modbus_bridge.io import (
     AnnotationModbusTopic,
     ConverterModbusTopic,
     ModbusField,
+    RegisterValue,
     apply_modbus_field,
     extract_modbus_fields,
 )
@@ -100,7 +101,7 @@ def test_modbus_topic_converter_driven():
     class ConverterModel(BaseModel):
         x: int
 
-    def fake_converter(values):
+    def fake_converter(values: list[RegisterValue]) -> ConverterModel:
         return ConverterModel(x=1)
 
     topic = ConverterModbusTopic(
@@ -127,7 +128,9 @@ def test_modbus_topic_extra_fields_not_shared():
     ("raw", "scale_factor", "expected"),
     [(404, 0.1, 40.4), (3348, 0.01, 33.48), (7, 0.04, 0.28), (5, 10.0, 50.0)],
 )
-def test_apply_modbus_field_rounds_integers_to_the_scale(raw, scale_factor, expected):
+def test_apply_modbus_field_rounds_integers_to_the_scale(
+    raw: int, scale_factor: float, expected: float
+):
     scaled = apply_modbus_field(raw, ModbusField(register=1, scale_factor=scale_factor))
 
     assert repr(scaled) == repr(expected)

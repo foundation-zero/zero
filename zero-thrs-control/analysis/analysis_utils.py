@@ -1,11 +1,15 @@
+from typing import Any
+
 import matplotlib.dates as mdates
 import matplotlib.pyplot as plt
 import pandas as pd
 import polars as pl
-import seaborn as sns  # pyrefly: ignore[untyped-import]
+import seaborn as sns
+from matplotlib.figure import Figure
+from numpy import ndarray
 
 
-def strip_names(df):
+def strip_names(df: pd.DataFrame) -> pd.DataFrame:
     return df.rename(
         columns={
             col: col.split("__")[0].split("_", 1)[-1] for col in df.columns
@@ -13,7 +17,7 @@ def strip_names(df):
     )
 
 
-def plot_frames(frames: list[pd.DataFrame], path: str):
+def plot_frames(frames: list[pd.DataFrame], path: str) -> tuple[Figure, Any]:
     sns.set_style("whitegrid")
     plt.rcParams["axes.grid"] = True
     plt.rcParams["axes.grid.axis"] = "y"
@@ -39,12 +43,12 @@ def plot_frames(frames: list[pd.DataFrame], path: str):
 def plot_result_by_variables(
     result: pl.DataFrame,
     variable_names: dict[str, str],
-    name_styles: dict[str, tuple],
-    control_mode_styles: dict[str, tuple],
+    name_styles: dict[str, tuple[tuple[float, float, float], str]],
+    control_mode_styles: dict[str, tuple[float, float, float]],
     selected_keys: list[tuple[list[str], str]],
     path: str,
     figure_width: float = 10,
-):
+) -> tuple[Figure, Any]:
     result_frames = [
         result.select(
             [col for col in result.columns if (col in keys[0]) or col == "time"]
@@ -129,11 +133,11 @@ def plot_result_by_variables(
 def plot_result_no_signal(
     result: pl.DataFrame,
     variable_names: dict[str, str],
-    name_styles: dict[str, tuple],
-    control_mode_styles: dict[str, tuple],
+    name_styles: dict[str, tuple[tuple[float, float, float], str]],
+    control_mode_styles: dict[str, tuple[float, float, float]],
     path: str,
     figure_width: float = 10,
-):
+) -> tuple[Figure, Any]:
     valve_keys = [col for col in variable_names if "__position_rel__" in col]
     flow_keys = [col for col in variable_names if "__flow__" in col]
     temperature_keys = [col for col in variable_names if "__temperature__" in col]
@@ -227,11 +231,11 @@ def plot_result_no_signal(
 def plot_signal_vs_actuator(
     result: pl.DataFrame,
     variable_names: dict[str, str],
-    name_styles: dict[str, tuple],
-    control_mode_styles: dict[str, tuple],
+    name_styles: dict[str, tuple[tuple[float, float, float], str]],
+    control_mode_styles: dict[str, tuple[float, float, float]],
     path: str,
     figure_width: float = 10,
-):
+) -> tuple[Figure, Any]:
     valve_keys = [col for col in variable_names if "__position_rel__" in col]
     control_keys = [
         col
@@ -324,7 +328,7 @@ def plot_signal_vs_actuator(
     return fig, axes
 
 
-def plot_result(result: pl.DataFrame, path: str):
+def plot_result(result: pl.DataFrame, path: str) -> tuple[Figure, ndarray]:
     valve_keys = [col for col in result.columns if "__position_rel__" in col]
     flow_keys = [
         col for col in result.columns if "__flow__" in col and "string" not in col

@@ -2,14 +2,15 @@
 
 import logging
 import time
+from collections.abc import Callable, Coroutine
 from datetime import timedelta
-from typing import Any, Callable, Coroutine
+from typing import Any
 
 from aiomqtt import Client as MqttClient
 from aiomqtt import Message
 from pydantic import ValidationError
 
-from loads.registry import AlarmDefinition, MessagingModule, VariableDefinition
+from loads.registry import AlarmDefinition, MessagingModule, SensorVariable
 from loads.sensors import LoadsModel
 
 logger = logging.getLogger(__name__)
@@ -24,7 +25,7 @@ class MessageReceiver[T: LoadsModel]:
         topic: str,
         max_age: timedelta,
         clock: Callable[[], float],
-    ):
+    ) -> None:
         self._cls = cls
         self._last: T | None = None
         self._received_at: float | None = None
@@ -41,16 +42,16 @@ class MessageReceiver[T: LoadsModel]:
             return None
         return self._last
 
-    async def handle(self, msg: T):
+    async def handle(self, msg: T) -> None:
         self._last = msg
         self._received_at = self._clock()
 
     @property
-    def cls(self):
+    def cls(self) -> type[T]:
         return self._cls
 
     @property
-    def topic(self):
+    def topic(self) -> str:
         return self._topic
 
 
@@ -61,21 +62,21 @@ class Messaging:
         self,
         mqtt_client: MqttClient,
         modules: list[MessagingModule],
-        variable_definitions: dict[str, VariableDefinition],
+        variable_definitions: dict[str, SensorVariable],
         alarm_definitions: dict[str, AlarmDefinition],
         max_message_age: timedelta,
         clock: Callable[[], float] = time.monotonic,
-    ):
+    ) -> None:
         self._mqtt_client = mqtt_client
         self._modules = modules
         self._variable_definitions = variable_definitions
         self._alarm_definitions = alarm_definitions
-        self._receivers: dict[str, MessageReceiver] = {
+        self._receivers: dict[str, MessageReceiver[LoadsModel]] = {
             topic: MessageReceiver(
                 cls=model, topic=topic, max_age=max_message_age, clock=clock
             )
             for module in self._modules
-            for topic, model in module._mapping.items()
+            for topic, model in module.models_by_topic.items()
         }
 
     async def run(self) -> Coroutine[Any, Any, None]:
@@ -84,25 +85,26 @@ class Messaging:
             for topic in topics:
                 await self._mqtt_client.subscribe(topic, qos=1)
 
-        async def _run(self):
+        async def _run(self: Messaging) -> None:
             async for message in self._mqtt_client.messages:
                 if message.payload == b"":
                     continue
 
-                if receiver := self._match_receiver(message):
-                    if parsed := self._parse_message(message, receiver.cls):
-                        await receiver.handle(parsed)
+                if (receiver := self._match_receiver(message)) and (
+                    parsed := self._parse_message(message, receiver.cls)
+                ):
+                    await receiver.handle(parsed)
 
         return _run(self)
 
-    def _match_receiver(self, message: Message) -> MessageReceiver | None:
+    def _match_receiver(self, message: Message) -> MessageReceiver[LoadsModel] | None:
         return self._receivers.get(message.topic.value, None)
 
     def _parse_message[T: LoadsModel](
         self, message: Message, model: type[T]
     ) -> T | None:
         if not isinstance(message.payload, str | bytes):
-            raise ValueError(f"Expected string or bytes, got {type(message.payload)}")
+            raise TypeError(f"Expected string or bytes, got {type(message.payload)}")
         try:
             return model.parse_message_payload(message.payload)
         except (ValidationError, ValueError, TypeError) as e:
@@ -119,8 +121,7 @@ class Messaging:
                 return None
 
             return variable.get_actual(last)
-        else:
-            raise ValueError(f"Variable {variable_id} is not defined.")
+        raise ValueError(f"Variable {variable_id} is not defined.")
 
     def _get_alarm_value[T](
         self,
@@ -134,8 +135,7 @@ class Messaging:
                 return None
 
             return value(alarm)(last)
-        else:
-            raise ValueError(f"Alarm {alarm_id} is not defined.")
+        raise ValueError(f"Alarm {alarm_id} is not defined.")
 
     def get_alarm_active_for(self, alarm_id: str) -> bool | None:
         return self._get_alarm_value(alarm_id, lambda alarm: alarm.get_active)
@@ -146,5 +146,5 @@ class Messaging:
     def get_alarm_threshold_for(self, alarm_id: str) -> float | None:
         return self._get_alarm_value(alarm_id, lambda alarm: alarm.get_threshold)
 
-    def get_variable_definition(self, variable: str) -> VariableDefinition | None:
+    def get_variable_definition(self, variable: str) -> SensorVariable | None:
         return self._variable_definitions.get(variable)

@@ -60,7 +60,7 @@ const lastEntries = computed<FieldEntry[]>(() =>
           >
             <TableCell class="w-1/2 p-2 pl-3">{{ name }}</TableCell>
             <TableCell class="w-1/4 p-2 font-mono text-xs">{{ value }}</TableCell>
-            <TableCell class="text-muted-foreground w-1/4 p-2 pr-3 text-xs">{{
+            <TableCell class="w-1/4 p-2 pr-3 text-xs text-muted-foreground">{{
               timestamp
             }}</TableCell>
           </TableRow>

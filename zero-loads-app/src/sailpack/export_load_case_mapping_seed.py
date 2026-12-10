@@ -93,7 +93,7 @@ def build_records(load_case_records: list[dict[str, Any]]) -> list[dict[str, Any
         key = tuple(sorted(lc["sail_abbreviations"]))
         by_sails[key].append(lc)
 
-    records = [
+    return [
         {
             "load_case_id": best["id"],
             "awa_range_id": awa_range_id,
@@ -119,8 +119,6 @@ def build_records(load_case_records: list[dict[str, Any]]) -> list[dict[str, Any
             )
         )
     ]
-
-    return records
 
 
 def render_sql(records: list[dict[str, Any]]) -> str:

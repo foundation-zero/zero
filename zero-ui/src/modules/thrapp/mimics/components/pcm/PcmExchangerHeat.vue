@@ -16,9 +16,9 @@ defineProps<{
     field="heat"
   >
     <div
-      class="bg-foreground/5 text-foreground mx-auto flex w-fit flex-col items-center gap-0.5 text-xs leading-3"
+      class="mx-auto flex w-fit flex-col items-center gap-0.5 bg-foreground/5 text-xs leading-3 text-foreground"
     >
-      <RiFireLine class="text-heating-medium size-3" />
+      <RiFireLine class="size-3 text-heating-medium" />
       <FieldRenderer.Heat dense />
     </div>
   </SensorValue>

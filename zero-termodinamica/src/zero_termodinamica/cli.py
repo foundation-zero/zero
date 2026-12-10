@@ -1,6 +1,8 @@
+import contextlib
 import json
 import logging
 from secrets import token_hex
+from typing import Any
 
 from faststream import FastStream
 from faststream.mqtt import MQTTBroker
@@ -75,7 +77,7 @@ class AsyncApiCmd(BaseSettings):
         )
 
 
-async def _spec_only(command: ModbusCommand, message: BaseModel) -> None:
+async def _spec_only(command: ModbusCommand[Any], message: BaseModel) -> None:
     raise NotImplementedError("Only registered to document the command topics")
 
 
@@ -85,7 +87,5 @@ class ZeroTermodinamica(BaseSettings, cli_kebab_case=True):
     print_asyncapi: CliSubCommand[AsyncApiCmd]
 
     def cli_cmd(self) -> None:
-        try:
+        with contextlib.suppress(KeyboardInterrupt):
             CliApp.run_subcommand(self)
-        except KeyboardInterrupt:
-            pass

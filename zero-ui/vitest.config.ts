@@ -17,7 +17,7 @@ export default defineConfig(({ mode }) => {
       environment: "jsdom",
       coverage: {
         provider: "v8",
-        include: ["**/*.ts"],
+        include: ["**/*.{ts,vue}"],
         exclude: [
           "**/*.spec.ts",
           "**/*.d.ts",

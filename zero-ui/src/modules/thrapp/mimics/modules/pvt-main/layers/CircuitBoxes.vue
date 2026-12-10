@@ -16,7 +16,6 @@ const circuits = getTooltipContexts(MimicComponentType.ConnectingCircuit, [
       y="108.88"
       width="196"
       height="184.25"
-      inverted
       v-bind="circuits['pvt:main-fwd']"
     />
     <ConnectingCircuitInstance
@@ -24,7 +23,6 @@ const circuits = getTooltipContexts(MimicComponentType.ConnectingCircuit, [
       y="315.38"
       width="196"
       height="184.25"
-      inverted
       v-bind="circuits['pvt:main-aft']"
     />
   </g>

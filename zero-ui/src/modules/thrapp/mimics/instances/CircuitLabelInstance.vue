@@ -34,9 +34,9 @@ const t = tScoped("thrapp.mimics.adsorption.chiller");
     :width="width"
     height="103"
   >
-    <div class="bg-border-subtle flex h-full flex-col gap-1.25 rounded-[0.125rem] p-1">
+    <div class="flex h-full flex-col gap-1.25 rounded-[0.125rem] bg-border-subtle p-1">
       <header
-        class="text-foreground font-heading text-center text-xs leading-6 font-bold tracking-wider uppercase"
+        class="font-heading text-center text-xs leading-6 font-bold tracking-wider text-foreground uppercase"
       >
         {{ title }}
       </header>
@@ -52,7 +52,7 @@ const t = tScoped("thrapp.mimics.adsorption.chiller");
         />
         <ValueListItem class="h-3.5">
           <span class="text-brand">{{ t("pumpSpeed") }}</span>
-          <span class="text-foreground font-medium"><FieldRenderer.Placeholder /></span>
+          <span class="font-medium text-foreground"><FieldRenderer.Placeholder /></span>
         </ValueListItem>
         <ValueListDeltaTItem
           class="h-3.5"

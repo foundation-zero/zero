@@ -259,7 +259,7 @@ const segments = useColumnSegments(
             {{ t(`groups.${group.key}`) }}
             <span
               v-if="group.segments.length > 1"
-              class="text-muted-foreground text-sm font-normal"
+              class="text-sm font-normal text-muted-foreground"
             >
               {{ index + 1 }}/{{ group.segments.length }}
             </span>
@@ -291,11 +291,11 @@ const segments = useColumnSegments(
       <LegendGroupHeader>{{ t("groups.pipes") }}</LegendGroupHeader>
       <LegendGroup>
         <Pipe class="border-flows-pipe">{{ t("pipes.pipe") }}</Pipe>
-        <Pipe class="border-flows-pipe border-dashed">{{ t("pipes.connectingCircuitPipe") }}</Pipe>
+        <Pipe class="border-dashed border-flows-pipe">{{ t("pipes.connectingCircuitPipe") }}</Pipe>
         <template v-if="isInLegend(legend, LegendFeature.AnimatedFlows)">
-          <Pipe class="border-flows-use-medium border-2">{{ t("pipes.inUseFlow") }}</Pipe>
-          <Pipe class="border-flows-fill-medium border-2">{{ t("pipes.fillingFlow") }}</Pipe>
-          <Pipe class="border-flows-heat-medium border-2">{{ t("pipes.heatingFlow") }}</Pipe>
+          <Pipe class="border-2 border-flows-use-medium">{{ t("pipes.inUseFlow") }}</Pipe>
+          <Pipe class="border-2 border-flows-fill-medium">{{ t("pipes.fillingFlow") }}</Pipe>
+          <Pipe class="border-2 border-flows-heat-medium">{{ t("pipes.heatingFlow") }}</Pipe>
         </template>
         <Pipe>
           <template #pipe>

@@ -26,10 +26,10 @@ const transform = (value: number) => ratioToPercentage(value / props.maxLevel);
   >
     <ValueListItem :class="props.class">
       <span class="flex items-center gap-0.5">
-        <RiWaterPercentLine class="text-brand size-3.5" />
+        <RiWaterPercentLine class="size-3.5 text-brand" />
         {{ t("units.level") }}
       </span>
-      <span class="text-foreground font-medium">
+      <span class="font-medium text-foreground">
         <FieldRenderer.Percentage :transform="transform" />
       </span>
     </ValueListItem>

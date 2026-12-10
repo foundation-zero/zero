@@ -8,11 +8,11 @@
   >
     <path
       d="M21.0654 25.5L6.93457 25.5L14 14.9014L21.0654 25.5Z"
-      class="stroke-brand-muted fill-background"
+      class="fill-background stroke-brand-muted"
     />
     <path
       d="M2.5 21.0654L2.5 6.93457L13.0986 14L2.5 21.0654Z"
-      class="stroke-brand-muted fill-background"
+      class="fill-background stroke-brand-muted"
     />
     <circle
       cx="14"

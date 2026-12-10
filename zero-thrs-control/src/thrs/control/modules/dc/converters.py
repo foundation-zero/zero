@@ -1,7 +1,8 @@
 from collections.abc import Callable
-from datetime import datetime
+from datetime import datetime, timedelta
 from typing import Annotated
 
+from pydantic import Field
 from statemachine import State, StateChart
 
 from thrs.classes.control import Control
@@ -11,7 +12,16 @@ from thrs.input_output.base import Stamped, ThrsValues, component_meta
 from thrs.input_output.definitions import control, sensor
 from thrs.input_output.definitions.control import Valve
 from thrs.input_output.definitions.controllers import PidControllerValues
-from thrs.input_output.definitions.units import Celsius, LMin, Ratio, Tuning
+from thrs.input_output.definitions.units import (
+    Celsius,
+    LMin,
+    Ratio,
+    Seconds,
+    Tuning,
+    ValvePosition,
+)
+
+MINIMUM_BRANCH_FLOW: LMin = 1e-2
 
 
 class ConvertersControlMode(ControlMode):
@@ -27,10 +37,27 @@ class ConvertersControlMode(ControlMode):
 
 
 class ConvertersParameters(ThrsValues):
-    converter_return_temperature: Celsius
-    converter_flow_setpoint: LMin
+    converter_warmup_temperature: Annotated[
+        Celsius,
+        Field(
+            description="Setpoint of the group mix valve PID, on the hottest return temperature of the converters with flow"
+        ),
+    ]
+    converter_flow_setpoint: Annotated[
+        LMin, Field(description="Water flow through each open branch")
+    ]
     warmup_mix_tuning: Tuning
     pump_tuning: Tuning
+    idle_mix_position: Annotated[
+        ValvePosition,
+        Field(
+            description="Mix valve position while no converter runs or is in its run-on"
+        ),
+    ]
+    run_on: Annotated[
+        Seconds,
+        Field(description="How long a converter keeps its flow after it stops"),
+    ]
 
 
 class ConvertersControllerState(ThrsValues):
@@ -63,7 +90,7 @@ class ConvertersSensorValues(ThrsValues):
                 for temperature_sensor, flow_sensor in zip(
                     self.converter_return_temperatures, self.flows, strict=False
                 )
-                if flow_sensor.flow.value > 0
+                if flow_sensor.flow.value > MINIMUM_BRANCH_FLOW
             ),
             default=None,
         )
@@ -85,15 +112,15 @@ class _ConvertersStateMachine(StateChart["ConvertersControl"]):
     # An error in a guard or action raises instead of becoming an unhandled event.
     catch_errors_as_events = False
 
-    idle = State(initial=True, enter="_close_circuit")
+    idle = State(initial=True)
     recovery = State(
         enter=["_enable_controllers", "_activate_pump"],
         exit=["_disable_controllers", "_deactivate_pump"],
     )
 
-    check_converters_active = recovery.from_(
-        idle, cond="_converter_active"
-    ) | idle.from_(recovery, cond="not _converter_active")
+    check_converters_cooled = recovery.from_(
+        idle, cond="_any_converter_cooled"
+    ) | idle.from_(recovery, cond="not _any_converter_cooled")
 
 
 class ConvertersControl(
@@ -114,14 +141,12 @@ class ConvertersControl(
         self._parameters = parameters
         self._time = time_fn
         self._current_values = initial_control_values
+        self._last_running: list[datetime | None] = [
+            None for _ in initial_control_values.switches
+        ]
 
-        # Starting with a mode set skips idle's enter actions: the first outputs are
-        # the initial control values.
         self._state: str = _ConvertersStateMachine.idle.value
         self._state_machine = _ConvertersStateMachine(model=self, state_field="_state")
-        self._init_controllers()
-
-    def _init_controllers(self):
         self._pump_controller = PidController[Ratio, LMin](
             initial=self._current_values.pump.dutypoint.value,
             setpoint=0.0,  # Overwritten in control
@@ -132,7 +157,7 @@ class ConvertersControl(
 
         self._warmup_mix_controller = PidController[Ratio, Celsius](
             initial=self._current_values.mix.setpoint.value,
-            setpoint=lambda: self._parameters.converter_return_temperature,
+            setpoint=lambda: self._parameters.converter_warmup_temperature,
             tuning=lambda: self._parameters.warmup_mix_tuning,
             time_fn=self._time,
         )
@@ -141,7 +166,7 @@ class ConvertersControl(
     def parameters(self) -> ConvertersParameters:
         return self._parameters
 
-    def update_parameters(self, parameters: ConvertersParameters):
+    def update_parameters(self, parameters: ConvertersParameters) -> None:
         self._parameters = parameters
 
     @property
@@ -154,35 +179,50 @@ class ConvertersControl(
             ConvertersControllerState.initial(self._time()),
         )
 
-    def _close_circuit(self):
-        self._current_values.mix.setpoint = Stamped(
-            value=Valve.MIXING_B_TO_AB, timestamp=self._time()
-        )
-
-    def _enable_controllers(self):
+    def _enable_controllers(self) -> None:
         self._pump_controller.enable()
         self._warmup_mix_controller.enable()
 
-    def _disable_controllers(self):
+    def _disable_controllers(self) -> None:
         self._pump_controller.disable()
         self._warmup_mix_controller.disable()
 
-    def _activate_pump(self, sensor_values: ConvertersSensorValues):
+    def _activate_pump(self) -> None:
         self._current_values.pump.on = Stamped(value=True, timestamp=self._time())
 
-    def _deactivate_pump(self, sensor_values: ConvertersSensorValues):
+    def _deactivate_pump(self) -> None:
         self._current_values.pump.on = Stamped(value=False, timestamp=self._time())
 
-    def _converter_active(self, sensor_values: ConvertersSensorValues) -> bool:
-        return any(converter.active.value for converter in sensor_values.converters)
+    def _converter_cooled(self, last_running: datetime | None) -> bool:
+        """A converter is cooled while it runs and for the run-on after it stops."""
+        return last_running is not None and self._time() - last_running <= timedelta(
+            seconds=self._parameters.run_on
+        )
+
+    def _any_converter_cooled(self) -> bool:
+        return any(
+            self._converter_cooled(last_running) for last_running in self._last_running
+        )
+
+    def _record_running(self, sensor_values: ConvertersSensorValues) -> None:
+        self._last_running = [
+            self._time() if converter.active.value else last_running
+            for converter, last_running in zip(
+                sensor_values.converters, self._last_running, strict=True
+            )
+        ]
 
     def control(
         self, sensor_values: ConvertersSensorValues
     ) -> tuple[ConvertersControlValues, ConvertersControllerState]:
-        self._state_machine.check_converters_active(sensor_values)
-        self._control_warmup_mix(sensor_values)
-        self._control_switch_valves(sensor_values)
-        self._control_flow(sensor_values)
+        self._record_running(sensor_values)
+        self._state_machine.check_converters_cooled()
+        if self.mode.is_idle:
+            self._hold_mix_at_idle_position()
+        else:
+            self._control_warmup_mix(sensor_values)
+            self._control_flow(sensor_values)
+        self._control_switch_valves()
 
         return (
             self._current_values,
@@ -192,7 +232,12 @@ class ConvertersControl(
             ),
         )
 
-    def _control_warmup_mix(self, sensor_values: ConvertersSensorValues):
+    def _hold_mix_at_idle_position(self) -> None:
+        self._current_values.mix.setpoint = Stamped(
+            value=self._parameters.idle_mix_position, timestamp=self._time()
+        )
+
+    def _control_warmup_mix(self, sensor_values: ConvertersSensorValues) -> None:
         self._current_values.mix.setpoint = Stamped(
             value=self._warmup_mix_controller(
                 sensor_values.max_return_temperature_active_components
@@ -200,7 +245,7 @@ class ConvertersControl(
             timestamp=self._time(),
         )
 
-    def _control_flow(self, sensor_values: ConvertersSensorValues):
+    def _control_flow(self, sensor_values: ConvertersSensorValues) -> None:
         # Control flow based on switch valves to prevent pumping against closed
         # valves, as well as having insufficient flow during the closing of valves
         # (when components are already inactive). Assuming possible flow is
@@ -214,11 +259,12 @@ class ConvertersControl(
             timestamp=self._time(),
         )
 
-    def _control_switch_valves(self, sensor_values: ConvertersSensorValues):
-        for switch, converter in zip(
-            self._current_values.switches, sensor_values.converters, strict=False
+    def _control_switch_valves(self) -> None:
+        for switch, last_running in zip(
+            self._current_values.switches, self._last_running, strict=True
         ):
-            if switch.setpoint.value == Valve.CLOSED and converter.active.value:
-                switch.setpoint = Stamped(value=Valve.OPEN, timestamp=self._time())
-            elif switch.setpoint.value == Valve.OPEN and not converter.active.value:
-                switch.setpoint = Stamped(value=Valve.CLOSED, timestamp=self._time())
+            setpoint = (
+                Valve.OPEN if self._converter_cooled(last_running) else Valve.CLOSED
+            )
+            if switch.setpoint.value != setpoint:
+                switch.setpoint = Stamped(value=setpoint, timestamp=self._time())

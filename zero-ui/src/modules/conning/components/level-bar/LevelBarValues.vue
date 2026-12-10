@@ -7,7 +7,7 @@ const props = defineProps<{ class?: HTMLAttributes["class"] }>();
 </script>
 
 <template>
-  <div :class="cn('text-foreground flex flex-col items-end whitespace-nowrap', props.class)">
+  <div :class="cn('flex flex-col items-end whitespace-nowrap text-foreground', props.class)">
     <slot />
   </div>
 </template>

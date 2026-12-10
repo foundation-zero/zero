@@ -1,7 +1,11 @@
 from datetime import UTC, datetime
-from typing import Annotated, Any, ClassVar
+from typing import Annotated, Any, ClassVar, Self
 
 from pydantic import (
+    ModelWrapValidatorHandler,
+    SerializationInfo,
+    SerializerFunctionWrapHandler,
+    ValidationInfo,
     field_validator,
     model_serializer,
     model_validator,
@@ -20,11 +24,18 @@ from thrs.input_output.definitions.units import (
 )
 from thrs.input_output.definitions.wire_context import is_actuated, is_commanded
 
+_MINIMUM_DUTYPOINT: Ratio = 0.1
+
 
 class Pump(ThrsValues):
     @model_validator(mode="wrap")
     @classmethod
-    def _read_actuated(cls, values: Any, handler, info):
+    def _read_actuated(
+        cls,
+        values: Any,
+        handler: ModelWrapValidatorHandler[Self],
+        info: ValidationInfo,
+    ) -> Self:
         if not isinstance(values, dict):
             return handler(values)
 
@@ -45,8 +56,12 @@ class Pump(ThrsValues):
 
         return handler(values)
 
+    # pydantic takes a serializer's return annotation as the schema of its output: without
+    # one, the spec keeps the model's own schema.
     @model_serializer(mode="wrap")
-    def _write_actuated(self, handler, info):
+    def _write_actuated(  # pyrefly: ignore[unannotated-return]
+        self, handler: SerializerFunctionWrapHandler, info: SerializationInfo
+    ):
         data = handler(self)
         if is_actuated(info.context):
             for key, actuated_key in (
@@ -69,8 +84,8 @@ class Pump(ThrsValues):
     @field_validator("dutypoint")
     @classmethod
     def validate_dutypoint(cls, dutypoint: Stamped[Ratio]) -> Stamped[Ratio]:
-        if dutypoint.value < 0.1:
-            raise ValueError("Pump dutypoint cannot be set < 0.1")
+        if dutypoint.value < _MINIMUM_DUTYPOINT:
+            raise ValueError(f"Pump dutypoint cannot be set < {_MINIMUM_DUTYPOINT}")
         return dutypoint
 
 
@@ -102,7 +117,12 @@ class Valve(ThrsValues):
 
     @model_validator(mode="wrap")
     @classmethod
-    def _read_actuated(cls, values: Any, handler, info):
+    def _read_actuated(
+        cls,
+        values: Any,
+        handler: ModelWrapValidatorHandler[Self],
+        info: ValidationInfo,
+    ) -> Self:
         if not isinstance(values, dict):
             return handler(values)
 
@@ -118,8 +138,12 @@ class Valve(ThrsValues):
 
         return handler(values)
 
+    # pydantic takes a serializer's return annotation as the schema of its output: without
+    # one, the spec keeps the model's own schema.
     @model_serializer(mode="wrap")
-    def _write_actuated(self, handler, info):
+    def _write_actuated(  # pyrefly: ignore[unannotated-return]
+        self, handler: SerializerFunctionWrapHandler, info: SerializationInfo
+    ):
         data = handler(self)
         if is_actuated(info.context):
             for key in ("Setpoint", "setpoint"):
@@ -163,6 +187,62 @@ class AdsorptionChiller(ThrsValues):
 class HeatPump(ThrsValues):
     on: Stamped[OnOff]
     temperature_setpoint: Annotated[Stamped[Celsius], field_meta(initial_value=50.0)]
+
+    @model_validator(mode="wrap")
+    @classmethod
+    def _read_termodinamica(
+        cls,
+        values: Any,
+        handler: ModelWrapValidatorHandler[Self],
+        info: ValidationInfo,
+    ) -> Self:
+        """To and from the AMCS means to and from zero-termodinamica's bridge.
+
+        The values are in its shape: a Command holds plain values, the actuated values
+        come with its readings, stamped once for the whole message. A missing or null
+        value fails validation.
+        """
+        if not isinstance(values, dict):
+            return handler(values)
+
+        if is_actuated(info.context):
+            timestamp = values.get("TimeStamp")
+        elif is_commanded(info.context):
+            # A Command carries no TimeStamp, so it is stamped when it arrives
+            timestamp = datetime.now(UTC)
+        else:
+            return handler(values)
+
+        return handler(
+            {
+                "on": {"Value": values.get("power"), "TimeStamp": timestamp},
+                "temperature_setpoint": {
+                    "Value": values.get("setpoint_temperature"),
+                    "TimeStamp": timestamp,
+                },
+            }
+        )
+
+    # pydantic takes a serializer's return annotation as the schema of its output: without
+    # one, the spec keeps the model's own schema.
+    @model_serializer(mode="wrap")
+    def _write_termodinamica(  # pyrefly: ignore[unannotated-return]
+        self, handler: SerializerFunctionWrapHandler, info: SerializationInfo
+    ):
+        if is_actuated(info.context):
+            return {
+                "power": int(self.on.value),
+                "setpoint_temperature": self.temperature_setpoint.value,
+                "TimeStamp": min(
+                    self.on.timestamp, self.temperature_setpoint.timestamp
+                ),
+            }
+        if is_commanded(info.context):
+            return {
+                "power": self.on.value,
+                "setpoint_temperature": self.temperature_setpoint.value,
+            }
+        return handler(self)
 
 
 __all__ = ["AdsorptionChiller", "HeatPump", "Pcm", "Pump", "Valve"]

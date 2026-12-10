@@ -90,7 +90,7 @@
                         "pluginVersion": "2.1.4",
                         "queryType": "table",
                         "rawQuery": true,
-                        "rawSql": "SELECT date_bin('$__interval', timestamp, TIMESTAMP '1970-01-01') AS time,\n  CASE technical_name\n    WHEN 'cold-flow-crew-mess' THEN 'Crew mess'\n    WHEN 'cold-flow-galley' THEN 'Galley'\n    WHEN 'cold-flow-dayhead' THEN 'Dayhead'\n    WHEN 'cold-flow-lazaret' THEN 'Lazaret'\n    WHEN 'cold-flow-laundry' THEN 'Laundry'\n    WHEN 'cold-flow-deckhouse' THEN 'Deckhouse'\n    WHEN 'cold-flow-owners-deckhouse' THEN 'Owners deckhouse'\n    WHEN 'cold-flow-lower-saloon' THEN 'Lower saloon'\n    WHEN 'cold-flow-deck-douche' THEN 'Deck douche'\n    WHEN 'cold-flow-technical-space-sink' THEN 'Tech space sink'\n    WHEN 'cold-flow-from-tank' THEN 'From tank'\n    WHEN 'cold-flow-water-softner' THEN 'Water softner'\n  END AS sensor,\n  avg(flow__value) AS value\nFROM public.marpower__fresh_water__flows\nWHERE $__timeFilter(timestamp) AND technical_name IN ('cold-flow-crew-mess', 'cold-flow-galley', 'cold-flow-dayhead', 'cold-flow-lazaret', 'cold-flow-laundry', 'cold-flow-deckhouse', 'cold-flow-owners-deckhouse', 'cold-flow-lower-saloon', 'cold-flow-deck-douche', 'cold-flow-technical-space-sink', 'cold-flow-from-tank', 'cold-flow-water-softner')\nGROUP BY 1, 2 ORDER BY 1, 2"
+                        "rawSql": "WITH g AS (\n  SELECT unnest(generate_series(date_bin('$__interval', CAST($__fromTime AS TIMESTAMP), TIMESTAMP '1970-01-01'), CAST($__toTime AS TIMESTAMP), CAST(concat($__interval_ms, ' milliseconds') AS INTERVAL))) AS time\n),\nq AS (\nSELECT date_bin('$__interval', timestamp, TIMESTAMP '1970-01-01') AS time,\n  CASE technical_name\n    WHEN 'cold-flow-crew-mess' THEN 'Crew mess'\n    WHEN 'cold-flow-galley' THEN 'Galley'\n    WHEN 'cold-flow-dayhead' THEN 'Dayhead'\n    WHEN 'cold-flow-lazaret' THEN 'Lazaret'\n    WHEN 'cold-flow-laundry' THEN 'Laundry'\n    WHEN 'cold-flow-deckhouse' THEN 'Deckhouse'\n    WHEN 'cold-flow-owners-deckhouse' THEN 'Owners deckhouse'\n    WHEN 'cold-flow-lower-saloon' THEN 'Lower saloon'\n    WHEN 'cold-flow-deck-douche' THEN 'Deck douche'\n    WHEN 'cold-flow-technical-space-sink' THEN 'Tech space sink'\n    WHEN 'cold-flow-from-tank' THEN 'From tank'\n    WHEN 'cold-flow-water-softner' THEN 'Water softener'\n  END AS sensor,\n  avg(flow__value) AS value\nFROM public.marpower__fresh_water__flows\nWHERE $__timeFilter(timestamp) AND technical_name IN ('cold-flow-crew-mess', 'cold-flow-galley', 'cold-flow-dayhead', 'cold-flow-lazaret', 'cold-flow-laundry', 'cold-flow-deckhouse', 'cold-flow-owners-deckhouse', 'cold-flow-lower-saloon', 'cold-flow-deck-douche', 'cold-flow-technical-space-sink', 'cold-flow-from-tank', 'cold-flow-water-softner')\nGROUP BY 1, 2\n),\ns AS (\n  SELECT DISTINCT sensor FROM q\n),\nj AS (\n  SELECT g.time, s.sensor, q.value FROM g CROSS JOIN s\n  LEFT JOIN q ON q.time = g.time AND q.sensor = s.sensor\n),\nk AS (\n  SELECT time, sensor,\n  CASE WHEN time > CAST($__toTime AS TIMESTAMP) - CAST(concat($__interval_ms, ' milliseconds') AS INTERVAL) THEN coalesce(value, LAG(value) OVER (PARTITION BY sensor ORDER BY time)) WHEN time < CAST($__fromTime AS TIMESTAMP) THEN coalesce(value, LEAD(value) OVER (PARTITION BY sensor ORDER BY time)) ELSE value END AS value\n  FROM j\n)\nSELECT time, sensor, value FROM k\nUNION ALL\nSELECT CAST($__toTime AS TIMESTAMP) AS time, sensor, last_value(value ORDER BY time) AS value FROM k GROUP BY sensor\nORDER BY 2, 1"
                       },
                       "version": "v0"
                     },
@@ -99,7 +99,8 @@
                 }
               ],
               "queryOptions": {
-                "maxDataPoints": 1000
+                "maxDataPoints": 1000,
+                "interval": "1m"
               },
               "transformations": [
                 {
@@ -120,7 +121,7 @@
               ]
             }
           },
-          "description": "Average flow per sensor and time bucket in L/min (the \"Show volume\" switch only applies to Live).",
+          "description": "Average flow per sensor and time bucket in L/min (the \"Show volume\" switch only applies to Live). A break in a line: no value received in that interval.",
           "id": 10,
           "links": [],
           "title": "Other areas, cold water flow",
@@ -158,7 +159,7 @@
                     },
                     "showPoints": "auto",
                     "showValues": false,
-                    "spanNulls": 300000,
+                    "spanNulls": false,
                     "stacking": {
                       "group": "A",
                       "mode": "none"
@@ -222,7 +223,7 @@
                         "pluginVersion": "2.1.4",
                         "queryType": "table",
                         "rawQuery": true,
-                        "rawSql": "WITH g0 AS (\n  SELECT\n    max(CASE WHEN k = 'cold-flow-crew-mess' THEN v END) AS v1,\n    max(CASE WHEN k = 'cold-flow-crew-mess' THEN ts END) AS t1,\n    max(CASE WHEN k = 'cold-flow-crew-mess' THEN tag END) AS y1,\n    max(CASE WHEN k = 'cold-flow-galley' THEN v END) AS v2,\n    max(CASE WHEN k = 'cold-flow-galley' THEN ts END) AS t2,\n    max(CASE WHEN k = 'cold-flow-galley' THEN tag END) AS y2,\n    max(CASE WHEN k = 'cold-flow-dayhead' THEN v END) AS v3,\n    max(CASE WHEN k = 'cold-flow-dayhead' THEN ts END) AS t3,\n    max(CASE WHEN k = 'cold-flow-dayhead' THEN tag END) AS y3,\n    max(CASE WHEN k = 'cold-flow-lazaret' THEN v END) AS v4,\n    max(CASE WHEN k = 'cold-flow-lazaret' THEN ts END) AS t4,\n    max(CASE WHEN k = 'cold-flow-lazaret' THEN tag END) AS y4,\n    max(CASE WHEN k = 'cold-flow-laundry' THEN v END) AS v5,\n    max(CASE WHEN k = 'cold-flow-laundry' THEN ts END) AS t5,\n    max(CASE WHEN k = 'cold-flow-laundry' THEN tag END) AS y5,\n    max(CASE WHEN k = 'cold-flow-deckhouse' THEN v END) AS v6,\n    max(CASE WHEN k = 'cold-flow-deckhouse' THEN ts END) AS t6,\n    max(CASE WHEN k = 'cold-flow-deckhouse' THEN tag END) AS y6,\n    max(CASE WHEN k = 'cold-flow-owners-deckhouse' THEN v END) AS v7,\n    max(CASE WHEN k = 'cold-flow-owners-deckhouse' THEN ts END) AS t7,\n    max(CASE WHEN k = 'cold-flow-owners-deckhouse' THEN tag END) AS y7,\n    max(CASE WHEN k = 'cold-flow-lower-saloon' THEN v END) AS v8,\n    max(CASE WHEN k = 'cold-flow-lower-saloon' THEN ts END) AS t8,\n    max(CASE WHEN k = 'cold-flow-lower-saloon' THEN tag END) AS y8,\n    max(CASE WHEN k = 'cold-flow-deck-douche' THEN v END) AS v9,\n    max(CASE WHEN k = 'cold-flow-deck-douche' THEN ts END) AS t9,\n    max(CASE WHEN k = 'cold-flow-deck-douche' THEN tag END) AS y9,\n    max(CASE WHEN k = 'cold-flow-technical-space-sink' THEN v END) AS v10,\n    max(CASE WHEN k = 'cold-flow-technical-space-sink' THEN ts END) AS t10,\n    max(CASE WHEN k = 'cold-flow-technical-space-sink' THEN tag END) AS y10,\n    max(CASE WHEN k = 'cold-flow-from-tank' THEN v END) AS v11,\n    max(CASE WHEN k = 'cold-flow-from-tank' THEN ts END) AS t11,\n    max(CASE WHEN k = 'cold-flow-from-tank' THEN tag END) AS y11,\n    max(CASE WHEN k = 'cold-flow-water-softner' THEN v END) AS v12,\n    max(CASE WHEN k = 'cold-flow-water-softner' THEN ts END) AS t12,\n    max(CASE WHEN k = 'cold-flow-water-softner' THEN tag END) AS y12\n  FROM (\n    SELECT technical_name AS k, last_value(CASE WHEN $use_volume THEN flow__value * $volume_time / 60.0 ELSE flow__value END ORDER BY timestamp) AS v, max(timestamp) AS ts, last_value(yard_tag ORDER BY timestamp) AS tag\n    FROM public.marpower__fresh_water__flows\n    WHERE timestamp > now() - INTERVAL '$live_window' \n    GROUP BY technical_name\n  ) AS x\n)\nSELECT s.signal AS \"Signal\",\n  CASE s.n\n    WHEN 1 THEN g0.y1\n    WHEN 2 THEN g0.y2\n    WHEN 3 THEN g0.y3\n    WHEN 4 THEN g0.y4\n    WHEN 5 THEN g0.y5\n    WHEN 6 THEN g0.y6\n    WHEN 7 THEN g0.y7\n    WHEN 8 THEN g0.y8\n    WHEN 9 THEN g0.y9\n    WHEN 10 THEN g0.y10\n    WHEN 11 THEN g0.y11\n    WHEN 12 THEN g0.y12\n    ELSE s.tag END AS \"Tag\",\n  CASE s.n\n    WHEN 1 THEN arrow_cast(round(g0.v1, 2), 'Utf8') || ' ' || CASE WHEN $use_volume THEN 'L' ELSE 'L/min' END\n    WHEN 2 THEN arrow_cast(round(g0.v2, 2), 'Utf8') || ' ' || CASE WHEN $use_volume THEN 'L' ELSE 'L/min' END\n    WHEN 3 THEN arrow_cast(round(g0.v3, 2), 'Utf8') || ' ' || CASE WHEN $use_volume THEN 'L' ELSE 'L/min' END\n    WHEN 4 THEN arrow_cast(round(g0.v4, 2), 'Utf8') || ' ' || CASE WHEN $use_volume THEN 'L' ELSE 'L/min' END\n    WHEN 5 THEN arrow_cast(round(g0.v5, 2), 'Utf8') || ' ' || CASE WHEN $use_volume THEN 'L' ELSE 'L/min' END\n    WHEN 6 THEN arrow_cast(round(g0.v6, 2), 'Utf8') || ' ' || CASE WHEN $use_volume THEN 'L' ELSE 'L/min' END\n    WHEN 7 THEN arrow_cast(round(g0.v7, 2), 'Utf8') || ' ' || CASE WHEN $use_volume THEN 'L' ELSE 'L/min' END\n    WHEN 8 THEN arrow_cast(round(g0.v8, 2), 'Utf8') || ' ' || CASE WHEN $use_volume THEN 'L' ELSE 'L/min' END\n    WHEN 9 THEN arrow_cast(round(g0.v9, 2), 'Utf8') || ' ' || CASE WHEN $use_volume THEN 'L' ELSE 'L/min' END\n    WHEN 10 THEN arrow_cast(round(g0.v10, 2), 'Utf8') || ' ' || CASE WHEN $use_volume THEN 'L' ELSE 'L/min' END\n    WHEN 11 THEN arrow_cast(round(g0.v11, 2), 'Utf8') || ' ' || CASE WHEN $use_volume THEN 'L' ELSE 'L/min' END\n    WHEN 12 THEN arrow_cast(round(g0.v12, 2), 'Utf8') || ' ' || CASE WHEN $use_volume THEN 'L' ELSE 'L/min' END\n  END AS \"State\",\n  to_unixtime(now()) - to_unixtime(CASE s.n\n    WHEN 1 THEN g0.t1\n    WHEN 2 THEN g0.t2\n    WHEN 3 THEN g0.t3\n    WHEN 4 THEN g0.t4\n    WHEN 5 THEN g0.t5\n    WHEN 6 THEN g0.t6\n    WHEN 7 THEN g0.t7\n    WHEN 8 THEN g0.t8\n    WHEN 9 THEN g0.t9\n    WHEN 10 THEN g0.t10\n    WHEN 11 THEN g0.t11\n    WHEN 12 THEN g0.t12\n  END) AS \"Updated\"\nFROM (VALUES\n  (1, 'Crew mess', 'coldwater_crew_mess_flow', arrow_cast(NULL, 'Utf8')),\n  (2, 'Galley', 'coldwater_galley_2_flow', arrow_cast(NULL, 'Utf8')),\n  (3, 'Dayhead', 'coldwater_dayhead_flow', arrow_cast(NULL, 'Utf8')),\n  (4, 'Lazaret', 'coldwater_lazaret_flow', arrow_cast(NULL, 'Utf8')),\n  (5, 'Laundry', 'coldwater_laundry_ps_flow', arrow_cast(NULL, 'Utf8')),\n  (6, 'Deckhouse', 'coldwater_deckhouse_flow', arrow_cast(NULL, 'Utf8')),\n  (7, 'Owners deckhouse', arrow_cast(NULL, 'Utf8'), '25001037_C3'),\n  (8, 'Lower saloon', 'coldwater_lower_saloon_flow', arrow_cast(NULL, 'Utf8')),\n  (9, 'Deck douche', 'coldwater_deck_fr48_sb_tech_cor_flow', arrow_cast(NULL, 'Utf8')),\n  (10, 'Tech space sink', arrow_cast(NULL, 'Utf8'), '25001037_C1'),\n  (11, 'From tank', 'coldwater_main_tech_space_fr45_flow', arrow_cast(NULL, 'Utf8')),\n  (12, 'Water softner', 'coldwater_water_softner_flow', arrow_cast(NULL, 'Utf8'))\n) AS s(n, signal, path, tag)\nLEFT JOIN g0 ON true\nORDER BY s.n"
+                        "rawSql": "WITH g0 AS (\n  SELECT\n    max(CASE WHEN k = 'cold-flow-crew-mess' THEN v END) AS v1,\n    max(CASE WHEN k = 'cold-flow-crew-mess' THEN ts END) AS t1,\n    max(CASE WHEN k = 'cold-flow-crew-mess' THEN tag END) AS y1,\n    max(CASE WHEN k = 'cold-flow-galley' THEN v END) AS v2,\n    max(CASE WHEN k = 'cold-flow-galley' THEN ts END) AS t2,\n    max(CASE WHEN k = 'cold-flow-galley' THEN tag END) AS y2,\n    max(CASE WHEN k = 'cold-flow-dayhead' THEN v END) AS v3,\n    max(CASE WHEN k = 'cold-flow-dayhead' THEN ts END) AS t3,\n    max(CASE WHEN k = 'cold-flow-dayhead' THEN tag END) AS y3,\n    max(CASE WHEN k = 'cold-flow-lazaret' THEN v END) AS v4,\n    max(CASE WHEN k = 'cold-flow-lazaret' THEN ts END) AS t4,\n    max(CASE WHEN k = 'cold-flow-lazaret' THEN tag END) AS y4,\n    max(CASE WHEN k = 'cold-flow-laundry' THEN v END) AS v5,\n    max(CASE WHEN k = 'cold-flow-laundry' THEN ts END) AS t5,\n    max(CASE WHEN k = 'cold-flow-laundry' THEN tag END) AS y5,\n    max(CASE WHEN k = 'cold-flow-deckhouse' THEN v END) AS v6,\n    max(CASE WHEN k = 'cold-flow-deckhouse' THEN ts END) AS t6,\n    max(CASE WHEN k = 'cold-flow-deckhouse' THEN tag END) AS y6,\n    max(CASE WHEN k = 'cold-flow-owners-deckhouse' THEN v END) AS v7,\n    max(CASE WHEN k = 'cold-flow-owners-deckhouse' THEN ts END) AS t7,\n    max(CASE WHEN k = 'cold-flow-owners-deckhouse' THEN tag END) AS y7,\n    max(CASE WHEN k = 'cold-flow-lower-saloon' THEN v END) AS v8,\n    max(CASE WHEN k = 'cold-flow-lower-saloon' THEN ts END) AS t8,\n    max(CASE WHEN k = 'cold-flow-lower-saloon' THEN tag END) AS y8,\n    max(CASE WHEN k = 'cold-flow-deck-douche' THEN v END) AS v9,\n    max(CASE WHEN k = 'cold-flow-deck-douche' THEN ts END) AS t9,\n    max(CASE WHEN k = 'cold-flow-deck-douche' THEN tag END) AS y9,\n    max(CASE WHEN k = 'cold-flow-technical-space-sink' THEN v END) AS v10,\n    max(CASE WHEN k = 'cold-flow-technical-space-sink' THEN ts END) AS t10,\n    max(CASE WHEN k = 'cold-flow-technical-space-sink' THEN tag END) AS y10,\n    max(CASE WHEN k = 'cold-flow-from-tank' THEN v END) AS v11,\n    max(CASE WHEN k = 'cold-flow-from-tank' THEN ts END) AS t11,\n    max(CASE WHEN k = 'cold-flow-from-tank' THEN tag END) AS y11,\n    max(CASE WHEN k = 'cold-flow-water-softner' THEN v END) AS v12,\n    max(CASE WHEN k = 'cold-flow-water-softner' THEN ts END) AS t12,\n    max(CASE WHEN k = 'cold-flow-water-softner' THEN tag END) AS y12\n  FROM (\n    SELECT technical_name AS k, last_value(flow__value ORDER BY timestamp) AS v, max(timestamp) AS ts, last_value(yard_tag ORDER BY timestamp) AS tag\n    FROM public.marpower__fresh_water__flows\n    WHERE timestamp > now() - INTERVAL '$live_window' \n    GROUP BY technical_name\n  ) AS x\n)\nSELECT s.signal AS \"Signal\",\n  CASE s.n\n    WHEN 1 THEN g0.y1\n    WHEN 2 THEN g0.y2\n    WHEN 3 THEN g0.y3\n    WHEN 4 THEN g0.y4\n    WHEN 5 THEN g0.y5\n    WHEN 6 THEN g0.y6\n    WHEN 7 THEN g0.y7\n    WHEN 8 THEN g0.y8\n    WHEN 9 THEN g0.y9\n    WHEN 10 THEN g0.y10\n    WHEN 11 THEN g0.y11\n    WHEN 12 THEN g0.y12\n    ELSE s.tag END AS \"Tag\",\n  CASE s.n\n    WHEN 1 THEN round(g0.v1, 2)\n    WHEN 2 THEN round(g0.v2, 2)\n    WHEN 3 THEN round(g0.v3, 2)\n    WHEN 4 THEN round(g0.v4, 2)\n    WHEN 5 THEN round(g0.v5, 2)\n    WHEN 6 THEN round(g0.v6, 2)\n    WHEN 7 THEN round(g0.v7, 2)\n    WHEN 8 THEN round(g0.v8, 2)\n    WHEN 9 THEN round(g0.v9, 2)\n    WHEN 10 THEN round(g0.v10, 2)\n    WHEN 11 THEN round(g0.v11, 2)\n    WHEN 12 THEN round(g0.v12, 2)\n  END AS \"Value\",\n  to_unixtime(now()) - to_unixtime(CASE s.n\n    WHEN 1 THEN g0.t1\n    WHEN 2 THEN g0.t2\n    WHEN 3 THEN g0.t3\n    WHEN 4 THEN g0.t4\n    WHEN 5 THEN g0.t5\n    WHEN 6 THEN g0.t6\n    WHEN 7 THEN g0.t7\n    WHEN 8 THEN g0.t8\n    WHEN 9 THEN g0.t9\n    WHEN 10 THEN g0.t10\n    WHEN 11 THEN g0.t11\n    WHEN 12 THEN g0.t12\n  END) AS \"Updated\"\nFROM (VALUES\n  (1, 'Crew mess', 'coldwater_crew_mess_flow', arrow_cast(NULL, 'Utf8')),\n  (2, 'Galley', 'coldwater_galley_2_flow', arrow_cast(NULL, 'Utf8')),\n  (3, 'Dayhead', 'coldwater_dayhead_flow', arrow_cast(NULL, 'Utf8')),\n  (4, 'Lazaret', 'coldwater_lazaret_flow', arrow_cast(NULL, 'Utf8')),\n  (5, 'Laundry', 'coldwater_laundry_ps_flow', arrow_cast(NULL, 'Utf8')),\n  (6, 'Deckhouse', 'coldwater_deckhouse_flow', arrow_cast(NULL, 'Utf8')),\n  (7, 'Owners deckhouse', arrow_cast(NULL, 'Utf8'), '25001037_C3'),\n  (8, 'Lower saloon', 'coldwater_lower_saloon_flow', arrow_cast(NULL, 'Utf8')),\n  (9, 'Deck douche', 'coldwater_deck_fr48_sb_tech_cor_flow', arrow_cast(NULL, 'Utf8')),\n  (10, 'Tech space sink', arrow_cast(NULL, 'Utf8'), '25001037_C1'),\n  (11, 'From tank', 'coldwater_main_tech_space_fr45_flow', arrow_cast(NULL, 'Utf8')),\n  (12, 'Water softener', 'coldwater_water_softner_flow', arrow_cast(NULL, 'Utf8'))\n) AS s(n, signal, path, tag)\nLEFT JOIN g0 ON true\nORDER BY s.n"
                       },
                       "version": "v0"
                     },
@@ -335,9 +336,13 @@
                   {
                     "matcher": {
                       "id": "byName",
-                      "options": "State"
+                      "options": "Value"
                     },
                     "properties": [
+                      {
+                        "id": "displayName",
+                        "value": "Value"
+                      },
                       {
                         "id": "custom.cellOptions",
                         "value": {
@@ -347,6 +352,10 @@
                       {
                         "id": "custom.width",
                         "value": 110
+                      },
+                      {
+                        "id": "unit",
+                        "value": "flowlpm"
                       }
                     ]
                   },
@@ -400,7 +409,7 @@
                         "pluginVersion": "2.1.4",
                         "queryType": "table",
                         "rawQuery": true,
-                        "rawSql": "SELECT date_bin('$__interval', timestamp, TIMESTAMP '1970-01-01') AS time,\n  CASE technical_name\n    WHEN 'hot-flow-guest-cabin-sb' THEN 'Guest cabin SB'\n    WHEN 'hot-flow-guest-cabin-ps-fwd' THEN 'Guest cabin PS FWD'\n    WHEN 'hot-flow-guest-cabin-ps-aft' THEN 'Guest cabin PS AFT'\n    WHEN 'hot-flow-guest-cabin-bathroom-ps-fwd' THEN 'Guest bathroom PS FWD'\n    WHEN 'hot-flow-master-cabin-sb' THEN 'Master cabin SB'\n    WHEN 'hot-flow-master-cabin-ps' THEN 'Master cabin PS'\n    WHEN 'hot-flow-captains-cabin' THEN 'Captain''s cabin'\n    WHEN 'hot-flow-crew-cabin-sb-aft' THEN 'Crew cabin SB AFT'\n    WHEN 'hot-flow-crew-cabin-sb-mid' THEN 'Crew cabin SB MID'\n    WHEN 'hot-flow-crew-cabin-ps-mid' THEN 'Crew cabin PS MID'\n    WHEN 'hot-flow-crew-cabin-sb-fwd' THEN 'Crew cabin SB FWD'\n    WHEN 'hot-flow-crew-cabin-ps-fwd' THEN 'Crew cabin PS FWD'\n  END AS sensor,\n  avg(flow__value) AS value\nFROM public.marpower__fresh_water__flows\nWHERE $__timeFilter(timestamp) AND technical_name IN ('hot-flow-guest-cabin-sb', 'hot-flow-guest-cabin-ps-fwd', 'hot-flow-guest-cabin-ps-aft', 'hot-flow-guest-cabin-bathroom-ps-fwd', 'hot-flow-master-cabin-sb', 'hot-flow-master-cabin-ps', 'hot-flow-captains-cabin', 'hot-flow-crew-cabin-sb-aft', 'hot-flow-crew-cabin-sb-mid', 'hot-flow-crew-cabin-ps-mid', 'hot-flow-crew-cabin-sb-fwd', 'hot-flow-crew-cabin-ps-fwd')\nGROUP BY 1, 2 ORDER BY 1, 2"
+                        "rawSql": "WITH g AS (\n  SELECT unnest(generate_series(date_bin('$__interval', CAST($__fromTime AS TIMESTAMP), TIMESTAMP '1970-01-01'), CAST($__toTime AS TIMESTAMP), CAST(concat($__interval_ms, ' milliseconds') AS INTERVAL))) AS time\n),\nq AS (\nSELECT date_bin('$__interval', timestamp, TIMESTAMP '1970-01-01') AS time,\n  CASE technical_name\n    WHEN 'hot-flow-guest-cabin-sb' THEN 'Guest cabin SB'\n    WHEN 'hot-flow-guest-cabin-ps-fwd' THEN 'Guest cabin PS FWD'\n    WHEN 'hot-flow-guest-cabin-ps-aft' THEN 'Guest cabin PS AFT'\n    WHEN 'hot-flow-guest-cabin-bathroom-ps-fwd' THEN 'Guest bathroom PS FWD'\n    WHEN 'hot-flow-master-cabin-sb' THEN 'Master cabin SB'\n    WHEN 'hot-flow-master-cabin-ps' THEN 'Master cabin PS'\n    WHEN 'hot-flow-captains-cabin' THEN 'Captain''s cabin'\n    WHEN 'hot-flow-crew-cabin-sb-aft' THEN 'Crew cabin SB AFT'\n    WHEN 'hot-flow-crew-cabin-sb-mid' THEN 'Crew cabin SB MID'\n    WHEN 'hot-flow-crew-cabin-ps-mid' THEN 'Crew cabin PS MID'\n    WHEN 'hot-flow-crew-cabin-sb-fwd' THEN 'Crew cabin SB FWD'\n    WHEN 'hot-flow-crew-cabin-ps-fwd' THEN 'Crew cabin PS FWD'\n  END AS sensor,\n  avg(flow__value) AS value\nFROM public.marpower__fresh_water__flows\nWHERE $__timeFilter(timestamp) AND technical_name IN ('hot-flow-guest-cabin-sb', 'hot-flow-guest-cabin-ps-fwd', 'hot-flow-guest-cabin-ps-aft', 'hot-flow-guest-cabin-bathroom-ps-fwd', 'hot-flow-master-cabin-sb', 'hot-flow-master-cabin-ps', 'hot-flow-captains-cabin', 'hot-flow-crew-cabin-sb-aft', 'hot-flow-crew-cabin-sb-mid', 'hot-flow-crew-cabin-ps-mid', 'hot-flow-crew-cabin-sb-fwd', 'hot-flow-crew-cabin-ps-fwd')\nGROUP BY 1, 2\n),\ns AS (\n  SELECT DISTINCT sensor FROM q\n),\nj AS (\n  SELECT g.time, s.sensor, q.value FROM g CROSS JOIN s\n  LEFT JOIN q ON q.time = g.time AND q.sensor = s.sensor\n),\nk AS (\n  SELECT time, sensor,\n  CASE WHEN time > CAST($__toTime AS TIMESTAMP) - CAST(concat($__interval_ms, ' milliseconds') AS INTERVAL) THEN coalesce(value, LAG(value) OVER (PARTITION BY sensor ORDER BY time)) WHEN time < CAST($__fromTime AS TIMESTAMP) THEN coalesce(value, LEAD(value) OVER (PARTITION BY sensor ORDER BY time)) ELSE value END AS value\n  FROM j\n)\nSELECT time, sensor, value FROM k\nUNION ALL\nSELECT CAST($__toTime AS TIMESTAMP) AS time, sensor, last_value(value ORDER BY time) AS value FROM k GROUP BY sensor\nORDER BY 2, 1"
                       },
                       "version": "v0"
                     },
@@ -409,7 +418,8 @@
                 }
               ],
               "queryOptions": {
-                "maxDataPoints": 1000
+                "maxDataPoints": 1000,
+                "interval": "1m"
               },
               "transformations": [
                 {
@@ -430,7 +440,7 @@
               ]
             }
           },
-          "description": "Average flow per sensor and time bucket in L/min (the \"Show volume\" switch only applies to Live).",
+          "description": "Average flow per sensor and time bucket in L/min (the \"Show volume\" switch only applies to Live). A break in a line: no value received in that interval.",
           "id": 12,
           "links": [],
           "title": "Accommodations, hot water flow",
@@ -468,7 +478,7 @@
                     },
                     "showPoints": "auto",
                     "showValues": false,
-                    "spanNulls": 300000,
+                    "spanNulls": false,
                     "stacking": {
                       "group": "A",
                       "mode": "none"
@@ -532,7 +542,7 @@
                         "pluginVersion": "2.1.4",
                         "queryType": "table",
                         "rawQuery": true,
-                        "rawSql": "WITH g0 AS (\n  SELECT\n    max(CASE WHEN k = 'hot-flow-guest-cabin-sb' THEN v END) AS v1,\n    max(CASE WHEN k = 'hot-flow-guest-cabin-sb' THEN ts END) AS t1,\n    max(CASE WHEN k = 'hot-flow-guest-cabin-sb' THEN tag END) AS y1,\n    max(CASE WHEN k = 'hot-flow-guest-cabin-ps-fwd' THEN v END) AS v2,\n    max(CASE WHEN k = 'hot-flow-guest-cabin-ps-fwd' THEN ts END) AS t2,\n    max(CASE WHEN k = 'hot-flow-guest-cabin-ps-fwd' THEN tag END) AS y2,\n    max(CASE WHEN k = 'hot-flow-guest-cabin-ps-aft' THEN v END) AS v3,\n    max(CASE WHEN k = 'hot-flow-guest-cabin-ps-aft' THEN ts END) AS t3,\n    max(CASE WHEN k = 'hot-flow-guest-cabin-ps-aft' THEN tag END) AS y3,\n    max(CASE WHEN k = 'hot-flow-guest-cabin-bathroom-ps-fwd' THEN v END) AS v4,\n    max(CASE WHEN k = 'hot-flow-guest-cabin-bathroom-ps-fwd' THEN ts END) AS t4,\n    max(CASE WHEN k = 'hot-flow-guest-cabin-bathroom-ps-fwd' THEN tag END) AS y4,\n    max(CASE WHEN k = 'hot-flow-master-cabin-sb' THEN v END) AS v5,\n    max(CASE WHEN k = 'hot-flow-master-cabin-sb' THEN ts END) AS t5,\n    max(CASE WHEN k = 'hot-flow-master-cabin-sb' THEN tag END) AS y5,\n    max(CASE WHEN k = 'hot-flow-master-cabin-ps' THEN v END) AS v6,\n    max(CASE WHEN k = 'hot-flow-master-cabin-ps' THEN ts END) AS t6,\n    max(CASE WHEN k = 'hot-flow-master-cabin-ps' THEN tag END) AS y6,\n    max(CASE WHEN k = 'hot-flow-captains-cabin' THEN v END) AS v7,\n    max(CASE WHEN k = 'hot-flow-captains-cabin' THEN ts END) AS t7,\n    max(CASE WHEN k = 'hot-flow-captains-cabin' THEN tag END) AS y7,\n    max(CASE WHEN k = 'hot-flow-crew-cabin-sb-aft' THEN v END) AS v8,\n    max(CASE WHEN k = 'hot-flow-crew-cabin-sb-aft' THEN ts END) AS t8,\n    max(CASE WHEN k = 'hot-flow-crew-cabin-sb-aft' THEN tag END) AS y8,\n    max(CASE WHEN k = 'hot-flow-crew-cabin-sb-mid' THEN v END) AS v9,\n    max(CASE WHEN k = 'hot-flow-crew-cabin-sb-mid' THEN ts END) AS t9,\n    max(CASE WHEN k = 'hot-flow-crew-cabin-sb-mid' THEN tag END) AS y9,\n    max(CASE WHEN k = 'hot-flow-crew-cabin-ps-mid' THEN v END) AS v10,\n    max(CASE WHEN k = 'hot-flow-crew-cabin-ps-mid' THEN ts END) AS t10,\n    max(CASE WHEN k = 'hot-flow-crew-cabin-ps-mid' THEN tag END) AS y10,\n    max(CASE WHEN k = 'hot-flow-crew-cabin-sb-fwd' THEN v END) AS v11,\n    max(CASE WHEN k = 'hot-flow-crew-cabin-sb-fwd' THEN ts END) AS t11,\n    max(CASE WHEN k = 'hot-flow-crew-cabin-sb-fwd' THEN tag END) AS y11,\n    max(CASE WHEN k = 'hot-flow-crew-cabin-ps-fwd' THEN v END) AS v12,\n    max(CASE WHEN k = 'hot-flow-crew-cabin-ps-fwd' THEN ts END) AS t12,\n    max(CASE WHEN k = 'hot-flow-crew-cabin-ps-fwd' THEN tag END) AS y12\n  FROM (\n    SELECT technical_name AS k, last_value(CASE WHEN $use_volume THEN flow__value * $volume_time / 60.0 ELSE flow__value END ORDER BY timestamp) AS v, max(timestamp) AS ts, last_value(yard_tag ORDER BY timestamp) AS tag\n    FROM public.marpower__fresh_water__flows\n    WHERE timestamp > now() - INTERVAL '$live_window' \n    GROUP BY technical_name\n  ) AS x\n)\nSELECT s.signal AS \"Signal\",\n  CASE s.n\n    WHEN 1 THEN g0.y1\n    WHEN 2 THEN g0.y2\n    WHEN 3 THEN g0.y3\n    WHEN 4 THEN g0.y4\n    WHEN 5 THEN g0.y5\n    WHEN 6 THEN g0.y6\n    WHEN 7 THEN g0.y7\n    WHEN 8 THEN g0.y8\n    WHEN 9 THEN g0.y9\n    WHEN 10 THEN g0.y10\n    WHEN 11 THEN g0.y11\n    WHEN 12 THEN g0.y12\n    ELSE s.tag END AS \"Tag\",\n  CASE s.n\n    WHEN 1 THEN arrow_cast(round(g0.v1, 2), 'Utf8') || ' ' || CASE WHEN $use_volume THEN 'L' ELSE 'L/min' END\n    WHEN 2 THEN arrow_cast(round(g0.v2, 2), 'Utf8') || ' ' || CASE WHEN $use_volume THEN 'L' ELSE 'L/min' END\n    WHEN 3 THEN arrow_cast(round(g0.v3, 2), 'Utf8') || ' ' || CASE WHEN $use_volume THEN 'L' ELSE 'L/min' END\n    WHEN 4 THEN arrow_cast(round(g0.v4, 2), 'Utf8') || ' ' || CASE WHEN $use_volume THEN 'L' ELSE 'L/min' END\n    WHEN 5 THEN arrow_cast(round(g0.v5, 2), 'Utf8') || ' ' || CASE WHEN $use_volume THEN 'L' ELSE 'L/min' END\n    WHEN 6 THEN arrow_cast(round(g0.v6, 2), 'Utf8') || ' ' || CASE WHEN $use_volume THEN 'L' ELSE 'L/min' END\n    WHEN 7 THEN arrow_cast(round(g0.v7, 2), 'Utf8') || ' ' || CASE WHEN $use_volume THEN 'L' ELSE 'L/min' END\n    WHEN 8 THEN arrow_cast(round(g0.v8, 2), 'Utf8') || ' ' || CASE WHEN $use_volume THEN 'L' ELSE 'L/min' END\n    WHEN 9 THEN arrow_cast(round(g0.v9, 2), 'Utf8') || ' ' || CASE WHEN $use_volume THEN 'L' ELSE 'L/min' END\n    WHEN 10 THEN arrow_cast(round(g0.v10, 2), 'Utf8') || ' ' || CASE WHEN $use_volume THEN 'L' ELSE 'L/min' END\n    WHEN 11 THEN arrow_cast(round(g0.v11, 2), 'Utf8') || ' ' || CASE WHEN $use_volume THEN 'L' ELSE 'L/min' END\n    WHEN 12 THEN arrow_cast(round(g0.v12, 2), 'Utf8') || ' ' || CASE WHEN $use_volume THEN 'L' ELSE 'L/min' END\n  END AS \"State\",\n  to_unixtime(now()) - to_unixtime(CASE s.n\n    WHEN 1 THEN g0.t1\n    WHEN 2 THEN g0.t2\n    WHEN 3 THEN g0.t3\n    WHEN 4 THEN g0.t4\n    WHEN 5 THEN g0.t5\n    WHEN 6 THEN g0.t6\n    WHEN 7 THEN g0.t7\n    WHEN 8 THEN g0.t8\n    WHEN 9 THEN g0.t9\n    WHEN 10 THEN g0.t10\n    WHEN 11 THEN g0.t11\n    WHEN 12 THEN g0.t12\n  END) AS \"Updated\"\nFROM (VALUES\n  (1, 'Guest cabin SB', 'hotwater_guest_cabin_sb_flow', arrow_cast(NULL, 'Utf8')),\n  (2, 'Guest cabin PS FWD', 'hotwater_guest_cabin_ps_fwd_flow', arrow_cast(NULL, 'Utf8')),\n  (3, 'Guest cabin PS AFT', 'hotwater_guest_cabin_ps_aft_flow', arrow_cast(NULL, 'Utf8')),\n  (4, 'Guest bathroom PS FWD', 'hotwater_guest_bathr_ps_fwd_flow', arrow_cast(NULL, 'Utf8')),\n  (5, 'Master cabin SB', 'hotwater_master_cabin_sb_flow', arrow_cast(NULL, 'Utf8')),\n  (6, 'Master cabin PS', 'hotwater_master_cabin_ps_flow', arrow_cast(NULL, 'Utf8')),\n  (7, 'Captain''s cabin', 'hotwater_captains_cabin_flow', arrow_cast(NULL, 'Utf8')),\n  (8, 'Crew cabin SB AFT', 'hotwater_crew_cabin_sb_aft_flow', arrow_cast(NULL, 'Utf8')),\n  (9, 'Crew cabin SB MID', 'hotwater_crew_cabin_sb_mid_flow', arrow_cast(NULL, 'Utf8')),\n  (10, 'Crew cabin PS MID', 'hotwater_crew_cabin_ps_mid_flow', arrow_cast(NULL, 'Utf8')),\n  (11, 'Crew cabin SB FWD', 'hotwater_crew_cabin_sb_fwd_flow', arrow_cast(NULL, 'Utf8')),\n  (12, 'Crew cabin PS FWD', 'hotwater_crew_cabin_ps_fwd_flow', arrow_cast(NULL, 'Utf8'))\n) AS s(n, signal, path, tag)\nLEFT JOIN g0 ON true\nORDER BY s.n"
+                        "rawSql": "WITH g0 AS (\n  SELECT\n    max(CASE WHEN k = 'hot-flow-guest-cabin-sb' THEN v END) AS v1,\n    max(CASE WHEN k = 'hot-flow-guest-cabin-sb' THEN ts END) AS t1,\n    max(CASE WHEN k = 'hot-flow-guest-cabin-sb' THEN tag END) AS y1,\n    max(CASE WHEN k = 'hot-flow-guest-cabin-ps-fwd' THEN v END) AS v2,\n    max(CASE WHEN k = 'hot-flow-guest-cabin-ps-fwd' THEN ts END) AS t2,\n    max(CASE WHEN k = 'hot-flow-guest-cabin-ps-fwd' THEN tag END) AS y2,\n    max(CASE WHEN k = 'hot-flow-guest-cabin-ps-aft' THEN v END) AS v3,\n    max(CASE WHEN k = 'hot-flow-guest-cabin-ps-aft' THEN ts END) AS t3,\n    max(CASE WHEN k = 'hot-flow-guest-cabin-ps-aft' THEN tag END) AS y3,\n    max(CASE WHEN k = 'hot-flow-guest-cabin-bathroom-ps-fwd' THEN v END) AS v4,\n    max(CASE WHEN k = 'hot-flow-guest-cabin-bathroom-ps-fwd' THEN ts END) AS t4,\n    max(CASE WHEN k = 'hot-flow-guest-cabin-bathroom-ps-fwd' THEN tag END) AS y4,\n    max(CASE WHEN k = 'hot-flow-master-cabin-sb' THEN v END) AS v5,\n    max(CASE WHEN k = 'hot-flow-master-cabin-sb' THEN ts END) AS t5,\n    max(CASE WHEN k = 'hot-flow-master-cabin-sb' THEN tag END) AS y5,\n    max(CASE WHEN k = 'hot-flow-master-cabin-ps' THEN v END) AS v6,\n    max(CASE WHEN k = 'hot-flow-master-cabin-ps' THEN ts END) AS t6,\n    max(CASE WHEN k = 'hot-flow-master-cabin-ps' THEN tag END) AS y6,\n    max(CASE WHEN k = 'hot-flow-captains-cabin' THEN v END) AS v7,\n    max(CASE WHEN k = 'hot-flow-captains-cabin' THEN ts END) AS t7,\n    max(CASE WHEN k = 'hot-flow-captains-cabin' THEN tag END) AS y7,\n    max(CASE WHEN k = 'hot-flow-crew-cabin-sb-aft' THEN v END) AS v8,\n    max(CASE WHEN k = 'hot-flow-crew-cabin-sb-aft' THEN ts END) AS t8,\n    max(CASE WHEN k = 'hot-flow-crew-cabin-sb-aft' THEN tag END) AS y8,\n    max(CASE WHEN k = 'hot-flow-crew-cabin-sb-mid' THEN v END) AS v9,\n    max(CASE WHEN k = 'hot-flow-crew-cabin-sb-mid' THEN ts END) AS t9,\n    max(CASE WHEN k = 'hot-flow-crew-cabin-sb-mid' THEN tag END) AS y9,\n    max(CASE WHEN k = 'hot-flow-crew-cabin-ps-mid' THEN v END) AS v10,\n    max(CASE WHEN k = 'hot-flow-crew-cabin-ps-mid' THEN ts END) AS t10,\n    max(CASE WHEN k = 'hot-flow-crew-cabin-ps-mid' THEN tag END) AS y10,\n    max(CASE WHEN k = 'hot-flow-crew-cabin-sb-fwd' THEN v END) AS v11,\n    max(CASE WHEN k = 'hot-flow-crew-cabin-sb-fwd' THEN ts END) AS t11,\n    max(CASE WHEN k = 'hot-flow-crew-cabin-sb-fwd' THEN tag END) AS y11,\n    max(CASE WHEN k = 'hot-flow-crew-cabin-ps-fwd' THEN v END) AS v12,\n    max(CASE WHEN k = 'hot-flow-crew-cabin-ps-fwd' THEN ts END) AS t12,\n    max(CASE WHEN k = 'hot-flow-crew-cabin-ps-fwd' THEN tag END) AS y12\n  FROM (\n    SELECT technical_name AS k, last_value(flow__value ORDER BY timestamp) AS v, max(timestamp) AS ts, last_value(yard_tag ORDER BY timestamp) AS tag\n    FROM public.marpower__fresh_water__flows\n    WHERE timestamp > now() - INTERVAL '$live_window' \n    GROUP BY technical_name\n  ) AS x\n)\nSELECT s.signal AS \"Signal\",\n  CASE s.n\n    WHEN 1 THEN g0.y1\n    WHEN 2 THEN g0.y2\n    WHEN 3 THEN g0.y3\n    WHEN 4 THEN g0.y4\n    WHEN 5 THEN g0.y5\n    WHEN 6 THEN g0.y6\n    WHEN 7 THEN g0.y7\n    WHEN 8 THEN g0.y8\n    WHEN 9 THEN g0.y9\n    WHEN 10 THEN g0.y10\n    WHEN 11 THEN g0.y11\n    WHEN 12 THEN g0.y12\n    ELSE s.tag END AS \"Tag\",\n  CASE s.n\n    WHEN 1 THEN round(g0.v1, 2)\n    WHEN 2 THEN round(g0.v2, 2)\n    WHEN 3 THEN round(g0.v3, 2)\n    WHEN 4 THEN round(g0.v4, 2)\n    WHEN 5 THEN round(g0.v5, 2)\n    WHEN 6 THEN round(g0.v6, 2)\n    WHEN 7 THEN round(g0.v7, 2)\n    WHEN 8 THEN round(g0.v8, 2)\n    WHEN 9 THEN round(g0.v9, 2)\n    WHEN 10 THEN round(g0.v10, 2)\n    WHEN 11 THEN round(g0.v11, 2)\n    WHEN 12 THEN round(g0.v12, 2)\n  END AS \"Value\",\n  to_unixtime(now()) - to_unixtime(CASE s.n\n    WHEN 1 THEN g0.t1\n    WHEN 2 THEN g0.t2\n    WHEN 3 THEN g0.t3\n    WHEN 4 THEN g0.t4\n    WHEN 5 THEN g0.t5\n    WHEN 6 THEN g0.t6\n    WHEN 7 THEN g0.t7\n    WHEN 8 THEN g0.t8\n    WHEN 9 THEN g0.t9\n    WHEN 10 THEN g0.t10\n    WHEN 11 THEN g0.t11\n    WHEN 12 THEN g0.t12\n  END) AS \"Updated\"\nFROM (VALUES\n  (1, 'Guest cabin SB', 'hotwater_guest_cabin_sb_flow', arrow_cast(NULL, 'Utf8')),\n  (2, 'Guest cabin PS FWD', 'hotwater_guest_cabin_ps_fwd_flow', arrow_cast(NULL, 'Utf8')),\n  (3, 'Guest cabin PS AFT', 'hotwater_guest_cabin_ps_aft_flow', arrow_cast(NULL, 'Utf8')),\n  (4, 'Guest bathroom PS FWD', 'hotwater_guest_bathr_ps_fwd_flow', arrow_cast(NULL, 'Utf8')),\n  (5, 'Master cabin SB', 'hotwater_master_cabin_sb_flow', arrow_cast(NULL, 'Utf8')),\n  (6, 'Master cabin PS', 'hotwater_master_cabin_ps_flow', arrow_cast(NULL, 'Utf8')),\n  (7, 'Captain''s cabin', 'hotwater_captains_cabin_flow', arrow_cast(NULL, 'Utf8')),\n  (8, 'Crew cabin SB AFT', 'hotwater_crew_cabin_sb_aft_flow', arrow_cast(NULL, 'Utf8')),\n  (9, 'Crew cabin SB MID', 'hotwater_crew_cabin_sb_mid_flow', arrow_cast(NULL, 'Utf8')),\n  (10, 'Crew cabin PS MID', 'hotwater_crew_cabin_ps_mid_flow', arrow_cast(NULL, 'Utf8')),\n  (11, 'Crew cabin SB FWD', 'hotwater_crew_cabin_sb_fwd_flow', arrow_cast(NULL, 'Utf8')),\n  (12, 'Crew cabin PS FWD', 'hotwater_crew_cabin_ps_fwd_flow', arrow_cast(NULL, 'Utf8'))\n) AS s(n, signal, path, tag)\nLEFT JOIN g0 ON true\nORDER BY s.n"
                       },
                       "version": "v0"
                     },
@@ -645,9 +655,13 @@
                   {
                     "matcher": {
                       "id": "byName",
-                      "options": "State"
+                      "options": "Value"
                     },
                     "properties": [
+                      {
+                        "id": "displayName",
+                        "value": "Value"
+                      },
                       {
                         "id": "custom.cellOptions",
                         "value": {
@@ -657,6 +671,10 @@
                       {
                         "id": "custom.width",
                         "value": 110
+                      },
+                      {
+                        "id": "unit",
+                        "value": "flowlpm"
                       }
                     ]
                   },
@@ -710,7 +728,7 @@
                         "pluginVersion": "2.1.4",
                         "queryType": "table",
                         "rawQuery": true,
-                        "rawSql": "SELECT date_bin('$__interval', timestamp, TIMESTAMP '1970-01-01') AS time,\n  CASE technical_name\n    WHEN 'hot-flow-crew-mess' THEN 'Crew mess'\n    WHEN 'hot-flow-galley' THEN 'Galley'\n    WHEN 'hot-flow-dayhead' THEN 'Dayhead'\n    WHEN 'hot-flow-lazaret' THEN 'Lazaret'\n    WHEN 'hot-flow-laundry' THEN 'Laundry'\n    WHEN 'hot-flow-deckhouse' THEN 'Deckhouse'\n    WHEN 'hot-flow-owners-deckhouse' THEN 'Owners deckhouse'\n    WHEN 'hot-flow-deck-douche' THEN 'Deck douche'\n    WHEN 'hot-flow-technical-space-sink' THEN 'Tech space sink'\n    WHEN 'hot-flow-from-tank' THEN 'From tank'\n    WHEN 'hot-flow-to-pcm' THEN 'To PCM'\n  END AS sensor,\n  avg(flow__value) AS value\nFROM public.marpower__fresh_water__flows\nWHERE $__timeFilter(timestamp) AND technical_name IN ('hot-flow-crew-mess', 'hot-flow-galley', 'hot-flow-dayhead', 'hot-flow-lazaret', 'hot-flow-laundry', 'hot-flow-deckhouse', 'hot-flow-owners-deckhouse', 'hot-flow-deck-douche', 'hot-flow-technical-space-sink', 'hot-flow-from-tank', 'hot-flow-to-pcm')\nGROUP BY 1, 2 ORDER BY 1, 2"
+                        "rawSql": "WITH g AS (\n  SELECT unnest(generate_series(date_bin('$__interval', CAST($__fromTime AS TIMESTAMP), TIMESTAMP '1970-01-01'), CAST($__toTime AS TIMESTAMP), CAST(concat($__interval_ms, ' milliseconds') AS INTERVAL))) AS time\n),\nq AS (\nSELECT date_bin('$__interval', timestamp, TIMESTAMP '1970-01-01') AS time,\n  CASE technical_name\n    WHEN 'hot-flow-crew-mess' THEN 'Crew mess'\n    WHEN 'hot-flow-galley' THEN 'Galley'\n    WHEN 'hot-flow-dayhead' THEN 'Dayhead'\n    WHEN 'hot-flow-lazaret' THEN 'Lazaret'\n    WHEN 'hot-flow-laundry' THEN 'Laundry'\n    WHEN 'hot-flow-deckhouse' THEN 'Deckhouse'\n    WHEN 'hot-flow-owners-deckhouse' THEN 'Owners deckhouse'\n    WHEN 'hot-flow-deck-douche' THEN 'Deck douche'\n    WHEN 'hot-flow-technical-space-sink' THEN 'Tech space sink'\n    WHEN 'hot-flow-from-tank' THEN 'From tank'\n    WHEN 'hot-flow-to-pcm' THEN 'To PCM'\n  END AS sensor,\n  avg(flow__value) AS value\nFROM public.marpower__fresh_water__flows\nWHERE $__timeFilter(timestamp) AND technical_name IN ('hot-flow-crew-mess', 'hot-flow-galley', 'hot-flow-dayhead', 'hot-flow-lazaret', 'hot-flow-laundry', 'hot-flow-deckhouse', 'hot-flow-owners-deckhouse', 'hot-flow-deck-douche', 'hot-flow-technical-space-sink', 'hot-flow-from-tank', 'hot-flow-to-pcm')\nGROUP BY 1, 2\n),\ns AS (\n  SELECT DISTINCT sensor FROM q\n),\nj AS (\n  SELECT g.time, s.sensor, q.value FROM g CROSS JOIN s\n  LEFT JOIN q ON q.time = g.time AND q.sensor = s.sensor\n),\nk AS (\n  SELECT time, sensor,\n  CASE WHEN time > CAST($__toTime AS TIMESTAMP) - CAST(concat($__interval_ms, ' milliseconds') AS INTERVAL) THEN coalesce(value, LAG(value) OVER (PARTITION BY sensor ORDER BY time)) WHEN time < CAST($__fromTime AS TIMESTAMP) THEN coalesce(value, LEAD(value) OVER (PARTITION BY sensor ORDER BY time)) ELSE value END AS value\n  FROM j\n)\nSELECT time, sensor, value FROM k\nUNION ALL\nSELECT CAST($__toTime AS TIMESTAMP) AS time, sensor, last_value(value ORDER BY time) AS value FROM k GROUP BY sensor\nORDER BY 2, 1"
                       },
                       "version": "v0"
                     },
@@ -719,7 +737,8 @@
                 }
               ],
               "queryOptions": {
-                "maxDataPoints": 1000
+                "maxDataPoints": 1000,
+                "interval": "1m"
               },
               "transformations": [
                 {
@@ -740,7 +759,7 @@
               ]
             }
           },
-          "description": "Average flow per sensor and time bucket in L/min (the \"Show volume\" switch only applies to Live).",
+          "description": "Average flow per sensor and time bucket in L/min (the \"Show volume\" switch only applies to Live). A break in a line: no value received in that interval.",
           "id": 14,
           "links": [],
           "title": "Other areas, hot water flow",
@@ -778,7 +797,7 @@
                     },
                     "showPoints": "auto",
                     "showValues": false,
-                    "spanNulls": 300000,
+                    "spanNulls": false,
                     "stacking": {
                       "group": "A",
                       "mode": "none"
@@ -842,7 +861,7 @@
                         "pluginVersion": "2.1.4",
                         "queryType": "table",
                         "rawQuery": true,
-                        "rawSql": "WITH g0 AS (\n  SELECT\n    max(CASE WHEN k = 'hot-flow-crew-mess' THEN v END) AS v1,\n    max(CASE WHEN k = 'hot-flow-crew-mess' THEN ts END) AS t1,\n    max(CASE WHEN k = 'hot-flow-crew-mess' THEN tag END) AS y1,\n    max(CASE WHEN k = 'hot-flow-galley' THEN v END) AS v2,\n    max(CASE WHEN k = 'hot-flow-galley' THEN ts END) AS t2,\n    max(CASE WHEN k = 'hot-flow-galley' THEN tag END) AS y2,\n    max(CASE WHEN k = 'hot-flow-dayhead' THEN v END) AS v3,\n    max(CASE WHEN k = 'hot-flow-dayhead' THEN ts END) AS t3,\n    max(CASE WHEN k = 'hot-flow-dayhead' THEN tag END) AS y3,\n    max(CASE WHEN k = 'hot-flow-lazaret' THEN v END) AS v4,\n    max(CASE WHEN k = 'hot-flow-lazaret' THEN ts END) AS t4,\n    max(CASE WHEN k = 'hot-flow-lazaret' THEN tag END) AS y4,\n    max(CASE WHEN k = 'hot-flow-laundry' THEN v END) AS v5,\n    max(CASE WHEN k = 'hot-flow-laundry' THEN ts END) AS t5,\n    max(CASE WHEN k = 'hot-flow-laundry' THEN tag END) AS y5,\n    max(CASE WHEN k = 'hot-flow-deckhouse' THEN v END) AS v6,\n    max(CASE WHEN k = 'hot-flow-deckhouse' THEN ts END) AS t6,\n    max(CASE WHEN k = 'hot-flow-deckhouse' THEN tag END) AS y6,\n    max(CASE WHEN k = 'hot-flow-owners-deckhouse' THEN v END) AS v7,\n    max(CASE WHEN k = 'hot-flow-owners-deckhouse' THEN ts END) AS t7,\n    max(CASE WHEN k = 'hot-flow-owners-deckhouse' THEN tag END) AS y7,\n    max(CASE WHEN k = 'hot-flow-deck-douche' THEN v END) AS v8,\n    max(CASE WHEN k = 'hot-flow-deck-douche' THEN ts END) AS t8,\n    max(CASE WHEN k = 'hot-flow-deck-douche' THEN tag END) AS y8,\n    max(CASE WHEN k = 'hot-flow-technical-space-sink' THEN v END) AS v9,\n    max(CASE WHEN k = 'hot-flow-technical-space-sink' THEN ts END) AS t9,\n    max(CASE WHEN k = 'hot-flow-technical-space-sink' THEN tag END) AS y9,\n    max(CASE WHEN k = 'hot-flow-from-tank' THEN v END) AS v10,\n    max(CASE WHEN k = 'hot-flow-from-tank' THEN ts END) AS t10,\n    max(CASE WHEN k = 'hot-flow-from-tank' THEN tag END) AS y10,\n    max(CASE WHEN k = 'hot-flow-to-pcm' THEN v END) AS v11,\n    max(CASE WHEN k = 'hot-flow-to-pcm' THEN ts END) AS t11,\n    max(CASE WHEN k = 'hot-flow-to-pcm' THEN tag END) AS y11\n  FROM (\n    SELECT technical_name AS k, last_value(CASE WHEN $use_volume THEN flow__value * $volume_time / 60.0 ELSE flow__value END ORDER BY timestamp) AS v, max(timestamp) AS ts, last_value(yard_tag ORDER BY timestamp) AS tag\n    FROM public.marpower__fresh_water__flows\n    WHERE timestamp > now() - INTERVAL '$live_window' \n    GROUP BY technical_name\n  ) AS x\n)\nSELECT s.signal AS \"Signal\",\n  CASE s.n\n    WHEN 1 THEN g0.y1\n    WHEN 2 THEN g0.y2\n    WHEN 3 THEN g0.y3\n    WHEN 4 THEN g0.y4\n    WHEN 5 THEN g0.y5\n    WHEN 6 THEN g0.y6\n    WHEN 7 THEN g0.y7\n    WHEN 8 THEN g0.y8\n    WHEN 9 THEN g0.y9\n    WHEN 10 THEN g0.y10\n    WHEN 11 THEN g0.y11\n    ELSE s.tag END AS \"Tag\",\n  CASE s.n\n    WHEN 1 THEN arrow_cast(round(g0.v1, 2), 'Utf8') || ' ' || CASE WHEN $use_volume THEN 'L' ELSE 'L/min' END\n    WHEN 2 THEN arrow_cast(round(g0.v2, 2), 'Utf8') || ' ' || CASE WHEN $use_volume THEN 'L' ELSE 'L/min' END\n    WHEN 3 THEN arrow_cast(round(g0.v3, 2), 'Utf8') || ' ' || CASE WHEN $use_volume THEN 'L' ELSE 'L/min' END\n    WHEN 4 THEN arrow_cast(round(g0.v4, 2), 'Utf8') || ' ' || CASE WHEN $use_volume THEN 'L' ELSE 'L/min' END\n    WHEN 5 THEN arrow_cast(round(g0.v5, 2), 'Utf8') || ' ' || CASE WHEN $use_volume THEN 'L' ELSE 'L/min' END\n    WHEN 6 THEN arrow_cast(round(g0.v6, 2), 'Utf8') || ' ' || CASE WHEN $use_volume THEN 'L' ELSE 'L/min' END\n    WHEN 7 THEN arrow_cast(round(g0.v7, 2), 'Utf8') || ' ' || CASE WHEN $use_volume THEN 'L' ELSE 'L/min' END\n    WHEN 8 THEN arrow_cast(round(g0.v8, 2), 'Utf8') || ' ' || CASE WHEN $use_volume THEN 'L' ELSE 'L/min' END\n    WHEN 9 THEN arrow_cast(round(g0.v9, 2), 'Utf8') || ' ' || CASE WHEN $use_volume THEN 'L' ELSE 'L/min' END\n    WHEN 10 THEN arrow_cast(round(g0.v10, 2), 'Utf8') || ' ' || CASE WHEN $use_volume THEN 'L' ELSE 'L/min' END\n    WHEN 11 THEN arrow_cast(round(g0.v11, 2), 'Utf8') || ' ' || CASE WHEN $use_volume THEN 'L' ELSE 'L/min' END\n  END AS \"State\",\n  to_unixtime(now()) - to_unixtime(CASE s.n\n    WHEN 1 THEN g0.t1\n    WHEN 2 THEN g0.t2\n    WHEN 3 THEN g0.t3\n    WHEN 4 THEN g0.t4\n    WHEN 5 THEN g0.t5\n    WHEN 6 THEN g0.t6\n    WHEN 7 THEN g0.t7\n    WHEN 8 THEN g0.t8\n    WHEN 9 THEN g0.t9\n    WHEN 10 THEN g0.t10\n    WHEN 11 THEN g0.t11\n  END) AS \"Updated\"\nFROM (VALUES\n  (1, 'Crew mess', 'hotwater_crew_mess_flow', arrow_cast(NULL, 'Utf8')),\n  (2, 'Galley', 'hotwater_galley_2_flow', arrow_cast(NULL, 'Utf8')),\n  (3, 'Dayhead', 'hotwater_dayhead_flow', arrow_cast(NULL, 'Utf8')),\n  (4, 'Lazaret', 'hotwater_lazaret_flow', arrow_cast(NULL, 'Utf8')),\n  (5, 'Laundry', 'hotwater_laundry_ps_1_flow', arrow_cast(NULL, 'Utf8')),\n  (6, 'Deckhouse', 'hotwater_deckhouse_flow', arrow_cast(NULL, 'Utf8')),\n  (7, 'Owners deckhouse', arrow_cast(NULL, 'Utf8'), '25001037_C4'),\n  (8, 'Deck douche', 'hotwater_deck_fr48_sb_tech_cor_flow', arrow_cast(NULL, 'Utf8')),\n  (9, 'Tech space sink', arrow_cast(NULL, 'Utf8'), '25001037_1'),\n  (10, 'From tank', arrow_cast(NULL, 'Utf8'), '25001123_1'),\n  (11, 'To PCM', arrow_cast(NULL, 'Utf8'), '25001139')\n) AS s(n, signal, path, tag)\nLEFT JOIN g0 ON true\nORDER BY s.n"
+                        "rawSql": "WITH g0 AS (\n  SELECT\n    max(CASE WHEN k = 'hot-flow-crew-mess' THEN v END) AS v1,\n    max(CASE WHEN k = 'hot-flow-crew-mess' THEN ts END) AS t1,\n    max(CASE WHEN k = 'hot-flow-crew-mess' THEN tag END) AS y1,\n    max(CASE WHEN k = 'hot-flow-galley' THEN v END) AS v2,\n    max(CASE WHEN k = 'hot-flow-galley' THEN ts END) AS t2,\n    max(CASE WHEN k = 'hot-flow-galley' THEN tag END) AS y2,\n    max(CASE WHEN k = 'hot-flow-dayhead' THEN v END) AS v3,\n    max(CASE WHEN k = 'hot-flow-dayhead' THEN ts END) AS t3,\n    max(CASE WHEN k = 'hot-flow-dayhead' THEN tag END) AS y3,\n    max(CASE WHEN k = 'hot-flow-lazaret' THEN v END) AS v4,\n    max(CASE WHEN k = 'hot-flow-lazaret' THEN ts END) AS t4,\n    max(CASE WHEN k = 'hot-flow-lazaret' THEN tag END) AS y4,\n    max(CASE WHEN k = 'hot-flow-laundry' THEN v END) AS v5,\n    max(CASE WHEN k = 'hot-flow-laundry' THEN ts END) AS t5,\n    max(CASE WHEN k = 'hot-flow-laundry' THEN tag END) AS y5,\n    max(CASE WHEN k = 'hot-flow-deckhouse' THEN v END) AS v6,\n    max(CASE WHEN k = 'hot-flow-deckhouse' THEN ts END) AS t6,\n    max(CASE WHEN k = 'hot-flow-deckhouse' THEN tag END) AS y6,\n    max(CASE WHEN k = 'hot-flow-owners-deckhouse' THEN v END) AS v7,\n    max(CASE WHEN k = 'hot-flow-owners-deckhouse' THEN ts END) AS t7,\n    max(CASE WHEN k = 'hot-flow-owners-deckhouse' THEN tag END) AS y7,\n    max(CASE WHEN k = 'hot-flow-deck-douche' THEN v END) AS v8,\n    max(CASE WHEN k = 'hot-flow-deck-douche' THEN ts END) AS t8,\n    max(CASE WHEN k = 'hot-flow-deck-douche' THEN tag END) AS y8,\n    max(CASE WHEN k = 'hot-flow-technical-space-sink' THEN v END) AS v9,\n    max(CASE WHEN k = 'hot-flow-technical-space-sink' THEN ts END) AS t9,\n    max(CASE WHEN k = 'hot-flow-technical-space-sink' THEN tag END) AS y9,\n    max(CASE WHEN k = 'hot-flow-from-tank' THEN v END) AS v10,\n    max(CASE WHEN k = 'hot-flow-from-tank' THEN ts END) AS t10,\n    max(CASE WHEN k = 'hot-flow-from-tank' THEN tag END) AS y10,\n    max(CASE WHEN k = 'hot-flow-to-pcm' THEN v END) AS v11,\n    max(CASE WHEN k = 'hot-flow-to-pcm' THEN ts END) AS t11,\n    max(CASE WHEN k = 'hot-flow-to-pcm' THEN tag END) AS y11\n  FROM (\n    SELECT technical_name AS k, last_value(flow__value ORDER BY timestamp) AS v, max(timestamp) AS ts, last_value(yard_tag ORDER BY timestamp) AS tag\n    FROM public.marpower__fresh_water__flows\n    WHERE timestamp > now() - INTERVAL '$live_window' \n    GROUP BY technical_name\n  ) AS x\n)\nSELECT s.signal AS \"Signal\",\n  CASE s.n\n    WHEN 1 THEN g0.y1\n    WHEN 2 THEN g0.y2\n    WHEN 3 THEN g0.y3\n    WHEN 4 THEN g0.y4\n    WHEN 5 THEN g0.y5\n    WHEN 6 THEN g0.y6\n    WHEN 7 THEN g0.y7\n    WHEN 8 THEN g0.y8\n    WHEN 9 THEN g0.y9\n    WHEN 10 THEN g0.y10\n    WHEN 11 THEN g0.y11\n    ELSE s.tag END AS \"Tag\",\n  CASE s.n\n    WHEN 1 THEN round(g0.v1, 2)\n    WHEN 2 THEN round(g0.v2, 2)\n    WHEN 3 THEN round(g0.v3, 2)\n    WHEN 4 THEN round(g0.v4, 2)\n    WHEN 5 THEN round(g0.v5, 2)\n    WHEN 6 THEN round(g0.v6, 2)\n    WHEN 7 THEN round(g0.v7, 2)\n    WHEN 8 THEN round(g0.v8, 2)\n    WHEN 9 THEN round(g0.v9, 2)\n    WHEN 10 THEN round(g0.v10, 2)\n    WHEN 11 THEN round(g0.v11, 2)\n  END AS \"Value\",\n  to_unixtime(now()) - to_unixtime(CASE s.n\n    WHEN 1 THEN g0.t1\n    WHEN 2 THEN g0.t2\n    WHEN 3 THEN g0.t3\n    WHEN 4 THEN g0.t4\n    WHEN 5 THEN g0.t5\n    WHEN 6 THEN g0.t6\n    WHEN 7 THEN g0.t7\n    WHEN 8 THEN g0.t8\n    WHEN 9 THEN g0.t9\n    WHEN 10 THEN g0.t10\n    WHEN 11 THEN g0.t11\n  END) AS \"Updated\"\nFROM (VALUES\n  (1, 'Crew mess', 'hotwater_crew_mess_flow', arrow_cast(NULL, 'Utf8')),\n  (2, 'Galley', 'hotwater_galley_2_flow', arrow_cast(NULL, 'Utf8')),\n  (3, 'Dayhead', 'hotwater_dayhead_flow', arrow_cast(NULL, 'Utf8')),\n  (4, 'Lazaret', 'hotwater_lazaret_flow', arrow_cast(NULL, 'Utf8')),\n  (5, 'Laundry', 'hotwater_laundry_ps_1_flow', arrow_cast(NULL, 'Utf8')),\n  (6, 'Deckhouse', 'hotwater_deckhouse_flow', arrow_cast(NULL, 'Utf8')),\n  (7, 'Owners deckhouse', arrow_cast(NULL, 'Utf8'), '25001037_C4'),\n  (8, 'Deck douche', 'hotwater_deck_fr48_sb_tech_cor_flow', arrow_cast(NULL, 'Utf8')),\n  (9, 'Tech space sink', arrow_cast(NULL, 'Utf8'), '25001037_1'),\n  (10, 'From tank', arrow_cast(NULL, 'Utf8'), '25001123_1'),\n  (11, 'To PCM', arrow_cast(NULL, 'Utf8'), '25001139')\n) AS s(n, signal, path, tag)\nLEFT JOIN g0 ON true\nORDER BY s.n"
                       },
                       "version": "v0"
                     },
@@ -955,9 +974,13 @@
                   {
                     "matcher": {
                       "id": "byName",
-                      "options": "State"
+                      "options": "Value"
                     },
                     "properties": [
+                      {
+                        "id": "displayName",
+                        "value": "Value"
+                      },
                       {
                         "id": "custom.cellOptions",
                         "value": {
@@ -967,6 +990,10 @@
                       {
                         "id": "custom.width",
                         "value": 110
+                      },
+                      {
+                        "id": "unit",
+                        "value": "flowlpm"
                       }
                     ]
                   },
@@ -1020,7 +1047,7 @@
                         "pluginVersion": "2.1.4",
                         "queryType": "table",
                         "rawQuery": true,
-                        "rawSql": "SELECT date_bin('$__interval', timestamp, TIMESTAMP '1970-01-01') AS time,\n  CASE technical_name\n    WHEN 'hot-temperature-to-cabins' THEN 'To cabins'\n    WHEN 'hot-temperature-to-pcm' THEN 'To PCM'\n    WHEN 'cold-temperature-to-tanks' THEN 'To tanks'\n    WHEN 'hot-temperature-from-tank' THEN 'From tank'\n    WHEN 'hot-temperature-from-pcm' THEN 'From PCM'\n  END AS sensor,\n  avg(temperature__value) AS value\nFROM public.marpower__fresh_water__temperatures\nWHERE $__timeFilter(timestamp) AND technical_name IN ('hot-temperature-to-cabins', 'hot-temperature-to-pcm', 'cold-temperature-to-tanks', 'hot-temperature-from-tank', 'hot-temperature-from-pcm')\nGROUP BY 1, 2 ORDER BY 1, 2"
+                        "rawSql": "WITH g AS (\n  SELECT unnest(generate_series(date_bin('$__interval', CAST($__fromTime AS TIMESTAMP), TIMESTAMP '1970-01-01'), CAST($__toTime AS TIMESTAMP), CAST(concat($__interval_ms, ' milliseconds') AS INTERVAL))) AS time\n),\nq AS (\nSELECT date_bin('$__interval', timestamp, TIMESTAMP '1970-01-01') AS time,\n  CASE technical_name\n    WHEN 'hot-temperature-to-cabins' THEN 'To cabins'\n    WHEN 'hot-temperature-to-pcm' THEN 'To PCM'\n    WHEN 'cold-temperature-to-tanks' THEN 'To tanks'\n    WHEN 'hot-temperature-from-tank' THEN 'From tank'\n    WHEN 'hot-temperature-from-pcm' THEN 'From PCM'\n  END AS sensor,\n  avg(temperature__value) AS value\nFROM public.marpower__fresh_water__temperatures\nWHERE $__timeFilter(timestamp) AND technical_name IN ('hot-temperature-to-cabins', 'hot-temperature-to-pcm', 'cold-temperature-to-tanks', 'hot-temperature-from-tank', 'hot-temperature-from-pcm')\nGROUP BY 1, 2\n),\ns AS (\n  SELECT DISTINCT sensor FROM q\n),\nj AS (\n  SELECT g.time, s.sensor, q.value FROM g CROSS JOIN s\n  LEFT JOIN q ON q.time = g.time AND q.sensor = s.sensor\n),\nk AS (\n  SELECT time, sensor,\n  CASE WHEN time > CAST($__toTime AS TIMESTAMP) - CAST(concat($__interval_ms, ' milliseconds') AS INTERVAL) THEN coalesce(value, LAG(value) OVER (PARTITION BY sensor ORDER BY time)) WHEN time < CAST($__fromTime AS TIMESTAMP) THEN coalesce(value, LEAD(value) OVER (PARTITION BY sensor ORDER BY time)) ELSE value END AS value\n  FROM j\n)\nSELECT time, sensor, value FROM k\nUNION ALL\nSELECT CAST($__toTime AS TIMESTAMP) AS time, sensor, last_value(value ORDER BY time) AS value FROM k GROUP BY sensor\nORDER BY 2, 1"
                       },
                       "version": "v0"
                     },
@@ -1029,7 +1056,8 @@
                 }
               ],
               "queryOptions": {
-                "maxDataPoints": 1000
+                "maxDataPoints": 1000,
+                "interval": "1m"
               },
               "transformations": [
                 {
@@ -1050,7 +1078,7 @@
               ]
             }
           },
-          "description": "Average per sensor and time bucket.",
+          "description": "Average per sensor and time bucket. A break in a line: no value received in that interval.",
           "id": 16,
           "links": [],
           "title": "Temperature",
@@ -1088,7 +1116,7 @@
                     },
                     "showPoints": "auto",
                     "showValues": false,
-                    "spanNulls": 300000,
+                    "spanNulls": false,
                     "stacking": {
                       "group": "A",
                       "mode": "none"
@@ -1152,7 +1180,7 @@
                         "pluginVersion": "2.1.4",
                         "queryType": "table",
                         "rawQuery": true,
-                        "rawSql": "WITH g0 AS (\n  SELECT\n    max(CASE WHEN k = 'hot-temperature-to-cabins' THEN v END) AS v1,\n    max(CASE WHEN k = 'hot-temperature-to-cabins' THEN ts END) AS t1,\n    max(CASE WHEN k = 'hot-temperature-to-cabins' THEN tag END) AS y1,\n    max(CASE WHEN k = 'hot-temperature-to-pcm' THEN v END) AS v2,\n    max(CASE WHEN k = 'hot-temperature-to-pcm' THEN ts END) AS t2,\n    max(CASE WHEN k = 'hot-temperature-to-pcm' THEN tag END) AS y2,\n    max(CASE WHEN k = 'cold-temperature-to-tanks' THEN v END) AS v3,\n    max(CASE WHEN k = 'cold-temperature-to-tanks' THEN ts END) AS t3,\n    max(CASE WHEN k = 'cold-temperature-to-tanks' THEN tag END) AS y3,\n    max(CASE WHEN k = 'hot-temperature-from-tank' THEN v END) AS v4,\n    max(CASE WHEN k = 'hot-temperature-from-tank' THEN ts END) AS t4,\n    max(CASE WHEN k = 'hot-temperature-from-tank' THEN tag END) AS y4,\n    max(CASE WHEN k = 'hot-temperature-from-pcm' THEN v END) AS v5,\n    max(CASE WHEN k = 'hot-temperature-from-pcm' THEN ts END) AS t5,\n    max(CASE WHEN k = 'hot-temperature-from-pcm' THEN tag END) AS y5\n  FROM (\n    SELECT technical_name AS k, last_value(temperature__value ORDER BY timestamp) AS v, max(timestamp) AS ts, last_value(yard_tag ORDER BY timestamp) AS tag\n    FROM public.marpower__fresh_water__temperatures\n    WHERE timestamp > now() - INTERVAL '$live_window' \n    GROUP BY technical_name\n  ) AS x\n)\nSELECT s.signal AS \"Signal\",\n  CASE s.n\n    WHEN 1 THEN g0.y1\n    WHEN 2 THEN g0.y2\n    WHEN 3 THEN g0.y3\n    WHEN 4 THEN g0.y4\n    WHEN 5 THEN g0.y5\n    ELSE s.tag END AS \"Tag\",\n  CASE s.n\n    WHEN 1 THEN arrow_cast(round(g0.v1, 2), 'Utf8')\n    WHEN 2 THEN arrow_cast(round(g0.v2, 2), 'Utf8')\n    WHEN 3 THEN arrow_cast(round(g0.v3, 2), 'Utf8')\n    WHEN 4 THEN arrow_cast(round(g0.v4, 2), 'Utf8')\n    WHEN 5 THEN arrow_cast(round(g0.v5, 2), 'Utf8')\n  END AS \"State\",\n  to_unixtime(now()) - to_unixtime(CASE s.n\n    WHEN 1 THEN g0.t1\n    WHEN 2 THEN g0.t2\n    WHEN 3 THEN g0.t3\n    WHEN 4 THEN g0.t4\n    WHEN 5 THEN g0.t5\n  END) AS \"Updated\"\nFROM (VALUES\n  (1, 'To cabins [°C]', 'energy_rec_system_temp4', arrow_cast(NULL, 'Utf8')),\n  (2, 'To PCM [°C]', 'energy_rec_system_temp5', arrow_cast(NULL, 'Utf8')),\n  (3, 'To tanks [°C]', 'energy_rec_system_temp6', arrow_cast(NULL, 'Utf8')),\n  (4, 'From tank [°C]', 'energy_rec_system_temp7', arrow_cast(NULL, 'Utf8')),\n  (5, 'From PCM [°C]', 'energy_rec_system_temp8', arrow_cast(NULL, 'Utf8'))\n) AS s(n, signal, path, tag)\nLEFT JOIN g0 ON true\nORDER BY s.n"
+                        "rawSql": "WITH g0 AS (\n  SELECT\n    max(CASE WHEN k = 'hot-temperature-to-cabins' THEN v END) AS v1,\n    max(CASE WHEN k = 'hot-temperature-to-cabins' THEN ts END) AS t1,\n    max(CASE WHEN k = 'hot-temperature-to-cabins' THEN tag END) AS y1,\n    max(CASE WHEN k = 'hot-temperature-to-pcm' THEN v END) AS v2,\n    max(CASE WHEN k = 'hot-temperature-to-pcm' THEN ts END) AS t2,\n    max(CASE WHEN k = 'hot-temperature-to-pcm' THEN tag END) AS y2,\n    max(CASE WHEN k = 'cold-temperature-to-tanks' THEN v END) AS v3,\n    max(CASE WHEN k = 'cold-temperature-to-tanks' THEN ts END) AS t3,\n    max(CASE WHEN k = 'cold-temperature-to-tanks' THEN tag END) AS y3,\n    max(CASE WHEN k = 'hot-temperature-from-tank' THEN v END) AS v4,\n    max(CASE WHEN k = 'hot-temperature-from-tank' THEN ts END) AS t4,\n    max(CASE WHEN k = 'hot-temperature-from-tank' THEN tag END) AS y4,\n    max(CASE WHEN k = 'hot-temperature-from-pcm' THEN v END) AS v5,\n    max(CASE WHEN k = 'hot-temperature-from-pcm' THEN ts END) AS t5,\n    max(CASE WHEN k = 'hot-temperature-from-pcm' THEN tag END) AS y5\n  FROM (\n    SELECT technical_name AS k, last_value(temperature__value ORDER BY timestamp) AS v, max(timestamp) AS ts, last_value(yard_tag ORDER BY timestamp) AS tag\n    FROM public.marpower__fresh_water__temperatures\n    WHERE timestamp > now() - INTERVAL '$live_window' \n    GROUP BY technical_name\n  ) AS x\n)\nSELECT s.signal AS \"Signal\",\n  CASE s.n\n    WHEN 1 THEN g0.y1\n    WHEN 2 THEN g0.y2\n    WHEN 3 THEN g0.y3\n    WHEN 4 THEN g0.y4\n    WHEN 5 THEN g0.y5\n    ELSE s.tag END AS \"Tag\",\n  CASE s.n\n    WHEN 1 THEN round(g0.v1, 2)\n    WHEN 2 THEN round(g0.v2, 2)\n    WHEN 3 THEN round(g0.v3, 2)\n    WHEN 4 THEN round(g0.v4, 2)\n    WHEN 5 THEN round(g0.v5, 2)\n  END AS \"Value\",\n  to_unixtime(now()) - to_unixtime(CASE s.n\n    WHEN 1 THEN g0.t1\n    WHEN 2 THEN g0.t2\n    WHEN 3 THEN g0.t3\n    WHEN 4 THEN g0.t4\n    WHEN 5 THEN g0.t5\n  END) AS \"Updated\"\nFROM (VALUES\n  (1, 'To cabins [°C]', 'energy_rec_system_temp4', arrow_cast(NULL, 'Utf8')),\n  (2, 'To PCM [°C]', 'energy_rec_system_temp5', arrow_cast(NULL, 'Utf8')),\n  (3, 'To tanks [°C]', 'energy_rec_system_temp6', arrow_cast(NULL, 'Utf8')),\n  (4, 'From tank [°C]', 'energy_rec_system_temp7', arrow_cast(NULL, 'Utf8')),\n  (5, 'From PCM [°C]', 'energy_rec_system_temp8', arrow_cast(NULL, 'Utf8'))\n) AS s(n, signal, path, tag)\nLEFT JOIN g0 ON true\nORDER BY s.n"
                       },
                       "version": "v0"
                     },
@@ -1265,9 +1293,13 @@
                   {
                     "matcher": {
                       "id": "byName",
-                      "options": "State"
+                      "options": "Value"
                     },
                     "properties": [
+                      {
+                        "id": "displayName",
+                        "value": "Value"
+                      },
                       {
                         "id": "custom.cellOptions",
                         "value": {
@@ -1330,7 +1362,7 @@
                         "pluginVersion": "2.1.4",
                         "queryType": "table",
                         "rawQuery": true,
-                        "rawSql": "SELECT date_bin('$__interval', timestamp, TIMESTAMP '1970-01-01') AS time,\n  avg(fr_46_system_beh_pres_pumps_press__value) AS \"Pressure Sensor FR46 [bar]\"\nFROM public.marpower__250000_fresh_water__general\nWHERE $__timeFilter(timestamp) \nGROUP BY 1 ORDER BY 1"
+                        "rawSql": "WITH g AS (\n  SELECT unnest(generate_series(date_bin('$__interval', CAST($__fromTime AS TIMESTAMP), TIMESTAMP '1970-01-01'), CAST($__toTime AS TIMESTAMP), CAST(concat($__interval_ms, ' milliseconds') AS INTERVAL))) AS time\n),\nq AS (\nSELECT date_bin('$__interval', timestamp, TIMESTAMP '1970-01-01') AS time,\n  avg(fr_46_system_beh_pres_pumps_press__value) AS \"Pressure Sensor FR46 [bar]\"\nFROM public.marpower__250000_fresh_water__general\nWHERE $__timeFilter(timestamp) \nGROUP BY 1\n),\nj AS (\n  SELECT g.time, q.\"Pressure Sensor FR46 [bar]\" FROM g LEFT JOIN q ON q.time = g.time\n),\nk AS (\n  SELECT time,\n  CASE WHEN time > CAST($__toTime AS TIMESTAMP) - CAST(concat($__interval_ms, ' milliseconds') AS INTERVAL) THEN coalesce(\"Pressure Sensor FR46 [bar]\", LAG(\"Pressure Sensor FR46 [bar]\") OVER (ORDER BY time)) WHEN time < CAST($__fromTime AS TIMESTAMP) THEN coalesce(\"Pressure Sensor FR46 [bar]\", LEAD(\"Pressure Sensor FR46 [bar]\") OVER (ORDER BY time)) ELSE \"Pressure Sensor FR46 [bar]\" END AS \"Pressure Sensor FR46 [bar]\"\n  FROM j\n)\nSELECT time, \"Pressure Sensor FR46 [bar]\" FROM k\nUNION ALL\nSELECT CAST($__toTime AS TIMESTAMP) AS time, last_value(\"Pressure Sensor FR46 [bar]\" ORDER BY time) AS \"Pressure Sensor FR46 [bar]\" FROM k\nORDER BY 1"
                       },
                       "version": "v0"
                     },
@@ -1339,12 +1371,13 @@
                 }
               ],
               "queryOptions": {
-                "maxDataPoints": 1000
+                "maxDataPoints": 1000,
+                "interval": "1m"
               },
               "transformations": []
             }
           },
-          "description": "",
+          "description": "A break in a line: no value received in that interval.",
           "id": 18,
           "links": [],
           "title": "Pressure",
@@ -1382,7 +1415,7 @@
                     },
                     "showPoints": "auto",
                     "showValues": false,
-                    "spanNulls": 60000,
+                    "spanNulls": false,
                     "stacking": {
                       "group": "A",
                       "mode": "none"
@@ -1445,7 +1478,7 @@
                         "pluginVersion": "2.1.4",
                         "queryType": "table",
                         "rawQuery": true,
-                        "rawSql": "WITH l AS (\n  SELECT * FROM public.marpower__250000_fresh_water__general\n  WHERE timestamp > now() - INTERVAL '$live_window' \n  ORDER BY timestamp DESC LIMIT 1\n),\nm AS (\n  SELECT mqtt_json_path, max(yard_tag) AS yard_tag FROM public.marpower__io_metadata\n  WHERE mqtt_topic = 'marpower/250000-fresh-water' GROUP BY mqtt_json_path\n)\nSELECT s.signal AS \"Signal\",\n  coalesce(m.yard_tag, s.tag) AS \"Tag\",\n  CASE s.n\n    WHEN 1 THEN arrow_cast(round(l.fr_46_system_beh_pres_pumps_press__value, 2), 'Utf8')\n  END AS \"State\",\n  to_unixtime(now()) - to_unixtime(l.timestamp) AS \"Updated\"\nFROM (VALUES\n  (1, 'Pressure Sensor FR46 [bar]', 'fr_46_system_beh_pres_pumps_press', arrow_cast(NULL, 'Utf8'))\n) AS s(n, signal, path, tag)\nLEFT JOIN l ON true\nLEFT JOIN m ON m.mqtt_json_path = s.path\nORDER BY s.n"
+                        "rawSql": "WITH l AS (\n  SELECT * FROM public.marpower__250000_fresh_water__general\n  WHERE timestamp > now() - INTERVAL '$live_window' \n  ORDER BY timestamp DESC LIMIT 1\n),\nm AS (\n  SELECT mqtt_json_path, max(yard_tag) AS yard_tag FROM public.marpower__io_metadata\n  WHERE mqtt_topic = 'marpower/250000-fresh-water' GROUP BY mqtt_json_path\n)\nSELECT s.signal AS \"Signal\",\n  coalesce(s.tag, nullif(m.yard_tag, '')) AS \"Tag\",\n  CASE s.n\n    WHEN 1 THEN round(l.fr_46_system_beh_pres_pumps_press__value, 2)\n  END AS \"Value\",\n  to_unixtime(now()) - to_unixtime(l.timestamp) AS \"Updated\"\nFROM (VALUES\n  (1, 'Pressure Sensor FR46 [bar]', 'fr_46_system_beh_pres_pumps_press', '25001036')\n) AS s(n, signal, path, tag)\nLEFT JOIN l ON true\nLEFT JOIN m ON m.mqtt_json_path = s.path\nORDER BY s.n"
                       },
                       "version": "v0"
                     },
@@ -1558,9 +1591,13 @@
                   {
                     "matcher": {
                       "id": "byName",
-                      "options": "State"
+                      "options": "Value"
                     },
                     "properties": [
+                      {
+                        "id": "displayName",
+                        "value": "Value"
+                      },
                       {
                         "id": "custom.cellOptions",
                         "value": {
@@ -1623,7 +1660,7 @@
                         "pluginVersion": "2.1.4",
                         "queryType": "table",
                         "rawQuery": true,
-                        "rawSql": "SELECT date_bin('$__interval', timestamp, TIMESTAMP '1970-01-01') AS time,\n  max(mak_1_alarm__value) AS \"Water maker 1\",\n  max(mak_2_alarm__value) AS \"Water maker 2\",\n  max(chlorine_unit_alarm__value) AS \"Chlorine unit\"\nFROM public.marpower__250000_fresh_water__general\nWHERE $__timeFilter(timestamp) \nGROUP BY 1 ORDER BY 1"
+                        "rawSql": "WITH g AS (\n  SELECT unnest(generate_series(date_bin('$__interval', CAST($__fromTime AS TIMESTAMP), TIMESTAMP '1970-01-01'), CAST($__toTime AS TIMESTAMP), CAST(concat($__interval_ms, ' milliseconds') AS INTERVAL))) AS time\n),\nq AS (\nSELECT date_bin('$__interval', timestamp, TIMESTAMP '1970-01-01') AS time,\n  max(NOT mak_1_alarm__value) AS \"Water maker 1\",\n  max(NOT mak_2_alarm__value) AS \"Water maker 2\",\n  max(chlorine_unit_alarm__value) AS \"Chlorine unit\"\nFROM public.marpower__250000_fresh_water__general\nWHERE $__timeFilter(timestamp) \nGROUP BY 1\n)\nSELECT g.time, CASE WHEN coalesce(q.\"Water maker 1\", CASE WHEN g.time < CAST($__fromTime AS TIMESTAMP) THEN LEAD(q.\"Water maker 1\") OVER (ORDER BY g.time) WHEN g.time > CAST($__toTime AS TIMESTAMP) - CAST(concat($__interval_ms, ' milliseconds') AS INTERVAL) THEN LAG(q.\"Water maker 1\") OVER (ORDER BY g.time) END) IS NULL THEN 'No data' ELSE CAST(coalesce(q.\"Water maker 1\", CASE WHEN g.time < CAST($__fromTime AS TIMESTAMP) THEN LEAD(q.\"Water maker 1\") OVER (ORDER BY g.time) WHEN g.time > CAST($__toTime AS TIMESTAMP) - CAST(concat($__interval_ms, ' milliseconds') AS INTERVAL) THEN LAG(q.\"Water maker 1\") OVER (ORDER BY g.time) END) AS VARCHAR) END AS \"Water maker 1\", CASE WHEN coalesce(q.\"Water maker 2\", CASE WHEN g.time < CAST($__fromTime AS TIMESTAMP) THEN LEAD(q.\"Water maker 2\") OVER (ORDER BY g.time) WHEN g.time > CAST($__toTime AS TIMESTAMP) - CAST(concat($__interval_ms, ' milliseconds') AS INTERVAL) THEN LAG(q.\"Water maker 2\") OVER (ORDER BY g.time) END) IS NULL THEN 'No data' ELSE CAST(coalesce(q.\"Water maker 2\", CASE WHEN g.time < CAST($__fromTime AS TIMESTAMP) THEN LEAD(q.\"Water maker 2\") OVER (ORDER BY g.time) WHEN g.time > CAST($__toTime AS TIMESTAMP) - CAST(concat($__interval_ms, ' milliseconds') AS INTERVAL) THEN LAG(q.\"Water maker 2\") OVER (ORDER BY g.time) END) AS VARCHAR) END AS \"Water maker 2\", CASE WHEN coalesce(q.\"Chlorine unit\", CASE WHEN g.time < CAST($__fromTime AS TIMESTAMP) THEN LEAD(q.\"Chlorine unit\") OVER (ORDER BY g.time) WHEN g.time > CAST($__toTime AS TIMESTAMP) - CAST(concat($__interval_ms, ' milliseconds') AS INTERVAL) THEN LAG(q.\"Chlorine unit\") OVER (ORDER BY g.time) END) IS NULL THEN 'No data' ELSE CAST(coalesce(q.\"Chlorine unit\", CASE WHEN g.time < CAST($__fromTime AS TIMESTAMP) THEN LEAD(q.\"Chlorine unit\") OVER (ORDER BY g.time) WHEN g.time > CAST($__toTime AS TIMESTAMP) - CAST(concat($__interval_ms, ' milliseconds') AS INTERVAL) THEN LAG(q.\"Chlorine unit\") OVER (ORDER BY g.time) END) AS VARCHAR) END AS \"Chlorine unit\"\nFROM g LEFT JOIN q ON q.time = g.time\nORDER BY 1"
                       },
                       "version": "v0"
                     },
@@ -1632,12 +1669,13 @@
                 }
               ],
               "queryOptions": {
-                "maxDataPoints": 1000
+                "maxDataPoints": 1000,
+                "interval": "1m"
               },
               "transformations": []
             }
           },
-          "description": "Per time bucket: true when the signal was true at any moment in that bucket.",
+          "description": "Per time bucket: true when the signal was true at any moment in that bucket. Water makers 1 and 2: the common alarm input is normally closed (FD p.82), so it reads true when there is no alarm; shown inverted. Grey: no value received in that interval.",
           "id": 2,
           "links": [],
           "title": "Alarms",
@@ -1648,7 +1686,8 @@
               "fieldConfig": {
                 "defaults": {
                   "color": {
-                    "mode": "thresholds"
+                    "mode": "fixed",
+                    "fixedColor": "transparent"
                   },
                   "custom": {
                     "axisPlacement": "auto",
@@ -1674,9 +1713,25 @@
                           "color": "red",
                           "index": 0,
                           "text": "Yes"
+                        },
+                        "No data": {
+                          "text": "No data",
+                          "color": "#646464",
+                          "index": 98
                         }
                       },
                       "type": "value"
+                    },
+                    {
+                      "type": "special",
+                      "options": {
+                        "match": "null",
+                        "result": {
+                          "text": "No data",
+                          "color": "#646464",
+                          "index": 99
+                        }
+                      }
                     }
                   ],
                   "thresholds": {
@@ -1735,7 +1790,7 @@
                         "pluginVersion": "2.1.4",
                         "queryType": "table",
                         "rawQuery": true,
-                        "rawSql": "SELECT date_bin('$__interval', timestamp, TIMESTAMP '1970-01-01') AS time,\n  CASE technical_name\n    WHEN 'cold-level-tank1' THEN 'Fresh water tank 1'\n    WHEN 'cold-level-tank2' THEN 'Fresh water tank 2'\n  END AS sensor,\n  avg(level__value) AS value\nFROM public.marpower__fresh_water__level_sensors\nWHERE $__timeFilter(timestamp) AND technical_name IN ('cold-level-tank1', 'cold-level-tank2')\nGROUP BY 1, 2 ORDER BY 1, 2"
+                        "rawSql": "WITH g AS (\n  SELECT unnest(generate_series(date_bin('$__interval', CAST($__fromTime AS TIMESTAMP), TIMESTAMP '1970-01-01'), CAST($__toTime AS TIMESTAMP), CAST(concat($__interval_ms, ' milliseconds') AS INTERVAL))) AS time\n),\nq AS (\nSELECT date_bin('$__interval', timestamp, TIMESTAMP '1970-01-01') AS time,\n  CASE technical_name\n    WHEN 'cold-level-tank1' THEN 'Fresh water tank 1'\n    WHEN 'cold-level-tank2' THEN 'Fresh water tank 2'\n  END AS sensor,\n  avg(level__value) AS value\nFROM public.marpower__fresh_water__level_sensors\nWHERE $__timeFilter(timestamp) AND technical_name IN ('cold-level-tank1', 'cold-level-tank2')\nGROUP BY 1, 2\n),\ns AS (\n  SELECT DISTINCT sensor FROM q\n),\nj AS (\n  SELECT g.time, s.sensor, q.value FROM g CROSS JOIN s\n  LEFT JOIN q ON q.time = g.time AND q.sensor = s.sensor\n),\nk AS (\n  SELECT time, sensor,\n  CASE WHEN time > CAST($__toTime AS TIMESTAMP) - CAST(concat($__interval_ms, ' milliseconds') AS INTERVAL) THEN coalesce(value, LAG(value) OVER (PARTITION BY sensor ORDER BY time)) WHEN time < CAST($__fromTime AS TIMESTAMP) THEN coalesce(value, LEAD(value) OVER (PARTITION BY sensor ORDER BY time)) ELSE value END AS value\n  FROM j\n)\nSELECT time, sensor, value FROM k\nUNION ALL\nSELECT CAST($__toTime AS TIMESTAMP) AS time, sensor, last_value(value ORDER BY time) AS value FROM k GROUP BY sensor\nORDER BY 2, 1"
                       },
                       "version": "v0"
                     },
@@ -1744,7 +1799,8 @@
                 }
               ],
               "queryOptions": {
-                "maxDataPoints": 1000
+                "maxDataPoints": 1000,
+                "interval": "1m"
               },
               "transformations": [
                 {
@@ -1765,7 +1821,7 @@
               ]
             }
           },
-          "description": "Average per sensor and time bucket.",
+          "description": "Average per sensor and time bucket. A break in a line: no value received in that interval.",
           "id": 20,
           "links": [],
           "title": "Fresh water tank level",
@@ -1803,7 +1859,7 @@
                     },
                     "showPoints": "auto",
                     "showValues": false,
-                    "spanNulls": 300000,
+                    "spanNulls": false,
                     "stacking": {
                       "group": "A",
                       "mode": "none"
@@ -1867,7 +1923,7 @@
                         "pluginVersion": "2.1.4",
                         "queryType": "table",
                         "rawQuery": true,
-                        "rawSql": "WITH g0 AS (\n  SELECT\n    max(CASE WHEN k = 'cold-level-tank1' THEN v END) AS v1,\n    max(CASE WHEN k = 'cold-level-tank1' THEN ts END) AS t1,\n    max(CASE WHEN k = 'cold-level-tank1' THEN tag END) AS y1,\n    max(CASE WHEN k = 'cold-level-tank2' THEN v END) AS v2,\n    max(CASE WHEN k = 'cold-level-tank2' THEN ts END) AS t2,\n    max(CASE WHEN k = 'cold-level-tank2' THEN tag END) AS y2\n  FROM (\n    SELECT technical_name AS k, last_value(level__value ORDER BY timestamp) AS v, max(timestamp) AS ts, last_value(yard_tag ORDER BY timestamp) AS tag\n    FROM public.marpower__fresh_water__level_sensors\n    WHERE timestamp > now() - INTERVAL '$live_window' \n    GROUP BY technical_name\n  ) AS x\n)\nSELECT s.signal AS \"Signal\",\n  CASE s.n\n    WHEN 1 THEN g0.y1\n    WHEN 2 THEN g0.y2\n    ELSE s.tag END AS \"Tag\",\n  CASE s.n\n    WHEN 1 THEN arrow_cast(round(g0.v1, 2), 'Utf8')\n    WHEN 2 THEN arrow_cast(round(g0.v2, 2), 'Utf8')\n  END AS \"State\",\n  to_unixtime(now()) - to_unixtime(CASE s.n\n    WHEN 1 THEN g0.t1\n    WHEN 2 THEN g0.t2\n  END) AS \"Updated\"\nFROM (VALUES\n  (1, 'Fresh water tank 1 [L]', 'tank_1_fr_45_ps_level', arrow_cast(NULL, 'Utf8')),\n  (2, 'Fresh water tank 2 [L]', 'tank_2_fr_45_sb_level', arrow_cast(NULL, 'Utf8'))\n) AS s(n, signal, path, tag)\nLEFT JOIN g0 ON true\nORDER BY s.n"
+                        "rawSql": "WITH g0 AS (\n  SELECT\n    max(CASE WHEN k = 'cold-level-tank1' THEN v END) AS v1,\n    max(CASE WHEN k = 'cold-level-tank1' THEN ts END) AS t1,\n    max(CASE WHEN k = 'cold-level-tank1' THEN tag END) AS y1,\n    max(CASE WHEN k = 'cold-level-tank2' THEN v END) AS v2,\n    max(CASE WHEN k = 'cold-level-tank2' THEN ts END) AS t2,\n    max(CASE WHEN k = 'cold-level-tank2' THEN tag END) AS y2\n  FROM (\n    SELECT technical_name AS k, last_value(level__value ORDER BY timestamp) AS v, max(timestamp) AS ts, last_value(yard_tag ORDER BY timestamp) AS tag\n    FROM public.marpower__fresh_water__level_sensors\n    WHERE timestamp > now() - INTERVAL '$live_window' \n    GROUP BY technical_name\n  ) AS x\n)\nSELECT s.signal AS \"Signal\",\n  CASE s.n\n    WHEN 1 THEN g0.y1\n    WHEN 2 THEN g0.y2\n    ELSE s.tag END AS \"Tag\",\n  CASE s.n\n    WHEN 1 THEN round(g0.v1, 2)\n    WHEN 2 THEN round(g0.v2, 2)\n  END AS \"Value\",\n  to_unixtime(now()) - to_unixtime(CASE s.n\n    WHEN 1 THEN g0.t1\n    WHEN 2 THEN g0.t2\n  END) AS \"Updated\"\nFROM (VALUES\n  (1, 'Fresh water tank 1 [L]', 'tank_1_fr_45_ps_level', arrow_cast(NULL, 'Utf8')),\n  (2, 'Fresh water tank 2 [L]', 'tank_2_fr_45_sb_level', arrow_cast(NULL, 'Utf8'))\n) AS s(n, signal, path, tag)\nLEFT JOIN g0 ON true\nORDER BY s.n"
                       },
                       "version": "v0"
                     },
@@ -1980,9 +2036,13 @@
                   {
                     "matcher": {
                       "id": "byName",
-                      "options": "State"
+                      "options": "Value"
                     },
                     "properties": [
+                      {
+                        "id": "displayName",
+                        "value": "Value"
+                      },
                       {
                         "id": "custom.cellOptions",
                         "value": {
@@ -2045,7 +2105,7 @@
                         "pluginVersion": "2.1.4",
                         "queryType": "table",
                         "rawQuery": true,
-                        "rawSql": "WITH l AS (\n  SELECT * FROM public.marpower__250000_fresh_water__general\n  WHERE timestamp > now() - INTERVAL '$live_window' \n  ORDER BY timestamp DESC LIMIT 1\n),\nm AS (\n  SELECT mqtt_json_path, max(yard_tag) AS yard_tag FROM public.marpower__io_metadata\n  WHERE mqtt_topic = 'marpower/250000-fresh-water' GROUP BY mqtt_json_path\n)\nSELECT s.signal AS \"Signal\",\n  coalesce(m.yard_tag, s.tag) AS \"Tag\",\n  CASE s.n\n    WHEN 1 THEN CASE l.mak_1_alarm__value WHEN true THEN 'Active' WHEN false THEN 'No' END\n    WHEN 2 THEN CASE l.mak_2_alarm__value WHEN true THEN 'Active' WHEN false THEN 'No' END\n    WHEN 3 THEN CASE l.chlorine_unit_alarm__value WHEN true THEN 'Active' WHEN false THEN 'No' END\n  END AS \"State\",\n  to_unixtime(now()) - to_unixtime(l.timestamp) AS \"Updated\"\nFROM (VALUES\n  (1, 'Water maker 1', 'mak1_alarm', arrow_cast(NULL, 'Utf8')),\n  (2, 'Water maker 2', 'mak2_alarm', arrow_cast(NULL, 'Utf8')),\n  (3, 'Chlorine unit', 'chlorine_unit_alarm', arrow_cast(NULL, 'Utf8'))\n) AS s(n, signal, path, tag)\nLEFT JOIN l ON true\nLEFT JOIN m ON m.mqtt_json_path = s.path\nORDER BY s.n"
+                        "rawSql": "WITH l AS (\n  SELECT * FROM public.marpower__250000_fresh_water__general\n  WHERE timestamp > now() - INTERVAL '$live_window' \n  ORDER BY timestamp DESC LIMIT 1\n),\nm AS (\n  SELECT mqtt_json_path, max(yard_tag) AS yard_tag FROM public.marpower__io_metadata\n  WHERE mqtt_topic = 'marpower/250000-fresh-water' GROUP BY mqtt_json_path\n)\nSELECT s.signal AS \"Signal\",\n  coalesce(m.yard_tag, s.tag) AS \"Tag\",\n  CASE s.n\n    WHEN 1 THEN CASE l.mak_1_alarm__value WHEN false THEN 'Active' WHEN true THEN 'No' END\n    WHEN 2 THEN CASE l.mak_2_alarm__value WHEN false THEN 'Active' WHEN true THEN 'No' END\n    WHEN 3 THEN CASE l.chlorine_unit_alarm__value WHEN true THEN 'Active' WHEN false THEN 'No' END\n  END AS \"State\",\n  to_unixtime(now()) - to_unixtime(l.timestamp) AS \"Updated\"\nFROM (VALUES\n  (1, 'Water maker 1', 'mak1_alarm', arrow_cast(NULL, 'Utf8')),\n  (2, 'Water maker 2', 'mak2_alarm', arrow_cast(NULL, 'Utf8')),\n  (3, 'Chlorine unit', 'chlorine_unit_alarm', arrow_cast(NULL, 'Utf8'))\n) AS s(n, signal, path, tag)\nLEFT JOIN l ON true\nLEFT JOIN m ON m.mqtt_json_path = s.path\nORDER BY s.n"
                       },
                       "version": "v0"
                     },
@@ -2057,7 +2117,7 @@
               "transformations": []
             }
           },
-          "description": "The latest value within the live window ($live_window), independent of the selected time range; empty when nothing was published in that window. Updated: seconds since the latest message.",
+          "description": "The latest value within the live window ($live_window), independent of the selected time range; empty when nothing was published in that window. Updated: seconds since the latest message. Water makers 1 and 2: the common alarm input is normally closed (FD p.82), so it reads true when there is no alarm; shown inverted.",
           "id": 3,
           "links": [],
           "title": "Alarms",
@@ -2223,7 +2283,7 @@
                         "pluginVersion": "2.1.4",
                         "queryType": "table",
                         "rawQuery": true,
-                        "rawSql": "SELECT date_bin('$__interval', timestamp, TIMESTAMP '1970-01-01') AS time,\n  max(circ_pump_running__value) AS \"Circulation pump - Running\"\nFROM public.marpower__250000_fresh_water__general\nWHERE $__timeFilter(timestamp) \nGROUP BY 1 ORDER BY 1"
+                        "rawSql": "WITH g AS (\n  SELECT unnest(generate_series(date_bin('$__interval', CAST($__fromTime AS TIMESTAMP), TIMESTAMP '1970-01-01'), CAST($__toTime AS TIMESTAMP), CAST(concat($__interval_ms, ' milliseconds') AS INTERVAL))) AS time\n),\nq AS (\nSELECT date_bin('$__interval', timestamp, TIMESTAMP '1970-01-01') AS time,\n  max(circ_pump_running__value) AS \"Circulation pump - Running\"\nFROM public.marpower__250000_fresh_water__general\nWHERE $__timeFilter(timestamp) \nGROUP BY 1\n)\nSELECT g.time, CASE WHEN coalesce(q.\"Circulation pump - Running\", CASE WHEN g.time < CAST($__fromTime AS TIMESTAMP) THEN LEAD(q.\"Circulation pump - Running\") OVER (ORDER BY g.time) WHEN g.time > CAST($__toTime AS TIMESTAMP) - CAST(concat($__interval_ms, ' milliseconds') AS INTERVAL) THEN LAG(q.\"Circulation pump - Running\") OVER (ORDER BY g.time) END) IS NULL THEN 'No data' ELSE CAST(coalesce(q.\"Circulation pump - Running\", CASE WHEN g.time < CAST($__fromTime AS TIMESTAMP) THEN LEAD(q.\"Circulation pump - Running\") OVER (ORDER BY g.time) WHEN g.time > CAST($__toTime AS TIMESTAMP) - CAST(concat($__interval_ms, ' milliseconds') AS INTERVAL) THEN LAG(q.\"Circulation pump - Running\") OVER (ORDER BY g.time) END) AS VARCHAR) END AS \"Circulation pump - Running\"\nFROM g LEFT JOIN q ON q.time = g.time\nORDER BY 1"
                       },
                       "version": "v0"
                     },
@@ -2232,12 +2292,13 @@
                 }
               ],
               "queryOptions": {
-                "maxDataPoints": 1000
+                "maxDataPoints": 1000,
+                "interval": "1m"
               },
               "transformations": []
             }
           },
-          "description": "Per time bucket: true when the signal was true at any moment in that bucket.",
+          "description": "Per time bucket: true when the signal was true at any moment in that bucket. Grey: no value received in that interval.",
           "id": 4,
           "links": [],
           "title": "Status",
@@ -2248,7 +2309,8 @@
               "fieldConfig": {
                 "defaults": {
                   "color": {
-                    "mode": "thresholds"
+                    "mode": "fixed",
+                    "fixedColor": "transparent"
                   },
                   "custom": {
                     "axisPlacement": "auto",
@@ -2274,9 +2336,25 @@
                           "color": "green",
                           "index": 0,
                           "text": "Yes"
+                        },
+                        "No data": {
+                          "text": "No data",
+                          "color": "#646464",
+                          "index": 98
                         }
                       },
                       "type": "value"
+                    },
+                    {
+                      "type": "special",
+                      "options": {
+                        "match": "null",
+                        "result": {
+                          "text": "No data",
+                          "color": "#646464",
+                          "index": 99
+                        }
+                      }
                     }
                   ],
                   "thresholds": {
@@ -2513,7 +2591,7 @@
                         "pluginVersion": "2.1.4",
                         "queryType": "table",
                         "rawQuery": true,
-                        "rawSql": "SELECT date_bin('$__interval', timestamp, TIMESTAMP '1970-01-01') AS time,\n  max(circ_pump_onoff__value) AS \"Circulation pump - On\"\nFROM public.marpower__250000_fresh_water__general\nWHERE $__timeFilter(timestamp) \nGROUP BY 1 ORDER BY 1"
+                        "rawSql": "WITH g AS (\n  SELECT unnest(generate_series(date_bin('$__interval', CAST($__fromTime AS TIMESTAMP), TIMESTAMP '1970-01-01'), CAST($__toTime AS TIMESTAMP), CAST(concat($__interval_ms, ' milliseconds') AS INTERVAL))) AS time\n),\nq AS (\nSELECT date_bin('$__interval', timestamp, TIMESTAMP '1970-01-01') AS time,\n  max(circ_pump_onoff__value) AS \"Circulation pump - On\"\nFROM public.marpower__250000_fresh_water__general\nWHERE $__timeFilter(timestamp) \nGROUP BY 1\n)\nSELECT g.time, CASE WHEN coalesce(q.\"Circulation pump - On\", CASE WHEN g.time < CAST($__fromTime AS TIMESTAMP) THEN LEAD(q.\"Circulation pump - On\") OVER (ORDER BY g.time) WHEN g.time > CAST($__toTime AS TIMESTAMP) - CAST(concat($__interval_ms, ' milliseconds') AS INTERVAL) THEN LAG(q.\"Circulation pump - On\") OVER (ORDER BY g.time) END) IS NULL THEN 'No data' ELSE CAST(coalesce(q.\"Circulation pump - On\", CASE WHEN g.time < CAST($__fromTime AS TIMESTAMP) THEN LEAD(q.\"Circulation pump - On\") OVER (ORDER BY g.time) WHEN g.time > CAST($__toTime AS TIMESTAMP) - CAST(concat($__interval_ms, ' milliseconds') AS INTERVAL) THEN LAG(q.\"Circulation pump - On\") OVER (ORDER BY g.time) END) AS VARCHAR) END AS \"Circulation pump - On\"\nFROM g LEFT JOIN q ON q.time = g.time\nORDER BY 1"
                       },
                       "version": "v0"
                     },
@@ -2522,12 +2600,13 @@
                 }
               ],
               "queryOptions": {
-                "maxDataPoints": 1000
+                "maxDataPoints": 1000,
+                "interval": "1m"
               },
               "transformations": []
             }
           },
-          "description": "Per time bucket: true when the signal was true at any moment in that bucket.",
+          "description": "Per time bucket: true when the signal was true at any moment in that bucket. Grey: no value received in that interval.",
           "id": 6,
           "links": [],
           "title": "Control signals",
@@ -2538,7 +2617,8 @@
               "fieldConfig": {
                 "defaults": {
                   "color": {
-                    "mode": "thresholds"
+                    "mode": "fixed",
+                    "fixedColor": "transparent"
                   },
                   "custom": {
                     "axisPlacement": "auto",
@@ -2564,9 +2644,25 @@
                           "color": "blue",
                           "index": 0,
                           "text": "Yes"
+                        },
+                        "No data": {
+                          "text": "No data",
+                          "color": "#646464",
+                          "index": 98
                         }
                       },
                       "type": "value"
+                    },
+                    {
+                      "type": "special",
+                      "options": {
+                        "match": "null",
+                        "result": {
+                          "text": "No data",
+                          "color": "#646464",
+                          "index": 99
+                        }
+                      }
                     }
                   ],
                   "thresholds": {
@@ -2803,7 +2899,7 @@
                         "pluginVersion": "2.1.4",
                         "queryType": "table",
                         "rawQuery": true,
-                        "rawSql": "SELECT date_bin('$__interval', timestamp, TIMESTAMP '1970-01-01') AS time,\n  CASE technical_name\n    WHEN 'cold-flow-guest-cabin-sb' THEN 'Guest cabin SB'\n    WHEN 'cold-flow-guest-cabin-ps-fwd' THEN 'Guest cabin PS FWD'\n    WHEN 'cold-flow-guest-cabin-ps-aft' THEN 'Guest cabin PS AFT'\n    WHEN 'cold-flow-guest-cabin-bathroom-ps-fwd' THEN 'Guest bathroom PS FWD'\n    WHEN 'cold-flow-master-cabin-sb' THEN 'Master cabin SB'\n    WHEN 'cold-flow-master-cabin-ps' THEN 'Master cabin PS'\n    WHEN 'cold-flow-captains-cabin' THEN 'Captain''s cabin'\n    WHEN 'cold-flow-crew-cabin-sb-aft' THEN 'Crew cabin SB AFT'\n    WHEN 'cold-flow-crew-cabin-sb-mid' THEN 'Crew cabin SB MID'\n    WHEN 'cold-flow-crew-cabin-ps-mid' THEN 'Crew cabin PS MID'\n    WHEN 'cold-flow-crew-cabin-sb-fwd' THEN 'Crew cabin SB FWD'\n    WHEN 'cold-flow-crew-cabin-ps-fwd' THEN 'Crew cabin PS FWD'\n  END AS sensor,\n  avg(flow__value) AS value\nFROM public.marpower__fresh_water__flows\nWHERE $__timeFilter(timestamp) AND technical_name IN ('cold-flow-guest-cabin-sb', 'cold-flow-guest-cabin-ps-fwd', 'cold-flow-guest-cabin-ps-aft', 'cold-flow-guest-cabin-bathroom-ps-fwd', 'cold-flow-master-cabin-sb', 'cold-flow-master-cabin-ps', 'cold-flow-captains-cabin', 'cold-flow-crew-cabin-sb-aft', 'cold-flow-crew-cabin-sb-mid', 'cold-flow-crew-cabin-ps-mid', 'cold-flow-crew-cabin-sb-fwd', 'cold-flow-crew-cabin-ps-fwd')\nGROUP BY 1, 2 ORDER BY 1, 2"
+                        "rawSql": "WITH g AS (\n  SELECT unnest(generate_series(date_bin('$__interval', CAST($__fromTime AS TIMESTAMP), TIMESTAMP '1970-01-01'), CAST($__toTime AS TIMESTAMP), CAST(concat($__interval_ms, ' milliseconds') AS INTERVAL))) AS time\n),\nq AS (\nSELECT date_bin('$__interval', timestamp, TIMESTAMP '1970-01-01') AS time,\n  CASE technical_name\n    WHEN 'cold-flow-guest-cabin-sb' THEN 'Guest cabin SB'\n    WHEN 'cold-flow-guest-cabin-ps-fwd' THEN 'Guest cabin PS FWD'\n    WHEN 'cold-flow-guest-cabin-ps-aft' THEN 'Guest cabin PS AFT'\n    WHEN 'cold-flow-guest-cabin-bathroom-ps-fwd' THEN 'Guest bathroom PS FWD'\n    WHEN 'cold-flow-master-cabin-sb' THEN 'Master cabin SB'\n    WHEN 'cold-flow-master-cabin-ps' THEN 'Master cabin PS'\n    WHEN 'cold-flow-captains-cabin' THEN 'Captain''s cabin'\n    WHEN 'cold-flow-crew-cabin-sb-aft' THEN 'Crew cabin SB AFT'\n    WHEN 'cold-flow-crew-cabin-sb-mid' THEN 'Crew cabin SB MID'\n    WHEN 'cold-flow-crew-cabin-ps-mid' THEN 'Crew cabin PS MID'\n    WHEN 'cold-flow-crew-cabin-sb-fwd' THEN 'Crew cabin SB FWD'\n    WHEN 'cold-flow-crew-cabin-ps-fwd' THEN 'Crew cabin PS FWD'\n  END AS sensor,\n  avg(flow__value) AS value\nFROM public.marpower__fresh_water__flows\nWHERE $__timeFilter(timestamp) AND technical_name IN ('cold-flow-guest-cabin-sb', 'cold-flow-guest-cabin-ps-fwd', 'cold-flow-guest-cabin-ps-aft', 'cold-flow-guest-cabin-bathroom-ps-fwd', 'cold-flow-master-cabin-sb', 'cold-flow-master-cabin-ps', 'cold-flow-captains-cabin', 'cold-flow-crew-cabin-sb-aft', 'cold-flow-crew-cabin-sb-mid', 'cold-flow-crew-cabin-ps-mid', 'cold-flow-crew-cabin-sb-fwd', 'cold-flow-crew-cabin-ps-fwd')\nGROUP BY 1, 2\n),\ns AS (\n  SELECT DISTINCT sensor FROM q\n),\nj AS (\n  SELECT g.time, s.sensor, q.value FROM g CROSS JOIN s\n  LEFT JOIN q ON q.time = g.time AND q.sensor = s.sensor\n),\nk AS (\n  SELECT time, sensor,\n  CASE WHEN time > CAST($__toTime AS TIMESTAMP) - CAST(concat($__interval_ms, ' milliseconds') AS INTERVAL) THEN coalesce(value, LAG(value) OVER (PARTITION BY sensor ORDER BY time)) WHEN time < CAST($__fromTime AS TIMESTAMP) THEN coalesce(value, LEAD(value) OVER (PARTITION BY sensor ORDER BY time)) ELSE value END AS value\n  FROM j\n)\nSELECT time, sensor, value FROM k\nUNION ALL\nSELECT CAST($__toTime AS TIMESTAMP) AS time, sensor, last_value(value ORDER BY time) AS value FROM k GROUP BY sensor\nORDER BY 2, 1"
                       },
                       "version": "v0"
                     },
@@ -2812,7 +2908,8 @@
                 }
               ],
               "queryOptions": {
-                "maxDataPoints": 1000
+                "maxDataPoints": 1000,
+                "interval": "1m"
               },
               "transformations": [
                 {
@@ -2833,7 +2930,7 @@
               ]
             }
           },
-          "description": "Average flow per sensor and time bucket in L/min (the \"Show volume\" switch only applies to Live).",
+          "description": "Average flow per sensor and time bucket in L/min. A break in a line: no value received in that interval.",
           "id": 8,
           "links": [],
           "title": "Accommodations, cold water flow",
@@ -2871,7 +2968,7 @@
                     },
                     "showPoints": "auto",
                     "showValues": false,
-                    "spanNulls": 300000,
+                    "spanNulls": false,
                     "stacking": {
                       "group": "A",
                       "mode": "none"
@@ -2935,7 +3032,7 @@
                         "pluginVersion": "2.1.4",
                         "queryType": "table",
                         "rawQuery": true,
-                        "rawSql": "WITH g0 AS (\n  SELECT\n    max(CASE WHEN k = 'cold-flow-guest-cabin-sb' THEN v END) AS v1,\n    max(CASE WHEN k = 'cold-flow-guest-cabin-sb' THEN ts END) AS t1,\n    max(CASE WHEN k = 'cold-flow-guest-cabin-sb' THEN tag END) AS y1,\n    max(CASE WHEN k = 'cold-flow-guest-cabin-ps-fwd' THEN v END) AS v2,\n    max(CASE WHEN k = 'cold-flow-guest-cabin-ps-fwd' THEN ts END) AS t2,\n    max(CASE WHEN k = 'cold-flow-guest-cabin-ps-fwd' THEN tag END) AS y2,\n    max(CASE WHEN k = 'cold-flow-guest-cabin-ps-aft' THEN v END) AS v3,\n    max(CASE WHEN k = 'cold-flow-guest-cabin-ps-aft' THEN ts END) AS t3,\n    max(CASE WHEN k = 'cold-flow-guest-cabin-ps-aft' THEN tag END) AS y3,\n    max(CASE WHEN k = 'cold-flow-guest-cabin-bathroom-ps-fwd' THEN v END) AS v4,\n    max(CASE WHEN k = 'cold-flow-guest-cabin-bathroom-ps-fwd' THEN ts END) AS t4,\n    max(CASE WHEN k = 'cold-flow-guest-cabin-bathroom-ps-fwd' THEN tag END) AS y4,\n    max(CASE WHEN k = 'cold-flow-master-cabin-sb' THEN v END) AS v5,\n    max(CASE WHEN k = 'cold-flow-master-cabin-sb' THEN ts END) AS t5,\n    max(CASE WHEN k = 'cold-flow-master-cabin-sb' THEN tag END) AS y5,\n    max(CASE WHEN k = 'cold-flow-master-cabin-ps' THEN v END) AS v6,\n    max(CASE WHEN k = 'cold-flow-master-cabin-ps' THEN ts END) AS t6,\n    max(CASE WHEN k = 'cold-flow-master-cabin-ps' THEN tag END) AS y6,\n    max(CASE WHEN k = 'cold-flow-captains-cabin' THEN v END) AS v7,\n    max(CASE WHEN k = 'cold-flow-captains-cabin' THEN ts END) AS t7,\n    max(CASE WHEN k = 'cold-flow-captains-cabin' THEN tag END) AS y7,\n    max(CASE WHEN k = 'cold-flow-crew-cabin-sb-aft' THEN v END) AS v8,\n    max(CASE WHEN k = 'cold-flow-crew-cabin-sb-aft' THEN ts END) AS t8,\n    max(CASE WHEN k = 'cold-flow-crew-cabin-sb-aft' THEN tag END) AS y8,\n    max(CASE WHEN k = 'cold-flow-crew-cabin-sb-mid' THEN v END) AS v9,\n    max(CASE WHEN k = 'cold-flow-crew-cabin-sb-mid' THEN ts END) AS t9,\n    max(CASE WHEN k = 'cold-flow-crew-cabin-sb-mid' THEN tag END) AS y9,\n    max(CASE WHEN k = 'cold-flow-crew-cabin-ps-mid' THEN v END) AS v10,\n    max(CASE WHEN k = 'cold-flow-crew-cabin-ps-mid' THEN ts END) AS t10,\n    max(CASE WHEN k = 'cold-flow-crew-cabin-ps-mid' THEN tag END) AS y10,\n    max(CASE WHEN k = 'cold-flow-crew-cabin-sb-fwd' THEN v END) AS v11,\n    max(CASE WHEN k = 'cold-flow-crew-cabin-sb-fwd' THEN ts END) AS t11,\n    max(CASE WHEN k = 'cold-flow-crew-cabin-sb-fwd' THEN tag END) AS y11,\n    max(CASE WHEN k = 'cold-flow-crew-cabin-ps-fwd' THEN v END) AS v12,\n    max(CASE WHEN k = 'cold-flow-crew-cabin-ps-fwd' THEN ts END) AS t12,\n    max(CASE WHEN k = 'cold-flow-crew-cabin-ps-fwd' THEN tag END) AS y12\n  FROM (\n    SELECT technical_name AS k, last_value(CASE WHEN $use_volume THEN flow__value * $volume_time / 60.0 ELSE flow__value END ORDER BY timestamp) AS v, max(timestamp) AS ts, last_value(yard_tag ORDER BY timestamp) AS tag\n    FROM public.marpower__fresh_water__flows\n    WHERE timestamp > now() - INTERVAL '$live_window' \n    GROUP BY technical_name\n  ) AS x\n)\nSELECT s.signal AS \"Signal\",\n  CASE s.n\n    WHEN 1 THEN g0.y1\n    WHEN 2 THEN g0.y2\n    WHEN 3 THEN g0.y3\n    WHEN 4 THEN g0.y4\n    WHEN 5 THEN g0.y5\n    WHEN 6 THEN g0.y6\n    WHEN 7 THEN g0.y7\n    WHEN 8 THEN g0.y8\n    WHEN 9 THEN g0.y9\n    WHEN 10 THEN g0.y10\n    WHEN 11 THEN g0.y11\n    WHEN 12 THEN g0.y12\n    ELSE s.tag END AS \"Tag\",\n  CASE s.n\n    WHEN 1 THEN arrow_cast(round(g0.v1, 2), 'Utf8') || ' ' || CASE WHEN $use_volume THEN 'L' ELSE 'L/min' END\n    WHEN 2 THEN arrow_cast(round(g0.v2, 2), 'Utf8') || ' ' || CASE WHEN $use_volume THEN 'L' ELSE 'L/min' END\n    WHEN 3 THEN arrow_cast(round(g0.v3, 2), 'Utf8') || ' ' || CASE WHEN $use_volume THEN 'L' ELSE 'L/min' END\n    WHEN 4 THEN arrow_cast(round(g0.v4, 2), 'Utf8') || ' ' || CASE WHEN $use_volume THEN 'L' ELSE 'L/min' END\n    WHEN 5 THEN arrow_cast(round(g0.v5, 2), 'Utf8') || ' ' || CASE WHEN $use_volume THEN 'L' ELSE 'L/min' END\n    WHEN 6 THEN arrow_cast(round(g0.v6, 2), 'Utf8') || ' ' || CASE WHEN $use_volume THEN 'L' ELSE 'L/min' END\n    WHEN 7 THEN arrow_cast(round(g0.v7, 2), 'Utf8') || ' ' || CASE WHEN $use_volume THEN 'L' ELSE 'L/min' END\n    WHEN 8 THEN arrow_cast(round(g0.v8, 2), 'Utf8') || ' ' || CASE WHEN $use_volume THEN 'L' ELSE 'L/min' END\n    WHEN 9 THEN arrow_cast(round(g0.v9, 2), 'Utf8') || ' ' || CASE WHEN $use_volume THEN 'L' ELSE 'L/min' END\n    WHEN 10 THEN arrow_cast(round(g0.v10, 2), 'Utf8') || ' ' || CASE WHEN $use_volume THEN 'L' ELSE 'L/min' END\n    WHEN 11 THEN arrow_cast(round(g0.v11, 2), 'Utf8') || ' ' || CASE WHEN $use_volume THEN 'L' ELSE 'L/min' END\n    WHEN 12 THEN arrow_cast(round(g0.v12, 2), 'Utf8') || ' ' || CASE WHEN $use_volume THEN 'L' ELSE 'L/min' END\n  END AS \"State\",\n  to_unixtime(now()) - to_unixtime(CASE s.n\n    WHEN 1 THEN g0.t1\n    WHEN 2 THEN g0.t2\n    WHEN 3 THEN g0.t3\n    WHEN 4 THEN g0.t4\n    WHEN 5 THEN g0.t5\n    WHEN 6 THEN g0.t6\n    WHEN 7 THEN g0.t7\n    WHEN 8 THEN g0.t8\n    WHEN 9 THEN g0.t9\n    WHEN 10 THEN g0.t10\n    WHEN 11 THEN g0.t11\n    WHEN 12 THEN g0.t12\n  END) AS \"Updated\"\nFROM (VALUES\n  (1, 'Guest cabin SB', 'coldwater_guest_cabin_sb_flow', arrow_cast(NULL, 'Utf8')),\n  (2, 'Guest cabin PS FWD', 'coldwater_guest_cabin_ps_fwd_flow', arrow_cast(NULL, 'Utf8')),\n  (3, 'Guest cabin PS AFT', 'coldwater_guest_cabin_ps_aft_flow', arrow_cast(NULL, 'Utf8')),\n  (4, 'Guest bathroom PS FWD', 'coldwater_guest_bathr_ps_fwd_flow', arrow_cast(NULL, 'Utf8')),\n  (5, 'Master cabin SB', 'coldwater_master_cabin_sb_flow', arrow_cast(NULL, 'Utf8')),\n  (6, 'Master cabin PS', 'coldwater_master_cabin_ps_flow', arrow_cast(NULL, 'Utf8')),\n  (7, 'Captain''s cabin', 'coldwater_captains_cabin_flow', arrow_cast(NULL, 'Utf8')),\n  (8, 'Crew cabin SB AFT', 'coldwater_crew_cabin_sb_aft_flow', arrow_cast(NULL, 'Utf8')),\n  (9, 'Crew cabin SB MID', 'coldwater_crew_cabin_sb_mid_flow', arrow_cast(NULL, 'Utf8')),\n  (10, 'Crew cabin PS MID', 'coldwater_crew_cabin_ps_mid_flow', arrow_cast(NULL, 'Utf8')),\n  (11, 'Crew cabin SB FWD', 'coldwater_crew_cabin_sb_fwd_flow', arrow_cast(NULL, 'Utf8')),\n  (12, 'Crew cabin PS FWD', 'coldwater_crew_cabin_ps_fwd_flow', arrow_cast(NULL, 'Utf8'))\n) AS s(n, signal, path, tag)\nLEFT JOIN g0 ON true\nORDER BY s.n"
+                        "rawSql": "WITH g0 AS (\n  SELECT\n    max(CASE WHEN k = 'cold-flow-guest-cabin-sb' THEN v END) AS v1,\n    max(CASE WHEN k = 'cold-flow-guest-cabin-sb' THEN ts END) AS t1,\n    max(CASE WHEN k = 'cold-flow-guest-cabin-sb' THEN tag END) AS y1,\n    max(CASE WHEN k = 'cold-flow-guest-cabin-ps-fwd' THEN v END) AS v2,\n    max(CASE WHEN k = 'cold-flow-guest-cabin-ps-fwd' THEN ts END) AS t2,\n    max(CASE WHEN k = 'cold-flow-guest-cabin-ps-fwd' THEN tag END) AS y2,\n    max(CASE WHEN k = 'cold-flow-guest-cabin-ps-aft' THEN v END) AS v3,\n    max(CASE WHEN k = 'cold-flow-guest-cabin-ps-aft' THEN ts END) AS t3,\n    max(CASE WHEN k = 'cold-flow-guest-cabin-ps-aft' THEN tag END) AS y3,\n    max(CASE WHEN k = 'cold-flow-guest-cabin-bathroom-ps-fwd' THEN v END) AS v4,\n    max(CASE WHEN k = 'cold-flow-guest-cabin-bathroom-ps-fwd' THEN ts END) AS t4,\n    max(CASE WHEN k = 'cold-flow-guest-cabin-bathroom-ps-fwd' THEN tag END) AS y4,\n    max(CASE WHEN k = 'cold-flow-master-cabin-sb' THEN v END) AS v5,\n    max(CASE WHEN k = 'cold-flow-master-cabin-sb' THEN ts END) AS t5,\n    max(CASE WHEN k = 'cold-flow-master-cabin-sb' THEN tag END) AS y5,\n    max(CASE WHEN k = 'cold-flow-master-cabin-ps' THEN v END) AS v6,\n    max(CASE WHEN k = 'cold-flow-master-cabin-ps' THEN ts END) AS t6,\n    max(CASE WHEN k = 'cold-flow-master-cabin-ps' THEN tag END) AS y6,\n    max(CASE WHEN k = 'cold-flow-captains-cabin' THEN v END) AS v7,\n    max(CASE WHEN k = 'cold-flow-captains-cabin' THEN ts END) AS t7,\n    max(CASE WHEN k = 'cold-flow-captains-cabin' THEN tag END) AS y7,\n    max(CASE WHEN k = 'cold-flow-crew-cabin-sb-aft' THEN v END) AS v8,\n    max(CASE WHEN k = 'cold-flow-crew-cabin-sb-aft' THEN ts END) AS t8,\n    max(CASE WHEN k = 'cold-flow-crew-cabin-sb-aft' THEN tag END) AS y8,\n    max(CASE WHEN k = 'cold-flow-crew-cabin-sb-mid' THEN v END) AS v9,\n    max(CASE WHEN k = 'cold-flow-crew-cabin-sb-mid' THEN ts END) AS t9,\n    max(CASE WHEN k = 'cold-flow-crew-cabin-sb-mid' THEN tag END) AS y9,\n    max(CASE WHEN k = 'cold-flow-crew-cabin-ps-mid' THEN v END) AS v10,\n    max(CASE WHEN k = 'cold-flow-crew-cabin-ps-mid' THEN ts END) AS t10,\n    max(CASE WHEN k = 'cold-flow-crew-cabin-ps-mid' THEN tag END) AS y10,\n    max(CASE WHEN k = 'cold-flow-crew-cabin-sb-fwd' THEN v END) AS v11,\n    max(CASE WHEN k = 'cold-flow-crew-cabin-sb-fwd' THEN ts END) AS t11,\n    max(CASE WHEN k = 'cold-flow-crew-cabin-sb-fwd' THEN tag END) AS y11,\n    max(CASE WHEN k = 'cold-flow-crew-cabin-ps-fwd' THEN v END) AS v12,\n    max(CASE WHEN k = 'cold-flow-crew-cabin-ps-fwd' THEN ts END) AS t12,\n    max(CASE WHEN k = 'cold-flow-crew-cabin-ps-fwd' THEN tag END) AS y12\n  FROM (\n    SELECT technical_name AS k, last_value(flow__value ORDER BY timestamp) AS v, max(timestamp) AS ts, last_value(yard_tag ORDER BY timestamp) AS tag\n    FROM public.marpower__fresh_water__flows\n    WHERE timestamp > now() - INTERVAL '$live_window' \n    GROUP BY technical_name\n  ) AS x\n)\nSELECT s.signal AS \"Signal\",\n  CASE s.n\n    WHEN 1 THEN g0.y1\n    WHEN 2 THEN g0.y2\n    WHEN 3 THEN g0.y3\n    WHEN 4 THEN g0.y4\n    WHEN 5 THEN g0.y5\n    WHEN 6 THEN g0.y6\n    WHEN 7 THEN g0.y7\n    WHEN 8 THEN g0.y8\n    WHEN 9 THEN g0.y9\n    WHEN 10 THEN g0.y10\n    WHEN 11 THEN g0.y11\n    WHEN 12 THEN g0.y12\n    ELSE s.tag END AS \"Tag\",\n  CASE s.n\n    WHEN 1 THEN round(g0.v1, 2)\n    WHEN 2 THEN round(g0.v2, 2)\n    WHEN 3 THEN round(g0.v3, 2)\n    WHEN 4 THEN round(g0.v4, 2)\n    WHEN 5 THEN round(g0.v5, 2)\n    WHEN 6 THEN round(g0.v6, 2)\n    WHEN 7 THEN round(g0.v7, 2)\n    WHEN 8 THEN round(g0.v8, 2)\n    WHEN 9 THEN round(g0.v9, 2)\n    WHEN 10 THEN round(g0.v10, 2)\n    WHEN 11 THEN round(g0.v11, 2)\n    WHEN 12 THEN round(g0.v12, 2)\n  END AS \"Value\",\n  to_unixtime(now()) - to_unixtime(CASE s.n\n    WHEN 1 THEN g0.t1\n    WHEN 2 THEN g0.t2\n    WHEN 3 THEN g0.t3\n    WHEN 4 THEN g0.t4\n    WHEN 5 THEN g0.t5\n    WHEN 6 THEN g0.t6\n    WHEN 7 THEN g0.t7\n    WHEN 8 THEN g0.t8\n    WHEN 9 THEN g0.t9\n    WHEN 10 THEN g0.t10\n    WHEN 11 THEN g0.t11\n    WHEN 12 THEN g0.t12\n  END) AS \"Updated\"\nFROM (VALUES\n  (1, 'Guest cabin SB', 'coldwater_guest_cabin_sb_flow', arrow_cast(NULL, 'Utf8')),\n  (2, 'Guest cabin PS FWD', 'coldwater_guest_cabin_ps_fwd_flow', arrow_cast(NULL, 'Utf8')),\n  (3, 'Guest cabin PS AFT', 'coldwater_guest_cabin_ps_aft_flow', arrow_cast(NULL, 'Utf8')),\n  (4, 'Guest bathroom PS FWD', 'coldwater_guest_bathr_ps_fwd_flow', arrow_cast(NULL, 'Utf8')),\n  (5, 'Master cabin SB', 'coldwater_master_cabin_sb_flow', arrow_cast(NULL, 'Utf8')),\n  (6, 'Master cabin PS', 'coldwater_master_cabin_ps_flow', arrow_cast(NULL, 'Utf8')),\n  (7, 'Captain''s cabin', 'coldwater_captains_cabin_flow', arrow_cast(NULL, 'Utf8')),\n  (8, 'Crew cabin SB AFT', 'coldwater_crew_cabin_sb_aft_flow', arrow_cast(NULL, 'Utf8')),\n  (9, 'Crew cabin SB MID', 'coldwater_crew_cabin_sb_mid_flow', arrow_cast(NULL, 'Utf8')),\n  (10, 'Crew cabin PS MID', 'coldwater_crew_cabin_ps_mid_flow', arrow_cast(NULL, 'Utf8')),\n  (11, 'Crew cabin SB FWD', 'coldwater_crew_cabin_sb_fwd_flow', arrow_cast(NULL, 'Utf8')),\n  (12, 'Crew cabin PS FWD', 'coldwater_crew_cabin_ps_fwd_flow', arrow_cast(NULL, 'Utf8'))\n) AS s(n, signal, path, tag)\nLEFT JOIN g0 ON true\nORDER BY s.n"
                       },
                       "version": "v0"
                     },
@@ -2951,6 +3048,623 @@
           "id": 9,
           "links": [],
           "title": "Accommodations, cold water flow",
+          "vizConfig": {
+            "group": "table",
+            "kind": "VizConfig",
+            "spec": {
+              "fieldConfig": {
+                "defaults": {
+                  "color": {
+                    "mode": "thresholds"
+                  },
+                  "custom": {
+                    "align": "auto",
+                    "cellOptions": {
+                      "type": "auto"
+                    },
+                    "footer": {
+                      "reducers": []
+                    },
+                    "inspect": false
+                  },
+                  "mappings": [
+                    {
+                      "options": {
+                        "Active": {
+                          "color": "red",
+                          "index": 0,
+                          "text": "Active"
+                        },
+                        "No": {
+                          "color": "text",
+                          "index": 2,
+                          "text": "No"
+                        },
+                        "Yes": {
+                          "color": "green",
+                          "index": 1,
+                          "text": "Yes"
+                        }
+                      },
+                      "type": "value"
+                    }
+                  ],
+                  "thresholds": {
+                    "mode": "absolute",
+                    "steps": [
+                      {
+                        "color": "text",
+                        "value": 0
+                      }
+                    ]
+                  }
+                },
+                "overrides": [
+                  {
+                    "matcher": {
+                      "id": "byName",
+                      "options": "Updated"
+                    },
+                    "properties": [
+                      {
+                        "id": "unit",
+                        "value": "suffix: sec ago"
+                      },
+                      {
+                        "id": "decimals",
+                        "value": 0
+                      },
+                      {
+                        "id": "thresholds",
+                        "value": {
+                          "mode": "absolute",
+                          "steps": [
+                            {
+                              "color": "text",
+                              "value": 0
+                            },
+                            {
+                              "color": "orange",
+                              "value": 60
+                            }
+                          ]
+                        }
+                      },
+                      {
+                        "id": "custom.cellOptions",
+                        "value": {
+                          "type": "color-text"
+                        }
+                      },
+                      {
+                        "id": "custom.width",
+                        "value": 110
+                      }
+                    ]
+                  },
+                  {
+                    "matcher": {
+                      "id": "byName",
+                      "options": "Value"
+                    },
+                    "properties": [
+                      {
+                        "id": "displayName",
+                        "value": "Value"
+                      },
+                      {
+                        "id": "custom.cellOptions",
+                        "value": {
+                          "type": "color-text"
+                        }
+                      },
+                      {
+                        "id": "custom.width",
+                        "value": 110
+                      },
+                      {
+                        "id": "unit",
+                        "value": "flowlpm"
+                      }
+                    ]
+                  },
+                  {
+                    "matcher": {
+                      "id": "byName",
+                      "options": "Tag"
+                    },
+                    "properties": [
+                      {
+                        "id": "custom.width",
+                        "value": 150
+                      }
+                    ]
+                  }
+                ]
+              },
+              "options": {
+                "cellHeight": "sm",
+                "footer": {
+                  "show": false
+                },
+                "showHeader": true,
+                "zebraStriping": false
+              }
+            },
+            "version": "13.3.0"
+          }
+        }
+      },
+      "panel-22": {
+        "kind": "Panel",
+        "spec": {
+          "data": {
+            "kind": "QueryGroup",
+            "spec": {
+              "queries": [
+                {
+                  "kind": "PanelQuery",
+                  "spec": {
+                    "hidden": false,
+                    "query": {
+                      "datasource": {
+                        "name": "${datasource}"
+                      },
+                      "group": "info8fcc-greptimedb-datasource",
+                      "kind": "DataQuery",
+                      "spec": {
+                        "editorType": "sql",
+                        "format": 1,
+                        "pluginVersion": "2.1.4",
+                        "queryType": "table",
+                        "rawQuery": true,
+                        "rawSql": "WITH g AS (\n  SELECT unnest(generate_series(date_bin('$__interval', CAST($__fromTime AS TIMESTAMP), TIMESTAMP '1970-01-01'), CAST($__toTime AS TIMESTAMP), CAST(concat($__interval_ms, ' milliseconds') AS INTERVAL))) AS time\n),\nq AS (\nSELECT date_bin('$__interval', timestamp, TIMESTAMP '1970-01-01') AS time,\n  avg(position_rel__value) AS \"Relative position\",\n  avg(cc_setpoint__value) AS \"Setpoint\"\nFROM public.marpower__fresh_water__valves\nWHERE $__timeFilter(timestamp) AND technical_name = 'hot-mix-pcm'\nGROUP BY 1\n),\nj AS (\n  SELECT g.time, q.\"Relative position\", q.\"Setpoint\" FROM g LEFT JOIN q ON q.time = g.time\n),\nk AS (\n  SELECT time,\n  CASE WHEN time > CAST($__toTime AS TIMESTAMP) - CAST(concat($__interval_ms, ' milliseconds') AS INTERVAL) THEN coalesce(\"Relative position\", LAG(\"Relative position\") OVER (ORDER BY time)) WHEN time < CAST($__fromTime AS TIMESTAMP) THEN coalesce(\"Relative position\", LEAD(\"Relative position\") OVER (ORDER BY time)) ELSE \"Relative position\" END AS \"Relative position\",\n  CASE WHEN time > CAST($__toTime AS TIMESTAMP) - CAST(concat($__interval_ms, ' milliseconds') AS INTERVAL) THEN coalesce(\"Setpoint\", LAG(\"Setpoint\") OVER (ORDER BY time)) WHEN time < CAST($__fromTime AS TIMESTAMP) THEN coalesce(\"Setpoint\", LEAD(\"Setpoint\") OVER (ORDER BY time)) ELSE \"Setpoint\" END AS \"Setpoint\"\n  FROM j\n)\nSELECT time, \"Relative position\", \"Setpoint\" FROM k\nUNION ALL\nSELECT CAST($__toTime AS TIMESTAMP) AS time, last_value(\"Relative position\" ORDER BY time) AS \"Relative position\", last_value(\"Setpoint\" ORDER BY time) AS \"Setpoint\" FROM k\nORDER BY 1"
+                      },
+                      "version": "v0"
+                    },
+                    "refId": "A"
+                  }
+                }
+              ],
+              "queryOptions": {
+                "maxDataPoints": 1000,
+                "interval": "1m"
+              },
+              "transformations": []
+            }
+          },
+          "description": "Mixing valve 25001135 to the PCM (`hot-mix-pcm`): relative position and control setpoint, 0–100 % (ratio 0–1 per the IO list). A break in the line: no value received in that interval. A break in a line: no value received in that interval.",
+          "id": 22,
+          "links": [],
+          "title": "PCM mixing valve",
+          "vizConfig": {
+            "group": "timeseries",
+            "kind": "VizConfig",
+            "spec": {
+              "fieldConfig": {
+                "defaults": {
+                  "color": {
+                    "mode": "palette-classic"
+                  },
+                  "custom": {
+                    "axisBorderShow": false,
+                    "axisCenteredZero": false,
+                    "axisColorMode": "text",
+                    "axisLabel": "",
+                    "axisPlacement": "auto",
+                    "barAlignment": 0,
+                    "barWidthFactor": 0.6,
+                    "drawStyle": "line",
+                    "fillOpacity": 0,
+                    "gradientMode": "none",
+                    "hideFrom": {
+                      "legend": false,
+                      "tooltip": false,
+                      "viz": false
+                    },
+                    "insertNulls": false,
+                    "lineInterpolation": "linear",
+                    "lineWidth": 1,
+                    "pointSize": 5,
+                    "scaleDistribution": {
+                      "type": "linear"
+                    },
+                    "showPoints": "auto",
+                    "showValues": false,
+                    "spanNulls": false,
+                    "stacking": {
+                      "group": "A",
+                      "mode": "none"
+                    },
+                    "thresholdsStyle": {
+                      "mode": "off"
+                    }
+                  },
+                  "thresholds": {
+                    "mode": "absolute",
+                    "steps": [
+                      {
+                        "color": "green",
+                        "value": 0
+                      }
+                    ]
+                  },
+                  "unit": "percentunit",
+                  "min": 0,
+                  "max": 1,
+                  "decimals": 0
+                },
+                "overrides": []
+              },
+              "options": {
+                "legend": {
+                  "calcs": [],
+                  "displayMode": "list",
+                  "placement": "right",
+                  "showLegend": true
+                },
+                "tooltip": {
+                  "hideZeros": false,
+                  "mode": "multi",
+                  "sort": "none"
+                }
+              }
+            },
+            "version": "13.3.0"
+          }
+        }
+      },
+      "panel-23": {
+        "kind": "Panel",
+        "spec": {
+          "data": {
+            "kind": "QueryGroup",
+            "spec": {
+              "queries": [
+                {
+                  "kind": "PanelQuery",
+                  "spec": {
+                    "hidden": false,
+                    "query": {
+                      "datasource": {
+                        "name": "${datasource}"
+                      },
+                      "group": "info8fcc-greptimedb-datasource",
+                      "kind": "DataQuery",
+                      "spec": {
+                        "editorType": "sql",
+                        "format": 1,
+                        "pluginVersion": "2.1.4",
+                        "queryType": "table",
+                        "rawQuery": true,
+                        "rawSql": "WITH g AS (\n  SELECT unnest(generate_series(date_bin('$__interval', CAST($__fromTime AS TIMESTAMP), TIMESTAMP '1970-01-01'), CAST($__toTime AS TIMESTAMP), CAST(concat($__interval_ms, ' milliseconds') AS INTERVAL))) AS time\n),\nq AS (\nSELECT date_bin('$__interval', timestamp, TIMESTAMP '1970-01-01') AS time,\n  max(tf_any_failure_active__value) AS \"Any failure\",\n  max(tf_any_warning_active__value) AS \"Any warning\",\n  max(tf_feedback_failure__value) AS \"Feedback failure\"\nFROM public.marpower__fresh_water__valves\nWHERE $__timeFilter(timestamp) AND technical_name = 'hot-mix-pcm'\nGROUP BY 1\n)\nSELECT g.time, CASE WHEN coalesce(q.\"Any failure\", CASE WHEN g.time < CAST($__fromTime AS TIMESTAMP) THEN LEAD(q.\"Any failure\") OVER (ORDER BY g.time) WHEN g.time > CAST($__toTime AS TIMESTAMP) - CAST(concat($__interval_ms, ' milliseconds') AS INTERVAL) THEN LAG(q.\"Any failure\") OVER (ORDER BY g.time) END) IS NULL THEN 'No data' ELSE CAST(coalesce(q.\"Any failure\", CASE WHEN g.time < CAST($__fromTime AS TIMESTAMP) THEN LEAD(q.\"Any failure\") OVER (ORDER BY g.time) WHEN g.time > CAST($__toTime AS TIMESTAMP) - CAST(concat($__interval_ms, ' milliseconds') AS INTERVAL) THEN LAG(q.\"Any failure\") OVER (ORDER BY g.time) END) AS VARCHAR) END AS \"Any failure\", CASE WHEN coalesce(q.\"Any warning\", CASE WHEN g.time < CAST($__fromTime AS TIMESTAMP) THEN LEAD(q.\"Any warning\") OVER (ORDER BY g.time) WHEN g.time > CAST($__toTime AS TIMESTAMP) - CAST(concat($__interval_ms, ' milliseconds') AS INTERVAL) THEN LAG(q.\"Any warning\") OVER (ORDER BY g.time) END) IS NULL THEN 'No data' ELSE CAST(coalesce(q.\"Any warning\", CASE WHEN g.time < CAST($__fromTime AS TIMESTAMP) THEN LEAD(q.\"Any warning\") OVER (ORDER BY g.time) WHEN g.time > CAST($__toTime AS TIMESTAMP) - CAST(concat($__interval_ms, ' milliseconds') AS INTERVAL) THEN LAG(q.\"Any warning\") OVER (ORDER BY g.time) END) AS VARCHAR) END AS \"Any warning\", CASE WHEN coalesce(q.\"Feedback failure\", CASE WHEN g.time < CAST($__fromTime AS TIMESTAMP) THEN LEAD(q.\"Feedback failure\") OVER (ORDER BY g.time) WHEN g.time > CAST($__toTime AS TIMESTAMP) - CAST(concat($__interval_ms, ' milliseconds') AS INTERVAL) THEN LAG(q.\"Feedback failure\") OVER (ORDER BY g.time) END) IS NULL THEN 'No data' ELSE CAST(coalesce(q.\"Feedback failure\", CASE WHEN g.time < CAST($__fromTime AS TIMESTAMP) THEN LEAD(q.\"Feedback failure\") OVER (ORDER BY g.time) WHEN g.time > CAST($__toTime AS TIMESTAMP) - CAST(concat($__interval_ms, ' milliseconds') AS INTERVAL) THEN LAG(q.\"Feedback failure\") OVER (ORDER BY g.time) END) AS VARCHAR) END AS \"Feedback failure\"\nFROM g LEFT JOIN q ON q.time = g.time\nORDER BY 1"
+                      },
+                      "version": "v0"
+                    },
+                    "refId": "A"
+                  }
+                }
+              ],
+              "queryOptions": {
+                "maxDataPoints": 1000,
+                "interval": "1m"
+              },
+              "transformations": []
+            }
+          },
+          "description": "Mixing valve 25001135 to the PCM. Per time bucket: true when the signal was true at any moment in that bucket. Grey: no value received in that interval.",
+          "id": 23,
+          "links": [],
+          "title": "PCM mixing valve - Alarms",
+          "vizConfig": {
+            "group": "state-timeline",
+            "kind": "VizConfig",
+            "spec": {
+              "fieldConfig": {
+                "defaults": {
+                  "color": {
+                    "mode": "fixed",
+                    "fixedColor": "transparent"
+                  },
+                  "custom": {
+                    "axisPlacement": "auto",
+                    "fillOpacity": 80,
+                    "hideFrom": {
+                      "legend": false,
+                      "tooltip": false,
+                      "viz": false
+                    },
+                    "insertNulls": false,
+                    "lineWidth": 0,
+                    "spanNulls": false
+                  },
+                  "mappings": [
+                    {
+                      "options": {
+                        "false": {
+                          "color": "transparent",
+                          "index": 1,
+                          "text": "No"
+                        },
+                        "true": {
+                          "color": "red",
+                          "index": 0,
+                          "text": "Yes"
+                        },
+                        "No data": {
+                          "text": "No data",
+                          "color": "#646464",
+                          "index": 98
+                        }
+                      },
+                      "type": "value"
+                    },
+                    {
+                      "type": "special",
+                      "options": {
+                        "match": "null",
+                        "result": {
+                          "text": "No data",
+                          "color": "#646464",
+                          "index": 99
+                        }
+                      }
+                    }
+                  ],
+                  "thresholds": {
+                    "mode": "absolute",
+                    "steps": [
+                      {
+                        "color": "transparent",
+                        "value": 0
+                      }
+                    ]
+                  }
+                },
+                "overrides": []
+              },
+              "options": {
+                "alignValue": "left",
+                "legend": {
+                  "displayMode": "list",
+                  "placement": "bottom",
+                  "showLegend": false
+                },
+                "mergeValues": true,
+                "rowHeight": 0.8,
+                "showValue": "never",
+                "tooltip": {
+                  "hideZeros": false,
+                  "mode": "single",
+                  "sort": "none"
+                }
+              }
+            },
+            "version": "13.3.0"
+          }
+        }
+      },
+      "panel-24": {
+        "kind": "Panel",
+        "spec": {
+          "data": {
+            "kind": "QueryGroup",
+            "spec": {
+              "queries": [
+                {
+                  "kind": "PanelQuery",
+                  "spec": {
+                    "hidden": false,
+                    "query": {
+                      "datasource": {
+                        "name": "${datasource}"
+                      },
+                      "group": "info8fcc-greptimedb-datasource",
+                      "kind": "DataQuery",
+                      "spec": {
+                        "editorType": "sql",
+                        "format": 1,
+                        "pluginVersion": "2.1.4",
+                        "queryType": "table",
+                        "rawQuery": true,
+                        "rawSql": "WITH l AS (\n  SELECT * FROM public.marpower__fresh_water__valves\n  WHERE timestamp > now() - INTERVAL '$live_window' AND technical_name = 'hot-mix-pcm'\n  ORDER BY timestamp DESC LIMIT 1\n)\nSELECT s.signal AS \"Signal\", '25001135' AS \"Tag\",\n  CASE s.n\n    WHEN 1 THEN round(l.position_rel__value * 100, 1)\n    WHEN 2 THEN round(l.cc_setpoint__value * 100, 1)\n    WHEN 3 THEN arrow_cast(l.position_abs__value, 'Float64')\n  END AS \"Value\",\n  to_unixtime(now()) - to_unixtime(l.timestamp) AS \"Updated\"\nFROM (VALUES\n  (1, 'Relative position [%]'),\n  (2, 'Setpoint [%]'),\n  (3, 'Absolute position [°]')\n) AS s(n, signal)\nLEFT JOIN l ON true\nORDER BY s.n"
+                      },
+                      "version": "v0"
+                    },
+                    "refId": "A"
+                  }
+                }
+              ],
+              "queryOptions": {},
+              "transformations": []
+            }
+          },
+          "description": "The latest value within the live window ($live_window), independent of the selected time range; empty when nothing was published in that window. Updated: seconds since the latest message. Analog values are rounded to 2 decimals; units are in the signal name.",
+          "id": 24,
+          "links": [],
+          "title": "PCM mixing valve",
+          "vizConfig": {
+            "group": "table",
+            "kind": "VizConfig",
+            "spec": {
+              "fieldConfig": {
+                "defaults": {
+                  "color": {
+                    "mode": "thresholds"
+                  },
+                  "custom": {
+                    "align": "auto",
+                    "cellOptions": {
+                      "type": "auto"
+                    },
+                    "footer": {
+                      "reducers": []
+                    },
+                    "inspect": false
+                  },
+                  "mappings": [
+                    {
+                      "options": {
+                        "Active": {
+                          "color": "red",
+                          "index": 0,
+                          "text": "Active"
+                        },
+                        "No": {
+                          "color": "text",
+                          "index": 2,
+                          "text": "No"
+                        },
+                        "Yes": {
+                          "color": "green",
+                          "index": 1,
+                          "text": "Yes"
+                        }
+                      },
+                      "type": "value"
+                    }
+                  ],
+                  "thresholds": {
+                    "mode": "absolute",
+                    "steps": [
+                      {
+                        "color": "text",
+                        "value": 0
+                      }
+                    ]
+                  }
+                },
+                "overrides": [
+                  {
+                    "matcher": {
+                      "id": "byName",
+                      "options": "Updated"
+                    },
+                    "properties": [
+                      {
+                        "id": "unit",
+                        "value": "suffix: sec ago"
+                      },
+                      {
+                        "id": "decimals",
+                        "value": 0
+                      },
+                      {
+                        "id": "thresholds",
+                        "value": {
+                          "mode": "absolute",
+                          "steps": [
+                            {
+                              "color": "text",
+                              "value": 0
+                            },
+                            {
+                              "color": "orange",
+                              "value": 60
+                            }
+                          ]
+                        }
+                      },
+                      {
+                        "id": "custom.cellOptions",
+                        "value": {
+                          "type": "color-text"
+                        }
+                      },
+                      {
+                        "id": "custom.width",
+                        "value": 110
+                      }
+                    ]
+                  },
+                  {
+                    "matcher": {
+                      "id": "byName",
+                      "options": "Value"
+                    },
+                    "properties": [
+                      {
+                        "id": "displayName",
+                        "value": "Value"
+                      },
+                      {
+                        "id": "custom.cellOptions",
+                        "value": {
+                          "type": "color-text"
+                        }
+                      },
+                      {
+                        "id": "custom.width",
+                        "value": 110
+                      }
+                    ]
+                  },
+                  {
+                    "matcher": {
+                      "id": "byName",
+                      "options": "Tag"
+                    },
+                    "properties": [
+                      {
+                        "id": "custom.width",
+                        "value": 150
+                      }
+                    ]
+                  }
+                ]
+              },
+              "options": {
+                "cellHeight": "sm",
+                "footer": {
+                  "show": false
+                },
+                "showHeader": true,
+                "zebraStriping": false
+              }
+            },
+            "version": "13.3.0"
+          }
+        }
+      },
+      "panel-25": {
+        "kind": "Panel",
+        "spec": {
+          "data": {
+            "kind": "QueryGroup",
+            "spec": {
+              "queries": [
+                {
+                  "kind": "PanelQuery",
+                  "spec": {
+                    "hidden": false,
+                    "query": {
+                      "datasource": {
+                        "name": "${datasource}"
+                      },
+                      "group": "info8fcc-greptimedb-datasource",
+                      "kind": "DataQuery",
+                      "spec": {
+                        "editorType": "sql",
+                        "format": 1,
+                        "pluginVersion": "2.1.4",
+                        "queryType": "table",
+                        "rawQuery": true,
+                        "rawSql": "WITH l AS (\n  SELECT * FROM public.marpower__fresh_water__valves\n  WHERE timestamp > now() - INTERVAL '$live_window' AND technical_name = 'hot-mix-pcm'\n  ORDER BY timestamp DESC LIMIT 1\n)\nSELECT s.signal AS \"Signal\", '25001135' AS \"Tag\",\n  CASE s.n\n    WHEN 1 THEN CASE l.tf_any_failure_active__value WHEN true THEN 'Active' WHEN false THEN 'No' END\n    WHEN 2 THEN CASE l.tf_any_warning_active__value WHEN true THEN 'Active' WHEN false THEN 'No' END\n    WHEN 3 THEN CASE l.tf_feedback_failure__value WHEN true THEN 'Active' WHEN false THEN 'No' END\n  END AS \"State\",\n  to_unixtime(now()) - to_unixtime(l.timestamp) AS \"Updated\"\nFROM (VALUES\n  (1, 'Any failure'),\n  (2, 'Any warning'),\n  (3, 'Feedback failure')\n) AS s(n, signal)\nLEFT JOIN l ON true\nORDER BY s.n"
+                      },
+                      "version": "v0"
+                    },
+                    "refId": "A"
+                  }
+                }
+              ],
+              "queryOptions": {},
+              "transformations": []
+            }
+          },
+          "description": "The latest value within the live window ($live_window), independent of the selected time range; empty when nothing was published in that window. Updated: seconds since the latest message. Water makers 1 and 2: the common alarm input is normally closed (FD p.82), so it reads true when there is no alarm; shown inverted.",
+          "id": 25,
+          "links": [],
+          "title": "PCM mixing valve - Alarms",
           "vizConfig": {
             "group": "table",
             "kind": "VizConfig",
@@ -3158,7 +3872,7 @@
                                     "kind": "ElementReference",
                                     "name": "panel-4"
                                   },
-                                  "height": 5,
+                                  "height": 3,
                                   "width": 24,
                                   "x": 0,
                                   "y": 6
@@ -3171,10 +3885,10 @@
                                     "kind": "ElementReference",
                                     "name": "panel-6"
                                   },
-                                  "height": 5,
+                                  "height": 3,
                                   "width": 24,
                                   "x": 0,
-                                  "y": 11
+                                  "y": 9
                                 }
                               }
                             ]
@@ -3302,7 +4016,7 @@
                                     "kind": "ElementReference",
                                     "name": "panel-9"
                                   },
-                                  "height": 14,
+                                  "height": 15,
                                   "width": 12,
                                   "x": 0,
                                   "y": 0
@@ -3315,7 +4029,7 @@
                                     "kind": "ElementReference",
                                     "name": "panel-11"
                                   },
-                                  "height": 14,
+                                  "height": 15,
                                   "width": 12,
                                   "x": 12,
                                   "y": 0
@@ -3394,7 +4108,7 @@
                                     "kind": "ElementReference",
                                     "name": "panel-13"
                                   },
-                                  "height": 14,
+                                  "height": 15,
                                   "width": 12,
                                   "x": 0,
                                   "y": 0
@@ -3478,6 +4192,32 @@
                                   "x": 16,
                                   "y": 0
                                 }
+                              },
+                              {
+                                "kind": "GridLayoutItem",
+                                "spec": {
+                                  "x": 0,
+                                  "y": 9,
+                                  "width": 24,
+                                  "height": 5,
+                                  "element": {
+                                    "kind": "ElementReference",
+                                    "name": "panel-23"
+                                  }
+                                }
+                              },
+                              {
+                                "kind": "GridLayoutItem",
+                                "spec": {
+                                  "x": 0,
+                                  "y": 14,
+                                  "width": 24,
+                                  "height": 7,
+                                  "element": {
+                                    "kind": "ElementReference",
+                                    "name": "panel-22"
+                                  }
+                                }
                               }
                             ]
                           }
@@ -3529,6 +4269,32 @@
                                   "width": 12,
                                   "x": 0,
                                   "y": 8
+                                }
+                              },
+                              {
+                                "kind": "GridLayoutItem",
+                                "spec": {
+                                  "element": {
+                                    "kind": "ElementReference",
+                                    "name": "panel-25"
+                                  },
+                                  "x": 12,
+                                  "y": 4,
+                                  "width": 12,
+                                  "height": 6
+                                }
+                              },
+                              {
+                                "kind": "GridLayoutItem",
+                                "spec": {
+                                  "element": {
+                                    "kind": "ElementReference",
+                                    "name": "panel-24"
+                                  },
+                                  "x": 12,
+                                  "y": 10,
+                                  "width": 12,
+                                  "height": 6
                                 }
                               }
                             ]
@@ -3614,90 +4380,6 @@
           "refresh": "onDashboardLoad",
           "regex": "",
           "skipUrlSync": false
-        }
-      },
-      {
-        "kind": "SwitchVariable",
-        "spec": {
-          "current": "false",
-          "description": "Show volume values (L) instead of flow values (L/min).",
-          "disabledValue": "false",
-          "enabledValue": "true",
-          "hide": "dontHide",
-          "label": "Show volume",
-          "name": "use_volume",
-          "skipUrlSync": false
-        }
-      },
-      {
-        "kind": "CustomVariable",
-        "spec": {
-          "allowCustomValue": false,
-          "current": {
-            "text": "30",
-            "value": "30"
-          },
-          "description": "Select the time used for calculating the volume values (flow * time).",
-          "hide": "dontHide",
-          "includeAll": false,
-          "label": "Volume time (sec)",
-          "multi": false,
-          "name": "volume_time",
-          "options": [
-            {
-              "selected": false,
-              "text": "5",
-              "value": "5"
-            },
-            {
-              "selected": false,
-              "text": "10",
-              "value": "10"
-            },
-            {
-              "selected": false,
-              "text": "20",
-              "value": "20"
-            },
-            {
-              "selected": true,
-              "text": "30",
-              "value": "30"
-            },
-            {
-              "selected": false,
-              "text": "45",
-              "value": "45"
-            },
-            {
-              "selected": false,
-              "text": "60",
-              "value": "60"
-            },
-            {
-              "selected": false,
-              "text": "120",
-              "value": "120"
-            },
-            {
-              "selected": false,
-              "text": "150",
-              "value": "150"
-            },
-            {
-              "selected": false,
-              "text": "180",
-              "value": "180"
-            },
-            {
-              "selected": false,
-              "text": "300",
-              "value": "300"
-            }
-          ],
-          "query": "5,10,20,30,45,60,120,150,180,300",
-          "skipUrlSync": false,
-          "valuesFormat": "csv"
         }
       },
       {

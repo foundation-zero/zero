@@ -20,7 +20,7 @@ class _Session:
     def __init__(self, row: SimpleNamespace | None) -> None:
         self._row = row
 
-    async def get(self, *args, **kwargs) -> SimpleNamespace | None:
+    async def get(self, *args: object, **kwargs: object) -> SimpleNamespace | None:
         return self._row
 
 
@@ -34,7 +34,7 @@ class _SessionFactory:
     async def __aenter__(self) -> _Session:
         return _Session(self._row)
 
-    async def __aexit__(self, *exc_info):
+    async def __aexit__(self, *exc_info: object):
         return False
 
 
@@ -55,8 +55,11 @@ async def test_load_accepts_valid_automation_modes(automation_mode: str):
 
 
 async def test_load_raises_on_corrupt_automation_mode():
-    """A hand-edited or otherwise corrupt row must surface as a `ValidationError` -
-    never be silently coerced into `manual`, which would mask real data corruption."""
+    """A hand-edited or otherwise corrupt row must surface as a `ValidationError`.
+
+    It must never be silently coerced into `manual`, which would mask real data
+    corruption.
+    """
     engine = PostgresPersistentEngine(_fake_database(_stored_row("deleted-enum-value")))
 
     with pytest.raises(ValidationError):

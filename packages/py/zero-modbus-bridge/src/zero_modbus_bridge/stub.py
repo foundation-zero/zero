@@ -1,13 +1,24 @@
+"""A Modbus server that serves the registers of the bridge's topics, for tests and local runs."""
+
 import logging
 import time
 from collections.abc import Sequence
+from typing import override
 
+from pydantic import BaseModel
 from pyModbusTCP.constants import EXP_NONE, EXP_SLAVE_DEVICE_FAILURE
 from pyModbusTCP.server import DataHandler, ModbusServer
 
 from zero_modbus_bridge.bit_ops import float_to_lsw_registers, lsw_registers_to_float
-from zero_modbus_bridge.io import ModbusField, ModbusTopic, extract_modbus_fields
+from zero_modbus_bridge.io import (
+    _FLOAT32_REGISTER_COUNT,
+    ModbusField,
+    ModbusTopic,
+    extract_modbus_fields,
+)
 from zero_modbus_bridge.settings import ModbusSettings
+
+logger = logging.getLogger(__name__)
 
 
 def _resolve_register(field: ModbusField, start: int) -> int:
@@ -18,7 +29,9 @@ def _resolve_register(field: ModbusField, start: int) -> int:
     raise ValueError("ModbusField has neither register nor offset")
 
 
-def _iter_fields(topics: list[ModbusTopic]) -> list[tuple[int, ModbusField]]:
+def _iter_fields(
+    topics: Sequence[ModbusTopic[BaseModel]],
+) -> list[tuple[int, ModbusField]]:
     """Flatten all fields from every topic into ``(register, ModbusField)`` pairs."""
     topic_fields = [
         (
@@ -36,12 +49,14 @@ def _iter_fields(topics: list[ModbusTopic]) -> list[tuple[int, ModbusField]]:
 
 
 class MultiUnitDataHandler(DataHandler):
+    """Registers and coils for every unit the topics name, starting at their defaults."""
+
     def __init__(
         self,
-        data: list[ModbusTopic],
+        data: Sequence[ModbusTopic[BaseModel]],
         default_value: int = 0,
         float_default: float | None = None,
-    ):
+    ) -> None:
         super().__init__()
         self.data: dict[int, dict[int, int]] = {}
         self._float_registers: dict[int, dict[int, list[int]]] = {}
@@ -52,7 +67,7 @@ class MultiUnitDataHandler(DataHandler):
 
     def _init_topic(
         self,
-        topic: ModbusTopic,
+        topic: ModbusTopic[BaseModel],
         default_value: int,
         float_default: float | None,
     ) -> None:
@@ -65,7 +80,7 @@ class MultiUnitDataHandler(DataHandler):
         for reg, field in _iter_fields([topic]):
             if field.modbus_type == "coil":
                 self._coils[uid][reg] = self._coil_default
-            elif field.data_type == "float32" and field.count == 2:
+            elif field.data_type == "float32":
                 regs = (
                     float_to_lsw_registers(float_default)
                     if float_default is not None
@@ -113,18 +128,21 @@ class MultiUnitDataHandler(DataHandler):
         self.data[unit_id][address] = low
         self.data[unit_id][address + 1] = high
 
-    def read_h_regs(self, address: int, count: int, srv_info):
+    @override
+    def read_h_regs(
+        self, address: int, count: int, srv_info: ModbusServer.ServerInfo
+    ) -> DataHandler.Return:
         unit_id = srv_info.recv_frame.mbap.unit_id
         if unit_id not in self.data:
-            logging.warning("Unit ID %s not found", unit_id)
+            logger.warning("Unit ID %s not found", unit_id)
             return DataHandler.Return(exp_code=EXP_SLAVE_DEVICE_FAILURE)
-        if count == 2 and unit_id in self._float_registers:
+        if count == _FLOAT32_REGISTER_COUNT and unit_id in self._float_registers:
             float_regs = self._float_registers[unit_id]
             if address in float_regs:
                 return DataHandler.Return(EXP_NONE, data=float_regs[address])
         unit_registers = self.data[unit_id]
         if address not in unit_registers:
-            logging.warning("Address %s not found for unit %s", address, unit_id)
+            logger.warning("Address %s not found for unit %s", address, unit_id)
             return DataHandler.Return(exp_code=EXP_SLAVE_DEVICE_FAILURE)
 
         registers = range(address, address + count)
@@ -133,7 +151,7 @@ class MultiUnitDataHandler(DataHandler):
             None,
         )
         if missing_register is not None:
-            logging.warning(
+            logger.warning(
                 "Address %s not found for unit %s", missing_register, unit_id
             )
             return DataHandler.Return(exp_code=EXP_SLAVE_DEVICE_FAILURE)
@@ -141,7 +159,10 @@ class MultiUnitDataHandler(DataHandler):
         values = [unit_registers[register] for register in registers]
         return DataHandler.Return(EXP_NONE, data=values)
 
-    def write_h_regs(self, address: int, words_l: list[int], srv_info):
+    @override
+    def write_h_regs(
+        self, address: int, words_l: list[int], srv_info: ModbusServer.ServerInfo
+    ) -> DataHandler.Return:
         """Store written registers of a known unit, also ones no topic reads.
 
         Commands often write registers (selection, set points) that are only
@@ -149,10 +170,10 @@ class MultiUnitDataHandler(DataHandler):
         """
         unit_id = srv_info.recv_frame.mbap.unit_id
         if unit_id not in self.data:
-            logging.warning("Unit ID %s not found", unit_id)
+            logger.warning("Unit ID %s not found", unit_id)
             return DataHandler.Return(exp_code=EXP_SLAVE_DEVICE_FAILURE)
         for register, value in enumerate(words_l, start=address):
-            logging.info("Unit %s: register %s set to %s", unit_id, register, value)
+            logger.info("Unit %s: register %s set to %s", unit_id, register, value)
             self.data[unit_id][register] = value
         written = range(address, address + len(words_l))
         for start, pair in self._float_registers[unit_id].items():
@@ -160,14 +181,17 @@ class MultiUnitDataHandler(DataHandler):
                 pair[:] = [self.data[unit_id][start], self.data[unit_id][start + 1]]
         return DataHandler.Return(EXP_NONE)
 
-    def read_coils(self, address: int, count: int, srv_info):
+    @override
+    def read_coils(
+        self, address: int, count: int, srv_info: ModbusServer.ServerInfo
+    ) -> DataHandler.Return:
         unit_id = srv_info.recv_frame.mbap.unit_id
         if unit_id not in self._coils:
-            logging.warning("Unit ID %s not found for coils", unit_id)
+            logger.warning("Unit ID %s not found for coils", unit_id)
             return DataHandler.Return(exp_code=EXP_SLAVE_DEVICE_FAILURE)
         coil_map = self._coils[unit_id]
         if address not in coil_map:
-            logging.warning("Coil address %s not found for unit %s", address, unit_id)
+            logger.warning("Coil address %s not found for unit %s", address, unit_id)
             return DataHandler.Return(exp_code=EXP_SLAVE_DEVICE_FAILURE)
 
         registers = range(address, address + count)
@@ -176,7 +200,7 @@ class MultiUnitDataHandler(DataHandler):
             None,
         )
         if missing_register is not None:
-            logging.warning(
+            logger.warning(
                 "Coil address %s not found for unit %s", missing_register, unit_id
             )
             return DataHandler.Return(exp_code=EXP_SLAVE_DEVICE_FAILURE)
@@ -186,16 +210,19 @@ class MultiUnitDataHandler(DataHandler):
 
 
 class Stub:
-    def __init__(self, modbus_servers: list[ModbusServer]):
+    """Modbus servers that serve their topics until the process stops."""
+
+    def __init__(self, modbus_servers: list[ModbusServer]) -> None:
         self.servers = modbus_servers
 
     @staticmethod
     def from_settings(
         modbus_settings: ModbusSettings,
-        modbus_data: list[ModbusTopic],
+        modbus_data: Sequence[ModbusTopic[BaseModel]],
         default_value: int = 0,
         float_default: float | None = None,
-    ) -> "Stub":
+    ) -> Stub:
+        """One server on the address in ``modbus_settings``."""
         return Stub.from_topic_groups(
             [(modbus_data, modbus_settings.modbus_port)],
             bind_host=modbus_settings.modbus_host,
@@ -205,11 +232,11 @@ class Stub:
 
     @staticmethod
     def from_topic_groups(
-        topic_groups: Sequence[tuple[Sequence[ModbusTopic], int]],
+        topic_groups: Sequence[tuple[Sequence[ModbusTopic[BaseModel]], int]],
         bind_host: str = "0.0.0.0",
         default_value: int = 0,
         float_default: float | None = None,
-    ) -> "Stub":
+    ) -> Stub:
         """One server per ``(topics, port)`` group.
 
         Serves setups with several gateways that each expose their own topic
@@ -230,6 +257,7 @@ class Stub:
         return Stub(servers)
 
     def run(self) -> None:
+        """Start every server and block."""
         for server in self.servers:
             server.start()
         while True:
