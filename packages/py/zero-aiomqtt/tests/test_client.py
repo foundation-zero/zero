@@ -31,16 +31,20 @@ class ProcessExitError(Exception):
 class FakeConnection:
     """One connection to the fake broker, driven by the test."""
 
+    timeout = 10.0
+
     def __init__(
         self,
         *,
         connect_error: Exception | None = None,
         hangs: bool = False,
+        silent: bool = False,
         subscribe_error: Exception | None = None,
         subscribe_gate: asyncio.Event | None = None,
     ) -> None:
         self.connect_error = connect_error
         self.hangs = hangs
+        self.silent = silent
         self.subscribe_error = subscribe_error
         self.subscribe_gate = subscribe_gate
         self.unsubscribe_error: Exception | None = None
@@ -105,6 +109,8 @@ class FakeConnection:
         *_args: object,
         **_kwargs: object,
     ) -> None:
+        if self.silent:
+            await asyncio.Event().wait()
         self.published.append((topic, payload))
 
     @property
@@ -377,6 +383,24 @@ async def test_publish_raises_while_disconnected_and_is_not_sent_later():
         await client.publish("a", b"sent")
 
     assert connection.published == [("a", b"sent")]
+
+
+async def test_a_publish_that_times_out_drops_the_connection():
+    silent, back = FakeConnection(silent=True), FakeConnection()
+    harness = Harness(FakeBroker(silent, back))
+
+    async with harness.client as client:
+        await until(lambda: client.connected)
+        with pytest.raises(aiomqtt.MqttError, match="Operation timed out"):
+            await client.publish("a", b"timed out", timeout=0.01)
+        assert not client.connected
+        with pytest.raises(aiomqtt.MqttError, match="Not connected to the MQTT broker"):
+            await client.publish("a", b"dropped at once")
+        await until(lambda: client.connected)
+        await client.publish("a", b"sent")
+
+    assert silent.exited
+    assert back.published == [("a", b"sent")]
 
 
 async def test_retries_with_backoff_capped_at_30_s():
