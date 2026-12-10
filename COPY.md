@@ -2,7 +2,8 @@
 
 Rules for every word a user reads in zero-ui: labels, buttons, states, tooltips, descriptions, empty
 states, errors and confirmations, in every app (the Heat system first). Written for agents and for the team.
-Who the readers are is in [PRODUCT.md](PRODUCT.md); how values, units and the "THRS" name are
+Who the readers are is in [PRODUCT.md](PRODUCT.md) and the app's own product description it
+links to; how values, units and the "THRS" name are
 shown is in [DESIGN.md](DESIGN.md) (*Data values*, *Do's and Don'ts*), and applies here unchanged.
 The words themselves are in [zero-ui/GLOSSARY.md](zero-ui/GLOSSARY.md).
 

@@ -13,7 +13,8 @@ description: >-
 
 Read [COPY.md](../../../../COPY.md) (the rules, each with a `copy-*` ID),
 [zero-ui/GLOSSARY.md](../../../GLOSSARY.md) (the words) and the reader list in
-[PRODUCT.md](../../../../PRODUCT.md) before writing a word. Commands run from `zero-ui/`.
+[PRODUCT.md](../../../../PRODUCT.md) plus the app's own product description it links to (for the
+Heat system, [thrapp/PRODUCT.md](../../../src/modules/thrapp/PRODUCT.md)) before writing a word. Commands run from `zero-ui/`.
 
 Three branches; take the one that fits the request:
 
