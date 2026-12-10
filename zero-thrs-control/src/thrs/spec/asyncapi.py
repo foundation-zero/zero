@@ -4,7 +4,6 @@ Channels are recorded from the runtime's own channel wiring, so the document can
 """
 
 import logging
-from collections.abc import Sequence
 from typing import Any, override
 
 from asyncapi3 import AsyncAPI3
@@ -24,9 +23,7 @@ from asyncapi3.models import (
     Servers,
 )
 from pydantic.json_schema import (
-    DefsRef,
     GenerateJsonSchema,
-    JsonSchemaKeyT,
     JsonSchemaMode,
     JsonSchemaValue,
     models_json_schema,
@@ -43,62 +40,13 @@ logger = logging.getLogger(__name__)
 CHANNEL_TTL = "1h"
 
 
-# Pydantic writes a bound on a type built on a validated type, such as `Dutypoint` on
-# `Ratio`, under its own name (`ge`) rather than as the JSON Schema keyword.
-_JSON_SCHEMA_BOUNDS = {
-    "ge": "minimum",
-    "le": "maximum",
-    "gt": "exclusiveMinimum",
-    "lt": "exclusiveMaximum",
-}
+class _NamedEnumsJsonSchema(GenerateJsonSchema):
+    """Writes each enum as named constants: a `oneOf` of `const` with `title`.
 
-
-def _with_json_schema_bounds(node: Any) -> Any:
-    if isinstance(node, list):
-        return [_with_json_schema_bounds(item) for item in node]
-    if not isinstance(node, dict):
-        return node
-    return {
-        (
-            _JSON_SCHEMA_BOUNDS.get(key, key)
-            if isinstance(value, int | float) and not isinstance(value, bool)
-            else key
-        ): _with_json_schema_bounds(value)
-        for key, value in node.items()
-    }
-
-
-class _SpecJsonSchema(GenerateJsonSchema):
-    """Writes each enum as named constants and every bound as a JSON Schema keyword.
-
-    Named constants, a `oneOf` of `const` with `title`, are the standard JSON
-    Schema way to name enum values, in place of a bare `enum`. With them, the
-    MQTT GraphQL bridge exposes an integer enum such as `PumpControlMode` as a
-    GraphQL enum rather than a plain `Int`.
+    This is the standard JSON Schema way to name enum values, in place of a
+    bare `enum`. With it, the MQTT GraphQL bridge exposes an integer enum such
+    as `PumpControlMode` as a GraphQL enum rather than a plain `Int`.
     """
-
-    @override
-    def generate(
-        self, schema: core_schema.CoreSchema, mode: JsonSchemaMode = "validation"
-    ) -> JsonSchemaValue:
-        return _with_json_schema_bounds(super().generate(schema, mode))
-
-    @override
-    def generate_definitions(
-        self,
-        inputs: Sequence[tuple[JsonSchemaKeyT, JsonSchemaMode, core_schema.CoreSchema]],
-    ) -> tuple[
-        dict[tuple[JsonSchemaKeyT, JsonSchemaMode], JsonSchemaValue],
-        dict[DefsRef, JsonSchemaValue],
-    ]:
-        schemas, definitions = super().generate_definitions(inputs)
-        return (
-            {key: _with_json_schema_bounds(schema) for key, schema in schemas.items()},
-            {
-                key: _with_json_schema_bounds(schema)
-                for key, schema in definitions.items()
-            },
-        )
 
     @override
     def enum_schema(self, schema: core_schema.EnumSchema) -> JsonSchemaValue:
@@ -134,7 +82,7 @@ def _build_asyncapi(
         payloads,
         by_alias=True,
         ref_template="#/components/schemas/{model}",
-        schema_generator=_SpecJsonSchema,
+        schema_generator=_NamedEnumsJsonSchema,
     )
     schemas = defs.get("$defs", {})
 

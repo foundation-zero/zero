@@ -165,8 +165,8 @@ type OptionalRatio = Annotated[
 ]
 MINIMUM_PUMP_DUTYPOINT: Ratio = 0.1
 type Dutypoint = Annotated[
-    Ratio,
-    Field(ge=MINIMUM_PUMP_DUTYPOINT),
+    float,
+    Field(ge=MINIMUM_PUMP_DUTYPOINT, le=1),
     UnitMeta(modelica_name="ratio", quantity="dutypoint"),
 ]
 type ValvePosition = Annotated[
@@ -198,14 +198,6 @@ type Liter = Annotated[
     float, Field(ge=0), UnitMeta(modelica_name="Liter", quantity="volume")
 ]
 type Degree = Annotated[float, Field(ge=0, le=360), UnitMeta(modelica_name="Degree")]
-
-# The range a Parameter or setpoint of each quantity can take; a field narrows it further.
-type TemperatureSetting = Annotated[Celsius, Field(ge=0, le=100)]
-type TemperatureDifferenceSetting = Annotated[DeltaT, Field(gt=0, le=20)]
-type FlowSetting = Annotated[LMin, Field(ge=0, le=100)]
-type DurationSetting = Annotated[Seconds, Field(ge=0, le=3600)]
-type PowerSetting = Annotated[Watt, Field(ge=0, le=10_000)]
-type VolumeSetting = Annotated[Liter, Field(le=300)]
 
 
 class TankState(Enum):
