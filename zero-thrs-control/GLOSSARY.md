@@ -83,6 +83,10 @@ In code, `*Parameters`, for example `PcmParameters`.
 What a Control module publishes about its control: its Automation mode, Manual values, Control mode and Parameters, plus its controllers, such as PID controllers, as components.
 In code, `ControlState` in `control/state.py`, subclassed per module (`PcmControllerState`).
 
+**Link**:
+What a heat transfer reads: one field of a module's Sensor values, such as the temperature or flow of one of its sensors. Written as a lambda reading that field, so the type check sees it, and named by the field's path.
+In code, `Link` in `input_output/links.py`.
+
 **Heartbeat**:
 The `external_available` component of every Control module's Control values, sent on its own Command topic with every other Command. A module sends no Commands until its first complete Actuated values are in, so neither does it send the Heartbeat: the AMCS never sees one without control behind it. The AMCS's Watchdog monitors it.
 In code, `AmcsExternalAvailable` on `AmcsHeartbeatControlValues`.

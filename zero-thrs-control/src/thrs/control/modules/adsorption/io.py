@@ -189,18 +189,16 @@ class AdsorptionSensorValues(AmcsModeSensorValues):
     )
     @property
     def adsorption_hot_heat(self) -> sensor.HeatTransferDevice:
-        return sensor.HeatTransferDevice.from_sensors(
-            temperature_supply=self.adsorption_temperature_hot_supply.temperature,
-            temperature_return=self.adsorption_temperature_hot_return.temperature,
-            flow=self.adsorption_flow_hot.flow,
+        return sensor.HeatTransferDevice.from_links(
+            self,
+            temperature_supply=lambda values: (
+                values.adsorption_temperature_hot_supply.temperature
+            ),
+            temperature_return=lambda values: (
+                values.adsorption_temperature_hot_return.temperature
+            ),
+            flow=lambda values: values.adsorption_flow_hot.flow,
             heat_transfer_conversion=GLYCOL_20_HEAT_TRANSFER_CONVERSION,
-            temperature_supply_source=sensor.extract_source_yardtag(
-                self, "adsorption_temperature_hot_supply"
-            ),
-            temperature_return_source=sensor.extract_source_yardtag(
-                self, "adsorption_temperature_hot_return"
-            ),
-            flow_source=sensor.extract_source_yardtag(self, "adsorption_flow_hot"),
         )
 
     @computed_field(
@@ -212,18 +210,16 @@ class AdsorptionSensorValues(AmcsModeSensorValues):
     )
     @property
     def adsorption_waste_heat(self) -> sensor.HeatTransferDevice:
-        return sensor.HeatTransferDevice.from_sensors(
-            temperature_supply=self.adsorption_temperature_waste_supply.temperature,
-            temperature_return=self.adsorption_temperature_waste_return.temperature,
-            flow=self.adsorption_flow_waste.flow,
+        return sensor.HeatTransferDevice.from_links(
+            self,
+            temperature_supply=lambda values: (
+                values.adsorption_temperature_waste_supply.temperature
+            ),
+            temperature_return=lambda values: (
+                values.adsorption_temperature_waste_return.temperature
+            ),
+            flow=lambda values: values.adsorption_flow_waste.flow,
             heat_transfer_conversion=GLYCOL_20_HEAT_TRANSFER_CONVERSION,
-            temperature_supply_source=sensor.extract_source_yardtag(
-                self, "adsorption_temperature_waste_supply"
-            ),
-            temperature_return_source=sensor.extract_source_yardtag(
-                self, "adsorption_temperature_waste_return"
-            ),
-            flow_source=sensor.extract_source_yardtag(self, "adsorption_flow_waste"),
         )
 
     @computed_field(
@@ -235,18 +231,16 @@ class AdsorptionSensorValues(AmcsModeSensorValues):
     )
     @property
     def adsorption_cooling_heat(self) -> sensor.HeatTransferDevice:
-        return sensor.HeatTransferDevice.from_sensors(
-            temperature_supply=self.cooling_temperature_adsorption_supply.temperature,
-            temperature_return=self.cooling_temperature_adsorption_return.temperature,
-            flow=self.cooling_flow_adsorption.flow,
+        return sensor.HeatTransferDevice.from_links(
+            self,
+            temperature_supply=lambda values: (
+                values.cooling_temperature_adsorption_supply.temperature
+            ),
+            temperature_return=lambda values: (
+                values.cooling_temperature_adsorption_return.temperature
+            ),
+            flow=lambda values: values.cooling_flow_adsorption.flow,
             heat_transfer_conversion=GLYCOL_20_HEAT_TRANSFER_CONVERSION,
-            temperature_supply_source=sensor.extract_source_yardtag(
-                self, "cooling_temperature_adsorption_supply"
-            ),
-            temperature_return_source=sensor.extract_source_yardtag(
-                self, "cooling_temperature_adsorption_return"
-            ),
-            flow_source=sensor.extract_source_yardtag(self, "cooling_flow_adsorption"),
         )
 
     @computed_field(
@@ -258,18 +252,16 @@ class AdsorptionSensorValues(AmcsModeSensorValues):
     )
     @property
     def adsorption_ht_exchanger(self) -> sensor.HeatTransferDevice:
-        return sensor.HeatTransferDevice.from_sensors(
-            temperature_supply=self.adsorption_temperature_ht_supply.temperature,
-            temperature_return=self.adsorption_temperature_ht_return.temperature,
-            flow=self.adsorption_flow_ht.flow,
+        return sensor.HeatTransferDevice.from_links(
+            self,
+            temperature_supply=lambda values: (
+                values.adsorption_temperature_ht_supply.temperature
+            ),
+            temperature_return=lambda values: (
+                values.adsorption_temperature_ht_return.temperature
+            ),
+            flow=lambda values: values.adsorption_flow_ht.flow,
             heat_transfer_conversion=GLYCOL_20_HEAT_TRANSFER_CONVERSION,
-            temperature_supply_source=sensor.extract_source_yardtag(
-                self, "adsorption_temperature_ht_supply"
-            ),
-            temperature_return_source=sensor.extract_source_yardtag(
-                self, "adsorption_temperature_ht_return"
-            ),
-            flow_source=sensor.extract_source_yardtag(self, "adsorption_flow_ht"),
         )
 
     @computed_field(
@@ -281,18 +273,16 @@ class AdsorptionSensorValues(AmcsModeSensorValues):
     )
     @property
     def adsorption_dhw_exchanger(self) -> sensor.HeatTransferDevice:
-        return sensor.HeatTransferDevice.from_sensors(
-            temperature_supply=self.adsorption_temperature_waste_return.temperature,
-            temperature_return=self.adsorption_temperature_dhw_return.temperature,
-            flow=self.adsorption_flow_dhw.flow,
+        return sensor.HeatTransferDevice.from_links(
+            self,
+            temperature_supply=lambda values: (
+                values.adsorption_temperature_waste_return.temperature
+            ),
+            temperature_return=lambda values: (
+                values.adsorption_temperature_dhw_return.temperature
+            ),
+            flow=lambda values: values.adsorption_flow_dhw.flow,
             heat_transfer_conversion=GLYCOL_20_HEAT_TRANSFER_CONVERSION,
-            temperature_supply_source=sensor.extract_source_yardtag(
-                self, "adsorption_temperature_waste_return"
-            ),
-            temperature_return_source=sensor.extract_source_yardtag(
-                self, "adsorption_temperature_dhw_return"
-            ),
-            flow_source=sensor.extract_source_yardtag(self, "adsorption_flow_dhw"),
         )
 
     @computed_field(
@@ -328,18 +318,17 @@ class AdsorptionSensorValues(AmcsModeSensorValues):
     )
     @property
     def adsorption_seawater_exchanger(self) -> sensor.HeatTransferDevice:
-        return sensor.HeatTransferDevice.from_sensors_with_mix_valve(
-            temperature_supply=self.adsorption_temperature_waste_supply_before_seawater.temperature,
-            temperature_return=self.adsorption_temperature_waste_supply.temperature,
-            flow=self.adsorption_flow_waste.flow,
+        return sensor.HeatTransferDevice.from_links_with_mix_valve(
+            self,
+            temperature_supply=lambda values: (
+                values.adsorption_temperature_waste_supply_before_seawater.temperature
+            ),
+            temperature_return=lambda values: (
+                values.adsorption_temperature_waste_supply.temperature
+            ),
+            flow=lambda values: values.adsorption_flow_waste.flow,
             mix_valve=self.adsorption_mix_waste,
             heat_transfer_conversion=GLYCOL_20_HEAT_TRANSFER_CONVERSION,
-            temperature_supply_source=sensor.extract_source_yardtag(
-                self, "adsorption_temperature_waste_supply_before_seawater"
-            ),
-            temperature_return_source=sensor.extract_source_yardtag(
-                self, "adsorption_temperature_waste_supply"
-            ),
         )
 
 

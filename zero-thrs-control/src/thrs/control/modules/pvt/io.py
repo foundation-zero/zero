@@ -796,20 +796,16 @@ class PvtSensorValues(AmcsModeSensorValues):
     )
     @property
     def pvt_pvt_main_fwd_heat(self) -> sensor.HeatTransferDevice:
-        return sensor.HeatTransferDevice.from_sensors(
-            temperature_supply=self.pvt_temperature_main_fwd_strings_supply.temperature,
-            temperature_return=self.pvt_temperature_main_fwd_strings_return.temperature,
-            flow=self.pvt_flow_main_fwd_strings.flow,
+        return sensor.HeatTransferDevice.from_links(
+            self,
+            temperature_supply=lambda values: (
+                values.pvt_temperature_main_fwd_strings_supply.temperature
+            ),
+            temperature_return=lambda values: (
+                values.pvt_temperature_main_fwd_strings_return.temperature
+            ),
+            flow=lambda values: values.pvt_flow_main_fwd_strings.flow,
             heat_transfer_conversion=GLYCOL_20_HEAT_TRANSFER_CONVERSION,
-            temperature_supply_source=sensor.extract_source_yardtag(
-                self, "pvt_temperature_main_fwd_strings_supply"
-            ),
-            temperature_return_source=sensor.extract_source_yardtag(
-                self, "pvt_temperature_main_fwd_strings_return"
-            ),
-            flow_source=sensor.extract_source_yardtag(
-                self, "pvt_flow_main_fwd_strings"
-            ),
         )
 
     @computed_field(
@@ -821,20 +817,16 @@ class PvtSensorValues(AmcsModeSensorValues):
     )
     @property
     def pvt_pvt_main_aft_heat(self) -> sensor.HeatTransferDevice:
-        return sensor.HeatTransferDevice.from_sensors(
-            temperature_supply=self.pvt_temperature_main_aft_strings_supply.temperature,
-            temperature_return=self.pvt_temperature_main_aft_strings_return.temperature,
-            flow=self.pvt_flow_main_aft_strings.flow,
+        return sensor.HeatTransferDevice.from_links(
+            self,
+            temperature_supply=lambda values: (
+                values.pvt_temperature_main_aft_strings_supply.temperature
+            ),
+            temperature_return=lambda values: (
+                values.pvt_temperature_main_aft_strings_return.temperature
+            ),
+            flow=lambda values: values.pvt_flow_main_aft_strings.flow,
             heat_transfer_conversion=GLYCOL_20_HEAT_TRANSFER_CONVERSION,
-            temperature_supply_source=sensor.extract_source_yardtag(
-                self, "pvt_temperature_main_aft_strings_supply"
-            ),
-            temperature_return_source=sensor.extract_source_yardtag(
-                self, "pvt_temperature_main_aft_strings_return"
-            ),
-            flow_source=sensor.extract_source_yardtag(
-                self, "pvt_flow_main_aft_strings"
-            ),
         )
 
     @computed_field(
@@ -988,18 +980,16 @@ class PvtSensorValues(AmcsModeSensorValues):
     )
     @property
     def pvt_pvt_main_heat(self) -> sensor.HeatTransferDevice:
-        return sensor.HeatTransferDevice.from_sensors(
-            temperature_supply=self.pvt_temperature_main_strings_supply.temperature,
-            temperature_return=self.pvt_temperature_main_strings_return.temperature,
-            flow=self.pvt_flow_main_strings.flow,
+        return sensor.HeatTransferDevice.from_links(
+            self,
+            temperature_supply=lambda values: (
+                values.pvt_temperature_main_strings_supply.temperature
+            ),
+            temperature_return=lambda values: (
+                values.pvt_temperature_main_strings_return.temperature
+            ),
+            flow=lambda values: values.pvt_flow_main_strings.flow,
             heat_transfer_conversion=GLYCOL_20_HEAT_TRANSFER_CONVERSION,
-            temperature_supply_source=sensor.extract_source_yardtag(
-                self, "pvt_temperature_main_strings_supply"
-            ),
-            temperature_return_source=sensor.extract_source_yardtag(
-                self, "pvt_temperature_main_strings_return"
-            ),
-            flow_source=sensor.extract_source_yardtag(self, "pvt_flow_main_strings"),
         )
 
     @computed_field(
@@ -1011,18 +1001,16 @@ class PvtSensorValues(AmcsModeSensorValues):
     )
     @property
     def pvt_pvt_owners_heat(self) -> sensor.HeatTransferDevice:
-        return sensor.HeatTransferDevice.from_sensors(
-            temperature_supply=self.pvt_temperature_owners_strings_supply.temperature,
-            temperature_return=self.pvt_temperature_owners_strings_return.temperature,
-            flow=self.pvt_flow_owners_strings.flow,
+        return sensor.HeatTransferDevice.from_links(
+            self,
+            temperature_supply=lambda values: (
+                values.pvt_temperature_owners_strings_supply.temperature
+            ),
+            temperature_return=lambda values: (
+                values.pvt_temperature_owners_strings_return.temperature
+            ),
+            flow=lambda values: values.pvt_flow_owners_strings.flow,
             heat_transfer_conversion=GLYCOL_20_HEAT_TRANSFER_CONVERSION,
-            temperature_supply_source=sensor.extract_source_yardtag(
-                self, "pvt_temperature_owners_strings_supply"
-            ),
-            temperature_return_source=sensor.extract_source_yardtag(
-                self, "pvt_temperature_owners_strings_return"
-            ),
-            flow_source=sensor.extract_source_yardtag(self, "pvt_flow_owners_strings"),
         )
 
     @computed_field(
@@ -1089,18 +1077,15 @@ class PvtSensorValues(AmcsModeSensorValues):
     )
     @property
     def pvt_seawater_exchanger(self) -> sensor.HeatTransferDevice:
-        return sensor.HeatTransferDevice.from_sensors_with_mix_valve(
-            temperature_supply=self.pvt_temperature_supply.temperature,
-            temperature_return=self.pcm_temperature_producers_supply.temperature,
-            flow=self.pvt_seawater_exchanger_flow.flow,
+        return sensor.HeatTransferDevice.from_links_with_mix_valve(
+            self,
+            temperature_supply=lambda values: values.pvt_temperature_supply.temperature,
+            temperature_return=lambda values: (
+                values.pcm_temperature_producers_supply.temperature
+            ),
+            flow=lambda values: values.pvt_seawater_exchanger_flow.flow,
             mix_valve=self.pvt_mix_exchanger,
             heat_transfer_conversion=GLYCOL_20_HEAT_TRANSFER_CONVERSION,
-            temperature_supply_source=sensor.extract_source_yardtag(
-                self, "pvt_temperature_supply"
-            ),
-            temperature_return_source=sensor.extract_source_yardtag(
-                self, "pcm_temperature_producers_supply"
-            ),
         )
 
     @computed_field(
@@ -1110,17 +1095,13 @@ class PvtSensorValues(AmcsModeSensorValues):
     )
     @property
     def pvt_pcm_heat(self) -> sensor.HeatTransferDevice:
-        return sensor.HeatTransferDevice.from_sensors(
-            temperature_supply=self.pvt_return_temperature.temperature,
-            temperature_return=self.pcm_temperature_producers_supply.temperature,
-            flow=self.pvt_total_flow.flow,
-            temperature_supply_source=sensor.extract_source_yardtag(
-                self, "pvt_return_temperature"
+        return sensor.HeatTransferDevice.from_links(
+            self,
+            temperature_supply=lambda values: values.pvt_return_temperature.temperature,
+            temperature_return=lambda values: (
+                values.pcm_temperature_producers_supply.temperature
             ),
-            temperature_return_source=sensor.extract_source_yardtag(
-                self, "pcm_temperature_producers_supply"
-            ),
-            flow_source=sensor.extract_source_yardtag(self, "pvt_total_flow"),
+            flow=lambda values: values.pvt_total_flow.flow,
             heat_transfer_conversion=GLYCOL_20_HEAT_TRANSFER_CONVERSION,
         )
 
@@ -1131,17 +1112,15 @@ class PvtSensorValues(AmcsModeSensorValues):
     )
     @property
     def pvt_main_string1_1_heat(self) -> sensor.HeatTransferDevice:
-        return sensor.HeatTransferDevice.from_sensors(
-            temperature_supply=self.pvt_temperature_main_string1_supply.temperature,
-            temperature_return=self.pvt_temperature_main_string1_1_return.temperature,
-            flow=self.pvt_flow_main_string1_1.flow,
-            temperature_supply_source=sensor.extract_source_yardtag(
-                self, "pvt_temperature_main_string1_supply"
+        return sensor.HeatTransferDevice.from_links(
+            self,
+            temperature_supply=lambda values: (
+                values.pvt_temperature_main_string1_supply.temperature
             ),
-            temperature_return_source=sensor.extract_source_yardtag(
-                self, "pvt_temperature_main_string1_1_return"
+            temperature_return=lambda values: (
+                values.pvt_temperature_main_string1_1_return.temperature
             ),
-            flow_source=sensor.extract_source_yardtag(self, "pvt_flow_main_string1_1"),
+            flow=lambda values: values.pvt_flow_main_string1_1.flow,
             heat_transfer_conversion=GLYCOL_20_HEAT_TRANSFER_CONVERSION,
         )
 
@@ -1152,17 +1131,15 @@ class PvtSensorValues(AmcsModeSensorValues):
     )
     @property
     def pvt_main_string1_2_heat(self) -> sensor.HeatTransferDevice:
-        return sensor.HeatTransferDevice.from_sensors(
-            temperature_supply=self.pvt_temperature_main_string1_supply.temperature,
-            temperature_return=self.pvt_temperature_main_string1_2_return.temperature,
-            flow=self.pvt_flow_main_string1_2.flow,
-            temperature_supply_source=sensor.extract_source_yardtag(
-                self, "pvt_temperature_main_string1_supply"
+        return sensor.HeatTransferDevice.from_links(
+            self,
+            temperature_supply=lambda values: (
+                values.pvt_temperature_main_string1_supply.temperature
             ),
-            temperature_return_source=sensor.extract_source_yardtag(
-                self, "pvt_temperature_main_string1_2_return"
+            temperature_return=lambda values: (
+                values.pvt_temperature_main_string1_2_return.temperature
             ),
-            flow_source=sensor.extract_source_yardtag(self, "pvt_flow_main_string1_2"),
+            flow=lambda values: values.pvt_flow_main_string1_2.flow,
             heat_transfer_conversion=GLYCOL_20_HEAT_TRANSFER_CONVERSION,
         )
 
@@ -1173,17 +1150,15 @@ class PvtSensorValues(AmcsModeSensorValues):
     )
     @property
     def pvt_main_string2_1_heat(self) -> sensor.HeatTransferDevice:
-        return sensor.HeatTransferDevice.from_sensors(
-            temperature_supply=self.pvt_temperature_main_string2_supply.temperature,
-            temperature_return=self.pvt_temperature_main_string2_1_return.temperature,
-            flow=self.pvt_flow_main_string2_1.flow,
-            temperature_supply_source=sensor.extract_source_yardtag(
-                self, "pvt_temperature_main_string2_supply"
+        return sensor.HeatTransferDevice.from_links(
+            self,
+            temperature_supply=lambda values: (
+                values.pvt_temperature_main_string2_supply.temperature
             ),
-            temperature_return_source=sensor.extract_source_yardtag(
-                self, "pvt_temperature_main_string2_1_return"
+            temperature_return=lambda values: (
+                values.pvt_temperature_main_string2_1_return.temperature
             ),
-            flow_source=sensor.extract_source_yardtag(self, "pvt_flow_main_string2_1"),
+            flow=lambda values: values.pvt_flow_main_string2_1.flow,
             heat_transfer_conversion=GLYCOL_20_HEAT_TRANSFER_CONVERSION,
         )
 
@@ -1194,17 +1169,15 @@ class PvtSensorValues(AmcsModeSensorValues):
     )
     @property
     def pvt_main_string2_2_heat(self) -> sensor.HeatTransferDevice:
-        return sensor.HeatTransferDevice.from_sensors(
-            temperature_supply=self.pvt_temperature_main_string2_supply.temperature,
-            temperature_return=self.pvt_temperature_main_string2_2_return.temperature,
-            flow=self.pvt_flow_main_string2_2.flow,
-            temperature_supply_source=sensor.extract_source_yardtag(
-                self, "pvt_temperature_main_string2_supply"
+        return sensor.HeatTransferDevice.from_links(
+            self,
+            temperature_supply=lambda values: (
+                values.pvt_temperature_main_string2_supply.temperature
             ),
-            temperature_return_source=sensor.extract_source_yardtag(
-                self, "pvt_temperature_main_string2_2_return"
+            temperature_return=lambda values: (
+                values.pvt_temperature_main_string2_2_return.temperature
             ),
-            flow_source=sensor.extract_source_yardtag(self, "pvt_flow_main_string2_2"),
+            flow=lambda values: values.pvt_flow_main_string2_2.flow,
             heat_transfer_conversion=GLYCOL_20_HEAT_TRANSFER_CONVERSION,
         )
 
@@ -1215,17 +1188,15 @@ class PvtSensorValues(AmcsModeSensorValues):
     )
     @property
     def pvt_main_string3_heat(self) -> sensor.HeatTransferDevice:
-        return sensor.HeatTransferDevice.from_sensors(
-            temperature_supply=self.pvt_temperature_main_string3_supply.temperature,
-            temperature_return=self.pvt_temperature_main_string3_return.temperature,
-            flow=self.pvt_flow_main_string3.flow,
-            temperature_supply_source=sensor.extract_source_yardtag(
-                self, "pvt_temperature_main_string3_supply"
+        return sensor.HeatTransferDevice.from_links(
+            self,
+            temperature_supply=lambda values: (
+                values.pvt_temperature_main_string3_supply.temperature
             ),
-            temperature_return_source=sensor.extract_source_yardtag(
-                self, "pvt_temperature_main_string3_return"
+            temperature_return=lambda values: (
+                values.pvt_temperature_main_string3_return.temperature
             ),
-            flow_source=sensor.extract_source_yardtag(self, "pvt_flow_main_string3"),
+            flow=lambda values: values.pvt_flow_main_string3.flow,
             heat_transfer_conversion=GLYCOL_20_HEAT_TRANSFER_CONVERSION,
         )
 
@@ -1236,17 +1207,15 @@ class PvtSensorValues(AmcsModeSensorValues):
     )
     @property
     def pvt_main_string4_heat(self) -> sensor.HeatTransferDevice:
-        return sensor.HeatTransferDevice.from_sensors(
-            temperature_supply=self.pvt_temperature_main_string4_supply.temperature,
-            temperature_return=self.pvt_temperature_main_string4_return.temperature,
-            flow=self.pvt_flow_main_string4.flow,
-            temperature_supply_source=sensor.extract_source_yardtag(
-                self, "pvt_temperature_main_string4_supply"
+        return sensor.HeatTransferDevice.from_links(
+            self,
+            temperature_supply=lambda values: (
+                values.pvt_temperature_main_string4_supply.temperature
             ),
-            temperature_return_source=sensor.extract_source_yardtag(
-                self, "pvt_temperature_main_string4_return"
+            temperature_return=lambda values: (
+                values.pvt_temperature_main_string4_return.temperature
             ),
-            flow_source=sensor.extract_source_yardtag(self, "pvt_flow_main_string4"),
+            flow=lambda values: values.pvt_flow_main_string4.flow,
             heat_transfer_conversion=GLYCOL_20_HEAT_TRANSFER_CONVERSION,
         )
 
@@ -1257,17 +1226,15 @@ class PvtSensorValues(AmcsModeSensorValues):
     )
     @property
     def pvt_main_string5_1_heat(self) -> sensor.HeatTransferDevice:
-        return sensor.HeatTransferDevice.from_sensors(
-            temperature_supply=self.pvt_temperature_main_string5_supply.temperature,
-            temperature_return=self.pvt_temperature_main_string5_1_return.temperature,
-            flow=self.pvt_flow_main_string5_1.flow,
-            temperature_supply_source=sensor.extract_source_yardtag(
-                self, "pvt_temperature_main_string5_supply"
+        return sensor.HeatTransferDevice.from_links(
+            self,
+            temperature_supply=lambda values: (
+                values.pvt_temperature_main_string5_supply.temperature
             ),
-            temperature_return_source=sensor.extract_source_yardtag(
-                self, "pvt_temperature_main_string5_1_return"
+            temperature_return=lambda values: (
+                values.pvt_temperature_main_string5_1_return.temperature
             ),
-            flow_source=sensor.extract_source_yardtag(self, "pvt_flow_main_string5_1"),
+            flow=lambda values: values.pvt_flow_main_string5_1.flow,
             heat_transfer_conversion=GLYCOL_20_HEAT_TRANSFER_CONVERSION,
         )
 
@@ -1278,17 +1245,15 @@ class PvtSensorValues(AmcsModeSensorValues):
     )
     @property
     def pvt_main_string5_2_heat(self) -> sensor.HeatTransferDevice:
-        return sensor.HeatTransferDevice.from_sensors(
-            temperature_supply=self.pvt_temperature_main_string5_supply.temperature,
-            temperature_return=self.pvt_temperature_main_string5_2_return.temperature,
-            flow=self.pvt_flow_main_string5_2.flow,
-            temperature_supply_source=sensor.extract_source_yardtag(
-                self, "pvt_temperature_main_string5_supply"
+        return sensor.HeatTransferDevice.from_links(
+            self,
+            temperature_supply=lambda values: (
+                values.pvt_temperature_main_string5_supply.temperature
             ),
-            temperature_return_source=sensor.extract_source_yardtag(
-                self, "pvt_temperature_main_string5_2_return"
+            temperature_return=lambda values: (
+                values.pvt_temperature_main_string5_2_return.temperature
             ),
-            flow_source=sensor.extract_source_yardtag(self, "pvt_flow_main_string5_2"),
+            flow=lambda values: values.pvt_flow_main_string5_2.flow,
             heat_transfer_conversion=GLYCOL_20_HEAT_TRANSFER_CONVERSION,
         )
 
@@ -1299,17 +1264,15 @@ class PvtSensorValues(AmcsModeSensorValues):
     )
     @property
     def pvt_main_string6_1_heat(self) -> sensor.HeatTransferDevice:
-        return sensor.HeatTransferDevice.from_sensors(
-            temperature_supply=self.pvt_temperature_main_string6_supply.temperature,
-            temperature_return=self.pvt_temperature_main_string6_1_return.temperature,
-            flow=self.pvt_flow_main_string6_1.flow,
-            temperature_supply_source=sensor.extract_source_yardtag(
-                self, "pvt_temperature_main_string6_supply"
+        return sensor.HeatTransferDevice.from_links(
+            self,
+            temperature_supply=lambda values: (
+                values.pvt_temperature_main_string6_supply.temperature
             ),
-            temperature_return_source=sensor.extract_source_yardtag(
-                self, "pvt_temperature_main_string6_1_return"
+            temperature_return=lambda values: (
+                values.pvt_temperature_main_string6_1_return.temperature
             ),
-            flow_source=sensor.extract_source_yardtag(self, "pvt_flow_main_string6_1"),
+            flow=lambda values: values.pvt_flow_main_string6_1.flow,
             heat_transfer_conversion=GLYCOL_20_HEAT_TRANSFER_CONVERSION,
         )
 
@@ -1320,17 +1283,15 @@ class PvtSensorValues(AmcsModeSensorValues):
     )
     @property
     def pvt_main_string6_2_heat(self) -> sensor.HeatTransferDevice:
-        return sensor.HeatTransferDevice.from_sensors(
-            temperature_supply=self.pvt_temperature_main_string6_supply.temperature,
-            temperature_return=self.pvt_temperature_main_string6_2_return.temperature,
-            flow=self.pvt_flow_main_string6_2.flow,
-            temperature_supply_source=sensor.extract_source_yardtag(
-                self, "pvt_temperature_main_string6_supply"
+        return sensor.HeatTransferDevice.from_links(
+            self,
+            temperature_supply=lambda values: (
+                values.pvt_temperature_main_string6_supply.temperature
             ),
-            temperature_return_source=sensor.extract_source_yardtag(
-                self, "pvt_temperature_main_string6_2_return"
+            temperature_return=lambda values: (
+                values.pvt_temperature_main_string6_2_return.temperature
             ),
-            flow_source=sensor.extract_source_yardtag(self, "pvt_flow_main_string6_2"),
+            flow=lambda values: values.pvt_flow_main_string6_2.flow,
             heat_transfer_conversion=GLYCOL_20_HEAT_TRANSFER_CONVERSION,
         )
 
@@ -1341,17 +1302,15 @@ class PvtSensorValues(AmcsModeSensorValues):
     )
     @property
     def pvt_main_string7_1_heat(self) -> sensor.HeatTransferDevice:
-        return sensor.HeatTransferDevice.from_sensors(
-            temperature_supply=self.pvt_temperature_main_string7_supply.temperature,
-            temperature_return=self.pvt_temperature_main_string7_1_return.temperature,
-            flow=self.pvt_flow_main_string7_1.flow,
-            temperature_supply_source=sensor.extract_source_yardtag(
-                self, "pvt_temperature_main_string7_supply"
+        return sensor.HeatTransferDevice.from_links(
+            self,
+            temperature_supply=lambda values: (
+                values.pvt_temperature_main_string7_supply.temperature
             ),
-            temperature_return_source=sensor.extract_source_yardtag(
-                self, "pvt_temperature_main_string7_1_return"
+            temperature_return=lambda values: (
+                values.pvt_temperature_main_string7_1_return.temperature
             ),
-            flow_source=sensor.extract_source_yardtag(self, "pvt_flow_main_string7_1"),
+            flow=lambda values: values.pvt_flow_main_string7_1.flow,
             heat_transfer_conversion=GLYCOL_20_HEAT_TRANSFER_CONVERSION,
         )
 
@@ -1362,17 +1321,15 @@ class PvtSensorValues(AmcsModeSensorValues):
     )
     @property
     def pvt_main_string7_2_heat(self) -> sensor.HeatTransferDevice:
-        return sensor.HeatTransferDevice.from_sensors(
-            temperature_supply=self.pvt_temperature_main_string7_supply.temperature,
-            temperature_return=self.pvt_temperature_main_string7_2_return.temperature,
-            flow=self.pvt_flow_main_string7_2.flow,
-            temperature_supply_source=sensor.extract_source_yardtag(
-                self, "pvt_temperature_main_string7_supply"
+        return sensor.HeatTransferDevice.from_links(
+            self,
+            temperature_supply=lambda values: (
+                values.pvt_temperature_main_string7_supply.temperature
             ),
-            temperature_return_source=sensor.extract_source_yardtag(
-                self, "pvt_temperature_main_string7_2_return"
+            temperature_return=lambda values: (
+                values.pvt_temperature_main_string7_2_return.temperature
             ),
-            flow_source=sensor.extract_source_yardtag(self, "pvt_flow_main_string7_2"),
+            flow=lambda values: values.pvt_flow_main_string7_2.flow,
             heat_transfer_conversion=GLYCOL_20_HEAT_TRANSFER_CONVERSION,
         )
 
@@ -1383,17 +1340,15 @@ class PvtSensorValues(AmcsModeSensorValues):
     )
     @property
     def pvt_main_string8_1_heat(self) -> sensor.HeatTransferDevice:
-        return sensor.HeatTransferDevice.from_sensors(
-            temperature_supply=self.pvt_temperature_main_string8_supply.temperature,
-            temperature_return=self.pvt_temperature_main_string8_1_return.temperature,
-            flow=self.pvt_flow_main_string8_1.flow,
-            temperature_supply_source=sensor.extract_source_yardtag(
-                self, "pvt_temperature_main_string8_supply"
+        return sensor.HeatTransferDevice.from_links(
+            self,
+            temperature_supply=lambda values: (
+                values.pvt_temperature_main_string8_supply.temperature
             ),
-            temperature_return_source=sensor.extract_source_yardtag(
-                self, "pvt_temperature_main_string8_1_return"
+            temperature_return=lambda values: (
+                values.pvt_temperature_main_string8_1_return.temperature
             ),
-            flow_source=sensor.extract_source_yardtag(self, "pvt_flow_main_string8_1"),
+            flow=lambda values: values.pvt_flow_main_string8_1.flow,
             heat_transfer_conversion=GLYCOL_20_HEAT_TRANSFER_CONVERSION,
         )
 
@@ -1404,17 +1359,15 @@ class PvtSensorValues(AmcsModeSensorValues):
     )
     @property
     def pvt_main_string8_2_heat(self) -> sensor.HeatTransferDevice:
-        return sensor.HeatTransferDevice.from_sensors(
-            temperature_supply=self.pvt_temperature_main_string8_supply.temperature,
-            temperature_return=self.pvt_temperature_main_string8_2_return.temperature,
-            flow=self.pvt_flow_main_string8_2.flow,
-            temperature_supply_source=sensor.extract_source_yardtag(
-                self, "pvt_temperature_main_string8_supply"
+        return sensor.HeatTransferDevice.from_links(
+            self,
+            temperature_supply=lambda values: (
+                values.pvt_temperature_main_string8_supply.temperature
             ),
-            temperature_return_source=sensor.extract_source_yardtag(
-                self, "pvt_temperature_main_string8_2_return"
+            temperature_return=lambda values: (
+                values.pvt_temperature_main_string8_2_return.temperature
             ),
-            flow_source=sensor.extract_source_yardtag(self, "pvt_flow_main_string8_2"),
+            flow=lambda values: values.pvt_flow_main_string8_2.flow,
             heat_transfer_conversion=GLYCOL_20_HEAT_TRANSFER_CONVERSION,
         )
 
@@ -1425,17 +1378,15 @@ class PvtSensorValues(AmcsModeSensorValues):
     )
     @property
     def pvt_main_string9_heat(self) -> sensor.HeatTransferDevice:
-        return sensor.HeatTransferDevice.from_sensors(
-            temperature_supply=self.pvt_temperature_main_string9_supply.temperature,
-            temperature_return=self.pvt_temperature_main_string9_return.temperature,
-            flow=self.pvt_flow_main_string9.flow,
-            temperature_supply_source=sensor.extract_source_yardtag(
-                self, "pvt_temperature_main_string9_supply"
+        return sensor.HeatTransferDevice.from_links(
+            self,
+            temperature_supply=lambda values: (
+                values.pvt_temperature_main_string9_supply.temperature
             ),
-            temperature_return_source=sensor.extract_source_yardtag(
-                self, "pvt_temperature_main_string9_return"
+            temperature_return=lambda values: (
+                values.pvt_temperature_main_string9_return.temperature
             ),
-            flow_source=sensor.extract_source_yardtag(self, "pvt_flow_main_string9"),
+            flow=lambda values: values.pvt_flow_main_string9.flow,
             heat_transfer_conversion=GLYCOL_20_HEAT_TRANSFER_CONVERSION,
         )
 
@@ -1446,17 +1397,15 @@ class PvtSensorValues(AmcsModeSensorValues):
     )
     @property
     def pvt_main_string10_heat(self) -> sensor.HeatTransferDevice:
-        return sensor.HeatTransferDevice.from_sensors(
-            temperature_supply=self.pvt_temperature_main_string10_supply.temperature,
-            temperature_return=self.pvt_temperature_main_string10_return.temperature,
-            flow=self.pvt_flow_main_string10.flow,
-            temperature_supply_source=sensor.extract_source_yardtag(
-                self, "pvt_temperature_main_string10_supply"
+        return sensor.HeatTransferDevice.from_links(
+            self,
+            temperature_supply=lambda values: (
+                values.pvt_temperature_main_string10_supply.temperature
             ),
-            temperature_return_source=sensor.extract_source_yardtag(
-                self, "pvt_temperature_main_string10_return"
+            temperature_return=lambda values: (
+                values.pvt_temperature_main_string10_return.temperature
             ),
-            flow_source=sensor.extract_source_yardtag(self, "pvt_flow_main_string10"),
+            flow=lambda values: values.pvt_flow_main_string10.flow,
             heat_transfer_conversion=GLYCOL_20_HEAT_TRANSFER_CONVERSION,
         )
 
@@ -1467,18 +1416,15 @@ class PvtSensorValues(AmcsModeSensorValues):
     )
     @property
     def pvt_main_string11_1_heat(self) -> sensor.HeatTransferDevice:
-        return sensor.HeatTransferDevice.from_sensors(
-            temperature_supply=self.pvt_temperature_main_string11_supply.temperature,
-            temperature_return=self.pvt_temperature_main_string11_1_return.temperature,
-            flow=self.pvt_flow_main_string11_1.flow,
-            temperature_supply_source=sensor.extract_source_yardtag(
-                self, "pvt_temperature_main_string11_supply"
+        return sensor.HeatTransferDevice.from_links(
+            self,
+            temperature_supply=lambda values: (
+                values.pvt_temperature_main_string11_supply.temperature
             ),
-            temperature_return_source=sensor.extract_source_yardtag(
-                self,
-                "pvt_temperature_main_string11_1_return",
+            temperature_return=lambda values: (
+                values.pvt_temperature_main_string11_1_return.temperature
             ),
-            flow_source=sensor.extract_source_yardtag(self, "pvt_flow_main_string11_1"),
+            flow=lambda values: values.pvt_flow_main_string11_1.flow,
             heat_transfer_conversion=GLYCOL_20_HEAT_TRANSFER_CONVERSION,
         )
 
@@ -1489,18 +1435,15 @@ class PvtSensorValues(AmcsModeSensorValues):
     )
     @property
     def pvt_main_string11_2_heat(self) -> sensor.HeatTransferDevice:
-        return sensor.HeatTransferDevice.from_sensors(
-            temperature_supply=self.pvt_temperature_main_string11_supply.temperature,
-            temperature_return=self.pvt_temperature_main_string11_2_return.temperature,
-            flow=self.pvt_flow_main_string11_2.flow,
-            temperature_supply_source=sensor.extract_source_yardtag(
-                self, "pvt_temperature_main_string11_supply"
+        return sensor.HeatTransferDevice.from_links(
+            self,
+            temperature_supply=lambda values: (
+                values.pvt_temperature_main_string11_supply.temperature
             ),
-            temperature_return_source=sensor.extract_source_yardtag(
-                self,
-                "pvt_temperature_main_string11_2_return",
+            temperature_return=lambda values: (
+                values.pvt_temperature_main_string11_2_return.temperature
             ),
-            flow_source=sensor.extract_source_yardtag(self, "pvt_flow_main_string11_2"),
+            flow=lambda values: values.pvt_flow_main_string11_2.flow,
             heat_transfer_conversion=GLYCOL_20_HEAT_TRANSFER_CONVERSION,
         )
 
@@ -1511,17 +1454,15 @@ class PvtSensorValues(AmcsModeSensorValues):
     )
     @property
     def pvt_main_string12_heat(self) -> sensor.HeatTransferDevice:
-        return sensor.HeatTransferDevice.from_sensors(
-            temperature_supply=self.pvt_temperature_main_string12_supply.temperature,
-            temperature_return=self.pvt_temperature_main_string12_return.temperature,
-            flow=self.pvt_flow_main_string12.flow,
-            temperature_supply_source=sensor.extract_source_yardtag(
-                self, "pvt_temperature_main_string12_supply"
+        return sensor.HeatTransferDevice.from_links(
+            self,
+            temperature_supply=lambda values: (
+                values.pvt_temperature_main_string12_supply.temperature
             ),
-            temperature_return_source=sensor.extract_source_yardtag(
-                self, "pvt_temperature_main_string12_return"
+            temperature_return=lambda values: (
+                values.pvt_temperature_main_string12_return.temperature
             ),
-            flow_source=sensor.extract_source_yardtag(self, "pvt_flow_main_string12"),
+            flow=lambda values: values.pvt_flow_main_string12.flow,
             heat_transfer_conversion=GLYCOL_20_HEAT_TRANSFER_CONVERSION,
         )
 
@@ -1532,17 +1473,15 @@ class PvtSensorValues(AmcsModeSensorValues):
     )
     @property
     def pvt_main_string13_heat(self) -> sensor.HeatTransferDevice:
-        return sensor.HeatTransferDevice.from_sensors(
-            temperature_supply=self.pvt_temperature_main_string13_supply.temperature,
-            temperature_return=self.pvt_temperature_main_string13_return.temperature,
-            flow=self.pvt_flow_main_string13.flow,
-            temperature_supply_source=sensor.extract_source_yardtag(
-                self, "pvt_temperature_main_string13_supply"
+        return sensor.HeatTransferDevice.from_links(
+            self,
+            temperature_supply=lambda values: (
+                values.pvt_temperature_main_string13_supply.temperature
             ),
-            temperature_return_source=sensor.extract_source_yardtag(
-                self, "pvt_temperature_main_string13_return"
+            temperature_return=lambda values: (
+                values.pvt_temperature_main_string13_return.temperature
             ),
-            flow_source=sensor.extract_source_yardtag(self, "pvt_flow_main_string13"),
+            flow=lambda values: values.pvt_flow_main_string13.flow,
             heat_transfer_conversion=GLYCOL_20_HEAT_TRANSFER_CONVERSION,
         )
 
@@ -1553,17 +1492,15 @@ class PvtSensorValues(AmcsModeSensorValues):
     )
     @property
     def pvt_owners_string1_heat(self) -> sensor.HeatTransferDevice:
-        return sensor.HeatTransferDevice.from_sensors(
-            temperature_supply=self.pvt_temperature_owners_string1_supply.temperature,
-            temperature_return=self.pvt_temperature_owners_string1_return.temperature,
-            flow=self.pvt_flow_owners_string1.flow,
-            temperature_supply_source=sensor.extract_source_yardtag(
-                self, "pvt_temperature_owners_string1_supply"
+        return sensor.HeatTransferDevice.from_links(
+            self,
+            temperature_supply=lambda values: (
+                values.pvt_temperature_owners_string1_supply.temperature
             ),
-            temperature_return_source=sensor.extract_source_yardtag(
-                self, "pvt_temperature_owners_string1_return"
+            temperature_return=lambda values: (
+                values.pvt_temperature_owners_string1_return.temperature
             ),
-            flow_source=sensor.extract_source_yardtag(self, "pvt_flow_owners_string1"),
+            flow=lambda values: values.pvt_flow_owners_string1.flow,
             heat_transfer_conversion=GLYCOL_20_HEAT_TRANSFER_CONVERSION,
         )
 
@@ -1574,17 +1511,15 @@ class PvtSensorValues(AmcsModeSensorValues):
     )
     @property
     def pvt_owners_string2_heat(self) -> sensor.HeatTransferDevice:
-        return sensor.HeatTransferDevice.from_sensors(
-            temperature_supply=self.pvt_temperature_owners_string2_supply.temperature,
-            temperature_return=self.pvt_temperature_owners_string2_return.temperature,
-            flow=self.pvt_flow_owners_string2.flow,
-            temperature_supply_source=sensor.extract_source_yardtag(
-                self, "pvt_temperature_owners_string2_supply"
+        return sensor.HeatTransferDevice.from_links(
+            self,
+            temperature_supply=lambda values: (
+                values.pvt_temperature_owners_string2_supply.temperature
             ),
-            temperature_return_source=sensor.extract_source_yardtag(
-                self, "pvt_temperature_owners_string2_return"
+            temperature_return=lambda values: (
+                values.pvt_temperature_owners_string2_return.temperature
             ),
-            flow_source=sensor.extract_source_yardtag(self, "pvt_flow_owners_string2"),
+            flow=lambda values: values.pvt_flow_owners_string2.flow,
             heat_transfer_conversion=GLYCOL_20_HEAT_TRANSFER_CONVERSION,
         )
 
@@ -1595,17 +1530,15 @@ class PvtSensorValues(AmcsModeSensorValues):
     )
     @property
     def pvt_owners_string3_heat(self) -> sensor.HeatTransferDevice:
-        return sensor.HeatTransferDevice.from_sensors(
-            temperature_supply=self.pvt_temperature_owners_string3_supply.temperature,
-            temperature_return=self.pvt_temperature_owners_string3_return.temperature,
-            flow=self.pvt_flow_owners_string3.flow,
-            temperature_supply_source=sensor.extract_source_yardtag(
-                self, "pvt_temperature_owners_string3_supply"
+        return sensor.HeatTransferDevice.from_links(
+            self,
+            temperature_supply=lambda values: (
+                values.pvt_temperature_owners_string3_supply.temperature
             ),
-            temperature_return_source=sensor.extract_source_yardtag(
-                self, "pvt_temperature_owners_string3_return"
+            temperature_return=lambda values: (
+                values.pvt_temperature_owners_string3_return.temperature
             ),
-            flow_source=sensor.extract_source_yardtag(self, "pvt_flow_owners_string3"),
+            flow=lambda values: values.pvt_flow_owners_string3.flow,
             heat_transfer_conversion=GLYCOL_20_HEAT_TRANSFER_CONVERSION,
         )
 
@@ -1616,17 +1549,15 @@ class PvtSensorValues(AmcsModeSensorValues):
     )
     @property
     def pvt_owners_string4_heat(self) -> sensor.HeatTransferDevice:
-        return sensor.HeatTransferDevice.from_sensors(
-            temperature_supply=self.pvt_temperature_owners_string4_supply.temperature,
-            temperature_return=self.pvt_temperature_owners_string4_return.temperature,
-            flow=self.pvt_flow_owners_string4.flow,
-            temperature_supply_source=sensor.extract_source_yardtag(
-                self, "pvt_temperature_owners_string4_supply"
+        return sensor.HeatTransferDevice.from_links(
+            self,
+            temperature_supply=lambda values: (
+                values.pvt_temperature_owners_string4_supply.temperature
             ),
-            temperature_return_source=sensor.extract_source_yardtag(
-                self, "pvt_temperature_owners_string4_return"
+            temperature_return=lambda values: (
+                values.pvt_temperature_owners_string4_return.temperature
             ),
-            flow_source=sensor.extract_source_yardtag(self, "pvt_flow_owners_string4"),
+            flow=lambda values: values.pvt_flow_owners_string4.flow,
             heat_transfer_conversion=GLYCOL_20_HEAT_TRANSFER_CONVERSION,
         )
 
@@ -1637,17 +1568,15 @@ class PvtSensorValues(AmcsModeSensorValues):
     )
     @property
     def pvt_owners_string5_heat(self) -> sensor.HeatTransferDevice:
-        return sensor.HeatTransferDevice.from_sensors(
-            temperature_supply=self.pvt_temperature_owners_string5_supply.temperature,
-            temperature_return=self.pvt_temperature_owners_string5_return.temperature,
-            flow=self.pvt_flow_owners_string5.flow,
-            temperature_supply_source=sensor.extract_source_yardtag(
-                self, "pvt_temperature_owners_string5_supply"
+        return sensor.HeatTransferDevice.from_links(
+            self,
+            temperature_supply=lambda values: (
+                values.pvt_temperature_owners_string5_supply.temperature
             ),
-            temperature_return_source=sensor.extract_source_yardtag(
-                self, "pvt_temperature_owners_string5_return"
+            temperature_return=lambda values: (
+                values.pvt_temperature_owners_string5_return.temperature
             ),
-            flow_source=sensor.extract_source_yardtag(self, "pvt_flow_owners_string5"),
+            flow=lambda values: values.pvt_flow_owners_string5.flow,
             heat_transfer_conversion=GLYCOL_20_HEAT_TRANSFER_CONVERSION,
         )
 
@@ -1658,17 +1587,15 @@ class PvtSensorValues(AmcsModeSensorValues):
     )
     @property
     def pvt_owners_string6_heat(self) -> sensor.HeatTransferDevice:
-        return sensor.HeatTransferDevice.from_sensors(
-            temperature_supply=self.pvt_temperature_owners_string6_supply.temperature,
-            temperature_return=self.pvt_temperature_owners_string6_return.temperature,
-            flow=self.pvt_flow_owners_string6.flow,
-            temperature_supply_source=sensor.extract_source_yardtag(
-                self, "pvt_temperature_owners_string6_supply"
+        return sensor.HeatTransferDevice.from_links(
+            self,
+            temperature_supply=lambda values: (
+                values.pvt_temperature_owners_string6_supply.temperature
             ),
-            temperature_return_source=sensor.extract_source_yardtag(
-                self, "pvt_temperature_owners_string6_return"
+            temperature_return=lambda values: (
+                values.pvt_temperature_owners_string6_return.temperature
             ),
-            flow_source=sensor.extract_source_yardtag(self, "pvt_flow_owners_string6"),
+            flow=lambda values: values.pvt_flow_owners_string6.flow,
             heat_transfer_conversion=GLYCOL_20_HEAT_TRANSFER_CONVERSION,
         )
 

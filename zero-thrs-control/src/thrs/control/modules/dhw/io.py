@@ -239,18 +239,16 @@ class DhwSensorValues(AmcsModeSensorValues):
     )
     @property
     def dhw_hvac_exchanger(self) -> sensor.HeatTransferDevice:
-        return sensor.HeatTransferDevice.from_sensors(
-            temperature_supply=self.dhw_temperature_adsorption_return.temperature,
-            temperature_return=self.dhw_temperature_hvac_exchanger_return.temperature,
-            flow=self.dhw_flow_dc.flow,
+        return sensor.HeatTransferDevice.from_links(
+            self,
+            temperature_supply=lambda values: (
+                values.dhw_temperature_adsorption_return.temperature
+            ),
+            temperature_return=lambda values: (
+                values.dhw_temperature_hvac_exchanger_return.temperature
+            ),
+            flow=lambda values: values.dhw_flow_dc.flow,
             heat_transfer_conversion=WATER_HEAT_TRANSFER_CONVERSION,
-            temperature_supply_source=sensor.extract_source_yardtag(
-                self, "dhw_temperature_adsorption_return"
-            ),
-            temperature_return_source=sensor.extract_source_yardtag(
-                self, "dhw_temperature_hvac_exchanger_return"
-            ),
-            flow_source=sensor.extract_source_yardtag(self, "dhw_flow_dc"),
         )
 
     # None until zero-termodinamica's bridge has read the heat pump; boosting with
@@ -287,40 +285,34 @@ class DhwSensorValues(AmcsModeSensorValues):
                 self.dhw_switch_low_temperature,
             ],
         ):
-            return sensor.HeatTransferDevice.from_sensors(
-                temperature_supply=self.dhw_temperature_boosting_supply.temperature,
-                temperature_return=self.dhw_temperature_boosting_return.temperature,
-                flow=self.dhw_flow_boosting.flow,
+            return sensor.HeatTransferDevice.from_links(
+                self,
+                temperature_supply=lambda values: (
+                    values.dhw_temperature_boosting_supply.temperature
+                ),
+                temperature_return=lambda values: (
+                    values.dhw_temperature_boosting_return.temperature
+                ),
+                flow=lambda values: values.dhw_flow_boosting.flow,
                 heat_transfer_conversion=WATER_HEAT_TRANSFER_CONVERSION,
-                temperature_supply_source=sensor.extract_source_yardtag(
-                    self, "dhw_temperature_boosting_supply"
-                ),
-                temperature_return_source=sensor.extract_source_yardtag(
-                    self, "dhw_temperature_boosting_return"
-                ),
-                flow_source=sensor.extract_source_yardtag(self, "dhw_flow_boosting"),
             )
         source_switch = [self.dhw_switch_heatpump]
         if sensor.valves_open_closed(closed_valves=source_switch):
-            return sensor.HeatTransferDevice.from_sensors(
+            return sensor.HeatTransferDevice.from_links(
+                self,
                 temperature_supply=sensor.stamped_by_valves(source_switch, None),
                 temperature_return=sensor.stamped_by_valves(source_switch, None),
                 flow=sensor.stamped_by_valves(source_switch, 0.0),
                 heat_transfer_conversion=WATER_HEAT_TRANSFER_CONVERSION,
-                temperature_supply_source="unknown",
-                temperature_return_source="unknown",
-                flow_source="Calculated",
             )
-        return sensor.HeatTransferDevice.from_sensors(
-            temperature_supply=self.dhw_temperature_boosting_supply.temperature,
+        return sensor.HeatTransferDevice.from_links(
+            self,
+            temperature_supply=lambda values: (
+                values.dhw_temperature_boosting_supply.temperature
+            ),
             temperature_return=sensor.stamped_by_valves(self._boosting_switches, None),
             flow=sensor.stamped_by_valves(self._boosting_switches, None),
             heat_transfer_conversion=WATER_HEAT_TRANSFER_CONVERSION,
-            temperature_supply_source=sensor.extract_source_yardtag(
-                self, "dhw_temperature_boosting_supply"
-            ),
-            temperature_return_source="unknown",
-            flow_source="unknown",
         )
 
     @computed_field(
@@ -330,18 +322,16 @@ class DhwSensorValues(AmcsModeSensorValues):
     )
     @property
     def dhw_adsorption_exchanger(self) -> sensor.HeatTransferDevice:
-        return sensor.HeatTransferDevice.from_sensors(
-            temperature_supply=self.dhw_temperature_freshwater_supply.temperature,
-            temperature_return=self.dhw_temperature_adsorption_return.temperature,
-            flow=self.dhw_flow_dc.flow,
+        return sensor.HeatTransferDevice.from_links(
+            self,
+            temperature_supply=lambda values: (
+                values.dhw_temperature_freshwater_supply.temperature
+            ),
+            temperature_return=lambda values: (
+                values.dhw_temperature_adsorption_return.temperature
+            ),
+            flow=lambda values: values.dhw_flow_dc.flow,
             heat_transfer_conversion=WATER_HEAT_TRANSFER_CONVERSION,
-            temperature_supply_source=sensor.extract_source_yardtag(
-                self, "dhw_temperature_freshwater_supply"
-            ),
-            temperature_return_source=sensor.extract_source_yardtag(
-                self, "dhw_temperature_adsorption_return"
-            ),
-            flow_source=sensor.extract_source_yardtag(self, "dhw_flow_dc"),
         )
 
     @computed_field(
@@ -358,40 +348,34 @@ class DhwSensorValues(AmcsModeSensorValues):
                 self.dhw_switch_low_temperature,
             ],
         ):
-            return sensor.HeatTransferDevice.from_sensors(
-                temperature_supply=self.dhw_temperature_boosting_supply.temperature,
-                temperature_return=self.dhw_temperature_boosting_return.temperature,
-                flow=self.dhw_flow_boosting.flow,
+            return sensor.HeatTransferDevice.from_links(
+                self,
+                temperature_supply=lambda values: (
+                    values.dhw_temperature_boosting_supply.temperature
+                ),
+                temperature_return=lambda values: (
+                    values.dhw_temperature_boosting_return.temperature
+                ),
+                flow=lambda values: values.dhw_flow_boosting.flow,
                 heat_transfer_conversion=WATER_HEAT_TRANSFER_CONVERSION,
-                temperature_supply_source=sensor.extract_source_yardtag(
-                    self, "dhw_temperature_boosting_supply"
-                ),
-                temperature_return_source=sensor.extract_source_yardtag(
-                    self, "dhw_temperature_boosting_return"
-                ),
-                flow_source=sensor.extract_source_yardtag(self, "dhw_flow_boosting"),
             )
         source_switch = [self.dhw_switch_high_temperature]
         if sensor.valves_open_closed(closed_valves=source_switch):
-            return sensor.HeatTransferDevice.from_sensors(
+            return sensor.HeatTransferDevice.from_links(
+                self,
                 temperature_supply=sensor.stamped_by_valves(source_switch, None),
                 temperature_return=sensor.stamped_by_valves(source_switch, None),
                 flow=sensor.stamped_by_valves(source_switch, 0.0),
                 heat_transfer_conversion=WATER_HEAT_TRANSFER_CONVERSION,
-                temperature_supply_source="unknown",
-                temperature_return_source="unknown",
-                flow_source="Calculated",
             )
-        return sensor.HeatTransferDevice.from_sensors(
-            temperature_supply=self.dhw_temperature_boosting_supply.temperature,
+        return sensor.HeatTransferDevice.from_links(
+            self,
+            temperature_supply=lambda values: (
+                values.dhw_temperature_boosting_supply.temperature
+            ),
             temperature_return=sensor.stamped_by_valves(self._boosting_switches, None),
             flow=sensor.stamped_by_valves(self._boosting_switches, None),
             heat_transfer_conversion=WATER_HEAT_TRANSFER_CONVERSION,
-            temperature_supply_source=sensor.extract_source_yardtag(
-                self, "dhw_temperature_boosting_supply"
-            ),
-            temperature_return_source="unknown",
-            flow_source="unknown",
         )
 
     @computed_field(
@@ -401,18 +385,16 @@ class DhwSensorValues(AmcsModeSensorValues):
     )
     @property
     def dhw_dc_exchanger(self) -> sensor.HeatTransferDevice:
-        return sensor.HeatTransferDevice.from_sensors(
-            temperature_supply=self.dhw_temperature_hvac_exchanger_return.temperature,
-            temperature_return=self.dhw_temperature_dc_return.temperature,
-            flow=self.dhw_flow_dc.flow,
+        return sensor.HeatTransferDevice.from_links(
+            self,
+            temperature_supply=lambda values: (
+                values.dhw_temperature_hvac_exchanger_return.temperature
+            ),
+            temperature_return=lambda values: (
+                values.dhw_temperature_dc_return.temperature
+            ),
+            flow=lambda values: values.dhw_flow_dc.flow,
             heat_transfer_conversion=WATER_HEAT_TRANSFER_CONVERSION,
-            temperature_supply_source=sensor.extract_source_yardtag(
-                self, "dhw_temperature_hvac_exchanger_return"
-            ),
-            temperature_return_source=sensor.extract_source_yardtag(
-                self, "dhw_temperature_dc_return"
-            ),
-            flow_source=sensor.extract_source_yardtag(self, "dhw_flow_dc"),
         )
 
     @computed_field(
@@ -423,18 +405,16 @@ class DhwSensorValues(AmcsModeSensorValues):
     @property
     def dhw_drives_exchanger(self) -> sensor.HeatTransferDevice:
         if sensor.valves_open_closed(closed_valves=[self.dhw_switch_low_temperature]):
-            return sensor.HeatTransferDevice.from_sensors(
-                temperature_supply=self.dhw_temperature_freshwater_supply.temperature,
-                temperature_return=self.dhw_temperature_drives_return.temperature,
-                flow=self.dhw_flow_drives.flow,
+            return sensor.HeatTransferDevice.from_links(
+                self,
+                temperature_supply=lambda values: (
+                    values.dhw_temperature_freshwater_supply.temperature
+                ),
+                temperature_return=lambda values: (
+                    values.dhw_temperature_drives_return.temperature
+                ),
+                flow=lambda values: values.dhw_flow_drives.flow,
                 heat_transfer_conversion=WATER_HEAT_TRANSFER_CONVERSION,
-                temperature_supply_source=sensor.extract_source_yardtag(
-                    self, "dhw_temperature_freshwater_supply"
-                ),
-                temperature_return_source=sensor.extract_source_yardtag(
-                    self, "dhw_temperature_drives_return"
-                ),
-                flow_source=sensor.extract_source_yardtag(self, "dhw_flow_drives"),
             )
         if sensor.valves_open_closed(
             open_valves=[self.dhw_switch_low_temperature],
@@ -444,30 +424,26 @@ class DhwSensorValues(AmcsModeSensorValues):
                 self.dhw_flowcontrol_drives,
             ],
         ):
-            return sensor.HeatTransferDevice.from_sensors(
-                temperature_supply=self.dhw_temperature_boosting_supply.temperature,
-                temperature_return=self.dhw_temperature_drives_return.temperature,
-                flow=self.dhw_flow_boosting.flow,
+            return sensor.HeatTransferDevice.from_links(
+                self,
+                temperature_supply=lambda values: (
+                    values.dhw_temperature_boosting_supply.temperature
+                ),
+                temperature_return=lambda values: (
+                    values.dhw_temperature_drives_return.temperature
+                ),
+                flow=lambda values: values.dhw_flow_boosting.flow,
                 heat_transfer_conversion=WATER_HEAT_TRANSFER_CONVERSION,
-                temperature_supply_source=sensor.extract_source_yardtag(
-                    self, "dhw_temperature_boosting_supply"
-                ),
-                temperature_return_source=sensor.extract_source_yardtag(
-                    self, "dhw_temperature_drives_return"
-                ),
-                flow_source=sensor.extract_source_yardtag(self, "dhw_flow_boosting"),
             )
         drives_valves = [*self._boosting_switches, self.dhw_flowcontrol_drives]
-        return sensor.HeatTransferDevice.from_sensors(
+        return sensor.HeatTransferDevice.from_links(
+            self,
             temperature_supply=sensor.stamped_by_valves(drives_valves, None),
-            temperature_return=self.dhw_temperature_drives_return.temperature,
+            temperature_return=lambda values: (
+                values.dhw_temperature_drives_return.temperature
+            ),
             flow=sensor.stamped_by_valves(drives_valves, None),
             heat_transfer_conversion=WATER_HEAT_TRANSFER_CONVERSION,
-            temperature_supply_source="unknown",
-            temperature_return_source=sensor.extract_source_yardtag(
-                self, "dhw_temperature_drives_return"
-            ),
-            flow_source="unknown",
         )
 
 

@@ -127,18 +127,16 @@ class ThrustersSensorValues(AmcsModeSensorValues):
     )
     @property
     def thrusters_thruster_aft_heat(self) -> sensor.HeatTransferDevice:
-        return sensor.HeatTransferDevice.from_sensors(
-            temperature_supply=self.thrusters_temperature_supply.temperature,
-            temperature_return=self.thrusters_temperature_aft.temperature,
-            flow=self.thrusters_flow_aft.flow,
+        return sensor.HeatTransferDevice.from_links(
+            self,
+            temperature_supply=lambda values: (
+                values.thrusters_temperature_supply.temperature
+            ),
+            temperature_return=lambda values: (
+                values.thrusters_temperature_aft.temperature
+            ),
+            flow=lambda values: values.thrusters_flow_aft.flow,
             heat_transfer_conversion=GLYCOL_20_HEAT_TRANSFER_CONVERSION,
-            temperature_supply_source=sensor.extract_source_yardtag(
-                self, "thrusters_temperature_supply"
-            ),
-            temperature_return_source=sensor.extract_source_yardtag(
-                self, "thrusters_temperature_aft"
-            ),
-            flow_source=sensor.extract_source_yardtag(self, "thrusters_flow_aft"),
         )
 
     thrusters_thruster_fwd: Annotated[
@@ -162,18 +160,16 @@ class ThrustersSensorValues(AmcsModeSensorValues):
     )
     @property
     def thrusters_thruster_fwd_heat(self) -> sensor.HeatTransferDevice:
-        return sensor.HeatTransferDevice.from_sensors(
-            temperature_supply=self.thrusters_temperature_supply.temperature,
-            temperature_return=self.thrusters_temperature_fwd.temperature,
-            flow=self.thrusters_flow_fwd.flow,
+        return sensor.HeatTransferDevice.from_links(
+            self,
+            temperature_supply=lambda values: (
+                values.thrusters_temperature_supply.temperature
+            ),
+            temperature_return=lambda values: (
+                values.thrusters_temperature_fwd.temperature
+            ),
+            flow=lambda values: values.thrusters_flow_fwd.flow,
             heat_transfer_conversion=GLYCOL_20_HEAT_TRANSFER_CONVERSION,
-            temperature_supply_source=sensor.extract_source_yardtag(
-                self, "thrusters_temperature_supply"
-            ),
-            temperature_return_source=sensor.extract_source_yardtag(
-                self, "thrusters_temperature_fwd"
-            ),
-            flow_source=sensor.extract_source_yardtag(self, "thrusters_flow_fwd"),
         )
 
     thrusters_pcs: Annotated[
@@ -257,18 +253,17 @@ class ThrustersSensorValues(AmcsModeSensorValues):
     )
     @property
     def thrusters_seawater_exchanger(self) -> sensor.HeatTransferDevice:
-        return sensor.HeatTransferDevice.from_sensors_with_mix_valve(
-            temperature_supply=self.thrusters_temperature_pre_cooler.temperature,
-            temperature_return=self.thrusters_temperature_supply.temperature,
-            flow=self.thrusters_flow.flow,
+        return sensor.HeatTransferDevice.from_links_with_mix_valve(
+            self,
+            temperature_supply=lambda values: (
+                values.thrusters_temperature_pre_cooler.temperature
+            ),
+            temperature_return=lambda values: (
+                values.thrusters_temperature_supply.temperature
+            ),
+            flow=lambda values: values.thrusters_flow.flow,
             mix_valve=self.thrusters_mix_exchanger,
             heat_transfer_conversion=GLYCOL_20_HEAT_TRANSFER_CONVERSION,
-            temperature_supply_source=sensor.extract_source_yardtag(
-                self, "thrusters_temperature_pre_cooler"
-            ),
-            temperature_return_source=sensor.extract_source_yardtag(
-                self, "thrusters_temperature_supply"
-            ),
         )
 
     pcm_temperature_producers_supply: Annotated[
@@ -290,17 +285,15 @@ class ThrustersSensorValues(AmcsModeSensorValues):
     )
     @property
     def thrusters_pcm_heat(self) -> sensor.HeatTransferDevice:
-        return sensor.HeatTransferDevice.from_sensors(
-            temperature_supply=self.thrusters_temperature_recovery.temperature,
-            temperature_return=self.pcm_temperature_producers_supply.temperature,
-            flow=self.thrusters_flow_recovery.flow,
-            temperature_supply_source=sensor.extract_source_yardtag(
-                self, "thrusters_temperature_recovery"
+        return sensor.HeatTransferDevice.from_links(
+            self,
+            temperature_supply=lambda values: (
+                values.thrusters_temperature_recovery.temperature
             ),
-            temperature_return_source=sensor.extract_source_yardtag(
-                self, "pcm_temperature_producers_supply"
+            temperature_return=lambda values: (
+                values.pcm_temperature_producers_supply.temperature
             ),
-            flow_source=sensor.extract_source_yardtag(self, "thrusters_flow_recovery"),
+            flow=lambda values: values.thrusters_flow_recovery.flow,
             heat_transfer_conversion=GLYCOL_20_HEAT_TRANSFER_CONVERSION,
         )
 

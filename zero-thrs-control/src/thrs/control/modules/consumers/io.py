@@ -104,20 +104,16 @@ class ConsumersSensorValues(AmcsModeSensorValues):
     )
     @property
     def consumers_adsorption_exchanger(self) -> sensor.HeatTransferDevice:
-        return sensor.HeatTransferDevice.from_sensors(
-            temperature_supply=self.consumers_temperature_adsorption_supply.temperature,
-            temperature_return=self.consumers_temperature_adsorption_return.temperature,
-            flow=self.consumers_flow_adsorption.flow,
+        return sensor.HeatTransferDevice.from_links(
+            self,
+            temperature_supply=lambda values: (
+                values.consumers_temperature_adsorption_supply.temperature
+            ),
+            temperature_return=lambda values: (
+                values.consumers_temperature_adsorption_return.temperature
+            ),
+            flow=lambda values: values.consumers_flow_adsorption.flow,
             heat_transfer_conversion=GLYCOL_20_HEAT_TRANSFER_CONVERSION,
-            temperature_supply_source=sensor.extract_source_yardtag(
-                self, "consumers_temperature_adsorption_supply"
-            ),
-            temperature_return_source=sensor.extract_source_yardtag(
-                self, "consumers_temperature_adsorption_return"
-            ),
-            flow_source=sensor.extract_source_yardtag(
-                self, "consumers_flow_adsorption"
-            ),
         )
 
     @computed_field(
@@ -129,18 +125,16 @@ class ConsumersSensorValues(AmcsModeSensorValues):
     )
     @property
     def consumers_dhw_exchanger(self) -> sensor.HeatTransferDevice:
-        return sensor.HeatTransferDevice.from_sensors(
-            temperature_supply=self.consumers_temperature_dhw_supply.temperature,
-            temperature_return=self.consumers_temperature_dhw_return.temperature,
-            flow=self.consumers_flow_dhw.flow,
+        return sensor.HeatTransferDevice.from_links(
+            self,
+            temperature_supply=lambda values: (
+                values.consumers_temperature_dhw_supply.temperature
+            ),
+            temperature_return=lambda values: (
+                values.consumers_temperature_dhw_return.temperature
+            ),
+            flow=lambda values: values.consumers_flow_dhw.flow,
             heat_transfer_conversion=GLYCOL_20_HEAT_TRANSFER_CONVERSION,
-            temperature_supply_source=sensor.extract_source_yardtag(
-                self, "consumers_temperature_dhw_supply"
-            ),
-            temperature_return_source=sensor.extract_source_yardtag(
-                self, "consumers_temperature_dhw_return"
-            ),
-            flow_source=sensor.extract_source_yardtag(self, "consumers_flow_dhw"),
         )
 
 

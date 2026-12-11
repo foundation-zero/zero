@@ -14,7 +14,7 @@ from thrs.input_output.base import (
 )
 from thrs.input_output.definitions import control, sensor, simulation
 from thrs.input_output.definitions.system import AmcsModeStatus
-from thrs.input_output.definitions.units import GLYCOL_20_HEAT_TRANSFER_CONVERSION
+from thrs.input_output.definitions.units import GLYCOL_20_HEAT_TRANSFER_CONVERSION, LMin
 from thrs.input_output.root_types import (
     AmcsHeartbeatControlValues,
     AmcsModeSensorValues,
@@ -186,20 +186,16 @@ class DrivesSensorValues(AmcsModeSensorValues):
     )
     @property
     def drives_propdrive_aft1_heat(self) -> sensor.HeatTransferDevice:
-        return sensor.HeatTransferDevice.from_sensors(
-            temperature_supply=self.drives_temperature_propdrives_aft_supply.temperature,
-            temperature_return=self.drives_temperature_propdrive_aft1_return.temperature,
-            flow=self.drives_flow_propdrive_aft1.flow,
+        return sensor.HeatTransferDevice.from_links(
+            self,
+            temperature_supply=lambda values: (
+                values.drives_temperature_propdrives_aft_supply.temperature
+            ),
+            temperature_return=lambda values: (
+                values.drives_temperature_propdrive_aft1_return.temperature
+            ),
+            flow=lambda values: values.drives_flow_propdrive_aft1.flow,
             heat_transfer_conversion=GLYCOL_20_HEAT_TRANSFER_CONVERSION,
-            temperature_supply_source=sensor.extract_source_yardtag(
-                self, "drives_temperature_propdrives_aft_supply"
-            ),
-            temperature_return_source=sensor.extract_source_yardtag(
-                self, "drives_temperature_propdrive_aft1_return"
-            ),
-            flow_source=sensor.extract_source_yardtag(
-                self, "drives_flow_propdrive_aft1"
-            ),
         )
 
     drives_propdrive_aft2: Annotated[
@@ -220,20 +216,16 @@ class DrivesSensorValues(AmcsModeSensorValues):
     )
     @property
     def drives_propdrive_aft2_heat(self) -> sensor.HeatTransferDevice:
-        return sensor.HeatTransferDevice.from_sensors(
-            temperature_supply=self.drives_temperature_propdrives_aft_supply.temperature,
-            temperature_return=self.drives_temperature_propdrive_aft2_return.temperature,
-            flow=self.drives_flow_propdrive_aft2.flow,
+        return sensor.HeatTransferDevice.from_links(
+            self,
+            temperature_supply=lambda values: (
+                values.drives_temperature_propdrives_aft_supply.temperature
+            ),
+            temperature_return=lambda values: (
+                values.drives_temperature_propdrive_aft2_return.temperature
+            ),
+            flow=lambda values: values.drives_flow_propdrive_aft2.flow,
             heat_transfer_conversion=GLYCOL_20_HEAT_TRANSFER_CONVERSION,
-            temperature_supply_source=sensor.extract_source_yardtag(
-                self, "drives_temperature_propdrives_aft_supply"
-            ),
-            temperature_return_source=sensor.extract_source_yardtag(
-                self, "drives_temperature_propdrive_aft2_return"
-            ),
-            flow_source=sensor.extract_source_yardtag(
-                self, "drives_flow_propdrive_aft2"
-            ),
         )
 
     # TODO: We need this for correct heatdump on the oil cooler
@@ -263,18 +255,16 @@ class DrivesSensorValues(AmcsModeSensorValues):
     )
     @property
     def drives_aft_oil_cooler_heat(self) -> sensor.HeatTransferDevice:
-        return sensor.HeatTransferDevice.from_sensors(
-            temperature_supply=self.drives_temperature_supply.temperature,
-            temperature_return=self.drives_temperature_propdrives_aft_supply.temperature,
+        return sensor.HeatTransferDevice.from_links(
+            self,
+            temperature_supply=lambda values: (
+                values.drives_temperature_supply.temperature
+            ),
+            temperature_return=lambda values: (
+                values.drives_temperature_propdrives_aft_supply.temperature
+            ),
             flow=Stamped.combine(self.drives_flow_recovery.flow, value=None),
             heat_transfer_conversion=GLYCOL_20_HEAT_TRANSFER_CONVERSION,
-            temperature_supply_source=sensor.extract_source_yardtag(
-                self, "drives_temperature_supply"
-            ),
-            temperature_return_source=sensor.extract_source_yardtag(
-                self, "drives_temperature_propdrives_aft_supply"
-            ),
-            flow_source="unknown",
         )
 
     drives_propdrive_fwd1: Annotated[
@@ -295,20 +285,16 @@ class DrivesSensorValues(AmcsModeSensorValues):
     )
     @property
     def drives_propdrive_fwd1_heat(self) -> sensor.HeatTransferDevice:
-        return sensor.HeatTransferDevice.from_sensors(
-            temperature_supply=self.drives_temperature_propdrives_fwd_supply.temperature,
-            temperature_return=self.drives_temperature_propdrive_fwd1_return.temperature,
-            flow=self.drives_flow_propdrive_fwd1.flow,
+        return sensor.HeatTransferDevice.from_links(
+            self,
+            temperature_supply=lambda values: (
+                values.drives_temperature_propdrives_fwd_supply.temperature
+            ),
+            temperature_return=lambda values: (
+                values.drives_temperature_propdrive_fwd1_return.temperature
+            ),
+            flow=lambda values: values.drives_flow_propdrive_fwd1.flow,
             heat_transfer_conversion=GLYCOL_20_HEAT_TRANSFER_CONVERSION,
-            temperature_supply_source=sensor.extract_source_yardtag(
-                self, "drives_temperature_propdrives_fwd_supply"
-            ),
-            temperature_return_source=sensor.extract_source_yardtag(
-                self, "drives_temperature_propdrive_fwd1_return"
-            ),
-            flow_source=sensor.extract_source_yardtag(
-                self, "drives_flow_propdrive_fwd1"
-            ),
         )
 
     drives_propdrive_fwd2: Annotated[
@@ -329,20 +315,16 @@ class DrivesSensorValues(AmcsModeSensorValues):
     )
     @property
     def drives_propdrive_fwd2_heat(self) -> sensor.HeatTransferDevice:
-        return sensor.HeatTransferDevice.from_sensors(
-            temperature_supply=self.drives_temperature_propdrives_fwd_supply.temperature,
-            temperature_return=self.drives_temperature_propdrive_fwd2_return.temperature,
-            flow=self.drives_flow_propdrive_fwd2.flow,
+        return sensor.HeatTransferDevice.from_links(
+            self,
+            temperature_supply=lambda values: (
+                values.drives_temperature_propdrives_fwd_supply.temperature
+            ),
+            temperature_return=lambda values: (
+                values.drives_temperature_propdrive_fwd2_return.temperature
+            ),
+            flow=lambda values: values.drives_flow_propdrive_fwd2.flow,
             heat_transfer_conversion=GLYCOL_20_HEAT_TRANSFER_CONVERSION,
-            temperature_supply_source=sensor.extract_source_yardtag(
-                self, "drives_temperature_propdrives_fwd_supply"
-            ),
-            temperature_return_source=sensor.extract_source_yardtag(
-                self, "drives_temperature_propdrive_fwd2_return"
-            ),
-            flow_source=sensor.extract_source_yardtag(
-                self, "drives_flow_propdrive_fwd2"
-            ),
         )
 
     # TODO: We need this for correct heatdump on the oil cooler
@@ -372,18 +354,16 @@ class DrivesSensorValues(AmcsModeSensorValues):
     )
     @property
     def drives_fwd_oil_cooler_heat(self) -> sensor.HeatTransferDevice:
-        return sensor.HeatTransferDevice.from_sensors(
-            temperature_supply=self.drives_temperature_supply.temperature,
-            temperature_return=self.drives_temperature_propdrives_fwd_supply.temperature,
+        return sensor.HeatTransferDevice.from_links(
+            self,
+            temperature_supply=lambda values: (
+                values.drives_temperature_supply.temperature
+            ),
+            temperature_return=lambda values: (
+                values.drives_temperature_propdrives_fwd_supply.temperature
+            ),
             flow=Stamped.combine(self.drives_flow_recovery.flow, value=None),
             heat_transfer_conversion=GLYCOL_20_HEAT_TRANSFER_CONVERSION,
-            temperature_supply_source=sensor.extract_source_yardtag(
-                self, "drives_temperature_supply"
-            ),
-            temperature_return_source=sensor.extract_source_yardtag(
-                self, "drives_temperature_propdrives_fwd_supply"
-            ),
-            flow_source="unknown",
         )
 
     drives_shorepower1a: Annotated[
@@ -450,18 +430,16 @@ class DrivesSensorValues(AmcsModeSensorValues):
     )
     @property
     def drives_shorepower_heat(self) -> sensor.HeatTransferDevice:
-        return sensor.HeatTransferDevice.from_sensors(
-            temperature_supply=self.drives_temperature_supply.temperature,
-            temperature_return=self.drives_temperature_shorepower_return.temperature,
-            flow=self.drives_flow_shorepower.flow,
+        return sensor.HeatTransferDevice.from_links(
+            self,
+            temperature_supply=lambda values: (
+                values.drives_temperature_supply.temperature
+            ),
+            temperature_return=lambda values: (
+                values.drives_temperature_shorepower_return.temperature
+            ),
+            flow=lambda values: values.drives_flow_shorepower.flow,
             heat_transfer_conversion=GLYCOL_20_HEAT_TRANSFER_CONVERSION,
-            temperature_supply_source=sensor.extract_source_yardtag(
-                self, "drives_temperature_supply"
-            ),
-            temperature_return_source=sensor.extract_source_yardtag(
-                self, "drives_temperature_shorepower_return"
-            ),
-            flow_source=sensor.extract_source_yardtag(self, "drives_flow_shorepower"),
         )
 
     @computed_field(
@@ -473,18 +451,16 @@ class DrivesSensorValues(AmcsModeSensorValues):
     )
     @property
     def drives_dhw_exchanger(self) -> sensor.HeatTransferDevice:
-        return sensor.HeatTransferDevice.from_sensors(
-            temperature_supply=self.drives_temperature_recovery.temperature,
-            temperature_return=self.drives_temperature_recovery_return.temperature,
-            flow=self.drives_flow_recovery.flow,
+        return sensor.HeatTransferDevice.from_links(
+            self,
+            temperature_supply=lambda values: (
+                values.drives_temperature_recovery.temperature
+            ),
+            temperature_return=lambda values: (
+                values.drives_temperature_recovery_return.temperature
+            ),
+            flow=lambda values: values.drives_flow_recovery.flow,
             heat_transfer_conversion=GLYCOL_20_HEAT_TRANSFER_CONVERSION,
-            temperature_supply_source=sensor.extract_source_yardtag(
-                self, "drives_temperature_recovery"
-            ),
-            temperature_return_source=sensor.extract_source_yardtag(
-                self, "drives_temperature_recovery_return"
-            ),
-            flow_source=sensor.extract_source_yardtag(self, "drives_flow_recovery"),
         )
 
     # TODO: We need this for correct heatdump to the seawater if dhw bypass is active
@@ -515,23 +491,23 @@ class DrivesSensorValues(AmcsModeSensorValues):
     )
     @property
     def drives_seawater_exchanger(self) -> sensor.HeatTransferDevice:
+        recovery_flow: Stamped[LMin] | Stamped[None]
         if sensor.valves_open_closed(open_valves=[self.drives_mix_recovery]):
-            flow = self.drives_flow_recovery.flow
-            flow_source = sensor.extract_source_yardtag(self, "drives_flow_recovery")
+            recovery_flow = self.drives_flow_recovery.flow
         else:
-            flow = Stamped.combine(self.drives_flow_recovery.flow, value=None)
-            flow_source = "unknown"
+            recovery_flow = Stamped.combine(self.drives_flow_recovery.flow, value=None)
 
-        return sensor.HeatTransferDevice.from_sensors_with_mix_valve(
-            temperature_supply=self.drives_temperature_recovery_mix.temperature,
-            temperature_return=self.drives_temperature_supply.temperature,
-            flow=flow,  # pyrefly: ignore[bad-argument-type]
+        return sensor.HeatTransferDevice.from_links_with_mix_valve(
+            self,
+            temperature_supply=lambda values: (
+                values.drives_temperature_recovery_mix.temperature
+            ),
+            temperature_return=lambda values: (
+                values.drives_temperature_supply.temperature
+            ),
+            flow=recovery_flow,
             mix_valve=self.drives_mix_exchanger,
             heat_transfer_conversion=GLYCOL_20_HEAT_TRANSFER_CONVERSION,
-            temperature_supply_source=sensor.extract_source_yardtag(
-                self, "drives_temperature_recovery_mix"
-            ),
-            temperature_return_source=flow_source,
         )
 
 
