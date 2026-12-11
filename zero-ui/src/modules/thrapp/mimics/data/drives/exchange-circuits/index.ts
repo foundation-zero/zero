@@ -8,7 +8,7 @@ export const DRIVES_EXCHANGE_CIRCUIT_DATA = toFieldsMap({
   [MimicComponentType.SeawaterCircuit]: {
     seawater: toSeawaterCircuit({
       custom: { circuitName: "Seawater" },
-      source: getField(SensorComponentType.Temperature, "dc", "placeholder"),
+      source: getField(SensorComponentType.Temperature, "seaWaterCold", "waterTempDegc"),
     }),
   },
   [MimicComponentType.ExchangeCircuit]: {

@@ -7,7 +7,7 @@ export default toSeawaterCircuit(
     custom: {
       circuitName: "Seawater",
     },
-    source: getField(SensorComponentType.Temperature, "thrusters", "placeholder"),
+    source: getField(SensorComponentType.Temperature, "seaWaterCold", "waterTempDegc"),
     sensors: {
       heatTransfer: getField(
         SensorComponentType.HeatTransferDevice,

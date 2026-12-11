@@ -5,8 +5,9 @@ import * as F from "./mqtt-graphql-queries.generated";
 // Queries per view on the MQTT GraphQL API, holding only the module parts the view shows. A
 // device shown in a module's view may live in another module (by its topic), so that module's
 // part is queried too: `pcmTemperatureProducersSupply` in pcm, the fresh water sensors in
-// freshWaterHot, the cooling devices in cooling, the drives in propulsionDrive, the shore power
-// converters in dc700VShoreConverter and the uGrids in dcAcInverter.
+// freshWaterHot, the seawater temperature in seaWaterCold, the cooling devices in cooling, the
+// drives in propulsionDrive, the shore power converters in dc700VShoreConverter and the uGrids in
+// dcAcInverter.
 
 // Mimics
 
@@ -43,6 +44,7 @@ export const THRUSTERS_MIMIC_QUERY = gql`
     ...PvtControlValues
     ...PvtParameters
     ...PcmSensorValues
+    ...SeaWaterColdSensorValues
   }
   ${F.THRUSTERS_SENSOR_VALUES_FRAGMENT}
   ${F.THRUSTERS_CONTROL_VALUES_FRAGMENT}
@@ -52,6 +54,7 @@ export const THRUSTERS_MIMIC_QUERY = gql`
   ${F.PVT_CONTROL_VALUES_FRAGMENT}
   ${F.PVT_PARAMETERS_FRAGMENT}
   ${F.PCM_SENSOR_VALUES_FRAGMENT}
+  ${F.SEA_WATER_COLD_SENSOR_VALUES_FRAGMENT}
 `;
 
 export const PVT_MIMIC_QUERY = gql`
@@ -61,12 +64,14 @@ export const PVT_MIMIC_QUERY = gql`
     ...PvtParameters
     ...PvtControllerState
     ...PcmSensorValues
+    ...SeaWaterColdSensorValues
   }
   ${F.PVT_SENSOR_VALUES_FRAGMENT}
   ${F.PVT_CONTROL_VALUES_FRAGMENT}
   ${F.PVT_PARAMETERS_FRAGMENT}
   ${F.PVT_CONTROLLER_STATE_FRAGMENT}
   ${F.PCM_SENSOR_VALUES_FRAGMENT}
+  ${F.SEA_WATER_COLD_SENSOR_VALUES_FRAGMENT}
 `;
 
 /** Shared by the pvt-main and pvt-owners mimics. */
@@ -110,11 +115,13 @@ export const DC_MIMIC_QUERY = gql`
     ...DcControlValues
     ...DhwSensorValues
     ...DcAcInverterSensorValues
+    ...SeaWaterColdSensorValues
   }
   ${F.DC_SENSOR_VALUES_FRAGMENT}
   ${F.DC_CONTROL_VALUES_FRAGMENT}
   ${F.DHW_SENSOR_VALUES_FRAGMENT}
   ${F.DC_AC_INVERTER_SENSOR_VALUES_FRAGMENT}
+  ${F.SEA_WATER_COLD_SENSOR_VALUES_FRAGMENT}
 `;
 
 /** Shared by the dc-aft, dc-ugrid and dc-fwd mimics, one per converter group. */
@@ -138,12 +145,14 @@ export const ADSORPTION_MIMIC_QUERY = gql`
     ...ConsumersSensorValues
     ...DhwSensorValues
     ...CoolingSensorValues
+    ...SeaWaterColdSensorValues
   }
   ${F.ADSORPTION_SENSOR_VALUES_FRAGMENT}
   ${F.ADSORPTION_CONTROL_VALUES_FRAGMENT}
   ${F.CONSUMERS_SENSOR_VALUES_FRAGMENT}
   ${F.DHW_SENSOR_VALUES_FRAGMENT}
   ${F.COOLING_SENSOR_VALUES_FRAGMENT}
+  ${F.SEA_WATER_COLD_SENSOR_VALUES_FRAGMENT}
 `;
 
 export const DRIVES_MIMIC_QUERY = gql`
@@ -154,6 +163,7 @@ export const DRIVES_MIMIC_QUERY = gql`
     ...DhwSensorValues
     ...PropulsionDriveSensorValues
     ...Dc700VShoreConverterSensorValues
+    ...SeaWaterColdSensorValues
   }
   ${F.DRIVES_SENSOR_VALUES_FRAGMENT}
   ${F.DRIVES_CONTROL_VALUES_FRAGMENT}
@@ -161,6 +171,7 @@ export const DRIVES_MIMIC_QUERY = gql`
   ${F.DHW_SENSOR_VALUES_FRAGMENT}
   ${F.PROPULSION_DRIVE_SENSOR_VALUES_FRAGMENT}
   ${F.DC700_V_SHORE_CONVERTER_SENSOR_VALUES_FRAGMENT}
+  ${F.SEA_WATER_COLD_SENSOR_VALUES_FRAGMENT}
 `;
 
 export const DRIVES_SHOREPOWER_MIMIC_QUERY = gql`

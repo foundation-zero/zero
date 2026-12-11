@@ -8,7 +8,8 @@
  * name in the IO list, the marpower Spec and thrs-control. A module shows the devices zero-data
  * puts in it (THRS, fresh water, seawater, propulsion drives, converters, …), the values
  * thrs-control computes for it (`thrs/controller/<module>/…`), and the actuators and parameters
- * thrs-control takes for it.
+ * thrs-control takes for it. Until the sea water flow meter publishes its temperature, the
+ * seawater module also gets the A+T processor's water temperature from the A+T Spec (ZERO-2922).
  *
  * Each query fragment selects a module part, each component where the API answers it, and each
  * definition carries that path, so thrapp finds its components in the response. Aliases rename
@@ -439,6 +440,56 @@ const deviceModule = (key: string): string => {
 const controllerModule = (_: string, address: string): string =>
   address.slice(CONTROLLER_PREFIX.length).split("/")[0];
 
+/**
+ * The A+T processor's water temperature, which thrapp shows as the seawater temperature until the
+ * sea water flow meter publishes its own (ZERO-2922). The A+T Spec has no component types and
+ * publishes the value per processor, so this component is made by hand: a temperature sensor in
+ * the seawater module, its `temperature` the value of processor 0.
+ */
+const ATPX_WATER_TEMPERATURE = "atpx/processed/water_temp_degc/atprocessor_0";
+const ATPX_WATER_TEMPERATURE_MODULE = "seaWaterCold";
+
+/** Adds the A+T water temperature to its module and gives its key and topic. */
+const addAtpxWaterTemperature = (
+  atpx: Spec,
+  modules: Record<string, ModuleOutput>,
+): [string, string] => {
+  if (!Object.values(atpx.channels).some(({ address }) => address === ATPX_WATER_TEMPERATURE)) {
+    throw new Error(`The A+T Spec has no channel ${ATPX_WATER_TEMPERATURE}`);
+  }
+  const output = modules[ATPX_WATER_TEMPERATURE_MODULE];
+  if (!output) {
+    throw new Error(`The Specs have no module ${ATPX_WATER_TEMPERATURE_MODULE}`);
+  }
+  const segments = ATPX_WATER_TEMPERATURE.split("/").map(graphqlName);
+  const processor = segments.at(-1)!;
+  const path = segments.slice(0, -1);
+  const key = path.at(-1)!;
+  output.definitions.sensorValues.push({
+    key,
+    componentType: "SensorComponentType.Temperature",
+    path,
+  });
+  output.selections.sensorValues.push({
+    path: path.slice(0, -1),
+    selection: {
+      name: key,
+      field: key,
+      children: [
+        {
+          name: "temperature",
+          field: processor,
+          children: [
+            { name: "value", field: "value", children: [] },
+            { name: "timestamp", field: "timestamp", children: [] },
+          ],
+        },
+      ],
+    },
+  });
+  return [key, ATPX_WATER_TEMPERATURE];
+};
+
 /** The components of both Specs, as one generation reads them. */
 interface Sources {
   marpower: Spec;
@@ -659,7 +710,7 @@ interface Generated {
   leftOut: string[];
 }
 
-const generate = (marpower: Spec, thrsControl: Spec): Generated => {
+const generate = (marpower: Spec, thrsControl: Spec, atpx: Spec): Generated => {
   const all = [
     ...components(marpower, DEVICE_PREFIX, deviceModule, isShown),
     ...components(thrsControl, CONTROLLER_PREFIX, controllerModule),
@@ -678,10 +729,14 @@ const generate = (marpower: Spec, thrsControl: Spec): Generated => {
       return [module, output];
     }),
   );
+  const atpxWaterTemperature = addAtpxWaterTemperature(atpx, modules);
   checkMergeable(modules);
   return {
     modules,
-    topics: Object.fromEntries(all.map(({ key, topic }) => [key, topic])),
+    topics: Object.fromEntries([
+      ...all.map(({ key, topic }) => [key, topic]),
+      atpxWaterTemperature,
+    ]),
     leftOut,
   };
 };
@@ -844,7 +899,7 @@ const main = (): void => {
     console.log("Generating the AsyncAPI Specs ...");
     execSync("just generate_specs", { cwd: REPO, stdio: "inherit" });
   }
-  write(generate(readSpec("marpower.json"), readSpec("thrs-control.json")));
+  write(generate(readSpec("marpower.json"), readSpec("thrs-control.json"), readSpec("atpx.json")));
   // Format like the rest of the code, so a regeneration only differs where the Specs do.
   const outputs = `${DEFINITIONS_OUTPUT} ${QUERIES_OUTPUT}`;
   execSync(
