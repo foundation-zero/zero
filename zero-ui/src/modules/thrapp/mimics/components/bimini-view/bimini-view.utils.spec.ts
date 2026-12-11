@@ -60,6 +60,18 @@ describe("createBiminiViewContext", () => {
 
     expect(createBiminiViewContext().isLayerVisible(BiminiLayer.Names)).toBe(true);
   });
+
+  it("falls back to the default for a stored layer that is not on or off", () => {
+    localStorage.setItem(
+      BIMINI_VIEW_STORAGE_KEY,
+      JSON.stringify({ layers: { [BiminiLayer.Values]: "false", [BiminiLayer.Names]: null } }),
+    );
+
+    const { isLayerVisible } = createBiminiViewContext();
+
+    expect(isLayerVisible(BiminiLayer.Values)).toBe(false);
+    expect(isLayerVisible(BiminiLayer.Names)).toBe(true);
+  });
 });
 
 describe("useBiminiViewContext", () => {

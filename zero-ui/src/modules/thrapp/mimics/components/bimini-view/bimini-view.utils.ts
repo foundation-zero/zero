@@ -1,5 +1,5 @@
 import { useLocalStorage } from "@vueuse/core";
-import { maxBy, minBy } from "lodash";
+import { mapValues, maxBy, minBy } from "lodash";
 import { computed, inject, provide } from "vue";
 import { HeatingState, type HeatingLevel } from "..";
 import {
@@ -34,7 +34,10 @@ export function createBiminiViewContext(): BiminiViewContext {
     // Older or damaged stored views keep what still applies and fall back to the defaults.
     mergeDefaults: (stored, defaults) => ({
       overlay: BIMINI_OVERLAYS.find((overlay) => overlay === stored?.overlay) ?? defaults.overlay,
-      layers: { ...defaults.layers, ...stored?.layers },
+      layers: mapValues(defaults.layers, (visible, layer) => {
+        const storedVisible: unknown = stored?.layers?.[layer as BiminiLayer];
+        return typeof storedVisible === "boolean" ? storedVisible : visible;
+      }),
     }),
   });
 
