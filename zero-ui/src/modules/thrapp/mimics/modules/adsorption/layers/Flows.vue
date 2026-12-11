@@ -35,11 +35,11 @@ const {
         :class="hotColour"
       >
         <path d="M1078.16 153.07L1377.33 153.07" />
-        <path d="M1077.89 262.97L1377.48 262.5" />
+        <path d="M1377.48 262.5L1077.89 262.97" />
 
         <FlowPath :open="throughHotExchanger">
           <path d="M1377.33 153.07L1520.26 153.07L1520.26 186.1" />
-          <path d="M1377.48 262.5L1520.09 262.28L1520.09 215.43" />
+          <path d="M1520.09 215.43L1520.09 262.28L1377.48 262.5" />
         </FlowPath>
         <FlowPath :open="hotBypassOpen">
           <path d="M1377.33 153.19L1377.33 262.5" />
@@ -59,12 +59,15 @@ const {
       </g>
 
       <FlowPath :open="throughHotExchanger">
-        <g
-          class="stroke-flows-heat-medium"
-          stroke-dasharray="2 2"
-        >
-          <path d="M1552.67 178V62.73H1667.32" />
-          <path d="M1552.41 231V241.83H1667.76V174" />
+        <g class="stroke-flows-heat-medium">
+          <path
+            d="M1552.67 178V62.73H1667.32"
+            stroke-dasharray="2 2"
+          />
+          <path
+            d="M1552.41 231V241.83H1667.76V174"
+            stroke-dasharray="2 2"
+          />
         </g>
       </FlowPath>
     </FlowCircuit>
@@ -74,7 +77,7 @@ const {
         class="stroke-current"
         :class="wasteColour"
       >
-        <path d="M247.52 287.48L782.72 287.48" />
+        <path d="M782.72 287.48L247.52 287.48" />
         <path d="M247.52 397.48L367.72 397.48" />
         <path d="M566.76 397.48L782.72 397.48" />
 
@@ -159,7 +162,7 @@ const {
     <FlowCircuit :flowing="coolingFlowing">
       <g class="stroke-cooling-medium">
         <path d="M1077.62 422.12L1290.6 423.29L1290.6 499" />
-        <path d="M1076.42 532.2L1175.81 532.2L1175.81 610.84L1276.44 610.84" />
+        <path d="M1276.44 610.84L1175.81 610.84L1175.81 532.2L1076.42 532.2" />
       </g>
     </FlowCircuit>
   </LayerFilter>
