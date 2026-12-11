@@ -21,6 +21,8 @@ export type MimicDefinition = {
   query: TypedDocumentNode;
   /** Layers the viewer can show or hide; `LAYER_FILTER_OPTIONS` sets their order. */
   layerFilters?: LayerFilters;
+  /** Whether the mimic has a bimini with its own view card. */
+  biminiView?: true;
 };
 
 const BASE_FILTERS: LayerFilters = {

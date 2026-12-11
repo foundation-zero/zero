@@ -1,28 +1,61 @@
 <script setup lang="ts">
-import { isDefined } from "@/modules/common/lib/utils";
+import { sortBy } from "lodash";
 import { computed } from "vue";
 import { useI18n } from "vue-i18n";
 import { MimicTooltipTrigger, TooltipComponentContext } from "../../components/tooltip";
 import { MimicComponentType } from "../../types";
+import type { HeatingLevel } from "../components";
+import {
+  BiminiLayer,
+  BiminiOverlay,
+  PvtStringField,
+  StringColour,
+  useBiminiViewContext,
+} from "../components/bimini-view";
 import type { SolarPanelStringProps } from "../components/solar-panel-string";
 import { SolarPanelString } from "../components/solar-panel-string";
-import { getMimicDataProvider } from "../providers";
+import { StringLabel, StringLabelSize } from "../components/string-label";
+import { SensorValue } from "../providers";
+import { FieldRenderer } from "../renderers";
 
-const props = defineProps<
-  SolarPanelStringProps &
-    TooltipComponentContext<MimicComponentType.PvtString> & {
-      /** Peak heat of the whole string in W, which colours its panels at full yield. */
-      peakHeat: number;
-    }
->();
+const props = withDefaults(
+  defineProps<
+    SolarPanelStringProps &
+      TooltipComponentContext<MimicComponentType.PvtString> & {
+        field: PvtStringField;
+        colour?: StringColour;
+        /** Level of the string on the heat scale of the overlay of the bimini view. */
+        level?: HeatingLevel;
+        labelSize?: StringLabelSize;
+      }
+  >(),
+  { colour: undefined, level: undefined, labelSize: StringLabelSize.Compact },
+);
 
 const { t } = useI18n();
+const { overlay, isLayerVisible } = useBiminiViewContext();
 
-const { getSensorValue } = getMimicDataProvider();
-const heatTransfer = getSensorValue(props.source);
-const yieldRatio = computed(() => {
-  const heat = heatTransfer.value?.heat?.value;
-  return isDefined(heat) ? heat / props.peakHeat : undefined;
+const values = computed(() => isLayerVisible(BiminiLayer.Values));
+
+// The overlay's metric leads, without an overlay the heat the string generates; the others follow
+// in this order.
+const METRICS = [
+  { sensor: "temperatureReturn", renderer: FieldRenderer.Temperature },
+  { sensor: "heat", renderer: FieldRenderer.Heat },
+  { sensor: "flow", renderer: FieldRenderer.FlowRate },
+] as const;
+const PRIMARY_METRIC: Record<BiminiOverlay, (typeof METRICS)[number]["sensor"]> = {
+  [BiminiOverlay.None]: "heat",
+  [BiminiOverlay.Heat]: "heat",
+  [BiminiOverlay.Flow]: "flow",
+  [BiminiOverlay.Temperature]: "temperatureReturn",
+};
+const metrics = computed(() => {
+  const [primary, ...secondary] = sortBy(
+    METRICS,
+    ({ sensor }) => sensor !== PRIMARY_METRIC[overlay.value],
+  );
+  return { primary, secondary };
 });
 </script>
 
@@ -32,9 +65,58 @@ const yieldRatio = computed(() => {
       :frame="frame"
       :panels="panels"
       :label="label"
-      :yield-ratio="yieldRatio"
+      :level="level"
+      :grid="isLayerVisible(BiminiLayer.SolarGrid)"
+      :pipes="isLayerVisible(BiminiLayer.HeatPipes)"
+      :tinted="isLayerVisible(BiminiLayer.Groups)"
+      :outline-colour="isLayerVisible(BiminiLayer.Groups) ? colour : undefined"
     >
-      {{ t("thrapp.mimics.pvt.string", { label: tooltip?.yardTag }) }}
+      <template
+        v-if="isLayerVisible(BiminiLayer.Names) || values"
+        #label
+      >
+        <StringLabel
+          :colour="isLayerVisible(BiminiLayer.Names) ? colour : undefined"
+          :size="labelSize"
+        >
+          <template
+            v-if="isLayerVisible(BiminiLayer.Names)"
+            #default
+          >
+            {{ t("thrapp.mimics.pvt.string", { label: tooltip?.yardTag }) }}
+          </template>
+          <template
+            v-if="values"
+            #value
+          >
+            <!-- Keyed, as a sensor value reads its field once. -->
+            <SensorValue
+              :key="metrics.primary.sensor"
+              :source="source"
+              :field="metrics.primary.sensor"
+            >
+              <component :is="metrics.primary.renderer" />
+            </SensorValue>
+          </template>
+          <template
+            v-if="values"
+            #secondary
+          >
+            <template
+              v-for="(metric, index) in metrics.secondary"
+              :key="metric.sensor"
+            >
+              <span v-if="index > 0">·</span>
+              <SensorValue
+                :source="source"
+                :field="metric.sensor"
+              >
+                <component :is="metric.renderer" />
+              </SensorValue>
+            </template>
+          </template>
+        </StringLabel>
+      </template>
     </SolarPanelString>
   </MimicTooltipTrigger>
 </template>

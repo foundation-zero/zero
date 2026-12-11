@@ -38,9 +38,13 @@ const { breakpoints } = storeToRefs(useUIStore());
       </Button>
     </template>
     <!-- Unlike the dialog, the drawer doesn't pad its content. -->
-    <LayerFilterOptions
+    <div
+      class="flex flex-col gap-2"
       :class="{ 'p-4': breakpoints.phone }"
-      :options="options"
-    />
+    >
+      <!-- Views of the mimic's own parts, such as the bimini, go above the layers of the mimic. -->
+      <slot />
+      <LayerFilterOptions :options="options" />
+    </div>
   </ResponsivePopup>
 </template>

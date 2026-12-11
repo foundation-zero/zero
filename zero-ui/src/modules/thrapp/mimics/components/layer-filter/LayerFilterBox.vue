@@ -20,7 +20,7 @@ const { t } = useI18n();
     "
   >
     <h2 class="border-b border-border-subtle pb-1.5 font-ui! text-base leading-4! font-medium">
-      {{ t("thrapp.labels.view") }}
+      <slot name="title">{{ t("thrapp.labels.view") }}</slot>
     </h2>
     <LayerFilterOptions :options="options" />
   </div>

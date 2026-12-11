@@ -410,6 +410,23 @@
       "showLegend": "Show legend",
       "legend": "Legend",
       "view": "View",
+      "mimicView": "Mimic view",
+      "biminiView": "Bimini view",
+      "panelOverlay": "Panel overlay",
+      "layers": "Layers",
+      "biminiOverlays": {
+        "None": "None",
+        "Heat": "Heat",
+        "Flow": "Flow",
+        "Temperature": "Temp"
+      },
+      "biminiLayers": {
+        "Names": "Show names",
+        "Values": "Show values",
+        "Groups": "Groups",
+        "SolarGrid": "Panel solar grid",
+        "HeatPipes": "Panel heat pipes"
+      },
       "layerFilters": {
         "ManualComponent": "Manual components",
         "Bypasses": "Bypasses",
