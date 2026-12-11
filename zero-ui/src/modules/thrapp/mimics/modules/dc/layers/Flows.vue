@@ -29,7 +29,7 @@ const {
         />
         <path
           :class="aft.returnColour"
-          d="M634.1 105.36L212.92 105.36"
+          d="M212.92 105.36L634.1 105.36"
         />
       </FlowPath>
       <FlowPath :open="ugrid.flowing">
@@ -67,14 +67,14 @@ const {
 
       <g class="stroke-flows-use-high">
         <FlowPath :open="aft.toRing">
-          <path d="M805.31 316.7L805.31 105.36L634.1 105.36" />
+          <path d="M634.1 105.36L805.31 105.36L805.31 316.7" />
         </FlowPath>
         <FlowPath :open="ugrid.toRing">
           <path d="M634.17 316.7L805.37 316.7" />
         </FlowPath>
         <FlowPath :open="fwd.toRing">
           <path
-            d="M805.31 316.7L805.31 406.87C808.07 406.87 810.37 408.88 810.37 411.36C810.37 413.85 808.07 415.89 805.31 415.89L805.31 548.56L634.17 548.56"
+            d="M634.17 548.56L805.31 548.56L805.31 415.89C808.07 415.89 810.37 413.85 810.37 411.36C810.37 408.88 808.07 406.87 805.31 406.87L805.31 316.7"
           />
         </FlowPath>
         <FlowPath :open="ringFlows">
@@ -90,7 +90,7 @@ const {
 
       <g class="stroke-flows-use-medium">
         <FlowPath :open="recovers">
-          <path d="M1105.26 411.39L1258.2 411.39L1258.2 385.02" />
+          <path d="M1258.2 385.02L1258.2 411.39L1105.26 411.39" />
         </FlowPath>
         <FlowPath :open="ringFlows">
           <path d="M1105.26 411.39L988.54 411.39" />
@@ -101,7 +101,7 @@ const {
         </FlowPath>
         <FlowPath :open="aft.toRing">
           <path
-            d="M634.11 198.6L671.46 198.6L671.46 312.3C674.22 312.3 676.38 314.29 676.38 316.78C676.38 319.26 674.23 321.28 671.47 321.28L671.47 411.38"
+            d="M671.47 411.38L671.47 321.28C674.23 321.28 676.38 319.26 676.38 316.78C676.38 314.29 674.22 312.3 671.46 312.3L671.46 198.6L634.11 198.6"
           />
         </FlowPath>
         <FlowPath :open="ugrid.toRing">
