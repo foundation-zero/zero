@@ -396,33 +396,27 @@ class Mutation:
             float,
             strawberry.argument(description="desired brightness as ratio 0..1"),
         ],
-        ids: list[strawberry.ID] | None,
+        ids: list[strawberry.ID],
     ) -> MutationResponse:
-        if ids is not None:
-            info.context.hass.validate_lighting_group_ids(
-                [str(group_id) for group_id in ids]
-            )
-            async with TaskGroup() as tg:
-                for lighting_group_id in ids:
-                    tg.create_task(
-                        info.context.hass.set_lighting_group(
-                            LightingGroup(
-                                id=lighting_group_id,
-                                room_id=id_to_room_id(lighting_group_id),
-                                level=level,
-                            )
+        info.context.hass.validate_level(level)
+        info.context.hass.validate_lighting_group_ids(
+            [str(group_id) for group_id in ids]
+        )
+        async with TaskGroup() as tg:
+            for lighting_group_id in ids:
+                tg.create_task(
+                    info.context.hass.set_lighting_group(
+                        LightingGroup(
+                            id=lighting_group_id,
+                            room_id=id_to_room_id(lighting_group_id),
+                            level=level,
                         )
                     )
-            return MutationResponse(
-                code=200,
-                success=True,
-                message=f"Lighting group(s) {ids} set to {level}",
-            )
-        await info.context.hass.set_lighting_group_all(level=level)
+                )
         return MutationResponse(
             code=200,
             success=True,
-            message=f"All lighting groups set to {level}",
+            message=f"Lighting group(s) {ids} set to {level}",
         )
 
     @strawberry.mutation

@@ -42,7 +42,7 @@ const commit = () => context.commit(props.control, brightness);
   <ListItem class="flex-col space-y-3 py-6">
     <span class="flex w-full items-center">
       <RiLightbulbLine
-        v-if="control.name === 'Ambient'"
+        v-if="control.name?.endsWith('Ambient')"
         class="mr-3 inline"
         size="18"
       />

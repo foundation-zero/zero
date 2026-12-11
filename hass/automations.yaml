@@ -4,29 +4,45 @@
   triggers:
   - trigger: state
     entity_id:
-    - input_number.owners_cabin_ambient
+    - input_number.owner_cabin_170_ambient
   conditions: []
   actions:
-  - action: light.turn_on
-    metadata: {}
-    data:
-      brightness_pct: '{{ trigger.to_state.state | int }}'
-    target:
-      entity_id: light.owner_s_cabin_ambient
+  - choose:
+    - conditions:
+      - condition: template
+        value_template: '{{ trigger.to_state.state | int(0) > 0 }}'
+      sequence:
+      - action: light.turn_on
+        data:
+          brightness_pct: '{{ trigger.to_state.state | int }}'
+        target:
+          entity_id: light.owner_s_cabin_ambient
+    default:
+    - action: light.turn_off
+      target:
+        entity_id: light.owner_s_cabin_ambient
   mode: single
 - id: '1739785071863'
-  alias: Owner's cabin - Mood
+  alias: Owner's cabin - Main
   description: ''
   triggers:
   - trigger: state
     entity_id:
-    - input_number.owners_cabin_mood
+    - input_number.owner_cabin_170_main
   conditions: []
   actions:
-  - action: light.turn_on
-    metadata: {}
-    data:
-      brightness_pct: '{{ trigger.to_state.state | int }}'
-    target:
-      entity_id: light.owner_s_cabin_mood
+  - choose:
+    - conditions:
+      - condition: template
+        value_template: '{{ trigger.to_state.state | int(0) > 0 }}'
+      sequence:
+      - action: light.turn_on
+        data:
+          brightness_pct: '{{ trigger.to_state.state | int }}'
+        target:
+          entity_id: light.owner_s_cabin_main
+    default:
+    - action: light.turn_off
+      target:
+        entity_id: light.owner_s_cabin_main
   mode: single
