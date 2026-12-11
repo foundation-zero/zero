@@ -128,25 +128,5 @@ const {
         <path d="M1276.44 610.84L1175.81 610.84L1175.81 532.2L1076.42 532.2" />
       </g>
     </FlowCircuit>
-
-    <!-- The connecting circuits belong to HT, DHW and seawater, so they show while this mimic's
-         water passes their exchangers, without its drops. -->
-    <g
-      class="stroke-flows-connecting"
-      stroke-dasharray="2 2"
-    >
-      <FlowPath :open="hotFlowing && throughHotExchanger">
-        <path d="M1552.67 178V62.73H1667.32" />
-        <path d="M1552.41 231V241.83H1667.76V174" />
-      </FlowPath>
-      <FlowPath :open="wasteFlowing && throughDhwExchanger">
-        <path d="M36.754 169.83V318.24" />
-        <path d="M16.501 173.712V374.446H37.048V320.767" />
-      </FlowPath>
-      <FlowPath :open="wasteFlowing && seawaterOpen">
-        <path d="M483.418 500.743V563.759" />
-        <path d="M450.984 500.329V561.878" />
-      </FlowPath>
-    </g>
   </LayerFilter>
 </template>

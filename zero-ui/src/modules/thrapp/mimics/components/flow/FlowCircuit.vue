@@ -72,8 +72,10 @@ g {
   stroke-dashoffset: var(--flow-drop-offset);
 }
 
-.drops :deep(:is([class*="flows-"][class*="-low"], [class*="flows-"][class*="-medium"]) path),
-.drops :deep(path:is([class*="flows-"][class*="-low"], [class*="flows-"][class*="-medium"])) {
+.drops
+  :deep(:is([class*="flows-"], [class*="cooling-"]):is([class*="-low"], [class*="-medium"]) path),
+.drops
+  :deep(path:is([class*="flows-"], [class*="cooling-"]):is([class*="-low"], [class*="-medium"])) {
   filter: brightness(1.7) saturate(1.2);
 }
 

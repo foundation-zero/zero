@@ -177,21 +177,5 @@ const {
         />
       </FlowPath>
     </FlowCircuit>
-
-    <!-- The connecting circuits belong to DHW and seawater, so they show while this circuit gives
-         them heat, without its pulse. -->
-    <g
-      class="stroke-flows-connecting"
-      stroke-dasharray="2 2"
-    >
-      <FlowPath :open="recovers">
-        <path d="M1434.89 331.41L1469.07 331.41L1469.07 192.04" />
-        <path d="M1389.18 331.41L1355 331.41L1355 192.04" />
-      </FlowPath>
-      <FlowPath :open="flowing && dumpsHeat">
-        <path d="M1150.35 740.59L1150.35 785.25" />
-        <path d="M1118.01 740.32L1118.01 785.25" />
-      </FlowPath>
-    </g>
   </LayerFilter>
 </template>
