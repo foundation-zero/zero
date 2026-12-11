@@ -1996,6 +1996,12 @@ export const DRIVES_PARAMETERS_DEFINITION = {
     default: [0.01, 0.001, 0],
     path: ["thrs", "controller", "drives", "parameters", "aftFlowBalanceTuning"],
   },
+  cooldownTemperatureDifference: {
+    componentType: ParametersType.dT,
+    description: "Difference between a drive's return and its supply below which cooldown stops.",
+    default: 1,
+    path: ["thrs", "controller", "drives", "parameters", "cooldownTemperatureDifference"],
+  },
   fwdFlowBalanceTuning: {
     componentType: ParametersType.Tuning,
     default: [0.01, 0.001, 0],
@@ -2008,13 +2014,23 @@ export const DRIVES_PARAMETERS_DEFINITION = {
   },
   propulsionDrivesFlowSetpoint: {
     componentType: ParametersType.Flow,
+    description: "Flow through the two drives of each pod.",
     default: 30,
     path: ["thrs", "controller", "drives", "parameters", "propulsionDrivesFlowSetpoint"],
   },
   propulsionMaximumSupplyTemperature: {
     componentType: ParametersType.Temperature,
+    description:
+      "Highest supply temperature with only the pods on. Above it, the water is cooled with seawater. The drives need their supply below 65 °C.",
     default: 60,
     path: ["thrs", "controller", "drives", "parameters", "propulsionMaximumSupplyTemperature"],
+  },
+  propulsionRecoveryTemperature: {
+    componentType: ParametersType.Temperature,
+    description:
+      "With only the pods on, the PID setpoint for the water going to the DHW exchanger. Must be below the propulsion maximum supply temperature.",
+    default: 50,
+    path: ["thrs", "controller", "drives", "parameters", "propulsionRecoveryTemperature"],
   },
   pumpTuning: {
     componentType: ParametersType.Tuning,
@@ -2026,20 +2042,33 @@ export const DRIVES_PARAMETERS_DEFINITION = {
     default: [-0.1, -0.0005, 0],
     path: ["thrs", "controller", "drives", "parameters", "recoveryMixTuning"],
   },
-  recoveryTemperature: {
-    componentType: ParametersType.Temperature,
-    default: 50,
-    path: ["thrs", "controller", "drives", "parameters", "recoveryTemperature"],
-  },
   shorepowerFlowSetpoint: {
     componentType: ParametersType.Flow,
+    description:
+      "Total flow the pump aims for through the shore power converters when only shore power is active.",
     default: 20,
     path: ["thrs", "controller", "drives", "parameters", "shorepowerFlowSetpoint"],
   },
   shorepowerMaximumSupplyTemperature: {
     componentType: ParametersType.Temperature,
-    default: 35,
+    description:
+      "Highest supply temperature while shore power is on, also while a pod runs. Above it, the water is cooled with seawater. The shore power converters have run on a supply up to about 50 °C on board; the P&ID gives 35 °C.",
+    default: 55,
     path: ["thrs", "controller", "drives", "parameters", "shorepowerMaximumSupplyTemperature"],
+  },
+  shorepowerMinimumFlow: {
+    componentType: ParametersType.Flow,
+    description:
+      "Flow below which the pump will run at minimum speed, since the converters will have closed their valves. Set it below the flow the converters draw at low load.",
+    default: 1,
+    path: ["thrs", "controller", "drives", "parameters", "shorepowerMinimumFlow"],
+  },
+  shorepowerRecoveryTemperature: {
+    componentType: ParametersType.Temperature,
+    description:
+      "While shore power is on, the PID setpoint for the water going to the DHW exchanger. Must be below the shore power maximum supply temperature.",
+    default: 40,
+    path: ["thrs", "controller", "drives", "parameters", "shorepowerRecoveryTemperature"],
   },
 } as const satisfies ParameterDefinitions;
 

@@ -8,7 +8,7 @@ from pydantic import ConfigDict, Field, create_model, field_validator
 from pydantic.fields import FieldInfo
 
 from thrs.input_output.base import Stamped, ThrsValues
-from thrs.input_output.definitions.units import PcsMode, unit_for_annotation
+from thrs.input_output.definitions.units import unit_for_annotation
 
 
 class StampedDf[T](ThrsValues):
@@ -30,7 +30,6 @@ class StampedDf[T](ThrsValues):
                     pl.Int64,
                     pl.Boolean,
                     pl.String,
-                    pl.Enum(PcsMode),
                 ]
             ]
             if value.schema not in expected_schema:

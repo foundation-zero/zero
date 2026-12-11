@@ -3,8 +3,10 @@
 The manual's figure is written in Mermaid's `stateDiagram-v2` syntax, and drawn as
 the Documentation page's Figma design has it: the states in a row as cards,
 transitions to the right routed above the row and transitions to the left below
-it, in lanes. This reads the subset of the syntax the manuals use and plans the
-routes; `assets/state-cards.js` draws and measures the cards in Chromium.
+it, in lanes. A module that runs several machines writes each as a composite
+state, and each is drawn as its own row under its name. This reads the subset of
+the syntax the manuals use and plans the routes; `assets/state-cards.js` draws
+and measures the cards in Chromium.
 """
 
 import html
@@ -17,6 +19,10 @@ from pydantic.alias_generators import to_camel
 _INITIAL = "[*]"
 _IGNORED = re.compile(r"^(?:$|stateDiagram-v2$|direction\s+\w+$|%%)")
 _STATE = re.compile(r'^state\s+"(?P<title>[^"]+)"\s+as\s+(?P<id>\w+)$')
+_MACHINE = re.compile(
+    r'^[ \t]*state\s+"(?P<title>[^"]+)"\s+as\s+\w+\s*\{[ \t]*\n(?P<body>.*?)^[ \t]*\}[ \t]*$',
+    re.MULTILINE | re.DOTALL,
+)
 _TRANSITION = re.compile(
     r"^(?P<start>\[\*\]|\w+)\s*-->\s*(?P<end>\[\*\]|\w+)(?:\s*:\s*(?P<label>.+))?$"
 )
@@ -63,6 +69,13 @@ class Transition(Drawn):
 
 
 class StateDiagram(Drawn):
+    """One machine: its states in a row, and the transitions between them."""
+
+    title: str | None = Field(
+        default=None,
+        description="The machine's name, from its composite state; none when the "
+        "module runs one machine.",
+    )
     initial: str | None
     states: list[State] = Field(
         description="In drawing order, left to right: the initial state first, "
@@ -95,8 +108,59 @@ def _plain(text: str) -> str:
     return html.unescape(_TAG.sub("", text)).strip()
 
 
-def read_state_diagram(source: str) -> StateDiagram:
-    """Reads a diagram, or raises UnsupportedDiagramError saying why the cards cannot draw it."""
+def read_state_diagrams(source: str) -> list[StateDiagram]:
+    """Reads a diagram's machines, or raises UnsupportedDiagramError saying why the cards cannot draw it.
+
+    A diagram without composite states is one machine. With them, each composite
+    state is a machine, and only comments and `class` lines may stand outside them.
+    """
+    machines = list(_MACHINE.finditer(source))
+    if not machines:
+        return [read_state_diagram(source)]
+
+    outside = [
+        statement
+        for statement in (
+            line.strip() for line in _MACHINE.sub("", source).splitlines()
+        )
+        if not _IGNORED.match(statement)
+    ]
+    diagrams = [
+        read_state_diagram(
+            "\n".join(
+                statement
+                for statement in machine["body"].splitlines()
+                if not _CLASS.match(statement.strip())
+            ),
+            _plain(machine["title"]),
+        )
+        for machine in machines
+    ]
+    states = {state.id: state for diagram in diagrams for state in diagram.states}
+    if len(states) < sum(len(diagram.states) for diagram in diagrams):
+        raise UnsupportedDiagramError(
+            "a state in two machines, or a transition between them"
+        )
+    for statement in outside + [
+        statement.strip()
+        for machine in machines
+        for statement in machine["body"].splitlines()
+        if _CLASS.match(statement.strip())
+    ]:
+        found = _CLASS.match(statement)
+        if not found:
+            raise UnsupportedDiagramError(f'a line outside the machines, "{statement}"')
+        for state_id in found["ids"].split(","):
+            if state_id not in states:
+                raise UnsupportedDiagramError(
+                    f"a class for {state_id}, which no machine has"
+                )
+            states[state_id].mode = found["mode"]
+    return diagrams
+
+
+def read_state_diagram(source: str, title: str | None = None) -> StateDiagram:
+    """Reads one machine, or raises UnsupportedDiagramError saying why the cards cannot draw it."""
     states: dict[str, State] = {}
     transitions: list[Transition] = []
     initials: list[str] = []
@@ -153,7 +217,9 @@ def read_state_diagram(source: str) -> StateDiagram:
 
     initial = initials[0] if initials else None
     ordered = sorted(states.values(), key=lambda state: state.id != initial)
-    return StateDiagram(initial=initial, states=ordered, transitions=transitions)
+    return StateDiagram(
+        title=title, initial=initial, states=ordered, transitions=transitions
+    )
 
 
 class _Route(BaseModel):

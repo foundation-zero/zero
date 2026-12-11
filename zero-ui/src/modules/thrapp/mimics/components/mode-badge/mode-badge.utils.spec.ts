@@ -1,6 +1,6 @@
 import i18n from "@/i18n";
 import { ControlStatus } from "@/modules/thrapp/stores/automation";
-import { AmcsMode, DcMode, PvtMode } from "@/modules/thrapp/types/thrs";
+import { AmcsMode, DcMode, DrivesMode, PvtMode } from "@/modules/thrapp/types/thrs";
 import { describe, expect, it } from "vitest";
 import { NamedValue } from "vue-i18n";
 import { ModeBadgeMode } from "./mode-badge.consts";
@@ -68,6 +68,33 @@ describe("getModuleModes", () => {
     });
 
     expect(labels("dc", control)).toEqual(["AFT - Idle", "FWD - Recovery", "µGrids - Idle"]);
+  });
+
+  it("prefixes the shore power and the propulsion drives", () => {
+    const control = automatic("drives", {
+      shorepower: { mode: DrivesMode.Recovery },
+      drives: { mode: DrivesMode.Cooldown },
+    });
+
+    expect(getModuleModes("drives", control, t)).toEqual([
+      { mode: ModeBadgeMode.Using, label: "Shore power - Recovery" },
+      { mode: ModeBadgeMode.CoolingLow, label: "Propulsion drives - Cooldown" },
+    ]);
+    expect(getModuleModes("drives", control, t, ["shorepower"])).toEqual([
+      { mode: ModeBadgeMode.Using, label: "Recovery" },
+    ]);
+  });
+
+  it("shows standby propulsion drives as active", () => {
+    const control = automatic("drives", {
+      shorepower: { mode: DrivesMode.Idle },
+      drives: { mode: DrivesMode.Standby },
+    });
+
+    expect(getModuleModes("drives", control, t)).toEqual([
+      { mode: ModeBadgeMode.Idle, label: "Shore power - Idle" },
+      { mode: ModeBadgeMode.Active, label: "Propulsion drives - Standby" },
+    ]);
   });
 
   it("shows the modes of a single-target module without a prefix", () => {

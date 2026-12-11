@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { parameterKind } from "./generate-mqtt-graphql-queries.ts";
+import { parameterKind, resolve, Spec } from "./generate-mqtt-graphql-queries.ts";
 
 describe("parameterKind", () => {
   it.each([
@@ -25,5 +25,24 @@ describe("parameterKind", () => {
     ).toThrow(
       'Parameter dhw.newSetpoint has no kind: its x-quantity in the thrs-control Spec is "pressure"',
     );
+  });
+});
+
+describe("resolve", () => {
+  const spec: Spec = {
+    channels: {},
+    components: {
+      schemas: {
+        Ratio: { type: "number", "x-quantity": "ratio" },
+        Dutypoint: { $ref: "#/components/schemas/Ratio", "x-quantity": "dutypoint" },
+      },
+    },
+  };
+
+  it("keeps the quantity of a type built on another", () => {
+    expect(resolve(spec, { $ref: "#/components/schemas/Dutypoint" })).toEqual({
+      type: "number",
+      "x-quantity": "dutypoint",
+    });
   });
 });

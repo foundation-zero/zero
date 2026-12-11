@@ -9,6 +9,7 @@ import PidEditor from "./PidEditor.vue";
 import PowerEditor from "./PowerEditor.vue";
 import SubmitButton from "./SubmitButton.vue";
 import TankLevelEditor from "./TankLevelEditor.vue";
+import TemperatureDifferenceEditor from "./TemperatureDifferenceEditor.vue";
 import TemperatureEditor from "./TemperatureEditor.vue";
 import ToggleEditor from "./ToggleEditor.vue";
 
@@ -21,6 +22,9 @@ export const FieldEditor = {
   },
   get Temperature() {
     return TemperatureEditor;
+  },
+  get TemperatureDifference() {
+    return TemperatureDifferenceEditor;
   },
   get Number() {
     return NumberEditor;

@@ -192,10 +192,13 @@
       "drives": {
         "title": "Drives & Shore power parameters",
         "items": {
-          "recoveryTemperature": "Recovery temperature",
           "shorepowerMaximumSupplyTemperature": "Shore power maximum supply temperature",
+          "shorepowerRecoveryTemperature": "Shore power recovery temperature",
           "propulsionMaximumSupplyTemperature": "Propulsion maximum supply temperature",
+          "propulsionRecoveryTemperature": "Propulsion recovery temperature",
+          "cooldownTemperatureDifference": "Cooldown temperature difference",
           "shorepowerFlowSetpoint": "Shore power flow",
+          "shorepowerMinimumFlow": "Shore power minimum flow",
           "propulsionDrivesFlowSetpoint": "Propulsion drives flow"
         },
         "temperatureSettings": {
@@ -741,8 +744,9 @@
           },
           "drives": {
             "idle": "Idle",
-            "shorepower": "Shore power",
-            "propulsion": "Propulsion"
+            "standby": "Standby",
+            "recovery": "Recovery",
+            "cooldown": "Cooldown"
           },
           "adsorption": "{mode}",
           "consumers": "{mode}",
@@ -779,6 +783,10 @@
             "brightloopsAft": "AFT",
             "brightloopsFwd": "FWD",
             "ugrids": "µGrids"
+          },
+          "drives": {
+            "shorepower": "Shore power",
+            "drives": "Propulsion drives"
           }
         },
         "amcs": {

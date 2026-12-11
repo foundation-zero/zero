@@ -4680,12 +4680,12 @@
       "DcParameters": {
         "properties": {
           "MaximumSupplyTemperature": {
-            "$ref": "#/components/schemas/thrs__input_output__definitions__units__Celsius__4",
+            "$ref": "#/components/schemas/thrs__input_output__definitions__units__Celsius__5",
             "default": 63,
             "description": "Highest water temperature sent to the converter groups. Above it, the heat dump valve sends ring water through the seawater heat exchanger."
           },
           "RecoveryTemperature": {
-            "$ref": "#/components/schemas/thrs__input_output__definitions__units__Celsius__4",
+            "$ref": "#/components/schemas/thrs__input_output__definitions__units__Celsius__5",
             "default": 60,
             "description": "Water temperature the recovery mix valve holds for the DHW heat exchanger. Below the maximum supply temperature, and the warmup temperature at least 1 K below it."
           },
@@ -4700,7 +4700,7 @@
             "description": "Water flow through each open µGrid branch. The pump runs for this flow times the number of open switch valves."
           },
           "WarmupTemperature": {
-            "$ref": "#/components/schemas/thrs__input_output__definitions__units__Celsius__5",
+            "$ref": "#/components/schemas/thrs__input_output__definitions__units__Celsius__6",
             "default": 55,
             "description": "The temperature at which a converter group releases its water to recovery. It is the setpoint of each group's mix valve PID, on the hottest return temperature of the group's converters with flow. Below it, the valve sends more of the group's own return water back to its converters so they warm up. Once the returns run above it, the valve is fully open to the ring. Keep it at least 1 K below the recovery temperature, or the group mix and recovery mix valves fight over the same temperature."
           },
@@ -4781,10 +4781,6 @@
         },
         "title": "DcParameters",
         "type": "object"
-      },
-      "DeltaT": {
-        "type": "number",
-        "x-quantity": "temperature_difference"
       },
       "DhwControlMode": {
         "properties": {
@@ -5027,7 +5023,7 @@
             "default": 60
           },
           "HtBoostingMinimumDelta": {
-            "$ref": "#/components/schemas/DeltaT",
+            "$ref": "#/components/schemas/thrs__input_output__definitions__units__DeltaT__1",
             "default": 3,
             "description": "Minimum delta T between the HT boosting source and the tank to start or continue HT boosting"
           },
@@ -5064,9 +5060,7 @@
           "MinimumPumpDutypoint": {
             "$ref": "#/components/schemas/Dutypoint",
             "default": 0.3,
-            "description": "Minimum output of the boosting pump controllers",
-            "ge": 0.1,
-            "le": 1.0
+            "description": "Minimum output of the boosting pump controllers"
           },
           "FillingTemperatureSetpoint": {
             "$ref": "#/components/schemas/thrs__input_output__definitions__units__Celsius__1",
@@ -5130,13 +5124,16 @@
       },
       "DrivesControlMode": {
         "properties": {
-          "Mode": {
-            "title": "Mode",
-            "type": "string"
+          "Shorepower": {
+            "$ref": "#/components/schemas/ShorepowerControlMode"
+          },
+          "Drives": {
+            "$ref": "#/components/schemas/PropulsionDrivesControlMode"
           }
         },
         "required": [
-          "Mode"
+          "Shorepower",
+          "Drives"
         ],
         "title": "DrivesControlMode",
         "type": "object"
@@ -5268,24 +5265,44 @@
       "DrivesParameters": {
         "properties": {
           "ShorepowerMaximumSupplyTemperature": {
-            "$ref": "#/components/schemas/thrs__input_output__definitions__units__Celsius__1",
-            "default": 35
+            "$ref": "#/components/schemas/thrs__input_output__definitions__units__Celsius__4",
+            "default": 55,
+            "description": "Highest supply temperature while shore power is on, also while a pod runs. Above it, the water is cooled with seawater. The shore power converters have run on a supply up to about 50 °C on board; the P&ID gives 35 °C."
           },
           "PropulsionMaximumSupplyTemperature": {
-            "$ref": "#/components/schemas/thrs__input_output__definitions__units__Celsius__1",
-            "default": 60
+            "$ref": "#/components/schemas/thrs__input_output__definitions__units__Celsius__4",
+            "default": 60,
+            "description": "Highest supply temperature with only the pods on. Above it, the water is cooled with seawater. The drives need their supply below 65 °C."
           },
-          "RecoveryTemperature": {
+          "ShorepowerRecoveryTemperature": {
             "$ref": "#/components/schemas/thrs__input_output__definitions__units__Celsius__1",
-            "default": 50
+            "default": 40,
+            "description": "While shore power is on, the PID setpoint for the water going to the DHW exchanger. Must be below the shore power maximum supply temperature."
+          },
+          "PropulsionRecoveryTemperature": {
+            "$ref": "#/components/schemas/thrs__input_output__definitions__units__Celsius__1",
+            "default": 50,
+            "description": "With only the pods on, the PID setpoint for the water going to the DHW exchanger. Must be below the propulsion maximum supply temperature."
           },
           "ShorepowerFlowSetpoint": {
-            "$ref": "#/components/schemas/thrs__input_output__definitions__units__LMin__1",
-            "default": 20
+            "$ref": "#/components/schemas/thrs__input_output__definitions__units__LMin__2",
+            "default": 20,
+            "description": "Total flow the pump aims for through the shore power converters when only shore power is active."
+          },
+          "ShorepowerMinimumFlow": {
+            "$ref": "#/components/schemas/thrs__input_output__definitions__units__LMin__2",
+            "default": 1,
+            "description": "Flow below which the pump will run at minimum speed, since the converters will have closed their valves. Set it below the flow the converters draw at low load."
           },
           "PropulsionDrivesFlowSetpoint": {
-            "$ref": "#/components/schemas/thrs__input_output__definitions__units__LMin__1",
-            "default": 30
+            "$ref": "#/components/schemas/thrs__input_output__definitions__units__LMin__2",
+            "default": 30,
+            "description": "Flow through the two drives of each pod."
+          },
+          "CooldownTemperatureDifference": {
+            "$ref": "#/components/schemas/thrs__input_output__definitions__units__DeltaT__2",
+            "default": 1,
+            "description": "Difference between a drive's return and its supply below which cooldown stops."
           },
           "PumpTuning": {
             "$ref": "#/components/schemas/Tuning",
@@ -5332,7 +5349,8 @@
         "type": "object"
       },
       "Dutypoint": {
-        "type": "number",
+        "$ref": "#/components/schemas/Ratio",
+        "ge": 0.1,
         "x-quantity": "dutypoint"
       },
       "ExchangerBoundary": {
@@ -5856,24 +5874,28 @@
       "PcsMode": {
         "oneOf": [
           {
-            "const": "off",
+            "const": 0,
             "title": "OFF"
           },
           {
-            "const": "maneuvering",
-            "title": "MANEUVERING"
+            "const": 1,
+            "title": "SAILING"
           },
           {
-            "const": "propulsion",
+            "const": 2,
             "title": "PROPULSION"
           },
           {
-            "const": "regeneration",
+            "const": 3,
+            "title": "MANEUVERING"
+          },
+          {
+            "const": 4,
             "title": "REGENERATION"
           }
         ],
         "title": "PcsMode",
-        "type": "string"
+        "type": "integer"
       },
       "PidControllerValues": {
         "properties": {
@@ -5958,10 +5980,23 @@
         "title": "PropulsionDrive",
         "type": "object"
       },
+      "PropulsionDrivesControlMode": {
+        "properties": {
+          "Mode": {
+            "title": "Mode",
+            "type": "string"
+          }
+        },
+        "required": [
+          "Mode"
+        ],
+        "title": "PropulsionDrivesControlMode",
+        "type": "object"
+      },
       "Pump": {
         "properties": {
           "Dutypoint": {
-            "$ref": "#/components/schemas/Stamped_Ratio_",
+            "$ref": "#/components/schemas/Stamped_Dutypoint_",
             "included_in_fmu": true,
             "initial_value": 0.1
           },
@@ -6324,6 +6359,19 @@
         "title": "ShorePowerGroup",
         "type": "object"
       },
+      "ShorepowerControlMode": {
+        "properties": {
+          "Mode": {
+            "title": "Mode",
+            "type": "string"
+          }
+        },
+        "required": [
+          "Mode"
+        ],
+        "title": "ShorepowerControlMode",
+        "type": "object"
+      },
       "SimulationStatus": {
         "enum": [
           "available",
@@ -6522,7 +6570,7 @@
       "Stamped_DeltaT_": {
         "properties": {
           "Value": {
-            "$ref": "#/components/schemas/DeltaT"
+            "$ref": "#/components/schemas/thrs__input_output__definitions__units__DeltaT__1"
           },
           "TimeStamp": {
             "format": "date-time",
@@ -6534,6 +6582,23 @@
           "Value"
         ],
         "title": "Stamped[DeltaT]",
+        "type": "object"
+      },
+      "Stamped_Dutypoint_": {
+        "properties": {
+          "Value": {
+            "$ref": "#/components/schemas/Dutypoint"
+          },
+          "TimeStamp": {
+            "format": "date-time",
+            "title": "Timestamp",
+            "type": "string"
+          }
+        },
+        "required": [
+          "Value"
+        ],
+        "title": "Stamped[Dutypoint]",
         "type": "object"
       },
       "Stamped_FreeCoolingMode_": {
@@ -6820,7 +6885,7 @@
           "Value": {
             "anyOf": [
               {
-                "$ref": "#/components/schemas/DeltaT"
+                "$ref": "#/components/schemas/thrs__input_output__definitions__units__DeltaT__1"
               },
               {
                 "type": "null"
@@ -7283,6 +7348,12 @@
           "DrivesSeawaterSupply": {
             "$ref": "#/components/schemas/Boundary"
           },
+          "DrivesPcsAft": {
+            "$ref": "#/components/schemas/Pcs"
+          },
+          "DrivesPcsFwd": {
+            "$ref": "#/components/schemas/Pcs"
+          },
           "Mode": {
             "$ref": "#/components/schemas/AmcsModeStatus",
             "component_type": null,
@@ -7599,6 +7670,8 @@
           "DrivesPropdriveFwd2",
           "DrivesShorepower",
           "DrivesSeawaterSupply",
+          "DrivesPcsAft",
+          "DrivesPcsFwd",
           "Mode",
           "FreshwaterTemperaturePcmSupply",
           "PvtPyranometerPs",
@@ -8321,14 +8394,29 @@
       },
       "thrs__input_output__definitions__units__Celsius__4": {
         "maximum": 65,
-        "minimum": 40,
+        "minimum": -273.15,
         "type": "number",
         "x-quantity": "temperature"
       },
       "thrs__input_output__definitions__units__Celsius__5": {
+        "maximum": 65,
+        "minimum": 40,
+        "type": "number",
+        "x-quantity": "temperature"
+      },
+      "thrs__input_output__definitions__units__Celsius__6": {
         "minimum": 20,
         "type": "number",
         "x-quantity": "temperature"
+      },
+      "thrs__input_output__definitions__units__DeltaT__1": {
+        "type": "number",
+        "x-quantity": "temperature_difference"
+      },
+      "thrs__input_output__definitions__units__DeltaT__2": {
+        "exclusiveMinimum": 0,
+        "type": "number",
+        "x-quantity": "temperature_difference"
       },
       "thrs__input_output__definitions__units__LMin__1": {
         "type": "number",

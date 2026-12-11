@@ -26,6 +26,7 @@ from thrs.input_output.definitions.controllers import (
     PcmChargingState,
 )
 from thrs.input_output.definitions.units import (
+    MINIMUM_PUMP_DUTYPOINT,
     LMin,
     Ratio,
 )
@@ -96,7 +97,7 @@ class PcmControl(
             0,
             lambda: self._parameters.pump_tuning,
             self._time,
-            output_limits=(0.1, 1),
+            output_limits=(MINIMUM_PUMP_DUTYPOINT, 1),
         )
 
         self._module1_flow_controller = PidController[Ratio, LMin](

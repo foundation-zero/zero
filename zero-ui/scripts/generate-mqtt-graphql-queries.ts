@@ -289,7 +289,7 @@ interface Message {
   payload?: Schema;
 }
 
-interface Spec {
+export interface Spec {
   channels: Record<string, Channel>;
   components: { schemas: Record<string, Schema>; messages?: Record<string, Message> };
 }
@@ -298,10 +298,12 @@ const readSpec = (file: string): Spec =>
   JSON.parse(fs.readFileSync(path.join(SPECS, file), "utf8"));
 
 /** `schema` with local `$ref`s followed, and a nullable union reduced to its object arm. */
-const resolve = (spec: Spec, schema: Schema | undefined): Schema | undefined => {
+export const resolve = (spec: Spec, schema: Schema | undefined): Schema | undefined => {
   if (!schema) return undefined;
   if (schema.$ref) {
-    return resolve(spec, spec.components.schemas[schema.$ref.split("/").at(-1)!]);
+    const { $ref, ...keywords } = schema;
+    const target = resolve(spec, spec.components.schemas[$ref.split("/").at(-1)!]);
+    return target && { ...target, ...keywords };
   }
   const arms = schema.anyOf ?? schema.oneOf;
   if (arms && !schema.properties) {

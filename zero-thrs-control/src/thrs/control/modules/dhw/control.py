@@ -20,6 +20,7 @@ from thrs.input_output.definitions.controllers import (
     TanksControllerValues,
 )
 from thrs.input_output.definitions.units import (
+    MINIMUM_PUMP_DUTYPOINT,
     SPECIFIC_HEAT_WATER,
     Celsius,
     Liter,
@@ -1009,7 +1010,7 @@ class DhwControl(
     def _deactivate_pump(self, sensor_values: DhwSensorValues) -> None:
         self._current_values.dhw_pump.on = Stamped(value=False, timestamp=self._time())
         self._current_values.dhw_pump.dutypoint = Stamped(
-            value=0.1, timestamp=self._time()
+            value=MINIMUM_PUMP_DUTYPOINT, timestamp=self._time()
         )
 
     def _activate_heatpump(self, sensor_values: DhwSensorValues) -> None:
