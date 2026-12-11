@@ -20,14 +20,16 @@ const { strings, flowing, colour, headerColour } = usePvtOwnersFlows();
       <g :class="colour">
         <path
           :class="headerColour"
+          stroke-dasharray="none"
           d="M1.53 7.57H724.28V27.65H1.53Z"
         />
         <path
           :class="headerColour"
+          stroke-dasharray="none"
           d="M1.53 569.29H724.28V589.37H1.53Z"
         />
         <path d="M724.89 17.83L951.77 17.83L951.77 214.34" />
-        <path d="M725 580.54L951.77 580.54L951.77 401.2" />
+        <path d="M951.77 401.2L951.77 580.54L725 580.54" />
 
         <FlowPath :open="strings[1]">
           <path d="M44.01 568.71L44.01 28.31" />
