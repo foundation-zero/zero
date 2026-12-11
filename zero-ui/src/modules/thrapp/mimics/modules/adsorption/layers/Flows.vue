@@ -7,8 +7,7 @@ import { useAdsorptionFlows } from "../adsorption.utils";
 /**
  * FIGMA_URL: https://www.figma.com/design/DDNAUHsV56fQMTh3Ej76gL/App-screens---On-board-monitoring?node-id=11813-67203
  *
- * The paths lie on this mimic's pipes. The dashed lines on the far side of the exchangers repeat
- * the dashes of their pipes, which differ in length from line to line.
+ * The paths lie on this mimic's pipes.
  */
 
 const {
@@ -63,19 +62,6 @@ const {
           />
         </FlowPath>
       </g>
-
-      <FlowPath :open="throughHotExchanger">
-        <g class="stroke-flows-heat-medium">
-          <path
-            d="M1552.67 178V62.73H1667.32"
-            stroke-dasharray="2 2"
-          />
-          <path
-            d="M1552.41 231V241.83H1667.76V174"
-            stroke-dasharray="2 2"
-          />
-        </g>
-      </FlowPath>
     </FlowCircuit>
 
     <FlowCircuit
@@ -114,31 +100,6 @@ const {
         </FlowPath>
       </g>
 
-      <FlowPath :open="throughDhwExchanger">
-        <g class="stroke-flows-use-arrow">
-          <path
-            d="M36.754 169.83V318.24"
-            stroke-dasharray="2.006"
-            stroke-dashoffset="1.003"
-          />
-          <path
-            d="M16.501 173.712V374.446"
-            stroke-dasharray="2.007"
-            stroke-dashoffset="1.004"
-          />
-          <path
-            d="M16.501 374.446H37.048"
-            stroke-dasharray="2.055"
-            stroke-dashoffset="1.027"
-          />
-          <path
-            d="M37.048 320.767V374.446"
-            stroke-dasharray="2.065"
-            stroke-dashoffset="1.032"
-          />
-        </g>
-      </FlowPath>
-
       <FlowPath :open="seawaterOpen">
         <g class="stroke-current text-flows-fill-medium">
           <path d="M367.65 397.52L367.65 485.1L566.76 485.1L566.76 397.47" />
@@ -154,16 +115,6 @@ const {
             r="2.5"
             class="fill-current stroke-none"
           />
-          <path
-            d="M483.418 500.743V563.759"
-            stroke-dasharray="1.969"
-            stroke-dashoffset="0.985"
-          />
-          <path
-            d="M450.984 500.329V561.878"
-            stroke-dasharray="2.052"
-            stroke-dashoffset="1.026"
-          />
         </g>
       </FlowPath>
     </FlowCircuit>
@@ -177,5 +128,25 @@ const {
         <path d="M1276.44 610.84L1175.81 610.84L1175.81 532.2L1076.42 532.2" />
       </g>
     </FlowCircuit>
+
+    <!-- The connecting circuits belong to HT, DHW and seawater, so they show while this mimic's
+         water passes their exchangers, without its drops. -->
+    <g
+      class="stroke-flows-connecting"
+      stroke-dasharray="2 2"
+    >
+      <FlowPath :open="hotFlowing && throughHotExchanger">
+        <path d="M1552.67 178V62.73H1667.32" />
+        <path d="M1552.41 231V241.83H1667.76V174" />
+      </FlowPath>
+      <FlowPath :open="wasteFlowing && throughDhwExchanger">
+        <path d="M36.754 169.83V318.24" />
+        <path d="M16.501 173.712V374.446H37.048V320.767" />
+      </FlowPath>
+      <FlowPath :open="wasteFlowing && seawaterOpen">
+        <path d="M483.418 500.743V563.759" />
+        <path d="M450.984 500.329V561.878" />
+      </FlowPath>
+    </g>
   </LayerFilter>
 </template>
