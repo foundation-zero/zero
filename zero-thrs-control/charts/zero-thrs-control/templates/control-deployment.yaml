@@ -1,12 +1,11 @@
 {{- if .Values.control.enabled }}
 {{- $root := . }}
 {{- range $index, $type_name := $root.Values.control.types }}
-{{- $name := print (include "zero-thrs-control.control" $root) "-" $type_name }}
 ---
 apiVersion: apps/v1
 kind: Deployment
 metadata:
-  name: {{ $name }}
+  name: {{ print (include "zero-thrs-control.control" $root) "-" $type_name }}
   namespace: {{ $root.Release.Namespace }}
   labels:
     {{- include "zero-thrs-control.labels" $root | nindent 4 }}
@@ -64,7 +63,7 @@ spec:
             {{- toYaml $root.Values.control.resources | nindent 12 }}
           env:
             - name: MQTT_CONTROL_CLIENT_ID
-              value: {{ $name }}
+              value: {{ print $root.Release.Namespace "-" $root.Release.Name }}
             - name: PG_PASSWORD
               valueFrom:
                 secretKeyRef:
