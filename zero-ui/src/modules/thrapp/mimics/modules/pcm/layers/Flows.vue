@@ -13,6 +13,7 @@ import { usePcmFlows } from "../pcm.utils";
 
 const {
   flowing,
+  rate,
   colour,
   pvtSupplies,
   thrustersSupply,
@@ -42,7 +43,10 @@ const {
 
 <template>
   <LayerFilter :filter="LayerFilterOption.Flows">
-    <FlowCircuit :flowing="flowing">
+    <FlowCircuit
+      :flowing="flowing"
+      :rate="rate"
+    >
       <g
         class="stroke-current [&_circle]:fill-current [&_circle]:stroke-none"
         :class="colour"

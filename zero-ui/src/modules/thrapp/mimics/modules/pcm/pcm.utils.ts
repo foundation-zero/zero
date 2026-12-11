@@ -1,6 +1,6 @@
 import { ControlComponentType, SensorComponentType } from "@/modules/thrapp/types/thrs";
 import { computed } from "vue";
-import { useFlowing, usePumpOn, useValveOpen } from "../../components/flow";
+import { useFlowing, useFlowRate, usePumpOn, useValveOpen } from "../../components/flow";
 import { getField } from "../../providers";
 
 /** Which stretches of the PCM circuit carry water, from its flows, its valves and its pump. */
@@ -72,17 +72,31 @@ export const usePcmFlows = () => {
   // below 1062-02.
   const sharedReturn = computed(() => batteriesToProducers.value || recirculates.value);
 
-  const flowing = useFlowing([
+  const batteryFlows = [
     getField(SensorComponentType.Flow, "pcm", "pcmFlowModule1"),
     getField(SensorComponentType.Flow, "pcm", "pcmFlowModule2"),
     getField(SensorComponentType.Flow, "pcm", "pcmFlowModule3"),
     getField(SensorComponentType.Flow, "pcm", "pcmFlowModule4"),
+  ];
+  const consumerFlows = [
     getField(SensorComponentType.Flow, "consumers", "consumersFlowDhw"),
     getField(SensorComponentType.Flow, "consumers", "consumersFlowAdsorption"),
     getField(SensorComponentType.Flow, "consumers", "consumersFlowBypass"),
+  ];
+  const producerFlows = [
     getField(SensorComponentType.CalculatedFlow, "pvt", "pvtTotalFlow"),
     getField(SensorComponentType.Flow, "thrusters", "thrustersFlowRecovery"),
-  ]);
+  ];
+  const flowing = useFlowing([...batteryFlows, ...consumerFlows, ...producerFlows]);
+
+  // The same water can pass the producers, the batteries and the consumers in turn, so the
+  // circuit's rate is the largest of the three rather than their sum.
+  const batteriesRate = useFlowRate(batteryFlows);
+  const consumersRate = useFlowRate(consumerFlows);
+  const producersRate = useFlowRate(producerFlows);
+  const rate = computed(() =>
+    Math.max(batteriesRate.value, consumersRate.value, producersRate.value),
+  );
 
   // The circuit takes the colour of where the batteries' water comes from and goes to: charging
   // from the producers, boosting the producers' water to the consumers, supplying the consumers,
@@ -98,6 +112,7 @@ export const usePcmFlows = () => {
 
   return {
     flowing,
+    rate,
     colour,
     pvtSupplies,
     thrustersSupply,

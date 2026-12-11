@@ -138,6 +138,7 @@ describe("usePcmFlows", () => {
       ...EXCHANGERS,
     ]);
     expect(flows.colour.value).toBe("text-flows-fill-high");
+    expect(flows.rate.value).toBe(40);
   });
 
   it("charges the batteries from the producers while charging", () => {
