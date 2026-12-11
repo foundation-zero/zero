@@ -65,6 +65,9 @@ describe("useAdsorptionFlows", () => {
     ]);
     expect(flows.hotColour.value).toBe("text-flows-heat-high");
     expect(flows.wasteColour.value).toBe("text-flows-use-high");
+    expect(flows.hotRate.value).toBe(20);
+    expect(flows.wasteRate.value).toBe(50);
+    expect(flows.coolingRate.value).toBe(5);
   });
 
   it("warms the hot circuit up past the HT exchanger while 1046-02 is on B", () => {

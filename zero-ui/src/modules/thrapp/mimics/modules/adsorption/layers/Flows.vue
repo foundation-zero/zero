@@ -13,22 +13,28 @@ import { useAdsorptionFlows } from "../adsorption.utils";
 
 const {
   hotFlowing,
+  hotRate,
   hotColour,
   throughHotExchanger,
   hotBypassOpen,
   wasteFlowing,
+  wasteRate,
   wasteColour,
   throughDhwExchanger,
   wasteBypassOpen,
   seawaterBypassOpen,
   seawaterOpen,
   coolingFlowing,
+  coolingRate,
 } = useAdsorptionFlows();
 </script>
 
 <template>
   <LayerFilter :filter="LayerFilterOption.Flows">
-    <FlowCircuit :flowing="hotFlowing">
+    <FlowCircuit
+      :flowing="hotFlowing"
+      :rate="hotRate"
+    >
       <!-- A circuit's colour is its text colour, so that its junction dots take it too. -->
       <g
         class="stroke-current"
@@ -72,7 +78,10 @@ const {
       </FlowPath>
     </FlowCircuit>
 
-    <FlowCircuit :flowing="wasteFlowing">
+    <FlowCircuit
+      :flowing="wasteFlowing"
+      :rate="wasteRate"
+    >
       <g
         class="stroke-current"
         :class="wasteColour"
@@ -159,7 +168,10 @@ const {
       </FlowPath>
     </FlowCircuit>
 
-    <FlowCircuit :flowing="coolingFlowing">
+    <FlowCircuit
+      :flowing="coolingFlowing"
+      :rate="coolingRate"
+    >
       <g class="stroke-cooling-medium">
         <path d="M1077.62 422.12L1290.6 423.29L1290.6 499" />
         <path d="M1276.44 610.84L1175.81 610.84L1175.81 532.2L1076.42 532.2" />

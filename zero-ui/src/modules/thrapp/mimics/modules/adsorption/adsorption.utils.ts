@@ -1,7 +1,7 @@
 import { SensorComponentType } from "@/modules/thrapp/types/thrs";
 import { computed } from "vue";
 import { ValvePortName } from "../../components/actuated-valve";
-import { useFlowing, useValveOpen } from "../../components/flow";
+import { useFlowing, useFlowRate, useValveOpen } from "../../components/flow";
 import { getField } from "../../providers";
 
 /**
@@ -14,6 +14,10 @@ export const useAdsorptionFlows = () => {
   const hotFlowing = useFlowing([
     getField(SensorComponentType.Flow, "adsorption", "adsorptionFlowHot"),
     getField(SensorComponentType.Flow, "adsorption", "adsorptionFlowHt"),
+  ]);
+  // 1058-02 measures all of the hot circuit's water; 1058-09 only its share through the exchanger.
+  const hotRate = useFlowRate([
+    getField(SensorComponentType.Flow, "adsorption", "adsorptionFlowHot"),
   ]);
 
   // 1058-09 measures the water through the HT exchanger; 1046-02 sends the rest of the chiller's
@@ -30,6 +34,10 @@ export const useAdsorptionFlows = () => {
     getField(SensorComponentType.Flow, "adsorption", "adsorptionFlowWaste"),
     getField(SensorComponentType.Flow, "adsorption", "adsorptionFlowDhw"),
   ]);
+  // 1059 measures all of the waste circuit's water; 1058-10 only its share through the DHW.
+  const wasteRate = useFlowRate([
+    getField(SensorComponentType.Flow, "adsorption", "adsorptionFlowWaste"),
+  ]);
 
   // 1058-10 measures the waste heat going through the DHW exchanger; 1062-03 sends it straight
   // back.
@@ -45,9 +53,9 @@ export const useAdsorptionFlows = () => {
   const seawaterBypassOpen = useValveOpen(mixWaste, ValvePortName.A);
   const seawaterOpen = useValveOpen(mixWaste, ValvePortName.B);
 
-  const coolingFlowing = useFlowing([
-    getField(SensorComponentType.Flow, "cooling", "coolingFlowAdsorption"),
-  ]);
+  const coolingFlow = getField(SensorComponentType.Flow, "cooling", "coolingFlowAdsorption");
+  const coolingFlowing = useFlowing([coolingFlow]);
+  const coolingRate = useFlowRate([coolingFlow]);
 
   // A circuit takes the colour of where its heat goes: the hot circuit heats up through its
   // exchanger or warms up past it, the waste circuit gives its heat to the DHW or keeps it.
@@ -60,15 +68,18 @@ export const useAdsorptionFlows = () => {
 
   return {
     hotFlowing,
+    hotRate,
     hotColour,
     throughHotExchanger,
     hotBypassOpen,
     wasteFlowing,
+    wasteRate,
     wasteColour,
     throughDhwExchanger,
     wasteBypassOpen,
     seawaterBypassOpen,
     seawaterOpen,
     coolingFlowing,
+    coolingRate,
   };
 };
