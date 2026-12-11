@@ -1,7 +1,7 @@
 import { SensorComponentType } from "@/modules/thrapp/types/thrs";
 import { computed, reactive } from "vue";
 import { ValvePortName } from "../../components/actuated-valve";
-import { FlowField, useFlowing, useValveOpen } from "../../components/flow";
+import { FlowField, useFlowing, useFlowRate, useValveOpen } from "../../components/flow";
 import { getField, ModuleField } from "../../providers";
 
 /**
@@ -22,6 +22,7 @@ const usePvtGroupFlows = (
 
   return reactive({
     flowing,
+    rate: useFlowRate(strings),
     recovers,
     recirculates: computed(() => flowing.value && recirculationOpen.value),
     // The strings' water takes the colour of where it goes: to the PCM, or back to the strings.
@@ -82,6 +83,8 @@ export const usePvtFlows = () => {
   );
 
   const flowing = computed(() => fwd.flowing || aft.flowing || owners.flowing);
+  // All of the circuit's water runs through the groups' strings.
+  const rate = computed(() => fwd.rate + aft.rate + owners.rate);
   const recovers = computed(() => fwd.recovers || aft.recovers || owners.recovers);
   // AFT's and the owners' return reach the PCM over the same riser, as FWD's and AFT's supply
   // leave the owners' supply over another.
@@ -96,6 +99,7 @@ export const usePvtFlows = () => {
   const throughExchanger = computed(() => recovers.value && exchangerOpen.value);
 
   return {
+    rate,
     fwd,
     aft,
     owners,

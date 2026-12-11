@@ -47,6 +47,8 @@ describe("usePvtFlows", () => {
 
     expect(flows.flowing.value).toBe(true);
     expect(flows.fwd.flowing).toBe(true);
+    expect(flows.fwd.rate).toBe(0.5);
+    expect(flows.rate.value).toBe(0.5);
     expect(flows.aft.flowing).toBe(false);
     expect(flows.owners.flowing).toBe(false);
   });

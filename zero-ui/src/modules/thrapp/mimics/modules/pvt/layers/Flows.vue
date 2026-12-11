@@ -16,6 +16,7 @@ const {
   aft,
   owners,
   flowing,
+  rate,
   recovers,
   aftOrOwnersRecover,
   fwdOrAftRecover,
@@ -26,7 +27,10 @@ const {
 
 <template>
   <LayerFilter :filter="LayerFilterOption.Flows">
-    <FlowCircuit :flowing="flowing">
+    <FlowCircuit
+      :flowing="flowing"
+      :rate="rate"
+    >
       <FlowPath :open="fwd.flowing">
         <path
           :class="fwd.returnColour"
