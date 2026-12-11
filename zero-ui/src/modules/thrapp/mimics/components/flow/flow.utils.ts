@@ -5,14 +5,18 @@ import { getMimicDataProvider, ModuleField } from "../../providers";
 import { ValvePortName } from "../actuated-valve";
 import { FlowField } from "./flow.types";
 
+/**
+ * The least flow in L/min that counts as water flowing: the least that shows as 0.1 L/min, so
+ * a sensor's noise around zero, shown as 0.0 L/min, shows no flow.
+ */
+export const MIN_FLOW = 0.05;
+
 /** Whether water flows through any of the flow sensors. */
 export const useFlowing = (flows: FlowField[]) => {
   const { getSensorValue } = getMimicDataProvider();
   const values = flows.map(getSensorValue);
 
-  return computed(() =>
-    values.some((value) => (value.value?.flow.value ?? 0) >= VALVE_OPEN_THRESHOLD),
-  );
+  return computed(() => values.some((value) => (value.value?.flow.value ?? 0) >= MIN_FLOW));
 };
 
 /** The flow through the flow sensors together, in L/min; a sensor without a value adds nothing. */

@@ -57,13 +57,12 @@ export const useThrustersFlows = () => {
   const pump1On = usePumpOn(getField(ControlComponentType.Pump, "thrusters", "thrustersPump1"));
   const pump2On = usePumpOn(getField(ControlComponentType.Pump, "thrusters", "thrustersPump2"));
 
-  // The circuit takes the colour of where the thrusters' heat goes: back to them, to the PCM, or
-  // to the PCM while some of it is mixed back into the supply.
-  const circuitColour = computed(() => {
-    if (!toPcm.value) return "stroke-flows-heat-high";
-    if (mixes.value) return "stroke-flows-fill-medium";
-    return "stroke-flows-use-medium";
-  });
+  // The circuit takes the colour of where the thrusters' heat goes: back to them, or to the PCM,
+  // also while 1074 mixes some of it back into the supply. Figma draws the mixing in the filling
+  // colour; the legend's in-use colour fits water going to the PCM, as it does for the PVT.
+  const circuitColour = computed(() =>
+    toPcm.value ? "stroke-flows-use-medium" : "stroke-flows-heat-high",
+  );
 
   return {
     flowing,

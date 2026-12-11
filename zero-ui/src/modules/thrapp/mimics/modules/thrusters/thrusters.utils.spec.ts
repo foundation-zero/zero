@@ -96,7 +96,7 @@ describe("useThrustersFlows", () => {
 
     expect(flows.throughPcm.value).toBe(true);
     expect(flows.mixes.value).toBe(true);
-    expect(flows.circuitColour.value).toBe("stroke-flows-fill-medium");
+    expect(flows.circuitColour.value).toBe("stroke-flows-use-medium");
   });
 
   it("only shows a thruster's stretches while its flow sensor measures water", () => {

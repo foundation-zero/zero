@@ -65,6 +65,16 @@ describe("flow utils", () => {
     expect(flowing.value).toBe(true);
   });
 
+  it("takes a flow that shows as 0.0 L/min for no flow", () => {
+    const flowing = useFlowing([flow("noisy")]);
+
+    valueOf(flow("noisy")).value = { flow: stamp(0.04) };
+    expect(flowing.value).toBe(false);
+
+    valueOf(flow("noisy")).value = { flow: stamp(0.05) };
+    expect(flowing.value).toBe(true);
+  });
+
   it("adds up the flow through the flow sensors, ignoring missing and negative values", () => {
     const rate = useFlowRate([flow("first"), flow("second"), flow("third")]);
     expect(rate.value).toBe(0);
