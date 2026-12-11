@@ -99,14 +99,15 @@ export const usePcmFlows = () => {
   );
 
   // The circuit takes the colour of where the batteries' water comes from and goes to: charging
-  // from the producers, boosting the producers' water to the consumers, supplying the consumers,
-  // or bypassed while the producers supply the consumers' exchangers or only their bypass.
+  // from the producers, boosting the producers' water to the consumers, supplying the consumers
+  // from the batteries or the producers, or bypassed while the producers supply only the bypass.
+  // Figma draws the batteries supplying the consumers in the filling colour; the legend's in-use
+  // colour fits them, as it does the producers supplying the consumers.
   const colour = computed(() => {
     if (toBatteries.value) {
       return chargingReturnOpen.value ? "text-flows-heat-high" : "text-flows-heat-medium";
     }
-    if (recirculates.value) return "text-flows-fill-high";
-    if (dhw.value || adsorption.value) return "text-flows-use-high";
+    if (recirculates.value || dhw.value || adsorption.value) return "text-flows-use-high";
     return "text-flows-use-low";
   });
 

@@ -137,7 +137,7 @@ describe("usePcmFlows", () => {
       "batteriesToConsumers",
       ...EXCHANGERS,
     ]);
-    expect(flows.colour.value).toBe("text-flows-fill-high");
+    expect(flows.colour.value).toBe("text-flows-use-high");
     expect(flows.rate.value).toBe(40);
   });
 
