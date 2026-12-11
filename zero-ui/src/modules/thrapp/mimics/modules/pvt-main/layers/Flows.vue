@@ -20,17 +20,19 @@ const { strings, aft, fwd } = usePvtMainFlows();
       <g :class="aft.colour">
         <path
           :class="aft.headerColour"
+          stroke-dasharray="none"
           d="M83.53 26.57H585.47V46.65H83.53Z"
         />
         <path
           :class="aft.headerColour"
+          stroke-dasharray="none"
           d="M83.53 588.29H585.47V608.37H83.53Z"
         />
         <path
           d="M585.99 36.28L607.21 36.28L607.21 1L1317.72 1L1317.72 31.68C1320.48 31.68 1322.71 33.67 1322.71 36.16C1322.71 38.64 1320.48 40.66 1317.72 40.66L1317.72 373.71L1389.96 373.71"
         />
         <path
-          d="M586.32 597.66L607.48 597.66L607.48 650.73L1361.91 650.73L1361.91 443.2L1392.74 443.2"
+          d="M1392.74 443.2L1361.91 443.2L1361.91 650.73L607.48 650.73L607.48 597.66L586.32 597.66"
         />
 
         <FlowPath :open="strings[1]">
@@ -82,13 +84,15 @@ const { strings, aft, fwd } = usePvtMainFlows();
       <g :class="fwd.colour">
         <path
           :class="fwd.headerColour"
+          stroke-dasharray="none"
           d="M713.08 26.57H1236.08V46.65H713.08Z"
         />
         <path
           :class="fwd.headerColour"
+          stroke-dasharray="none"
           d="M713.08 588.29H1236.08V608.37H713.08Z"
         />
-        <path d="M1389.93 159.37L1362.05 159.37L1362.05 36.05L1236.72 36.05" />
+        <path d="M1236.72 36.05L1362.05 36.05L1362.05 159.37L1389.93 159.37" />
         <path
           d="M1392.38 219.15L1340.99 219.15L1340.99 369.16C1343.75 369.16 1346.02 371.15 1346.02 373.63C1346.02 376.12 1343.75 378.14 1340.99 378.14L1340.99 598.24L1236.92 598.24"
         />
