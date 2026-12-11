@@ -71,12 +71,12 @@ const {
           />
         </FlowPath>
         <FlowPath :open="pvtSupplies">
-          <path d="M0.5 298.82L0.5 276.32L108.73 276.32" />
-          <path d="M108.73 544.1L0.5 544.1L0.5 521.4" />
+          <path d="M0.5 340L0.5 276.32L108.73 276.32" />
+          <path d="M108.73 544.1L0.5 544.1L0.5 480" />
         </FlowPath>
         <FlowPath :open="thrustersSupply">
-          <path d="M216.95 298.99L216.95 276.32L108.73 276.32" />
-          <path d="M108.73 544.1L216.95 544.1L216.95 521.22" />
+          <path d="M216.95 340L216.95 276.32L108.73 276.32" />
+          <path d="M108.73 544.1L216.95 544.1L216.95 480" />
         </FlowPath>
 
         <FlowPath :open="toBatteries">
