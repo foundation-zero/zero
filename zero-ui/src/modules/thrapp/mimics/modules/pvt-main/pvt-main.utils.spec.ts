@@ -72,6 +72,7 @@ describe("usePvtMainFlows", () => {
 
     expect(flows.fwd.colour).toBe("stroke-flows-use-medium");
     expect(flows.fwd.headerColour).toBe("fill-flows-use-arrow");
+    expect(flows.fwd.rate).toBe(0.5);
     expect(flows.aft.colour).toBe("stroke-flows-heat-medium");
   });
 

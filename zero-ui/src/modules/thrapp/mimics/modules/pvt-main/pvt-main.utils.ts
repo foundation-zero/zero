@@ -1,6 +1,6 @@
 import { SensorComponentType } from "@/modules/thrapp/types/thrs";
 import { computed, reactive } from "vue";
-import { FlowField, useFlowing } from "../../components/flow";
+import { FlowField, useFlowing, useFlowRate } from "../../components/flow";
 import { getField } from "../../providers";
 
 /**
@@ -14,6 +14,7 @@ const usePvtBankFlows = (strings: FlowField[], recovery: FlowField) => {
 
   return reactive({
     flowing,
+    rate: useFlowRate(strings),
     colour: computed(() =>
       recovers.value ? "stroke-flows-use-medium" : "stroke-flows-heat-medium",
     ),

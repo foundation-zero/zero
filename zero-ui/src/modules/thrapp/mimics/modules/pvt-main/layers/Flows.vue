@@ -16,7 +16,10 @@ const { strings, aft, fwd } = usePvtMainFlows();
 
 <template>
   <LayerFilter :filter="LayerFilterOption.Flows">
-    <FlowCircuit :flowing="aft.flowing">
+    <FlowCircuit
+      :flowing="aft.flowing"
+      :rate="aft.rate"
+    >
       <g :class="aft.colour">
         <path
           :class="aft.headerColour"
@@ -80,7 +83,10 @@ const { strings, aft, fwd } = usePvtMainFlows();
       </g>
     </FlowCircuit>
 
-    <FlowCircuit :flowing="fwd.flowing">
+    <FlowCircuit
+      :flowing="fwd.flowing"
+      :rate="fwd.rate"
+    >
       <g :class="fwd.colour">
         <path
           :class="fwd.headerColour"
