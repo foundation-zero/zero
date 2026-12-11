@@ -4,8 +4,8 @@ import { computed, ref, watchEffect } from "vue";
 import { dropSpeed } from "./flow.utils";
 
 /**
- * A circuit's flows: shown while water flows through it, as pipes filled with water with drops
- * running through them from the start of each path to its end, faster as more water flows. Draw
+ * A circuit's flows: shown while water flows through it, as pipes filled with water with darker
+ * drops running through them from the start of each path to its end, faster as more water flows. Draw
  * every path in the direction the water flows.
  */
 const props = defineProps<{
@@ -15,7 +15,7 @@ const props = defineProps<{
 }>();
 
 // The drops are moved frame by frame, so a change in speed doesn't make them jump.
-const DROP_SPACING = 9.1;
+const DROP_SPACING = 10;
 const offset = ref(0);
 const speed = computed(() => dropSpeed(props.rate));
 const reducedMotion = usePreferredReducedMotion();
@@ -44,7 +44,7 @@ watchEffect(() => (props.flowing && reducedMotion.value !== "reduce" ? resume() 
     </g>
     <g
       class="drops"
-      :style="{ '--flow-width': 1.5, '--flow-drop-offset': offset }"
+      :style="{ '--flow-width': 2, '--flow-drop-offset': offset }"
     >
       <slot />
     </g>
@@ -60,15 +60,20 @@ g {
   stroke-width: var(--flow-width);
 }
 
+/* The drops take their flow's colour, darkened, so they stand out on every flow colour. */
+.drops {
+  filter: brightness(0.45) saturate(1.4);
+}
+
 .drops :deep(path) {
-  stroke: white;
-  stroke-opacity: 0.85;
+  fill: none;
   stroke-linecap: round;
-  stroke-dasharray: 0.1 9;
+  stroke-dasharray: 2 8;
   stroke-dashoffset: var(--flow-drop-offset);
 }
 
-/* Paths with dashes of their own, such as a connecting circuit, carry no drops. */
+/* Junction dots, and paths with dashes of their own such as a connecting circuit, carry no drops. */
+.drops :deep(:is(circle, ellipse, rect)),
 .drops :deep(path[stroke-dasharray]) {
   display: none;
 }
