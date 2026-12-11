@@ -1,7 +1,7 @@
 import { ControlComponentType, SensorComponentType } from "@/modules/thrapp/types/thrs";
 import { computed } from "vue";
 import { ValvePortName } from "../../components/actuated-valve";
-import { useFlowing, usePumpOn, useValveOpen } from "../../components/flow";
+import { useFlowing, useFlowRate, usePumpOn, useValveOpen } from "../../components/flow";
 import { getField } from "../../providers";
 
 /**
@@ -13,6 +13,7 @@ export const useThrustersFlows = () => {
   const aftFlow = getField(SensorComponentType.Flow, "thrusters", "thrustersFlowAft");
   const fwdFlow = getField(SensorComponentType.Flow, "thrusters", "thrustersFlowFwd");
   const flowing = useFlowing([aftFlow, fwdFlow]);
+  const rate = useFlowRate([aftFlow, fwdFlow]);
   const aftFlowing = useFlowing([aftFlow]);
   const fwdFlowing = useFlowing([fwdFlow]);
 
@@ -66,6 +67,7 @@ export const useThrustersFlows = () => {
 
   return {
     flowing,
+    rate,
     circuitColour,
     pump1On,
     pump2On,

@@ -3,7 +3,14 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { ref, Ref } from "vue";
 import { ModuleField } from "../../providers";
 import { ValvePortName } from "../actuated-valve";
-import { useFlowing, usePumpOn, useValveOpen } from "./flow.utils";
+import {
+  DEFAULT_DROP_SPEED,
+  dropSpeed,
+  useFlowing,
+  useFlowRate,
+  usePumpOn,
+  useValveOpen,
+} from "./flow.utils";
 
 const values: Record<string, Ref<unknown>> = {};
 const valueOf = ([, , field]: ModuleField) => (values[field] ??= ref());
@@ -56,6 +63,24 @@ describe("flow utils", () => {
     valueOf(flow("first")).value = { flow: stamp(0) };
     valueOf(flow("second")).value = { flow: stamp(12) };
     expect(flowing.value).toBe(true);
+  });
+
+  it("adds up the flow through the flow sensors, ignoring missing and negative values", () => {
+    const rate = useFlowRate([flow("first"), flow("second"), flow("third")]);
+    expect(rate.value).toBe(0);
+
+    valueOf(flow("first")).value = { flow: stamp(4) };
+    valueOf(flow("second")).value = { flow: stamp(-0.2) };
+    valueOf(flow("third")).value = { flow: stamp(5) };
+    expect(rate.value).toBe(9);
+  });
+
+  it("runs the drops faster as more water flows, within bounds", () => {
+    expect(dropSpeed()).toBe(DEFAULT_DROP_SPEED);
+    expect(dropSpeed(0)).toBe(6);
+    expect(dropSpeed(9)).toBe(18);
+    expect(dropSpeed(36)).toBeGreaterThan(dropSpeed(9));
+    expect(dropSpeed(10_000)).toBe(50);
   });
 
   it("follows whether a pump is switched on", () => {

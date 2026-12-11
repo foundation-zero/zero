@@ -1,10 +1,33 @@
 <script setup lang="ts">
+import { usePreferredReducedMotion, useRafFn } from "@vueuse/core";
+import { computed, ref, watchEffect } from "vue";
+import { dropSpeed } from "./flow.utils";
+
 /**
  * A circuit's flows: shown while water flows through it, as pipes filled with water with drops
- * running through them from the start of each path to its end. Draw every path in the direction
- * the water flows.
+ * running through them from the start of each path to its end, faster as more water flows. Draw
+ * every path in the direction the water flows.
  */
-defineProps<{ flowing: boolean }>();
+const props = defineProps<{
+  flowing: boolean;
+  /** The circuit's flow rate in L/min, which sets the drops' speed. */
+  rate?: number;
+}>();
+
+// The drops are moved frame by frame, so a change in speed doesn't make them jump.
+const DROP_SPACING = 9.1;
+const offset = ref(0);
+const speed = computed(() => dropSpeed(props.rate));
+const reducedMotion = usePreferredReducedMotion();
+
+const { pause, resume } = useRafFn(
+  ({ delta }) => {
+    offset.value = (offset.value - (speed.value * delta) / 1000) % DROP_SPACING;
+  },
+  { immediate: false },
+);
+
+watchEffect(() => (props.flowing && reducedMotion.value !== "reduce" ? resume() : pause()));
 </script>
 
 <template>
@@ -21,7 +44,7 @@ defineProps<{ flowing: boolean }>();
     </g>
     <g
       class="drops"
-      :style="{ '--flow-width': 1.5 }"
+      :style="{ '--flow-width': 1.5, '--flow-drop-offset': offset }"
     >
       <slot />
     </g>
@@ -42,26 +65,11 @@ g {
   stroke-opacity: 0.85;
   stroke-linecap: round;
   stroke-dasharray: 0.1 9;
-}
-
-.flow .drops :deep(path) {
-  animation: flow-drops 0.45s linear infinite;
+  stroke-dashoffset: var(--flow-drop-offset);
 }
 
 /* Paths with dashes of their own, such as a connecting circuit, carry no drops. */
 .drops :deep(path[stroke-dasharray]) {
   display: none;
-}
-
-@keyframes flow-drops {
-  to {
-    stroke-dashoffset: -9.1;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .flow .drops :deep(path) {
-    animation: none;
-  }
 }
 </style>

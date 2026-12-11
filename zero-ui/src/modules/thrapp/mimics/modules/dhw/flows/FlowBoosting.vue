@@ -1,6 +1,12 @@
 <script setup lang="ts">
 import { SensorComponentType } from "@/modules/thrapp/types/thrs";
-import { FlowCircuit, FlowPath, useFlowing, useValveOpen } from "../../../components/flow";
+import {
+  FlowCircuit,
+  FlowPath,
+  useFlowing,
+  useFlowRate,
+  useValveOpen,
+} from "../../../components/flow";
 import { getField } from "../../../providers";
 import BaseBoosting from "./BaseBoosting.vue";
 import BoostHeatpump from "./BoostHeatpump.vue";
@@ -10,7 +16,9 @@ import Tank1Boosting from "./Tank1Boosting.vue";
 import Tank2Boosting from "./Tank2Boosting.vue";
 import Tank3Boosting from "./Tank3Boosting.vue";
 
-const flowing = useFlowing([getField(SensorComponentType.Flow, "dhw", "dhwFlowBoosting")]);
+const flows = [getField(SensorComponentType.Flow, "dhw", "dhwFlowBoosting")];
+const flowing = useFlowing(flows);
+const rate = useFlowRate(flows);
 const tank1Open = useValveOpen(
   getField(SensorComponentType.Valve, "dhw", "dhwSwitchTank1BoostingSupply"),
 );
@@ -30,7 +38,10 @@ const lowTemperatureOpen = useValveOpen(
 </script>
 
 <template>
-  <FlowCircuit :flowing="flowing">
+  <FlowCircuit
+    :flowing="flowing"
+    :rate="rate"
+  >
     <BaseBoosting
       x="130"
       y="226"

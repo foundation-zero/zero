@@ -13,6 +13,7 @@ import { useThrustersFlows } from "../thrusters.utils";
 
 const {
   flowing,
+  rate,
   circuitColour,
   pump1On,
   pump2On,
@@ -34,7 +35,10 @@ const {
 
 <template>
   <LayerFilter :filter="LayerFilterOption.Flows">
-    <FlowCircuit :flowing="flowing">
+    <FlowCircuit
+      :flowing="flowing"
+      :rate="rate"
+    >
       <g :class="circuitColour">
         <path d="M534.8 585.23L385.22 585.23" />
         <path d="M939.22 585.23L802.96 585.23M939.22 260.18L939.22 585.23" />

@@ -1,7 +1,13 @@
 <script setup lang="ts">
 import { SensorComponentType } from "@/modules/thrapp/types/thrs";
 import { computed } from "vue";
-import { FlowCircuit, FlowPath, useFlowing, useValveOpen } from "../../../components/flow";
+import {
+  FlowCircuit,
+  FlowPath,
+  useFlowing,
+  useFlowRate,
+  useValveOpen,
+} from "../../../components/flow";
 import { getField } from "../../../providers";
 import BaseFilling from "./BaseFilling.vue";
 import FillingLT1 from "./FillingLT1.vue";
@@ -10,10 +16,12 @@ import Tank1Filling from "./Tank1Filling.vue";
 import Tank2Filling from "./Tank2Filling.vue";
 import Tank3Filling from "./Tank3Filling.vue";
 
-const flowing = useFlowing([
+const flows = [
   getField(SensorComponentType.Flow, "dhw", "dhwFlowDc"),
   getField(SensorComponentType.Flow, "dhw", "dhwFlowDrives"),
-]);
+];
+const flowing = useFlowing(flows);
+const rate = useFlowRate(flows);
 const tank1Open = useValveOpen(getField(SensorComponentType.Valve, "dhw", "dhwSwitchTank1Inlet"));
 const tank2Open = useValveOpen(getField(SensorComponentType.Valve, "dhw", "dhwSwitchTank2Inlet"));
 const tank3Open = useValveOpen(getField(SensorComponentType.Valve, "dhw", "dhwSwitchTank3Inlet"));
@@ -27,7 +35,10 @@ const lowTemperature2Open = useValveOpen(
 </script>
 
 <template>
-  <FlowCircuit :flowing="flowing">
+  <FlowCircuit
+    :flowing="flowing"
+    :rate="rate"
+  >
     <FlowPath :open="anyTankOpen">
       <BaseFilling
         x="373"

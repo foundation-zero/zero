@@ -15,6 +15,29 @@ export const useFlowing = (flows: FlowField[]) => {
   );
 };
 
+/** The flow through the flow sensors together, in L/min; a sensor without a value adds nothing. */
+export const useFlowRate = (flows: FlowField[]) => {
+  const { getSensorValue } = getMimicDataProvider();
+  const values = flows.map(getSensorValue);
+
+  return computed(() =>
+    values.reduce((rate, value) => rate + Math.max(0, value.value?.flow.value ?? 0), 0),
+  );
+};
+
+/** Drops run at this speed, in mimic units per second, when a circuit's flow rate is unknown. */
+export const DEFAULT_DROP_SPEED = 20;
+
+/**
+ * How fast the drops in a circuit's flows run, in mimic units per second, for its flow rate in
+ * L/min. The speed grows with the square root of the rate, so both a trickle through a PVT string
+ * and the thrusters' circuit stay readable.
+ */
+export const dropSpeed = (rate?: number) => {
+  if (rate === undefined) return DEFAULT_DROP_SPEED;
+  return Math.min(50, 6 + 4 * Math.sqrt(Math.max(0, rate)));
+};
+
 /**
  * Whether a valve lets water through a port. A valve's position is the share through A, so B
  * takes the rest; a two-way valve opens on A. A valve without a position is closed.
