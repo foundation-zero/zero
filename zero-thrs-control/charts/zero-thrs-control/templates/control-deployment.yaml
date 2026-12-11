@@ -35,6 +35,15 @@ spec:
         fsGroup: 1001
         seccompProfile:
           type: RuntimeDefault
+      tolerations:
+        - key: node.kubernetes.io/unreachable
+          operator: Exists
+          effect: NoExecute
+          tolerationSeconds: {{ $root.Values.control.tolerationSeconds }}
+        - key: node.kubernetes.io/not-ready
+          operator: Exists
+          effect: NoExecute
+          tolerationSeconds: {{ $root.Values.control.tolerationSeconds }}
       containers:
         - name: thrs-control
           args:
@@ -53,6 +62,8 @@ spec:
           resources:
             {{- toYaml $root.Values.control.resources | nindent 12 }}
           env:
+            - name: MQTT_CONTROL_CLIENT_ID
+              value: {{ print $root.Release.Namespace "-" $root.Release.Name }}
             - name: PG_PASSWORD
               valueFrom:
                 secretKeyRef:
