@@ -12,7 +12,7 @@
       :style="{ 'stroke-width': 'var(--flow-width)' }"
     />
     <path
-      d="M407.192 0L407.192 83.0718"
+      d="M407.192 83.072L407.192 0"
       stroke="#CC5500"
       :style="{ 'stroke-width': 'var(--flow-width)' }"
     />
@@ -22,7 +22,7 @@
       :style="{ 'stroke-width': 'var(--flow-width)' }"
     />
     <path
-      d="M0 108.173H351.593"
+      d="M351.593 108.173L0 108.173"
       stroke="#CC5500"
       :style="{ 'stroke-width': 'var(--flow-width)' }"
     />

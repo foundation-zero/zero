@@ -55,7 +55,7 @@ export const MIMICS: Partial<Record<MimicKey, MimicDefinition>> = {
       () => import("@/modules/thrapp/mimics/modules/thrusters/ThrustersModule.vue"),
     ),
     query: Queries.THRUSTERS_MIMIC_QUERY,
-    layerFilters: SUPPORT_FILTERS,
+    layerFilters: { ...SUPPORT_FILTERS, [LayerFilterOption.Flows]: true },
   },
   pvt: {
     component: defineAsyncComponent(
