@@ -1,6 +1,6 @@
 import { SensorComponentType } from "@/modules/thrapp/types/thrs";
 import { computed, reactive } from "vue";
-import { useFlowing } from "../../components/flow";
+import { useFlowing, useFlowRate } from "../../components/flow";
 import { getField } from "../../providers";
 
 /**
@@ -26,12 +26,14 @@ export const usePvtOwnersFlows = () => {
     6: useFlowing([string6]),
   });
   const flowing = useFlowing([string1, string2, string3, string4, string5, string6]);
+  const rate = useFlowRate([string1, string2, string3, string4, string5, string6]);
 
   const recovers = useFlowing([getField(SensorComponentType.Flow, "pvt", "pvtFlowOwnersRecovery")]);
 
   return {
     strings,
     flowing,
+    rate,
     colour: computed(() =>
       recovers.value ? "stroke-flows-use-medium" : "stroke-flows-heat-medium",
     ),

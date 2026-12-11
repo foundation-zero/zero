@@ -11,12 +11,15 @@ import { usePvtOwnersFlows } from "../pvt-owners.utils";
  * inside the Figma rectangle, so they pulse with the rest of the flows.
  */
 
-const { strings, flowing, colour, headerColour } = usePvtOwnersFlows();
+const { strings, flowing, rate, colour, headerColour } = usePvtOwnersFlows();
 </script>
 
 <template>
   <LayerFilter :filter="LayerFilterOption.Flows">
-    <FlowCircuit :flowing="flowing">
+    <FlowCircuit
+      :flowing="flowing"
+      :rate="rate"
+    >
       <g :class="colour">
         <path
           :class="headerColour"

@@ -44,6 +44,7 @@ describe("usePvtOwnersFlows", () => {
     const flows = usePvtOwnersFlows();
 
     expect(flows.flowing.value).toBe(true);
+    expect(flows.rate.value).toBe(1);
     expect(flowingStrings(flows)).toEqual(["2", "5"]);
   });
 
