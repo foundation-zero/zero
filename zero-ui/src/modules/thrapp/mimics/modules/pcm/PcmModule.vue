@@ -5,6 +5,7 @@ import CircuitBoxes from "./layers/CircuitBoxes.vue";
 import ConnectingCircuits from "./layers/ConnectingCircuits.vue";
 import DirectionArrows from "./layers/DirectionArrows.vue";
 import FlowControlValves from "./layers/FlowControlValves.vue";
+import Flows from "./layers/Flows.vue";
 import FlowSensors from "./layers/FlowSensors.vue";
 import HeatBatteries from "./layers/HeatBatteries.vue";
 import HeatExchangers from "./layers/HeatExchangers.vue";
@@ -24,6 +25,7 @@ import TemperatureSensors from "./layers/TemperatureSensors.vue";
     xmlns="http://www.w3.org/2000/svg"
   >
     <Pipes />
+    <Flows />
     <DirectionArrows />
     <ConnectingCircuits />
     <CircuitBoxes />
