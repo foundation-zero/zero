@@ -90,28 +90,28 @@ export const MIMICS: Partial<Record<MimicKey, MimicDefinition>> = {
       () => import("@/modules/thrapp/mimics/modules/dc/DcModule.vue"),
     ),
     query: Queries.DC_MIMIC_QUERY,
-    layerFilters: BYPASS_FILTERS,
+    layerFilters: { ...BYPASS_FILTERS, [LayerFilterOption.Flows]: true },
   },
   "dc-aft": {
     component: defineAsyncComponent(
       () => import("@/modules/thrapp/mimics/modules/dc-aft/DcAftModule.vue"),
     ),
     query: Queries.DC_SECTION_MIMIC_QUERY,
-    layerFilters: BASE_FILTERS,
+    layerFilters: { ...BASE_FILTERS, [LayerFilterOption.Flows]: true },
   },
   "dc-ugrid": {
     component: defineAsyncComponent(
       () => import("@/modules/thrapp/mimics/modules/dc-ugrid/DcUgridModule.vue"),
     ),
     query: Queries.DC_SECTION_MIMIC_QUERY,
-    layerFilters: BASE_FILTERS,
+    layerFilters: { ...BASE_FILTERS, [LayerFilterOption.Flows]: true },
   },
   "dc-fwd": {
     component: defineAsyncComponent(
       () => import("@/modules/thrapp/mimics/modules/dc-fwd/DcFwdModule.vue"),
     ),
     query: Queries.DC_SECTION_MIMIC_QUERY,
-    layerFilters: BASE_FILTERS,
+    layerFilters: { ...BASE_FILTERS, [LayerFilterOption.Flows]: true },
   },
   adsorption: {
     component: defineAsyncComponent(
