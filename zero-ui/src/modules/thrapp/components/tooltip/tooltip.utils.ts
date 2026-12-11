@@ -2,7 +2,7 @@ import { createContext } from "reka-ui";
 import { type Component, markRaw, ref, toRefs, watch } from "vue";
 import { useI18n } from "vue-i18n";
 import { useRoute } from "vue-router";
-import { getTooltipContext as _getTooltipContext, findTooltipContext } from "../../mimics/data";
+import { findTooltipContext, fromTooltipQuery } from "../../mimics/data";
 import { TOOLTIPS } from "../../mimics/tooltips";
 import { MimicComponentType } from "../../types";
 import { TooltipComponentContext, TooltipContext } from "./tooltip.types";
@@ -53,17 +53,17 @@ export const createTooltipContext = (): TooltipContext => {
     (next, prev) => {
       if (!next.tooltip) {
         clear();
-      } else if (next.tooltip !== prev?.tooltip) {
-        const field = String(next.tooltip);
-        const type = String(next.type) as MimicComponentType;
-        const index = Number(next.index) || 0;
+      } else if (
+        (["tooltip", "type", "module"] as const).some((key) => next[key] !== prev?.[key])
+      ) {
+        const tooltipContext = fromTooltipQuery(next);
 
-        if (!field) return;
+        if (!tooltipContext) {
+          clear();
+          return;
+        }
 
-        const tooltipContext = _getTooltipContext(type)(field as never, index);
-
-        if (!tooltipContext) return;
-
+        const { type } = tooltipContext;
         setTooltip(tooltipContext, TOOLTIPS[type]);
         // A modal is titled by its type; a modal type shared by several kinds of device (e.g.
         // a Brightloop and a µGrid) is titled per kind, the kind of the device it shows.

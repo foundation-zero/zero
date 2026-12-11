@@ -6,11 +6,11 @@ import { getTooltipContexts } from "../../../data";
 import { PressureSensorInstance } from "../../../instances";
 import PressureLabelInstance from "../../../instances/PressureLabelInstance.vue";
 
-const pressureSensors = getTooltipContexts(MimicComponentType.PressureSensor, [
-  "1097-01",
-  "1097-02",
-  "1097-06",
-]);
+const pressureSensors = getTooltipContexts(
+  MimicComponentType.PressureSensor,
+  ["1097-01", "1097-02", "1097-06"],
+  "thrusters",
+);
 </script>
 
 <template>

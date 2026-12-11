@@ -4,9 +4,11 @@ import { ComponentOrientation } from "../../../components";
 import { getTooltipContexts } from "../../../data";
 import { HeatExchangerInstance, HeatExchangerLabelInstance } from "../../../instances";
 
-const heatExchangers = {
-  ...getTooltipContexts(MimicComponentType.HeatExchanger, ["1003", "1007"], 1),
-};
+const heatExchangers = getTooltipContexts(
+  MimicComponentType.HeatExchanger,
+  ["1003", "1007"],
+  "pcm",
+);
 </script>
 
 <template>

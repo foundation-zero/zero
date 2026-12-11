@@ -5,7 +5,7 @@ import { HEAT_EXCHANGER_WIDTH } from "../../../components/heat-exchanger";
 import { getTooltipContexts } from "../../../data";
 import { HeatExchangerInstance, HeatExchangerLabelInstance } from "../../../instances";
 
-const heatExchangers = getTooltipContexts(MimicComponentType.HeatExchanger, ["1006", "1008"]);
+const heatExchangers = getTooltipContexts(MimicComponentType.HeatExchanger, ["1006", "1008"], "dc");
 </script>
 
 <template>
