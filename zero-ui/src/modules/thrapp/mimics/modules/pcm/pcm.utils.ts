@@ -5,12 +5,23 @@ import { getField } from "../../providers";
 
 /** Which stretches of the PCM circuit carry water, from its flows, its valves and its pump. */
 export const usePcmFlows = () => {
-  const pvtSupplies = useFlowing([
+  const producerFlows = [
     getField(SensorComponentType.CalculatedFlow, "pvt", "pvtTotalFlow"),
-  ]);
-  const thrustersSupply = useFlowing([
     getField(SensorComponentType.Flow, "thrusters", "thrustersFlowRecovery"),
-  ]);
+  ];
+  const batteryFlows = [
+    getField(SensorComponentType.Flow, "pcm", "pcmFlowModule1"),
+    getField(SensorComponentType.Flow, "pcm", "pcmFlowModule2"),
+    getField(SensorComponentType.Flow, "pcm", "pcmFlowModule3"),
+    getField(SensorComponentType.Flow, "pcm", "pcmFlowModule4"),
+  ];
+  const consumerFlows = [
+    getField(SensorComponentType.Flow, "consumers", "consumersFlowDhw"),
+    getField(SensorComponentType.Flow, "consumers", "consumersFlowAdsorption"),
+    getField(SensorComponentType.Flow, "consumers", "consumersFlowBypass"),
+  ];
+
+  const [pvtSupplies, thrustersSupply] = producerFlows.map((flow) => useFlowing([flow]));
   const producersSupply = computed(() => pvtSupplies.value || thrustersSupply.value);
 
   // The switch valves each sit in a single line, which they open on A.
@@ -30,10 +41,7 @@ export const usePcmFlows = () => {
 
   // Each battery module and each consumer has a flow sensor of its own, which shows its stretch:
   // its flow control valve can be open while no water passes it.
-  const battery1 = useFlowing([getField(SensorComponentType.Flow, "pcm", "pcmFlowModule1")]);
-  const battery2 = useFlowing([getField(SensorComponentType.Flow, "pcm", "pcmFlowModule2")]);
-  const battery3 = useFlowing([getField(SensorComponentType.Flow, "pcm", "pcmFlowModule3")]);
-  const battery4 = useFlowing([getField(SensorComponentType.Flow, "pcm", "pcmFlowModule4")]);
+  const [battery1, battery2, battery3, battery4] = batteryFlows.map((flow) => useFlowing([flow]));
   const batteries = computed(
     () => battery1.value || battery2.value || battery3.value || battery4.value,
   );
@@ -42,13 +50,7 @@ export const usePcmFlows = () => {
   const batteries3To4 = computed(() => battery3.value || battery4.value);
   const batteries2To4 = computed(() => battery2.value || batteries3To4.value);
 
-  const dhw = useFlowing([getField(SensorComponentType.Flow, "consumers", "consumersFlowDhw")]);
-  const adsorption = useFlowing([
-    getField(SensorComponentType.Flow, "consumers", "consumersFlowAdsorption"),
-  ]);
-  const bypass = useFlowing([
-    getField(SensorComponentType.Flow, "consumers", "consumersFlowBypass"),
-  ]);
+  const [dhw, adsorption, bypass] = consumerFlows.map((flow) => useFlowing([flow]));
   const consumers = computed(() => dhw.value || adsorption.value || bypass.value);
   const pastDhw = computed(() => adsorption.value || bypass.value);
 
@@ -72,22 +74,7 @@ export const usePcmFlows = () => {
   // below 1062-02.
   const sharedReturn = computed(() => batteriesToProducers.value || recirculates.value);
 
-  const batteryFlows = [
-    getField(SensorComponentType.Flow, "pcm", "pcmFlowModule1"),
-    getField(SensorComponentType.Flow, "pcm", "pcmFlowModule2"),
-    getField(SensorComponentType.Flow, "pcm", "pcmFlowModule3"),
-    getField(SensorComponentType.Flow, "pcm", "pcmFlowModule4"),
-  ];
-  const consumerFlows = [
-    getField(SensorComponentType.Flow, "consumers", "consumersFlowDhw"),
-    getField(SensorComponentType.Flow, "consumers", "consumersFlowAdsorption"),
-    getField(SensorComponentType.Flow, "consumers", "consumersFlowBypass"),
-  ];
-  const producerFlows = [
-    getField(SensorComponentType.CalculatedFlow, "pvt", "pvtTotalFlow"),
-    getField(SensorComponentType.Flow, "thrusters", "thrustersFlowRecovery"),
-  ];
-  const flowing = useFlowing([...batteryFlows, ...consumerFlows, ...producerFlows]);
+  const flowing = computed(() => batteries.value || consumers.value || producersSupply.value);
 
   // The same water can pass the producers, the batteries and the consumers in turn, so the
   // circuit's rate is the largest of the three rather than their sum.
