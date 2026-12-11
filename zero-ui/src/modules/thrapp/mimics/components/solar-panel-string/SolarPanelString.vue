@@ -20,6 +20,7 @@ const props = defineProps<
 
 // The box the label is centred in: large enough for the stacked label of the owners bimini.
 const LABEL_BOX = { width: 160, height: 60 };
+const ONE_ROW_HEIGHT = 14;
 
 const outline = computed(() => [
   props.tinted ? "fill-border-subtle/33" : "fill-transparent",
@@ -59,13 +60,20 @@ const outline = computed(() => [
     <foreignObject
       v-if="label && $slots.label"
       :x="label.x - LABEL_BOX.width / 2"
-      :y="label.y - LABEL_BOX.height / 2"
+      :y="
+        label.growUp
+          ? label.y + ONE_ROW_HEIGHT / 2 - LABEL_BOX.height
+          : label.y - LABEL_BOX.height / 2
+      "
       :width="LABEL_BOX.width"
       :height="LABEL_BOX.height"
       :transform="label.vertical ? `rotate(-90 ${label.x} ${label.y})` : undefined"
       class="pointer-events-none"
     >
-      <div class="flex size-full items-center justify-center">
+      <div
+        :class="label.growUp ? 'items-end' : 'items-center'"
+        class="flex size-full justify-center"
+      >
         <slot name="label" />
       </div>
     </foreignObject>

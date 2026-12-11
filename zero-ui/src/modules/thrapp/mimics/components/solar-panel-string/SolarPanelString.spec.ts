@@ -2,7 +2,7 @@ import { mount } from "@vue/test-utils";
 import { describe, expect, it } from "vitest";
 import SolarPanelString from "./SolarPanelString.vue";
 
-const mountString = (label: { x: number; y: number; vertical?: boolean }) =>
+const mountString = (label: { x: number; y: number; vertical?: boolean; growUp?: boolean }) =>
   mount(SolarPanelString, {
     props: { frame: { d: "M0 0H10V10H0Z" }, panels: [], label },
     slots: { label: "String 6" },
@@ -20,5 +20,12 @@ describe("SolarPanelString", () => {
     expect(mountString({ x: 100, y: 50, vertical: true }).attributes("transform")).toBe(
       "rotate(-90 100 50)",
     );
+  });
+
+  it("grows a taller label up from the bottom of a one-row label", () => {
+    const box = mountString({ x: 100, y: 50, growUp: true });
+
+    expect(box.attributes("y")).toBe("-3");
+    expect(box.get("div").classes()).toContain("items-end");
   });
 });
