@@ -28,6 +28,7 @@ const BASE_FILTERS: LayerFilters = {
   [LayerFilterOption.YardTags]: true,
   [LayerFilterOption.ManualComponents]: true,
   [LayerFilterOption.DirectionArrows]: true,
+  [LayerFilterOption.Flows]: true,
 };
 const SUPPORT_FILTERS: LayerFilters = {
   ...BASE_FILTERS,
@@ -46,7 +47,6 @@ export const MIMICS: Partial<Record<MimicKey, MimicDefinition>> = {
     query: Queries.DHW_MIMIC_QUERY,
     layerFilters: {
       ...BASE_FILTERS,
-      [LayerFilterOption.Flows]: true,
       [LayerFilterOption.Bypasses]: true,
     },
   },
@@ -55,7 +55,7 @@ export const MIMICS: Partial<Record<MimicKey, MimicDefinition>> = {
       () => import("@/modules/thrapp/mimics/modules/thrusters/ThrustersModule.vue"),
     ),
     query: Queries.THRUSTERS_MIMIC_QUERY,
-    layerFilters: { ...SUPPORT_FILTERS, [LayerFilterOption.Flows]: true },
+    layerFilters: SUPPORT_FILTERS,
   },
   pvt: {
     component: defineAsyncComponent(
@@ -90,28 +90,28 @@ export const MIMICS: Partial<Record<MimicKey, MimicDefinition>> = {
       () => import("@/modules/thrapp/mimics/modules/dc/DcModule.vue"),
     ),
     query: Queries.DC_MIMIC_QUERY,
-    layerFilters: { ...BYPASS_FILTERS, [LayerFilterOption.Flows]: true },
+    layerFilters: BYPASS_FILTERS,
   },
   "dc-aft": {
     component: defineAsyncComponent(
       () => import("@/modules/thrapp/mimics/modules/dc-aft/DcAftModule.vue"),
     ),
     query: Queries.DC_SECTION_MIMIC_QUERY,
-    layerFilters: { ...BASE_FILTERS, [LayerFilterOption.Flows]: true },
+    layerFilters: BASE_FILTERS,
   },
   "dc-ugrid": {
     component: defineAsyncComponent(
       () => import("@/modules/thrapp/mimics/modules/dc-ugrid/DcUgridModule.vue"),
     ),
     query: Queries.DC_SECTION_MIMIC_QUERY,
-    layerFilters: { ...BASE_FILTERS, [LayerFilterOption.Flows]: true },
+    layerFilters: BASE_FILTERS,
   },
   "dc-fwd": {
     component: defineAsyncComponent(
       () => import("@/modules/thrapp/mimics/modules/dc-fwd/DcFwdModule.vue"),
     ),
     query: Queries.DC_SECTION_MIMIC_QUERY,
-    layerFilters: { ...BASE_FILTERS, [LayerFilterOption.Flows]: true },
+    layerFilters: BASE_FILTERS,
   },
   adsorption: {
     component: defineAsyncComponent(
@@ -125,7 +125,7 @@ export const MIMICS: Partial<Record<MimicKey, MimicDefinition>> = {
       () => import("@/modules/thrapp/mimics/modules/drives/DrivesModule.vue"),
     ),
     query: Queries.DRIVES_MIMIC_QUERY,
-    layerFilters: { ...BYPASS_FILTERS, [LayerFilterOption.Flows]: true },
+    layerFilters: BYPASS_FILTERS,
   },
   "drives-shorepower": {
     component: defineAsyncComponent(

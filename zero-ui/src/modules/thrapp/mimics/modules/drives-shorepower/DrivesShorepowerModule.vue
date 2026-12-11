@@ -3,6 +3,7 @@ import Assets from "./layers/Assets.vue";
 import CircuitBoxes from "./layers/CircuitBoxes.vue";
 import ConverterValves from "./layers/ConverterValves.vue";
 import DirectionArrows from "./layers/DirectionArrows.vue";
+import Flows from "./layers/Flows.vue";
 import ManualValves from "./layers/ManualValves.vue";
 import Pipes from "./layers/Pipes.vue";
 import Sections from "./layers/Sections.vue";
@@ -18,6 +19,7 @@ import Sections from "./layers/Sections.vue";
     <Sections />
     <DirectionArrows />
     <Pipes />
+    <Flows />
     <ConverterValves />
     <ManualValves />
     <Assets />

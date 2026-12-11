@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { ref, Ref } from "vue";
 import { ModuleField } from "../../providers";
-import { useDrivesFlows } from "./drives.utils";
+import { useDrivesFlows, useShorepowerFlows } from "./drives.utils";
 
 const values: Record<string, Ref<unknown>> = {};
 const valueOf = ([, , field]: ModuleField) => (values[field] ??= ref());
@@ -157,5 +157,20 @@ describe("useDrivesFlows", () => {
 
     expect(flows.pump1On.value).toBe(false);
     expect(flows.pump2On.value).toBe(true);
+  });
+});
+
+describe("useShorepowerFlows", () => {
+  beforeEach(() => {
+    Object.keys(values).forEach((field) => delete values[field]);
+  });
+
+  it("shows the shore power converters while their flow sensor measures water", () => {
+    const { flowing, rate } = useShorepowerFlows();
+    expect(flowing.value).toBe(false);
+
+    setFlow("drivesFlowShorepower", 12);
+    expect(flowing.value).toBe(true);
+    expect(rate.value).toBe(12);
   });
 });

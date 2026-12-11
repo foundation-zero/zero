@@ -69,3 +69,13 @@ export const useDrivesFlows = () => {
     recoveryBypassed,
   };
 };
+
+/**
+ * Whether water flows through the shore power converters, from their shared flow sensor: the
+ * converters have no flow sensor of their own, so they show together.
+ */
+export const useShorepowerFlows = () => {
+  const flows = [getField(SensorComponentType.Flow, "drives", "drivesFlowShorepower")];
+
+  return { flowing: useFlowing(flows), rate: useFlowRate(flows) };
+};
