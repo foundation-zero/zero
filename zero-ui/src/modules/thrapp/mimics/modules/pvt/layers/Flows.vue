@@ -30,7 +30,7 @@ const {
       <FlowPath :open="fwd.flowing">
         <path
           :class="fwd.returnColour"
-          d="M675.69 116.97L233 116.97"
+          d="M233 116.97L675.69 116.97"
         />
         <path
           :class="fwd.supplyColour"
@@ -40,7 +40,7 @@ const {
       <FlowPath :open="aft.flowing">
         <path
           :class="aft.returnColour"
-          d="M675.65 324.88L233 324.88"
+          d="M233 324.88L675.65 324.88"
         />
         <path
           :class="aft.supplyColour"
@@ -50,7 +50,7 @@ const {
       <FlowPath :open="owners.flowing">
         <path
           :class="owners.returnColour"
-          d="M675.06 533.98L233 533.98"
+          d="M233 533.98L675.06 533.98"
         />
         <path
           :class="owners.supplyColour"
@@ -72,19 +72,19 @@ const {
 
       <g class="stroke-flows-use-medium">
         <FlowPath :open="fwd.recovers">
-          <path d="M794.13 116.97L675.69 116.97" />
+          <path d="M675.69 116.97L794.13 116.97" />
         </FlowPath>
         <FlowPath :open="aft.recovers">
-          <path d="M794.14 324.88L675.66 324.88" />
+          <path d="M675.66 324.88L794.14 324.88" />
         </FlowPath>
         <FlowPath :open="owners.recovers">
-          <path d="M794.12 324.89L794.12 533.98L675.06 533.98" />
+          <path d="M675.06 533.98L794.12 533.98L794.12 324.89" />
         </FlowPath>
         <FlowPath :open="aftOrOwnersRecover">
-          <path d="M794.13 116.47L794.13 324.89" />
+          <path d="M794.13 324.89L794.13 116.47" />
         </FlowPath>
         <FlowPath :open="recovers">
-          <path d="M885.53 116.97L794.13 116.97" />
+          <path d="M794.13 116.97L885.53 116.97" />
         </FlowPath>
       </g>
 
@@ -97,11 +97,11 @@ const {
           <path d="M983.26 327.28L983.26 532.85" />
         </FlowPath>
         <FlowPath :open="fwdOrAftRecover">
-          <path d="M818.76 416.92L818.76 640.16" />
+          <path d="M818.76 640.16L818.76 416.92" />
         </FlowPath>
         <FlowPath :open="fwd.recovers">
           <path
-            d="M675.03 220.3L789.43 220.3C789.43 217.54 791.42 215.83 793.9 215.83C796.39 215.83 798.41 217.54 798.41 220.3L818.75 220.3L818.75 416.92"
+            d="M818.75 416.92L818.75 220.3L798.41 220.3C798.41 217.54 796.39 215.83 793.9 215.83C791.42 215.83 789.43 217.54 789.43 220.3L675.03 220.3"
           />
         </FlowPath>
         <FlowPath :open="aft.recovers">
