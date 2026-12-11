@@ -1,11 +1,12 @@
 {{- if .Values.control.enabled }}
 {{- $root := . }}
 {{- range $index, $type_name := $root.Values.control.types }}
+{{- $name := print (include "zero-thrs-control.control" $root) "-" $type_name }}
 ---
 apiVersion: apps/v1
 kind: Deployment
 metadata:
-  name: {{ print (include "zero-thrs-control.control" $root) "-" $type_name }}
+  name: {{ $name }}
   namespace: {{ $root.Release.Namespace }}
   labels:
     {{- include "zero-thrs-control.labels" $root | nindent 4 }}
@@ -35,6 +36,15 @@ spec:
         fsGroup: 1001
         seccompProfile:
           type: RuntimeDefault
+      tolerations:
+        - key: node.kubernetes.io/unreachable
+          operator: Exists
+          effect: NoExecute
+          tolerationSeconds: {{ $root.Values.control.tolerationSeconds }}
+        - key: node.kubernetes.io/not-ready
+          operator: Exists
+          effect: NoExecute
+          tolerationSeconds: {{ $root.Values.control.tolerationSeconds }}
       containers:
         - name: thrs-control
           args:
@@ -53,6 +63,8 @@ spec:
           resources:
             {{- toYaml $root.Values.control.resources | nindent 12 }}
           env:
+            - name: MQTT_CONTROL_CLIENT_ID
+              value: {{ $name }}
             - name: PG_PASSWORD
               valueFrom:
                 secretKeyRef:
