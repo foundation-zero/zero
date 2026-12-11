@@ -60,16 +60,21 @@ g {
   stroke-width: var(--flow-width);
 }
 
-/* The drops take their flow's colour, darkened, so they stand out on every flow colour. */
-.drops {
-  filter: brightness(0.45) saturate(1.4);
-}
-
+/*
+ * The drops take their flow's colour, darkened on its light high shades and lightened on its dark
+ * low and medium shades, so they stand out without turning a dark flow black.
+ */
 .drops :deep(path) {
+  filter: brightness(0.45) saturate(1.4);
   fill: none;
   stroke-linecap: round;
   stroke-dasharray: 2 8;
   stroke-dashoffset: var(--flow-drop-offset);
+}
+
+.drops :deep(:is([class*="flows-"][class*="-low"], [class*="flows-"][class*="-medium"]) path),
+.drops :deep(path:is([class*="flows-"][class*="-low"], [class*="flows-"][class*="-medium"])) {
+  filter: brightness(1.7) saturate(1.2);
 }
 
 /* Junction dots, and paths with dashes of their own such as a connecting circuit, carry no drops. */
