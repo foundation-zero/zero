@@ -14,6 +14,19 @@ from {{ ref('slv_shore_power_converters') }}
 
 union all
 
+-- Solar converters, EPC =04.31 and =04.32: only the power they feed into the bus, as for the Solar series. What
+-- they draw from the bus (standby) stays in the segment remainder.
+select
+    ts,
+    'solar_converter'                               as kind,
+    concat('04-', substr(converter, 5, 2))          as unit,
+    converter                                       as device,
+    -greatest(power, 0)                             as power
+from {{ ref('slv_solar_converters') }}
+where power is not null
+
+union all
+
 -- Battery converters: the BMS battery power, positive while discharging, in kW. It is measured on the battery
 -- side, so the converter losses stay in the segment remainder.
 select

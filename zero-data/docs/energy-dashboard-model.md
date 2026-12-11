@@ -2,7 +2,7 @@
 
 This page describes how the electrical and historical energy dashboards count energy: where each number
 comes from, how producers, consumers and losses are counted, why the queries are built the way they are, and
-what the model can't see yet. It describes the model as built on 30 Nov 2026. Update it when the model or the
+what the model can't see yet. It describes the model as built on 9 Dec 2026. Update it when the model or the
 IO changes.
 
 The research behind the query design (Flows, Range Queries, rollups, sampling, and all measurements) is in the
@@ -48,7 +48,8 @@ Every series on the dashboards belongs to a **main group** and a **sub group**.
 - **Consumers:** Domestic, HVAC, Technical, Propulsion, and Losses. Losses is a consumer group, so it shows
   up in every consumer panel, the treemaps included.
 - **Batteries** are neither. The production and consumption graphs leave them out, so the gap between
-  production and consumption is what the batteries charge or discharge, plus the measurement error. The flow
+  production and consumption is what the batteries charge or discharge, plus the measurement error (see
+  [The gap between production and consumption](#the-gap-between-production-and-consumption)). The flow
   diagram shows them separately.
 
 A sub group holds more than one consumer, unless that consumer is large on its own (the chiller). Load that
@@ -66,6 +67,11 @@ its result. The base query:
 3. makes the series that combine signals as sums and differences of the averages, so they don't depend on
    the bucket size;
 4. turns power into energy: the average power × the part of the bucket inside the time range and before now.
+
+The treemap shows each consumer sub group by its short name from `consumer_sub_group_metadata`, or its full name when it
+has none. A sub group under 1 % of the consumption in the time range goes into *Other* of its main group: its box
+would be too small for its name. So the same sub group can have its own box over a day and be in *Other* over a
+week.
 
 Days start at 00:00 UTC: Grafana's SQL can't read the viewer's time zone, and no table holds Zero's. Whether
 days should follow Zero's local time instead is still to be discussed with the team.
@@ -100,8 +106,8 @@ and 8 segments between them:
 For each segment and time bucket:
 
 1. **Load** = power that flows in through its two switches − power that flows out.
-2. **Measured** = the sources on the segment that have a power signal: shore and battery converters, grid
-   converters, 350 VDC converters, 24 VDC supplies, thruster drives, chiller. A source that feeds the bus
+2. **Measured** = the sources on the segment that have a power signal: shore, solar and battery converters,
+   grid converters, 350 VDC converters, 24 VDC supplies, thruster drives, chiller. A source that feeds the bus
    counts negative.
 3. **Remainder** = load − measured: the consumers on that segment without a signal.
 
@@ -141,7 +147,35 @@ disconnect.
 - **SoC calculated:** the straight line through the SoC of the start date and the SoC of today (the first and the
   last point of the SoC line), extended. It rises when the packs charged in between, and isn't drawn for *Today*.
 
-The charging and discharging power on the flow diagram comes from the packs.
+The charging and discharging power on the flow diagram comes from the packs: each connected pack's average
+power over the 5 minutes, converted from kW to W. The packs that discharge add up to *Discharging*, the packs
+that charge to *Charging*. The packs' charging and discharging flags aren't used: they don't follow the power
+(on 9 Dec 2026, packs that charged had `discharging` set, or neither flag). All samples count, also those of
+disconnected packs, which read 0 W, as in the ring model. Averaging only the samples of connected packs counted a
+pack that was connected for part of the 5 minutes as if it had been connected all the time: on 9 Dec 2026, while
+packs were connected and disconnected, that put up to 8 kW too much on *Discharging*.
+
+### The gap between production and consumption
+
+Production doesn't exactly equal consumption + losses + battery charging − battery discharging. The gap is
+the remainder of the two cable segments of the ring: nothing is connected there, so it is the measurement
+error of the 8 DC switches. This follows from the ring model: every other measured power ends up in a series
+or in a segment remainder, so production − consumption − losses − battery is exactly the cable remainder. Over
+2–9 Dec 2026 the two agreed in every hour to within 1 W.
+
+The dashboards leave it out because it is neither a consumer nor a loss, and it can be positive or negative.
+The electrical energy dashboard explains it in a text at the top. Its size, per hour, with all 8 switches
+reporting:
+
+| Period | Gap per hour | Notes |
+|---|---|---|
+| 20 Oct – 9 Dec 2026 | −2.7 to +0.4 kW; weekly median from −1.3 kW (late Oct) to −0.6 kW (Dec) | Negative almost every hour: the switches read more power flowing out of the cable segments than in, so consumption comes out higher than production. It drifts slowly towards 0 and turned slightly positive on 9 Dec |
+| 9 Nov – 9 Dec 2026 | median 0.8 kW, 95 % of hours below 1.4 kW, max 1.9 kW | Daily means −1.2 kW (mid-Nov) to −0.4 kW (8 Dec) |
+| 21 Apr – 19 Oct 2026 | up to hundreds of kW | Commissioning: the switches rarely all reported, and their currents read about −1000 A |
+
+When a switch has no data in a bucket, no segment remainder counts in that bucket (see the anchor in the base
+query). The gap is then the whole *700VDC unallocated* and *Thrusters (unallocated)* load, several kW. Since
+20 Oct 2026 this happened in 4 hours.
 
 ## Why the queries look like this
 
@@ -195,6 +229,7 @@ The old numbers don't depend on the range: no time filter reached the raw tables
 | DC switch signs, segment of each source, group of each segment | `zero-data/dbt/macros/load_dc_ring_metadata.sql` |
 | Fixed groups (shore, solar, thrusters, chiller, 350 VDC, shore converter losses) | `zero-data/dbt/models/gold/gld_fixed_group_power.sql` |
 | Groups of the combined series (unallocated, grid converter losses) | The dashboards' base queries |
+| Short names of the consumer sub groups in the treemap | `zero-data/dbt/macros/load_consumer_sub_group_metadata.sql` |
 
 ## Caveats
 
@@ -221,6 +256,13 @@ dashboard warns in its *Range* link when the range is longer than 30 days.
   segment, plus the switches' measurement error (about ±1 kW per segment) and the losses of the battery and
   24 VDC converters (measured on their output side). A bucket can go below zero; it is kept as measured, so
   the energy adds up.
+- **The flow diagram shows Propulsion as 0 when it is negative**, as a negative consumer confuses the crew.
+  With the thrusters idle, Propulsion is only the remainder of SB.01.P01 and SB.01.P04: a small load (stern
+  drive standby, lube oil pumps) that the switches' measurement error can push below zero. Over 5-minute
+  windows, 2–9 Dec 2026, that happened in 12 % of the windows, by 0.36 kW on average. The clamp adds that to
+  the gap between production and consumption, which is mostly on the consumption side already: in those
+  windows the gap went from −0.37 to −0.68 kW (median); over all windows the average gap grew from 0.56 to
+  0.60 kW. The bars and the treemap aren't clamped.
 - **No segment remainders before 20 Oct 2026.** Before then the switch currents read about −1000 A; those
   samples are left out. A bucket counts only when all 8 switches have data in it.
 - **Aradex power before 10 Nov 2026 is about 12 times too high**, so on older days with thruster use the
@@ -245,7 +287,15 @@ dashboard warns in its *Range* link when the range is longer than 30 days.
   from the packs.
 - **24 VDC supply placement is assumed.** Their load is too steady to fit to a segment. From the drawings,
   group _01 is on the aft feed and _02 on the fwd feed.
-- **Solar converters aren't connected yet**, so Solar reads 0.
+- **Solar converters aren't connected yet**, so Solar reads 0: every EPC current, voltage and power has read 0
+  since 4 Sep 2026. Two things can only be checked once they produce:
+  - **The sign of their HVDC power.** No document states it. The model takes it as negative while the panels
+    feed the bus, as for the 350 VDC converters: the same converter family (identical control diagrams in
+    9445236 and 9445257) on the same CAN bus. If it is the other way round, Solar reads 0 and the
+    unallocated groups shrink by the solar power.
+  - **Their segments.** From the Eplan cable list (52321002 V3.6, p. 59 and 69): 04.31 is fed from
+    SB.01.P02-F101, 04.32 (both converters) from SB.01.P03-F101. As they haven't produced, this isn't fitted
+    from the data.
 - **Battery converters 05.45 and 05.46 are offline.** Their segments are taken from the functional
   description.
 - **Load per segment and the cable offset** aren't on the energy dashboards. They are planned for the Load
