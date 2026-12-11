@@ -10,7 +10,7 @@ export const PVT_EXCHANGE_CIRCUIT_DATA = toFieldsMap({
       custom: {
         circuitName: "Seawater",
       },
-      source: getField(SensorComponentType.Temperature, "pvt", "placeholder"),
+      source: getField(SensorComponentType.Temperature, "seaWaterCold", "waterTempDegc"),
     }),
   },
   [MimicComponentType.ConnectingCircuit]: {

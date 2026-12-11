@@ -3727,6 +3727,13 @@ fragment PvtSensorValues on Query {
 
 export const SEA_WATER_COLD_SENSOR_VALUES_FRAGMENT = `
 fragment SeaWaterColdSensorValues on Query {
+  atpx {
+    processed {
+      waterTempDegc {
+        temperature: atprocessor0 { value timestamp }
+      }
+    }
+  }
   marpower {
     _380000SeaWater {
       cold {
