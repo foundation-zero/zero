@@ -33,17 +33,9 @@ const props = withDefaults(
 );
 
 const { t } = useI18n();
-const { overlay, isLayerVisible, focusedString } = useBiminiViewContext();
+const { overlay, isLayerVisible } = useBiminiViewContext();
 
 const values = computed(() => isLayerVisible(BiminiLayer.Values));
-// Both parts of a split string light up together.
-const focused = computed(() => focusedString.value === props.field);
-// The dot ties a string's name to the string, once the string's colour is on show.
-const dotted = computed(
-  () =>
-    isLayerVisible(BiminiLayer.Names) &&
-    (values.value || isLayerVisible(BiminiLayer.Groups) || focused.value),
-);
 
 // The overlay's metric leads, without an overlay the heat the string generates; the others follow
 // in this order.
@@ -65,13 +57,6 @@ const metrics = computed(() => {
   );
   return { primary, secondary };
 });
-
-const focus = () => (focusedString.value = props.field);
-const blur = () => {
-  if (focused.value) {
-    focusedString.value = undefined;
-  }
-};
 </script>
 
 <template>
@@ -84,16 +69,14 @@ const blur = () => {
       :grid="isLayerVisible(BiminiLayer.SolarGrid)"
       :pipes="isLayerVisible(BiminiLayer.HeatPipes)"
       :tinted="isLayerVisible(BiminiLayer.Groups)"
-      :outline-colour="focused ? colour : undefined"
-      @pointerenter="focus"
-      @pointerleave="blur"
+      :outline-colour="isLayerVisible(BiminiLayer.Groups) ? colour : undefined"
     >
       <template
         v-if="isLayerVisible(BiminiLayer.Names) || values"
         #label
       >
         <StringLabel
-          :colour="dotted ? colour : undefined"
+          :colour="isLayerVisible(BiminiLayer.Names) ? colour : undefined"
           :size="labelSize"
         >
           <template

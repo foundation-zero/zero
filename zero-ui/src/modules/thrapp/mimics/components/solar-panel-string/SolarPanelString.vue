@@ -13,7 +13,7 @@ const props = defineProps<
     pipes?: boolean;
     /** Tints the panels of the string, to show it as one group. */
     tinted?: boolean;
-    /** Outlines the string in this colour instead of neutrally, as when it is hovered. */
+    /** Outlines the string in this colour instead of neutrally. */
     outlineColour?: StringColour;
   }
 >();

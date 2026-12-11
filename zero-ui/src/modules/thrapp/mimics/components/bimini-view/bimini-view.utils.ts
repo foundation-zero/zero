@@ -1,6 +1,6 @@
 import { useLocalStorage } from "@vueuse/core";
 import { maxBy, minBy } from "lodash";
-import { computed, inject, provide, ref } from "vue";
+import { computed, inject, provide } from "vue";
 import { HeatingState, type HeatingLevel } from "..";
 import {
   BIMINI_OVERLAYS,
@@ -46,7 +46,6 @@ export function createBiminiViewContext(): BiminiViewContext {
     isLayerVisible: (layer) => state.value.layers[layer],
     setLayer: (layer, visible) =>
       (state.value = { ...state.value, layers: { ...state.value.layers, [layer]: visible } }),
-    focusedString: ref(),
   };
 }
 

@@ -70,11 +70,27 @@ const mountString = async ({
 describe("SolarPanelStringInstance", () => {
   beforeEach(() => localStorage.clear());
 
-  it("labels the string with its name only, by default", async () => {
+  it("labels the string with its name only, after a dot in the string's colour, by default", async () => {
     const { wrapper } = await mountString();
 
     expect(wrapper.get("[data-slot=string-label]").text()).toBe("String 9");
-    expect(wrapper.find("[data-slot=string-label-dot]").exists()).toBe(false);
+    expect(wrapper.get("[data-slot=string-label-dot]").classes()).toContain("bg-string-3");
+  });
+
+  it("outlines the string neutrally without groups", async () => {
+    const { wrapper } = await mountString();
+
+    expect(wrapper.get("[data-slot=solar-panel-string-outline]").classes()).toContain(
+      "stroke-brand-dull",
+    );
+  });
+
+  it("outlines the string in its colour with groups", async () => {
+    const { wrapper } = await mountString({ layers: { [BiminiLayer.Groups]: true } });
+
+    expect(wrapper.get("[data-slot=solar-panel-string-outline]").classes()).toContain(
+      "stroke-string-3",
+    );
   });
 
   it("leaves out the label without names or values", async () => {
@@ -83,14 +99,13 @@ describe("SolarPanelStringInstance", () => {
     expect(wrapper.find("[data-slot=string-label]").exists()).toBe(false);
   });
 
-  it("shows the value of the overlay's metric, after a dot in the string's colour", async () => {
+  it("shows the value of the overlay's metric", async () => {
     const { wrapper } = await mountString({
       overlay: BiminiOverlay.Flow,
       layers: { [BiminiLayer.Values]: true },
     });
 
     expect(wrapper.get("[data-slot=string-label]").text()).toBe("String 92.6 L/min");
-    expect(wrapper.get("[data-slot=string-label-dot]").classes()).toContain("bg-string-3");
   });
 
   it("leaves out the dot without the name", async () => {
@@ -144,19 +159,5 @@ describe("SolarPanelStringInstance", () => {
     expect(wrapper.get("[data-slot=solar-panel-string-outline]").classes()).toContain(
       "fill-border-subtle/33",
     );
-  });
-
-  it("outlines the string in its colour while it is hovered", async () => {
-    const { context, wrapper } = await mountString();
-    const outline = () => wrapper.get("[data-slot=solar-panel-string-outline]");
-
-    await wrapper.get("[data-slot=solar-panel-string]").trigger("pointerenter");
-    expect(context.focusedString.value).toBe("pvt:aft-string-9");
-    expect(outline().classes()).toContain("stroke-string-3");
-    expect(wrapper.get("[data-slot=string-label-dot]").classes()).toContain("bg-string-3");
-
-    await wrapper.get("[data-slot=solar-panel-string]").trigger("pointerleave");
-    expect(context.focusedString.value).toBeUndefined();
-    expect(outline().classes()).toContain("stroke-brand-dull");
   });
 });

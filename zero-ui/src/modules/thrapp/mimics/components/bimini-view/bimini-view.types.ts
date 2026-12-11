@@ -12,8 +12,6 @@ export type BiminiViewContext = {
   overlay: Ref<BiminiOverlay>;
   isLayerVisible: (layer: BiminiLayer) => boolean;
   setLayer: (layer: BiminiLayer, visible: boolean) => void;
-  /** The string under the pointer, whose parts are outlined in its colour. */
-  focusedString: Ref<PvtStringField | undefined>;
 };
 
 export type PvtStringField = RegisterField<MimicComponentType.PvtString>;
