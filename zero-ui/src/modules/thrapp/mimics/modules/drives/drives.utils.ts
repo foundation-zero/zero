@@ -1,7 +1,7 @@
 import { ControlComponentType, SensorComponentType } from "@/modules/thrapp/types/thrs";
 import { computed } from "vue";
 import { ValvePortName } from "../../components/actuated-valve";
-import { useFlowing, usePumpOn, useValveOpen } from "../../components/flow";
+import { useFlowing, useFlowRate, usePumpOn, useValveOpen } from "../../components/flow";
 import { getField } from "../../providers";
 
 /**
@@ -17,7 +17,9 @@ export const useDrivesFlows = () => {
   const fwd2Flow = getField(SensorComponentType.Flow, "drives", "drivesFlowPropdriveFwd2");
 
   // Every way round the circuit passes the shore power converters or a prop drive.
-  const flowing = useFlowing([shorepowerFlow, aft1Flow, aft2Flow, fwd1Flow, fwd2Flow]);
+  const consumerFlows = [shorepowerFlow, aft1Flow, aft2Flow, fwd1Flow, fwd2Flow];
+  const flowing = useFlowing(consumerFlows);
+  const rate = useFlowRate(consumerFlows);
 
   const shorepower = useFlowing([shorepowerFlow]);
   const aft1 = useFlowing([aft1Flow]);
@@ -49,6 +51,7 @@ export const useDrivesFlows = () => {
 
   return {
     flowing,
+    rate,
     pump1On,
     pump2On,
     heatDumpBypassed,

@@ -74,8 +74,10 @@ describe("useDrivesFlows", () => {
   it("runs the supply through the prop drives under propulsion", () => {
     setMode("propulsion");
     setFlow("drivesFlowRecovery", 25);
+    const flows = useDrivesFlows();
 
-    expect(shownStretches(useDrivesFlows())).toEqual([
+    expect(flows.rate.value).toBe(120);
+    expect(shownStretches(flows)).toEqual([
       "flowing",
       "pump1On",
       "heatDumpBypassed",

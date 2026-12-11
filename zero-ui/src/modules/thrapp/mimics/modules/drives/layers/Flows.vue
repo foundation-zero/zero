@@ -10,6 +10,7 @@ import { useDrivesFlows } from "../drives.utils";
 
 const {
   flowing,
+  rate,
   pump1On,
   pump2On,
   heatDumpBypassed,
@@ -30,7 +31,10 @@ const {
 
 <template>
   <LayerFilter :filter="LayerFilterOption.Flows">
-    <FlowCircuit :flowing="flowing">
+    <FlowCircuit
+      :flowing="flowing"
+      :rate="rate"
+    >
       <g class="stroke-flows-use-high">
         <path d="M1667.02 464.92L1667.02 677.2L1528.96 677.2" />
         <path d="M1278.65 612.23L1214.34 612.23" />
