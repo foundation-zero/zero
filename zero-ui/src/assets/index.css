@@ -627,16 +627,6 @@ h6 {
       transform: translateX(100%) scaleX(0.5);
     }
   }
-
-  @keyframes flow {
-    0%,
-    100% {
-      stroke-width: 3;
-    }
-    50% {
-      stroke-width: 1.5;
-    }
-  }
 }
 
 /* Font weights for variable fonts */

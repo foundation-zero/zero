@@ -7,12 +7,12 @@
     xmlns="http://www.w3.org/2000/svg"
   >
     <path
-      d="M411.65 311.788L411.749 127.394L345.642 127.458"
+      d="M345.642 127.458L411.749 127.394L411.65 311.788"
       stroke="#22A050"
       :style="{ 'stroke-width': 'var(--flow-width)' }"
     />
     <path
-      d="M346.823 127.41L5.53421 127.41"
+      d="M5.534 127.41L346.823 127.41"
       stroke="#22A050"
       :style="{ 'stroke-width': 'var(--flow-width)' }"
     />
