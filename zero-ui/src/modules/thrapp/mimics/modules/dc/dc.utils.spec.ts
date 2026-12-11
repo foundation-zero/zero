@@ -81,6 +81,7 @@ describe("useDcFlows", () => {
     ]);
     expect(flows.aft.supplyColour).toBe("stroke-flows-use-medium");
     expect(flows.aft.returnColour).toBe("stroke-flows-use-high");
+    expect(flows.rate.value).toBe(40);
   });
 
   it("keeps a cold group's water to itself while it warms up", () => {

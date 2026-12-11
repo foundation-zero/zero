@@ -8,6 +8,7 @@ import { useDcFlows } from "../dc.utils";
 
 const {
   flowing,
+  rate,
   aft,
   ugrid,
   fwd,
@@ -21,7 +22,10 @@ const {
 
 <template>
   <LayerFilter :filter="LayerFilterOption.Flows">
-    <FlowCircuit :flowing="flowing">
+    <FlowCircuit
+      :flowing="flowing"
+      :rate="rate"
+    >
       <FlowPath :open="aft.flowing">
         <path
           :class="aft.supplyColour"
