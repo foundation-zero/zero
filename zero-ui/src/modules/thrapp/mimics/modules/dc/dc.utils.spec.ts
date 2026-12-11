@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { isRef, ref, Ref } from "vue";
 import { ModuleField } from "../../providers";
-import { useDcFlows } from "./dc.utils";
+import { useDcFlows, useDcGroupFlows } from "./dc.utils";
 
 const values: Record<string, Ref<unknown>> = {};
 const valueOf = ([, , field]: ModuleField) => (values[field] ??= ref());
@@ -162,5 +162,41 @@ describe("useDcFlows", () => {
 
     expect(flows.dumpsHeat.value).toBe(true);
     expect(flows.bypassesExchanger.value).toBe(false);
+  });
+});
+
+describe("useDcGroupFlows", () => {
+  beforeEach(() => {
+    Object.keys(values).forEach((field) => delete values[field]);
+    Object.values(GROUP_FLOWS)
+      .flat()
+      .forEach((field) => setFlow(field, 0));
+    setMixes(1);
+  });
+
+  it("hides a group while no water flows through its converters", () => {
+    const { flowing, branches } = useDcGroupFlows("ugrid");
+
+    expect(flowing.value).toBe(false);
+    expect(branches.value).toEqual([false, false]);
+  });
+
+  it("shows each converter's branch from the top down while its flow sensor measures water", () => {
+    setFlow("dcFlowAft3", 4);
+    setFlow("dcFlowAft1", 9);
+    const { flowing, rate, branches } = useDcGroupFlows("aft");
+
+    expect(flowing.value).toBe(true);
+    expect(branches.value).toEqual([false, true, false, true]);
+    expect(rate.value).toBe(13);
+  });
+
+  it("colours a group's lines as its warmup while its mix valve keeps some of its return", () => {
+    setFlow("dcFlowFwd1", 5);
+    setValve("dcMixFwd", 0.5);
+    const { supplyColour, returnColour } = useDcGroupFlows("fwd");
+
+    expect(supplyColour.value).toBe("stroke-flows-heat-high");
+    expect(returnColour.value).toBe("stroke-flows-heat-high");
   });
 });

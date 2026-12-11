@@ -1,5 +1,5 @@
 import { SensorComponentType } from "@/modules/thrapp/types/thrs";
-import { computed, reactive } from "vue";
+import { computed, reactive, toRefs } from "vue";
 import { ValvePortName } from "../../components/actuated-valve";
 import { FlowField, useFlowing, useFlowRate, useValveOpen } from "../../components/flow";
 import { getField, ModuleField } from "../../providers";
@@ -31,42 +31,65 @@ const useConverterGroupFlows = (
   return reactive({ flowing, toRing, warmsUp, supplyColour, returnColour });
 };
 
+/** A converter group of the DC converters' cooling circuit. */
+export type DcGroup = "aft" | "ugrid" | "fwd";
+
+/** Each group's branch flow sensors, from the top converter's branch down as the mimics draw them. */
+const GROUP_FLOWS: Record<DcGroup, FlowField[]> = {
+  aft: [
+    getField(SensorComponentType.Flow, "dc", "dcFlowAft4"),
+    getField(SensorComponentType.Flow, "dc", "dcFlowAft3"),
+    getField(SensorComponentType.Flow, "dc", "dcFlowAft2"),
+    getField(SensorComponentType.Flow, "dc", "dcFlowAft1"),
+  ],
+  ugrid: [
+    getField(SensorComponentType.Flow, "dc", "dcFlowUgrid2"),
+    getField(SensorComponentType.Flow, "dc", "dcFlowUgrid1"),
+  ],
+  fwd: [
+    getField(SensorComponentType.Flow, "dc", "dcFlowFwd2"),
+    getField(SensorComponentType.Flow, "dc", "dcFlowFwd1"),
+  ],
+};
+
+const GROUP_RETURN_FLOWS: Record<DcGroup, FlowField> = {
+  aft: getField(SensorComponentType.Flow, "dc", "dcFlowAftReturn"),
+  ugrid: getField(SensorComponentType.Flow, "dc", "dcFlowUgridReturn"),
+  fwd: getField(SensorComponentType.Flow, "dc", "dcFlowFwdReturn"),
+};
+
+const GROUP_MIXES: Record<DcGroup, ModuleField<SensorComponentType.Valve>> = {
+  aft: getField(SensorComponentType.Valve, "dc", "dcMixAft"),
+  ugrid: getField(SensorComponentType.Valve, "dc", "dcMixUgrid"),
+  fwd: getField(SensorComponentType.Valve, "dc", "dcMixFwd"),
+};
+
+const useGroupFlows = (group: DcGroup) =>
+  useConverterGroupFlows(GROUP_FLOWS[group], GROUP_RETURN_FLOWS[group], GROUP_MIXES[group]);
+
+/**
+ * Which stretches of a converter group's own mimic carry water. Each converter's branch shows
+ * while its flow sensor measures water; `branches` runs from the top converter down.
+ */
+export const useDcGroupFlows = (group: DcGroup) => {
+  const flows = GROUP_FLOWS[group];
+  const { flowing, supplyColour, returnColour } = toRefs(useGroupFlows(group));
+  const branchesFlowing = flows.map((flow) => useFlowing([flow]));
+  const branches = computed(() => branchesFlowing.map((branch) => branch.value));
+  const rate = useFlowRate(flows);
+
+  return { flowing, rate, branches, supplyColour, returnColour };
+};
+
 /** Which stretches of the DC converters' cooling circuit carry water, from its flows and valves. */
 export const useDcFlows = () => {
-  const aftFlows = [
-    getField(SensorComponentType.Flow, "dc", "dcFlowAft1"),
-    getField(SensorComponentType.Flow, "dc", "dcFlowAft2"),
-    getField(SensorComponentType.Flow, "dc", "dcFlowAft3"),
-    getField(SensorComponentType.Flow, "dc", "dcFlowAft4"),
-  ];
-  const ugridFlows = [
-    getField(SensorComponentType.Flow, "dc", "dcFlowUgrid1"),
-    getField(SensorComponentType.Flow, "dc", "dcFlowUgrid2"),
-  ];
-  const fwdFlows = [
-    getField(SensorComponentType.Flow, "dc", "dcFlowFwd1"),
-    getField(SensorComponentType.Flow, "dc", "dcFlowFwd2"),
-  ];
-
-  const aft = useConverterGroupFlows(
-    aftFlows,
-    getField(SensorComponentType.Flow, "dc", "dcFlowAftReturn"),
-    getField(SensorComponentType.Valve, "dc", "dcMixAft"),
-  );
-  const ugrid = useConverterGroupFlows(
-    ugridFlows,
-    getField(SensorComponentType.Flow, "dc", "dcFlowUgridReturn"),
-    getField(SensorComponentType.Valve, "dc", "dcMixUgrid"),
-  );
-  const fwd = useConverterGroupFlows(
-    fwdFlows,
-    getField(SensorComponentType.Flow, "dc", "dcFlowFwdReturn"),
-    getField(SensorComponentType.Valve, "dc", "dcMixFwd"),
-  );
+  const aft = useGroupFlows("aft");
+  const ugrid = useGroupFlows("ugrid");
+  const fwd = useGroupFlows("fwd");
 
   const flowing = computed(() => aft.flowing || ugrid.flowing || fwd.flowing);
   // All of the circuit's water passes one of the converters' branch flow sensors.
-  const rate = useFlowRate([...aftFlows, ...ugridFlows, ...fwdFlows]);
+  const rate = useFlowRate([...GROUP_FLOWS.aft, ...GROUP_FLOWS.ugrid, ...GROUP_FLOWS.fwd]);
   const ringFlows = computed(() => aft.toRing || ugrid.toRing || fwd.toRing);
 
   // 1058-04 measures the ring's water through the DHW heat exchanger; 1046-04 sends the rest back
