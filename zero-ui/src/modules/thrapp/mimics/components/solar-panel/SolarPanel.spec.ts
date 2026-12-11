@@ -26,8 +26,8 @@ describe("SolarPanel", () => {
 
     expect(wrapper.find("[data-slot=solar-panel-overlay]").exists()).toBe(false);
     expect(wrapper.find("[data-slot=solar-panel-grid]").exists()).toBe(true);
-    expect(wrapper.get("[data-slot=solar-panel-heat-pipe] path").classes()).toContain(
-      "stroke-flows-heat-low",
+    expect(wrapper.get("[data-slot=solar-panel-heat-pipe] path").classes()).toEqual(
+      expect.arrayContaining(["fill-none", "stroke-flows-heat-low"]),
     );
   });
 

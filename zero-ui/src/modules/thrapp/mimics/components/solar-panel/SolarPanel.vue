@@ -98,7 +98,7 @@ const transform = computed(() =>
         <path
           :d="pipe.d"
           :transform="pipe.transform"
-          :class="PIPE_STROKE[level ?? HeatingState.HeatingLow]"
+          :class="['fill-none', PIPE_STROKE[level ?? HeatingState.HeatingLow]]"
           stroke-width="0.75"
           opacity="0.5"
         />
