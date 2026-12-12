@@ -1414,7 +1414,7 @@ requires-dist = [
     { name = "pyjwt", specifier = ">=2.11.0,<3" },
     { name = "requests", specifier = ">=2.31.0,<3" },
     { name = "sqlalchemy", specifier = ">=2.0.43,<3.0.0" },
-    { name = "strawberry-graphql", extras = ["fastapi"], specifier = ">=0.341.3,<0.342.0" },
+    { name = "strawberry-graphql", extras = ["fastapi"], specifier = ">=0.345.3,<0.346.0" },
     { name = "uvicorn", specifier = ">=0.56.0,<0.57.0" },
 ]
 
@@ -2815,7 +2815,7 @@ wheels = [
 
 [[package]]
 name = "strawberry-graphql"
-version = "0.341.3"
+version = "0.345.3"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "cross-web" },
@@ -2824,9 +2824,9 @@ dependencies = [
     { name = "python-dateutil" },
     { name = "typing-extensions" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/cc/4f/2723427bb683ab5cc489a4a1a841e210d8ba2ad77bafe04d1e205ee2192f/strawberry_graphql-0.341.3.tar.gz", hash = "sha256:f5c472f0c716b2c6ce5a552fa11160e35bcae1c2160101de256f63b6f23b18be", size = 299335, upload-time = "2026-11-23T17:27:18.589Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/bf/81/e96c5c08403378a17e16e1f1c6f07cb6c907b2864855a2fdaefce4b3fd1c/strawberry_graphql-0.345.3.tar.gz", hash = "sha256:4840282345d2e5e1668dbda9efe7c11583e2f6c170fb7ab998f9067a077e8420", size = 308366, upload-time = "2026-12-07T17:46:17.813Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/41/e0/75572fdbbb21bfe549855c491b959ddc8360c4fdf18037db4632f9a8c1fc/strawberry_graphql-0.341.3-py3-none-any.whl", hash = "sha256:0ae2c8cf5e721ec6634bbf56d95cb3b4cb762b400295fa3205f5c1d22f781c1f", size = 396138, upload-time = "2026-11-23T17:27:16.598Z" },
+    { url = "https://files.pythonhosted.org/packages/cf/bd/b39ac75b4a61a56cf29b19927e3f1d7d0aa1700a202a39d09e492653c7a3/strawberry_graphql-0.345.3-py3-none-any.whl", hash = "sha256:a28ba007df078e65948689e845f5c74ee3f99ec99b3f0d6082802563645f517e", size = 406671, upload-time = "2026-12-07T17:46:16.659Z" },
 ]
 
 [package.optional-dependencies]
