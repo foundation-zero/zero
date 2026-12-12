@@ -7,6 +7,7 @@ is stable.
 import asyncio
 import contextlib
 import logging
+import math
 import os
 import time
 from pathlib import Path
@@ -59,7 +60,10 @@ class Client:
     with exponential backoff up to ``backoff_cap`` seconds. Subscriptions are
     remembered and sent again on every connect; ``messages`` carries on across
     reconnects. ``subscribe`` and ``unsubscribe`` return ``None`` when they
-    cannot reach the broker. ``publish`` raises ``aiomqtt.MqttError`` while disconnected.
+    cannot reach the broker. ``publish`` raises ``aiomqtt.MqttError`` while
+    disconnected, and a publish that times out drops the connection, so a broker
+    that stopped answering fails the next publishes at once instead of each
+    after its timeout.
     A broker that keeps refusing the connection (CONNACK refused) for
     ``refusal_limit`` seconds ends the process; one that is unreachable is
     retried for as long as it takes. Other arguments go to ``aiomqtt.Client``.
@@ -107,6 +111,7 @@ class Client:
         self._task: asyncio.Task[None] | None = None
         self._client: aiomqtt.Client | None = None
         self._connected = False
+        self._unresponsive = asyncio.Event()
         self._backoff = min(_FIRST_BACKOFF_SECONDS, self._backoff_cap)
         self._down_since: float | None = None
         self._refused_since: float | None = None
@@ -114,7 +119,7 @@ class Client:
     @property
     def connected(self) -> bool:
         """Whether the client is connected and has sent its subscriptions."""
-        return self._connected
+        return self._connected and not self._unresponsive.is_set()
 
     @property
     def messages(self) -> AsyncIterator[aiomqtt.Message]:
@@ -203,13 +208,25 @@ class Client:
         *,
         timeout: float | None = None,  # noqa: ASYNC109 (aiomqtt's signature)
     ) -> None:
-        """Publish, or raise ``aiomqtt.MqttError`` while disconnected."""
+        """Publish, or raise ``aiomqtt.MqttError`` while disconnected.
+
+        A publish that times out raises and drops the connection to reconnect.
+        """
         self._running_task()
-        if self._client is None or not self._connected:
+        client = self._client
+        if client is None or not self.connected:
             raise aiomqtt.MqttError("Not connected to the MQTT broker")
-        await self._client.publish(
-            topic, payload, qos, retain, properties, timeout=timeout
-        )
+        try:
+            # aiomqtt reports its own timeout as a plain MqttError: time out here to tell it apart.
+            async with asyncio.timeout(client.timeout if timeout is None else timeout):
+                await client.publish(
+                    topic, payload, qos, retain, properties, timeout=math.inf
+                )
+        except TimeoutError:
+            # Not when the connection it went out on was replaced in the meantime
+            if self._client is client:
+                self._unresponsive.set()
+            raise aiomqtt.MqttError("Operation timed out") from None
 
     def _running_task(self) -> asyncio.Task[None]:
         """The background task, or raise why there is none running."""
@@ -249,6 +266,7 @@ class Client:
             finally:
                 self._client = None
                 self._connected = False
+                self._unresponsive.clear()
             await self._sleep(self._backoff)
             self._backoff = min(self._backoff * 2, self._backoff_cap)
 
@@ -262,6 +280,7 @@ class Client:
             # its timeout and asyncio would log the unread disconnect error.
             forwarding = asyncio.ensure_future(self._forward(client.messages))
             subscribing = asyncio.ensure_future(self._resubscribe(client))
+            unresponsive = asyncio.ensure_future(self._unresponsive.wait())
             try:
                 await asyncio.wait(
                     [subscribing, forwarding], return_when=asyncio.FIRST_COMPLETED
@@ -270,11 +289,18 @@ class Client:
                     forwarding.result()  # It ends only by raising: the drop.
                 subscribing.result()
                 self._mark_connected()
+                await asyncio.wait(
+                    [forwarding, unresponsive], return_when=asyncio.FIRST_COMPLETED
+                )
+                if not forwarding.done():
+                    raise aiomqtt.MqttError("A publish timed out")
                 await forwarding
             finally:
-                subscribing.cancel()
-                forwarding.cancel()
-                await asyncio.gather(subscribing, forwarding, return_exceptions=True)
+                for task in (subscribing, forwarding, unresponsive):
+                    task.cancel()
+                await asyncio.gather(
+                    subscribing, forwarding, unresponsive, return_exceptions=True
+                )
 
     async def _resubscribe(self, client: aiomqtt.Client) -> None:
         async with self._subscriptions_lock:
