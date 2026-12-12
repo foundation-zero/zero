@@ -97,8 +97,9 @@ class ConvertersSensorValues(ThrsValues):
         )
 
     @property
-    def total_flow(self) -> LMin:
-        return sum([flow_sensor.flow.value for flow_sensor in self.flows])
+    def total_flow(self) -> sensor.CalculatedFlow:
+        """The sum of the group's flows, stamped with the oldest of them."""
+        return sensor.CalculatedFlow.from_sensors(self.flows)
 
 
 class ConvertersControlValues(ThrsValues):
@@ -256,7 +257,7 @@ class ConvertersControl(
         )
 
         self._current_values.pump.dutypoint = Stamped(
-            value=self._pump_controller(sensor_values.total_flow),
+            value=self._pump_controller(sensor_values.total_flow.flow.value),
             timestamp=self._time(),
         )
 

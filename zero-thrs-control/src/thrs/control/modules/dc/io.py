@@ -4,6 +4,7 @@ from typing import Annotated, Self, override
 from pydantic import ConfigDict, computed_field
 from pydantic.alias_generators import to_snake
 
+from thrs.control.modules.dc.converters import ConvertersSensorValues
 from thrs.input_output.base import (
     Stamped,
     ThrsValues,
@@ -648,6 +649,86 @@ class DcSensorValues(AmcsModeSensorValues):
             ),
         )
 
+    @property
+    def dc_brightloops_aft_converters(self) -> ConvertersSensorValues:
+        """The aft brightloops, as their converter group's control reads them."""
+        return ConvertersSensorValues(
+            pump=self.dc_pump_aft,
+            temperature_supply=self.dc_temperature_aft_supply,
+            temperature_return=self.dc_temperature_aft_return,
+            pressure=self.dc_pressure_aft,
+            mix=self.dc_mix_aft,
+            flows=[
+                self.dc_flow_aft1,
+                self.dc_flow_aft2,
+                self.dc_flow_aft3,
+                self.dc_flow_aft4,
+            ],
+            switches=[
+                self.dc_switch_aft1,
+                self.dc_switch_aft2,
+                self.dc_switch_aft3,
+                self.dc_switch_aft4,
+            ],
+            converters=[
+                self.dc_brightloop_aft1,
+                self.dc_brightloop_aft2,
+                self.dc_brightloop_aft3,
+                self.dc_brightloop_aft4,
+            ],
+            converter_return_temperatures=[
+                self.dc_temperature_aft1_return,
+                self.dc_temperature_aft2_return,
+                self.dc_temperature_aft3_return,
+                self.dc_temperature_aft4_return,
+            ],
+        )
+
+    @property
+    def dc_brightloops_fwd_converters(self) -> ConvertersSensorValues:
+        """The fwd brightloops, as their converter group's control reads them."""
+        return ConvertersSensorValues(
+            pump=self.dc_pump_fwd,
+            temperature_supply=self.dc_temperature_fwd_supply,
+            temperature_return=self.dc_temperature_fwd_return,
+            pressure=self.dc_pressure_fwd,
+            mix=self.dc_mix_fwd,
+            flows=[self.dc_flow_fwd1, self.dc_flow_fwd2],
+            switches=[
+                self.dc_switch_fwd1,
+                self.dc_switch_fwd2,
+            ],
+            converters=[
+                self.dc_brightloop_fwd1,
+                self.dc_brightloop_fwd2,
+            ],
+            converter_return_temperatures=[
+                self.dc_temperature_fwd1_return,
+                self.dc_temperature_fwd2_return,
+            ],
+        )
+
+    @property
+    def dc_ugrids_converters(self) -> ConvertersSensorValues:
+        """The ugrids, as their converter group's control reads them."""
+        return ConvertersSensorValues(
+            pump=self.dc_pump_ugrid,
+            temperature_supply=self.dc_temperature_ugrid_supply,
+            temperature_return=self.dc_temperature_ugrid_return,
+            pressure=self.dc_pressure_ugrid,
+            mix=self.dc_mix_ugrid,
+            flows=[self.dc_flow_ugrid1, self.dc_flow_ugrid2],
+            switches=[
+                self.dc_switch_ugrid1,
+                self.dc_switch_ugrid2,
+            ],
+            converters=[self.dc_ugrid1, self.dc_ugrid2],
+            converter_return_temperatures=[
+                self.dc_temperature_ugrid1_return,
+                self.dc_temperature_ugrid2_return,
+            ],
+        )
+
     @computed_field(
         json_schema_extra=computed_meta(
             component_type="calculated_flow", included_in_fmu=False
@@ -655,18 +736,7 @@ class DcSensorValues(AmcsModeSensorValues):
     )
     @property
     def dc_aft_flow(self) -> sensor.CalculatedFlow:
-        return sensor.CalculatedFlow(
-            flow=Stamped.combine(
-                self.dc_flow_aft1.flow,
-                self.dc_flow_aft2.flow,
-                self.dc_flow_aft3.flow,
-                self.dc_flow_aft4.flow,
-                value=self.dc_flow_aft1.flow.value
-                + self.dc_flow_aft2.flow.value
-                + self.dc_flow_aft3.flow.value
-                + self.dc_flow_aft4.flow.value,
-            )
-        )
+        return self.dc_brightloops_aft_converters.total_flow
 
     @computed_field(
         json_schema_extra=computed_meta(
@@ -785,13 +855,7 @@ class DcSensorValues(AmcsModeSensorValues):
     )
     @property
     def dc_ugrid_flow(self) -> sensor.CalculatedFlow:
-        return sensor.CalculatedFlow(
-            flow=Stamped.combine(
-                self.dc_flow_ugrid1.flow,
-                self.dc_flow_ugrid2.flow,
-                value=self.dc_flow_ugrid1.flow.value + self.dc_flow_ugrid2.flow.value,
-            )
-        )
+        return self.dc_ugrids_converters.total_flow
 
     @computed_field(
         json_schema_extra=computed_meta(
@@ -866,13 +930,7 @@ class DcSensorValues(AmcsModeSensorValues):
     )
     @property
     def dc_fwd_flow(self) -> sensor.CalculatedFlow:
-        return sensor.CalculatedFlow(
-            flow=Stamped.combine(
-                self.dc_flow_fwd1.flow,
-                self.dc_flow_fwd2.flow,
-                value=self.dc_flow_fwd1.flow.value + self.dc_flow_fwd2.flow.value,
-            )
-        )
+        return self.dc_brightloops_fwd_converters.total_flow
 
     @computed_field(
         json_schema_extra=computed_meta(
