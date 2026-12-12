@@ -7,7 +7,7 @@ from statemachine import State, StateChart
 
 from thrs.classes.control import Control
 from thrs.control.controllers import PidController
-from thrs.control.state import ControlMode
+from thrs.control.state import ControlMode, ControlState
 from thrs.input_output.base import Stamped, ThrsValues, component_meta
 from thrs.input_output.definitions import control, sensor
 from thrs.input_output.definitions.controllers import PidControllerValues
@@ -71,7 +71,9 @@ class PvtGroupControlMode(ControlMode):
         return self.mode == "idle"
 
 
-class PvtGroupControllerState(ControlMode):
+class PvtGroupControllerState(
+    ControlState[PvtGroupControlValues, PvtGroupParameters, PvtGroupControlMode]
+):
     pvt_group_warmup_mix_controller: Annotated[
         PidControllerValues, component_meta(component_type="pid_controller")
     ]
@@ -219,6 +221,8 @@ class PvtGroupControl(
             PvtGroupControllerState(
                 pvt_group_pump_controller=self._pump_controller.values(),
                 pvt_group_warmup_mix_controller=self._warmup_mix_controller.values(),
+                parameters=self._parameters,
+                control_mode=self.mode,
             ),
         )
 
