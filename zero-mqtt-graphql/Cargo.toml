@@ -4,7 +4,7 @@ version = "0.1.0"
 edition = "2024"
 
 [dependencies]
-jsonschema = { version = "0.63.0", default-features = false }
+jsonschema = { version = "0.65.0", default-features = false }
 tokio = { version = "1.54.1", features = ["full", "sync"] }
 axum = "0.8"
 async-graphql = { version = "8.0.0-rc.5", features = ["dynamic-schema"] }
@@ -20,7 +20,7 @@ dotenvy = "0.15"
 anyhow = "1.0"
 env_logger = "0.11.11"
 log = "0.4.34"
-roas-asyncapi = { version = "0.5.2", features = ["v3_0"] }
+roas-asyncapi = { version = "0.6.0", features = ["v3_0"] }
 convert_case = "0.12.0"
 jiff = { version = "1.0.0", default-features = false, features = ["std"] }
 
