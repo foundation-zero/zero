@@ -4,6 +4,7 @@ from typing import Annotated, Self, override
 from pydantic import ConfigDict, computed_field
 from pydantic.alias_generators import to_snake
 
+from thrs.control.modules.pvt.group import IDLE_MIX_POSITION, PvtGroupSensorValues
 from thrs.input_output.base import (
     Stamped,
     ThrsValues,
@@ -16,15 +17,11 @@ from thrs.input_output.definitions import control, sensor, simulation
 from thrs.input_output.definitions.system import AmcsModeStatus
 from thrs.input_output.definitions.units import (
     GLYCOL_20_HEAT_TRANSFER_CONVERSION,
-    Ratio,
 )
 from thrs.input_output.root_types import (
     AmcsHeartbeatControlValues,
     AmcsModeSensorValues,
 )
-
-# The position of a PVT group's mix valve while the group is idle, and at start.
-IDLE_MIX_POSITION: Ratio = 0.2
 
 
 class PvtSensorValues(AmcsModeSensorValues):
@@ -423,43 +420,16 @@ class PvtSensorValues(AmcsModeSensorValues):
         ),
     ]
 
-    @computed_field(
-        json_schema_extra=computed_meta(
-            component_type="calculated_temperature", included_in_fmu=False
-        )
-    )
     @property
-    def pvt_max_temperature_main_aft_strings(self) -> sensor.CalculatedTemperature:
-        return sensor.CalculatedTemperature.from_max_temperature(
-            [
-                self.pvt_temperature_main_string1_1_return,
-                self.pvt_temperature_main_string1_2_return,
-                self.pvt_temperature_main_string2_1_return,
-                self.pvt_temperature_main_string2_2_return,
-                self.pvt_temperature_main_string3_return,
-                self.pvt_temperature_main_string4_return,
-                self.pvt_temperature_main_string5_1_return,
-                self.pvt_temperature_main_string5_2_return,
-                self.pvt_temperature_main_string6_1_return,
-                self.pvt_temperature_main_string6_2_return,
-                self.pvt_temperature_main_string1_supply,
-                self.pvt_temperature_main_string2_supply,
-                self.pvt_temperature_main_string3_supply,
-                self.pvt_temperature_main_string4_supply,
-                self.pvt_temperature_main_string5_supply,
-                self.pvt_temperature_main_string6_supply,
-            ]
-        )
-
-    @computed_field(
-        json_schema_extra=computed_meta(
-            component_type="calculated_temperature", included_in_fmu=False
-        )
-    )
-    @property
-    def pvt_max_temperature_main_fwd_strings(self) -> sensor.CalculatedTemperature:
-        return sensor.CalculatedTemperature.from_max_temperature(
-            [
+    def pvt_main_fwd_group(self) -> PvtGroupSensorValues:
+        """The main fwd strings, as their pvt group's control reads them."""
+        return PvtGroupSensorValues(
+            pump=self.pvt_pump_main_fwd,
+            temperature_supply=self.pvt_temperature_main_fwd_supply,
+            temperature_return=self.pvt_temperature_main_fwd_return,
+            pressure=self.pvt_pressure_main_fwd,
+            mix=self.pvt_mix_main_fwd,
+            string_temperatures=[
                 self.pvt_temperature_main_string7_1_return,
                 self.pvt_temperature_main_string7_2_return,
                 self.pvt_temperature_main_string8_1_return,
@@ -477,18 +447,48 @@ class PvtSensorValues(AmcsModeSensorValues):
                 self.pvt_temperature_main_string11_supply,
                 self.pvt_temperature_main_string12_supply,
                 self.pvt_temperature_main_string13_supply,
-            ]
+            ],
         )
 
-    @computed_field(
-        json_schema_extra=computed_meta(
-            component_type="calculated_temperature", included_in_fmu=False
-        )
-    )
     @property
-    def pvt_max_temperature_owners_strings(self) -> sensor.CalculatedTemperature:
-        return sensor.CalculatedTemperature.from_max_temperature(
-            [
+    def pvt_main_aft_group(self) -> PvtGroupSensorValues:
+        """The main aft strings, as their pvt group's control reads them."""
+        return PvtGroupSensorValues(
+            pump=self.pvt_pump_main_aft,
+            temperature_supply=self.pvt_temperature_main_aft_supply,
+            temperature_return=self.pvt_temperature_main_aft_return,
+            pressure=self.pvt_pressure_main_aft,
+            mix=self.pvt_mix_main_aft,
+            string_temperatures=[
+                self.pvt_temperature_main_string1_1_return,
+                self.pvt_temperature_main_string1_2_return,
+                self.pvt_temperature_main_string2_1_return,
+                self.pvt_temperature_main_string2_2_return,
+                self.pvt_temperature_main_string3_return,
+                self.pvt_temperature_main_string4_return,
+                self.pvt_temperature_main_string5_1_return,
+                self.pvt_temperature_main_string5_2_return,
+                self.pvt_temperature_main_string6_1_return,
+                self.pvt_temperature_main_string6_2_return,
+                self.pvt_temperature_main_string1_supply,
+                self.pvt_temperature_main_string2_supply,
+                self.pvt_temperature_main_string3_supply,
+                self.pvt_temperature_main_string4_supply,
+                self.pvt_temperature_main_string5_supply,
+                self.pvt_temperature_main_string6_supply,
+            ],
+        )
+
+    @property
+    def pvt_owners_group(self) -> PvtGroupSensorValues:
+        """The owners' strings, as their pvt group's control reads them."""
+        return PvtGroupSensorValues(
+            pump=self.pvt_pump_owners,
+            temperature_supply=self.pvt_temperature_owners_supply,
+            temperature_return=self.pvt_temperature_owners_return,
+            pressure=self.pvt_pressure_owners,
+            mix=self.pvt_mix_owners,
+            string_temperatures=[
                 self.pvt_temperature_owners_string1_return,
                 self.pvt_temperature_owners_string2_return,
                 self.pvt_temperature_owners_string3_return,
@@ -501,8 +501,35 @@ class PvtSensorValues(AmcsModeSensorValues):
                 self.pvt_temperature_owners_string4_supply,
                 self.pvt_temperature_owners_string5_supply,
                 self.pvt_temperature_owners_string6_supply,
-            ]
+            ],
         )
+
+    @computed_field(
+        json_schema_extra=computed_meta(
+            component_type="calculated_temperature", included_in_fmu=False
+        )
+    )
+    @property
+    def pvt_max_temperature_main_aft_strings(self) -> sensor.CalculatedTemperature:
+        return self.pvt_main_aft_group.max_temperature_strings
+
+    @computed_field(
+        json_schema_extra=computed_meta(
+            component_type="calculated_temperature", included_in_fmu=False
+        )
+    )
+    @property
+    def pvt_max_temperature_main_fwd_strings(self) -> sensor.CalculatedTemperature:
+        return self.pvt_main_fwd_group.max_temperature_strings
+
+    @computed_field(
+        json_schema_extra=computed_meta(
+            component_type="calculated_temperature", included_in_fmu=False
+        )
+    )
+    @property
+    def pvt_max_temperature_owners_strings(self) -> sensor.CalculatedTemperature:
+        return self.pvt_owners_group.max_temperature_strings
 
     @computed_field(
         json_schema_extra=computed_meta(

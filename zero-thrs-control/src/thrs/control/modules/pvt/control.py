@@ -8,7 +8,6 @@ from thrs.control.modules.pvt.group import (
     PvtGroupControllerState,
     PvtGroupControlValues,
     PvtGroupParameters,
-    PvtGroupSensorValues,
 )
 from thrs.control.modules.pvt.io import PvtControlValues, PvtSensorValues
 from thrs.control.modules.pvt.state import (
@@ -162,38 +161,13 @@ class PvtControl(
         self, sensor_values: PvtSensorValues
     ) -> dict[str, PvtGroupControllerState]:
         main_fwd_control_values, main_fwd_controller_state = (
-            self._main_fwd_control.control(
-                PvtGroupSensorValues(
-                    pump=sensor_values.pvt_pump_main_fwd,
-                    temperature_supply=sensor_values.pvt_temperature_main_fwd_supply,
-                    temperature_return=sensor_values.pvt_temperature_main_fwd_return,
-                    pressure=sensor_values.pvt_pressure_main_fwd,
-                    mix=sensor_values.pvt_mix_main_fwd,
-                    max_temperature_strings=sensor_values.pvt_max_temperature_main_fwd_strings,
-                )
-            )
+            self._main_fwd_control.control(sensor_values.pvt_main_fwd_group)
         )
         main_aft_control_values, main_aft_controller_state = (
-            self._main_aft_control.control(
-                PvtGroupSensorValues(
-                    pump=sensor_values.pvt_pump_main_aft,
-                    temperature_supply=sensor_values.pvt_temperature_main_aft_supply,
-                    temperature_return=sensor_values.pvt_temperature_main_aft_return,
-                    pressure=sensor_values.pvt_pressure_main_aft,
-                    mix=sensor_values.pvt_mix_main_aft,
-                    max_temperature_strings=sensor_values.pvt_max_temperature_main_aft_strings,
-                )
-            )
+            self._main_aft_control.control(sensor_values.pvt_main_aft_group)
         )
         owners_control_values, owners_controller_state = self._owners_control.control(
-            PvtGroupSensorValues(
-                pump=sensor_values.pvt_pump_owners,
-                temperature_supply=sensor_values.pvt_temperature_owners_supply,
-                temperature_return=sensor_values.pvt_temperature_owners_return,
-                pressure=sensor_values.pvt_pressure_owners,
-                mix=sensor_values.pvt_mix_owners,
-                max_temperature_strings=sensor_values.pvt_max_temperature_owners_strings,
-            )
+            sensor_values.pvt_owners_group
         )
 
         self._update_group_control_values(
