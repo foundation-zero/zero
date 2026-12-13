@@ -162,31 +162,19 @@ class DcControl(
         self._control_heat_dump(sensor_values)
         self._control_recovery_mix(sensor_values)
 
-        converter_state = self._control_groups(sensor_values)
+        brightloops_aft, brightloops_fwd, ugrids = self._control_groups(sensor_values)
 
         return (
             self._current_values,
             DcControllerState(
                 dc_heat_dump_controller=self._heat_dump_controller.values(),
                 dc_recovery_mix_controller=self._recovery_mix_controller.values(),
-                dc_brightloops_aft_pump_controller=converter_state[
-                    "dc_brightloops_aft"
-                ].converters_pump_controller,
-                dc_brightloops_aft_warmup_mix_controller=converter_state[
-                    "dc_brightloops_aft"
-                ].converters_warmup_mix_controller,
-                dc_brightloops_fwd_pump_controller=converter_state[
-                    "dc_brightloops_fwd"
-                ].converters_pump_controller,
-                dc_brightloops_fwd_warmup_mix_controller=converter_state[
-                    "dc_brightloops_fwd"
-                ].converters_warmup_mix_controller,
-                dc_ugrids_pump_controller=converter_state[
-                    "dc_ugrids"
-                ].converters_pump_controller,
-                dc_ugrids_warmup_mix_controller=converter_state[
-                    "dc_ugrids"
-                ].converters_warmup_mix_controller,
+                dc_brightloops_aft_pump_controller=brightloops_aft.converters_pump_controller,
+                dc_brightloops_aft_warmup_mix_controller=brightloops_aft.converters_warmup_mix_controller,
+                dc_brightloops_fwd_pump_controller=brightloops_fwd.converters_pump_controller,
+                dc_brightloops_fwd_warmup_mix_controller=brightloops_fwd.converters_warmup_mix_controller,
+                dc_ugrids_pump_controller=ugrids.converters_pump_controller,
+                dc_ugrids_warmup_mix_controller=ugrids.converters_warmup_mix_controller,
                 parameters=self._parameters,
                 control_mode=self.mode,
             ),
@@ -233,7 +221,9 @@ class DcControl(
 
     def _control_groups(
         self, sensor_values: DcSensorValues
-    ) -> dict[str, ConvertersControllerState]:
+    ) -> tuple[
+        ConvertersControllerState, ConvertersControllerState, ConvertersControllerState
+    ]:
         brightloops_aft_control_values, brightloops_aft_controller_state = (
             self._brightloops_aft_control.control(
                 sensor_values.dc_brightloops_aft_converters
@@ -256,11 +246,11 @@ class DcControl(
             ugrids_control_values,
         )
 
-        return {
-            "dc_brightloops_aft": brightloops_aft_controller_state,
-            "dc_brightloops_fwd": brightloops_fwd_controller_state,
-            "dc_ugrids": ugrids_controller_state,
-        }
+        return (
+            brightloops_aft_controller_state,
+            brightloops_fwd_controller_state,
+            ugrids_controller_state,
+        )
 
 
 class DcAlarms(BaseAlarms[DcSensorValues, DcControlValues, DcControllerState]):

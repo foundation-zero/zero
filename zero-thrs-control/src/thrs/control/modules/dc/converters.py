@@ -7,7 +7,7 @@ from statemachine import State, StateChart
 
 from thrs.classes.control import Control
 from thrs.control.controllers import PidController
-from thrs.control.state import ControlMode
+from thrs.control.state import ControlMode, ControlState
 from thrs.input_output.base import Stamped, ThrsValues, component_meta
 from thrs.input_output.definitions import control, sensor
 from thrs.input_output.definitions.control import Valve
@@ -61,15 +61,6 @@ class ConvertersParameters(ThrsValues):
     ] = 60
 
 
-class ConvertersControllerState(ThrsValues):
-    converters_pump_controller: Annotated[
-        PidControllerValues, component_meta(component_type="pid_controller")
-    ]
-    converters_warmup_mix_controller: Annotated[
-        PidControllerValues, component_meta(component_type="pid_controller")
-    ]
-
-
 class ConvertersSensorValues(ThrsValues):
     pump: sensor.Pump
     temperature_supply: sensor.TemperatureSensor
@@ -106,6 +97,17 @@ class ConvertersControlValues(ThrsValues):
     pump: control.Pump
     mix: control.Valve
     switches: list[control.Valve]
+
+
+class ConvertersControllerState(
+    ControlState[ConvertersControlValues, ConvertersParameters, ConvertersControlMode]
+):
+    converters_pump_controller: Annotated[
+        PidControllerValues, component_meta(component_type="pid_controller")
+    ]
+    converters_warmup_mix_controller: Annotated[
+        PidControllerValues, component_meta(component_type="pid_controller")
+    ]
 
 
 class _ConvertersStateMachine(StateChart["ConvertersControl"]):
@@ -231,6 +233,8 @@ class ConvertersControl(
             ConvertersControllerState(
                 converters_pump_controller=self._pump_controller.values(),
                 converters_warmup_mix_controller=self._warmup_mix_controller.values(),
+                parameters=self._parameters,
+                control_mode=self.mode,
             ),
         )
 
