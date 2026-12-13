@@ -43,22 +43,22 @@ class ConvertersParameters(ThrsValues):
         Field(
             description="Setpoint of the group mix valve PID, on the hottest return temperature of the converters with flow"
         ),
-    ]
+    ] = 55
     converter_flow_setpoint: Annotated[
         LMin, Field(description="Water flow through each open branch")
-    ]
-    warmup_mix_tuning: Tuning
-    pump_tuning: Tuning
+    ] = 5
+    warmup_mix_tuning: Tuning = (-0.01, -0.001, -0.01)
+    pump_tuning: Tuning = (0.01, 0.001, 0)
     idle_mix_position: Annotated[
         ValvePosition,
         Field(
             description="Mix valve position while no converter runs or is in its run-on"
         ),
-    ]
+    ] = 0.2
     run_on: Annotated[
         Seconds,
         Field(description="How long a converter keeps its flow after it stops"),
-    ]
+    ] = 60
 
 
 class ConvertersControllerState(ThrsValues):

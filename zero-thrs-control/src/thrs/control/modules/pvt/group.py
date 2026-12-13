@@ -42,13 +42,13 @@ class PvtGroupControlValues(ThrsValues):
 
 
 class PvtGroupParameters(ThrsValues):
-    warmup_temperature: Celsius
-    recovery_temperature: Celsius
-    warmup_mix_tuning: Tuning
-    pump_tuning: Tuning
-    minimum_pump_dutypoint: Dutypoint
-    recovery_activation_string_temperature: Celsius
-    minimum_return_temperature: Celsius
+    warmup_temperature: Celsius = 55
+    recovery_temperature: Celsius = 70
+    warmup_mix_tuning: Tuning = (-0.005, -0.001, 0.0)
+    pump_tuning: Tuning = (-0.0005, -0.0001, -0.00001)
+    minimum_pump_dutypoint: Dutypoint = 0.3  # minimum dutypoint to ensure flow past temperature sensor in recovery mode (~10l/min)
+    recovery_activation_string_temperature: Celsius = 40
+    minimum_return_temperature: Celsius = 40
 
     @model_validator(mode="after")
     def check_temperature_setpoints(self) -> Self:
