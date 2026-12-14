@@ -1,16 +1,21 @@
 """Settings for the MQTT broker and the Modbus gateway, from the environment or ``.env``."""
 
+import logging
 from secrets import token_hex
-from typing import Any
+from typing import Annotated, Any
 
 from faststream.mqtt import ReconnectConfig
 from faststream.security import SASLPlaintext
-from pydantic import Field
-from pydantic_settings import BaseSettings, SettingsConfigDict
+from pydantic import BaseModel, Field, field_validator
+from pydantic_settings import BaseSettings, NoDecode, SettingsConfigDict
 from pyModbusTCP.client import ModbusClient
 from pyModbusTCP.server import DataHandler, ModbusServer
 
+from zero_modbus_bridge.commands import ModbusCommand
+from zero_modbus_bridge.io import ModbusTopic
 from zero_modbus_bridge.mqtt import RecoveringBroker, exit_with_reason
+
+logger = logging.getLogger(__name__)
 
 model_config = SettingsConfigDict(
     env_file=".env",
@@ -71,3 +76,54 @@ class ModbusSettings(BaseSettings):
         return ModbusServer(
             self.modbus_host, self.modbus_port, no_block=True, data_hdl=data_handler
         )
+
+
+class IgnoredUnitsSettings(BaseSettings):
+    """Modbus units a bridge neither polls nor commands."""
+
+    model_config = model_config
+
+    modbus_ignore_units: Annotated[
+        list[Annotated[int, Field(ge=1, le=247)]], NoDecode
+    ] = Field(
+        default_factory=list,
+        description="Comma-separated Modbus unit ids not to poll or command.",
+    )
+
+    @field_validator("modbus_ignore_units", mode="before")
+    @classmethod
+    def _split_units(cls, units: Any) -> Any:
+        if isinstance(units, str):
+            # The environment gives "32,33"; the CLI joins its flags as "[32,33]".
+            return [unit for unit in units.strip("[]").split(",") if unit.strip()]
+        return units
+
+    def connected_topics[T: ModbusTopic[BaseModel]](self, topics: list[T]) -> list[T]:
+        """``topics`` not on an ignored unit."""
+        if not self.modbus_ignore_units:
+            return topics
+        ignored = set(self.modbus_ignore_units)
+        connected = [topic for topic in topics if topic.unit_id not in ignored]
+        if not connected:
+            raise ValueError(
+                f"Every topic is on an ignored unit {sorted(ignored)}: nothing to poll"
+            )
+        logger.info(
+            "Ignoring Modbus units %s: not polling %s",
+            sorted(ignored),
+            [topic.topic for topic in topics if topic.unit_id in ignored],
+        )
+        if unknown := ignored - {topic.unit_id for topic in topics}:
+            logger.warning("Ignored Modbus units %s have no topics", sorted(unknown))
+        return connected
+
+    def connected_commands(
+        self, commands: list[ModbusCommand[Any]]
+    ) -> list[ModbusCommand[Any]]:
+        """``commands`` not on an ignored unit."""
+        ignored = set(self.modbus_ignore_units)
+        if dropped := [c.topic for c in commands if c.unit_id in ignored]:
+            logger.info(
+                "Ignoring Modbus units %s: not offering %s", sorted(ignored), dropped
+            )
+        return [command for command in commands if command.unit_id not in ignored]

@@ -76,6 +76,8 @@ spec:
               value: {{ .Values.modbus.probe_interval | quote }}
             - name: MODBUS_BRIDGES_PATH
               value: {{ .Values.modbus.bridgesPath | quote }}
+            - name: MODBUS_IGNORE_UNITS
+              value: {{ join "," .Values.modbus.ignoreUnits | quote }}
           ports:
             - name: http
               containerPort: 8080
