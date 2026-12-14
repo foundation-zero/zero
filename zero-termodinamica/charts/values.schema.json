@@ -50,6 +50,16 @@
         "bridgesPath": {
           "type": "string",
           "description": "Path to modbus_bridges.json inside the container."
+        },
+        "ignoreUnits": {
+          "type": "array",
+          "description": "Modbus unit ids not to poll or command, such as units not connected to the bus.",
+          "items": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 247
+          },
+          "uniqueItems": true
         }
       }
     },

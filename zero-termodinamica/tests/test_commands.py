@@ -49,9 +49,9 @@ def test_heat_pump_command_writes_to_the_unit_it_reads():
     )
 
 
-def test_missing_heat_pump_topic_is_named():
-    with pytest.raises(ValueError, match="termodinamica/heat-pump"):
-        modbus_commands([])
+def test_no_heat_pump_command_without_its_topic(caplog: pytest.LogCaptureFixture):
+    assert modbus_commands([]) == []
+    assert "No termodinamica/heat-pump topic" in caplog.text
 
 
 @pytest.mark.asyncio

@@ -18,6 +18,9 @@ modbus:
   # Path to modbus_bridges.json inside the container; set because the package
   # is installed non-editable and cannot resolve it relative to its modules.
   bridgesPath: /app/zero-termodinamica/modbus_bridges.json
+  # Modbus unit ids not to poll or command, for units not on the bus: each of
+  # their registers costs the gateway's response timeout on every probe.
+  ignoreUnits: []
 
 stub:
   enabled: false

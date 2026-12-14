@@ -151,3 +151,53 @@ async def test_run_requires_the_gateway_for_health(monkeypatch: pytest.MonkeyPat
     [after_startup] = runs
     [bridge] = health_bridges
     assert after_startup == bridge.run
+
+
+@pytest.mark.parametrize(
+    ("ignored", "commands"),
+    [
+        ([], ["termodinamica/heat-pump/set"]),
+        ([32, 33, 34], ["termodinamica/heat-pump/set"]),
+        ([35], []),
+    ],
+)
+async def test_run_leaves_ignored_units_alone(
+    monkeypatch: pytest.MonkeyPatch, ignored: list[int], commands: list[str]
+):
+    polled_topics = []
+    from_settings = cli.ModbusBridge.from_settings
+
+    def capture_topics(settings, broker, topics, **kwargs):
+        polled_topics.extend(topics)
+        return from_settings(settings, broker, topics, **kwargs)
+
+    registered_commands = []
+
+    async def fake_run_with_health(broker, after_startup, health):
+        pass
+
+    monkeypatch.setattr(cli.ModbusBridge, "from_settings", capture_topics)
+    monkeypatch.setattr(
+        cli,
+        "register_commands",
+        lambda broker, modbus_commands, write: registered_commands.extend(
+            modbus_commands
+        ),
+    )
+    monkeypatch.setattr(cli, "run_with_health", fake_run_with_health)
+
+    await RunCmd(
+        _env_file=None,
+        modbus_host="127.0.0.1",
+        modbus_port=502,
+        mqtt_host="localhost",
+        mqtt_port=1883,
+        modbus_ignore_units=ignored,
+    ).cli_cmd()
+
+    all_topics = read_modbus_topics()
+    assert {topic.unit_id for topic in all_topics} >= set(ignored)
+    assert [topic.topic for topic in polled_topics] == [
+        topic.topic for topic in all_topics if topic.unit_id not in ignored
+    ]
+    assert [command.topic for command in registered_commands] == commands
