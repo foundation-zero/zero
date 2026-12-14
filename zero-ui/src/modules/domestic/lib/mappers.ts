@@ -25,10 +25,33 @@ export const groupBlindsByGroup = (blinds: DomesticBlinds[]): BlindsGroup[] =>
       })),
     }));
 
+// A room's own groups come first and its bathrooms' after; within each, the groups whose
+// name ends in one of these kinds lead in this order, and the rest follow by name.
+const LIGHT_KINDS = ["Main", "Ambient", "Night", "Sconces"];
+
+const lightOrder = (name: string): [number, string, number] => {
+  const words = name.split(" ");
+  const kind = LIGHT_KINDS.indexOf(words[words.length - 1]);
+  const isBathroom = words[0] === "Bathroom";
+  return [
+    isBathroom ? 1 : 0,
+    isBathroom ? words.slice(0, -1).join(" ") : "",
+    kind === -1 ? LIGHT_KINDS.length : kind,
+  ];
+};
+
+const compareLights = (a: DomesticLightingGroups, b: DomesticLightingGroups) => {
+  const [aBathroom, aPlace, aKind] = lightOrder(a.name ?? "");
+  const [bBathroom, bPlace, bKind] = lightOrder(b.name ?? "");
+  return (
+    aBathroom - bBathroom || aPlace.localeCompare(bPlace) || aKind - bKind || compareByName(a, b)
+  );
+};
+
 export const groupLights = (lights: DomesticLightingGroups[]): LightGroup[] => [
   {
     name: i18n.global.t("labels.lights"),
-    controls: lights.sort(compareByName),
+    controls: [...lights].sort(compareLights),
   },
 ];
 

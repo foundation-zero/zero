@@ -50,15 +50,37 @@ async def test_lighting_group_to_hass(hass: HassClient, test_app: FastAPI):
     response = client.post(
         "/graphql",
         json={
-            "query": """mutation { setLightingGroups(ids: "owners-cabin/mood", level: 0.5) { code success message } }"""
+            "query": """mutation { setLightingGroups(ids: "owners-cabin/main", level: 0.5) { code success message } }"""
         },
     )
 
     assert response.status_code == 200
 
-    light = await hass.async_get_entity(entity_id="input_number.owners_cabin_mood")
+    light = await hass.async_get_entity(entity_id="input_number.owner_cabin_170_main")
     assert light is not None
     assert light.state.state == "50.0"
+
+
+@pytest.mark.timeout(10)
+@pytest.mark.parametrize(
+    ("levels", "expected"), [((0.4, 0), "-40.0"), ((0.4, 0, 1), "40.0")]
+)
+async def test_lighting_group_off_and_on_keep_the_level(
+    hass: HassClient, test_app: FastAPI, levels: tuple[float, ...], expected: str
+):
+    client = TestClient(test_app)
+    for level in levels:
+        response = client.post(
+            "/graphql",
+            json={
+                "query": f"""mutation {{ setLightingGroups(ids: "owners-cabin/main", level: {level}) {{ code success message }} }}"""
+            },
+        )
+        assert response.status_code == 200
+
+    light = await hass.async_get_entity(entity_id="input_number.owner_cabin_170_main")
+    assert light is not None
+    assert light.state.state == expected
 
 
 @pytest.mark.timeout(10)
@@ -73,23 +95,19 @@ async def test_hass_lighting_group_to_control_to_mqtt(
     control_task = asyncio.create_task(control.run())
 
     # ensure lighting changes in the actual call, if not different, hass doesn't trigger
-    diff_msg = LightingGroup(id="owners-cabin/mood", room_id="owners-cabin", level=0.1)
+    diff_msg = LightingGroup(id="owners-cabin/main", room_id="owners-cabin", level=0.1)
     await hass_wrapped.set_lighting_group(diff_msg)
     await asyncio.sleep(0.1)
 
     await mqtt_two.subscribe("domestic/lighting-groups")
-    msg = LightingGroup(id="owners-cabin/mood", room_id="owners-cabin", level=0.5)
+    msg = LightingGroup(id="owners-cabin/main", room_id="owners-cabin", level=0.5)
     await hass_wrapped.set_lighting_group(msg)
     await asyncio.sleep(0.2)
 
-    result = await anext(mqtt_two.messages)
-    if LightingGroup.model_validate_json(result.payload).level == 0.1:
-        result = await anext(mqtt_two.messages)
-    if LightingGroup.model_validate_json(result.payload).level == 0.1:
-        result = await anext(mqtt_two.messages)
-
-    assert result.topic.value == "domestic/lighting-groups"
-    assert LightingGroup.model_validate_json(result.payload) == msg
+    # The control process first publishes every current state, then the changes.
+    async for result in mqtt_two.messages:
+        if LightingGroup.model_validate_json(result.payload) == msg:
+            break
 
     control_task.cancel()
 
@@ -131,13 +149,9 @@ async def test_hass_blind_to_control_to_mqtt(
     msg = Blind(id="owners-cabin/main/shear", room_id="owners-cabin", level=0.5)
     await hass_wrapped.set_blind(msg)
 
-    result = await anext(mqtt_two.messages)
-    if Blind.model_validate_json(result.payload).level == 0.1:
-        result = await anext(mqtt_two.messages)
-    if Blind.model_validate_json(result.payload).level == 0.1:
-        result = await anext(mqtt_two.messages)
-
-    assert result.topic.value == "domestic/blinds"
-    assert Blind.model_validate_json(result.payload) == msg
+    # The control process first publishes every current state, then the changes.
+    async for result in mqtt_two.messages:
+        if Blind.model_validate_json(result.payload) == msg:
+            break
 
     control_task.cancel()

@@ -55,6 +55,8 @@ const client = new Client({
     }),
   ],
   fetchOptions: {},
+  // Hasura rejects GET unless it is a persisted query; urql would send short queries as GET.
+  preferGetMethod: false,
 });
 
 export default client;
