@@ -206,6 +206,8 @@ type FlowSetting = Annotated[LMin, Field(ge=0, le=100)]
 type DurationSetting = Annotated[Seconds, Field(ge=0, le=3600)]
 type PowerSetting = Annotated[Watt, Field(ge=0, le=10_000)]
 type VolumeSetting = Annotated[Liter, Field(le=300)]
+# The range the DHW heat pump's controller accepts, per its Modbus interface.
+type HeatpumpTemperatureSetting = Annotated[Celsius, Field(ge=6, le=70)]
 
 
 class TankState(Enum):

@@ -5017,7 +5017,7 @@
             "default": 25
           },
           "HeatpumpTemperatureSetpoint": {
-            "$ref": "#/components/schemas/thrs__input_output__definitions__units__TemperatureSetting__4",
+            "$ref": "#/components/schemas/HeatpumpTemperatureSetting",
             "default": 65
           },
           "HtBoostingFlowSetpoint": {
@@ -5478,7 +5478,7 @@
             "$ref": "#/components/schemas/Stamped_OnOff_"
           },
           "TemperatureSetpoint": {
-            "$ref": "#/components/schemas/Stamped_TemperatureSetting_",
+            "$ref": "#/components/schemas/Stamped_HeatpumpTemperatureSetting_",
             "included_in_fmu": true,
             "initial_value": 50.0
           }
@@ -5529,6 +5529,12 @@
         ],
         "title": "HeatTransferDevice",
         "type": "object"
+      },
+      "HeatpumpTemperatureSetting": {
+        "maximum": 70,
+        "minimum": 6,
+        "type": "number",
+        "x-quantity": "temperature"
       },
       "HvacExchanger": {
         "properties": {
@@ -6659,6 +6665,23 @@
         "title": "Stamped[FreeCoolingMode]",
         "type": "object"
       },
+      "Stamped_HeatpumpTemperatureSetting_": {
+        "properties": {
+          "Value": {
+            "$ref": "#/components/schemas/HeatpumpTemperatureSetting"
+          },
+          "TimeStamp": {
+            "format": "date-time",
+            "title": "Timestamp",
+            "type": "string"
+          }
+        },
+        "required": [
+          "Value"
+        ],
+        "title": "Stamped[HeatpumpTemperatureSetting]",
+        "type": "object"
+      },
       "Stamped_LMin_": {
         "properties": {
           "Value": {
@@ -6895,23 +6918,6 @@
           "Value"
         ],
         "title": "Stamped[TankState]",
-        "type": "object"
-      },
-      "Stamped_TemperatureSetting_": {
-        "properties": {
-          "Value": {
-            "$ref": "#/components/schemas/thrs__input_output__definitions__units__TemperatureSetting__4"
-          },
-          "TimeStamp": {
-            "format": "date-time",
-            "title": "Timestamp",
-            "type": "string"
-          }
-        },
-        "required": [
-          "Value"
-        ],
-        "title": "Stamped[TemperatureSetting]",
         "type": "object"
       },
       "Stamped_Union_Celsius__NoneType__": {

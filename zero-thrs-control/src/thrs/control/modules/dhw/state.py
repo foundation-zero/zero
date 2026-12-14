@@ -13,6 +13,7 @@ from thrs.input_output.definitions.units import (
     DurationSetting,
     Dutypoint,
     FlowSetting,
+    HeatpumpTemperatureSetting,
     PowerSetting,
     TemperatureDifferenceSetting,
     TemperatureSetting,
@@ -51,7 +52,7 @@ class DhwParameters(ThrsValues):
     heatpump_boosting_enabled: bool = False
     ht_boosting_enabled: bool = True
     heatpump_flow_setpoint: FlowSetting = 25
-    heatpump_temperature_setpoint: TemperatureSetting = 65
+    heatpump_temperature_setpoint: HeatpumpTemperatureSetting = 65
     ht_boosting_flow_setpoint: FlowSetting = 10
     minimum_tank_temperature: TemperatureSetting = 45
     maximum_tank_temperature: TemperatureSetting = 60
