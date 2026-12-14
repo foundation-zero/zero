@@ -79,16 +79,10 @@ class ModbusSettings(BaseSettings):
 
 
 class IgnoredUnitsSettings(BaseSettings):
-    """Modbus units a bridge neither polls nor commands.
-
-    The bridge applies them by passing its topics and commands through
-    ``connected_topics`` and ``connected_commands``.
-    """
+    """Modbus units a bridge neither polls nor commands."""
 
     model_config = model_config
 
-    # Units left off the bus: each register on a missing unit costs a gateway
-    # timeout, so polling them stalls every probe.
     modbus_ignore_units: Annotated[
         list[Annotated[int, Field(ge=1, le=247)]], NoDecode
     ] = Field(
@@ -105,7 +99,7 @@ class IgnoredUnitsSettings(BaseSettings):
         return units
 
     def connected_topics[T: ModbusTopic[BaseModel]](self, topics: list[T]) -> list[T]:
-        """``topics`` less those on ignored units; logs what it leaves out."""
+        """``topics`` not on an ignored unit."""
         if not self.modbus_ignore_units:
             return topics
         ignored = set(self.modbus_ignore_units)
@@ -126,7 +120,7 @@ class IgnoredUnitsSettings(BaseSettings):
     def connected_commands(
         self, commands: list[ModbusCommand[Any]]
     ) -> list[ModbusCommand[Any]]:
-        """``commands`` less those on ignored units; logs what it leaves out."""
+        """``commands`` not on an ignored unit."""
         ignored = set(self.modbus_ignore_units)
         if dropped := [c.topic for c in commands if c.unit_id in ignored]:
             logger.info(

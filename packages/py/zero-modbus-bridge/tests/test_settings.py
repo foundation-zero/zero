@@ -158,7 +158,6 @@ def test_connected_commands_leaves_out_ignored_units(
 
 
 def test_plain_modbus_settings_have_no_ignored_units(monkeypatch: pytest.MonkeyPatch):
-    """Bridges that do not filter their topics must not take the setting."""
     monkeypatch.setenv("MODBUS_IGNORE_UNITS", "32")
     settings = ModbusSettings(_env_file=None, modbus_host="h", modbus_port=502)
 
