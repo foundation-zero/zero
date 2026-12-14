@@ -14,6 +14,7 @@ from zero_modbus_bridge.settings import (
     ModbusSettings,
     MqttSettings,
 )
+from zero_modbus_bridge.writer import RegisterWrite
 
 
 @pytest.fixture(autouse=True)
@@ -48,7 +49,7 @@ def test_broker_defaults_can_be_overridden():
     assert broker._connection_kwargs["keepalive"] == 30
 
 
-def _topic(name: str, unit_id: int) -> AnnotationModbusTopic:
+def _topic(name: str, unit_id: int) -> AnnotationModbusTopic[UintModel]:
     return AnnotationModbusTopic(topic=name, model=UintModel, unit_id=unit_id)
 
 
@@ -62,7 +63,9 @@ def _modbus_env(monkeypatch: pytest.MonkeyPatch):
     ("env", "units"),
     [("", []), ("32", [32]), ("32,33,34", [32, 33, 34]), (" 32, 33 ", [32, 33])],
 )
-def test_ignore_units_from_env(monkeypatch: pytest.MonkeyPatch, env: str, units):
+def test_ignore_units_from_env(
+    monkeypatch: pytest.MonkeyPatch, env: str, units: list[int]
+):
     monkeypatch.setenv("MODBUS_IGNORE_UNITS", env)
     assert IgnoredUnitsSettings(_env_file=None).modbus_ignore_units == units
 
@@ -133,8 +136,11 @@ def test_connected_topics_refuses_to_ignore_everything():
 
 
 def _command(name: str, unit_id: int) -> ModbusCommand[UintModel]:
+    def no_writes(_message: UintModel) -> list[RegisterWrite]:
+        return []
+
     return ModbusCommand(
-        topic=name, model=UintModel, unit_id=unit_id, to_writes=lambda message: []
+        topic=name, model=UintModel, unit_id=unit_id, to_writes=no_writes
     )
 
 

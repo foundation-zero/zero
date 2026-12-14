@@ -1,12 +1,17 @@
 import os
-from collections.abc import Awaitable, Callable
+from collections.abc import Awaitable, Callable, Sequence
+from typing import Any
 from unittest.mock import patch
 
 import pytest
 from faststream.asgi import HttpHandler
 from faststream.mqtt import MQTTBroker
+from pydantic import BaseModel
 from pydantic_settings import CliApp
 from zero_modbus_bridge.bridge import ModbusBridge
+from zero_modbus_bridge.commands import CommandWrite, ModbusCommand
+from zero_modbus_bridge.io import ModbusTopic
+from zero_modbus_bridge.settings import ModbusSettings
 
 from zero_termodinamica import cli
 from zero_termodinamica.cli import RunCmd, StubCmd, ZeroTermodinamica
@@ -164,26 +169,37 @@ async def test_run_requires_the_gateway_for_health(monkeypatch: pytest.MonkeyPat
 async def test_run_leaves_ignored_units_alone(
     monkeypatch: pytest.MonkeyPatch, ignored: list[int], commands: list[str]
 ):
-    polled_topics = []
+    polled_topics: list[ModbusTopic[BaseModel]] = []
     from_settings = cli.ModbusBridge.from_settings
 
-    def capture_topics(settings, broker, topics, **kwargs):
+    def capture_topics(
+        settings: ModbusSettings,
+        broker: MQTTBroker,
+        topics: Sequence[ModbusTopic[BaseModel]],
+        *,
+        buffer_size: int,
+    ) -> ModbusBridge:
         polled_topics.extend(topics)
-        return from_settings(settings, broker, topics, **kwargs)
+        return from_settings(settings, broker, topics, buffer_size=buffer_size)
 
-    registered_commands = []
+    registered_commands: list[ModbusCommand[Any]] = []
 
-    async def fake_run_with_health(broker, after_startup, health):
+    def capture_commands(
+        _broker: MQTTBroker,
+        modbus_commands: list[ModbusCommand[Any]],
+        _write: CommandWrite,
+    ) -> None:
+        registered_commands.extend(modbus_commands)
+
+    async def fake_run_with_health(
+        _broker: MQTTBroker,
+        _after_startup: Callable[[], Awaitable[None]],
+        _health: HttpHandler,
+    ) -> None:
         pass
 
     monkeypatch.setattr(cli.ModbusBridge, "from_settings", capture_topics)
-    monkeypatch.setattr(
-        cli,
-        "register_commands",
-        lambda broker, modbus_commands, write: registered_commands.extend(
-            modbus_commands
-        ),
-    )
+    monkeypatch.setattr(cli, "register_commands", capture_commands)
     monkeypatch.setattr(cli, "run_with_health", fake_run_with_health)
 
     await RunCmd(

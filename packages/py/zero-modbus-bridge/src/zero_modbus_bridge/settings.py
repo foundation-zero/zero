@@ -6,7 +6,7 @@ from typing import Annotated, Any
 
 from faststream.mqtt import ReconnectConfig
 from faststream.security import SASLPlaintext
-from pydantic import Field, field_validator
+from pydantic import BaseModel, Field, field_validator
 from pydantic_settings import BaseSettings, NoDecode, SettingsConfigDict
 from pyModbusTCP.client import ModbusClient
 from pyModbusTCP.server import DataHandler, ModbusServer
@@ -79,8 +79,11 @@ class ModbusSettings(BaseSettings):
 
 
 class IgnoredUnitsSettings(BaseSettings):
-    """Units to leave alone, for a bridge that passes its topics and commands
-    through ``connected_topics`` and ``connected_commands``."""
+    """Modbus units a bridge neither polls nor commands.
+
+    The bridge applies them by passing its topics and commands through
+    ``connected_topics`` and ``connected_commands``.
+    """
 
     model_config = model_config
 
@@ -101,7 +104,7 @@ class IgnoredUnitsSettings(BaseSettings):
             return [unit for unit in units.strip("[]").split(",") if unit.strip()]
         return units
 
-    def connected_topics[T: ModbusTopic](self, topics: list[T]) -> list[T]:
+    def connected_topics[T: ModbusTopic[BaseModel]](self, topics: list[T]) -> list[T]:
         """``topics`` less those on ignored units; logs what it leaves out."""
         if not self.modbus_ignore_units:
             return topics
