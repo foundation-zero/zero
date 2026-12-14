@@ -17,7 +17,11 @@ from zero_modbus_bridge.bridge import ModbusBridge
 from zero_modbus_bridge.commands import ModbusCommand, register_commands
 from zero_modbus_bridge.health import make_health_asgi, run_with_health
 from zero_modbus_bridge.publisher import MqttPublisher
-from zero_modbus_bridge.settings import ModbusSettings, MqttSettings
+from zero_modbus_bridge.settings import (
+    IgnoredUnitsSettings,
+    ModbusSettings,
+    MqttSettings,
+)
 from zero_modbus_bridge.stub import Stub
 
 from zero_termodinamica.commands import modbus_commands
@@ -31,12 +35,13 @@ logging.basicConfig(
 BUFFER_SECONDS = 300
 
 
-class RunCmd(ModbusSettings, MqttSettings):
+class RunCmd(IgnoredUnitsSettings, ModbusSettings, MqttSettings):
     mqtt_client_id: str = Field(default_factory=lambda: f"termodinamica-{token_hex(4)}")
 
     async def cli_cmd(self) -> None:
         broker = self.make_broker()
-        topics = self.connected_topics(read_modbus_topics())
+        all_topics = read_modbus_topics()
+        topics = self.connected_topics(all_topics)
         bridge = ModbusBridge.from_settings(
             self,
             broker,
@@ -44,7 +49,9 @@ class RunCmd(ModbusSettings, MqttSettings):
             buffer_size=max(1, round(BUFFER_SECONDS / self.modbus_probe_interval))
             * len(topics),
         )
-        register_commands(broker, modbus_commands(topics), bridge.write)
+        # From every topic, so a misnamed heat-pump topic still fails startup
+        commands = self.connected_commands(modbus_commands(all_topics))
+        register_commands(broker, commands, bridge.write)
         await run_with_health(broker, bridge.run, make_health_asgi(broker, bridge))
 
 

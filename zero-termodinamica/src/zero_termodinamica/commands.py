@@ -1,6 +1,5 @@
 """Commands that MQTT clients (such as thrs) send to the Termodinamica bridges."""
 
-import logging
 import math
 from collections.abc import Sequence
 from functools import partial
@@ -13,8 +12,6 @@ from zero_modbus_bridge.io import ModbusTopic, extract_modbus_fields
 from zero_modbus_bridge.writer import RegisterWrite
 
 from zero_termodinamica.io import HeatPump
-
-logger = logging.getLogger(__name__)
 
 HEAT_PUMP_TOPIC = "termodinamica/heat-pump"
 
@@ -70,8 +67,7 @@ def modbus_commands(
     """Commands for the bridges among ``topics``, on the units they read from."""
     heat_pump = next((t for t in topics if t.topic == HEAT_PUMP_TOPIC), None)
     if heat_pump is None:
-        logger.warning("No %s topic: not offering heat pump commands", HEAT_PUMP_TOPIC)
-        return []
+        raise ValueError(f"No {HEAT_PUMP_TOPIC} topic to send heat pump commands to")
     return [
         ModbusCommand(
             topic=f"{HEAT_PUMP_TOPIC}/set",

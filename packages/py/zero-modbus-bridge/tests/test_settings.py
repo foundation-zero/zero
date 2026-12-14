@@ -6,9 +6,14 @@ from pydantic import ValidationError
 from pydantic_settings import CliApp
 
 from tests.conftest import UintModel
+from zero_modbus_bridge.commands import ModbusCommand
 from zero_modbus_bridge.io import AnnotationModbusTopic
 from zero_modbus_bridge.mqtt import RecoveringBroker
-from zero_modbus_bridge.settings import ModbusSettings, MqttSettings
+from zero_modbus_bridge.settings import (
+    IgnoredUnitsSettings,
+    ModbusSettings,
+    MqttSettings,
+)
 
 
 @pytest.fixture(autouse=True)
@@ -49,8 +54,6 @@ def _topic(name: str, unit_id: int) -> AnnotationModbusTopic:
 
 @pytest.fixture
 def _modbus_env(monkeypatch: pytest.MonkeyPatch):
-    monkeypatch.setenv("MODBUS_HOST", "localhost")
-    monkeypatch.setenv("MODBUS_PORT", "502")
     monkeypatch.delenv("MODBUS_IGNORE_UNITS", raising=False)
 
 
@@ -61,12 +64,12 @@ def _modbus_env(monkeypatch: pytest.MonkeyPatch):
 )
 def test_ignore_units_from_env(monkeypatch: pytest.MonkeyPatch, env: str, units):
     monkeypatch.setenv("MODBUS_IGNORE_UNITS", env)
-    assert ModbusSettings(_env_file=None).modbus_ignore_units == units
+    assert IgnoredUnitsSettings(_env_file=None).modbus_ignore_units == units
 
 
 @pytest.mark.usefixtures("_modbus_env")
 def test_ignore_units_default_to_none():
-    assert ModbusSettings(_env_file=None).modbus_ignore_units == []
+    assert IgnoredUnitsSettings(_env_file=None).modbus_ignore_units == []
 
 
 @pytest.mark.usefixtures("_modbus_env")
@@ -78,31 +81,32 @@ def test_ignore_units_default_to_none():
     ],
 )
 def test_ignore_units_from_cli(args: list[str]):
-    class Cmd(ModbusSettings, cli_kebab_case=True):
+    class Cmd(IgnoredUnitsSettings, cli_kebab_case=True):
         pass
 
     assert CliApp.run(Cmd, args).modbus_ignore_units == [32, 33]
 
 
 @pytest.mark.usefixtures("_modbus_env")
-def test_ignore_units_rejects_non_numbers(monkeypatch: pytest.MonkeyPatch):
-    monkeypatch.setenv("MODBUS_IGNORE_UNITS", "32,ac")
+@pytest.mark.parametrize("env", ["32,ac", "0", "248"])
+def test_ignore_units_rejects_what_is_no_unit_id(
+    monkeypatch: pytest.MonkeyPatch, env: str
+):
+    monkeypatch.setenv("MODBUS_IGNORE_UNITS", env)
     with pytest.raises(ValidationError):
-        ModbusSettings(_env_file=None)
+        IgnoredUnitsSettings(_env_file=None)
 
 
 def test_connected_topics_keeps_everything_by_default():
     topics = [_topic("a", 32), _topic("b", 35)]
-    settings = ModbusSettings(_env_file=None, modbus_host="h", modbus_port=502)
+    settings = IgnoredUnitsSettings(_env_file=None)
 
     assert settings.connected_topics(topics) == topics
 
 
 def test_connected_topics_leaves_out_ignored_units(caplog: pytest.LogCaptureFixture):
     topics = [_topic("a", 32), _topic("b", 33), _topic("c", 35)]
-    settings = ModbusSettings(
-        _env_file=None, modbus_host="h", modbus_port=502, modbus_ignore_units=[32, 33]
-    )
+    settings = IgnoredUnitsSettings(_env_file=None, modbus_ignore_units=[32, 33])
 
     with caplog.at_level(logging.INFO):
         connected = settings.connected_topics(topics)
@@ -114,9 +118,7 @@ def test_connected_topics_leaves_out_ignored_units(caplog: pytest.LogCaptureFixt
 def test_connected_topics_warns_about_units_without_topics(
     caplog: pytest.LogCaptureFixture,
 ):
-    settings = ModbusSettings(
-        _env_file=None, modbus_host="h", modbus_port=502, modbus_ignore_units=[32, 99]
-    )
+    settings = IgnoredUnitsSettings(_env_file=None, modbus_ignore_units=[32, 99])
 
     settings.connected_topics([_topic("a", 32), _topic("b", 35)])
 
@@ -124,9 +126,34 @@ def test_connected_topics_warns_about_units_without_topics(
 
 
 def test_connected_topics_refuses_to_ignore_everything():
-    settings = ModbusSettings(
-        _env_file=None, modbus_host="h", modbus_port=502, modbus_ignore_units=[32]
-    )
+    settings = IgnoredUnitsSettings(_env_file=None, modbus_ignore_units=[32])
 
     with pytest.raises(ValueError, match="nothing to poll"):
         settings.connected_topics([_topic("a", 32)])
+
+
+def _command(name: str, unit_id: int) -> ModbusCommand[UintModel]:
+    return ModbusCommand(
+        topic=name, model=UintModel, unit_id=unit_id, to_writes=lambda message: []
+    )
+
+
+def test_connected_commands_leaves_out_ignored_units(
+    caplog: pytest.LogCaptureFixture,
+):
+    commands = [_command("a/set", 32), _command("b/set", 35)]
+    settings = IgnoredUnitsSettings(_env_file=None, modbus_ignore_units=[35])
+
+    with caplog.at_level(logging.INFO):
+        connected = settings.connected_commands(commands)
+
+    assert [command.topic for command in connected] == ["a/set"]
+    assert "Ignoring Modbus units [35]: not offering ['b/set']" in caplog.text
+
+
+def test_plain_modbus_settings_have_no_ignored_units(monkeypatch: pytest.MonkeyPatch):
+    """Bridges that do not filter their topics must not take the setting."""
+    monkeypatch.setenv("MODBUS_IGNORE_UNITS", "32")
+    settings = ModbusSettings(_env_file=None, modbus_host="h", modbus_port=502)
+
+    assert not hasattr(settings, "modbus_ignore_units")

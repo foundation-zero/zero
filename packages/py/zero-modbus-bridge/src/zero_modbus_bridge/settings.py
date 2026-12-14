@@ -11,6 +11,7 @@ from pydantic_settings import BaseSettings, NoDecode, SettingsConfigDict
 from pyModbusTCP.client import ModbusClient
 from pyModbusTCP.server import DataHandler, ModbusServer
 
+from zero_modbus_bridge.commands import ModbusCommand
 from zero_modbus_bridge.io import ModbusTopic
 from zero_modbus_bridge.mqtt import RecoveringBroker, exit_with_reason
 
@@ -65,9 +66,29 @@ class ModbusSettings(BaseSettings):
     modbus_host: str
     modbus_port: int
     modbus_probe_interval: int = 10
+
+    def modbus_client(self) -> ModbusClient:
+        """A client for the gateway; its user opens the connection."""
+        return ModbusClient(self.modbus_host, self.modbus_port, auto_open=False)
+
+    def modbus_server(self, data_handler: DataHandler | None = None) -> ModbusServer:
+        """A server on the gateway's address, serving ``data_handler``'s registers."""
+        return ModbusServer(
+            self.modbus_host, self.modbus_port, no_block=True, data_hdl=data_handler
+        )
+
+
+class IgnoredUnitsSettings(BaseSettings):
+    """Units to leave alone, for a bridge that passes its topics and commands
+    through ``connected_topics`` and ``connected_commands``."""
+
+    model_config = model_config
+
     # Units left off the bus: each register on a missing unit costs a gateway
     # timeout, so polling them stalls every probe.
-    modbus_ignore_units: Annotated[list[int], NoDecode] = Field(
+    modbus_ignore_units: Annotated[
+        list[Annotated[int, Field(ge=1, le=247)]], NoDecode
+    ] = Field(
         default_factory=list,
         description="Comma-separated Modbus unit ids not to poll or command.",
     )
@@ -99,12 +120,13 @@ class ModbusSettings(BaseSettings):
             logger.warning("Ignored Modbus units %s have no topics", sorted(unknown))
         return connected
 
-    def modbus_client(self) -> ModbusClient:
-        """A client for the gateway; its user opens the connection."""
-        return ModbusClient(self.modbus_host, self.modbus_port, auto_open=False)
-
-    def modbus_server(self, data_handler: DataHandler | None = None) -> ModbusServer:
-        """A server on the gateway's address, serving ``data_handler``'s registers."""
-        return ModbusServer(
-            self.modbus_host, self.modbus_port, no_block=True, data_hdl=data_handler
-        )
+    def connected_commands(
+        self, commands: list[ModbusCommand[Any]]
+    ) -> list[ModbusCommand[Any]]:
+        """``commands`` less those on ignored units; logs what it leaves out."""
+        ignored = set(self.modbus_ignore_units)
+        if dropped := [c.topic for c in commands if c.unit_id in ignored]:
+            logger.info(
+                "Ignoring Modbus units %s: not offering %s", sorted(ignored), dropped
+            )
+        return [command for command in commands if command.unit_id not in ignored]
