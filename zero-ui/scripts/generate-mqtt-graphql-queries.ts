@@ -10,6 +10,7 @@
  * thrs-control computes for it (`thrs/controller/<module>/…`), and the actuators and parameters
  * thrs-control takes for it. Until the sea water flow meter publishes its temperature, the
  * seawater module also gets the A+T processor's water temperature from the A+T Spec (ZERO-2922).
+ * The dhw module also gets the heat pump's own readings from the Termodinamica Spec.
  *
  * Each query fragment selects a module part, each component where the API answers it, and each
  * definition carries that path, so thrapp finds its components in the response. Aliases rename
@@ -179,6 +180,16 @@ const SENSOR_FIELDS: Record<string, string[]> = {
   Ugrid: ["active", "tempPowerStage", "power"],
   Pyranometer: ["irradiance"],
   AmcsMode: ["mode"],
+  HeatPump: [
+    "temperature",
+    "compressorPower",
+    "compressorCurrent",
+    "compressorSpeed",
+    "waterPumpSpeed",
+    "systemDisabled",
+    "status",
+    "activeError",
+  ],
 };
 
 /** The parts whose components have fields; a parameter is a field itself. */
@@ -366,6 +377,8 @@ interface Component {
   key: string;
   module: string;
   topic: string;
+  /** The Spec of the component's channel, which its payload's `$ref`s point into. */
+  spec: Spec;
   path: string[];
   payload: Schema | undefined;
   componentType: string;
@@ -389,6 +402,8 @@ interface DefinitionEntry {
   bounds?: Thrs.Bounds;
   /** The bounds of an actuator's fields that have any, by field. */
   fieldBounds?: Record<string, Thrs.Bounds>;
+  /** Its values are plain, stamped once by the message's `timestamp`. */
+  stampedOnce?: true;
 }
 
 interface ModuleOutput {
@@ -423,6 +438,7 @@ const components = (
         key: graphqlName(technicalName(address)),
         module: moduleOf(channelKey, address),
         topic: address,
+        spec,
         path: address.split("/").map(graphqlName),
         payload: payload(spec, channel),
         componentType,
@@ -496,9 +512,78 @@ const addAtpxWaterTemperature = (
   return [key, ATPX_WATER_TEMPERATURE];
 };
 
+/**
+ * The DHW heat pump's own readings, from zero-termodinamica's bridge. The Termodinamica Spec has
+ * no component types, so this component is made by hand: a heat pump in the dhw module. Its values
+ * are plain, stamped once for the whole message.
+ */
+const TERMODINAMICA_HEAT_PUMP = "termodinamica/heat-pump";
+const TERMODINAMICA_HEAT_PUMP_MODULE = "dhw";
+const TERMODINAMICA_HEAT_PUMP_YARD_TAG = "50001035";
+const TERMODINAMICA_TIMESTAMP = "TimeStamp";
+
+/** Adds the Termodinamica heat pump to its module and gives its key and topic. */
+const addTermodinamicaHeatPump = (
+  termodinamica: Spec,
+  sources: Sources,
+  modules: Record<string, ModuleOutput>,
+  leftOut: string[],
+): [string, string] => {
+  const channel = Object.values(termodinamica.channels).find(
+    ({ address }) => address === TERMODINAMICA_HEAT_PUMP,
+  );
+  if (!channel) {
+    throw new Error(`The Termodinamica Spec has no channel ${TERMODINAMICA_HEAT_PUMP}`);
+  }
+  const heatPumpPayload = payload(termodinamica, channel);
+  if (!heatPumpPayload?.properties?.[TERMODINAMICA_TIMESTAMP]) {
+    throw new Error(`${TERMODINAMICA_HEAT_PUMP} has no ${TERMODINAMICA_TIMESTAMP}`);
+  }
+  const output = modules[TERMODINAMICA_HEAT_PUMP_MODULE];
+  if (!output) {
+    throw new Error(`The Specs have no module ${TERMODINAMICA_HEAT_PUMP_MODULE}`);
+  }
+  const path = TERMODINAMICA_HEAT_PUMP.split("/").map(graphqlName);
+  const key = path.at(-1)!;
+  const component: Component = {
+    key,
+    module: TERMODINAMICA_HEAT_PUMP_MODULE,
+    topic: TERMODINAMICA_HEAT_PUMP,
+    spec: termodinamica,
+    path,
+    payload: heatPumpPayload,
+    componentType: "heat_pump",
+  };
+  const context: ModuleContext = {
+    module: TERMODINAMICA_HEAT_PUMP_MODULE,
+    sources,
+    output,
+    leftOut,
+  };
+  const fields = selectFields(context, component, "sensorValues", "HeatPump");
+  output.definitions.sensorValues.push({
+    key,
+    componentType: "SensorComponentType.HeatPump",
+    path,
+    yardTag: TERMODINAMICA_HEAT_PUMP_YARD_TAG,
+    stampedOnce: true,
+  });
+  output.selections.sensorValues.push({
+    path: path.slice(0, -1),
+    selection: {
+      name: key,
+      field: key,
+      children: [
+        ...fields,
+        { name: "timestamp", field: graphqlName(TERMODINAMICA_TIMESTAMP), children: [] },
+      ],
+    },
+  });
+  return [key, TERMODINAMICA_HEAT_PUMP];
+};
+
 /** The components of both Specs, as one generation reads them. */
 interface Sources {
-  marpower: Spec;
   thrsControl: Spec;
   /** The devices thrapp shows and the values thrs-control computes. */
   components: Component[];
@@ -512,9 +597,6 @@ interface ModuleContext {
   /** What thrapp would show but the Specs give no type, field or topic for, with the reason. */
   leftOut: string[];
 }
-
-const specOf = ({ marpower, thrsControl }: Sources, component: Component): Spec =>
-  component.topic.startsWith(DEVICE_PREFIX) ? marpower : thrsControl;
 
 /** The selections of the fields thrapp reads from `component`; missing ones are left out. */
 const selectFields = (
@@ -530,7 +612,7 @@ const selectFields = (
       context.leftOut.push(`${context.module}.${part}.${component.key}.${leaf} (no field)`);
       return [];
     }
-    const leafSchema = resolve(specOf(context.sources, component), properties[key]);
+    const leafSchema = resolve(component.spec, properties[key]);
     const withSource = WITH_SOURCE[typeName]?.includes(leaf) ?? false;
     return [
       {
@@ -620,6 +702,7 @@ const addControlValues = (context: ModuleContext): void => {
       key,
       module: context.module,
       topic: channel.address,
+      spec: thrsControl,
       path: [...path, key],
       payload: resolve(thrsControl, actuator),
       componentType: String(actuator.component_type),
@@ -746,12 +829,17 @@ interface Generated {
   leftOut: string[];
 }
 
-const generate = (marpower: Spec, thrsControl: Spec, atpx: Spec): Generated => {
+const generate = (
+  marpower: Spec,
+  thrsControl: Spec,
+  atpx: Spec,
+  termodinamica: Spec,
+): Generated => {
   const all = [
     ...components(marpower, DEVICE_PREFIX, deviceModule, isShown),
     ...components(thrsControl, CONTROLLER_PREFIX, controllerModule),
   ];
-  const sources: Sources = { marpower, thrsControl, components: all };
+  const sources: Sources = { thrsControl, components: all };
   const leftOut: string[] = [];
   // zero-data's modules and thrs-control's: a module may have devices and no controller.
   const moduleNames = [...new Set(all.map(({ module }) => module))].toSorted();
@@ -766,12 +854,14 @@ const generate = (marpower: Spec, thrsControl: Spec, atpx: Spec): Generated => {
     }),
   );
   const atpxWaterTemperature = addAtpxWaterTemperature(atpx, modules);
+  const termodinamicaHeatPump = addTermodinamicaHeatPump(termodinamica, sources, modules, leftOut);
   checkMergeable(modules);
   return {
     modules,
     topics: Object.fromEntries([
       ...all.map(({ key, topic }) => [key, topic]),
       atpxWaterTemperature,
+      termodinamicaHeatPump,
     ]),
     leftOut,
   };
@@ -832,6 +922,7 @@ const renderEntry = ({
   default: defaultValue,
   bounds: valueBounds,
   fieldBounds: valueFieldBounds,
+  stampedOnce,
 }: DefinitionEntry): string =>
   [
     `  ${key}: {`,
@@ -842,6 +933,7 @@ const renderEntry = ({
     defaultValue === undefined ? undefined : `    default: ${JSON.stringify(defaultValue)},`,
     valueBounds ? `    bounds: ${JSON.stringify(valueBounds)},` : undefined,
     valueFieldBounds ? `    fieldBounds: ${JSON.stringify(valueFieldBounds)},` : undefined,
+    stampedOnce ? "    stampedOnce: true," : undefined,
     `    path: ${JSON.stringify(path)},`,
     "  },",
   ]
@@ -939,7 +1031,14 @@ const main = (): void => {
     console.log("Generating the AsyncAPI Specs ...");
     execSync("just generate_specs", { cwd: REPO, stdio: "inherit" });
   }
-  write(generate(readSpec("marpower.json"), readSpec("thrs-control.json"), readSpec("atpx.json")));
+  write(
+    generate(
+      readSpec("marpower.json"),
+      readSpec("thrs-control.json"),
+      readSpec("atpx.json"),
+      readSpec("termodinamica.json"),
+    ),
+  );
   // Format like the rest of the code, so a regeneration only differs where the Specs do.
   const outputs = `${DEFINITIONS_OUTPUT} ${QUERIES_OUTPUT}`;
   execSync(

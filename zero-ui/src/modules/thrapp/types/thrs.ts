@@ -227,8 +227,19 @@ export const enum PcmChargeStatus {
   Full = "FULL",
 }
 
+/** The heat pump's own readings, from zero-termodinamica's bridge. */
 export type HeatpumpSensor = {
-  on: Stamped<boolean>;
+  temperature: Stamped<number | undefined>;
+  compressorPower: Stamped<number | undefined>;
+  compressorCurrent: Stamped<number | undefined>;
+  compressorSpeed: Stamped<number | undefined>;
+  waterPumpSpeed: Stamped<number | undefined>;
+  /** 1 when the unit is switched off globally. */
+  systemDisabled: Stamped<number | undefined>;
+  /** The communication status bit field. */
+  status: Stamped<number | undefined>;
+  /** The general active error bit field. */
+  activeError: Stamped<number | undefined>;
 };
 
 export type PvtSensor = {
@@ -531,6 +542,8 @@ export type ModuleDefinition<
 export type SensorDefinition<T extends SensorComponentType = SensorComponentType> =
   SchemaDefinition<T> & {
     yardTag?: string;
+    /** Its values are plain, stamped once by the message's `timestamp`. */
+    stampedOnce?: boolean;
   };
 
 export type TemperatureSensorDefinition = SensorDefinition<SensorComponentType.Temperature>;

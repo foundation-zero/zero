@@ -45,6 +45,17 @@ describe("toThrsModules", () => {
     expect(modules.pvt.sensorValues).toEqual({ pvtFlowMainString1_1: { flow: stamped(3) } });
   });
 
+  it("stamps each value of a component stamped once by its message's timestamp", () => {
+    const { timestamp } = stamped(undefined);
+    const modules = toThrsModules({
+      termodinamica: { heatPump: { temperature: 36, activeError: 32770, status: null, timestamp } },
+    });
+
+    expect(modules.dhw.sensorValues).toEqual({
+      heatPump: { temperature: stamped(36), activeError: stamped(32770), status: stamped(null) },
+    });
+  });
+
   it("ignores components that are not in the definitions", () => {
     const modules = toThrsModules({
       marpower: {

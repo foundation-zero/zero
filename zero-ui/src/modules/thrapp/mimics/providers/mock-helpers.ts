@@ -171,8 +171,21 @@ export const SENSOR_VALUES_FACTORY: ValueFactory<SensorDefinitionMap> = {
     }));
   },
   [SensorComponentType.HeatPump]: () => {
-    const on = useRandomizedBoolean();
-    return computed(() => ({ on: stamp(on) }));
+    const temperature = useRandomizedNumber(30, 60);
+    const compressorPower = useRandomizedNumber(0, 3000);
+    const compressorCurrent = useRandomizedNumber(0, 15);
+    const compressorSpeed = useRandomizedNumber(0, 100);
+    const waterPumpSpeed = useRandomizedNumber(0, 100);
+    return computed(() => ({
+      temperature: stamp(temperature),
+      compressorPower: stamp(compressorPower),
+      compressorCurrent: stamp(compressorCurrent),
+      compressorSpeed: stamp(compressorSpeed),
+      waterPumpSpeed: stamp(waterPumpSpeed),
+      systemDisabled: stamp(0),
+      status: stamp(0b10),
+      activeError: stamp(0),
+    }));
   },
   [SensorComponentType.Pvt]: () => {
     const power = useRandomizedNumber(0, 1000);
