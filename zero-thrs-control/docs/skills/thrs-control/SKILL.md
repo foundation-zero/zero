@@ -28,10 +28,9 @@ Use the vocabulary of [`GLOSSARY.md`](../../../GLOSSARY.md). Commands run from
   derived from other fields are read-only `@computed_field`s, rebuilt on every
   read: assigning to one raises and writing into the value it returns is lost.
   Set the fields it derives from.
-- `state.py`: the Control mode, the Parameters and the Controller state.
-- `control.py`: the `Control` implementation, the alarms and the
-  `<MODULE>_MODULE_DESCRIPTION` that `runtime/descriptions/simulation.py`
-  registers.
+- `control.py`: the Control mode, the Parameters, the Controller state, the
+  `Control` implementation, the alarms and the `<MODULE>_MODULE_DESCRIPTION`
+  that `runtime/descriptions/simulation.py` registers.
 
 A module with repeated hardware delegates to a helper control per group
 (`dc/converters.py`, `pvt/group.py`). The helper has its own Parameters, which

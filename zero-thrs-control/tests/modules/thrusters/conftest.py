@@ -4,17 +4,18 @@ from unittest.mock import Mock
 import pytest
 
 from tests.helpers.simulation_runner import SimulationTestRunner
-from thrs.control.modules.thrusters.control import ThrustersAlarms, ThrustersControl
+from thrs.control.modules.thrusters.control import (
+    ThrustersAlarms,
+    ThrustersControl,
+    ThrustersControllerState,
+    ThrustersControlMode,
+    ThrustersParameters,
+)
 from thrs.control.modules.thrusters.io import (
     ThrustersControlValues,
     ThrustersSensorValues,
     ThrustersSimulationInputs,
     ThrustersSimulationOutputs,
-)
-from thrs.control.modules.thrusters.state import (
-    ThrustersControllerState,
-    ThrustersControlMode,
-    ThrustersParameters,
 )
 from thrs.input_output.base import Stamped
 from thrs.input_output.definitions.simulation import (

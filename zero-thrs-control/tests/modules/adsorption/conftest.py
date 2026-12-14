@@ -2,14 +2,16 @@ from datetime import UTC, datetime, timedelta
 
 import pytest
 
-from thrs.control.modules.adsorption.control import AdsorptionControl
+from thrs.control.modules.adsorption.control import (
+    AdsorptionControl,
+    AdsorptionParameters,
+)
 from thrs.control.modules.adsorption.io import (
     AdsorptionControlValues,
     AdsorptionSensorValues,
     AdsorptionSimulationInputs,
     AdsorptionSimulationOutputs,
 )
-from thrs.control.modules.adsorption.state import AdsorptionParameters
 from thrs.input_output.base import Stamped
 from thrs.input_output.definitions.simulation import (
     AdsorptionChiller,

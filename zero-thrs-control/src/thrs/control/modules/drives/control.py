@@ -1,31 +1,178 @@
 from collections.abc import Callable, Sequence
 from datetime import datetime
-from typing import Literal
+from typing import Annotated, Literal, Self
 
+from pydantic import Field, model_validator
 from statemachine import State, StateChart
 
 from thrs.classes.control import Control
 from thrs.control.controllers import FlowBalanceController, PidController
 from thrs.control.modules.drives.io import DrivesControlValues, DrivesSensorValues
-from thrs.control.modules.drives.state import (
-    DrivesControllerState,
-    DrivesControlMode,
-    DrivesParameters,
-    PropulsionDrivesControlMode,
-    ShorepowerControlMode,
-)
+from thrs.control.state import ControlMode, ControlState
 from thrs.input_output.alarms import BaseAlarms
-from thrs.input_output.base import Stamped
+from thrs.input_output.base import Stamped, ThrsValues, component_meta
 from thrs.input_output.definitions import sensor
 from thrs.input_output.definitions.control import Pump, Valve
+from thrs.input_output.definitions.controllers import PidControllerValues
 from thrs.input_output.definitions.units import (
     MINIMUM_PUMP_DUTYPOINT,
     Celsius,
+    DeltaT,
     LMin,
     PcsMode,
     Ratio,
+    Tuning,
 )
 from thrs.orchestration.module import ModuleDescription
+
+
+class ShorepowerControlMode(ControlMode):
+    mode: str
+
+    @property
+    def is_idle(self) -> bool:
+        return self.mode == "idle"
+
+    @property
+    def is_recovery(self) -> bool:
+        return self.mode == "recovery"
+
+
+class PropulsionDrivesControlMode(ControlMode):
+    mode: str
+
+    @property
+    def is_idle(self) -> bool:
+        return self.mode == "idle"
+
+    @property
+    def is_standby(self) -> bool:
+        return self.mode == "standby"
+
+    @property
+    def is_recovery(self) -> bool:
+        return self.mode == "recovery"
+
+    @property
+    def is_cooldown(self) -> bool:
+        return self.mode == "cooldown"
+
+
+class DrivesControlMode(ControlMode):
+    shorepower: ShorepowerControlMode
+    drives: PropulsionDrivesControlMode
+
+
+class DrivesParameters(ThrsValues):
+    shorepower_maximum_supply_temperature: Annotated[
+        Celsius,
+        Field(
+            description="Highest supply temperature while shore power is on, also while a pod runs. Above it, the water is cooled with seawater. The shore power converters have run on a supply up to about 50 °C on board; the P&ID gives 35 °C.",
+            ge=0,
+            le=65,
+        ),
+    ] = 55
+    propulsion_maximum_supply_temperature: Annotated[
+        Celsius,
+        Field(
+            description="Highest supply temperature with only the pods on. Above it, the water is cooled with seawater. The drives need their supply below 65 °C.",
+            ge=0,
+            le=65,
+        ),
+    ] = 60
+    shorepower_recovery_temperature: Annotated[
+        Celsius,
+        Field(
+            description="While shore power is on, the PID setpoint for the water going to the DHW exchanger. Must be below the shore power maximum supply temperature.",
+            ge=0,
+            le=65,
+        ),
+    ] = 40
+    propulsion_recovery_temperature: Annotated[
+        Celsius,
+        Field(
+            description="With only the pods on, the PID setpoint for the water going to the DHW exchanger. Must be below the propulsion maximum supply temperature.",
+            ge=0,
+            le=65,
+        ),
+    ] = 50
+    shorepower_flow_setpoint: Annotated[
+        LMin,
+        Field(
+            description="Total flow the pump aims for through the shore power converters when only shore power is active.",
+            ge=0,
+            le=100,
+        ),
+    ] = 20
+    shorepower_minimum_flow: Annotated[
+        LMin,
+        Field(
+            description="Flow below which the pump will run at minimum speed, since the converters will have closed their valves. Set it below the flow the converters draw at low load.",
+            ge=0,
+            le=100,
+        ),
+    ] = 1
+    propulsion_drives_flow_setpoint: Annotated[
+        LMin,
+        Field(description="Flow through the two drives of each pod.", ge=0, le=100),
+    ] = 30
+    cooldown_temperature_difference: Annotated[
+        DeltaT,
+        Field(
+            description="Difference between a drive's return and its supply below which cooldown stops.",
+            gt=0,
+            le=20,
+        ),
+    ] = 1
+    pump_tuning: Tuning = (0.01, 0.001, 0)
+    recovery_mix_tuning: Tuning = (-0.1, -0.0005, 0)
+    heat_dump_tuning: Tuning = (0.05, 0.01, 0)
+    aft_flow_balance_tuning: Tuning = (0.01, 0.001, 0)
+    fwd_flow_balance_tuning: Tuning = (0.01, 0.001, 0)
+
+    @model_validator(mode="after")
+    def _recovery_below_maximum_supply(self) -> Self:
+        if (
+            self.shorepower_recovery_temperature
+            >= self.shorepower_maximum_supply_temperature
+        ):
+            raise ValueError(
+                "The shore power recovery temperature must be below the shore power "
+                "maximum supply temperature"
+            )
+        if (
+            self.propulsion_recovery_temperature
+            >= self.propulsion_maximum_supply_temperature
+        ):
+            raise ValueError(
+                "The propulsion recovery temperature must be below the propulsion "
+                "maximum supply temperature"
+            )
+        return self
+
+
+class DrivesControllerState(
+    ControlState[DrivesControlValues, DrivesParameters, DrivesControlMode]
+):
+    drives_heat_dump_controller: Annotated[
+        PidControllerValues, component_meta(component_type="pid_controller")
+    ]
+    drives_recovery_mix_controller: Annotated[
+        PidControllerValues, component_meta(component_type="pid_controller")
+    ]
+    drives_pump_controller_shorepower: Annotated[
+        PidControllerValues, component_meta(component_type="pid_controller")
+    ]
+    drives_pump_controller_propulsion: Annotated[
+        PidControllerValues, component_meta(component_type="pid_controller")
+    ]
+    drives_aft_flow_controller: Annotated[
+        PidControllerValues, component_meta(component_type="pid_controller")
+    ]
+    drives_fwd_flow_controller: Annotated[
+        PidControllerValues, component_meta(component_type="pid_controller")
+    ]
+
 
 # Sailing keeps the switch valves open without cooling; if the pod turns out not to
 # need that, treat it as off.

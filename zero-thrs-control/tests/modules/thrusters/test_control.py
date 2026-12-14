@@ -7,13 +7,13 @@ from thrs.control.modules.thrusters.control import (
     RECOVERY_MIX_LOWER_BOUND,
     RECOVERY_MIX_UPPER_BOUND,
     ThrustersControl,
+    ThrustersControllerState,
 )
 from thrs.control.modules.thrusters.io import (
     ThrustersControlValues,
     ThrustersSensorValues,
     ThrustersSimulationInputs,
 )
-from thrs.control.modules.thrusters.state import ThrustersControllerState
 from thrs.input_output.base import Stamped
 from thrs.input_output.definitions.control import Valve
 from thrs.input_output.definitions.simulation import Pcs, Thruster

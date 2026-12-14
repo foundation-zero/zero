@@ -8,13 +8,12 @@ from tests.modules.dc.conftest import (
     ConverterGroup,
     DcRunner,
 )
-from thrs.control.modules.dc.control import DcControl
+from thrs.control.modules.dc.control import DcControl, DcControllerState, DcParameters
 from thrs.control.modules.dc.io import (
     DcControlValues,
     DcSensorValues,
     DcSimulationInputs,
 )
-from thrs.control.modules.dc.state import DcControllerState, DcParameters
 from thrs.input_output.base import Stamped
 from thrs.input_output.definitions.control import Valve
 from thrs.input_output.definitions.simulation import Boundary

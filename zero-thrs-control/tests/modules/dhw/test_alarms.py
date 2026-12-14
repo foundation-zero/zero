@@ -2,9 +2,12 @@ from datetime import UTC, datetime, timedelta
 
 import pytest
 
-from thrs.control.modules.dhw.control import DhwAlarms
+from thrs.control.modules.dhw.control import (
+    DhwAlarms,
+    DhwControllerState,
+    DhwParameters,
+)
 from thrs.control.modules.dhw.io import DhwControlValues, DhwSensorValues
-from thrs.control.modules.dhw.state import DhwControllerState, DhwParameters
 from thrs.input_output.base import Stamped
 from thrs.input_output.definitions import sensor
 from thrs.input_output.definitions.units import TankState

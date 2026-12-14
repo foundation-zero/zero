@@ -11,14 +11,15 @@ from tests.helpers.simulation_runner import (
     flatten_controller_state,
 )
 from tests.orchestration.simples import simple_control_values, simple_controller_state
-from thrs.control.modules.thrusters.control import ThrustersAlarms, ThrustersControl
+from thrs.control.modules.thrusters.control import (
+    ThrustersAlarms,
+    ThrustersControl,
+    ThrustersParameters,
+)
 from thrs.control.modules.thrusters.io import (
     ThrustersControlValues,
     ThrustersSensorValues,
     ThrustersSimulationOutputs,
-)
-from thrs.control.modules.thrusters.state import (
-    ThrustersParameters,
 )
 from thrs.control.state import AutomationMode
 from thrs.input_output.alarms import Alarm

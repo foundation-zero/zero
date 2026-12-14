@@ -3,7 +3,11 @@ from datetime import timedelta
 import pytest
 
 from tests.modules.pvt.conftest import PvtRunner
-from thrs.control.modules.pvt.control import PvtControl
+from thrs.control.modules.pvt.control import (
+    PvtControl,
+    PvtControllerState,
+    PvtControlMode,
+)
 from thrs.control.modules.pvt.group import (
     IDLE_MIX_POSITION,
     RECOVERY_MIX_LOWER_BOUND,
@@ -15,7 +19,6 @@ from thrs.control.modules.pvt.io import (
     PvtSensorValues,
     PvtSimulationInputs,
 )
-from thrs.control.modules.pvt.state import PvtControllerState, PvtControlMode
 from thrs.input_output.base import Stamped
 from thrs.input_output.definitions.simulation import Boundary, HeatSource
 

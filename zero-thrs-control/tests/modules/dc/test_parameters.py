@@ -1,7 +1,7 @@
 import pytest
 from pydantic import ValidationError
 
-from thrs.control.modules.dc.state import DcParameters
+from thrs.control.modules.dc.control import DcParameters
 
 
 def test_the_default_parameters_are_valid():
