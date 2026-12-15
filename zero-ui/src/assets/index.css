@@ -106,6 +106,14 @@
   --heating-medium: var(--color-accent-e-400);
   --heating-high: var(--color-accent-e-600);
 
+  /* Colours that tell the PVT strings apart, the same in both themes. */
+  --string-1: oklch(0.709 0.1592 293.54);
+  --string-2: oklch(0.7729 0.1535 163.22);
+  --string-3: oklch(0.7477 0.207 322.16);
+  --string-4: oklch(0.6963 0.0172 239.22);
+  --string-5: oklch(0.6801 0.1583 276.93);
+  --string-6: oklch(0.9089 0.0102 238.52);
+
   --cooling-low: var(--color-accent-f-200);
   --cooling-medium: var(--color-accent-f-400);
   --cooling-high: var(--color-accent-f-600);
@@ -492,6 +500,12 @@ h6 {
   --color-heating-low: var(--heating-low);
   --color-heating-medium: var(--heating-medium);
   --color-heating-high: var(--heating-high);
+  --color-string-1: var(--string-1);
+  --color-string-2: var(--string-2);
+  --color-string-3: var(--string-3);
+  --color-string-4: var(--string-4);
+  --color-string-5: var(--string-5);
+  --color-string-6: var(--string-6);
   --color-cooling-low: var(--cooling-low);
   --color-cooling-medium: var(--cooling-medium);
   --color-cooling-high: var(--cooling-high);

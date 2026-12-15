@@ -1,14 +1,30 @@
 <script setup lang="ts">
-import { Ratio } from "@/modules/thrapp/types/thrs";
+import { computed } from "vue";
 import { SolarPanelStringProps } from ".";
+import type { HeatingLevel } from "..";
+import { STRING_COLOUR_CLASSES, type StringColour } from "../bimini-view";
 import { SolarPanel } from "../solar-panel";
 
-defineProps<
+const props = defineProps<
   SolarPanelStringProps & {
-    /** Relative yield (0..1) of the string, applied to all of its panels. */
-    yieldRatio?: Ratio;
+    /** Level of all panels of the string on the heat scale of the overlay. */
+    level?: HeatingLevel;
+    grid?: boolean;
+    pipes?: boolean;
+    /** Tints the panels of the string, to show it as one group. */
+    tinted?: boolean;
+    /** Outlines the string in this colour instead of neutrally. */
+    outlineColour?: StringColour;
   }
 >();
+
+// The box the label is centred in: large enough for the stacked label of the owners bimini.
+const LABEL_BOX = { width: 160, height: 60 };
+
+const outline = computed(() => [
+  props.tinted ? "fill-border-subtle/33" : "fill-transparent",
+  props.outlineColour ? STRING_COLOUR_CLASSES[props.outlineColour].outline : "stroke-brand-dull",
+]);
 </script>
 
 <template>
@@ -17,7 +33,9 @@ defineProps<
       v-for="panel in panels"
       :key="`${panel.x}-${panel.y}`"
       v-bind="panel"
-      :yield-ratio="yieldRatio"
+      :level="level"
+      :grid="grid"
+      :pipes="pipes"
     />
 
     <rect
@@ -26,24 +44,30 @@ defineProps<
       :y="frame.y"
       :width="frame.width"
       :height="frame.height"
-      class="fill-muted/50 stroke-brand-a-500"
+      :class="outline"
+      :stroke-width="outlineColour ? 2 : 1"
+      data-slot="solar-panel-string-outline"
     />
     <path
       v-else
       :d="frame.d"
-      class="fill-muted/50 stroke-brand-a-500"
+      :class="outline"
+      :stroke-width="outlineColour ? 2 : 1"
+      data-slot="solar-panel-string-outline"
     />
 
-    <text
-      v-if="label"
-      :x="label.x"
-      :y="label.y"
+    <foreignObject
+      v-if="label && $slots.label"
+      :x="label.x - LABEL_BOX.width / 2"
+      :y="label.y - LABEL_BOX.height / 2"
+      :width="LABEL_BOX.width"
+      :height="LABEL_BOX.height"
       :transform="label.vertical ? `rotate(-90 ${label.x} ${label.y})` : undefined"
-      text-anchor="middle"
-      dominant-baseline="central"
-      class="fill-foreground text-2xs"
+      class="pointer-events-none"
     >
-      <slot />
-    </text>
+      <div class="flex size-full items-center justify-center">
+        <slot name="label" />
+      </div>
+    </foreignObject>
   </g>
 </template>

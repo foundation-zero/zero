@@ -1,6 +1,6 @@
 import { Ratio } from "@/modules/thrapp/types/thrs";
 import { Ref } from "vue";
-import { ComponentOrientation, MimicComponentState } from "./components.consts";
+import { ComponentOrientation, HeatingState, MimicComponentState } from "./components.consts";
 
 export interface MimicComponentBaseProps {
   orientation?: ComponentOrientation;
@@ -23,3 +23,9 @@ export interface MimicComponentContext {
   strokeWidth: Ref<number>;
   rotationDegrees: Ref<number>;
 }
+
+/** The heating states that grade heat from low to high, as on the bimini overlay and its heat pipes. */
+export type HeatingLevel =
+  | HeatingState.HeatingLow
+  | HeatingState.HeatingMedium
+  | HeatingState.HeatingHigh;

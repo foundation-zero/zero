@@ -1,11 +1,15 @@
-import { Ratio } from "@/modules/thrapp/types/thrs";
+import type { HeatingLevel } from "..";
 import { SolarPanelOrientation, SolarPanelSize } from "./solar-panel.consts";
 
 export type SolarPanelProps = {
   size?: SolarPanelSize;
   orientation?: SolarPanelOrientation;
-  /** Relative yield (0..1); undefined renders the panel without a yield fill. */
-  yieldRatio?: Ratio;
+  /** Level of the panel on the heat scale of the overlay; undefined shows no overlay. */
+  level?: HeatingLevel;
+  /** Whether to draw the cells of the panel. */
+  grid?: boolean;
+  /** Whether to draw the heat pipe behind the panel, coloured by `level`. */
+  pipes?: boolean;
   /** Rendered size, when a layout draws its panels larger than `SOLAR_PANEL_DIMENSIONS`. */
   width?: number;
   height?: number;

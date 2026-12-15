@@ -1,5 +1,6 @@
 import { MimicComponentType } from "@/modules/thrapp/types";
 import { RegisterField } from "../../data";
+import type { StringColour } from "../bimini-view";
 import { SolarPanelStringProps } from "../solar-panel-string";
 
 /** A `viewBox` as its four numbers. */
@@ -30,4 +31,6 @@ export type MiniMapLayout = {
 /** A string of the bimini on a mini map, with the tooltip key of its PVT string. */
 export type BiminiString = SolarPanelStringProps & {
   field: RegisterField<MimicComponentType.PvtString>;
+  /** Colour that tells the string apart from its neighbours. */
+  colour?: StringColour;
 };

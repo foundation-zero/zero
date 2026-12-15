@@ -1,6 +1,9 @@
 import { MimicComponentType } from "@/modules/thrapp/types";
-import { sumBy } from "lodash";
+import { sumBy, uniqBy } from "lodash";
+import { computed } from "vue";
 import { getTooltipContext } from "../../data";
+import { getMimicDataProvider } from "../../providers";
+import { overlayLevels, useBiminiViewContext } from "../bimini-view";
 import { solarPanelPeakHeat } from "../solar-panel";
 import { BiminiString, MimicWithMiniMapProps, MiniMapLayout } from "./mini-map.types";
 
@@ -48,6 +51,35 @@ export function toBiminiStringProps(strings: BiminiString[]) {
   return strings.map(({ field, ...layout }) => ({
     ...layout,
     ...getPvtString(field),
+    field,
     peakHeat: peakHeat(field),
   }));
+}
+
+/**
+ * The level of each string of a bimini on the heat scale of the overlay of the bimini view, from
+ * the live readings of all of its strings.
+ */
+export function useOverlayLevels(strings: ReturnType<typeof toBiminiStringProps>) {
+  const { getSensorValue } = getMimicDataProvider();
+  const { overlay } = useBiminiViewContext();
+
+  const sensors = uniqBy(strings, "field").map(({ field, source, peakHeat }) => ({
+    field,
+    peakHeat,
+    sensor: getSensorValue(source),
+  }));
+
+  return computed(() =>
+    overlayLevels(
+      overlay.value,
+      sensors.map(({ field, peakHeat, sensor }) => ({
+        field,
+        peakHeat,
+        heat: sensor.value?.heat?.value,
+        flow: sensor.value?.flow?.value,
+        temperature: sensor.value?.temperatureReturn?.value,
+      })),
+    ),
+  );
 }
