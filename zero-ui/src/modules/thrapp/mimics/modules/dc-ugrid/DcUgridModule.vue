@@ -3,6 +3,7 @@ import { DcConverterPairFields } from "../dc-converter-pair";
 import Assets from "../dc-converter-pair/layers/Assets.vue";
 import CircuitBoxes from "../dc-converter-pair/layers/CircuitBoxes.vue";
 import DirectionArrows from "../dc-converter-pair/layers/DirectionArrows.vue";
+import Flows from "../dc-converter-pair/layers/Flows.vue";
 import FlowSensors from "../dc-converter-pair/layers/FlowSensors.vue";
 import ManualValves from "../dc-converter-pair/layers/ManualValves.vue";
 import Pipes from "../dc-converter-pair/layers/Pipes.vue";
@@ -30,6 +31,7 @@ const FIELDS: DcConverterPairFields = {
   >
     <DirectionArrows />
     <Pipes />
+    <Flows group="ugrid" />
     <SwitchValves :fields="FIELDS.switchValves" />
     <ManualValves :fields="FIELDS.manualValves" />
     <TemperatureSensors :fields="FIELDS.temperatureSensors" />

@@ -3,6 +3,7 @@ on:
   pull_request:
     paths:
       - zero-thrs-control/**
+      - packages/py/zero-aiomqtt/**
       - specs/thrs-control.json
       - zero-ui/src/modules/thrapp/documentation/**
       - docker-compose.yml
@@ -15,6 +16,7 @@ on:
       - main
     paths:
       - zero-thrs-control/**
+      - packages/py/zero-aiomqtt/**
       - specs/thrs-control.json
       - zero-ui/src/modules/thrapp/documentation/**
       - docker-compose.yml
@@ -121,7 +123,8 @@ jobs:
       GCP_COMMON_SERVICE_ACCOUNT: ${{ secrets.GCP_COMMON_SERVICE_ACCOUNT }}
     with:
       image: "zero-thrs-control"
-      context: "zero-thrs-control"
+      context: "."
+      dockerfile: "zero-thrs-control/Dockerfile"
       target: "control"
   helm-push:
     if: ${{ github.event_name == 'release' ||  github.ref == 'refs/heads/main' }}

@@ -1,8 +1,13 @@
 <script setup lang="ts">
 import { SensorComponentType } from "@/modules/thrapp/types/thrs";
+import {
+  FlowCircuit,
+  FlowPath,
+  useFlowing,
+  useFlowRate,
+  useValveOpen,
+} from "../../../components/flow";
 import { getField } from "../../../providers";
-import AnimatedCircuit from "./AnimatedCircuit.vue";
-import AnimatedPipe from "./AnimatedPipe.vue";
 import BaseBoosting from "./BaseBoosting.vue";
 import BoostHeatpump from "./BoostHeatpump.vue";
 import BoostHT from "./BoostHT.vue";
@@ -11,62 +16,77 @@ import Tank1Boosting from "./Tank1Boosting.vue";
 import Tank2Boosting from "./Tank2Boosting.vue";
 import Tank3Boosting from "./Tank3Boosting.vue";
 
-const flowBoosting = getField(SensorComponentType.Flow, "dhw", "dhwFlowBoosting");
-const switchTank1 = getField(SensorComponentType.Valve, "dhw", "dhwSwitchTank1BoostingSupply");
-const switchTank2 = getField(SensorComponentType.Valve, "dhw", "dhwSwitchTank2BoostingSupply");
-const switchTank3 = getField(SensorComponentType.Valve, "dhw", "dhwSwitchTank3BoostingSupply");
-const switchHeatpump = getField(SensorComponentType.Valve, "dhw", "dhwSwitchHeatpump");
-const switchHT = getField(SensorComponentType.Valve, "dhw", "dhwSwitchHighTemperature");
-const switchLT = getField(SensorComponentType.Valve, "dhw", "dhwSwitchLowTemperature");
+const flows = [getField(SensorComponentType.Flow, "dhw", "dhwFlowBoosting")];
+const flowing = useFlowing(flows);
+const rate = useFlowRate(flows);
+const tank1Open = useValveOpen(
+  getField(SensorComponentType.Valve, "dhw", "dhwSwitchTank1BoostingSupply"),
+);
+const tank2Open = useValveOpen(
+  getField(SensorComponentType.Valve, "dhw", "dhwSwitchTank2BoostingSupply"),
+);
+const tank3Open = useValveOpen(
+  getField(SensorComponentType.Valve, "dhw", "dhwSwitchTank3BoostingSupply"),
+);
+const heatpumpOpen = useValveOpen(getField(SensorComponentType.Valve, "dhw", "dhwSwitchHeatpump"));
+const highTemperatureOpen = useValveOpen(
+  getField(SensorComponentType.Valve, "dhw", "dhwSwitchHighTemperature"),
+);
+const lowTemperatureOpen = useValveOpen(
+  getField(SensorComponentType.Valve, "dhw", "dhwSwitchLowTemperature"),
+);
 </script>
 
 <template>
-  <AnimatedCircuit :flow="[flowBoosting]">
+  <FlowCircuit
+    :flowing="flowing"
+    :rate="rate"
+  >
     <BaseBoosting
       x="130"
       y="226"
     />
 
-    <AnimatedPipe :valves="[switchTank1]">
+    <FlowPath :open="tank1Open">
       <Tank1Boosting
         x="430"
         y="144"
       />
-    </AnimatedPipe>
+    </FlowPath>
 
-    <AnimatedPipe :valves="[switchTank2]">
+    <FlowPath :open="tank2Open">
       <Tank2Boosting
         x="435"
         y="144"
       />
-    </AnimatedPipe>
+    </FlowPath>
 
-    <AnimatedPipe :valves="[switchTank3]">
+    <FlowPath :open="tank3Open">
       <Tank3Boosting
         x="435"
         y="144"
       />
-    </AnimatedPipe>
+    </FlowPath>
 
-    <AnimatedPipe :valves="[switchHeatpump]">
+    <FlowPath :open="heatpumpOpen">
       <BoostHeatpump
         x="129"
         y="537"
       />
-    </AnimatedPipe>
+    </FlowPath>
 
-    <AnimatedPipe :valves="[switchHT]">
+    <FlowPath :open="highTemperatureOpen">
       <BoostHT
         x="44"
         y="489"
       />
-    </AnimatedPipe>
+    </FlowPath>
 
-    <AnimatedPipe :valves="[switchLT]">
+    <FlowPath :open="lowTemperatureOpen">
       <BoostLT
         x="197"
         y="566"
       />
-    </AnimatedPipe>
-  </AnimatedCircuit>
+    </FlowPath>
+  </FlowCircuit>
 </template>

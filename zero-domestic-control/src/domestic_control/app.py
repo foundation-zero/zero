@@ -16,7 +16,8 @@ from typing import (
 
 import strawberry
 from aiomqtt import Client as MqttClient
-from fastapi import Depends, FastAPI, Request, Response
+from aiomqtt import MqttError
+from fastapi import Depends, FastAPI, Request, Response, status
 from sqlalchemy import Row, TextClause, text
 from sqlalchemy.ext.asyncio import AsyncEngine, create_async_engine
 from strawberry.dataloader import DataLoader
@@ -395,33 +396,27 @@ class Mutation:
             float,
             strawberry.argument(description="desired brightness as ratio 0..1"),
         ],
-        ids: list[strawberry.ID] | None,
+        ids: list[strawberry.ID],
     ) -> MutationResponse:
-        if ids is not None:
-            info.context.hass.validate_lighting_group_ids(
-                [str(group_id) for group_id in ids]
-            )
-            async with TaskGroup() as tg:
-                for lighting_group_id in ids:
-                    tg.create_task(
-                        info.context.hass.set_lighting_group(
-                            LightingGroup(
-                                id=lighting_group_id,
-                                room_id=id_to_room_id(lighting_group_id),
-                                level=level,
-                            )
+        info.context.hass.validate_level(level)
+        info.context.hass.validate_lighting_group_ids(
+            [str(group_id) for group_id in ids]
+        )
+        async with TaskGroup() as tg:
+            for lighting_group_id in ids:
+                tg.create_task(
+                    info.context.hass.set_lighting_group(
+                        LightingGroup(
+                            id=lighting_group_id,
+                            room_id=id_to_room_id(lighting_group_id),
+                            level=level,
                         )
                     )
-            return MutationResponse(
-                code=200,
-                success=True,
-                message=f"Lighting group(s) {ids} set to {level}",
-            )
-        await info.context.hass.set_lighting_group_all(level=level)
+                )
         return MutationResponse(
             code=200,
             success=True,
-            message=f"All lighting groups set to {level}",
+            message=f"Lighting group(s) {ids} set to {level}",
         )
 
     @strawberry.mutation
@@ -471,10 +466,23 @@ app.include_router(
 )
 
 
+@app.get("/health", status_code=status.HTTP_204_NO_CONTENT)
+async def health() -> None:
+    """Readiness: the API serves without MQTT, so this checks nothing."""
+
+
+@app.exception_handler(MqttError)
+async def mqtt_unavailable(request: Request, error: MqttError) -> Response:  # noqa: ARG001 - FastAPI passes the request
+    logger.warning(f"MQTT is unavailable: {error}")
+    return Response(status_code=status.HTTP_503_SERVICE_UNAVAILABLE)
+
+
 @app.middleware("http")
 async def log_request(
     request: Request, call_next: Callable[[Request], Awaitable[Response]]
 ) -> Response:
+    if request.url.path == "/health":
+        return await call_next(request)
     body = (await request.body()).decode("utf-8")
     clean_body = body.replace("\n", "").replace("\r", "").strip()
     logger.info(f"Request: {clean_body}")

@@ -5,7 +5,7 @@ actionlint_version := "1.7.12.25"
 # renovate: datasource=pypi depName=zizmor
 zizmor_version := "1.33.1"
 # renovate: datasource=pypi depName=hadolint-py
-hadolint_version := "2.15.1.3"
+hadolint_version := "2.16.1.0"
 # renovate: datasource=pypi depName=shellcheck-py
 shellcheck_version := "0.11.0.1"
 # renovate: datasource=github-releases depName=helm/helm

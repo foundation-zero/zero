@@ -36,7 +36,20 @@ uv sync --locked
 
 ## Configuration
 
-Settings are read from environment variables or a `.env` file. 
+Settings are read from environment variables or a `.env` file. The Modbus ones:
+
+| Variable | Default | Meaning |
+|----------|---------|---------|
+| `MODBUS_HOST`, `MODBUS_PORT` | | The Modbus TCP gateway. |
+| `MODBUS_PROBE_INTERVAL` | `10` | Seconds between reads of all topics. |
+| `MODBUS_BRIDGES_PATH` | `modbus_bridges.json` in this directory | The topics to read. |
+| `MODBUS_IGNORE_UNITS` | empty | Comma-separated unit ids (e.g. `32,33,34`) not to poll or command. |
+
+Set `MODBUS_IGNORE_UNITS` to run with part of the RS-485 bus disconnected: every
+register on a missing unit costs the gateway's response timeout, so a probe takes
+minutes and `/health` never passes. Ignoring unit 35 also drops the
+`termodinamica/heat-pump/set` command. In the Helm chart this is
+`modbus.ignoreUnits: [32, 33, 34]`.
 
 For a full list of options for each subcommand, use `--help`:
 

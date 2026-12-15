@@ -17,7 +17,14 @@ import { useThrsHistory } from "@/modules/thrapp/stores/history";
 import { useDemoMode } from "@common/lib/demo";
 import { storeToRefs } from "pinia";
 import { computed, watchEffect } from "vue";
+import { useI18n } from "vue-i18n";
 import { useRouter } from "vue-router";
+import {
+  BiminiViewBox,
+  BiminiViewOptions,
+  createBiminiViewContext,
+  provideBiminiViewContext,
+} from "../mimics/components/bimini-view";
 import {
   createLayerFilterContext,
   LAYER_FILTER_OPTIONS,
@@ -41,6 +48,9 @@ const layerFilters = computed(() =>
 );
 
 provideLayerFilterContext(createLayerFilterContext());
+provideBiminiViewContext(createBiminiViewContext());
+
+const { t } = useI18n();
 
 // Only query the data of the open mimic; demo mode uses mock data instead.
 const { activeQuery } = storeToRefs(useThrsHistory());
@@ -58,9 +68,24 @@ watchEffect(() => (activeQuery.value = demoMode.value ? undefined : currentMimic
           <div class="relative z-1 flex min-h-0 min-w-0 flex-1">
             <aside
               v-if="layerFilters.length"
-              class="hidden shrink-0 py-11 pr-4 pl-10.5 xl:block"
+              class="hidden shrink-0 flex-col gap-10 overflow-y-auto py-11 pr-4 pl-10.5 xl:flex"
             >
-              <LayerFilterBox :options="layerFilters" />
+              <!-- Stacked view cards share one width. -->
+              <BiminiViewBox
+                v-if="currentMimic.biminiView"
+                class="w-auto"
+              />
+              <LayerFilterBox
+                :options="layerFilters"
+                class="w-auto"
+              >
+                <template
+                  v-if="currentMimic.biminiView"
+                  #title
+                >
+                  {{ t("thrapp.labels.mimicView") }}
+                </template>
+              </LayerFilterBox>
             </aside>
 
             <MimicViewport class="min-w-0 flex-1">
@@ -83,7 +108,16 @@ watchEffect(() => (activeQuery.value = demoMode.value ? undefined : currentMimic
               v-if="layerFilters.length"
               class="xl:hidden"
             >
-              <LayerFilterTrigger :options="layerFilters" />
+              <LayerFilterTrigger :options="layerFilters">
+                <template v-if="currentMimic?.biminiView">
+                  <BiminiViewOptions />
+                  <h3
+                    class="border-t border-border-subtle pt-4 font-ui! text-sm leading-3.5! font-medium"
+                  >
+                    {{ t("thrapp.labels.mimicView") }}
+                  </h3>
+                </template>
+              </LayerFilterTrigger>
             </div>
           </div>
 

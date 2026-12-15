@@ -39,7 +39,6 @@ class TopicMapping:
     payload_type: type[ThrsValues]
     direction: Direction
     component_type: ComponentType
-    qos: int | None = None
     retain: bool = False
     yard_tag: str | None = None
 
@@ -125,7 +124,7 @@ class RecordingConnector(MqttConnector):
 
     @override
     def _create_publisher(
-        self, sender: MqttSendMapping[Any], qos: int = 1, retain: bool = False
+        self, sender: MqttSendMapping[Any], retain: bool = False
     ) -> Callable[[Any], Awaitable[None]]:
         for topic, payload, component_type, yard_tag in _describe_mapping(
             self._config, sender
@@ -136,7 +135,6 @@ class RecordingConnector(MqttConnector):
                     payload_type=payload,
                     direction="send",
                     component_type=component_type,
-                    qos=qos,
                     retain=retain,
                     yard_tag=yard_tag,
                 )

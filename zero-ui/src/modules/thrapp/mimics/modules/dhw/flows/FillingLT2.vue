@@ -7,7 +7,7 @@
     xmlns="http://www.w3.org/2000/svg"
   >
     <path
-      d="M479.756 160.567L759.284 160.44L758.02 73.3545"
+      d="M758.02 73.355L759.284 160.44L479.756 160.567"
       stroke="#0088BB"
       :style="{ 'stroke-width': 'var(--flow-width)' }"
     />

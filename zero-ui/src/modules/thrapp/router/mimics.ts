@@ -21,6 +21,8 @@ export type MimicDefinition = {
   query: TypedDocumentNode;
   /** Layers the viewer can show or hide; `LAYER_FILTER_OPTIONS` sets their order. */
   layerFilters?: LayerFilters;
+  /** Whether the mimic has a bimini with its own view card. */
+  biminiView?: true;
 };
 
 const BASE_FILTERS: LayerFilters = {
@@ -28,6 +30,7 @@ const BASE_FILTERS: LayerFilters = {
   [LayerFilterOption.YardTags]: true,
   [LayerFilterOption.ManualComponents]: true,
   [LayerFilterOption.DirectionArrows]: true,
+  [LayerFilterOption.Flows]: true,
 };
 const SUPPORT_FILTERS: LayerFilters = {
   ...BASE_FILTERS,
@@ -46,7 +49,6 @@ export const MIMICS: Partial<Record<MimicKey, MimicDefinition>> = {
     query: Queries.DHW_MIMIC_QUERY,
     layerFilters: {
       ...BASE_FILTERS,
-      [LayerFilterOption.Flows]: true,
       [LayerFilterOption.Bypasses]: true,
     },
   },
@@ -70,6 +72,7 @@ export const MIMICS: Partial<Record<MimicKey, MimicDefinition>> = {
     ),
     query: Queries.PVT_SECTION_MIMIC_QUERY,
     layerFilters: BASE_FILTERS,
+    biminiView: true,
   },
   "pvt-owners": {
     component: defineAsyncComponent(

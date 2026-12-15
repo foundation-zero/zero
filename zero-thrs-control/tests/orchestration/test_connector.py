@@ -4,7 +4,8 @@ from typing import Annotated
 from unittest import mock
 
 import pytest
-from aiomqtt import Client, Topic
+import zero_aiomqtt
+from aiomqtt import Client, MqttError, Topic
 from pydantic import computed_field
 
 from tests.orchestration.simples import (
@@ -31,6 +32,7 @@ from thrs.input_output.definitions.sensor import (
 from thrs.input_output.definitions.wire_context import WireContext
 from thrs.orchestration.comms import (
     PENDING_PUBLISHES_WARNING_THRESHOLD,
+    PUBLISH_TIMEOUT_SECONDS,
     ControlChannels,
     DirectMqttMapping,
     MergedModuleMqttMapping,
@@ -39,6 +41,7 @@ from thrs.orchestration.comms import (
     MqttReceiveMapping,
     PartialMqttMapping,
     SimulationChannels,
+    new_mqtt_client,
 )
 from thrs.orchestration.config import Config
 from thrs.orchestration.module import ModuleDescription
@@ -365,32 +368,6 @@ class TestControlChannelsAutoclear:
         assert channels.get_manual_controls() is None
 
 
-class TestControlChannelsPublishQos:
-    @pytest.mark.parametrize(
-        ("qos_kwargs", "expected_qos"),
-        [({}, 1), ({"publish_qos": 0}, 0)],
-    )
-    def test_publishers_use_publish_qos(
-        self, settings: Config, qos_kwargs: dict[str, int], expected_qos: int
-    ):
-        connector = mock.Mock()
-        description = ModuleDescription(
-            SimpleInOut,
-            SimpleInOut,
-            SimpleParameters,
-            lambda _parameters, _time: mock.Mock(),
-            SimpleControllerState,
-            lambda _time: mock.Mock(),
-        )
-
-        ControlChannels(connector, settings, "testmodule", description, **qos_kwargs)
-
-        publisher_qos = [
-            call.kwargs["qos"] for call in connector._create_publisher.call_args_list
-        ]
-        assert publisher_qos == [expected_qos] * 4
-
-
 class TestSimulationChannels:
     def test_control_values_start_at_the_initial_values(self, settings: Config):
         initial = CombinedValues(values={"module1": SimpleInOut.initial()})
@@ -575,6 +552,12 @@ async def test_mqtt_connector_raises_pending_publishes_warning_threshold():
     assert client.pending_calls_threshold == PENDING_PUBLISHES_WARNING_THRESHOLD
 
 
+async def test_new_mqtt_client_raises_pending_publishes_warning_threshold():
+    client = new_mqtt_client("localhost")
+
+    assert client.pending_calls_threshold == PENDING_PUBLISHES_WARNING_THRESHOLD
+
+
 async def test_mqtt_connector_publisher_uses_mapping(mock_mqtt_client: mock.AsyncMock):
     connector = MqttConnector(mock_mqtt_client)
     publisher = connector._create_publisher(
@@ -606,38 +589,44 @@ async def test_mqtt_connector_publisher_uses_mapping(mock_mqtt_client: mock.Asyn
         mock.call(
             "devices_topic_prefix/500000-thrs/module/go-with-the/Command",
             mock.ANY,
-            qos=1,
+            qos=0,
             retain=False,
+            timeout=PUBLISH_TIMEOUT_SECONDS,
         ),
         mock.call(
             "devices_topic_prefix/flow-topic/Command",
             mock.ANY,
-            qos=1,
+            qos=0,
             retain=False,
+            timeout=PUBLISH_TIMEOUT_SECONDS,
         ),
         mock.call(
             "devices_topic_prefix/500000-thrs/module/go-with-the/Command",
             mock.ANY,
-            qos=1,
+            qos=0,
             retain=False,
+            timeout=PUBLISH_TIMEOUT_SECONDS,
         ),
         mock.call(
             "devices_topic_prefix/flow-topic/Command",
             mock.ANY,
-            qos=1,
+            qos=0,
             retain=False,
+            timeout=PUBLISH_TIMEOUT_SECONDS,
         ),
         mock.call(
             "devices_topic_prefix/500000-thrs/module/go-with-the/Command",
             mock.ANY,
-            qos=1,
+            qos=0,
             retain=False,
+            timeout=PUBLISH_TIMEOUT_SECONDS,
         ),
         mock.call(
             "devices_topic_prefix/flow-topic/Command",
             mock.ANY,
-            qos=1,
+            qos=0,
             retain=False,
+            timeout=PUBLISH_TIMEOUT_SECONDS,
         ),
     ]
     assert mock_mqtt_client.publish.await_count == 6
@@ -649,7 +638,7 @@ async def test_mqtt_connector_publisher_uses_mapping(mock_mqtt_client: mock.Asyn
     calls = mock_mqtt_client.publish.call_args_list
     assert len(calls) == 6
     for call in calls:
-        assert call.kwargs["qos"] == 1
+        assert call.kwargs["qos"] == 0
         assert call.kwargs["retain"] is False
 
     payloads = [FlowSensor.model_validate_json(call.args[1]) for call in calls]
@@ -724,3 +713,41 @@ class TestMergedModuleMqttMapping:
 
         pump_payload = json.loads(topics["base/500000-thrs/module/pump"])
         assert set(pump_payload) == {"CC_DutyPoint", "CC_OnOff"}
+
+
+def reconnecting_client(error: str) -> mock.AsyncMock:
+    client = mock.AsyncMock(zero_aiomqtt.Client)
+    client.connected = True
+    client.publish.side_effect = MqttError(error)
+    return client
+
+
+def command_publisher(connector: MqttConnector):
+    return connector._create_publisher(
+        PartialMqttMapping(ValuesWithTopics, "base", "module", "Command")
+    )
+
+
+def values(flow: int) -> ValuesWithTopics:
+    return ValuesWithTopics(
+        go_with_the=sensor_value(flow, 0), go_with_the_topic=sensor_value(flow, 0)
+    )
+
+
+def published_flows(client: mock.AsyncMock) -> list[float]:
+    return [
+        FlowSensor.model_validate_json(call.args[1]).flow.value
+        for call in client.publish.call_args_list
+    ]
+
+
+async def test_mqtt_connector_drops_a_failed_publish_and_sends_the_next():
+    client = reconnecting_client("Not connected to the MQTT broker")
+    publish = command_publisher(MqttConnector(client))
+
+    await publish(values(1))
+    client.publish.side_effect = None
+    await publish(values(2))
+
+    # 1 failed and is not sent again; 2 goes out
+    assert published_flows(client) == [1, 1, 2, 2]

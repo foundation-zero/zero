@@ -3653,6 +3653,10 @@ export const SEA_WATER_COLD_SENSOR_VALUES_DEFINITION = {
     componentType: SensorComponentType.FlowOnly,
     path: ["marpower", "_380000SeaWater", "cold", "coldFlowLowSeawater"],
   },
+  waterTempDegc: {
+    componentType: SensorComponentType.Temperature,
+    path: ["atpx", "processed", "waterTempDegc"],
+  },
 } as const satisfies SensorDefinitions;
 
 export const THRUSTERS_CONTROLLER_STATE_DEFINITION = {
@@ -4669,6 +4673,7 @@ export const MQTT_TOPICS = {
   thrustersThrusterAftHeat: "thrs/controller/thrusters/thrusters-thruster-aft-heat",
   thrustersThrusterFwdHeat: "thrs/controller/thrusters/thrusters-thruster-fwd-heat",
   thrustersWarmupMixController: "thrs/controller/thrusters/thrusters-warmup-mix-controller",
+  waterTempDegc: "atpx/processed/water_temp_degc/atprocessor_0",
 } as const satisfies Record<string, string>;
 
 /** What thrapp would show but the Specs give no thrapp type, field or topic for. */

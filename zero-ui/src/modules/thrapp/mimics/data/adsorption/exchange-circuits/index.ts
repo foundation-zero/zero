@@ -9,7 +9,7 @@ export const ADSORPTION_EXCHANGE_CIRCUIT_DATA = toFieldsMap({
   [MimicComponentType.SeawaterCircuit]: {
     seawater: toSeawaterCircuit({
       custom: { circuitName: "Seawater" },
-      source: getField(SensorComponentType.Temperature, "adsorption", "placeholder"),
+      source: getField(SensorComponentType.Temperature, "seaWaterCold", "waterTempDegc"),
     }),
   },
   [MimicComponentType.ExchangeCircuit]: {

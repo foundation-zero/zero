@@ -6,7 +6,6 @@ import { FIBER_OPTICS_VALUES, type QueryFiberOpticsValues } from "../graphql/que
 const client = new Client({
   url: `${ENV.VITE_MQTT_GRAPHQL_API_SERVER}/graphql`,
   exchanges: [fetchExchange],
-  preferGetMethod: false,
 });
 
 // An unknown field fails the whole query, so this checks the API knows every field the page shows.

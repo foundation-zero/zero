@@ -52,6 +52,15 @@ spec:
             - name: http
               containerPort: 5100
               protocol: TCP
+          # Readiness: /health returns 204 while the API serves; it checks no
+          # dependency, as the API serves without MQTT
+          # (docs/adr/0001-dependency-outages.md).
+          readinessProbe:
+            httpGet:
+              path: /health
+              port: http
+            periodSeconds: 10
+            timeoutSeconds: 5
           resources:
             {{- toYaml .Values.resources.backend | nindent 12 }}
           env:

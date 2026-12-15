@@ -2,9 +2,57 @@ use std::sync::Arc;
 
 use async_graphql::Value as GraphQlValue;
 use async_graphql::dynamic::{Field, TypeRef};
+use log::info;
 
+use crate::api_model::{GraphqlPath, TopicDef, TopicKind};
 use crate::cache::TopicCache;
-use crate::graphql::non_null;
+use crate::graphql::groups::register_group_queries;
+use crate::graphql::{
+    Leaf, TreeResolver, non_null, payload_object, payload_type_name, readable_payload,
+};
+
+/// The cached payload of `topic`, or `None` when it has none.
+pub(super) fn cached_value(
+    topic: &str,
+    cache: &TopicCache,
+) -> async_graphql::Result<Option<GraphQlValue>> {
+    let value = cache.get(topic).map(GraphQlValue::from_json).transpose()?;
+    Ok(non_null(value))
+}
+
+/// How the Query tree of Spec `spec` resolves.
+pub(super) struct QueryResolver<'a> {
+    pub(super) spec: &'a str,
+    pub(super) cache: &'a Arc<TopicCache>,
+}
+
+impl TreeResolver for QueryResolver<'_> {
+    /// The Query fields of `topic` at `path`. Payload types are named after
+    /// the Spec.
+    fn leaf(&self, segment: &str, path: &GraphqlPath, topic: &TopicDef) -> anyhow::Result<Leaf> {
+        let &Self { spec, cache } = self;
+        let Some(payload) = readable_payload(topic) else {
+            return Ok(Leaf::default());
+        };
+        info!("Building schema for topic {}", topic.topic);
+
+        match &topic.kind {
+            TopicKind::Single => {
+                let type_name = payload_type_name(spec, &payload.name);
+                let field = payload_query_field(segment, &topic.topic, &type_name, cache);
+                Ok((
+                    vec![field],
+                    payload_object(spec, &payload.name, &payload.fields),
+                ))
+            }
+            TopicKind::Group(group) => {
+                let leaf =
+                    register_group_queries(segment, path, &topic.topic, payload, group, cache)?;
+                Ok(leaf.unwrap_or_default())
+            }
+        }
+    }
+}
 
 /// The `<Topic>` query field, of the payload object type `type_name`:
 /// resolves to the topic's whole cached MQTT payload object. The object's
@@ -20,11 +68,8 @@ pub(super) fn payload_query_field(
     let topic = topic.to_string();
     let cache_for_query = cache.clone();
     Field::new(name, obj_ref, move |_ctx| {
-        let val = cache_for_query.get(&topic);
-        async_graphql::dynamic::FieldFuture::new(async move {
-            let value = val.map(GraphQlValue::from_json).transpose()?;
-            Ok(non_null(value))
-        })
+        let value = cached_value(&topic, &cache_for_query);
+        async_graphql::dynamic::FieldFuture::new(async move { value })
     })
 }
 

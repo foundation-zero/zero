@@ -49,8 +49,9 @@ without writing it.
 
 Generates thrapp's definitions (`src/modules/thrapp/lib/definitions.generated.ts`) and its
 MQTT GraphQL fragments (`mqtt-graphql-queries.generated.ts`) from the AsyncAPI Specs, the
-marpower Spec from zero-data and the thrs-control Spec. It regenerates the Specs first
-(`just generate_specs`), unless `--skip-specs` is given.
+marpower Spec from zero-data and the thrs-control Spec, plus the A+T processor's water
+temperature from the A+T Spec as the seawater temperature (until ZERO-2922). It regenerates the
+Specs first (`just generate_specs`), unless `--skip-specs` is given.
 
 ```bash
 just generate_mqtt_graphql_queries

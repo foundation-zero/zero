@@ -1,7 +1,23 @@
-import { describe, expect, it } from "vitest";
+import { mount } from "@vue/test-utils";
+import { describe, expect, it, vi } from "vitest";
+import { computed, ComputedRef } from "vue";
+import { HeatingState } from "..";
+import { BiminiOverlay, createBiminiViewContext } from "../bimini-view";
 import { SolarPanelSize } from "../solar-panel";
 import { BiminiString, MimicWithMiniMapProps } from "./mini-map.types";
-import { getMiniMapLayout, toBiminiStringProps } from "./mini-map.utils";
+import { getMiniMapLayout, toBiminiStringProps, useOverlayLevels } from "./mini-map.utils";
+
+// Each string reads the heat, flow and temperature its source names.
+vi.mock("../../providers", () => ({
+  getMimicDataProvider: () => ({
+    getSensorValue: ([heat, flow, temperature]: number[]) =>
+      computed(() => ({
+        heat: { value: heat },
+        flow: { value: flow },
+        temperatureReturn: { value: temperature },
+      })),
+  }),
+}));
 
 describe("toBiminiStringProps", () => {
   const frame = { x: 0, y: 0, width: 10, height: 10 };
@@ -73,5 +89,46 @@ describe("getMiniMapLayout", () => {
   it("leaves 40 units between them by default", () => {
     const { gap: _, ...withoutGap } = props;
     expect(getMiniMapLayout(withoutGap, false).diagram.x).toBe(240);
+  });
+});
+
+describe("useOverlayLevels", () => {
+  const frame = { x: 0, y: 0, width: 10, height: 10 };
+  const reading = (heat: number, flow: number, temperature: number) => ({
+    source: [heat, flow, temperature],
+  });
+  const strings = [
+    { field: "pvt:aft-string-1.1", frame, panels: [{ x: 0, y: 0 }], ...reading(36, 1, 30) },
+    { field: "pvt:aft-string-1.2", frame, panels: [{ x: 0, y: 0 }], ...reading(180, 2, 40) },
+    { field: "pvt:aft-string-2.1", frame, panels: [{ x: 0, y: 0 }], ...reading(324, 3, 50) },
+  ] as unknown as ReturnType<typeof toBiminiStringProps>;
+
+  const levelsFor = (overlay: BiminiOverlay) => {
+    const context = createBiminiViewContext();
+    context.overlay.value = overlay;
+    let levels: ComputedRef | undefined;
+    mount(
+      {
+        setup() {
+          levels = useOverlayLevels(strings.map((string) => ({ ...string, peakHeat: 360 })));
+          return () => null;
+        },
+      },
+      { global: { provide: { biminiViewContext: context } } },
+    );
+    return levels?.value;
+  };
+
+  it("puts each string on the heat scale of the overlay, from its live readings", () => {
+    const expected = {
+      "pvt:aft-string-1.1": HeatingState.HeatingLow,
+      "pvt:aft-string-1.2": HeatingState.HeatingMedium,
+      "pvt:aft-string-2.1": HeatingState.HeatingHigh,
+    };
+
+    expect(levelsFor(BiminiOverlay.Heat)).toEqual(expected);
+    expect(levelsFor(BiminiOverlay.Flow)).toEqual(expected);
+    expect(levelsFor(BiminiOverlay.Temperature)).toEqual(expected);
+    expect(levelsFor(BiminiOverlay.None)).toEqual({});
   });
 });

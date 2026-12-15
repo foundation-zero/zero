@@ -3,7 +3,7 @@ from collections.abc import AsyncGenerator
 from contextlib import asynccontextmanager
 from typing import NamedTuple
 
-from aiomqtt import Client as MqttClient
+from zero_aiomqtt import Client as MqttClient
 
 from domestic_control.config import Settings
 from domestic_control.services.stubs.ac import AcStub

@@ -1,8 +1,10 @@
 import logging
 from collections.abc import AsyncIterable
 
-from aiomqtt import Client
+import aiomqtt
+import zero_aiomqtt
 from aiomqtt import Message as MqttMessage
+from aiomqtt import MqttError
 
 from domestic_control.messages import (
     Amplifier,
@@ -17,14 +19,35 @@ from domestic_control.messages import (
 
 logger = logging.getLogger(__name__)
 
+# Seconds a publish waits for the broker's ack: a half-open broker would
+# otherwise hold each publish for aiomqtt's 10 s default.
+PUBLISH_TIMEOUT = 5
+
 type OutgoingMessage = Message | Model
+# The control pod keeps reconnecting clients; the API opens one per request.
+type Client = zero_aiomqtt.Client | aiomqtt.Client
+
+
+async def publish(mqtt: Client, topic: str, payload: str, qos: int) -> None:
+    """Publish, or drop the message if the reconnecting client fails to; it is never sent later.
+
+    The API's per-request ``aiomqtt.Client`` raises instead, which the API answers with 503.
+    """
+    try:
+        await mqtt.publish(topic, payload, qos=qos, timeout=PUBLISH_TIMEOUT)
+    except MqttError as error:
+        if not isinstance(mqtt, zero_aiomqtt.Client):
+            raise
+        # The client logs the outage and the reconnect itself
+        log = logger.warning if mqtt.connected else logger.debug
+        log(f"Dropping MQTT message on {topic}: {error}")
 
 
 async def send_message(mqtt: Client, message: OutgoingMessage) -> None:
     exclude = {"id"} if ":id" in message.TOPIC else set()
     payload = message.model_dump_json(exclude_none=True, exclude=exclude)
     topic = message.TOPIC.replace(":id", message.id)
-    await mqtt.publish(topic, payload, qos=1)
+    await publish(mqtt, topic, payload, qos=1)
 
 
 class DataCollection:

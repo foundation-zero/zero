@@ -2,6 +2,7 @@
 import { MimicWithMiniMap } from "../../components/mini-map";
 import CircuitBoxes from "./layers/CircuitBoxes.vue";
 import DirectionArrows from "./layers/DirectionArrows.vue";
+import Flows from "./layers/Flows.vue";
 import FlowSensors from "./layers/FlowSensors.vue";
 import Labels from "./layers/Labels.vue";
 import ManualValves from "./layers/ManualValves.vue";
@@ -24,6 +25,7 @@ import TemperatureSensors from "./layers/TemperatureSensors.vue";
     </template>
     <DirectionArrows />
     <Pipes />
+    <Flows />
     <PvtStrings />
     <ManualValves />
     <TemperatureSensors />

@@ -1,0 +1,9 @@
+# The build context is the repository root
+*
+!zero-domestic-control/uv.lock
+!zero-domestic-control/pyproject.toml
+!zero-domestic-control/README.md
+!zero-domestic-control/src
+!packages/py
+**/.venv
+**/__pycache__

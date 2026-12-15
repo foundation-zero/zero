@@ -21,6 +21,7 @@ dependencies = [
   "asyncapi3==0.0.2",
   "more_itertools==11.2.1",
   "python-statemachine>=3.2.2,<4",
+  "zero-aiomqtt",
 ]
 dynamic = ["version"]
 license-files = ["LICENSE"]
@@ -199,6 +200,9 @@ fallback_version = "0.0.0"
 
 [tool.uv]
 default-groups = ["dev", "test", "analysis"]
+
+[tool.uv.sources]
+zero-aiomqtt = { path = "../packages/py/zero-aiomqtt", editable = true }
 
 [tool.hatch.build.targets.wheel]
 packages = ["src/thrs"]

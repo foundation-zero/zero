@@ -29,7 +29,7 @@
           type Mutation {
             setAmplifiers(ids: [ID!]!, on: Boolean!): MutationResponse!
             setBlinds(ids: [ID!]!, level: Float!): MutationResponse!
-            setLightingGroups(level: Float!, ids: [ID!]): MutationResponse!
+            setLightingGroups(level: Float!, ids: [ID!]!): MutationResponse!
             setRoomCo2Setpoints(ids: [ID!]!, co2: Float!): MutationResponse!
             setRoomHumiditySetpoints(ids: [ID!]!, humidity: Float!): MutationResponse!
             setRoomTemperatureSetpoints(ids: [ID!]!, temperature: Float!): MutationResponse!

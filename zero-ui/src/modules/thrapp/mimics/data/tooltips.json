@@ -316,6 +316,7 @@
     "adsorption:adsorptionTemperatureHtSupply": "TemperatureSensor/1038-50",
     "adsorption:adsorptionTemperatureWasteReturn": "TemperatureSensor/1038-38",
     "adsorption:adsorptionTemperatureWasteSupply": "TemperatureSensor/1038-39",
+    "adsorption:seawater": "SeawaterCircuit/adsorption:seawater",
     "aft-1": "PowerConverter/dc:aft-1",
     "aft-2": "PowerConverter/dc:aft-2",
     "aft-3": "PowerConverter/dc:aft-3",
@@ -413,6 +414,7 @@
     "dc:dcTemperatureUgridReturn": "TemperatureSensor/1038-71",
     "dc:dcTemperatureUgridSupply": "TemperatureSensor/1038-70",
     "dc:fwd": "DcConverter/dc:fwd",
+    "dc:seawater": "SeawaterCircuit/dc:seawater",
     "dc:ugrid": "DcConverter/dc:ugrid",
     "dc700VShoreConverter:_07_11Tbc1A": "PowerConverter/drives:shorepower-1a",
     "dc700VShoreConverter:_07_11Tbc1B": "PowerConverter/drives:shorepower-1b",
@@ -501,6 +503,7 @@
     "drives:drivesTemperatureRecoveryReturn": "TemperatureSensor/1038-59",
     "drives:drivesTemperatureShorepowerReturn": "TemperatureSensor/1038-11",
     "drives:drivesTemperatureSupply": "TemperatureSensor/1038-14",
+    "drives:seawater": "SeawaterCircuit/drives:seawater",
     "drives:shorepower": "ConnectingCircuit/drives:shorepower",
     "freshWaterHot:hotFlowToPcm": "FlowSensor/25001139",
     "freshWaterHot:hotMixPcm": "MixValve/25001135",
@@ -680,12 +683,14 @@
     "pvt:pvtTemperatureOwnersString6Supply": "TemperatureSensor/9005-45",
     "pvt:pvtTemperatureOwnersSupply": "TemperatureSensor/1038-21",
     "pvt:pvtTemperatureSupply": "TemperatureSensor/1038-24",
+    "pvt:seawater": "SeawaterCircuit/pvt:seawater",
     "shorepower": "ShorePowerConverter/drives:shorepower",
     "shorepower-1a": "PowerConverter/drives:shorepower-1a",
     "shorepower-1b": "PowerConverter/drives:shorepower-1b",
     "shorepower-2a": "PowerConverter/drives:shorepower-2a",
     "shorepower-2b": "PowerConverter/drives:shorepower-2b",
     "thrusters:pcm": "ConnectingCircuit/thrusters:pcm",
+    "thrusters:seawater": "SeawaterCircuit/thrusters:seawater",
     "thrusters:thrustersFlowAft": "FlowSensor/1218-02",
     "thrusters:thrustersFlowcontrolAft": "FlowControlValve/1215",
     "thrusters:thrustersFlowcontrolFwd": "FlowControlValve/1064-02",
@@ -7926,12 +7931,14 @@
         },
         "source": [
           "sensor:temperature",
-          "adsorption",
-          "placeholder",
+          "seaWaterCold",
+          "waterTempDegc",
           null
         ],
         "tooltip": {
           "title": "Seawater circuit",
+          "technicalName": "water-temp-degc",
+          "mqttTopic": ".../water-temp-degc",
           "componentType": "Seawater loop",
           "yardTag": "adsorption:seawater"
         }
@@ -7942,12 +7949,14 @@
         },
         "source": [
           "sensor:temperature",
-          "dc",
-          "placeholder",
+          "seaWaterCold",
+          "waterTempDegc",
           null
         ],
         "tooltip": {
           "title": "Seawater circuit",
+          "technicalName": "water-temp-degc",
+          "mqttTopic": ".../water-temp-degc",
           "componentType": "Seawater loop",
           "yardTag": "dc:seawater"
         }
@@ -7958,12 +7967,14 @@
         },
         "source": [
           "sensor:temperature",
-          "dc",
-          "placeholder",
+          "seaWaterCold",
+          "waterTempDegc",
           null
         ],
         "tooltip": {
           "title": "Seawater circuit",
+          "technicalName": "water-temp-degc",
+          "mqttTopic": ".../water-temp-degc",
           "componentType": "Seawater loop",
           "yardTag": "drives:seawater"
         }
@@ -7974,12 +7985,14 @@
         },
         "source": [
           "sensor:temperature",
-          "pvt",
-          "placeholder",
+          "seaWaterCold",
+          "waterTempDegc",
           null
         ],
         "tooltip": {
           "title": "Seawater circuit",
+          "technicalName": "water-temp-degc",
+          "mqttTopic": ".../water-temp-degc",
           "componentType": "Seawater loop",
           "yardTag": "pvt:seawater"
         }
@@ -7998,12 +8011,14 @@
         },
         "source": [
           "sensor:temperature",
-          "thrusters",
-          "placeholder",
+          "seaWaterCold",
+          "waterTempDegc",
           null
         ],
         "tooltip": {
           "title": "Seawater circuit",
+          "technicalName": "water-temp-degc",
+          "mqttTopic": ".../water-temp-degc",
           "componentType": "Seawater",
           "yardTag": "thrusters:seawater"
         }

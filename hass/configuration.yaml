@@ -12,7 +12,7 @@ light:
     pdc: 1
     channel: 1
   - platform: b2p
-    name: "Owner's cabin - Mood"
+    name: "Owner's cabin - Main"
     host: host.docker.internal
     pdc: 1
     channel: 2

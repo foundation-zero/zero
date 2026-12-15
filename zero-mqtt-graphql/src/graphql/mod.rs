@@ -25,19 +25,20 @@ use std::sync::Arc;
 use anyhow::{Context, bail};
 use async_graphql::Value as GraphQlValue;
 use async_graphql::dynamic::{
-    Directive, Enum, Field, FieldValue, Object, Scalar, Schema, SchemaBuilder, Type, TypeRef,
+    Directive, Enum, Field, FieldValue, Object, Scalar, Schema, SchemaBuilder, Subscription, Type,
+    TypeRef,
 };
 use async_graphql::{Name, PathSegment, ServerError};
 use log::{info, warn};
 
-use crate::graphql::groups::register_group_queries;
+use crate::graphql::mutations::{MutationResolver, equal_value};
 pub use crate::graphql::mutations::{Mutations, PublishFuture, Publisher};
-use crate::graphql::mutations::{equal_value, mutation_leaf};
-use crate::graphql::topics::payload_query_field;
+use crate::graphql::queries::QueryResolver;
+use crate::graphql::subscriptions::subscription_root;
 use crate::naming::{pascal_case_graphql_name, sanitize_to_graphql_name};
 use crate::{
     api_model::{
-        Api, Direction, EnumValue, FieldDef, FieldType, GraphqlPath, PathNode, TopicDef, TopicKind,
+        Api, Direction, EnumValue, FieldDef, FieldType, GraphqlPath, PathNode, Payload, TopicDef,
         Tree,
     },
     cache::TopicCache,
@@ -45,7 +46,8 @@ use crate::{
 
 mod groups;
 mod mutations;
-mod topics;
+mod queries;
+mod subscriptions;
 
 /// Build a dynamic GraphQL schema from the Specs' Query trees and the cache.
 ///
@@ -73,6 +75,10 @@ mod topics;
 /// Topics, which publishes through it. A Receive Topic with a State topic
 /// returns that topic's value once it shows the input; one without returns
 /// `Boolean!`.
+///
+/// The Subscription tree mirrors Query for its Topics and Groups: an event
+/// per MQTT message on a selected Topic or Member, showing only that Topic
+/// or Member (see [`subscriptions`]).
 pub fn build_schema(
     api: &Api,
     cache: &Arc<TopicCache>,
@@ -84,7 +90,7 @@ pub fn build_schema(
     let query = root(
         "Query",
         api,
-        &mut |spec, segment, path, topic| query_leaf(spec, segment, path, topic, cache),
+        |spec| QueryResolver { spec, cache },
         &mut known_types,
     )?;
     let Some(query) = query else {
@@ -97,18 +103,22 @@ pub fn build_schema(
         Some(mutations) => root(
             "Mutation",
             api,
-            &mut |spec, segment, path, topic| {
-                Ok(mutation_leaf(spec, segment, path, topic, cache, mutations))
+            |spec| MutationResolver {
+                spec,
+                cache,
+                mutations,
             },
             &mut known_types,
         )?,
         None => None,
     };
 
+    let subscription = subscription_root(api, cache, &mut known_types)?;
+
     let schema_builder = Schema::build(
         query.type_name(),
         mutation.as_ref().map(Object::type_name),
-        None,
+        subscription.as_ref().map(Subscription::type_name),
     )
     .register(json_scalar())
     .register(date_time_scalar())
@@ -119,6 +129,7 @@ pub fn build_schema(
         .into_values()
         .chain([query.into()])
         .chain(mutation.map(Type::from))
+        .chain(subscription.map(Type::from))
         .fold(schema_builder, SchemaBuilder::register)
         .finish()
         .with_context(|| "Schema building failed")
@@ -142,12 +153,12 @@ fn check_root_fields(api: &Api) -> anyhow::Result<()> {
 }
 
 /// The root object `name` of one tree over every Spec, or `None` without
-/// fields. Its branch types are named `name` plus their path; `leaf` gives
-/// each Topic's fields, given the name of the Spec it is in.
-fn root(
+/// fields. Its branch types are named `name` plus their path; `resolver`
+/// gives the resolver of the Spec named by its argument.
+fn root<'a, R: TreeResolver>(
     name: &str,
-    api: &Api,
-    leaf: &mut impl FnMut(&str, &str, &GraphqlPath, &TopicDef) -> anyhow::Result<Leaf>,
+    api: &'a Api,
+    resolver: impl Fn(&'a str) -> R,
     known_types: &mut HashMap<String, Type>,
 ) -> anyhow::Result<Option<Object>> {
     let mut fields = Vec::new();
@@ -156,7 +167,7 @@ fn root(
             name,
             &GraphqlPath::default(),
             &spec.tree,
-            &mut |segment, path, topic| leaf(&spec.name, segment, path, topic),
+            &resolver(&spec.name),
             known_types,
         )?);
     }
@@ -199,15 +210,35 @@ fn type_name(ty: &Type) -> &str {
 /// has one namespace for both. Empty to leave the Topic out.
 type Leaf = (Vec<Field>, Vec<Type>);
 
+/// How one tree of a Spec resolves: the fields of its branches and of its
+/// Topics.
+pub(super) trait TreeResolver {
+    /// The field of a branch named `name`, of its object type `type_name`.
+    /// By default it resolves to a placeholder that isn't null, only so
+    /// that the fields below resolve: they read the cache themselves.
+    fn branch(&self, name: &str, type_name: &str) -> Field {
+        Field::new(name, TypeRef::named(type_name), |_ctx| {
+            async_graphql::dynamic::FieldFuture::new(async {
+                Ok(Some(FieldValue::value(GraphQlValue::Object(
+                    async_graphql::indexmap::IndexMap::default(),
+                ))))
+            })
+        })
+    }
+
+    /// The fields of `topic` at `segment` and `path`.
+    fn leaf(&self, segment: &str, path: &GraphqlPath, topic: &TopicDef) -> anyhow::Result<Leaf>;
+}
+
 /// The fields for one level of a Spec's tree, collecting the types they
-/// need into `known_types`. Query and Mutation both use it: `leaf` gives
-/// each Topic's fields, and a branch is an object named `prefix` plus its
-/// path, left out when nothing below it has a field.
+/// need into `known_types`. Every tree uses it: a branch is an object named
+/// `prefix` plus its path, left out when nothing below it has a field;
+/// `resolver` gives the fields of its branches and Topics.
 fn tree_fields(
     prefix: &str,
     parent_path: &GraphqlPath,
     children: &Tree,
-    leaf: &mut impl FnMut(&str, &GraphqlPath, &TopicDef) -> anyhow::Result<Leaf>,
+    resolver: &impl TreeResolver,
     known_types: &mut HashMap<String, Type>,
 ) -> anyhow::Result<Vec<Field>> {
     let mut fields = Vec::new();
@@ -216,14 +247,18 @@ fn tree_fields(
         let (new_fields, types) = match node {
             PathNode::Branch(grandchildren) => {
                 let type_name = prefixed_path_type_name(prefix, &path);
-                let branch_fields = tree_fields(prefix, &path, grandchildren, leaf, known_types)?;
-                let Some(branch) = object(&type_name, branch_fields) else {
+                let branch_fields =
+                    tree_fields(prefix, &path, grandchildren, resolver, known_types)?;
+                let Some(branch_object) = object(&type_name, branch_fields) else {
                     info!("Branch '{path}' has no fields, leaving out {type_name}");
                     continue;
                 };
-                (vec![branch_field(segment, &type_name)], vec![branch.into()])
+                (
+                    vec![resolver.branch(segment, &type_name)],
+                    vec![branch_object.into()],
+                )
             }
-            PathNode::Topic(topic) => leaf(segment, &path, topic)?,
+            PathNode::Topic(topic) => resolver.leaf(segment, &path, topic)?,
         };
         register_types(known_types, types)?;
         fields.extend(new_fields);
@@ -237,45 +272,24 @@ fn object(name: &str, fields: Vec<Field>) -> Option<Object> {
     (!fields.is_empty()).then(|| fields.into_iter().fold(Object::new(name), Object::field))
 }
 
-/// The Query fields of `topic` at `path`. A Topic only a client can set
-/// belongs to Mutation alone. Payload types are named after `spec`.
-fn query_leaf(
-    spec: &str,
-    segment: &str,
-    path: &GraphqlPath,
-    topic: &TopicDef,
-    cache: &Arc<TopicCache>,
-) -> anyhow::Result<Leaf> {
+/// The payload of `topic` when it can be read, through Query or
+/// Subscription: a Send operation with a payload that names a valid type.
+fn readable_payload(topic: &TopicDef) -> Option<&Payload> {
     if topic.operation != Direction::Send {
-        return Ok(Leaf::default());
+        return None;
     }
-    info!("Building schema for topic {}", topic.topic);
     let Some(payload) = topic.payload.as_ref() else {
         warn!("Topic {} without payload, ignoring", topic.topic);
-        return Ok(Leaf::default());
+        return None;
     };
     if payload.name.is_empty() {
         warn!(
             "Topic {} would create an invalid payload type, ignoring",
             topic.topic
         );
-        return Ok(Leaf::default());
+        return None;
     }
-
-    match &topic.kind {
-        TopicKind::Single => {
-            let type_name = payload_type_name(spec, &payload.name);
-            let field = payload_query_field(segment, &topic.topic, &type_name, cache);
-            Ok((
-                vec![field],
-                payload_object(spec, &payload.name, &payload.fields),
-            ))
-        }
-        TopicKind::Group(group) => {
-            let leaf = register_group_queries(segment, path, &topic.topic, payload, group, cache)?;
-            Ok(leaf.unwrap_or_default())
-        }
-    }
+    Some(payload)
 }
 
 /// Type name of what sits at `path` in the Query tree: `Query` plus the
@@ -298,17 +312,6 @@ fn prefixed_path_type_name(prefix: &str, path: &GraphqlPath) -> String {
             .join("-"),
     );
     format!("{prefix}{}", base.trim_start_matches('_'))
-}
-
-/// A branch field: resolves to an empty object so its children resolve.
-fn branch_field(name: &str, type_name: &str) -> Field {
-    Field::new(name, TypeRef::named(type_name), |_ctx| {
-        async_graphql::dynamic::FieldFuture::new(async {
-            Ok(Some(FieldValue::value(GraphQlValue::Object(
-                async_graphql::indexmap::IndexMap::default(),
-            ))))
-        })
-    })
 }
 
 /// The type name of a payload object, or of an enum, named `name` in a
@@ -339,6 +342,11 @@ fn payload_object(name_prefix: &str, name: &str, fields: &BTreeMap<String, Field
     types
 }
 
+/// The parent value of a `<Topic>` object without a value, such as a
+/// cleared Topic in a subscription event: its fields are `null`, without
+/// the errors a missing required field gives.
+pub(super) struct NoValue;
+
 /// One payload field on a `<Topic>` object: projects the raw field name
 /// from the object value returned by [`topic_query_field`]. A value the
 /// Spec rules out as missing or `null` resolves to `null` with an error,
@@ -360,6 +368,9 @@ fn payload_field(name_prefix: &str, name: &str, def: &FieldDef) -> Option<(Field
         let raw_name = raw_name.clone();
         let def = def.clone();
         async_graphql::dynamic::FieldFuture::new(async move {
+            if ctx.parent_value.downcast_ref::<NoValue>().is_some() {
+                return Ok(None);
+            }
             // async-graphql resolves a `null` element of a list of objects
             // as an object; that element is reported, its fields are not.
             let GraphQlValue::Object(parent) = ctx.parent_value.try_to_value()? else {
@@ -603,7 +614,7 @@ fn duration_scalar() -> Scalar {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::api_model::{Direction, Payload, Spec, TopicDef};
+    use crate::api_model::{Direction, Payload, Spec, TopicDef, TopicKind};
     use crate::topic_map::TopicMap;
     use serde_json::json;
 

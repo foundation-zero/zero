@@ -9,6 +9,4 @@ export const mqttGraphqlContext: Partial<OperationContext> = { url: mqttGraphqlU
 export const mqttGraphqlClient = new Client({
   url: mqttGraphqlUrl,
   exchanges: [fetchExchange],
-  // The API takes only POST, and urql sends a short query as a GET.
-  preferGetMethod: false,
 });

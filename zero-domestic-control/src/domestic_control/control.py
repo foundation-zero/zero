@@ -2,12 +2,13 @@ from asyncio import TaskGroup
 from collections.abc import AsyncGenerator
 from contextlib import asynccontextmanager
 
-from aiomqtt import Client as MqttClient
 from homeassistant_api import WebsocketClient as HassClient
 from pyModbusTCP.client import ModbusClient
 from sqlalchemy.ext.asyncio import create_async_engine
+from zero_aiomqtt import Client as MqttClient
 
 from domestic_control.config import Settings
+from domestic_control.health import serve_health
 from domestic_control.mqtt import ControlReceive, DataCollection
 from domestic_control.services.ac import AcControl, AcInterface
 from domestic_control.services.ac.thrs import Thrs
@@ -28,9 +29,11 @@ class Control:
         ac_client: MqttClient,
         ventilation_client: MqttClient,
         av_client: MqttClient,
+        data_client: MqttClient,
         ac_modbus_client: ModbusClient,
         ventilation_modbus_client: ModbusClient,
     ) -> None:
+        self._mqtt_clients = (ac_client, ventilation_client, av_client, data_client)
         self._hass_control = HassControl(hass, data_sink)
         self._av_control = AvControl(Gude(av_client), data_sink)
         self._ac_control = AcControl(
@@ -45,12 +48,16 @@ class Control:
             data_sink,
         )
 
+    def ready(self) -> bool:
+        return all(client.connected for client in self._mqtt_clients)
+
     async def run(self) -> None:
         av_control = await self._av_control.run()
         ac_control = await self._ac_control.run()
         ventilation_control = await self._ventilation_control.run()
 
         async with TaskGroup() as tg:
+            tg.create_task(serve_health(self.ready))
             tg.create_task(self._hass_control.run())
             tg.create_task(av_control)
             tg.create_task(ac_control)
@@ -99,6 +106,7 @@ class Control:
                     av_client=av_client,
                     ac_client=ac_client,
                     ventilation_client=ventilation_client,
+                    data_client=data_client,
                     ac_modbus_client=ac_modbus_client,
                     ventilation_modbus_client=ventilation_modbus_client,
                 )

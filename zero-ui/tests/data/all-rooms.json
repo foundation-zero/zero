@@ -116,15 +116,15 @@
       "name": "Owners cabin",
       "lightingGroups": [
         {
-          "id": "owners-cabin/ambient",
+          "id": "owners-cabin/main",
           "level": null,
-          "name": "Ambient",
+          "name": "Main",
           "roomId": "owners-cabin"
         },
         {
-          "id": "owners-cabin/mood",
+          "id": "owners-cabin/ambient",
           "level": null,
-          "name": "Mood",
+          "name": "Ambient",
           "roomId": "owners-cabin"
         }
       ],
@@ -162,15 +162,15 @@
       "name": "Dutch cabin",
       "lightingGroups": [
         {
-          "id": "dutch-cabin/ambient",
+          "id": "dutch-cabin/main",
           "level": null,
-          "name": "Ambient",
+          "name": "Main",
           "roomId": "dutch-cabin"
         },
         {
-          "id": "dutch-cabin/mood",
+          "id": "dutch-cabin/ambient",
           "level": null,
-          "name": "Mood",
+          "name": "Ambient",
           "roomId": "dutch-cabin"
         }
       ],
@@ -208,15 +208,15 @@
       "name": "French cabin",
       "lightingGroups": [
         {
-          "id": "french-cabin/ambient",
+          "id": "french-cabin/main",
           "level": null,
-          "name": "Ambient",
+          "name": "Main",
           "roomId": "french-cabin"
         },
         {
-          "id": "french-cabin/mood",
+          "id": "french-cabin/ambient",
           "level": null,
-          "name": "Mood",
+          "name": "Ambient",
           "roomId": "french-cabin"
         }
       ],
@@ -254,15 +254,15 @@
       "name": "Italian cabin",
       "lightingGroups": [
         {
-          "id": "italian-cabin/ambient",
+          "id": "italian-cabin/main",
           "level": null,
-          "name": "Ambient",
+          "name": "Main",
           "roomId": "italian-cabin"
         },
         {
-          "id": "italian-cabin/mood",
+          "id": "italian-cabin/ambient",
           "level": null,
-          "name": "Mood",
+          "name": "Ambient",
           "roomId": "italian-cabin"
         }
       ],
@@ -296,15 +296,15 @@
       "name": "Californian lounge",
       "lightingGroups": [
         {
-          "id": "californian-lounge/ambient",
+          "id": "californian-lounge/main",
           "level": null,
-          "name": "Ambient",
+          "name": "Main",
           "roomId": "californian-lounge"
         },
         {
-          "id": "californian-lounge/mood",
+          "id": "californian-lounge/ambient",
           "level": null,
-          "name": "Mood",
+          "name": "Ambient",
           "roomId": "californian-lounge"
         }
       ],
@@ -342,15 +342,15 @@
       "name": "Polynesian cabin",
       "lightingGroups": [
         {
-          "id": "polynesian-cabin/ambient",
+          "id": "polynesian-cabin/main",
           "level": null,
-          "name": "Ambient",
+          "name": "Main",
           "roomId": "polynesian-cabin"
         },
         {
-          "id": "polynesian-cabin/mood",
+          "id": "polynesian-cabin/ambient",
           "level": null,
-          "name": "Mood",
+          "name": "Ambient",
           "roomId": "polynesian-cabin"
         }
       ],
@@ -388,15 +388,15 @@
       "name": "Galley",
       "lightingGroups": [
         {
-          "id": "galley/ambient",
+          "id": "galley/main",
           "level": null,
-          "name": "Ambient",
+          "name": "Main",
           "roomId": "galley"
         },
         {
-          "id": "galley/mood",
+          "id": "galley/ambient",
           "level": null,
-          "name": "Mood",
+          "name": "Ambient",
           "roomId": "galley"
         }
       ],
@@ -430,15 +430,15 @@
       "name": "Crew mess",
       "lightingGroups": [
         {
-          "id": "crew-mess/ambient",
+          "id": "crew-mess/main",
           "level": null,
-          "name": "Ambient",
+          "name": "Main",
           "roomId": "crew-mess"
         },
         {
-          "id": "crew-mess/mood",
+          "id": "crew-mess/ambient",
           "level": null,
-          "name": "Mood",
+          "name": "Ambient",
           "roomId": "crew-mess"
         }
       ],
@@ -472,15 +472,15 @@
       "name": "Mission room",
       "lightingGroups": [
         {
-          "id": "mission-room/ambient",
+          "id": "mission-room/main",
           "level": null,
-          "name": "Ambient",
+          "name": "Main",
           "roomId": "mission-room"
         },
         {
-          "id": "mission-room/mood",
+          "id": "mission-room/ambient",
           "level": null,
-          "name": "Mood",
+          "name": "Ambient",
           "roomId": "mission-room"
         }
       ],
@@ -514,15 +514,15 @@
       "name": "Laundry",
       "lightingGroups": [
         {
-          "id": "laundry/ambient",
-          "level": 0.16,
-          "name": "Ambient",
+          "id": "laundry/main",
+          "level": 0.12,
+          "name": "Main",
           "roomId": "laundry"
         },
         {
-          "id": "laundry/mood",
-          "level": 0.12,
-          "name": "Mood",
+          "id": "laundry/ambient",
+          "level": 0.16,
+          "name": "Ambient",
           "roomId": "laundry"
         }
       ],
@@ -556,15 +556,15 @@
       "name": "Engineers office",
       "lightingGroups": [
         {
-          "id": "engineers-office/ambient",
+          "id": "engineers-office/main",
           "level": null,
-          "name": "Ambient",
+          "name": "Main",
           "roomId": "engineers-office"
         },
         {
-          "id": "engineers-office/mood",
+          "id": "engineers-office/ambient",
           "level": null,
-          "name": "Mood",
+          "name": "Ambient",
           "roomId": "engineers-office"
         }
       ],
@@ -598,15 +598,15 @@
       "name": "Captains cabin",
       "lightingGroups": [
         {
-          "id": "captains-cabin/ambient",
+          "id": "captains-cabin/main",
           "level": null,
-          "name": "Ambient",
+          "name": "Main",
           "roomId": "captains-cabin"
         },
         {
-          "id": "captains-cabin/mood",
+          "id": "captains-cabin/ambient",
           "level": null,
-          "name": "Mood",
+          "name": "Ambient",
           "roomId": "captains-cabin"
         }
       ],
@@ -640,15 +640,15 @@
       "name": "Crew SB AFT cabin",
       "lightingGroups": [
         {
-          "id": "crew-sb-aft-cabin/ambient",
+          "id": "crew-sb-aft-cabin/main",
           "level": null,
-          "name": "Ambient",
+          "name": "Main",
           "roomId": "crew-sb-aft-cabin"
         },
         {
-          "id": "crew-sb-aft-cabin/mood",
+          "id": "crew-sb-aft-cabin/ambient",
           "level": null,
-          "name": "Mood",
+          "name": "Ambient",
           "roomId": "crew-sb-aft-cabin"
         }
       ],
@@ -682,15 +682,15 @@
       "name": "Crew SB MID cabin",
       "lightingGroups": [
         {
-          "id": "crew-sb-mid-cabin/ambient",
+          "id": "crew-sb-mid-cabin/main",
           "level": null,
-          "name": "Ambient",
+          "name": "Main",
           "roomId": "crew-sb-mid-cabin"
         },
         {
-          "id": "crew-sb-mid-cabin/mood",
+          "id": "crew-sb-mid-cabin/ambient",
           "level": null,
-          "name": "Mood",
+          "name": "Ambient",
           "roomId": "crew-sb-mid-cabin"
         }
       ],
@@ -724,15 +724,15 @@
       "name": "Crew SB FWD cabin",
       "lightingGroups": [
         {
-          "id": "crew-sb-fwd-cabin/ambient",
+          "id": "crew-sb-fwd-cabin/main",
           "level": null,
-          "name": "Ambient",
+          "name": "Main",
           "roomId": "crew-sb-fwd-cabin"
         },
         {
-          "id": "crew-sb-fwd-cabin/mood",
+          "id": "crew-sb-fwd-cabin/ambient",
           "level": null,
-          "name": "Mood",
+          "name": "Ambient",
           "roomId": "crew-sb-fwd-cabin"
         }
       ],
@@ -766,15 +766,15 @@
       "name": "Crew PS MID cabin",
       "lightingGroups": [
         {
-          "id": "crew-ps-mid-cabin/ambient",
+          "id": "crew-ps-mid-cabin/main",
           "level": null,
-          "name": "Ambient",
+          "name": "Main",
           "roomId": "crew-ps-mid-cabin"
         },
         {
-          "id": "crew-ps-mid-cabin/mood",
+          "id": "crew-ps-mid-cabin/ambient",
           "level": null,
-          "name": "Mood",
+          "name": "Ambient",
           "roomId": "crew-ps-mid-cabin"
         }
       ],
@@ -808,15 +808,15 @@
       "name": "Crew PS FWD cabin",
       "lightingGroups": [
         {
-          "id": "crew-ps-fwd-cabin/ambient",
+          "id": "crew-ps-fwd-cabin/main",
           "level": null,
-          "name": "Ambient",
+          "name": "Main",
           "roomId": "crew-ps-fwd-cabin"
         },
         {
-          "id": "crew-ps-fwd-cabin/mood",
+          "id": "crew-ps-fwd-cabin/ambient",
           "level": null,
-          "name": "Mood",
+          "name": "Ambient",
           "roomId": "crew-ps-fwd-cabin"
         }
       ],
@@ -890,15 +890,15 @@
       "name": "Owners deckhouse",
       "lightingGroups": [
         {
-          "id": "owners-deckhouse/ambient",
+          "id": "owners-deckhouse/main",
           "level": null,
-          "name": "Ambient",
+          "name": "Main",
           "roomId": "owners-deckhouse"
         },
         {
-          "id": "owners-deckhouse/mood",
+          "id": "owners-deckhouse/ambient",
           "level": null,
-          "name": "Mood",
+          "name": "Ambient",
           "roomId": "owners-deckhouse"
         }
       ],
@@ -958,15 +958,15 @@
       "name": "Main deckhouse",
       "lightingGroups": [
         {
-          "id": "main-deckhouse/ambient",
+          "id": "main-deckhouse/main",
           "level": null,
-          "name": "Ambient",
+          "name": "Main",
           "roomId": "main-deckhouse"
         },
         {
-          "id": "main-deckhouse/mood",
+          "id": "main-deckhouse/ambient",
           "level": null,
-          "name": "Mood",
+          "name": "Ambient",
           "roomId": "main-deckhouse"
         }
       ],

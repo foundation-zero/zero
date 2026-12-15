@@ -109,7 +109,6 @@ async def setup_lockstep(
         mode.control_modules,
         time_fn=simulation_module.time,
         persistence=persistence,
-        publish_qos=0,
     )
 
     runner = LockstepRunner(control_modules, simulation_module, persistence)
