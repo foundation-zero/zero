@@ -7,6 +7,7 @@
   },
   "quantities": {
     "temperature": "Temperature",
+    "temperatureDifference": "Temperature difference",
     "liter": "Liter",
     "flow": "Flow",
     "position": "Position",

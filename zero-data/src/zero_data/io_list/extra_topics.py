@@ -1,7 +1,7 @@
 """Devices outside the managed systems that the Spec carries by hand.
 
-The propulsion drives publish on `150000-propulsion/<drive>`, an address without a kind, which the
-managed systems can't read. Each is named as the topic-structure proposal names it (system, kind,
+The propulsion drives and the propulsion control system publish on `150000-propulsion/<device>`,
+an address without a kind, which the managed systems can't read. Each is named as the topic-structure proposal names it (system, kind,
 instance), at the address it publishes on: the MQTT GraphQL API follows the address. The fields are
 the ones thrs-control reads.
 """
@@ -17,6 +17,10 @@ FIELDS: dict[ComponentType, dict[str, str]] = {
         # The IO list says INTEGER, but Power arrives as a decimal (`0.0`); REAL takes both.
         "TempPowerStage": "REAL",
         "Power": "REAL",
+    },
+    ComponentType.PCS: {
+        # 0 Off, 1 Sailing, 2 Propulsion, 3 Maneuvering, 4 Regeneration.
+        "PropellorSailingMode": "INTEGER",
     },
 }
 
@@ -66,5 +70,19 @@ EXTRA_TOPICS = [
         kind=ComponentType.DRIVE,
         instance="pcs-fwd-ara2",
         yard_tag="45002080",
+    ),
+    extra_topic(
+        address="marpower/150000-propulsion/pcs-aft",
+        system="propulsion",
+        kind=ComponentType.PCS,
+        instance="pcs-aft",
+        yard_tag="15001001",
+    ),
+    extra_topic(
+        address="marpower/150000-propulsion/pcs-fwd",
+        system="propulsion",
+        kind=ComponentType.PCS,
+        instance="pcs-fwd",
+        yard_tag="15001002",
     ),
 ]

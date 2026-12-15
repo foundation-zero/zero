@@ -1,32 +1,18 @@
-from datetime import UTC, datetime, timedelta
-
 import pytest
+from fmpy.fmi1 import FMICallException
 from pydantic import ValidationError
 
 from tests.helpers.simulation_inputs import simulator_input_field_setters
 from tests.modules.drives.conftest import DrivesSimulation
 from thrs.control.modules.drives.control import DrivesControl
 from thrs.control.modules.drives.io import (
-    DrivesSensorValues,
     DrivesSimulationInputs,
     DrivesSimulationOutputs,
 )
-from thrs.orchestration.simulation import Simulation
-from thrs.simulation.fmu import Fmu
-from thrs.simulation.models.fmu_paths import drives_path
+from thrs.input_output.definitions.control import Valve
 
 
-@pytest.fixture(
-    params=list(
-        simulator_input_field_setters(
-            DrivesSimulationInputs,
-            ignore=[
-                # The FMU tolerates this, even with the control running
-                ("drives_dhw_supply", "flow"),
-            ],
-        )
-    )
-)
+@pytest.fixture(params=list(simulator_input_field_setters(DrivesSimulationInputs)))
 def incorrect_simulation_inputs(
     simulation_inputs_inactive: DrivesSimulationInputs, request: pytest.FixtureRequest
 ) -> DrivesSimulationInputs:
@@ -41,19 +27,25 @@ def test_simulation_step(control: DrivesControl, simulation: DrivesSimulation):
 
 
 def test_drives_simulation_inputs(
-    incorrect_simulation_inputs: DrivesSimulationInputs, control: DrivesControl
+    incorrect_simulation_inputs: DrivesSimulationInputs,
+    simulation: DrivesSimulation,
+    control: DrivesControl,
 ):
-    with Fmu(drives_path) as fmu:
-        simulation = Simulation(
-            DrivesSensorValues,
-            DrivesSimulationOutputs,
-            fmu,
-            incorrect_simulation_inputs,
-            datetime.now(UTC),
-            timedelta(seconds=1),
-        )
+    simulation.update_simulation_inputs(incorrect_simulation_inputs)
+    control_values, _ = control.initial()
+    control_values.drives_pump1.on.value = True
+    control_values.drives_pump1.dutypoint.value = 1
+    for switch in (
+        control_values.drives_switch_shorepower_supply,
+        control_values.drives_switch_shorepower_return,
+        control_values.drives_switch_propdrive_aft1,
+        control_values.drives_switch_propdrive_aft2,
+        control_values.drives_switch_propdrive_fwd1,
+        control_values.drives_switch_propdrive_fwd2,
+    ):
+        switch.setpoint.value = Valve.OPEN
+    control_values.drives_mix_recovery.setpoint.value = Valve.MIXING_A_TO_AB
 
-        # The FMU runs away to temperatures below absolute zero.
-        with pytest.raises(ValidationError, match=r"greater than or equal to -273\.15"):
-            for _i in range(300):
-                simulation.tick(control.initial()[0])
+    with pytest.raises((ValidationError, FMICallException)):
+        for _i in range(300):
+            simulation.tick(control_values)

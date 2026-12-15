@@ -160,9 +160,10 @@ type OptionalRatio = Annotated[
     AfterValidator(validate_optional_ratio_within_precision),
     UnitMeta(modelica_name="ratio", quantity="ratio"),
 ]
+MINIMUM_PUMP_DUTYPOINT: Ratio = 0.1
 type Dutypoint = Annotated[
-    float,
-    AfterValidator(validate_ratio_within_precision),
+    Ratio,
+    Field(ge=MINIMUM_PUMP_DUTYPOINT),
     UnitMeta(modelica_name="ratio", quantity="dutypoint"),
 ]
 type ValvePosition = Annotated[
@@ -205,10 +206,11 @@ class TankState(Enum):
 
 
 class PcsMode(Enum):
-    OFF = "off"
-    MANEUVERING = "maneuvering"
-    PROPULSION = "propulsion"
-    REGENERATION = "regeneration"
+    OFF = 0
+    SAILING = 1
+    PROPULSION = 2
+    MANEUVERING = 3
+    REGENERATION = 4
 
 
 class AdsorptionChillerMode(Enum):

@@ -105,8 +105,6 @@ class DhwParameters(ThrsValues):
         Dutypoint,
         Field(
             description="Minimum output of the boosting pump controllers",
-            ge=0.1,
-            le=1.0,
         ),
     ] = 0.3
     filling_temperature_setpoint: Celsius = 40

@@ -53,7 +53,7 @@ def test_published_diagram_is_one_the_state_cards_draw(manual: Path, scripts: No
     if (source := manual_diagram.diagram_source(manual.read_text())) is None:
         return
     try:
-        state_diagram.read_state_diagram(source)
+        state_diagram.read_state_diagrams(source)
     except state_diagram.UnsupportedDiagramError as unsupported:
         pytest.fail(
             f"The state cards cannot draw {manual.name}'s diagram: it has {unsupported}. "

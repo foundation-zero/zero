@@ -87,7 +87,9 @@ and its tests under `tests/modules/<module>/` for:
   use the circuit's mimic name — PVT delivers recovered heat to the *high
   temperature circuit*, and only the seawater cooler is an *exchanger*. Getting
   this wrong misplaces the module in the plant, which is worse than leaving it
-  vague. If you cannot establish it from the code, ask (below).
+  vague. If you cannot establish it from the code, ask (below). Stop at the
+  module's boundary: "passes through the DHW exchanger" is enough, and what the
+  neighbouring module does with that heat belongs in its own manual.
 - **Designed degraded behaviour** — what happens when the heat, water or flow it
   needs is not there, *where the control has an actual response to it*: a
   fallback selection, a mode it drops to, an alarm. DHW serving the warmest
@@ -154,6 +156,11 @@ once and say in the caption that each group runs it independently. Drawing three
 copies of the same two-state machine tells the reader nothing and costs a third
 of the page.
 
+When a module runs several *different* machines — drives has one for shore power
+and one for propulsion — draw each as a composite state in the one Mermaid
+block, each with its own start marker, so the reader sees every mode dimension
+in the one figure.
+
 Three things that come up nearly every time:
 
 - **Unreachable states.** A module may define a state nothing transitions into
@@ -214,6 +221,13 @@ paraphrase that drops the number**.
 - **State and value in physical terms.** "The pump runs at a duty point set by a
   PID chasing 70 °C on the return line", not "the pump controller is enabled".
   "Charging stops" is weaker than "the charging valves close and the pump stops".
+  Name the controller with its actuator: "the recovery mix valve, which a PID
+  controller positions on the temperature ahead of the exchanger".
+- **Name another system's state by its own mode names.** "A pod in Propulsion,
+  Maneuvering or Regeneration gets flow", not "a running pod": a loose verb like
+  *runs* or *stopped* maps to several modes of the other system. When the text
+  needs a short term for such a set, define it once (the diagram caption is a
+  good place) and use it everywhere, prose, diagram and tuning table alike.
 
 ### Never write a fact you did not read
 
@@ -223,6 +237,10 @@ or trade-offs you have not verified in the code or been told. An invented
 prohibition is worse than silence: it stops an engineer doing something
 legitimate, and it costs you their trust in the rest of the page. If the reason
 for a value is not in the code, either leave it unexplained or ask — see below.
+
+A code comment or TODO is its author's note, not a plant fact. Check the layout
+it implies (a bypass, a sensor's position) against the P&ID or the mimic before
+writing it, or ask.
 
 ### Trace behaviour, do not infer it
 

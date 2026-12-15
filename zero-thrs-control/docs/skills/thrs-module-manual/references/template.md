@@ -211,6 +211,9 @@ Rules:
   35 characters; one that runs past two lines is two actions or too wordy: split
   or rephrase it. "Hold the return at `recovery_temperature` with the pump"
   beats "enable pump flow control, so the pump / holds the return…".
+- **An action that depends on another machine names that machine's mode**:
+  "stop the pump, unless shore power is in Recovery", not "while no pod needs
+  flow".
 - A line must not end in a colon; keep the source valid Mermaid, so it still
   reads as a state diagram anywhere else it is pasted.
 - **Characters the font carries.** The cards are set in Inter: letters, digits,
@@ -237,7 +240,11 @@ Rules:
   Documentation tab scrolls a wide figure; the PDF shrinks it to the page width.
 - **Only this syntax**: `state "…" as id`, `id : …` lines, `[*] --> id` once,
   `a --> b : …`, `class ids Mode`, `direction` and `%%` comments. Anything else —
-  a composite state (`state x { … }`), a note, an arrow into `[*]`, an arrow
-  from a state to itself, or two arrows between the same states in the same
-  direction — the cards cannot draw, and step 5 fails on it. Put such detail in
-  the prose or the caption instead.
+  a note, an arrow into `[*]`, an arrow from a state to itself, or two arrows
+  between the same states in the same direction — the cards cannot draw, and
+  step 5 fails on it. Put such detail in the prose or the caption instead.
+- **Several machines**: wrap each in a composite state, `state "Shore power" as
+  shorepower { … }`, with its own states, transitions and `[*] -->`. Each is
+  drawn as its own row under its name. Only `class` lines and comments may stand
+  outside them; a composite state inside another, or an arrow between two
+  machines, the cards cannot draw.

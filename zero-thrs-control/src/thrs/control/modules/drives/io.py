@@ -150,6 +150,24 @@ class DrivesSensorValues(AmcsModeSensorValues):
         sensor.PressureSensor,
         component_meta(yard_tag="50001097-10", component_type="pressure_sensor"),
     ]
+    drives_pcs_aft: Annotated[
+        sensor.Pcs,
+        component_meta(
+            yard_tag="15001001",
+            component_type="pcs",
+            included_in_fmu=False,
+            topic_override=TopicOverride(path="150000-propulsion/pcs-aft"),
+        ),
+    ]
+    drives_pcs_fwd: Annotated[
+        sensor.Pcs,
+        component_meta(
+            yard_tag="15001002",
+            component_type="pcs",
+            included_in_fmu=False,
+            topic_override=TopicOverride(path="150000-propulsion/pcs-fwd"),
+        ),
+    ]
     drives_propdrive_aft1: Annotated[
         sensor.PropulsionDrive,
         component_meta(
@@ -589,10 +607,6 @@ class DrivesControlValues(AmcsHeartbeatControlValues):
             (values.drives_mix_exchanger, control.Valve.MIXING_A_TO_AB),
             (values.drives_flowcontrol_propdrive_aft, control.Valve.OPEN),
             (values.drives_flowcontrol_propdrive_fwd, control.Valve.OPEN),
-            (values.drives_switch_propdrive_aft1, control.Valve.OPEN),
-            (values.drives_switch_propdrive_aft2, control.Valve.OPEN),
-            (values.drives_switch_propdrive_fwd1, control.Valve.OPEN),
-            (values.drives_switch_propdrive_fwd2, control.Valve.OPEN),
         ):
             valve.setpoint = Stamped(value=setpoint, timestamp=stamped_at)
         return values
@@ -608,6 +622,8 @@ class DrivesSimulationInputs(ThrsValues):
     drives_shorepower: simulation.ActiveHeatSource
     drives_seawater_supply: simulation.Boundary
     drives_dhw_supply: simulation.Boundary
+    drives_pcs_aft: simulation.Pcs
+    drives_pcs_fwd: simulation.Pcs
     mode: Annotated[AmcsModeStatus, component_meta(included_in_fmu=False)]
 
     @computed_field(json_schema_extra=computed_meta(included_in_fmu=False))

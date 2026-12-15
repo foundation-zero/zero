@@ -18,7 +18,13 @@ from thrs.control.modules.thrusters.state import (
 from thrs.input_output.alarms import BaseAlarms, Severity, alarm
 from thrs.input_output.base import Stamped
 from thrs.input_output.definitions.control import Pump, Valve
-from thrs.input_output.definitions.units import Celsius, LMin, PcsMode, Ratio
+from thrs.input_output.definitions.units import (
+    MINIMUM_PUMP_DUTYPOINT,
+    Celsius,
+    LMin,
+    PcsMode,
+    Ratio,
+)
 from thrs.orchestration.module import ModuleDescription
 
 RECOVERY_MIX_UPPER_BOUND: Ratio = 0.2
@@ -123,7 +129,7 @@ class ThrustersControl(
             0,  # Gets overridden by flow balance controller
             lambda: self._parameters.pump_tuning,
             self._time,
-            output_limits=(0.1, 1),
+            output_limits=(MINIMUM_PUMP_DUTYPOINT, 1),
         )
 
         self._aft_recovery_temperature_controller = PidController[LMin, Celsius](

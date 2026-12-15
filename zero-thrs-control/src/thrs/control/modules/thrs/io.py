@@ -120,6 +120,8 @@ class ThrsSimulationInputs(ThrsValues):
     drives_propdrive_fwd2: simulation.PropulsionDrive
     drives_shorepower: simulation.ActiveHeatSource
     drives_seawater_supply: simulation.Boundary
+    drives_pcs_aft: simulation.Pcs
+    drives_pcs_fwd: simulation.Pcs
     mode: Annotated[AmcsModeStatus, component_meta(included_in_fmu=False)]
 
     @computed_field(json_schema_extra=computed_meta(included_in_fmu=False))

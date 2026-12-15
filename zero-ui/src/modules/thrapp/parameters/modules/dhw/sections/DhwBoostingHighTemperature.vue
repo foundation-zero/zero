@@ -24,11 +24,11 @@ const t = tScoped("thrapp.parameters.dhw");
       <ParameterItems.Flow :source="getField(ParametersType.Flow, 'dhw', 'htBoostingFlowSetpoint')">
         {{ t("items.boostingFlow") }}
       </ParameterItems.Flow>
-      <ParameterItems.Temperature
+      <ParameterItems.TemperatureDifference
         :source="getField(ParametersType.dT, 'dhw', 'htBoostingMinimumDelta')"
       >
         {{ t("items.htBoostingMinimumDelta") }}
-      </ParameterItems.Temperature>
+      </ParameterItems.TemperatureDifference>
     </Parameters.List>
   </Parameters.Card>
 </template>

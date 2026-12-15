@@ -143,3 +143,65 @@ def test_serialises_an_edge_as_the_drawing_reads_it(state_diagram: ModuleType):
         "startPort",
         "endPort",
     }
+
+
+TWO_MACHINES = """stateDiagram-v2
+  state "Shore power" as shorepower {
+    state "Idle" as shore_idle
+    [*] --> shore_idle
+    shore_idle --> shore_recovery : a converter online
+  }
+
+  state "Propulsion drives" as propulsion {
+    [*] --> idle
+    idle --> recovery : a pod in Propulsion
+    class recovery Using
+  }
+
+  class shore_idle,idle Idle"""
+
+
+def test_reads_each_composite_state_as_a_machine(state_diagram: ModuleType):
+    shorepower, propulsion = state_diagram.read_state_diagrams(TWO_MACHINES)
+
+    assert (shorepower.title, shorepower.initial) == ("Shore power", "shore_idle")
+    assert [state.id for state in shorepower.states] == ["shore_idle", "shore_recovery"]
+    assert (propulsion.title, propulsion.initial) == ("Propulsion drives", "idle")
+    assert [(state.id, state.mode) for state in propulsion.states] == [
+        ("idle", "Idle"),
+        ("recovery", "Using"),
+    ]
+    assert shorepower.states[0].mode == "Idle"
+
+
+def test_reads_a_diagram_without_composite_states_as_one_untitled_machine(
+    state_diagram: ModuleType,
+):
+    [diagram] = state_diagram.read_state_diagrams(PVT)
+
+    assert diagram.title is None
+    assert [state.id for state in diagram.states] == ["idle", "warmup", "recovery"]
+
+
+@pytest.mark.parametrize(
+    ("extra", "problem"),
+    [
+        (
+            'state "C" as c {\n  idle --> shore_idle : x\n}',
+            "a state in two machines, or a transition between them",
+        ),
+        (
+            'state "Stray" as stray',
+            'a line outside the machines, "state "Stray" as stray"',
+        ),
+        ("class missing Idle", "a class for missing, which no machine has"),
+    ],
+    ids=["between machines", "outside", "unknown class"],
+)
+def test_refuses_machines_the_cards_cannot_draw_and_says_why(
+    state_diagram: ModuleType, extra: str, problem: str
+):
+    with pytest.raises(state_diagram.UnsupportedDiagramError) as refused:
+        state_diagram.read_state_diagrams(f"{TWO_MACHINES}\n  {extra}")
+
+    assert str(refused.value) == problem

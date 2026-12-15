@@ -34,4 +34,5 @@ export const MODULE_GROUPS: ModuleGroup[] = [
 export const SUB_MODULE_MODE_TARGETS: Partial<Record<MimicKey, ModeTarget[]>> = {
   "pvt-main": ["fwd", "aft"],
   "pvt-owners": ["owners"],
+  "drives-shorepower": ["shorepower"],
 };

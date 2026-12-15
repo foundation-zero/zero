@@ -37,7 +37,7 @@ from manual_diagram import (
 from playwright.sync_api import Browser, Page, ViewportSize, sync_playwright
 from pydantic import BaseModel, Field
 from pydantic_settings import BaseSettings, CliApp, CliPositionalArg, CliSubCommand
-from state_diagram import UnsupportedDiagramError, plan_edges, read_state_diagram
+from state_diagram import UnsupportedDiagramError, plan_edges, read_state_diagrams
 
 PRINT_CSS = SKILL / "assets/print.css"
 PROSE_WORD_LIMIT = 425
@@ -148,7 +148,7 @@ def render_manual(manual: Path) -> None:
 def render_diagram(page: Page, manual: Path, source: str) -> None:
     preview = manual.with_name(f"{manual.stem}-diagram.png")
     try:
-        diagram = read_state_diagram(source)
+        diagrams = read_state_diagrams(source)
     except UnsupportedDiagramError as unsupported:
         raise SystemExit(
             f"The state cards cannot draw {manual.name}'s diagram: it has {unsupported}. "
@@ -157,8 +157,15 @@ def render_diagram(page: Page, manual: Path, source: str) -> None:
     svg = page.evaluate(
         STATE_CARDS.read_text(),
         {
-            "diagram": diagram.model_dump(by_alias=True),
-            "edges": [edge.model_dump(by_alias=True) for edge in plan_edges(diagram)],
+            "machines": [
+                {
+                    "diagram": diagram.model_dump(by_alias=True),
+                    "edges": [
+                        edge.model_dump(by_alias=True) for edge in plan_edges(diagram)
+                    ],
+                }
+                for diagram in diagrams
+            ],
             "css": DIAGRAM_CSS.read_text(),
         },
     )

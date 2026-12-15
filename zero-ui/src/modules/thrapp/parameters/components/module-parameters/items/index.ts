@@ -7,3 +7,4 @@ export { default as FlowRatio } from "./ModuleParametersFlowRatioItem.vue";
 export { default as Level } from "./ModuleParametersLevelItem.vue";
 export { default as Power } from "./ModuleParametersPowerItem.vue";
 export { default as Temperature } from "./ModuleParametersTemperatureItem.vue";
+export { default as TemperatureDifference } from "./ModuleParametersTemperatureDifferenceItem.vue";

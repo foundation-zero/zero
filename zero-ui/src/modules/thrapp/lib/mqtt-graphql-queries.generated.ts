@@ -2128,15 +2128,18 @@ fragment DrivesParameters on Query {
       drives {
         parameters {
           aftFlowBalanceTuning
+          cooldownTemperatureDifference
           fwdFlowBalanceTuning
           heatDumpTuning
           propulsionDrivesFlowSetpoint
           propulsionMaximumSupplyTemperature
+          propulsionRecoveryTemperature
           pumpTuning
           recoveryMixTuning
-          recoveryTemperature
           shorepowerFlowSetpoint
           shorepowerMaximumSupplyTemperature
+          shorepowerMinimumFlow
+          shorepowerRecoveryTemperature
         }
       }
     }
