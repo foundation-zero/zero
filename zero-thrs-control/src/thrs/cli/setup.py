@@ -3,10 +3,11 @@ from collections.abc import Callable
 from datetime import UTC, datetime, timedelta
 from typing import Any
 
+from pydantic import ValidationError
 from sqlalchemy import text
 from sqlalchemy.exc import SQLAlchemyError
 
-from thrs.control.state import ControlModes
+from thrs.control.state import AutomationMode, ControlModes
 from thrs.input_output.base import CombinedValues, ThrsValues
 from thrs.orchestration.comms import (
     ControlChannels,
@@ -27,6 +28,7 @@ from thrs.persistence.engine import (
     PostgresPersistentEngine,
 )
 from thrs.persistence.manager import PersistManager
+from thrs.persistence.module_snapshot import ModulePersistenceSnapshot
 
 logger: logging.Logger = logging.getLogger(__name__)
 
@@ -133,6 +135,31 @@ async def _is_postgres_reachable(database: PostgresDatabase) -> bool:
     return True
 
 
+def _stored_configuration(
+    module_name: str,
+    description: ModuleDescription[Any, Any, Any, Any, Any],
+    stored: ModulePersistenceSnapshot | None,
+) -> tuple[ThrsValues | None, ControlModes]:
+    """The stored parameters and mode, or no parameters in manual if there are none or they don't validate."""
+    if stored is None:
+        return None, "manual"
+    try:
+        automation_mode = AutomationMode(mode=stored.control_mode).mode
+        parameters = (
+            None
+            if stored.parameters is None
+            else description.parameters_cls.model_validate(stored.parameters)
+        )
+    except ValidationError as error:
+        logger.warning(
+            "Stored config for module %s no longer validates, starting from defaults in manual: %s",
+            module_name,
+            error,
+        )
+        return None, "manual"
+    return parameters, automation_mode
+
+
 async def setup_control_modules(
     connector: MqttConnector,
     config: Config,
@@ -142,22 +169,16 @@ async def setup_control_modules(
 ) -> list[Module[Any, Any, Any, Any, Any]]:
     """Build the control modules.
 
-    Each starts from its stored configuration if there is one, or else its
-    default parameters in manual. Raises if a stored configuration no longer
-    validates against its module's parameters.
+    Each starts from its stored configuration if there is one and it still
+    validates, or else from its default parameters in manual.
     """
     result = []
 
     for module_name, description in control_modules.items():
-        parameters = None
-        automation_mode: ControlModes = "manual"
         stored = await persistence.load(module_name)
-        if stored is not None:
-            automation_mode = stored.control_mode
-            if stored.parameters is not None:
-                parameters = description.parameters_cls.model_validate(
-                    stored.parameters
-                )
+        parameters, automation_mode = _stored_configuration(
+            module_name, description, stored
+        )
 
         result.append(
             Module(

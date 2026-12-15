@@ -1,7 +1,6 @@
 from datetime import timedelta
 
 import pytest
-from pydantic import ValidationError
 from sqlalchemy.exc import OperationalError
 
 from tests.helpers.modules import ConfigurableControllerState, ConfigurableParameters
@@ -114,11 +113,11 @@ async def test_a_loaded_snapshot_is_not_written_back_unchanged():
     assert store.snapshots["test"] == stored
 
 
-async def test_load_raises_on_a_corrupt_row():
+async def test_load_ignores_a_corrupt_row(caplog: pytest.LogCaptureFixture):
     manager = PersistManager(CorruptSnapshotStore(), HEARTBEAT)
 
-    with pytest.raises(ValidationError):
-        await manager.load("test")
+    assert await manager.load("test") is None
+    assert "Stored config for module test doesn't validate" in caplog.text
 
 
 async def test_database_errors_propagate_from_load_and_persist():
