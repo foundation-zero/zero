@@ -21,7 +21,7 @@ tokio-stream = "0.1"
 zero-readiness = { path = "../packages/rust/zero-readiness" }
 
 [dev-dependencies]
-tokio = { version = "=1.54.1", features = ["full", "test-util"] }
+tokio = { version = "=1.54.2", features = ["full", "test-util"] }
 
 [lints.clippy]
 pedantic = { level = "warn", priority = -1 }
