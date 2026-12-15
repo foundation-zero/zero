@@ -2,6 +2,8 @@ import logging
 from datetime import datetime, timedelta
 from typing import Any
 
+from pydantic import ValidationError
+
 from thrs.control.state import ControlState
 from thrs.persistence.engine import PersistentEngine
 from thrs.persistence.module_snapshot import ModulePersistenceSnapshot
@@ -26,11 +28,19 @@ class PersistManager:
         self._persisted: dict[str, tuple[ModulePersistenceSnapshot, datetime]] = {}
 
     async def load(self, module_name: str) -> ModulePersistenceSnapshot | None:
-        """The module's stored configuration, if there is one.
+        """The module's stored configuration, if there is one and it validates.
 
-        Raises if the persistence engine fails or the stored row doesn't validate.
+        Raises if the persistence engine fails.
         """
-        snapshot = await self._persistence_engine.load(module_name)
+        try:
+            snapshot = await self._persistence_engine.load(module_name)
+        except ValidationError as error:
+            logger.warning(
+                "Stored config for module %s doesn't validate, ignoring it: %s",
+                module_name,
+                error,
+            )
+            return None
         if snapshot is None:
             logger.info("No stored config found for module %s", module_name)
             return None
