@@ -1,13 +1,12 @@
 from enum import Enum
-from typing import Annotated, Any
+from typing import Any
 from unittest.mock import Mock
 
 import pytest
 from asyncapi3.models import Channel, Operation, Server
-from pydantic import AfterValidator, Field
 
 from thrs.input_output.base import Stamped, ThrsValues
-from thrs.input_output.definitions.units import QUANTITY_KEYWORD, UnitMeta
+from thrs.input_output.definitions.units import QUANTITY_KEYWORD
 from thrs.orchestration.config import Config
 from thrs.runtime.descriptions.simulation import Mode, lookup_mode
 from thrs.spec.asyncapi import (
@@ -216,33 +215,6 @@ def test_build_asyncapi_names_enum_values():
     assert "enum" not in level
 
 
-type _Fraction = Annotated[
-    float,
-    AfterValidator(lambda value: value),
-    UnitMeta(modelica_name="ratio", quantity="ratio"),
-]
-type _BoundedFraction = Annotated[_Fraction, Field(ge=0.1, lt=1)]
-
-
-class BoundedPayload(ThrsValues):
-    fraction: _BoundedFraction
-
-
-def test_build_asyncapi_writes_bounds_as_json_schema_keywords():
-    topics = [TopicMapping("pump/fraction", BoundedPayload, "send", "pump")]
-    doc = _build_asyncapi("THRS", "1.0", Mode("", {}, None), topics)  # pyrefly: ignore[bad-argument-type]
-
-    assert doc.components
-    assert doc.components.schemas
-    fraction = doc.components.schemas.root["_BoundedFraction"].model_dump(
-        by_alias=True, exclude_none=True
-    )
-    assert fraction["minimum"] == 0.1
-    assert fraction["exclusiveMaximum"] == 1
-    assert "ge" not in fraction
-    assert "lt" not in fraction
-
-
 class StampedPayload(ThrsValues):
     setpoint: Stamped[float]
 
@@ -339,3 +311,38 @@ def test_every_numeric_parameter_states_its_quantity(settings: Config):
 
     assert parameters
     assert without_quantity == []
+
+
+def _pydantic_bounds(node: object, path: str) -> list[str]:
+    """Where pydantic wrote a bound under its own name, as on a type built on another."""
+    if isinstance(node, list):
+        return [
+            found
+            for index, item in enumerate(node)
+            for found in _pydantic_bounds(item, f"{path}[{index}]")
+        ]
+    if not isinstance(node, dict):
+        return []
+    return [
+        found
+        for key, value in node.items()
+        for found in (
+            [f"{path}.{key}"]
+            if key in ("ge", "le", "gt", "lt") and isinstance(value, int | float)
+            else _pydantic_bounds(value, f"{path}.{key}")
+        )
+    ]
+
+
+def test_every_bound_is_a_json_schema_keyword(settings: Config):
+    doc = generate_asyncapi(settings, lookup_mode("thrs"))
+
+    assert doc.components
+    assert doc.components.schemas
+    assert [
+        found
+        for name, schema in doc.components.schemas.root.items()
+        for found in _pydantic_bounds(
+            schema.model_dump(by_alias=True, exclude_none=True), name
+        )
+    ] == []

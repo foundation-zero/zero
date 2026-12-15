@@ -1,7 +1,5 @@
 from typing import Annotated
 
-from pydantic import Field
-
 from thrs.control.modules.consumers.io import ConsumersControlValues
 from thrs.control.state import ControlMode, ControlState
 from thrs.input_output.base import ThrsValues, component_meta
@@ -15,9 +13,9 @@ class ConsumersControlMode(ControlMode):
 
 class ConsumersParameters(ThrsValues):
     dhw_enabled: bool = True
-    dhw_flow_ratio_setpoint: Annotated[FlowRatio, Field(ge=0.0, le=1.0)] = 0.3
+    dhw_flow_ratio_setpoint: FlowRatio = 0.3
     adsorption_enabled: bool = True
-    adsorption_flow_ratio_setpoint: Annotated[FlowRatio, Field(ge=0.0, le=1.0)] = 0.3
+    adsorption_flow_ratio_setpoint: FlowRatio = 0.3
     dhw_flow_balance_tuning: Tuning = (0.01, 0.001, 0)
     bypass_flow_balance_tuning: Tuning = (0.01, 0.001, 0)
     adsorption_flow_balance_tuning: Tuning = (0.01, 0.001, 0)
