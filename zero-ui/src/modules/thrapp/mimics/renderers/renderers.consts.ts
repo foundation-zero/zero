@@ -1,5 +1,6 @@
 import AtmosphericPressure from "./AtmosphericPressureRenderer.vue";
 import Auto from "./AutoRenderer.vue";
+import BitField from "./BitFieldRenderer.vue";
 import BoilerTankControllerMode from "./BoilerTankControllerModeRenderer.vue";
 import BoilerTankMode from "./BoilerTankModeRenderer.vue";
 import BoilerTankTemperature from "./BoilerTankTemperatureRenderer.vue";
@@ -159,5 +160,8 @@ export const FieldRenderer = {
   },
   get RelativeBearing() {
     return RelativeBearing;
+  },
+  get BitField() {
+    return BitField;
   },
 };

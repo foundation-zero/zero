@@ -1,3 +1,4 @@
+import { MQTT_TOPICS } from "@/modules/thrapp/lib/definitions.generated";
 import {
   ControlComponentType,
   ParametersType,
@@ -14,7 +15,7 @@ export default toInstance<MimicComponentType.HeatPump>({
     heatpump: getField(ControlComponentType.Heatpump, "dhw", "placeholder"),
   },
   controllerState: { controller: pumpFlowController },
-  source: getField(SensorComponentType.HeatPump, "dhw", "placeholder"),
+  source: getField(SensorComponentType.HeatPump, "dhw", "heatPump"),
   custom: { controller: pumpFlowController },
   parameters: {
     temperatureSetpoint: getField(ParametersType.Temperature, "dhw", "heatpumpTemperatureSetpoint"),
@@ -26,6 +27,9 @@ export default toInstance<MimicComponentType.HeatPump>({
     return fieldTooltip(this.source, {
       title: "Heat pump",
       componentType: "Heat pump",
+      // thrs-control's name for it, which its heat transfer's graph is named after
+      technicalName: "dhw-heatpump",
+      mqttTopic: MQTT_TOPICS.heatPump,
     });
   },
 });

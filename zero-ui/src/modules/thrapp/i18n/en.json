@@ -601,7 +601,28 @@
         "acBusActivePower": "AC bus active power 3 phase power",
         "powerSum": "Power (sum)",
         "converter": "Converter {number}",
-        "activeCount": "Active {active}/{total}"
+        "activeCount": "Active {active}/{total}",
+        "waterTemperature": "Water temperature",
+        "compressorPower": "Compressor power",
+        "compressorCurrent": "Compressor current",
+        "compressorSpeed": "Compressor speed",
+        "waterPumpSpeed": "Water pump speed",
+        "globalOnOff": "Global on-off",
+        "communicationStatus": "Communication status",
+        "activeError": "Active error",
+        "noBitsSet": "None",
+        "bit": "Bit {number}",
+        "heatPumpStatus": {
+          "notConnected": "Not connected",
+          "connected": "Connected",
+          "offline": "Offline",
+          "inError": "In error"
+        },
+        "heatPumpActiveError": {
+          "engineBoxError": "Engine box error",
+          "splitError": "Split error",
+          "cumulativeError": "Cumulative error"
+        }
       }
     },
     "mimics": {

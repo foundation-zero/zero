@@ -22,6 +22,7 @@
     "1025": "Pump/1025",
     "1028": "Pump/1028",
     "1029": "Pump/1029",
+    "1035": "HeatPump/1035",
     "1049": "Pcm/1049",
     "1050": "Pcm/1050",
     "1051": "Pcm/1051",
@@ -467,6 +468,7 @@
     "dhw:dhwTemperatureTank1": "TemperatureSensor/1038-45",
     "dhw:dhwTemperatureTank2": "TemperatureSensor/1038-44",
     "dhw:dhwTemperatureTank3": "TemperatureSensor/1038-27",
+    "dhw:heatPump": "HeatPump/1035",
     "drives": "ExchangeCircuit/dhw:drives",
     "drives:drivesAftOilCoolerHeat": "PropulsionCooler/1012",
     "drives:drivesDhwExchanger": "HeatExchanger/1009",
@@ -4005,7 +4007,7 @@
         "source": [
           "sensor:heatPump",
           "dhw",
-          "placeholder",
+          "heatPump",
           null
         ],
         "custom": {
@@ -4043,8 +4045,10 @@
         },
         "tooltip": {
           "title": "Heat pump",
-          "componentType": "Heat pump",
-          "yardTag": "1035"
+          "yardTag": "1035",
+          "technicalName": "dhw-heatpump",
+          "mqttTopic": "termodinamica/heat-pump",
+          "componentType": "Heat pump"
         }
       }
     },

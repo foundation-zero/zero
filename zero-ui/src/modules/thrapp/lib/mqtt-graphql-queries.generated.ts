@@ -1951,6 +1951,9 @@ fragment DhwSensorValues on Query {
       }
     }
   }
+  termodinamica {
+    heatPump { temperature compressorPower compressorCurrent compressorSpeed waterPumpSpeed systemDisabled status activeError timestamp: timeStamp }
+  }
   thrs {
     controller {
       dhw {

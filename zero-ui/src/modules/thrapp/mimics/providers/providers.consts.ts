@@ -20,7 +20,7 @@ export const DEFAULT_SENSOR_FIELD_VALUE_FIELD: {
   [SensorComponentType.Level]: "level",
   [SensorComponentType.LevelSwitch]: "empty",
   [SensorComponentType.HeatTransferDevice]: "deltaT",
-  [SensorComponentType.HeatPump]: "on",
+  [SensorComponentType.HeatPump]: "temperature",
   [SensorComponentType.Pvt]: "power",
   [SensorComponentType.CalculatedFlow]: "flow",
   [SensorComponentType.AdsorptionChiller]: "operating",

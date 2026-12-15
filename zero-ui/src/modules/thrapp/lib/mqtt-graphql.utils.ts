@@ -21,11 +21,21 @@ const isQueried = (response: unknown, paths: (readonly string[])[]): boolean =>
       valueAt(response, path) !== undefined || valueAt(response, path.slice(0, -1)) === null,
   );
 
+/** A component's plain values, each stamped by the message's `timestamp`. */
+const stampEach = (component: unknown): unknown => {
+  if (!isObject(component)) return component;
+  const { timestamp, ...values } = component;
+  return Object.fromEntries(
+    Object.entries(values).map(([field, value]) => [field, { value, timestamp }]),
+  );
+};
+
 /**
  * thrapp's modules from an MQTT GraphQL response to the generated fragments. Every component of
  * the generated definitions is read at its path; one the API has no value for (`null`) is left
- * out, and anything else in the response is ignored. A part is there only if the response's query
- * selected it, so a view can tell a part it did not query from one without values.
+ * out, and anything else in the response is ignored. A component stamped once gets each of its
+ * values stamped. A part is there only if the response's query selected it, so a view can tell a
+ * part it did not query from one without values.
  */
 export function toThrsModules(response: unknown): MqttGraphqlModules {
   const modules = Object.fromEntries(
@@ -43,9 +53,11 @@ export function toThrsModules(response: unknown): MqttGraphqlModules {
           .map(([part, components]) => [
             part,
             Object.fromEntries(
-              components.flatMap(([component, { path }]) => {
-                const value = valueAt(response, path);
-                return value == undefined ? [] : [[component, value]];
+              components.flatMap(([component, definition]) => {
+                const value = valueAt(response, definition.path);
+                if (value == undefined) return [];
+                const stampedOnce = "stampedOnce" in definition && definition.stampedOnce;
+                return [[component, stampedOnce ? stampEach(value) : value]];
               }),
             ),
           ]),
