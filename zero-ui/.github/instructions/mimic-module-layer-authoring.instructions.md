@@ -6,6 +6,9 @@ applyTo: "src/modules/**/mimics/modules/**/*.vue"
 
 # Mimic Module Layer Authoring
 
+> Design rules (tokens, components, data display) are in [DESIGN.md](../../../DESIGN.md); Figma ↔ code
+> differences go in [zero-ui/GAPS.md](../../GAPS.md). This file adds the workflow for its scope.
+
 Use this instruction when creating or aligning layers inside a mimic module scene. A mimic module is a composed SVG scene made up of independent layer files (e.g. `Pipes.vue`, `Pumps.vue`, `Labels.vue`) that are stacked in a root module component.
 
 Treat `figma-component-authoring.instructions.md` as the baseline for individual component standards; this document governs the module-level layer workflow.
