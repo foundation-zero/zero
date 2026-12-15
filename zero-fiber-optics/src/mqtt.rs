@@ -5,7 +5,7 @@ use rumqttc::{
     AsyncClient, ConnectReturnCode, ConnectionError, Event, EventLoop, Incoming, MqttOptions, QoS,
 };
 use std::sync::Arc;
-use std::time::Duration;
+use std::time::{Duration, Instant};
 use zero_readiness::{write_termination_message, Readiness};
 
 /// MQTT keep-alive interval: how quickly a dead connection is noticed.
@@ -31,6 +31,12 @@ const REQUEST_CHANNEL_CAPACITY: usize = 10;
 /// is not draining requests - a stalled or blocked broker. Bounding it is what
 /// keeps that from wedging the UDP reader waiting behind it.
 const PUBLISH_TIMEOUT: Duration = Duration::from_secs(5);
+
+/// How long publishes may stay in flight without a PUBACK before the client
+/// drops the connection and opens a new one. rumqttc stops sending once its
+/// in-flight window is full of unacknowledged publishes but keeps pinging, so
+/// the connection looks healthy and would never recover by itself.
+const ACK_TIMEOUT: Duration = Duration::from_secs(30);
 
 /// First reconnect delay before the event loop backs off.
 const INITIAL_BACKOFF: Duration = Duration::from_secs(1);
@@ -64,6 +70,7 @@ pub struct MqttConnection {
     event_loop: EventLoop,
     broker: String,
     metrics: Arc<MqttMetrics>,
+    ack_timeout: Duration,
 }
 
 impl MqttHandler {
@@ -106,6 +113,7 @@ impl MqttHandler {
             event_loop,
             broker: format!("{host}:{port}"),
             metrics,
+            ack_timeout: ACK_TIMEOUT,
         };
         (handler, connection)
     }
@@ -189,7 +197,21 @@ impl MqttConnection {
     pub async fn run(mut self, readiness: Readiness) {
         let mut backoff = INITIAL_BACKOFF;
         let mut refusals = 0;
+        let mut unacked_since = None;
         loop {
+            if self.acks_stalled(&mut unacked_since) {
+                let stall = format!(
+                    "no PUBACK for {:?} with {} publishes in flight",
+                    self.ack_timeout,
+                    self.event_loop.state.inflight()
+                );
+                let attempt = self.metrics.incr_reconnects();
+                warn!("MQTT {stall} (attempt {attempt}): reconnecting");
+                readiness.not_ready(format!("mqtt: {stall}"));
+                self.event_loop.clean();
+                drop_collision(&mut self.event_loop);
+                unacked_since = None;
+            }
             match self.event_loop.poll().await {
                 Ok(Event::Incoming(Incoming::ConnAck(_))) => {
                     self.metrics.incr_connects();
@@ -200,6 +222,7 @@ impl MqttConnection {
                 }
                 Ok(Event::Incoming(Incoming::PubAck(_))) => {
                     self.metrics.incr_acked();
+                    unacked_since = None;
                 }
                 // rumqttc reconnects on the next poll, as after an error.
                 Ok(Event::Incoming(Incoming::Disconnect)) => {
@@ -234,6 +257,18 @@ impl MqttConnection {
                 }
             }
         }
+    }
+
+    /// Whether publishes have been in flight for [`ACK_TIMEOUT`] without a
+    /// PUBACK; `unacked_since` is when the wait for the next PUBACK began.
+    ///
+    /// Checked on every event: pings keep the event loop returning while it waits.
+    fn acks_stalled(&self, unacked_since: &mut Option<Instant>) -> bool {
+        if self.event_loop.state.inflight() == 0 {
+            *unacked_since = None;
+            return false;
+        }
+        unacked_since.get_or_insert_with(Instant::now).elapsed() >= self.ack_timeout
     }
 }
 
@@ -410,6 +445,78 @@ mod tests {
             .unwrap();
         // PUBLISH, QoS 1.
         assert_eq!(first_packet, 0x32);
+
+        publishing.abort();
+        running.abort();
+    }
+
+    /// Read one MQTT packet and return its first byte, the type and flags.
+    async fn read_packet(socket: &mut tokio::net::TcpStream) -> std::io::Result<u8> {
+        let kind = socket.read_u8().await?;
+        let mut remaining = 0usize;
+        for shift in (0..28).step_by(7) {
+            let byte = socket.read_u8().await?;
+            remaining |= usize::from(byte & 0x7f) << shift;
+            if byte & 0x80 == 0 {
+                break;
+            }
+        }
+        let mut body = vec![0u8; remaining];
+        socket.read_exact(&mut body).await?;
+        Ok(kind)
+    }
+
+    /// The 2026-12-15 outage: after connecting while a RabbitMQ node restarted,
+    /// the broker answered pings but never acknowledged a publish. Once the
+    /// client had its maximum of publishes in flight it sent only pings, for 6 hours.
+    #[tokio::test]
+    async fn reconnects_when_publishes_go_unacknowledged() {
+        let listener = TcpListener::bind("127.0.0.1:0").await.unwrap();
+        let port = listener.local_addr().unwrap().port();
+        // The first connection answers pings and swallows publishes; the test
+        // passes once the client opens a second one.
+        let server = tokio::spawn(async move {
+            let (mut socket, _) = listener.accept().await.unwrap();
+            read_packet(&mut socket).await.unwrap();
+            socket.write_all(&CONNACK_ACCEPTED).await.unwrap();
+            let silent = tokio::spawn(async move {
+                while let Ok(kind) = read_packet(&mut socket).await {
+                    if kind == 0xc0 {
+                        socket.write_all(&[0xd0, 0x00]).await.unwrap();
+                    }
+                }
+            });
+            let reconnect = listener.accept().await.unwrap();
+            silent.abort();
+            reconnect
+        });
+        let path = status_file("unacknowledged");
+        let readiness = Readiness::new(&path, "mqtt: connecting");
+        let (handler, mut connection) = MqttHandler::new("127.0.0.1", port, "test", "fiber", None);
+        connection
+            .event_loop
+            .mqtt_options
+            .set_keep_alive(Duration::from_secs(1));
+        connection.ack_timeout = Duration::from_secs(2);
+        let running = tokio::spawn(connection.run(readiness));
+        let publishing = tokio::spawn(async move {
+            loop {
+                let _ = handler
+                    .client
+                    .try_publish("fiber/test", QoS::AtLeastOnce, false, "y");
+                tokio::time::sleep(Duration::from_millis(100)).await;
+            }
+        });
+
+        tokio::time::timeout(Duration::from_secs(10), server)
+            .await
+            .expect("the client kept the unacknowledging connection")
+            .unwrap();
+        let stalled = std::fs::read_to_string(&path).unwrap();
+        assert!(
+            stalled.starts_with("not ready: mqtt: no PUBACK"),
+            "{stalled}"
+        );
 
         publishing.abort();
         running.abort();
