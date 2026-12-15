@@ -369,7 +369,7 @@ export * from "./pump.types";
 export const PUMP_WIDTH = 54;
 ```
 
-Barrels, consts and types files are excluded from coverage. ESLint warns about anything other than re-exports in an `index.ts`. Generated shadcn components (`components/ui/`), the mimic data aggregates (`mimics/data/`) and route records (`router/`, excluded from coverage as a whole) are exempt.
+Barrels, consts and types files are excluded from coverage. ESLint warns about anything other than re-exports in an `index.ts`. Generated shadcn components (`components/ui/`), the mimic data aggregates (`mimics/data/<module>/`) and route records (`router/`, excluded from coverage as a whole) are exempt.
 
 Shared code in `modules/common/`:
 

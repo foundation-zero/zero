@@ -23,7 +23,7 @@ export default defineConfig(({ mode }) => {
           "**/*.d.ts",
           "components/ui/**",
           "modules/domestic/gql/**",
-          "modules/thrapp/mimics/data/**",
+          "modules/thrapp/mimics/data/*/**",
           "modules/**/*generated*.ts",
           // Barrels only re-export (enforced by eslint) and type files hold no runtime code.
           "**/*.consts.ts",
