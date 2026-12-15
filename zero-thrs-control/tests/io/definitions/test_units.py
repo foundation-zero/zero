@@ -2,9 +2,13 @@ from datetime import UTC, datetime
 
 from thrs.input_output.base import Stamped, ThrsValues
 from thrs.input_output.definitions.units import (
+    Celsius,
+    Dutypoint,
     PcsMode,
     Ratio,
+    TemperatureSetting,
     unit_for_annotation,
+    unit_meta,
     zero_for_unit,
 )
 
@@ -56,3 +60,12 @@ def test_initial_for_unnested():
     assert initial.a == 0.0
     assert initial.b == 0.0
     assert initial.c == PcsMode.OFF.value
+
+
+def test_unit_meta_of_a_type_built_on_another_is_that_of_its_base():
+    assert unit_meta(TemperatureSetting) == unit_meta(Celsius)
+
+
+def test_unit_meta_of_a_type_built_on_another_keeps_its_own():
+    assert unit_meta(Dutypoint) != unit_meta(Ratio)
+    assert unit_meta(Dutypoint).quantity == "dutypoint"  # pyrefly: ignore[missing-attribute]

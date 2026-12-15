@@ -9,9 +9,11 @@ import { isEmpty } from "lodash";
 import { computed, ref, Ref } from "vue";
 import {
   DEFAULT_CONTROL_FIELD_VALUE_FIELD,
+  getControlFieldBounds,
   getMimicDataProvider,
   ModuleField,
   provideFieldValue,
+  provideFieldValueBounds,
   provideFieldValueField,
 } from ".";
 import { useAdvisoryEnabled, useAutomaticMode } from "../../state";
@@ -130,6 +132,7 @@ export const provideControlValue = <Control extends ControlComponentType>(
 ) => {
   const value = getControlValue(source, field, form);
   provideFieldValueField(field as string | undefined);
+  provideFieldValueBounds(getControlFieldBounds(source, String(field)));
   provideFieldValue(value);
   return value;
 };
