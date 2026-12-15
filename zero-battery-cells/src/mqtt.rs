@@ -22,10 +22,8 @@ const REQUEST_CHANNEL_CAPACITY: usize = 10;
 /// decoder from piling up behind a stuck publisher.
 const PUBLISH_TIMEOUT: Duration = Duration::from_secs(5);
 
-/// How long publishes may stay in flight without a PUBACK before the client
-/// drops the connection and opens a new one. rumqttc stops sending once its
-/// in-flight window is full of unacknowledged publishes but keeps pinging, so
-/// the connection looks healthy and would never recover by itself.
+/// Publishes in flight this long without a PUBACK mean a stuck connection:
+/// rumqttc keeps pinging but sends nothing more, so the client reconnects.
 const ACK_TIMEOUT: Duration = Duration::from_secs(30);
 
 /// First reconnect delay before the event loop backs off.
@@ -194,10 +192,8 @@ impl MqttConnection {
         }
     }
 
-    /// Whether publishes have been in flight for [`ACK_TIMEOUT`] without a
-    /// PUBACK; `unacked_since` is when the wait for the next PUBACK began.
-    ///
-    /// Checked on every event: pings keep the event loop returning while it waits.
+    /// Whether publishes have waited [`ACK_TIMEOUT`] for a PUBACK. Pings keep
+    /// `poll` returning, so this runs even while the connection is stuck.
     fn acks_stalled(&self, unacked_since: &mut Option<Instant>) -> bool {
         if self.event_loop.state.inflight() == 0 {
             *unacked_since = None;
@@ -207,12 +203,8 @@ impl MqttConnection {
     }
 }
 
-/// Drop the publish held by a packet-id collision, after a connection error.
-///
-/// rumqttc sends nothing new while a collision is held, and on an error it
-/// discards the unacknowledged publishes but keeps the collision. No PUBACK can
-/// free the id then, so the client would only ping after reconnecting, forever.
-/// The dropped publish is one more loss, like the ones the session already lost.
+/// Drop the publish held by a packet-id collision. rumqttc keeps it across a
+/// reconnect, where no PUBACK can free its id, and sends nothing new meanwhile.
 fn drop_collision(event_loop: &mut EventLoop) {
     if let Some(publish) = event_loop.state.collision.take() {
         warn!(
@@ -284,7 +276,7 @@ mod tests {
         std::env::temp_dir().join(format!("battery-cells-{name}-{}", std::process::id()))
     }
 
-    /// Read one MQTT packet and return its first byte, the type and flags.
+    /// Read one MQTT packet; returns its type byte.
     async fn read_packet(socket: &mut TcpStream) -> std::io::Result<u8> {
         let kind = socket.read_u8().await?;
         let mut remaining = 0usize;
@@ -300,8 +292,7 @@ mod tests {
         Ok(kind)
     }
 
-    /// Keep publishing through `client`: publishes queued before a reconnect
-    /// are dropped with the old session.
+    /// Publish every 100 ms: a reconnect drops what was queued before it.
     fn keep_publishing(client: AsyncClient) -> tokio::task::JoinHandle<()> {
         tokio::spawn(async move {
             loop {
@@ -328,15 +319,13 @@ mod tests {
         server.abort();
     }
 
-    /// fiber-optics' 2026-12-15 outage: after connecting while a RabbitMQ node
-    /// restarted, the broker answered pings but never acknowledged a publish.
-    /// Once the client had its maximum of publishes in flight it sent only pings.
+    /// fiber-optics' 2026-12-15 outage: the broker answered pings but never
+    /// acknowledged a publish.
     #[tokio::test]
     async fn reconnects_when_publishes_go_unacknowledged() {
         let listener = TcpListener::bind("127.0.0.1:0").await.unwrap();
         let port = listener.local_addr().unwrap().port();
-        // The first connection answers pings and swallows publishes; the test
-        // passes once the client opens a second one.
+        // Answer pings, swallow publishes; done once the client reconnects.
         let server = tokio::spawn(async move {
             let (mut socket, _) = listener.accept().await.unwrap();
             read_packet(&mut socket).await.unwrap();
@@ -382,8 +371,8 @@ mod tests {
     async fn publishes_again_after_reconnecting_with_a_collision() {
         let listener = TcpListener::bind("127.0.0.1:0").await.unwrap();
         let port = listener.local_addr().unwrap().port();
-        // The first connection is closed after its CONNACK, which makes the
-        // client reconnect; the second returns the first packet the client sends.
+        // Close the first connection after CONNACK; return the first packet
+        // sent on the second.
         let server = tokio::spawn(async move {
             let mut kind = 0;
             for reconnected in [false, true] {
