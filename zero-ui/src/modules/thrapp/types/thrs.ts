@@ -444,8 +444,22 @@ export type ControllerStateDefinition<
 
 export type DhwTankControllerDefinition =
   ControllerStateDefinition<ControllerStateComponentType.DhwTanksController>;
+/**
+ * What a PID controller drives, measures and works towards, as keys into its module's
+ * definitions: control values, sensor values and parameters. From the Spec's `x-zero-links`.
+ */
+export type ControllerLinks = {
+  actuators: readonly string[];
+  measurements: readonly string[];
+  /** Every Parameter its Target may follow; more than one where the control picks. */
+  targets: readonly string[];
+  outputMinimum?: string;
+};
+
 export type PIDControllerDefinition =
-  ControllerStateDefinition<ControllerStateComponentType.PIDController>;
+  ControllerStateDefinition<ControllerStateComponentType.PIDController> & {
+    links?: ControllerLinks;
+  };
 export type ChargeControllerDefinition =
   ControllerStateDefinition<ControllerStateComponentType.PcmChargeController>;
 

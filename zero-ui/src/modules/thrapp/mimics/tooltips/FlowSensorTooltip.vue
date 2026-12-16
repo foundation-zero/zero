@@ -18,8 +18,11 @@ import { YardTag } from "../components/yard-tag";
 import { FlowSensorInstance } from "../instances";
 import { ModuleField, SensorValue } from "../providers";
 import { FieldRenderer } from "../renderers";
+import { componentControllers } from "./controllers.utils";
 import * as Partials from "./partials";
 const props = defineProps<TooltipComponentContext<MimicComponentType.FlowSensor>>();
+
+const controllers = computed(() => componentControllers([props.source]));
 
 // Only a full flow meter reports quantity and temperature; a flow-only one reports its flow.
 const fullFlowSource = computed(() =>
@@ -82,12 +85,16 @@ const { items, labels } = useTranslations();
       </template>
     </TooltipList>
 
-    <TooltipList v-if="custom.controller">
+    <TooltipList v-if="controllers.length > 0">
       <TooltipListHeader>
         {{ labels("controls") }}
         <TooltipListItemAction>{{ labels("viewControls") }}</TooltipListItemAction>
       </TooltipListHeader>
-      <Partials.PIDController v-bind="custom.controller" />
+      <Partials.PIDController
+        v-for="controller in controllers"
+        :key="controller.controller.join()"
+        v-bind="controller"
+      />
     </TooltipList>
   </MimicTooltip>
 </template>

@@ -7,16 +7,10 @@ import { MimicComponentType } from "../../../../types";
 import { toFieldsMap } from "../../../modules";
 import { getField } from "../../../providers";
 import { toManualPump, toPump } from "../../helpers";
-import {
-  pvtMainAftPumpController,
-  pvtMainFwdPumpController,
-  pvtOwnersPumpController,
-} from "../controllers";
 
 export const PVT_PUMP_DATA = toFieldsMap({
   [MimicComponentType.Pump]: {
     "1018": toPump({
-      custom: { controllers: [pvtMainFwdPumpController] },
       source: getField(SensorComponentType.Pump, "pvt", "pvtPumpMainFwd"),
       controls: {
         pump: getField(ControlComponentType.Pump, "pvt", "pvtPumpMainFwd"),
@@ -27,7 +21,6 @@ export const PVT_PUMP_DATA = toFieldsMap({
       },
     }),
     "1019": toPump({
-      custom: { controllers: [pvtMainAftPumpController] },
       source: getField(SensorComponentType.Pump, "pvt", "pvtPumpMainAft"),
       controls: {
         pump: getField(ControlComponentType.Pump, "pvt", "pvtPumpMainAft"),
@@ -38,7 +31,6 @@ export const PVT_PUMP_DATA = toFieldsMap({
       },
     }),
     "1021": toPump({
-      custom: { controllers: [pvtOwnersPumpController] },
       source: getField(SensorComponentType.Pump, "pvt", "pvtPumpOwners"),
       controls: {
         pump: getField(ControlComponentType.Pump, "pvt", "pvtPumpOwners"),

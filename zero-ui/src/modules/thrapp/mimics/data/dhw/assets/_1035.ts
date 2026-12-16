@@ -8,15 +8,14 @@ import { MimicComponentType } from "../../../../types";
 import { toInstance } from "../../../modules";
 import { fieldTooltip } from "../../../modules/shared";
 import { getField } from "../../../providers";
-import { pumpFlowController } from "../controllers";
 
 export default toInstance<MimicComponentType.HeatPump>({
   controls: {
     heatpump: getField(ControlComponentType.Heatpump, "dhw", "placeholder"),
   },
-  controllerState: { controller: pumpFlowController },
   source: getField(SensorComponentType.HeatPump, "dhw", "heatPump"),
-  custom: { controller: pumpFlowController },
+  controllerState: {},
+  custom: {},
   parameters: {
     temperatureSetpoint: getField(ParametersType.Temperature, "dhw", "heatpumpTemperatureSetpoint"),
   },
