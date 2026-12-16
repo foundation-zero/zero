@@ -4,8 +4,8 @@ from typing import Annotated
 
 from thrs.classes.control import Control
 from thrs.control.controllers import (
-    FlowDistributionController,
     PidController,
+    _OldFlowDistributionController,
 )
 from thrs.control.modules.consumers.io import (
     ConsumersControlValues,
@@ -87,7 +87,7 @@ class ConsumersControl(
             self._time,
         )
 
-        self._flow_distribution_controller = FlowDistributionController(
+        self._flow_distribution_controller = _OldFlowDistributionController(
             [
                 self._current_values.consumers_flowcontrol_dhw,
                 self._current_values.consumers_flowcontrol_adsorption,

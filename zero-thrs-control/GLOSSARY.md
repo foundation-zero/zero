@@ -89,7 +89,7 @@ In code, `Link` and `ParameterLink` in `input_output/links.py`.
 
 **Controller declaration**:
 A controller of a Control module together with its Links, declared once in the module's state. Its Controller state field publishes the Links; the module's control builds the running controller from it.
-In code, a model in `control/declarations.py` such as `PidLinks`, declared through the module's subclass of `ControllerSet` (`DrivesControllers.pid(...)`); the control builds the running controller from one, such as `LinkedPidController(HEAT_DUMP, self)`.
+In code, a model in `control/declarations.py` such as `PidLinks`, declared through the module's subclass of `ControllerSet` (`DrivesControllers.pid(...)`) as a class attribute of the module's control, which subclasses it; the control builds all its running controllers at once, with `self._build_controllers()`.
 
 **Heartbeat**:
 The `external_available` component of every Control module's Control values, sent on its own Command topic with every other Command. A module sends no Commands until its first complete Actuated values are in, so neither does it send the Heartbeat: the AMCS never sees one without control behind it. The AMCS's Watchdog monitors it.

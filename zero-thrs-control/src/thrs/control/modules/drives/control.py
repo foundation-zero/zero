@@ -6,7 +6,7 @@ from pydantic import Field, model_validator
 from statemachine import State, StateChart
 
 from thrs.classes.control import Control
-from thrs.control.controllers import FlowBalanceController, PidController
+from thrs.control.controllers import PidController, _OldFlowBalanceController
 from thrs.control.modules.drives.io import DrivesControlValues, DrivesSensorValues
 from thrs.control.state import ControlMode, ControlState
 from thrs.input_output.alarms import BaseAlarms
@@ -320,7 +320,7 @@ class DrivesControl(
             time_fn=self._time,
         )
 
-        self._flow_balance_controller = FlowBalanceController(
+        self._flow_balance_controller = _OldFlowBalanceController(
             [
                 self._current_values.drives_flowcontrol_propdrive_aft,
                 self._current_values.drives_flowcontrol_propdrive_fwd,

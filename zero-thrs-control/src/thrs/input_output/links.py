@@ -22,6 +22,11 @@ type Link[Values, T] = Callable[[Values], Stamped[T]]
 type ParameterLink[Parameters, T] = Callable[[Parameters], T]
 """Reads one Parameter."""
 
+type MeasurementLink[Values] = Callable[
+    [Values], Stamped[float] | Stamped[float | None]
+]
+"""Reads one measurement of `Values`, which may be missing."""
+
 
 class _Recorder:
     __slots__ = ("_path",)

@@ -1,5 +1,6 @@
+from collections.abc import Mapping
 from datetime import UTC, datetime
-from typing import Literal, Self, cast, override
+from typing import Literal, Protocol, Self, cast, override
 
 from thrs.input_output.base import ThrsValues, initial_field
 
@@ -23,6 +24,12 @@ class ControlMode(ThrsValues):
         return ", ".join(values)
 
 
+class _Publishing(Protocol):
+    """A control with built controllers, such as a ControllerSet."""
+
+    def controller_values(self) -> Mapping[str, ThrsValues]: ...
+
+
 class ControlState[C: ThrsValues, P: ThrsValues, M: ThrsValues](ThrsValues):
     """What a module's controller publishes about itself, besides its own controllers.
 
@@ -35,6 +42,31 @@ class ControlState[C: ThrsValues, P: ThrsValues, M: ThrsValues](ThrsValues):
     # The automatic control's mode, `None` while manual.
     control_mode: M | None = None
     parameters: P
+
+    @classmethod
+    def from_controllers(
+        cls,
+        control: _Publishing,
+        /,
+        *,
+        parameters: P,
+        control_mode: M,
+        **fields: ThrsValues,
+    ) -> Self:
+        """The values of each of `control`'s controllers in its field of the same name.
+
+        `fields` fills the fields of the components that are not its
+        controllers, such as a helper control's controllers. pydantic, not
+        pyrefly, checks those and the controllers' values.
+        """
+        return cls.model_validate(
+            {
+                **control.controller_values(),
+                **fields,
+                "parameters": parameters,
+                "control_mode": control_mode,
+            }
+        )
 
     @override
     @classmethod
