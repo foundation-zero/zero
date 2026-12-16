@@ -14,7 +14,7 @@ Package:  snake_case, uv, hatch-vcs
 Types:    pydantic BaseModel/BaseSettings, 3.12+ generics (list[T] not List[T])
 Checker:  pyrefly, [tool.pyrefly] in pyproject.toml, # pyrefly: ignore[<kind>]
 Async:    asyncio.TaskGroup, aiomqtt, @asynccontextmanager
-Log:      %(asctime)s | %(levelname)-8s | %(message)s
+Log:      zero-logging setup_logging(): JSON lines on stdout, LOG_LEVEL, LOG_FORMAT
 Testing:  pytest + pytest-asyncio, asyncio_mode=auto, function loop scope
 Coverage: pytest-cov, branch=true, [tool.coverage] in pyproject.toml
 CLI:      pydantic-settings (CliApp), not argparse/click
@@ -155,18 +155,34 @@ stock_ms = 20 # Unclear between milliseconds and MicroSoft
 
 ### 2.4 Logging
 
-The shared log format is:
+Every service calls `setup_logging()` from [zero-logging](packages/py/zero-logging) at start,
+before it reads its settings. Every record then goes to stdout as one JSON line
+(`timestamp`, `level`, `logger`, `message`, ...), or as a readable line on a terminal; `LOG_LEVEL`
+and `LOG_FORMAT` set the level and format.
 
-```
-%(asctime)s | %(levelname)-8s | %(message)s
-```
-
-- Use `logging.getLogger(__name__)` for per-module loggers, stored as `logger`:
+- uvicorn starts with `log_config=None`, and FastStream brokers and apps get
+  `logger=logging.getLogger(f"{__name__}.faststream")`, so their records reach the same handler.
+  Not `faststream` or a name under it: their records end at FastStream's own text handler and
+  never reach ours.
+- An app that uvicorn imports calls `setup_logging()` again in an app factory (`factory=True`),
+  not on import. That sets it up in the process that serves, also when uvicorn reloads, after
+  imports that set their own exception hooks (strawberry does), and leaves importing the module,
+  as tests do, free of side effects. With `--reload`, a settings error on that import still
+  prints as plain text.
+- In docker compose, each service sets `LOG_FORMAT: ${LOG_FORMAT:-text}`, and its justfile
+  `export LOG_FORMAT := env("LOG_FORMAT", "text")`, so local containers and the just recipes, also
+  in CI, print readable lines.
+- Use structlog's typed logger per module, stored as `logger`, and put context in fields, not in
+  the message. `structlog.get_logger()` is typed `Any`; this one is the `BoundLogger` that
+  `setup_logging()` configures:
   ```python
-  import logging
-  logger = logging.getLogger(__name__)
+  import structlog
+  logger = structlog.stdlib.get_logger(__name__)
+  logger.info("Switched mode", module="pvt", mode="automatic")
   ```
-- Pytest config adds millisecond precision: `%(asctime)s.%(msecs)03d`.
+  Calls on a stdlib `logging.getLogger(__name__)` logger go through the same handler and format,
+  until each service moves to structlog.
+- Pytest `log_format` is `%(asctime)s.%(msecs)03d | %(levelname)-8s | %(message)s`.
 - Pytest `log_level` is `DEBUG`.
 
 ### 2.5 Testing (pytest)
@@ -239,7 +255,8 @@ resource factories. Use `contextmanager` to hide setup/teardown at call sites.
 **Walrus operator (`:=`):** Use sparingly in conditionals:
 `if (result := self.result()) and condition(result):`.
 
-**String formatting:** f-strings. Avoid `str.format()` and `%`-formatting.
+**String formatting:** f-strings. Avoid `str.format()` and `%`-formatting. Not in log calls:
+context goes into fields (§2.4).
 
 **Concurrent tasks**:
 - Use `asyncio.TaskGroup` for structured concurrency. Avoid `asyncio.gather`.
@@ -253,7 +270,7 @@ Use `@property` or a named getter.
 
 **Functional boundaries:** Prefer callables over dict-lookup dispatch.
 
-**`print`:** For CLI output. Use `logging.getLogger(__name__)` for runtime messages.
+**`print`:** For CLI output. Use `structlog.stdlib.get_logger(__name__)` for runtime messages.
 
 **`assert`:** Not in production code — `python -O` strips assertions, turning a
 guard into a silent no-op. Raise an explicit exception (or validate via pydantic).
