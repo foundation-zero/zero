@@ -11,12 +11,13 @@ import { computed, ref } from "vue";
 import { CONTROLLED_MODULES, ControlledModule, DEFINITIONS } from "../lib/consts";
 import {
   ThrsControlControlModes,
+  ThrsControlConvertersControlModeName,
   ThrsControlPropulsionDrivesControlModeName,
   ThrsControlShorepowerControlModeName,
   ThrsControlThrustersControlModeName,
 } from "../lib/mqtt-graphql-enums.generated";
 import { automationModeMutation } from "../lib/mqtt-graphql.utils";
-import { AmcsModeSensor, DcMode, PvtMode, SensorComponentType } from "../types/thrs";
+import { AmcsModeSensor, PvtMode, SensorComponentType } from "../types/thrs";
 
 export type ThrustersAutomaticMode = { mode: ThrsControlThrustersControlModeName };
 export type PcmAutomaticMode = { mode: string };
@@ -27,7 +28,7 @@ export type PvtAutomaticMode = {
 };
 export type AdsorptionAutomaticMode = { mode: string };
 export type ConsumersAutomaticMode = Record<string, never>;
-export type ConvertersAutomaticMode = { mode: DcMode };
+export type ConvertersAutomaticMode = { mode: ThrsControlConvertersControlModeName };
 export type DcAutomaticMode = {
   brightloopsAft: ConvertersAutomaticMode;
   brightloopsFwd: ConvertersAutomaticMode;

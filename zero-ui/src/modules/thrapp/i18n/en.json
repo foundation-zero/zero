@@ -795,8 +795,8 @@
             "recovery": "Recovery"
           },
           "dc": {
-            "idle": "Idle",
-            "recovery": "Recovery"
+            "IDLE": "Idle",
+            "RECOVERY": "Recovery"
           },
           "dhw": {
             "filling": {

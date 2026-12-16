@@ -2,6 +2,7 @@ import { tScoped } from "@/modules/common/lib/utils";
 import { isControlledModule, ThrsModules } from "@/modules/thrapp/lib/consts";
 import {
   MarpowerEnumAmcsMode,
+  ThrsControlConvertersControlModeName,
   ThrsControlPropulsionDrivesControlModeName,
   ThrsControlShorepowerControlModeName,
   ThrsControlThrustersControlModeName,
@@ -17,7 +18,7 @@ import {
   ThrustersAutomaticMode,
   useAutomationStore,
 } from "@/modules/thrapp/stores/automation";
-import { DcMode, PvtMode } from "@/modules/thrapp/types/thrs";
+import { PvtMode } from "@/modules/thrapp/types/thrs";
 import { computed, MaybeRef, unref } from "vue";
 import { NamedValue } from "vue-i18n";
 import { ModeBadgeMode } from "./mode-badge.consts";
@@ -42,9 +43,9 @@ const PVT_MODES: Record<PvtMode, ModeBadgeMode> = {
   [PvtMode.Recovery]: ModeBadgeMode.Using,
 };
 
-const DC_MODES: Record<DcMode, ModeBadgeMode> = {
-  [DcMode.Idle]: ModeBadgeMode.Idle,
-  [DcMode.Recovery]: ModeBadgeMode.Using,
+const DC_MODES: Record<ThrsControlConvertersControlModeName, ModeBadgeMode> = {
+  [ThrsControlConvertersControlModeName.Idle]: ModeBadgeMode.Idle,
+  [ThrsControlConvertersControlModeName.Recovery]: ModeBadgeMode.Using,
 };
 
 const SHOREPOWER_MODES: Record<ThrsControlShorepowerControlModeName, ModeBadgeMode> = {

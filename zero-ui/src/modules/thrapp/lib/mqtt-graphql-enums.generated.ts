@@ -37,6 +37,11 @@ export enum ThrsControlControlModes {
   Automatic = "AUTOMATIC",
 }
 
+export enum ThrsControlConvertersControlModeName {
+  Idle = "IDLE",
+  Recovery = "RECOVERY",
+}
+
 export enum ThrsControlFreeCoolingMode {
   Off = "OFF",
   On = "ON",

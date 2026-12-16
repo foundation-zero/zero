@@ -4912,8 +4912,7 @@
       "ConvertersControlMode": {
         "properties": {
           "Mode": {
-            "title": "Mode",
-            "type": "string"
+            "$ref": "#/components/schemas/ConvertersControlModeName"
           }
         },
         "required": [
@@ -4921,6 +4920,13 @@
         ],
         "title": "ConvertersControlMode",
         "type": "object"
+      },
+      "ConvertersControlModeName": {
+        "enum": [
+          "idle",
+          "recovery"
+        ],
+        "type": "string"
       },
       "DcControlMode": {
         "properties": {

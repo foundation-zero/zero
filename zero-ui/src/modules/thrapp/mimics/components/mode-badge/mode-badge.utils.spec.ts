@@ -1,12 +1,13 @@
 import i18n from "@/i18n";
 import {
   MarpowerEnumAmcsMode,
+  ThrsControlConvertersControlModeName,
   ThrsControlPropulsionDrivesControlModeName,
   ThrsControlShorepowerControlModeName,
   ThrsControlThrustersControlModeName,
 } from "@/modules/thrapp/lib/mqtt-graphql-enums.generated";
 import { ControlStatus } from "@/modules/thrapp/stores/automation";
-import { DcMode, PvtMode } from "@/modules/thrapp/types/thrs";
+import { PvtMode } from "@/modules/thrapp/types/thrs";
 import { describe, expect, it } from "vitest";
 import { NamedValue } from "vue-i18n";
 import { ModeBadgeMode } from "./mode-badge.consts";
@@ -68,9 +69,9 @@ describe("getModuleModes", () => {
 
   it("prefixes each DC converter group", () => {
     const control = automatic("dc", {
-      brightloopsAft: { mode: DcMode.Idle },
-      brightloopsFwd: { mode: DcMode.Recovery },
-      ugrids: { mode: DcMode.Idle },
+      brightloopsAft: { mode: ThrsControlConvertersControlModeName.Idle },
+      brightloopsFwd: { mode: ThrsControlConvertersControlModeName.Recovery },
+      ugrids: { mode: ThrsControlConvertersControlModeName.Idle },
     });
 
     expect(labels("dc", control)).toEqual(["AFT - Idle", "FWD - Recovery", "µGrids - Idle"]);

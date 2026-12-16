@@ -5631,7 +5631,12 @@ enum ThrsControlControlModes {
 }
 
 type ThrsControlConvertersControlMode {
-	mode: String @semanticNonNull
+	mode: ThrsControlConvertersControlModeName @semanticNonNull
+}
+
+enum ThrsControlConvertersControlModeName {
+	IDLE
+	RECOVERY
 }
 
 type ThrsControlDcControlMode {
