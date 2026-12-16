@@ -1,18 +1,18 @@
 from collections.abc import Callable, Sequence
 from datetime import datetime
-from typing import Annotated, Literal, Self
+from typing import Annotated, Self
 
 from pydantic import Field, model_validator
 from statemachine import State, StateChart
 
 from thrs.classes.control import Control
-from thrs.control.controllers import PidController, _OldFlowBalanceController
+from thrs.control.controller_set import ControllerSet
 from thrs.control.modules.drives.io import DrivesControlValues, DrivesSensorValues
 from thrs.control.state import ControlMode, ControlState
 from thrs.input_output.alarms import BaseAlarms
-from thrs.input_output.base import Stamped, ThrsValues, component_meta
+from thrs.input_output.base import Stamped, ThrsValues
 from thrs.input_output.definitions import sensor
-from thrs.input_output.definitions.control import Pump, Valve
+from thrs.input_output.definitions.control import Valve
 from thrs.input_output.definitions.controllers import PidControllerValues
 from thrs.input_output.definitions.units import (
     MINIMUM_PUMP_DUTYPOINT,
@@ -20,7 +20,6 @@ from thrs.input_output.definitions.units import (
     DeltaT,
     LMin,
     PcsMode,
-    Ratio,
     Tuning,
 )
 from thrs.orchestration.module import ModuleDescription
@@ -61,6 +60,10 @@ class PropulsionDrivesControlMode(ControlMode):
 class DrivesControlMode(ControlMode):
     shorepower: ShorepowerControlMode
     drives: PropulsionDrivesControlMode
+
+    @property
+    def is_shorepower_recovery(self) -> bool:
+        return self.shorepower.is_recovery
 
 
 class DrivesParameters(ThrsValues):
@@ -151,27 +154,12 @@ class DrivesParameters(ThrsValues):
         return self
 
 
-class DrivesControllerState(
-    ControlState[DrivesControlValues, DrivesParameters, DrivesControlMode]
+class DrivesControllers(
+    ControllerSet[
+        DrivesSensorValues, DrivesControlValues, DrivesParameters, DrivesControlMode
+    ]
 ):
-    drives_heat_dump_controller: Annotated[
-        PidControllerValues, component_meta(component_type="pid_controller")
-    ]
-    drives_recovery_mix_controller: Annotated[
-        PidControllerValues, component_meta(component_type="pid_controller")
-    ]
-    drives_pump_controller_shorepower: Annotated[
-        PidControllerValues, component_meta(component_type="pid_controller")
-    ]
-    drives_pump_controller_propulsion: Annotated[
-        PidControllerValues, component_meta(component_type="pid_controller")
-    ]
-    drives_aft_flow_controller: Annotated[
-        PidControllerValues, component_meta(component_type="pid_controller")
-    ]
-    drives_fwd_flow_controller: Annotated[
-        PidControllerValues, component_meta(component_type="pid_controller")
-    ]
+    """The drives controllers, declared with the fields they link to."""
 
 
 # Sailing keeps the switch valves open without cooling; if the pod turns out not to
@@ -240,9 +228,86 @@ class DrivesControl(
         DrivesControlValues,
         DrivesParameters,
         DrivesControlMode,
-        DrivesControllerState,
-    ]
+        "DrivesControllerState",
+    ],
+    DrivesControllers,
 ):
+    drives_heat_dump_controller = DrivesControllers.pid(
+        measurement=lambda sensor_values: (
+            sensor_values.drives_temperature_supply.temperature
+        ),
+        actuator=lambda control_values: control_values.drives_mix_exchanger.setpoint,
+        target=lambda parameters, mode: (
+            parameters.shorepower_maximum_supply_temperature
+            if mode.is_shorepower_recovery
+            else parameters.propulsion_maximum_supply_temperature
+        ),
+        tuning=lambda parameters: parameters.heat_dump_tuning,
+    )
+
+    drives_recovery_mix_controller = DrivesControllers.pid(
+        measurement=lambda sensor_values: (
+            sensor_values.drives_temperature_recovery.temperature
+        ),
+        actuator=lambda control_values: control_values.drives_mix_recovery.setpoint,
+        target=lambda parameters, mode: (
+            parameters.shorepower_recovery_temperature
+            if mode.is_shorepower_recovery
+            else parameters.propulsion_recovery_temperature
+        ),
+        tuning=lambda parameters: parameters.recovery_mix_tuning,
+    )
+
+    drives_pumps = DrivesControllers.pumps(
+        dutypoints=[
+            lambda control_values: control_values.drives_pump1.dutypoint,
+            lambda control_values: control_values.drives_pump2.dutypoint,
+        ]
+    )
+
+    drives_pump_controller_shorepower = DrivesControllers.pid(
+        measurement=lambda sensor_values: sensor_values.drives_flow_shorepower.flow,
+        actuator=drives_pumps,
+        target=lambda parameters: parameters.shorepower_flow_setpoint,
+        tuning=lambda parameters: parameters.pump_tuning,
+        output_limits=(MINIMUM_PUMP_DUTYPOINT, 1),
+    )
+
+    drives_aft_flow_controller = DrivesControllers.flow_branch(
+        actuator=lambda control_values: (
+            control_values.drives_flowcontrol_propdrive_aft.setpoint
+        ),
+        measurement=[
+            lambda sensor_values: sensor_values.drives_flow_propdrive_aft1.flow,
+            lambda sensor_values: sensor_values.drives_flow_propdrive_aft2.flow,
+        ],
+        target=[lambda parameters: parameters.propulsion_drives_flow_setpoint],
+        tuning=lambda parameters: parameters.aft_flow_balance_tuning,
+    )
+
+    drives_fwd_flow_controller = DrivesControllers.flow_branch(
+        actuator=lambda control_values: (
+            control_values.drives_flowcontrol_propdrive_fwd.setpoint
+        ),
+        measurement=[
+            lambda sensor_values: sensor_values.drives_flow_propdrive_fwd1.flow,
+            lambda sensor_values: sensor_values.drives_flow_propdrive_fwd2.flow,
+        ],
+        target=[lambda parameters: parameters.propulsion_drives_flow_setpoint],
+        tuning=lambda parameters: parameters.fwd_flow_balance_tuning,
+    )
+
+    drives_pump_controller_propulsion = DrivesControllers.flow_pump(
+        actuator=drives_pumps,
+        tuning=lambda parameters: parameters.pump_tuning,
+        output_limits=(MINIMUM_PUMP_DUTYPOINT, 1),
+    )
+
+    drives_flow_balance = DrivesControllers.flow_balance(
+        branches=[drives_aft_flow_controller, drives_fwd_flow_controller],
+        pump=drives_pump_controller_propulsion,
+    )
+
     def __init__(
         self,
         parameters: DrivesParameters,
@@ -266,70 +331,7 @@ class DrivesControl(
         # they are still warm.
         self._aft_drives_need_flow = False
         self._fwd_drives_need_flow = False
-        self._most_recently_active_pump: Literal["pump1", "pump2"] | None = None
-        self._active_pump: Pump | None = None
-        self._heat_dump_controller = PidController[Ratio, Celsius](
-            initial=self._current_values.drives_mix_exchanger.setpoint.value,
-            setpoint=lambda: (
-                self._parameters.shorepower_maximum_supply_temperature
-                if self._shorepower_mode.is_recovery
-                else self._parameters.propulsion_maximum_supply_temperature
-            ),
-            tuning=lambda: self._parameters.heat_dump_tuning,
-            time_fn=self._time,
-        )
-
-        self._recovery_mix_controller = PidController[Ratio, Celsius](
-            initial=self._current_values.drives_mix_recovery.setpoint.value,
-            setpoint=lambda: (
-                self._parameters.shorepower_recovery_temperature
-                if self._shorepower_mode.is_recovery
-                else self._parameters.propulsion_recovery_temperature
-            ),
-            tuning=lambda: self._parameters.recovery_mix_tuning,
-            time_fn=self._time,
-        )
-
-        self._pump_controller_shorepower = PidController[Ratio, LMin](
-            initial=self._current_values.drives_pump1.dutypoint.value,
-            setpoint=lambda: self._parameters.shorepower_flow_setpoint,
-            tuning=lambda: self._parameters.pump_tuning,
-            time_fn=self._time,
-            output_limits=(MINIMUM_PUMP_DUTYPOINT, 1),
-        )
-
-        self._pump_controller_propulsion = PidController[Ratio, LMin](
-            initial=self._current_values.drives_pump1.dutypoint.value,
-            setpoint=0,  # Overwritten by the flow balance controller
-            tuning=lambda: self._parameters.pump_tuning,
-            time_fn=self._time,
-            output_limits=(MINIMUM_PUMP_DUTYPOINT, 1),
-        )
-
-        self._aft_flow_controller = PidController[Ratio, LMin](
-            initial=self._current_values.drives_flowcontrol_propdrive_aft.setpoint.value,
-            setpoint=lambda: self._parameters.propulsion_drives_flow_setpoint,
-            tuning=lambda: self._parameters.aft_flow_balance_tuning,
-            time_fn=self._time,
-        )
-
-        self._fwd_flow_controller = PidController[Ratio, LMin](
-            initial=self._current_values.drives_flowcontrol_propdrive_fwd.setpoint.value,
-            setpoint=lambda: self._parameters.propulsion_drives_flow_setpoint,
-            tuning=lambda: self._parameters.fwd_flow_balance_tuning,
-            time_fn=self._time,
-        )
-
-        self._flow_balance_controller = _OldFlowBalanceController(
-            [
-                self._current_values.drives_flowcontrol_propdrive_aft,
-                self._current_values.drives_flowcontrol_propdrive_fwd,
-            ],
-            [self._aft_flow_controller, self._fwd_flow_controller],
-            self._time,
-            self._active_pump,
-            self._pump_controller_propulsion,
-        )
+        self._build_controllers()
 
     @property
     def parameters(self) -> DrivesParameters:
@@ -406,13 +408,8 @@ class DrivesControl(
         self._control_recovery_mix(sensor_values)
         self._control_pump(sensor_values)
 
-        controller_state = DrivesControllerState(
-            drives_heat_dump_controller=self._heat_dump_controller.values(),
-            drives_recovery_mix_controller=self._recovery_mix_controller.values(),
-            drives_pump_controller_shorepower=self._pump_controller_shorepower.values(),
-            drives_pump_controller_propulsion=self._pump_controller_propulsion.values(),
-            drives_aft_flow_controller=self._aft_flow_controller.values(),
-            drives_fwd_flow_controller=self._fwd_flow_controller.values(),
+        controller_state = DrivesControllerState.from_controllers(
+            self,
             parameters=self._parameters,
             control_mode=self.mode,
         )
@@ -425,14 +422,14 @@ class DrivesControl(
 
     def _update_circulation(self) -> None:
         circulating = self._shorepower_mode.is_recovery or any(self._drives_flows)
-        if circulating and self._active_pump is None:
-            self._activate_pump()
-            self._heat_dump_controller.enable()
-            self._recovery_mix_controller.enable()
-        elif not circulating and self._active_pump is not None:
-            self._deactivate_pump()
-            self._heat_dump_controller.disable()
-            self._recovery_mix_controller.disable()
+        if circulating and self.drives_pumps.active_pump is None:
+            self.drives_pumps.activate()
+            self.drives_heat_dump_controller.enable()
+            self.drives_recovery_mix_controller.enable()
+        elif not circulating and self.drives_pumps.active_pump is not None:
+            self.drives_pumps.deactivate()
+            self.drives_heat_dump_controller.disable()
+            self.drives_recovery_mix_controller.disable()
 
     def _control_pump(self, sensor_values: DrivesSensorValues) -> None:
         if any(self._drives_flows):
@@ -442,49 +439,41 @@ class DrivesControl(
             self._open_flowcontrol_valves()
             if self._shorepower_mode.is_recovery:
                 self._control_pump_shorepower(sensor_values)
-            elif self._pump_controller_shorepower.enabled():
-                self._pump_controller_shorepower.disable()
+            elif self.drives_pump_controller_shorepower.enabled():
+                self.drives_pump_controller_shorepower.disable()
 
     def _control_pump_propulsion(self, sensor_values: DrivesSensorValues) -> None:
-        if self._pump_controller_shorepower.enabled():
-            self._pump_controller_shorepower.disable()
+        if self.drives_pump_controller_shorepower.enabled():
+            self.drives_pump_controller_shorepower.disable()
 
-        if self._flow_balance_controller.enabled:
-            self._flow_balance_controller.set_active_valves(self._drives_flows)
-        else:
-            self._flow_balance_controller.enable(self._drives_flows)
-
-        self._flow_balance_controller.set_pump(self._active_pump)
-        self._flow_balance_controller(
-            [
-                sensor_values.drives_flow_propdrive_aft1.flow.value
-                + sensor_values.drives_flow_propdrive_aft2.flow.value,
-                sensor_values.drives_flow_propdrive_fwd1.flow.value
-                + sensor_values.drives_flow_propdrive_fwd2.flow.value,
-            ]
-        )
+        if not self.drives_flow_balance.enabled:
+            self.drives_flow_balance.enable()
+        self.drives_aft_flow_controller.set_active(self._aft_drives_need_flow)
+        self.drives_fwd_flow_controller.set_active(self._fwd_drives_need_flow)
+        self.drives_flow_balance.step(sensor_values)
 
     def _control_pump_shorepower(self, sensor_values: DrivesSensorValues) -> None:
-        if self._active_pump is None:
+        if self.drives_pumps.active_pump is None:
             raise Warning("No pump active while shore power needs cooling")
 
-        flow = sensor_values.drives_flow_shorepower.flow.value
+        controller = self.drives_pump_controller_shorepower
         # The shore power converters regulate their own flow: below the minimum they
         # have closed, so the pump idles instead of pushing against them.
-        if flow < self._parameters.shorepower_minimum_flow:
-            if self._pump_controller_shorepower.enabled():
-                self._pump_controller_shorepower.disable()
-            dutypoint = MINIMUM_PUMP_DUTYPOINT
+        if (
+            sensor_values.drives_flow_shorepower.flow.value
+            < self._parameters.shorepower_minimum_flow
+        ):
+            if controller.enabled():
+                controller.disable()
+            controller.write(MINIMUM_PUMP_DUTYPOINT)
         else:
-            if not self._pump_controller_shorepower.enabled():
-                self._pump_controller_shorepower.enable()
-            dutypoint = self._pump_controller_shorepower(flow)
-
-        self._active_pump.dutypoint = Stamped(value=dutypoint, timestamp=self._time())
+            if not controller.enabled():
+                controller.enable()
+            controller.step(sensor_values)
 
     def _stop_flow_balancing(self) -> None:
-        if self._flow_balance_controller.enabled:
-            self._flow_balance_controller.disable()
+        if self.drives_flow_balance.enabled:
+            self.drives_flow_balance.disable()
 
     def _open_flowcontrol_valves(self) -> None:
         for valve in (
@@ -494,22 +483,12 @@ class DrivesControl(
             valve.setpoint = Stamped(value=Valve.OPEN, timestamp=self._time())
 
     def _control_heat_dump(self, sensor_values: DrivesSensorValues) -> None:
-        if self._heat_dump_controller.enabled():
-            self._current_values.drives_mix_exchanger.setpoint = Stamped(
-                value=self._heat_dump_controller(
-                    sensor_values.drives_temperature_supply.temperature.value
-                ),
-                timestamp=self._time(),
-            )
+        if self.drives_heat_dump_controller.enabled():
+            self.drives_heat_dump_controller.step(sensor_values)
 
     def _control_recovery_mix(self, sensor_values: DrivesSensorValues) -> None:
-        if self._recovery_mix_controller.enabled():
-            self._current_values.drives_mix_recovery.setpoint = Stamped(
-                value=self._recovery_mix_controller(
-                    sensor_values.drives_temperature_recovery.temperature.value
-                ),
-                timestamp=self._time(),
-            )
+        if self.drives_recovery_mix_controller.enabled():
+            self.drives_recovery_mix_controller.step(sensor_values)
 
     def _shorepower_online(self, sensor_values: DrivesSensorValues) -> bool:
         return sensor_values.drives_shorepower.any_active.value
@@ -556,25 +535,32 @@ class DrivesControl(
         ):
             switch.setpoint = Stamped(value=setpoint, timestamp=self._time())
 
-    def _activate_pump(self) -> None:
-        if self._active_pump:
-            raise Warning("A pump was already active upon selecting")
 
-        if self._most_recently_active_pump == "pump1":
-            self._most_recently_active_pump = "pump2"
-            self._active_pump = self._current_values.drives_pump2
-        else:
-            self._most_recently_active_pump = "pump1"
-            self._active_pump = self._current_values.drives_pump1
-
-        self._active_pump.on = Stamped(value=True, timestamp=self._time())
-
-    def _deactivate_pump(self) -> None:
-        if not self._active_pump:
-            raise Warning("No pump active when deactivating")
-
-        self._active_pump.on = Stamped(value=False, timestamp=self._time())
-        self._active_pump = None
+class DrivesControllerState(
+    ControlState[DrivesControlValues, DrivesParameters, DrivesControlMode]
+):
+    drives_heat_dump_controller: Annotated[
+        PidControllerValues,
+        DrivesControl.drives_heat_dump_controller.values_field,
+    ]
+    drives_recovery_mix_controller: Annotated[
+        PidControllerValues,
+        DrivesControl.drives_recovery_mix_controller.values_field,
+    ]
+    drives_pump_controller_shorepower: Annotated[
+        PidControllerValues,
+        DrivesControl.drives_pump_controller_shorepower.values_field,
+    ]
+    drives_pump_controller_propulsion: Annotated[
+        PidControllerValues,
+        DrivesControl.drives_pump_controller_propulsion.values_field,
+    ]
+    drives_aft_flow_controller: Annotated[
+        PidControllerValues, DrivesControl.drives_aft_flow_controller.values_field
+    ]
+    drives_fwd_flow_controller: Annotated[
+        PidControllerValues, DrivesControl.drives_fwd_flow_controller.values_field
+    ]
 
 
 class DrivesAlarms(
