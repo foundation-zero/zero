@@ -32,9 +32,6 @@ from zero_power_tags.io import (
     read_modbus_bridge_specs,
 )
 
-logging.basicConfig(
-    level=logging.INFO, format="%(asctime)s | %(levelname)-8s | %(message)s"
-)
 logger = logging.getLogger(__name__)
 
 dynamic_settings_config = SettingsConfigDict(

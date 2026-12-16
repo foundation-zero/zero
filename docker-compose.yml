@@ -458,6 +458,8 @@ services:
       MODBUS_PANELS__port_10p2: "505"
       MODBUS_PANELS__host_10p3: power-tags-stub
       MODBUS_PANELS__port_10p3: "506"
+      # Readable lines here; without it, a container logs JSON as in the pods.
+      LOG_FORMAT: ${LOG_FORMAT:-text}
     depends_on:
       vernemq:
         condition: service_healthy
@@ -473,6 +475,7 @@ services:
       MODBUS_HOST: "0.0.0.0"
       MODBUS_PORT: "502"
       MODBUS_BRIDGES_PATH: /app/zero-power-tags/modbus_bridges.json
+      LOG_FORMAT: ${LOG_FORMAT:-text}
 
   # ---- data collection (atpx nmea) ----
   zero-atpx-nmea:
