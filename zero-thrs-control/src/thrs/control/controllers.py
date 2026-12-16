@@ -1,10 +1,12 @@
 from collections.abc import Callable, Sequence
 from datetime import datetime
-from typing import cast
+from typing import TYPE_CHECKING, Any, cast
 
 from simple_pid import PID
 
-from thrs.input_output.base import Stamped
+from thrs.control.declarations import ModeTarget, PidLinks
+from thrs.control.state import ControlMode
+from thrs.input_output.base import Stamped, ThrsValues
 from thrs.input_output.definitions.control import Pump, Valve
 from thrs.input_output.definitions.controllers import (
     PCM_ANCHOR_DWELL,
@@ -35,6 +37,10 @@ from thrs.input_output.definitions.units import (
     Seconds,
     Watt,
 )
+from thrs.input_output.links import ParameterLink, link_path
+
+if TYPE_CHECKING:
+    from thrs.control.controller_set import ControllerHost
 
 
 class PidController[ActuatorUnit: float, MeasurementUnit: float]:
@@ -135,6 +141,98 @@ class PidController[ActuatorUnit: float, MeasurementUnit: float]:
             enabled=Stamped(value=self.enabled(), timestamp=timestamp),
             tuning=Stamped(value=self._tuning, timestamp=timestamp),
             components=Stamped(value=self._pid.components, timestamp=timestamp),
+        )
+
+
+def _parameter[Parameters, T](
+    link: ParameterLink[Parameters, T], host: ControllerHost[Any, Parameters]
+) -> Callable[[], T]:
+    def read() -> T:
+        return link(host._parameters)
+
+    return read
+
+
+def _output_limits[Parameters](
+    limits: tuple[
+        ParameterLink[Parameters, float] | float,
+        ParameterLink[Parameters, float] | float,
+    ],
+    host: ControllerHost[Any, Parameters],
+) -> tuple[float, float] | Callable[[], tuple[float, float]]:
+    """Fixed limits as they are, or a getter where one follows a Parameter."""
+    lowest, highest = limits
+    if not callable(lowest) and not callable(highest):
+        return lowest, highest
+
+    def read() -> tuple[float, float]:
+        return (
+            lowest(host._parameters) if callable(lowest) else lowest,
+            highest(host._parameters) if callable(highest) else highest,
+        )
+
+    return read
+
+
+def _component(values: object, path: str) -> Any:
+    """The component holding the field at `path`, such as the Valve of `x.setpoint`."""
+    component = values
+    for name in path.split(".")[:-1]:
+        component = getattr(component, name)
+    return component
+
+
+class LinkedPidController[
+    SensorValues: ThrsValues,
+    ControlValues: ThrsValues,
+    Parameters: ThrsValues,
+    Mode: ControlMode,
+](PidController[float, float]):
+    """A PID controller that reads its measurement and writes its actuator itself."""
+
+    def __init__(
+        self,
+        links: PidLinks[SensorValues, ControlValues, Parameters, Mode],
+        host: ControllerHost[ControlValues, Parameters, Mode],
+    ) -> None:
+        """The controller of `host`, starting from its actuator's current value.
+
+        Its Target follows its target Parameter, or the one picked by the
+        host's Control mode. Declared without a target, its Target starts at 0
+        and the control sets it. Its output limits that follow a Parameter are
+        read on every tick.
+        """
+        declared = links.target
+        target: Callable[[], float] | None
+        if declared is None:
+            target = None
+        elif isinstance(declared, ModeTarget):
+            pick = declared.pick
+
+            def target() -> float:
+                return pick(host._parameters, host.mode)
+
+        else:
+            target = _parameter(declared, host)
+        super().__init__(
+            initial=links.actuator(host._current_values).value,
+            setpoint=0.0 if target is None else target,
+            tuning=_parameter(links.tuning, host),
+            time_fn=host._time,
+            output_limits=_output_limits(links.output_limits, host),
+        )
+        self._links = links
+        path = link_path(links.actuator)
+        self._actuator = _component(host._current_values, path)
+        self._actuator_field = path.rsplit(".", 1)[-1]
+
+    def step(self, sensor_values: SensorValues) -> None:
+        """Sets the actuator to the output for this tick's measurement."""
+        output = self(self._links.measurement(sensor_values).value)
+        setattr(
+            self._actuator,
+            self._actuator_field,
+            Stamped(value=output, timestamp=self._time()),
         )
 
 
