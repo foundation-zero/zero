@@ -2,6 +2,7 @@
 
 from pydantic import BaseModel, JsonValue
 
+from thrs.control.modules.adsorption.control import AdsorptionControllerState
 from thrs.control.modules.consumers.control import ConsumersControllerState
 from thrs.control.modules.drives.control import DrivesControllerState
 from thrs.control.modules.pcm.control import PcmControllerState
@@ -194,5 +195,28 @@ def test_pcm_publishes_its_controllers_links() -> None:
             "measurement": {"computed": "the sum of its branches' flows"},
             "target": {"computed": "the sum of its branches' Targets"},
             "tuning": "pump_tuning",
+        },
+    }
+
+
+def test_adsorption_publishes_its_controllers_links() -> None:
+    assert _published_links(AdsorptionControllerState) == {
+        "adsorption_hot_mix_controller": {
+            "actuator": "adsorption_mix_hot.setpoint",
+            "measurement": "adsorption_temperature_hot_supply.temperature",
+            "target": "hot_supply_temperature_setpoint",
+            "tuning": "hot_mix_tuning",
+        },
+        "adsorption_recovery_controller": {
+            "actuator": "adsorption_flowcontrol_waste.setpoint",
+            "measurement": "adsorption_chiller.temperature_waste_out",
+            "target": "waste_recovery_temperature_setpoint",
+            "tuning": "recovery_tuning",
+        },
+        "adsorption_waste_cooling_controller": {
+            "actuator": "adsorption_mix_waste.setpoint",
+            "measurement": "adsorption_chiller.temperature_waste_in",
+            "target": "waste_cooling_temperature_setpoint",
+            "tuning": "waste_cooling_tuning",
         },
     }
