@@ -598,54 +598,6 @@ class _OldFlowBalanceController:
             )
 
 
-class _OldFlowDistributionController:
-    def __init__(
-        self,
-        valves: list[Valve],
-        valve_controllers: list[PidController[Ratio, LMin]],
-        time_fn: Callable[[], datetime],
-    ) -> None:
-        self._flow_balance_controller = _OldFlowBalanceController(
-            valves, valve_controllers, time_fn
-        )
-        self._ratios: list[Ratio | None] = [None] * len(valve_controllers)
-
-    def set_active_valves(self, actives: list[bool]) -> None:
-        self._flow_balance_controller.set_active_valves(actives)
-
-    def set_ratios(self, ratios: list[Ratio | None]) -> None:
-        if len(ratios) != (len(self._flow_balance_controller._valve_controllers)):
-            raise ValueError("Ratios length must be valves length")
-        if sum(ratio for ratio in ratios if ratio is not None) != 1.0:
-            raise ValueError("Ratios must sum to 1.0")
-
-        self._ratios = ratios
-
-    def __call__(self, measurements: list[LMin]) -> None:
-        if len(measurements) != len(self._flow_balance_controller._valve_controllers):
-            raise ValueError("Measurements length must match valves length")
-        if any(
-            (
-                True
-                for ratio, active in zip(
-                    self._ratios,
-                    self._flow_balance_controller.get_active_valves(),
-                    strict=False,
-                )
-                if (ratio is None and active) or (ratio is not None and not active)
-            )
-        ):
-            raise ValueError(
-                "Ratios must be set for active valves and None for inactive valves"
-            )
-
-        total_flow = sum(measurements)
-        # Inactive valves have their PID disabled, so their 0 setpoint is never used
-        setpoints = [total_flow * (ratio or 0.0) for ratio in self._ratios]
-        self._flow_balance_controller.set_setpoints(setpoints)
-        self._flow_balance_controller(measurements)
-
-
 class PcmChargeController:
     """Estimates the energy stored in one PCM module and its FULL/EMPTY charge status.
 

@@ -2,6 +2,7 @@
 
 from pydantic import BaseModel, JsonValue
 
+from thrs.control.modules.consumers.control import ConsumersControllerState
 from thrs.control.modules.drives.control import DrivesControllerState
 from thrs.control.modules.thrusters.control import ThrustersControllerState
 
@@ -117,5 +118,28 @@ def test_thrusters_publishes_its_controllers_links() -> None:
             "measurement": "thrusters_temperature_recovery.temperature",
             "target": "warmup_temperature",
             "tuning": "warmup_mix_tuning",
+        },
+    }
+
+
+def test_consumers_publishes_its_controllers_links() -> None:
+    assert _published_links(ConsumersControllerState) == {
+        "consumers_adsorption_flow_controller": {
+            "actuator": "consumers_flowcontrol_adsorption.setpoint",
+            "measurement": "consumers_flow_adsorption.flow",
+            "target": {"ratio": "adsorption_flow_ratio_setpoint"},
+            "tuning": "adsorption_flow_balance_tuning",
+        },
+        "consumers_bypass_flow_controller": {
+            "actuator": "consumers_flowcontrol_bypass.setpoint",
+            "measurement": "consumers_flow_bypass.flow",
+            "target": {"computed": "the rest of the total flow"},
+            "tuning": "bypass_flow_balance_tuning",
+        },
+        "consumers_dhw_flow_controller": {
+            "actuator": "consumers_flowcontrol_dhw.setpoint",
+            "measurement": "consumers_flow_dhw.flow",
+            "target": {"ratio": "dhw_flow_ratio_setpoint"},
+            "tuning": "dhw_flow_balance_tuning",
         },
     }
