@@ -1,6 +1,6 @@
 from collections.abc import Callable, Sequence
 from datetime import datetime
-from typing import Annotated, Self
+from typing import Annotated, Literal, Self
 
 from pydantic import Field, model_validator
 from statemachine import State, StateChart
@@ -24,9 +24,11 @@ from thrs.input_output.definitions.units import (
 )
 from thrs.orchestration.module import ModuleDescription
 
+type ShorepowerControlModeName = Literal["idle", "recovery"]
+
 
 class ShorepowerControlMode(ControlMode):
-    mode: str
+    mode: ShorepowerControlModeName
 
     @property
     def is_idle(self) -> bool:
@@ -37,8 +39,13 @@ class ShorepowerControlMode(ControlMode):
         return self.mode == "recovery"
 
 
+type PropulsionDrivesControlModeName = Literal[
+    "idle", "standby", "recovery", "cooldown"
+]
+
+
 class PropulsionDrivesControlMode(ControlMode):
-    mode: str
+    mode: PropulsionDrivesControlModeName
 
     @property
     def is_idle(self) -> bool:
@@ -319,11 +326,15 @@ class DrivesControl(
 
         # Starting with a mode set skips idle's enter actions: the first outputs are
         # the initial control values.
-        self._shorepower_state: str = _ShorepowerStateMachine.idle.value
+        self._shorepower_state: ShorepowerControlModeName = (
+            _ShorepowerStateMachine.idle.value
+        )
         self._shorepower_state_machine = _ShorepowerStateMachine(
             model=self, state_field="_shorepower_state"
         )
-        self._drives_state: str = _PropulsionDrivesStateMachine.idle.value
+        self._drives_state: PropulsionDrivesControlModeName = (
+            _PropulsionDrivesStateMachine.idle.value
+        )
         self._drives_state_machine = _PropulsionDrivesStateMachine(
             model=self, state_field="_drives_state"
         )

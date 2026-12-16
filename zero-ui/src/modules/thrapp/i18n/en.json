@@ -782,10 +782,10 @@
             "charging": "Charging"
           },
           "drives": {
-            "idle": "Idle",
-            "standby": "Standby",
-            "recovery": "Recovery",
-            "cooldown": "Cooldown"
+            "IDLE": "Idle",
+            "STANDBY": "Standby",
+            "RECOVERY": "Recovery",
+            "COOLDOWN": "Cooldown"
           },
           "adsorption": "{mode}",
           "consumers": "{mode}",

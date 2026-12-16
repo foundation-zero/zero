@@ -6411,8 +6411,7 @@
       "PropulsionDrivesControlMode": {
         "properties": {
           "Mode": {
-            "title": "Mode",
-            "type": "string"
+            "$ref": "#/components/schemas/PropulsionDrivesControlModeName"
           }
         },
         "required": [
@@ -6420,6 +6419,15 @@
         ],
         "title": "PropulsionDrivesControlMode",
         "type": "object"
+      },
+      "PropulsionDrivesControlModeName": {
+        "enum": [
+          "idle",
+          "standby",
+          "recovery",
+          "cooldown"
+        ],
+        "type": "string"
       },
       "Pump": {
         "properties": {
@@ -6792,8 +6800,7 @@
       "ShorepowerControlMode": {
         "properties": {
           "Mode": {
-            "title": "Mode",
-            "type": "string"
+            "$ref": "#/components/schemas/ShorepowerControlModeName"
           }
         },
         "required": [
@@ -6801,6 +6808,13 @@
         ],
         "title": "ShorepowerControlMode",
         "type": "object"
+      },
+      "ShorepowerControlModeName": {
+        "enum": [
+          "idle",
+          "recovery"
+        ],
+        "type": "string"
       },
       "SimulationStatus": {
         "enum": [

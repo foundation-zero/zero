@@ -1,7 +1,11 @@
 import i18n from "@/i18n";
-import { MarpowerEnumAmcsMode } from "@/modules/thrapp/lib/mqtt-graphql-enums.generated";
+import {
+  MarpowerEnumAmcsMode,
+  ThrsControlPropulsionDrivesControlModeName,
+  ThrsControlShorepowerControlModeName,
+} from "@/modules/thrapp/lib/mqtt-graphql-enums.generated";
 import { ControlStatus } from "@/modules/thrapp/stores/automation";
-import { DcMode, DrivesMode, PvtMode } from "@/modules/thrapp/types/thrs";
+import { DcMode, PvtMode } from "@/modules/thrapp/types/thrs";
 import { describe, expect, it } from "vitest";
 import { NamedValue } from "vue-i18n";
 import { ModeBadgeMode } from "./mode-badge.consts";
@@ -73,8 +77,8 @@ describe("getModuleModes", () => {
 
   it("prefixes the shore power and the propulsion drives", () => {
     const control = automatic("drives", {
-      shorepower: { mode: DrivesMode.Recovery },
-      drives: { mode: DrivesMode.Cooldown },
+      shorepower: { mode: ThrsControlShorepowerControlModeName.Recovery },
+      drives: { mode: ThrsControlPropulsionDrivesControlModeName.Cooldown },
     });
 
     expect(getModuleModes("drives", control, t)).toEqual([
@@ -88,8 +92,8 @@ describe("getModuleModes", () => {
 
   it("shows standby propulsion drives as active", () => {
     const control = automatic("drives", {
-      shorepower: { mode: DrivesMode.Idle },
-      drives: { mode: DrivesMode.Standby },
+      shorepower: { mode: ThrsControlShorepowerControlModeName.Idle },
+      drives: { mode: ThrsControlPropulsionDrivesControlModeName.Standby },
     });
 
     expect(getModuleModes("drives", control, t)).toEqual([

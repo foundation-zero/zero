@@ -6101,7 +6101,14 @@ input ThrsControlPropulsionDriveInput {
 }
 
 type ThrsControlPropulsionDrivesControlMode {
-	mode: String @semanticNonNull
+	mode: ThrsControlPropulsionDrivesControlModeName @semanticNonNull
+}
+
+enum ThrsControlPropulsionDrivesControlModeName {
+	IDLE
+	STANDBY
+	RECOVERY
+	COOLDOWN
 }
 
 type ThrsControlPump {
@@ -6233,7 +6240,12 @@ type ThrsControlShorePowerGroup {
 }
 
 type ThrsControlShorepowerControlMode {
-	mode: String @semanticNonNull
+	mode: ThrsControlShorepowerControlModeName @semanticNonNull
+}
+
+enum ThrsControlShorepowerControlModeName {
+	IDLE
+	RECOVERY
 }
 
 enum ThrsControlSimulationStatus {

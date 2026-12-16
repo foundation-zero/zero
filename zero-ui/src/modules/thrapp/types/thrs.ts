@@ -74,13 +74,6 @@ export const enum DcMode {
   Recovery = "recovery",
 }
 
-export const enum DrivesMode {
-  Idle = "idle",
-  Standby = "standby",
-  Recovery = "recovery",
-  Cooldown = "cooldown",
-}
-
 export type PumpControl = {
   dutypoint: Stamped<number>;
   on: Stamped<boolean>;

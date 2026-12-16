@@ -9,9 +9,13 @@ import { Maybe } from "graphql/jsutils/Maybe";
 import { defineStore } from "pinia";
 import { computed, ref } from "vue";
 import { CONTROLLED_MODULES, ControlledModule, DEFINITIONS } from "../lib/consts";
-import { ThrsControlControlModes } from "../lib/mqtt-graphql-enums.generated";
+import {
+  ThrsControlControlModes,
+  ThrsControlPropulsionDrivesControlModeName,
+  ThrsControlShorepowerControlModeName,
+} from "../lib/mqtt-graphql-enums.generated";
 import { automationModeMutation } from "../lib/mqtt-graphql.utils";
-import { AmcsModeSensor, DcMode, DrivesMode, PvtMode, SensorComponentType } from "../types/thrs";
+import { AmcsModeSensor, DcMode, PvtMode, SensorComponentType } from "../types/thrs";
 
 export type ThrustersAutomaticMode = { mode: string };
 export type PcmAutomaticMode = { mode: string };
@@ -29,10 +33,9 @@ export type DcAutomaticMode = {
   ugrids: ConvertersAutomaticMode;
 };
 export type DhwAutomaticMode = { boostingMode: string; fillingMode: string };
-export type DrivesTargetAutomaticMode = { mode: DrivesMode };
 export type DrivesAutomaticMode = {
-  shorepower: DrivesTargetAutomaticMode;
-  drives: DrivesTargetAutomaticMode;
+  shorepower: { mode: ThrsControlShorepowerControlModeName };
+  drives: { mode: ThrsControlPropulsionDrivesControlModeName };
 };
 
 export type AutomaticMode =

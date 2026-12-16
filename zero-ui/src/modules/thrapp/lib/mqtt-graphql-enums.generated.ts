@@ -64,6 +64,13 @@ export enum ThrsControlPcsMode {
   Regeneration = "REGENERATION",
 }
 
+export enum ThrsControlPropulsionDrivesControlModeName {
+  Idle = "IDLE",
+  Standby = "STANDBY",
+  Recovery = "RECOVERY",
+  Cooldown = "COOLDOWN",
+}
+
 export enum ThrsControlPumpControlMode {
   ConstantSpeed = "CONSTANT_SPEED",
   ConstantDifferentialPressure = "CONSTANT_DIFFERENTIAL_PRESSURE",
@@ -72,6 +79,11 @@ export enum ThrsControlPumpControlMode {
   ConstantTemperature = "CONSTANT_TEMPERATURE",
   ConstantDifferentialTemperature = "CONSTANT_DIFFERENTIAL_TEMPERATURE",
   Invalid = "INVALID",
+}
+
+export enum ThrsControlShorepowerControlModeName {
+  Idle = "IDLE",
+  Recovery = "RECOVERY",
 }
 
 export enum ThrsControlSimulationStatus {

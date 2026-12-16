@@ -1,6 +1,10 @@
 import { tScoped } from "@/modules/common/lib/utils";
 import { isControlledModule, ThrsModules } from "@/modules/thrapp/lib/consts";
-import { MarpowerEnumAmcsMode } from "@/modules/thrapp/lib/mqtt-graphql-enums.generated";
+import {
+  MarpowerEnumAmcsMode,
+  ThrsControlPropulsionDrivesControlModeName,
+  ThrsControlShorepowerControlModeName,
+} from "@/modules/thrapp/lib/mqtt-graphql-enums.generated";
 import { DcConverterGroup, DrivesTarget, PvtGroup } from "@/modules/thrapp/state/state.types";
 import {
   ControlStatus,
@@ -12,7 +16,7 @@ import {
   ThrustersAutomaticMode,
   useAutomationStore,
 } from "@/modules/thrapp/stores/automation";
-import { DcMode, DrivesMode, PvtMode } from "@/modules/thrapp/types/thrs";
+import { DcMode, PvtMode } from "@/modules/thrapp/types/thrs";
 import { computed, MaybeRef, unref } from "vue";
 import { NamedValue } from "vue-i18n";
 import { ModeBadgeMode } from "./mode-badge.consts";
@@ -42,12 +46,22 @@ const DC_MODES: Record<DcMode, ModeBadgeMode> = {
   [DcMode.Recovery]: ModeBadgeMode.Using,
 };
 
-const DRIVES_MODES: Record<DrivesMode, ModeBadgeMode> = {
-  [DrivesMode.Idle]: ModeBadgeMode.Idle,
-  [DrivesMode.Standby]: ModeBadgeMode.Active,
-  [DrivesMode.Recovery]: ModeBadgeMode.Using,
-  [DrivesMode.Cooldown]: ModeBadgeMode.CoolingLow,
+const SHOREPOWER_MODES: Record<ThrsControlShorepowerControlModeName, ModeBadgeMode> = {
+  [ThrsControlShorepowerControlModeName.Idle]: ModeBadgeMode.Idle,
+  [ThrsControlShorepowerControlModeName.Recovery]: ModeBadgeMode.Using,
 };
+
+const PROPULSION_DRIVES_MODES: Record<ThrsControlPropulsionDrivesControlModeName, ModeBadgeMode> = {
+  [ThrsControlPropulsionDrivesControlModeName.Idle]: ModeBadgeMode.Idle,
+  [ThrsControlPropulsionDrivesControlModeName.Standby]: ModeBadgeMode.Active,
+  [ThrsControlPropulsionDrivesControlModeName.Recovery]: ModeBadgeMode.Using,
+  [ThrsControlPropulsionDrivesControlModeName.Cooldown]: ModeBadgeMode.CoolingLow,
+};
+
+const drivesModeBadge = (drivesMode: DrivesAutomaticMode, target: DrivesTarget): ModeBadgeMode =>
+  target === "shorepower"
+    ? SHOREPOWER_MODES[drivesMode.shorepower.mode]
+    : PROPULSION_DRIVES_MODES[drivesMode.drives.mode];
 
 const PCM_MODES: Record<string, ModeBadgeMode> = {
   idle: ModeBadgeMode.Idle,
@@ -153,7 +167,10 @@ export function getModuleModes(
       const drivesMode = automaticMode as DrivesAutomaticMode;
       return DRIVES_TARGETS.filter(isShown).map((target) => {
         const { mode } = drivesMode[target];
-        return { mode: DRIVES_MODES[mode], label: prefixed(target, t(`modes.drives.${mode}`)) };
+        return {
+          mode: drivesModeBadge(drivesMode, target),
+          label: prefixed(target, t(`modes.drives.${mode}`)),
+        };
       });
     }
     case "pcm": {
