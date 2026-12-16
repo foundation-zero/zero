@@ -6,21 +6,20 @@ from pydantic import model_validator
 from statemachine import State, StateChart
 
 from thrs.classes.control import Control
-from thrs.control.controllers import PidController
+from thrs.control.controller_set import ControllerSet
 from thrs.control.modules.adsorption.io import (
     AdsorptionControlValues,
     AdsorptionSensorValues,
 )
 from thrs.control.state import ControlMode, ControlState
 from thrs.input_output.alarms import BaseAlarms
-from thrs.input_output.base import Stamped, ThrsValues, component_meta
+from thrs.input_output.base import Stamped, ThrsValues
 from thrs.input_output.definitions.control import Valve
 from thrs.input_output.definitions.controllers import PidControllerValues
 from thrs.input_output.definitions.units import (
     AdsorptionChillerMode,
     Celsius,
     FreeCoolingMode,
-    Ratio,
     Tuning,
 )
 from thrs.orchestration.module import ModuleDescription
@@ -58,18 +57,10 @@ class AdsorptionParameters(ThrsValues):
         return self
 
 
-class AdsorptionControllerState(
-    ControlState[AdsorptionControlValues, AdsorptionParameters, AdsorptionControlMode]
+class AdsorptionControllers(
+    ControllerSet[AdsorptionSensorValues, AdsorptionControlValues, AdsorptionParameters]
 ):
-    adsorption_hot_mix_controller: Annotated[
-        PidControllerValues, component_meta(component_type="pid_controller")
-    ]
-    adsorption_recovery_controller: Annotated[
-        PidControllerValues, component_meta(component_type="pid_controller")
-    ]
-    adsorption_waste_cooling_controller: Annotated[
-        PidControllerValues, component_meta(component_type="pid_controller")
-    ]
+    """The adsorption controllers, declared with the fields they link to."""
 
 
 class _AdsorptionStateMachine(StateChart["AdsorptionControl"]):
@@ -108,9 +99,39 @@ class AdsorptionControl(
         AdsorptionControlValues,
         AdsorptionParameters,
         AdsorptionControlMode,
-        AdsorptionControllerState,
-    ]
+        "AdsorptionControllerState",
+    ],
+    AdsorptionControllers,
 ):
+    adsorption_hot_mix_controller = AdsorptionControllers.pid(
+        measurement=lambda sensor_values: (
+            sensor_values.adsorption_temperature_hot_supply.temperature
+        ),
+        actuator=lambda control_values: control_values.adsorption_mix_hot.setpoint,
+        target=lambda parameters: parameters.hot_supply_temperature_setpoint,
+        tuning=lambda parameters: parameters.hot_mix_tuning,
+    )
+
+    adsorption_recovery_controller = AdsorptionControllers.pid(
+        measurement=lambda sensor_values: (
+            sensor_values.adsorption_chiller.temperature_waste_out
+        ),
+        actuator=lambda control_values: (
+            control_values.adsorption_flowcontrol_waste.setpoint
+        ),
+        target=lambda parameters: parameters.waste_recovery_temperature_setpoint,
+        tuning=lambda parameters: parameters.recovery_tuning,
+    )
+
+    adsorption_waste_cooling_controller = AdsorptionControllers.pid(
+        measurement=lambda sensor_values: (
+            sensor_values.adsorption_chiller.temperature_waste_in
+        ),
+        actuator=lambda control_values: control_values.adsorption_mix_waste.setpoint,
+        target=lambda parameters: parameters.waste_cooling_temperature_setpoint,
+        tuning=lambda parameters: parameters.waste_cooling_tuning,
+    )
+
     def __init__(
         self,
         parameters: AdsorptionParameters,
@@ -124,26 +145,7 @@ class AdsorptionControl(
         # the initial control values.
         self._state: str = _AdsorptionStateMachine.idle.value
         self._state_machine = _AdsorptionStateMachine(model=self, state_field="_state")
-        self._hot_mix_controller = PidController[Ratio, Celsius](
-            self._current_values.adsorption_mix_hot.setpoint.value,
-            lambda: self._parameters.hot_supply_temperature_setpoint,
-            lambda: self._parameters.hot_mix_tuning,
-            self._time,
-        )
-
-        self._recovery_controller = PidController[Ratio, Celsius](
-            self._current_values.adsorption_flowcontrol_waste.setpoint.value,
-            lambda: self._parameters.waste_recovery_temperature_setpoint,
-            lambda: self._parameters.recovery_tuning,
-            self._time,
-        )
-
-        self._waste_cooling_controller = PidController[Ratio, Celsius](
-            self._current_values.adsorption_mix_waste.setpoint.value,
-            lambda: self._parameters.waste_cooling_temperature_setpoint,
-            lambda: self._parameters.waste_cooling_tuning,
-            self._time,
-        )
+        self._build_controllers()
 
     @property
     def parameters(self) -> AdsorptionParameters:
@@ -175,35 +177,12 @@ class AdsorptionControl(
     def _control_temperature_controllers(
         self, sensor_values: AdsorptionSensorValues
     ) -> AdsorptionControllerState:
-        self._current_values.adsorption_mix_hot.setpoint = Stamped(
-            value=(
-                self._hot_mix_controller(
-                    sensor_values.adsorption_temperature_hot_supply.temperature.value
-                )
-            ),
-            timestamp=self._time(),
-        )
-        self._current_values.adsorption_mix_waste.setpoint = Stamped(
-            value=(
-                self._waste_cooling_controller(
-                    sensor_values.adsorption_chiller.temperature_waste_in.value
-                )
-            ),
-            timestamp=self._time(),
-        )
-        self._current_values.adsorption_flowcontrol_waste.setpoint = Stamped(
-            value=(
-                self._recovery_controller(
-                    sensor_values.adsorption_chiller.temperature_waste_out.value
-                )
-            ),
-            timestamp=self._time(),
-        )
+        self.adsorption_hot_mix_controller.step(sensor_values)
+        self.adsorption_waste_cooling_controller.step(sensor_values)
+        self.adsorption_recovery_controller.step(sensor_values)
 
-        return AdsorptionControllerState(
-            adsorption_hot_mix_controller=self._hot_mix_controller.values(),
-            adsorption_recovery_controller=self._recovery_controller.values(),
-            adsorption_waste_cooling_controller=self._waste_cooling_controller.values(),
+        return AdsorptionControllerState.from_controllers(
+            self,
             parameters=self._parameters,
             control_mode=self.mode,
         )
@@ -215,24 +194,24 @@ class AdsorptionControl(
         return sensor_values.adsorption_chiller.free_cooling.value
 
     def _disable_hot_mix(self) -> None:
-        self._hot_mix_controller.disable()
+        self.adsorption_hot_mix_controller.disable()
 
     def _disable_recovery_mix(self) -> None:
-        self._recovery_controller.disable()
+        self.adsorption_recovery_controller.disable()
 
     def _disable_temperature_controllers(
         self, sensor_values: AdsorptionSensorValues
     ) -> None:
-        self._hot_mix_controller.disable()
-        self._recovery_controller.disable()
-        self._waste_cooling_controller.disable()
+        self.adsorption_hot_mix_controller.disable()
+        self.adsorption_recovery_controller.disable()
+        self.adsorption_waste_cooling_controller.disable()
 
     def _enable_temperature_controllers(
         self, sensor_values: AdsorptionSensorValues
     ) -> None:
-        self._hot_mix_controller.enable()
-        self._recovery_controller.enable()
-        self._waste_cooling_controller.enable()
+        self.adsorption_hot_mix_controller.enable()
+        self.adsorption_recovery_controller.enable()
+        self.adsorption_waste_cooling_controller.enable()
 
     def _set_free_cooling_setpoint(self) -> None:
         self._current_values.adsorption_chiller.cooling_setpoint = Stamped(
@@ -292,6 +271,23 @@ class AdsorptionControl(
             - self._parameters.adsorption_hot_minimum,
             timestamp=self._time(),
         )
+
+
+class AdsorptionControllerState(
+    ControlState[AdsorptionControlValues, AdsorptionParameters, AdsorptionControlMode]
+):
+    adsorption_hot_mix_controller: Annotated[
+        PidControllerValues,
+        AdsorptionControl.adsorption_hot_mix_controller.values_field,
+    ]
+    adsorption_recovery_controller: Annotated[
+        PidControllerValues,
+        AdsorptionControl.adsorption_recovery_controller.values_field,
+    ]
+    adsorption_waste_cooling_controller: Annotated[
+        PidControllerValues,
+        AdsorptionControl.adsorption_waste_cooling_controller.values_field,
+    ]
 
 
 class AdsorptionAlarms(
