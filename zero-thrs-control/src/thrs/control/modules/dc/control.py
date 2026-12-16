@@ -5,7 +5,7 @@ from typing import Annotated, Self
 from pydantic import Field, model_validator
 
 from thrs.classes.control import Control
-from thrs.control.controllers import PidController
+from thrs.control.controller_set import ControllerSet
 from thrs.control.modules.dc.converters import (
     ConvertersControl,
     ConvertersControllerState,
@@ -16,12 +16,11 @@ from thrs.control.modules.dc.converters import (
 from thrs.control.modules.dc.io import DcControlValues, DcSensorValues
 from thrs.control.state import ControlMode, ControlState
 from thrs.input_output.alarms import BaseAlarms
-from thrs.input_output.base import Stamped, ThrsValues, component_meta
+from thrs.input_output.base import ThrsValues, component_meta
 from thrs.input_output.definitions.controllers import PidControllerValues
 from thrs.input_output.definitions.units import (
     Celsius,
     LMin,
-    Ratio,
     Seconds,
     Tuning,
     ValvePosition,
@@ -126,31 +125,12 @@ class DcParameters(ThrsValues):
         return self
 
 
-class DcControllerState(ControlState[DcControlValues, DcParameters, DcControlMode]):
-    dc_heat_dump_controller: Annotated[
-        PidControllerValues, component_meta(component_type="pid_controller")
-    ]
-    dc_recovery_mix_controller: Annotated[
-        PidControllerValues, component_meta(component_type="pid_controller")
-    ]
-    dc_brightloops_aft_pump_controller: Annotated[
-        PidControllerValues, component_meta(component_type="pid_controller")
-    ]
-    dc_brightloops_aft_warmup_mix_controller: Annotated[
-        PidControllerValues, component_meta(component_type="pid_controller")
-    ]
-    dc_brightloops_fwd_pump_controller: Annotated[
-        PidControllerValues, component_meta(component_type="pid_controller")
-    ]
-    dc_brightloops_fwd_warmup_mix_controller: Annotated[
-        PidControllerValues, component_meta(component_type="pid_controller")
-    ]
-    dc_ugrids_pump_controller: Annotated[
-        PidControllerValues, component_meta(component_type="pid_controller")
-    ]
-    dc_ugrids_warmup_mix_controller: Annotated[
-        PidControllerValues, component_meta(component_type="pid_controller")
-    ]
+class DcControllers(ControllerSet[DcSensorValues, DcControlValues, DcParameters]):
+    """The dc controllers, declared with the fields they link to.
+
+    The converters' controllers are not declared: each converter group reads
+    values of its own.
+    """
 
 
 def brightloops_aft_parameters(dc_parameters: DcParameters) -> ConvertersParameters:
@@ -188,9 +168,32 @@ def ugrids_parameters(dc_parameters: DcParameters) -> ConvertersParameters:
 
 class DcControl(
     Control[
-        DcSensorValues, DcControlValues, DcParameters, DcControlMode, DcControllerState
-    ]
+        DcSensorValues,
+        DcControlValues,
+        DcParameters,
+        DcControlMode,
+        "DcControllerState",
+    ],
+    DcControllers,
 ):
+    dc_heat_dump_controller = DcControllers.pid(
+        measurement=lambda sensor_values: (
+            sensor_values.dc_temperature_supply.temperature
+        ),
+        actuator=lambda control_values: control_values.dc_mix_exchanger.setpoint,
+        target=lambda parameters: parameters.maximum_supply_temperature,
+        tuning=lambda parameters: parameters.heat_dump_tuning,
+    )
+
+    dc_recovery_mix_controller = DcControllers.pid(
+        measurement=lambda sensor_values: (
+            sensor_values.dc_temperature_recovery.temperature
+        ),
+        actuator=lambda control_values: control_values.dc_mix_recovery.setpoint,
+        target=lambda parameters: parameters.recovery_temperature,
+        tuning=lambda parameters: parameters.recovery_mix_tuning,
+    )
+
     def __init__(
         self,
         parameters: DcParameters,
@@ -200,23 +203,9 @@ class DcControl(
         self._time = time_fn
         self._current_values = DcControlValues.initial(self._time())
 
-        self._heat_dump_controller = PidController[Ratio, Celsius](
-            initial=self._current_values.dc_mix_exchanger.setpoint.value,
-            setpoint=lambda: self._parameters.maximum_supply_temperature,
-            tuning=lambda: self._parameters.heat_dump_tuning,
-            time_fn=self._time,
-        )
-
-        self._heat_dump_controller.enable()  # always enabled
-
-        self._recovery_mix_controller = PidController[Ratio, Celsius](
-            initial=self._current_values.dc_mix_recovery.setpoint.value,
-            setpoint=lambda: self._parameters.recovery_temperature,
-            tuning=lambda: self._parameters.recovery_mix_tuning,
-            time_fn=self._time,
-        )
-
-        self._recovery_mix_controller.enable()  # always enabled
+        self._build_controllers()
+        self.dc_heat_dump_controller.enable()  # always enabled
+        self.dc_recovery_mix_controller.enable()  # always enabled
 
         self._brightloops_aft_control = ConvertersControl(
             brightloops_aft_parameters(parameters),
@@ -298,9 +287,8 @@ class DcControl(
 
         return (
             self._current_values,
-            DcControllerState(
-                dc_heat_dump_controller=self._heat_dump_controller.values(),
-                dc_recovery_mix_controller=self._recovery_mix_controller.values(),
+            DcControllerState.from_controllers(
+                self,
                 dc_brightloops_aft_pump_controller=brightloops_aft.converters_pump_controller,
                 dc_brightloops_aft_warmup_mix_controller=brightloops_aft.converters_warmup_mix_controller,
                 dc_brightloops_fwd_pump_controller=brightloops_fwd.converters_pump_controller,
@@ -313,22 +301,12 @@ class DcControl(
         )
 
     def _control_heat_dump(self, sensor_values: DcSensorValues) -> None:
-        if self._heat_dump_controller.enabled():
-            self._current_values.dc_mix_exchanger.setpoint = Stamped(
-                value=self._heat_dump_controller(
-                    sensor_values.dc_temperature_supply.temperature.value
-                ),
-                timestamp=self._time(),
-            )
+        if self.dc_heat_dump_controller.enabled():
+            self.dc_heat_dump_controller.step(sensor_values)
 
     def _control_recovery_mix(self, sensor_values: DcSensorValues) -> None:
-        if self._recovery_mix_controller.enabled():
-            self._current_values.dc_mix_recovery.setpoint = Stamped(
-                value=self._recovery_mix_controller(
-                    sensor_values.dc_temperature_recovery.temperature.value
-                ),
-                timestamp=self._time(),
-            )
+        if self.dc_recovery_mix_controller.enabled():
+            self.dc_recovery_mix_controller.step(sensor_values)
 
     def _update_group_control_values(
         self,
@@ -383,6 +361,33 @@ class DcControl(
             brightloops_fwd_controller_state,
             ugrids_controller_state,
         )
+
+
+class DcControllerState(ControlState[DcControlValues, DcParameters, DcControlMode]):
+    dc_heat_dump_controller: Annotated[
+        PidControllerValues, DcControl.dc_heat_dump_controller.values_field
+    ]
+    dc_recovery_mix_controller: Annotated[
+        PidControllerValues, DcControl.dc_recovery_mix_controller.values_field
+    ]
+    dc_brightloops_aft_pump_controller: Annotated[
+        PidControllerValues, component_meta(component_type="pid_controller")
+    ]
+    dc_brightloops_aft_warmup_mix_controller: Annotated[
+        PidControllerValues, component_meta(component_type="pid_controller")
+    ]
+    dc_brightloops_fwd_pump_controller: Annotated[
+        PidControllerValues, component_meta(component_type="pid_controller")
+    ]
+    dc_brightloops_fwd_warmup_mix_controller: Annotated[
+        PidControllerValues, component_meta(component_type="pid_controller")
+    ]
+    dc_ugrids_pump_controller: Annotated[
+        PidControllerValues, component_meta(component_type="pid_controller")
+    ]
+    dc_ugrids_warmup_mix_controller: Annotated[
+        PidControllerValues, component_meta(component_type="pid_controller")
+    ]
 
 
 class DcAlarms(BaseAlarms[DcSensorValues, DcControlValues, DcControllerState]):

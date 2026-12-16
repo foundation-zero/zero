@@ -21,6 +21,7 @@ from thrs.control.controllers import (
 )
 from thrs.control.declarations import (
     BranchLinks,
+    Computed,
     Declaration,
     FlowBalanceLinks,
     FlowDistributionLinks,
@@ -126,7 +127,7 @@ class ControllerSet[
         | BranchLinks[SensorValues, ControlValues, Parameters],
         target: ParameterLink[Parameters, float]
         | Callable[[Parameters, Mode], float]
-        | None,
+        | Computed,
         tuning: ParameterLink[Parameters, Tuning],
         output_limits: tuple[
             ParameterLink[Parameters, float] | float,
@@ -136,17 +137,17 @@ class ControllerSet[
         """A PID controller.
 
         Its actuator is a field, pumps of which it drives the one running, or a
-        flow balance branch whose Target it sets. Its target is a Parameter, a
-        function of the Parameters and the Control mode that picks one, such as
-        `lambda parameters, mode: parameters.a if mode.is_warmup else
-        parameters.b`, or None where the control sets it.
+        flow balance branch whose Target it sets. Its target is a Parameter, or
+        a function of the Parameters and the Control mode that picks one, such
+        as `lambda parameters, mode: parameters.a if mode.is_warmup else
+        parameters.b`.
         """
         return PidLinks(
             measurement=measurement,
             actuator=actuator,
             target=(
                 ModeTarget(pick=target)
-                if target is not None and _picks_by_mode(target)
+                if not isinstance(target, Computed) and _picks_by_mode(target)
                 else target
             ),
             tuning=tuning,

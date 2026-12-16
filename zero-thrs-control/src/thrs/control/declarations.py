@@ -159,9 +159,9 @@ class PidLinks[
     flow balance branch whose Target it sets; that branch must neither follow
     a single target Parameter nor take a share of a distribution, either of
     which would overwrite that Target on every tick. Its Target follows a
-    Parameter or is picked from the Parameters by the Control mode; declared
-    without a target, the control sets it. Each output limit is fixed or
-    follows a Parameter.
+    Parameter, is picked from the Parameters by the Control mode, or is
+    computed by the control. Each output limit is fixed or follows a
+    Parameter.
     """
 
     _component_type: ClassVar[str] = "pid_controller"
@@ -172,7 +172,7 @@ class PidLinks[
         | PumpsLinks[ControlValues]
         | BranchLinks[SensorValues, ControlValues, Parameters]
     )
-    target: ModeTarget[Parameters, Mode] | ParameterLink[Parameters, float] | None
+    target: Computed | ModeTarget[Parameters, Mode] | ParameterLink[Parameters, float]
     tuning: ParameterLink[Parameters, Tuning]
     output_limits: tuple[
         ParameterLink[Parameters, float] | float,
