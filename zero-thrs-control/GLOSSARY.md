@@ -84,8 +84,12 @@ What a Control module publishes about its control: its Automation mode, Manual v
 In code, `ControlState` in `control/state.py`, subclassed per module (`PcmControllerState`).
 
 **Link**:
-What a heat transfer reads: one field of a module's Sensor values, such as the temperature or flow of one of its sensors. Written as a lambda reading that field, so the type check sees it, and named by the field's path.
-In code, `Link` in `input_output/links.py`.
+What a controller or a heat transfer reads or writes: one field of a module's Sensor values, Control values or Parameters, such as the temperature a PID controller measures or the Setpoint of its actuator. Written as a lambda reading that field, so the type check sees it, and published as the field's path.
+In code, `Link` and `ParameterLink` in `input_output/links.py`.
+
+**Controller declaration**:
+A controller of a Control module together with its Links, declared once in the module's state. Its Controller state field publishes the Links; the module's control builds the running controller from it.
+In code, a model in `control/declarations.py` such as `PidLinks`, declared through the module's subclass of `ControllerSet` (`DrivesControllers.pid(...)`); the control builds the running controller from one, such as `LinkedPidController(HEAT_DUMP, self)`.
 
 **Heartbeat**:
 The `external_available` component of every Control module's Control values, sent on its own Command topic with every other Command. A module sends no Commands until its first complete Actuated values are in, so neither does it send the Heartbeat: the AMCS never sees one without control behind it. The AMCS's Watchdog monitors it.
