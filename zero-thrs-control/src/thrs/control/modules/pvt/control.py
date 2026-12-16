@@ -6,17 +6,19 @@ from pydantic import Field, model_validator
 
 from thrs.classes.control import Control
 from thrs.control.controller_set import ControllerSet
+from thrs.control.declarations import SubControlLinks
 from thrs.control.modules.pvt.group import (
     PvtGroupControl,
     PvtGroupControllerState,
     PvtGroupControlMode,
     PvtGroupControlValues,
     PvtGroupParameters,
+    PvtGroupSensorValues,
 )
 from thrs.control.modules.pvt.io import PvtControlValues, PvtSensorValues
 from thrs.control.state import ControlMode, ControlState
 from thrs.input_output.alarms import BaseAlarms
-from thrs.input_output.base import ThrsValues, component_meta
+from thrs.input_output.base import ThrsValues
 from thrs.input_output.definitions.controllers import PidControllerValues
 from thrs.input_output.definitions.units import Celsius, Dutypoint, Tuning
 from thrs.orchestration.module import ModuleDescription
@@ -67,8 +69,22 @@ class PvtParameters(ThrsValues):
 class PvtControllers(ControllerSet[PvtSensorValues, PvtControlValues, PvtParameters]):
     """The pvt controllers, declared with the fields they link to.
 
-    The groups' controllers are not declared: each group reads values of its own.
+    The groups' controllers are declared on the group, on its own fields; each
+    group's PvtGroupLinks publishes them on pvt's.
     """
+
+
+class PvtGroupLinks(
+    SubControlLinks[
+        PvtGroupSensorValues,
+        PvtGroupControlValues,
+        PvtGroupParameters,
+        PvtSensorValues,
+        PvtControlValues,
+        PvtParameters,
+    ]
+):
+    """The pvt fields a pvt group's controllers read, paired with the group's."""
 
 
 def main_pvt_group_parameters(pvt_parameters: PvtParameters) -> PvtGroupParameters:
@@ -124,6 +140,99 @@ class PvtControl(
         actuator=lambda control_values: control_values.pvt_mix_exchanger.setpoint,
         target=lambda parameters: parameters.maximum_supply_temperature,
         tuning=lambda parameters: parameters.heat_dump_tuning,
+    )
+
+    pvt_main_fwd_group = PvtGroupLinks(
+        sensor_values=[
+            (
+                lambda group: group.temperature_return,
+                lambda pvt: pvt.pvt_temperature_main_fwd_return,
+            ),
+        ],
+        control_values=[
+            (lambda group: group.pump, lambda pvt: pvt.pvt_pump_main_fwd),
+            (lambda group: group.mix, lambda pvt: pvt.pvt_mix_main_fwd),
+        ],
+        parameters=[
+            (
+                lambda group: group.warmup_temperature,
+                lambda pvt: pvt.warmup_temperature,
+            ),
+            (
+                lambda group: group.recovery_temperature,
+                lambda pvt: pvt.recovery_temperature,
+            ),
+            (
+                lambda group: group.warmup_mix_tuning,
+                lambda pvt: pvt.main_fwd_mix_tuning,
+            ),
+            (lambda group: group.pump_tuning, lambda pvt: pvt.main_fwd_pump_tuning),
+            (
+                lambda group: group.minimum_pump_dutypoint,
+                lambda pvt: pvt.main_fwd_minimum_pump_dutypoint,
+            ),
+        ],
+    )
+
+    pvt_main_aft_group = PvtGroupLinks(
+        sensor_values=[
+            (
+                lambda group: group.temperature_return,
+                lambda pvt: pvt.pvt_temperature_main_aft_return,
+            ),
+        ],
+        control_values=[
+            (lambda group: group.pump, lambda pvt: pvt.pvt_pump_main_aft),
+            (lambda group: group.mix, lambda pvt: pvt.pvt_mix_main_aft),
+        ],
+        parameters=[
+            (
+                lambda group: group.warmup_temperature,
+                lambda pvt: pvt.warmup_temperature,
+            ),
+            (
+                lambda group: group.recovery_temperature,
+                lambda pvt: pvt.recovery_temperature,
+            ),
+            (
+                lambda group: group.warmup_mix_tuning,
+                lambda pvt: pvt.main_aft_mix_tuning,
+            ),
+            (lambda group: group.pump_tuning, lambda pvt: pvt.main_aft_pump_tuning),
+            (
+                lambda group: group.minimum_pump_dutypoint,
+                lambda pvt: pvt.main_aft_minimum_pump_dutypoint,
+            ),
+        ],
+    )
+
+    pvt_owners_group = PvtGroupLinks(
+        sensor_values=[
+            (
+                lambda group: group.temperature_return,
+                lambda pvt: pvt.pvt_temperature_owners_return,
+            ),
+        ],
+        control_values=[
+            (lambda group: group.pump, lambda pvt: pvt.pvt_pump_owners),
+            (lambda group: group.mix, lambda pvt: pvt.pvt_mix_owners),
+        ],
+        parameters=[
+            (
+                lambda group: group.warmup_temperature,
+                lambda pvt: pvt.warmup_temperature,
+            ),
+            (
+                lambda group: group.recovery_temperature,
+                lambda pvt: pvt.recovery_temperature,
+            ),
+            (lambda group: group.warmup_mix_tuning, lambda pvt: pvt.owners_mix_tuning),
+            (lambda group: group.pump_tuning, lambda pvt: pvt.owners_pump_tuning),
+            (
+                lambda group: group.minimum_pump_dutypoint,
+                lambda pvt: pvt.owners_minimum_pump_dutypoint,
+            ),
+        ],
     )
 
     def __init__(
@@ -258,22 +367,40 @@ class PvtControllerState(ControlState[PvtControlValues, PvtParameters, PvtContro
         PidControllerValues, PvtControl.pvt_heat_dump_controller.values_field
     ]
     pvt_main_aft_warmup_mix_controller: Annotated[
-        PidControllerValues, component_meta(component_type="pid_controller")
+        PidControllerValues,
+        PvtControl.pvt_main_aft_group.published(
+            PvtGroupControl.pvt_group_warmup_mix_controller
+        ),
     ]
     pvt_main_aft_pump_controller: Annotated[
-        PidControllerValues, component_meta(component_type="pid_controller")
+        PidControllerValues,
+        PvtControl.pvt_main_aft_group.published(
+            PvtGroupControl.pvt_group_pump_controller
+        ),
     ]
     pvt_main_fwd_warmup_mix_controller: Annotated[
-        PidControllerValues, component_meta(component_type="pid_controller")
+        PidControllerValues,
+        PvtControl.pvt_main_fwd_group.published(
+            PvtGroupControl.pvt_group_warmup_mix_controller
+        ),
     ]
     pvt_main_fwd_pump_controller: Annotated[
-        PidControllerValues, component_meta(component_type="pid_controller")
+        PidControllerValues,
+        PvtControl.pvt_main_fwd_group.published(
+            PvtGroupControl.pvt_group_pump_controller
+        ),
     ]
     pvt_owners_warmup_mix_controller: Annotated[
-        PidControllerValues, component_meta(component_type="pid_controller")
+        PidControllerValues,
+        PvtControl.pvt_owners_group.published(
+            PvtGroupControl.pvt_group_warmup_mix_controller
+        ),
     ]
     pvt_owners_pump_controller: Annotated[
-        PidControllerValues, component_meta(component_type="pid_controller")
+        PidControllerValues,
+        PvtControl.pvt_owners_group.published(
+            PvtGroupControl.pvt_group_pump_controller
+        ),
     ]
 
 

@@ -16,6 +16,8 @@ their dutypoints, a `Share` as `{"ratio": path}` or the rest of the flow, and a
 """
 
 from collections.abc import Callable
+from dataclasses import dataclass, field
+from functools import partial
 from typing import TYPE_CHECKING, Any, ClassVar, Self, overload
 
 from pydantic import BaseModel, ConfigDict, Field, JsonValue, model_validator
@@ -317,3 +319,102 @@ class FlowDistributionLinks[
         ):
             raise ValueError("Exactly one branch must take the rest of the flow")
         return self
+
+
+type _Read[Values] = Callable[[Values], object]
+"""Reads one field of `Values`, such as a sensor, or a computed property."""
+
+type _Pairs[Group, Module] = list[
+    tuple[_Read[Group], _Read[Module] | list[_Read[Module]]]
+]
+
+
+@dataclass(frozen=True)
+class SubControlLinks[
+    GroupSensorValues: ThrsValues,
+    GroupControlValues: ThrsValues,
+    GroupParameters: ThrsValues,
+    SensorValues: ThrsValues,
+    ControlValues: ThrsValues,
+    Parameters: ThrsValues,
+]:
+    """Where a module's sub-control reads its values from, as far as its controllers do.
+
+    The sub-control is a control of its own, with its own models and controllers,
+    and the module builds its models however it likes. This pairs each field its
+    controllers read with the module's field, or list of fields, it comes from:
+    measurements in `sensor_values`, actuators in `control_values`, the rest in
+    `parameters`. A computed property of the sub-control's Sensor values is paired
+    in `summed` or `picked` with the list field it adds up or picks one of.
+    `published` gives a controller's Controller state field on the module, with
+    its Links in the module's fields.
+    """
+
+    sensor_values: _Pairs[GroupSensorValues, SensorValues]
+    control_values: _Pairs[GroupControlValues, ControlValues]
+    parameters: _Pairs[GroupParameters, Parameters]
+    summed: list[tuple[_Read[GroupSensorValues], _Read[GroupSensorValues]]] = field(
+        default_factory=list
+    )
+    picked: list[tuple[_Read[GroupSensorValues], _Read[GroupSensorValues]]] = field(
+        default_factory=list
+    )
+
+    def published(
+        self,
+        controller: PidLinks[GroupSensorValues, GroupControlValues, GroupParameters],
+    ) -> FieldInfo:
+        """The module's Controller state field for one of the sub-control's controllers."""
+        links = {
+            role: _translated(value, partial(self._module_path, role))
+            for role, value in controller.links.items()
+        }
+        return Field(
+            json_schema_extra={"component_type": "pid_controller", "links": links}
+        )
+
+    def _module_path(self, role: str, path: str) -> JsonValue:
+        """The module's path, or paths, for `path` into the sub-control's model."""
+        head, _, rest = path.partition(".")
+        match role:
+            case "measurement":
+                for computed, source in self.summed:
+                    if link_path(computed) == head:
+                        paths = _paired(self.sensor_values, link_path(source), rest)
+                        return {"sum": paths}
+                for computed, source in self.picked:
+                    if link_path(computed) == head:
+                        return _paired(self.sensor_values, link_path(source), rest)
+                return _paired(self.sensor_values, head, rest)
+            case "actuator":
+                return _paired(self.control_values, head, rest)
+            case _:
+                return _paired(self.parameters, head, rest)
+
+
+def _paired[Group, Module](
+    pairs: _Pairs[Group, Module], head: str, rest: str
+) -> JsonValue:
+    """The module's paths paired with the sub-control's field `head`, then `rest`."""
+    suffix = f".{rest}" if rest else ""
+    for group, module in pairs:
+        if link_path(group) == head:
+            if isinstance(module, list):
+                return [f"{link_path(read)}{suffix}" for read in module]
+            return f"{link_path(module)}{suffix}"
+    raise ValueError(f"The sub-control's {head} is paired with no field of the module")
+
+
+def _translated(value: JsonValue, translate: Callable[[str], JsonValue]) -> JsonValue:
+    """A controller's published Links with each path translated by `translate`."""
+    match value:
+        case str():
+            return translate(value)
+        case list():
+            return [_translated(item, translate) for item in value]
+        case {"computed": _}:
+            return value
+        case dict():
+            return {key: _translated(item, translate) for key, item in value.items()}
+        case _:
+            return value
