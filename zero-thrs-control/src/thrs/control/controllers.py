@@ -219,7 +219,17 @@ class FlowBalanceController:
                 self._valve_controllers, measurements, strict=False
             )
         ]
-        offset = 1 - max(*controller_values)
+        # The most-open active valve opens fully; a disabled controller holds a stale output.
+        offset = 1 - max(
+            (
+                value
+                for value, controller in zip(
+                    controller_values, self._valve_controllers, strict=True
+                )
+                if controller.enabled()
+            ),
+            default=1,
+        )
         for value, controller, valve in zip(
             controller_values, self._valve_controllers, self._valves, strict=False
         ):
