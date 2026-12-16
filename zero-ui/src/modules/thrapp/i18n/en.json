@@ -804,14 +804,14 @@
           },
           "dhw": {
             "filling": {
-              "idle": "Not Filling",
-              "filling": "Filling"
+              "IDLE": "Not Filling",
+              "FILLING": "Filling"
             },
             "boosting": {
-              "boosting_high_temperature": "Boosting HT",
-              "boosting_low_temperature": "Boosting LT",
-              "boosting_heatpump": "Boosting Heatpump",
-              "idle": "Not Boosting"
+              "BOOSTING_HIGH_TEMPERATURE": "Boosting HT",
+              "BOOSTING_LOW_TEMPERATURE": "Boosting LT",
+              "BOOSTING_HEATPUMP": "Boosting Heatpump",
+              "IDLE": "Not Boosting"
             }
           }
         },

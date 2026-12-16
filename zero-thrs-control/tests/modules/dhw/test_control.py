@@ -1,9 +1,16 @@
 from datetime import UTC, datetime, timedelta
+from typing import get_args
 
 import pytest
 
 from tests.modules.dhw.conftest import DhwRunner, DhwSimulation
-from thrs.control.modules.dhw.control import DhwControl, DhwParameters, TanksController
+from thrs.control.modules.dhw.control import (
+    DhwBoostingModeName,
+    DhwControl,
+    DhwParameters,
+    TanksController,
+    _DhwStateMachine,
+)
 from thrs.control.modules.dhw.io import (
     DhwSensorValues,
     DhwSimulationInputs,
@@ -11,6 +18,12 @@ from thrs.control.modules.dhw.io import (
 from thrs.input_output.base import Stamped
 from thrs.input_output.definitions import sensor
 from thrs.input_output.definitions.units import TankState
+
+
+def test_boosting_mode_names_are_the_state_machine_states():
+    assert set(get_args(DhwBoostingModeName.__value__)) == {
+        state.value for state in _DhwStateMachine.states
+    }
 
 
 async def test_filling_flow(
@@ -567,7 +580,7 @@ def _run_ticks(
     clock: _Clock,
     ticks: int,
     read_heatpump: bool = True,
-) -> list[tuple[str, int | None]]:
+) -> list[tuple[DhwBoostingModeName, int | None]]:
     tanks = control._tanks_controller._tanks
     history = []
     for _ in range(ticks):
@@ -585,7 +598,7 @@ def _run_ticks(
     return history
 
 
-def _first_stall_tick(history: list[tuple[str, int | None]]) -> int:
+def _first_stall_tick(history: list[tuple[DhwBoostingModeName, int | None]]) -> int:
     return next(i for i, entry in enumerate(history) if entry != history[0])
 
 

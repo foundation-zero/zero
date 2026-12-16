@@ -3,6 +3,8 @@ import {
   MarpowerEnumAmcsMode,
   ThrsControlAdsorptionControlModeName,
   ThrsControlConvertersControlModeName,
+  ThrsControlDhwBoostingModeName,
+  ThrsControlDhwFillingModeName,
   ThrsControlPcmControlModeName,
   ThrsControlPropulsionDrivesControlModeName,
   ThrsControlPvtGroupControlModeName,
@@ -108,8 +110,8 @@ describe("getModuleModes", () => {
 
   it("shows the modes of a single-target module without a prefix", () => {
     const control = automatic("dhw", {
-      boostingMode: "boosting_high_temperature",
-      fillingMode: "filling",
+      boostingMode: ThrsControlDhwBoostingModeName.BoostingHighTemperature,
+      fillingMode: ThrsControlDhwFillingModeName.Filling,
     });
 
     expect(getModuleModes("dhw", control, t)).toEqual([

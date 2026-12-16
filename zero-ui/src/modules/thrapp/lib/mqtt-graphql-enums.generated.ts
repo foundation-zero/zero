@@ -48,6 +48,18 @@ export enum ThrsControlConvertersControlModeName {
   Recovery = "RECOVERY",
 }
 
+export enum ThrsControlDhwBoostingModeName {
+  Idle = "IDLE",
+  BoostingLowTemperature = "BOOSTING_LOW_TEMPERATURE",
+  BoostingHighTemperature = "BOOSTING_HIGH_TEMPERATURE",
+  BoostingHeatpump = "BOOSTING_HEATPUMP",
+}
+
+export enum ThrsControlDhwFillingModeName {
+  Idle = "IDLE",
+  Filling = "FILLING",
+}
+
 export enum ThrsControlFreeCoolingMode {
   Off = "OFF",
   On = "ON",

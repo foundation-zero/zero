@@ -13,6 +13,8 @@ import {
   ThrsControlAdsorptionControlModeName,
   ThrsControlControlModes,
   ThrsControlConvertersControlModeName,
+  ThrsControlDhwBoostingModeName,
+  ThrsControlDhwFillingModeName,
   ThrsControlPcmControlModeName,
   ThrsControlPropulsionDrivesControlModeName,
   ThrsControlPvtGroupControlModeName,
@@ -37,7 +39,10 @@ export type DcAutomaticMode = {
   brightloopsFwd: ConvertersAutomaticMode;
   ugrids: ConvertersAutomaticMode;
 };
-export type DhwAutomaticMode = { boostingMode: string; fillingMode: string };
+export type DhwAutomaticMode = {
+  boostingMode: ThrsControlDhwBoostingModeName;
+  fillingMode: ThrsControlDhwFillingModeName;
+};
 export type DrivesAutomaticMode = {
   shorepower: { mode: ThrsControlShorepowerControlModeName };
   drives: { mode: ThrsControlPropulsionDrivesControlModeName };

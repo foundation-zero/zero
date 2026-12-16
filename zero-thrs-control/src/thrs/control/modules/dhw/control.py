@@ -34,10 +34,18 @@ from thrs.input_output.definitions.units import (
 )
 from thrs.orchestration.module import ModuleDescription
 
+type DhwBoostingModeName = Literal[
+    "idle",
+    "boosting_low_temperature",
+    "boosting_high_temperature",
+    "boosting_heatpump",
+]
+type DhwFillingModeName = Literal["idle", "filling"]
+
 
 class DhwControlMode(ControlMode):
-    boosting_mode: str
-    filling_mode: str
+    boosting_mode: DhwBoostingModeName
+    filling_mode: DhwFillingModeName
 
     @property
     def is_boosting_idle(self) -> bool:
@@ -581,7 +589,7 @@ class TanksController:
 
     @staticmethod
     def boosting_heat(
-        sensor_values: DhwSensorValues, boosting_mode: str
+        sensor_values: DhwSensorValues, boosting_mode: DhwBoostingModeName
     ) -> Watt | None:
         if boosting_mode == "boosting_heatpump":
             heat = sensor_values.dhw_heatpump_heat.heat.value
@@ -595,7 +603,7 @@ class TanksController:
         self,
         sensor_values: DhwSensorValues,
         parameters: DhwParameters,
-        boosting_mode: str,
+        boosting_mode: DhwBoostingModeName,
     ) -> Seconds | None:
         if self._boosting_tank is None:
             return None
@@ -776,7 +784,7 @@ class DhwControl(
 
         # Starting with a mode set skips idle's enter actions: the first outputs are
         # the initial control values.
-        self._state: str = _DhwStateMachine.idle.value
+        self._state: DhwBoostingModeName = _DhwStateMachine.idle.value
         self._state_machine = _DhwStateMachine(model=self, state_field="_state")
         self._tanks_controller = TanksController(
             tank1=Tank(
@@ -826,7 +834,9 @@ class DhwControl(
 
     @property
     def mode(self) -> DhwControlMode:
-        filling_mode: str = "idle" if not self._tanks_controller.filling else "filling"
+        filling_mode: DhwFillingModeName = (
+            "idle" if not self._tanks_controller.filling else "filling"
+        )
         return DhwControlMode(boosting_mode=self._state, filling_mode=filling_mode)
 
     def initial(self) -> tuple[DhwControlValues, DhwControllerState]:

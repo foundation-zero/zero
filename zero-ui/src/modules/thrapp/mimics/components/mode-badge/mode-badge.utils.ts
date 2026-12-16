@@ -4,6 +4,8 @@ import {
   MarpowerEnumAmcsMode,
   ThrsControlAdsorptionControlModeName,
   ThrsControlConvertersControlModeName,
+  ThrsControlDhwBoostingModeName,
+  ThrsControlDhwFillingModeName,
   ThrsControlPcmControlModeName,
   ThrsControlPropulsionDrivesControlModeName,
   ThrsControlPvtGroupControlModeName,
@@ -82,16 +84,16 @@ const PCM_MODES: Record<ThrsControlPcmControlModeName, ModeBadgeMode> = {
   [ThrsControlPcmControlModeName.Charging]: ModeBadgeMode.Boosting,
 };
 
-const DHW_BOOSTING_MODES: Record<string, ModeBadgeMode> = {
-  idle: ModeBadgeMode.Idle,
-  boosting_low_temperature: ModeBadgeMode.BoostingLow,
-  boosting_high_temperature: ModeBadgeMode.Boosting,
-  boosting_heatpump: ModeBadgeMode.BoostingHigh,
+const DHW_BOOSTING_MODES: Record<ThrsControlDhwBoostingModeName, ModeBadgeMode> = {
+  [ThrsControlDhwBoostingModeName.Idle]: ModeBadgeMode.Idle,
+  [ThrsControlDhwBoostingModeName.BoostingLowTemperature]: ModeBadgeMode.BoostingLow,
+  [ThrsControlDhwBoostingModeName.BoostingHighTemperature]: ModeBadgeMode.Boosting,
+  [ThrsControlDhwBoostingModeName.BoostingHeatpump]: ModeBadgeMode.BoostingHigh,
 };
 
-const DHW_FILLING_MODES: Record<string, ModeBadgeMode> = {
-  idle: ModeBadgeMode.Idle,
-  filling: ModeBadgeMode.Filling,
+const DHW_FILLING_MODES: Record<ThrsControlDhwFillingModeName, ModeBadgeMode> = {
+  [ThrsControlDhwFillingModeName.Idle]: ModeBadgeMode.Idle,
+  [ThrsControlDhwFillingModeName.Filling]: ModeBadgeMode.Filling,
 };
 
 const THRUSTERS_MODES: Record<ThrsControlThrustersControlModeName, ModeBadgeMode> = {

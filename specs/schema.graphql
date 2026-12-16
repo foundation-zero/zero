@@ -5727,9 +5727,16 @@ input ThrsControlDcParametersInput {
 	warmupTemperature: Float
 }
 
+enum ThrsControlDhwBoostingModeName {
+	IDLE
+	BOOSTING_LOW_TEMPERATURE
+	BOOSTING_HIGH_TEMPERATURE
+	BOOSTING_HEATPUMP
+}
+
 type ThrsControlDhwControlMode {
-	boostingMode: String @semanticNonNull
-	fillingMode: String @semanticNonNull
+	boostingMode: ThrsControlDhwBoostingModeName @semanticNonNull
+	fillingMode: ThrsControlDhwFillingModeName @semanticNonNull
 }
 
 type ThrsControlDhwControlValues {
@@ -5776,6 +5783,11 @@ input ThrsControlDhwControlValuesInput {
 	dhwSwitchTank3Inlet: ThrsControlValveInput
 	dhwSwitchTank3Outlet: ThrsControlValveInput
 	externalAvailable: ThrsControlAmcsExternalAvailableInput
+}
+
+enum ThrsControlDhwFillingModeName {
+	IDLE
+	FILLING
 }
 
 type ThrsControlDhwParameters {
