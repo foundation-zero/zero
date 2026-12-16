@@ -15,8 +15,8 @@ from thrs.control.controllers import (
     FlowBalanceController,
     FlowDistributionController,
     FlowPumpController,
-    LinkedPidController,
     PcmChargeController,
+    PidController,
     PumpSelector,
 )
 from thrs.control.declarations import (
@@ -284,7 +284,7 @@ class ControllerSet[
             for name, controller in built
             if isinstance(
                 controller,
-                (LinkedPidController, FlowPumpController, PcmChargeController),
+                (PidController, FlowPumpController, PcmChargeController),
             )
         }
 
@@ -306,11 +306,11 @@ class ControllerSet[
             controller: object
             if isinstance(declaration, PidLinks):
                 actuator = declaration.actuator
-                controller = LinkedPidController(
+                controller = PidController(
                     declaration,
                     self,
                     feeds=(
-                        running(actuator, LinkedPidController)
+                        running(actuator, PidController)
                         if isinstance(actuator, BranchLinks)
                         else None
                     ),
@@ -321,7 +321,7 @@ class ControllerSet[
                     ),
                 )
             elif isinstance(declaration, BranchLinks):
-                controller = LinkedPidController(declaration, self)
+                controller = PidController(declaration, self)
             elif isinstance(declaration, PumpsLinks):
                 controller = PumpSelector(declaration, self)
             elif isinstance(declaration, FlowPumpLinks):
@@ -334,13 +334,13 @@ class ControllerSet[
                 controller = PcmChargeController(
                     declaration,
                     self,
-                    branch=running(declaration.branch, LinkedPidController),
+                    branch=running(declaration.branch, PidController),
                 )
             elif isinstance(declaration, FlowBalanceLinks):
                 pump = declaration.pump
                 controller = FlowBalanceController(
                     [
-                        (branch, running(branch, LinkedPidController))
+                        (branch, running(branch, PidController))
                         for branch in declaration.branches
                     ],
                     self._time,
@@ -349,7 +349,7 @@ class ControllerSet[
             elif isinstance(declaration, FlowDistributionLinks):
                 controller = FlowDistributionController(
                     [
-                        (branch, running(branch, LinkedPidController))
+                        (branch, running(branch, PidController))
                         for branch in declaration.branches
                     ],
                     self,

@@ -341,13 +341,13 @@ def test_pump_minimum_dutypoint_follows_parameters(parameters: DhwParameters):
     pump = control.dhw_pump_flow_controller
 
     pump(None)
-    assert pump._output_limits == (parameters.minimum_pump_dutypoint, 1.0)
+    assert pump._pid.output_limits == (parameters.minimum_pump_dutypoint, 1.0)
 
     control.update_parameters(
         parameters.model_copy(update={"minimum_pump_dutypoint": 0.4})
     )
     pump(None)
-    assert pump._output_limits == (0.4, 1.0)
+    assert pump._pid.output_limits == (0.4, 1.0)
 
 
 def test_pump_flow_setpoint_follows_boosting_source(parameters: DhwParameters):

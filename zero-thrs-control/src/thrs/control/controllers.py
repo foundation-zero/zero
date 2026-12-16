@@ -43,6 +43,7 @@ from thrs.input_output.definitions.units import (
     LMin,
     Ratio,
     Seconds,
+    Tuning,
     Watt,
 )
 from thrs.input_output.links import ParameterLink, link_path
@@ -51,55 +52,50 @@ if TYPE_CHECKING:
     from thrs.control.controller_set import ControllerHost
 
 
-class PidController[ActuatorUnit: float, MeasurementUnit: float]:
+class _BasePidController[Parameters]:
+    """A PID controller tuned by a Parameter of its host, on its host's clock."""
+
     def __init__(
         self,
-        initial: ActuatorUnit,
-        setpoint: MeasurementUnit | Callable[[], MeasurementUnit],
-        tuning: tuple[float, float, float] | Callable[[], tuple[float, float, float]],
-        time_fn: Callable[[], datetime],
+        tuning: ParameterLink[Parameters, Tuning],
+        host: ControllerHost[Any, Parameters],
+        *,
+        initial: float,
+        target: Callable[[], float] | None,
         output_limits: tuple[float, float] | Callable[[], tuple[float, float]] = (0, 1),
     ) -> None:
-        self._setpoint_getter = setpoint if callable(setpoint) else None
-        self._tuning_getter = tuning if callable(tuning) else None
-        self._output_limits_getter = output_limits if callable(output_limits) else None
+        """A disabled controller, its output `initial` until it has one.
 
-        self._setpoint = setpoint() if callable(setpoint) else setpoint
-        self._tuning = tuning() if callable(tuning) else tuning
-        self._output_limits = (
-            output_limits() if callable(output_limits) else output_limits
-        )
-
-        kp, ki, kd = self._tuning
-
-        initial_setpoint = self._setpoint
+        Its Target follows `target`, or without it starts at 0 and the control
+        sets it. Its tuning, and its output limits where they are a getter, are
+        read on every tick.
+        """
+        self._tuning = _parameter(tuning, host)
+        self._target = target
+        self._output_limits = output_limits if callable(output_limits) else None
+        time_fn = host._time
+        kp, ki, kd = self._tuning()
         self._pid = PID(
             kp,
             ki,
             kd,
-            setpoint=initial_setpoint,
+            setpoint=0.0 if target is None else target(),
             sample_time=None,
-            output_limits=self._output_limits,
+            output_limits=output_limits() if callable(output_limits) else output_limits,
             auto_mode=False,
             time_fn=lambda: time_fn().timestamp(),
         )
         self._initial = initial
-        self._pid_result: ActuatorUnit | None = None
-        self._measurement: MeasurementUnit | None = None
+        self._pid_result: float | None = None
+        self._measurement: float | None = None
         self._time = time_fn
 
     def _sync_parameters(self) -> None:
-        if self._tuning_getter:
-            self._tuning = self._tuning_getter()
-            self._pid.tunings = self._tuning
-
-        if self._setpoint_getter:
-            self._setpoint = self._setpoint_getter()
-            self._pid.setpoint = self._setpoint
-
-        if self._output_limits_getter:
-            self._output_limits = self._output_limits_getter()
-            self._pid.output_limits = self._output_limits
+        self._pid.tunings = self._tuning()
+        if self._target is not None:
+            self._pid.setpoint = self._target()
+        if self._output_limits is not None:
+            self._pid.output_limits = self._output_limits()
 
     def enabled(self) -> bool:
         return self._pid.auto_mode
@@ -115,28 +111,28 @@ class PidController[ActuatorUnit: float, MeasurementUnit: float]:
         self._pid.auto_mode = False
 
     @property
-    def setpoint(self) -> MeasurementUnit:
-        return cast(MeasurementUnit, self._pid.setpoint)
+    def setpoint(self) -> float:
+        return self._pid.setpoint
 
     @setpoint.setter
-    def setpoint(self, value: MeasurementUnit) -> None:
+    def setpoint(self, value: float) -> None:
         self._pid.setpoint = value
 
-    def __call__(self, measurement: MeasurementUnit | None) -> ActuatorUnit:
+    def __call__(self, measurement: float | None) -> float:
         self._sync_parameters()
         self._measurement = measurement
 
         if measurement is None:
             self._pid_result = None
         else:
-            self._pid_result = cast(ActuatorUnit | None, self._pid(measurement))
+            self._pid_result = self._pid(measurement)
         return (
             self._pid_result if self._pid_result is not None else self._initial
         )  # TODO: is returning self._initial desireable? Perhaps better return either None or last value. Better handled in the control than in here..
 
     @property
-    def error(self) -> MeasurementUnit | None:
-        return cast(MeasurementUnit | None, self._pid._last_error)  # pyrefly: ignore[missing-attribute]
+    def error(self) -> float | None:
+        return cast(float | None, self._pid._last_error)  # pyrefly: ignore[missing-attribute]
 
     def values(self) -> PidControllerValues:
         self._sync_parameters()
@@ -147,7 +143,7 @@ class PidController[ActuatorUnit: float, MeasurementUnit: float]:
             output=Stamped(value=self._pid_result, timestamp=timestamp),
             error=Stamped(value=self.error, timestamp=timestamp),
             enabled=Stamped(value=self.enabled(), timestamp=timestamp),
-            tuning=Stamped(value=self._tuning, timestamp=timestamp),
+            tuning=Stamped(value=self._pid.tunings, timestamp=timestamp),
             components=Stamped(value=self._pid.components, timestamp=timestamp),
         )
 
@@ -230,12 +226,12 @@ class PumpSelector[ControlValues: ThrsValues]:
         self._active = None
 
 
-class LinkedPidController[
+class PidController[
     SensorValues: ThrsValues,
     ControlValues: ThrsValues,
     Parameters: ThrsValues,
     Mode: ControlMode,
-](PidController[float, float]):
+](_BasePidController[Parameters]):
     """A PID controller that reads its measurement and writes its actuator itself."""
 
     def __init__(
@@ -244,7 +240,7 @@ class LinkedPidController[
         | BranchLinks[SensorValues, ControlValues, Parameters],
         host: ControllerHost[ControlValues, Parameters, Mode],
         *,
-        feeds: LinkedPidController[SensorValues, ControlValues, Parameters, Any]
+        feeds: PidController[SensorValues, ControlValues, Parameters, Any]
         | None = None,
         pumps: PumpSelector[ControlValues] | None = None,
     ) -> None:
@@ -314,10 +310,10 @@ class LinkedPidController[
 
             initial = actuator(host._current_values).value
         super().__init__(
+            links.tuning,
+            host,
             initial=initial,
-            setpoint=0.0 if target is None else target,
-            tuning=_parameter(links.tuning, host),
-            time_fn=host._time,
+            target=target,
             output_limits=output_limits,
         )
         self._links = links
@@ -346,7 +342,7 @@ class FlowPumpController[
     SensorValues: ThrsValues,
     ControlValues: ThrsValues,
     Parameters: ThrsValues,
-](PidController[Ratio, LMin]):
+](_BasePidController[Parameters]):
     """The PID controller the flow balance drives its running pump with."""
 
     def __init__(
@@ -358,10 +354,10 @@ class FlowPumpController[
     ) -> None:
         """The controller on `pumps`, starting from the first pump's dutypoint."""
         super().__init__(
+            links.tuning,
+            host,
             initial=links.actuator.dutypoints[0](host._current_values).value,
-            setpoint=0.0,
-            tuning=_parameter(links.tuning, host),
-            time_fn=host._time,
+            target=None,
             output_limits=links.output_limits,
         )
         self._pumps = pumps
@@ -376,14 +372,14 @@ class FlowBalanceController[
     ControlValues: ThrsValues,
     Parameters: ThrsValues,
 ]:
-    """Balances the flows of its branches, each measuring a flow or the sum of several."""
+    """Balances the flows of its branches, each measuring the sum of its flows."""
 
     def __init__(
         self,
         branches: Sequence[
             tuple[
                 BranchLinks[SensorValues, ControlValues, Parameters],
-                LinkedPidController[SensorValues, ControlValues, Parameters, Any],
+                PidController[SensorValues, ControlValues, Parameters, Any],
             ]
         ],
         time_fn: Callable[[], datetime],
@@ -467,7 +463,7 @@ class FlowDistributionController[
         branches: list[
             tuple[
                 BranchLinks[SensorValues, ControlValues, Parameters],
-                LinkedPidController[SensorValues, ControlValues, Parameters, Any],
+                PidController[SensorValues, ControlValues, Parameters, Any],
             ]
         ],
         host: ControllerHost[ControlValues, Parameters],
@@ -527,7 +523,7 @@ class PcmChargeController:
         links: PcmChargeLinks,
         host: ControllerHost[Any, Any],
         *,
-        branch: LinkedPidController[PcmSensorValues, PcmControlValues, Any, Any],
+        branch: PidController[PcmSensorValues, PcmControlValues, Any, Any],
         capacity: Joule = PCM_MODULE_CAPACITY,
     ) -> None:
         """The estimate of `host`'s module, whose flow balance branch is `branch`.

@@ -43,8 +43,8 @@ if TYPE_CHECKING:
         FlowBalanceController,
         FlowDistributionController,
         FlowPumpController,
-        LinkedPidController,
         PcmChargeController,
+        PidController,
         PumpSelector,
     )
 
@@ -152,7 +152,7 @@ class PidLinks[
     ControlValues: ThrsValues,
     Parameters: ThrsValues,
     Mode: ControlMode = ControlMode,
-](Declaration["LinkedPidController[SensorValues, ControlValues, Parameters, Mode]"]):
+](Declaration["PidController[SensorValues, ControlValues, Parameters, Mode]"]):
     """A PID controller that measures, drives, works towards and is tuned by fields.
 
     Its actuator is a field, pumps of which it drives the one running, or the
@@ -214,11 +214,7 @@ class BranchLinks[
     SensorValues: ThrsValues,
     ControlValues: ThrsValues,
     Parameters: ThrsValues,
-](
-    Declaration[
-        "LinkedPidController[SensorValues, ControlValues, Parameters, ControlMode]"
-    ]
-):
+](Declaration["PidController[SensorValues, ControlValues, Parameters, ControlMode]"]):
     """One valve of a flow balance or distribution, with the PID controller on it.
 
     It measures a flow or the sum of several. In a flow balance it follows its one
