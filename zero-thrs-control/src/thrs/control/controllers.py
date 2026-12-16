@@ -8,10 +8,12 @@ from thrs.control.declarations import (
     BranchLinks,
     FlowPumpLinks,
     ModeTarget,
+    PcmChargeLinks,
     PidLinks,
     PumpsLinks,
     Share,
 )
+from thrs.control.modules.pcm.io import PcmControlValues, PcmSensorValues
 from thrs.control.state import ControlMode
 from thrs.input_output.base import Stamped, ThrsValues
 from thrs.input_output.definitions.control import Pump, Valve
@@ -24,7 +26,6 @@ from thrs.input_output.definitions.controllers import (
     PCM_MELT_TEMP,
     PCM_MIN_FLOW,
     PCM_MODULE_CAPACITY,
-    PCM_MODULE_PURGE_VOLUME,
     PCM_STANDBY_LOSS,
     PCM_STATUS_DEADBAND,
     PcmChargeControllerValues,
@@ -38,7 +39,6 @@ from thrs.input_output.definitions.units import (
     Celsius,
     DeltaT,
     Joule,
-    Liter,
     LMin,
     Ratio,
     Seconds,
@@ -499,105 +499,6 @@ class FlowDistributionController[
         self._flow_balance_controller.step(sensor_values)
 
 
-class _OldFlowBalanceController:
-    def __init__(
-        self,
-        valves: list[Valve],
-        valve_controllers: list[PidController[Ratio, LMin]],
-        time_fn: Callable[[], datetime],
-        pump: Pump | None = None,
-        pump_controller: PidController[Ratio, LMin] | None = None,
-    ) -> None:
-        self._valve_controllers = valve_controllers
-        self._pump_controller = pump_controller
-        self._valves = valves
-        self._pump = pump
-        self._time = time_fn
-
-    def disable(self) -> None:
-        for controller in self._valve_controllers:
-            if controller.enabled():
-                controller.disable()
-        if self._pump_controller is not None:
-            self._pump_controller.disable()
-
-    def enable(self, actives: list[bool]) -> None:
-        self.set_active_valves(actives)
-        if self._pump_controller is not None:
-            self._pump_controller.enable()
-
-    @property
-    def enabled(self) -> bool:
-        return any(controller.enabled() for controller in self._valve_controllers) or (
-            self._pump_controller is not None and self._pump_controller.enabled()
-        )
-
-    def set_active_valves(self, actives: list[bool]) -> None:
-        if len(actives) != len(self._valve_controllers):
-            raise ValueError("Actives length must match valves length")
-        for controller, active in zip(self._valve_controllers, actives, strict=False):
-            if not controller.enabled() and active:
-                controller.enable()
-            elif controller.enabled() and not active:
-                controller.disable()
-
-    def set_pump(self, pump: Pump | None) -> None:
-        self._pump = pump
-
-    def get_active_valves(self) -> list[bool]:
-        return [controller.enabled() for controller in self._valve_controllers]
-
-    def set_setpoint(self, setpoint: LMin) -> None:
-        for controller in self._valve_controllers:
-            controller.setpoint = setpoint
-
-    def set_setpoints(self, setpoints: list[LMin]) -> None:
-        if len(setpoints) != len(self._valve_controllers):
-            raise ValueError("Setpoints length must match valves length")
-
-        for controller, setpoint in zip(
-            self._valve_controllers, setpoints, strict=False
-        ):
-            controller.setpoint = setpoint
-
-    def get_setpoints(self) -> list[LMin]:
-        return [controller.setpoint for controller in self._valve_controllers]
-
-    def __call__(self, measurements: list[LMin]) -> None:
-        if not self.enabled:
-            return
-
-        if len(measurements) != len(self._valve_controllers):
-            raise ValueError("Measurements length must match valves length")
-        controller_values = [
-            controller(measurement)
-            for controller, measurement in zip(
-                self._valve_controllers, measurements, strict=False
-            )
-        ]
-        offset = 1 - max(*controller_values)
-        for value, controller, valve in zip(
-            controller_values, self._valve_controllers, self._valves, strict=False
-        ):
-            if controller.enabled():
-                valve.setpoint = Stamped(value=value + offset, timestamp=self._time())
-            else:
-                valve.setpoint = Stamped(value=Valve.CLOSED, timestamp=self._time())
-        if self._pump is not None and self._pump_controller is not None:
-            self._pump_controller.setpoint = sum(
-                [
-                    setpoint * active
-                    for setpoint, active in zip(
-                        self.get_setpoints(), self.get_active_valves(), strict=False
-                    )
-                ]
-            )
-            self._pump.dutypoint = Stamped(
-                value=self._pump_controller(sum(measurements)),
-                timestamp=self._time(),
-            )
-
-
 class PcmChargeController:
     """Estimates the energy stored in one PCM module and its FULL/EMPTY charge status.
 
@@ -614,8 +515,7 @@ class PcmChargeController:
     the effectiveness drops to zero. Circuits anchoring in opposite directions cancel.
 
     The sensors sit in the pipework, so a circuit only counts once its purge volume has
-    passed since flow started and all its readings are known. Pass circuits in the order
-    of `purge_volumes`.
+    passed since flow started and all its readings are known.
 
     `charge_status` starts UNKNOWN and is set to FULL/EMPTY by an anchor. Once FULL (EMPTY), it moves
     to INTERMEDIATE once the *measured* heat moved through the circuits since the anchor
@@ -624,15 +524,24 @@ class PcmChargeController:
 
     def __init__(
         self,
-        time_fn: Callable[[], datetime],
-        purge_volumes: Sequence[Liter] = (PCM_MODULE_PURGE_VOLUME,),
+        links: PcmChargeLinks,
+        host: ControllerHost[Any, Any],
+        *,
+        branch: LinkedPidController[PcmSensorValues, PcmControlValues, Any, Any],
         capacity: Joule = PCM_MODULE_CAPACITY,
-        heating_power: Watt = 0.0,
     ) -> None:
-        self._time = time_fn
+        """The estimate of `host`'s module, whose flow balance branch is `branch`.
+
+        It reads the heat meters of the circuits `links` declares, each with its
+        purge volume, and their heating.
+        """
+        self._links = links
+        self._host = host
+        self.branch = branch
+        self._time = host._time
         self._capacity = capacity
-        self._heating_power = heating_power
-        self._purge_volumes = tuple(purge_volumes)
+        self._heating_power = links.heating_power
+        self._purge_volumes = tuple(links.purge_volumes)
         self._purged = [0.0] * len(self._purge_volumes)
         self._energy: Joule | None = None
         self._charging_state = PcmChargingState.IDLE
@@ -641,6 +550,14 @@ class PcmChargeController:
         self._empty_since: datetime | None = None
         self._charge_status = PcmChargeStatus.UNKNOWN
         self._net_since_anchor: Joule = 0.0
+
+    def step(self, sensor_values: PcmSensorValues) -> None:
+        """Updates the estimate from this tick's heat meters and heating."""
+        heating = self._links.heating
+        self(
+            *(heat(sensor_values) for heat in self._links.circuits),
+            heating=heating is not None and heating(self._host._current_values).value,
+        )
 
     def __call__(
         self, *heat_transfer_devices: HeatTransferDevice, heating: bool = False

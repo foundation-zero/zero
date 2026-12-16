@@ -4,6 +4,7 @@ from pydantic import BaseModel, JsonValue
 
 from thrs.control.modules.consumers.control import ConsumersControllerState
 from thrs.control.modules.drives.control import DrivesControllerState
+from thrs.control.modules.pcm.control import PcmControllerState
 from thrs.control.modules.thrusters.control import ThrustersControllerState
 
 
@@ -141,5 +142,57 @@ def test_consumers_publishes_its_controllers_links() -> None:
             "measurement": "consumers_flow_dhw.flow",
             "target": {"ratio": "dhw_flow_ratio_setpoint"},
             "tuning": "dhw_flow_balance_tuning",
+        },
+    }
+
+
+def test_pcm_publishes_its_controllers_links() -> None:
+    assert _published_links(PcmControllerState) == {
+        "pcm_module1_charge_controller": {
+            "circuits": ["pcm_heat_module1", "pcm_heat_module1_freshwater"],
+            "branch": {"controller": "pcm_flowcontrol_module1.setpoint"},
+            "heating": "pcm_module1.on",
+        },
+        "pcm_module2_charge_controller": {
+            "circuits": ["pcm_heat_module2"],
+            "branch": {"controller": "pcm_flowcontrol_module2.setpoint"},
+        },
+        "pcm_module3_charge_controller": {
+            "circuits": ["pcm_heat_module3"],
+            "branch": {"controller": "pcm_flowcontrol_module3.setpoint"},
+        },
+        "pcm_module4_charge_controller": {
+            "circuits": ["pcm_heat_module4"],
+            "branch": {"controller": "pcm_flowcontrol_module4.setpoint"},
+        },
+        "pcm_module1_flow_controller": {
+            "actuator": "pcm_flowcontrol_module1.setpoint",
+            "measurement": "pcm_flow_module1.flow",
+            "target": ["pcm_discharge_flow", "pcm_charge_flow"],
+            "tuning": "module1_flow_balance_tuning",
+        },
+        "pcm_module2_flow_controller": {
+            "actuator": "pcm_flowcontrol_module2.setpoint",
+            "measurement": "pcm_flow_module2.flow",
+            "target": ["pcm_discharge_flow", "pcm_charge_flow"],
+            "tuning": "module2_flow_balance_tuning",
+        },
+        "pcm_module3_flow_controller": {
+            "actuator": "pcm_flowcontrol_module3.setpoint",
+            "measurement": "pcm_flow_module3.flow",
+            "target": ["pcm_discharge_flow", "pcm_charge_flow"],
+            "tuning": "module3_flow_balance_tuning",
+        },
+        "pcm_module4_flow_controller": {
+            "actuator": "pcm_flowcontrol_module4.setpoint",
+            "measurement": "pcm_flow_module4.flow",
+            "target": ["pcm_discharge_flow", "pcm_charge_flow"],
+            "tuning": "module4_flow_balance_tuning",
+        },
+        "pcm_pump_flow_controller": {
+            "actuator": ["pcm_pump.dutypoint"],
+            "measurement": {"computed": "the sum of its branches' flows"},
+            "target": {"computed": "the sum of its branches' Targets"},
+            "tuning": "pump_tuning",
         },
     }
