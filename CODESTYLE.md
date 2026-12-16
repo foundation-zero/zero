@@ -560,7 +560,7 @@ Every service has a `Dockerfile` in its project directory.
 | Profile | Services |
 |---------|----------|
 | `zero` | vernemq, postgres, hasura, hass |
-| `data` | data-gen, dbt-gen, grafana |
+| `data` | data-gen, grafana |
 | `data-collection` | vector-atpx, vector-process, greptimedb |
 | `domestic` | domestic-control-api, domestic-control-control, domestic-control-stub |
 | `loads` | loads-api, loads-sail-system-sensors-stub |
