@@ -8,13 +8,13 @@ import { getTooltipContexts } from "../../../data";
 import { ManualValveInstance, TagLabelInstance } from "../../../instances";
 
 const manualValves = getTooltipContexts(MimicComponentType.ManualValve, [
-  "1072-01",
-  "1072-02",
-  "1073-01",
-  "1073-02",
+  "1172-01",
+  "1172-02",
+  "1173-01",
+  "1173-02",
   "1170-08",
-  "1072-03",
-  "1072-04",
+  "1172-03",
+  "1172-04",
   "1171-01",
   "1171-02",
   "1170-02",
@@ -32,12 +32,12 @@ const manualValves = getTooltipContexts(MimicComponentType.ManualValve, [
       y="136"
       :valve-type="ManualValveType.Switch"
       :orientation="ComponentOrientation.Up"
-      v-bind="manualValves['1072-01']"
+      v-bind="manualValves['1172-01']"
     >
       <TagLabelInstance
         x="1091.03"
         y="161"
-        :tag-id="manualValves['1072-01'].tooltip?.yardTag"
+        :tag-id="manualValves['1172-01'].tooltip?.yardTag"
       />
     </ManualValveInstance>
     <ManualValveInstance
@@ -45,12 +45,12 @@ const manualValves = getTooltipContexts(MimicComponentType.ManualValve, [
       y="244"
       :valve-type="ManualValveType.Switch"
       :orientation="ComponentOrientation.Up"
-      v-bind="manualValves['1072-02']"
+      v-bind="manualValves['1172-02']"
     >
       <TagLabelInstance
         x="1090.53"
         y="273"
-        :tag-id="manualValves['1072-02'].tooltip?.yardTag"
+        :tag-id="manualValves['1172-02'].tooltip?.yardTag"
       />
     </ManualValveInstance>
     <ManualValveInstance
@@ -58,12 +58,12 @@ const manualValves = getTooltipContexts(MimicComponentType.ManualValve, [
       y="269"
       :valve-type="ManualValveType.Switch"
       :orientation="ComponentOrientation.Up"
-      v-bind="manualValves['1073-01']"
+      v-bind="manualValves['1173-01']"
     >
       <TagLabelInstance
         x="728"
         y="294"
-        :tag-id="manualValves['1073-01'].tooltip?.yardTag"
+        :tag-id="manualValves['1173-01'].tooltip?.yardTag"
       />
     </ManualValveInstance>
     <ManualValveInstance
@@ -71,12 +71,12 @@ const manualValves = getTooltipContexts(MimicComponentType.ManualValve, [
       y="379"
       :valve-type="ManualValveType.Switch"
       :orientation="ComponentOrientation.Up"
-      v-bind="manualValves['1073-02']"
+      v-bind="manualValves['1173-02']"
     >
       <TagLabelInstance
         x="728"
         y="405"
-        :tag-id="manualValves['1073-02'].tooltip?.yardTag"
+        :tag-id="manualValves['1173-02'].tooltip?.yardTag"
       />
     </ManualValveInstance>
     <ManualValveInstance
@@ -97,12 +97,12 @@ const manualValves = getTooltipContexts(MimicComponentType.ManualValve, [
       y="404"
       :valve-type="ManualValveType.Switch"
       :orientation="ComponentOrientation.Up"
-      v-bind="manualValves['1072-03']"
+      v-bind="manualValves['1172-03']"
     >
       <TagLabelInstance
         x="1094"
         y="430"
-        :tag-id="manualValves['1072-03'].tooltip?.yardTag"
+        :tag-id="manualValves['1172-03'].tooltip?.yardTag"
       />
     </ManualValveInstance>
     <ManualValveInstance
@@ -110,12 +110,12 @@ const manualValves = getTooltipContexts(MimicComponentType.ManualValve, [
       y="514"
       :valve-type="ManualValveType.Switch"
       :orientation="ComponentOrientation.Up"
-      v-bind="manualValves['1072-04']"
+      v-bind="manualValves['1172-04']"
     >
       <TagLabelInstance
         x="1093"
         y="543"
-        :tag-id="manualValves['1072-04'].tooltip?.yardTag"
+        :tag-id="manualValves['1172-04'].tooltip?.yardTag"
       />
     </ManualValveInstance>
     <ManualValveInstance

@@ -4250,34 +4250,6 @@
           "componentType": "2 way valve DN 15"
         }
       },
-      "1072-01": {
-        "tooltip": {
-          "yardTag": "1072-01",
-          "title": "Manual valve",
-          "componentType": "2 way valve DN 15"
-        }
-      },
-      "1072-02": {
-        "tooltip": {
-          "yardTag": "1072-02",
-          "title": "Manual valve",
-          "componentType": "2 way valve DN 15"
-        }
-      },
-      "1072-03": {
-        "tooltip": {
-          "yardTag": "1072-03",
-          "title": "Manual valve",
-          "componentType": "2 way valve DN 15"
-        }
-      },
-      "1072-04": {
-        "tooltip": {
-          "yardTag": "1072-04",
-          "title": "Manual valve",
-          "componentType": "2 way valve DN 15"
-        }
-      },
       "1073-01": {
         "tooltip": {
           "yardTag": "1073-01",
@@ -4796,6 +4768,34 @@
           "componentType": "2 way valve DN 15"
         }
       },
+      "1172-01": {
+        "tooltip": {
+          "yardTag": "1172-01",
+          "title": "Manual valve",
+          "componentType": "2 way valve DN 15"
+        }
+      },
+      "1172-02": {
+        "tooltip": {
+          "yardTag": "1172-02",
+          "title": "Manual valve",
+          "componentType": "2 way valve DN 15"
+        }
+      },
+      "1172-03": {
+        "tooltip": {
+          "yardTag": "1172-03",
+          "title": "Manual valve",
+          "componentType": "2 way valve DN 15"
+        }
+      },
+      "1172-04": {
+        "tooltip": {
+          "yardTag": "1172-04",
+          "title": "Manual valve",
+          "componentType": "2 way valve DN 15"
+        }
+      },
       "1172-05": {
         "tooltip": {
           "yardTag": "1172-05",
@@ -4806,6 +4806,20 @@
       "1172-06": {
         "tooltip": {
           "yardTag": "1172-06",
+          "title": "Manual valve",
+          "componentType": "2 way valve DN 15"
+        }
+      },
+      "1173-01": {
+        "tooltip": {
+          "yardTag": "1173-01",
+          "title": "Manual valve",
+          "componentType": "2 way valve DN 15"
+        }
+      },
+      "1173-02": {
+        "tooltip": {
+          "yardTag": "1173-02",
           "title": "Manual valve",
           "componentType": "2 way valve DN 15"
         }
