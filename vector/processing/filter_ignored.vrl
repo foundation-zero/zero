@@ -2,6 +2,9 @@ ignored_topics = [
   "sail-systems/sail-system-mqtt-adapter/alive"  # Not json
 ]
 
-if includes(ignored_topics, .topic) {
+# An empty payload holds no value to store. thrs-control sends one on a module's
+# control-mode while it is manual, and the MQTT GraphQL API reads it as clearing
+# the topic.
+if .message == "" || includes(ignored_topics, .topic) {
     abort
 }

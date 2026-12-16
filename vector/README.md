@@ -29,10 +29,12 @@ instance runs its own pipelines through it.
 
 The main pipeline. It subscribes to the everyday topics (`marpower/#`,
 `domestic/+`, `hull-temperature/...`, `termodinamica/#`, `sail-systems/#`,
-`power-tags/#`), then runs each message through the steps in `processing/process-*.vrl`:
+`power-tags/#`, `fiber-optics/values`, `thrs/controller/#`), then runs each message
+through the steps in `processing/filter_ignored.vrl` and `processing/process-*.vrl`:
 
 | Step | File | What it does |
 | ------ | ------ | -------------- |
+| – | `filter_ignored.vrl` | Drops empty payloads, which hold no value (thrs-control sends them, and the MQTT GraphQL API reads them as clearing a topic), and the ignored topics, which aren't JSON. Neither reaches the dead letter queue. |
 | 0 | `process_0_consts.vrl` | Lookup tables that map a topic to its Greptime table name. **Auto-generated** by `zero-data`. |
 | 1 | `process_1_ingest.vrl` | Parses the JSON message while preserving its source metadata. |
 | 2 | `process_2_table.vrl` | Picks the table name for this message from those lookups. |
