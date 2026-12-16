@@ -21,6 +21,7 @@ from thrs.input_output.definitions.control import Pump, Valve
 from thrs.input_output.definitions.units import (
     MINIMUM_PUMP_DUTYPOINT,
     Celsius,
+    Dutypoint,
     LMin,
     PcsMode,
     Ratio,
@@ -148,7 +149,7 @@ class DrivesControl(
             setpoint=lambda: self._parameters.shorepower_flow_setpoint,
             tuning=lambda: self._parameters.pump_tuning,
             time_fn=self._time,
-            output_limits=(MINIMUM_PUMP_DUTYPOINT, 1),
+            output_limits=lambda: (self._minimum_pump_dutypoint, 1),
         )
 
         self._pump_controller_propulsion = PidController[Ratio, LMin](
@@ -156,7 +157,7 @@ class DrivesControl(
             setpoint=0,  # Overwritten by the flow balance controller
             tuning=lambda: self._parameters.pump_tuning,
             time_fn=self._time,
-            output_limits=(MINIMUM_PUMP_DUTYPOINT, 1),
+            output_limits=lambda: (self._minimum_pump_dutypoint, 1),
         )
 
         self._aft_flow_controller = PidController[Ratio, LMin](
@@ -194,6 +195,12 @@ class DrivesControl(
     @property
     def _shorepower_mode(self) -> ShorepowerControlMode:
         return ShorepowerControlMode(mode=self._shorepower_state)
+
+    @property
+    def _minimum_pump_dutypoint(self) -> Dutypoint:
+        if self._shorepower_mode.is_recovery:
+            return self._parameters.shorepower_minimum_pump_dutypoint
+        return MINIMUM_PUMP_DUTYPOINT
 
     @property
     def _drives_mode(self) -> PropulsionDrivesControlMode:
@@ -327,7 +334,7 @@ class DrivesControl(
         if flow < self._parameters.shorepower_minimum_flow:
             if self._pump_controller_shorepower.enabled():
                 self._pump_controller_shorepower.disable()
-            dutypoint = MINIMUM_PUMP_DUTYPOINT
+            dutypoint = self._minimum_pump_dutypoint
         else:
             if not self._pump_controller_shorepower.enabled():
                 self._pump_controller_shorepower.enable()
