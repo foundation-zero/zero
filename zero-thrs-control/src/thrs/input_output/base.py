@@ -300,6 +300,15 @@ def get_yard_tag(field: FieldInfo | ComputedFieldInfo) -> str | None:
     return field.json_schema_extra.get("yard_tag") or None  # pyrefly: ignore[bad-return]
 
 
+def get_links(field: FieldInfo | ComputedFieldInfo) -> dict[str, Any] | None:
+    """The Links a controller's Controller state field publishes, if it has any."""
+    if not field.json_schema_extra or not isinstance(field.json_schema_extra, dict):
+        return None
+
+    links = field.json_schema_extra.get("links")
+    return links if isinstance(links, dict) else None
+
+
 @dataclass
 class ParameterMeta:
     fds_tag: str
