@@ -43,6 +43,9 @@ export const RING_SWITCHES = [71, 72, 73, 74, 75, 76, 77, 78] as const;
 /** The solar arrays' DC/DC converters: the owners bimini's, and the main bimini's two. */
 export const SOLAR_CONVERTERS = ["_04_31T101", "_04_32T101", "_04_32T102"] as const;
 
+/** The PVT groups, as THRS control names them. */
+export const PVT_GROUP_NAMES = ["fwd", "aft", "owners"] as const;
+
 /** The thrusters' drives, two to each: their power (kW) and whether they are enabled. */
 export const THRUSTER_DRIVES = ["pcsFwdAra1", "pcsFwdAra2", "pcsAftAra1", "pcsAftAra2"] as const;
 
@@ -90,6 +93,14 @@ export const CONNING_DATA = gql`
       }
       _150000Propulsion {
         ${THRUSTER_DRIVES.map((drive) => `${drive} { ${values(["power", "vpEnable"])} }`).join("\n")}
+      }
+    }
+    thrs {
+      controller {
+        pvt {
+          automationMode { mode }
+          controlMode { ${PVT_GROUP_NAMES.map((group) => `${group} { mode }`).join(" ")} }
+        }
       }
     }
   }

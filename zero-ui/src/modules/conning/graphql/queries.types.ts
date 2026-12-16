@@ -2,6 +2,7 @@ import type { QueryVariableActual } from "@/modules/loads/types/queries";
 import type {
   ATPX_FIELDS,
   BATTERY_PACK_FIELDS,
+  PVT_GROUP_NAMES,
   SOLAR_CONVERTERS,
   THRUSTER_DRIVES,
 } from "./queries";
@@ -26,6 +27,8 @@ export type ThrusterDrive = (typeof THRUSTER_DRIVES)[number];
 
 export type SolarConverter = (typeof SOLAR_CONVERTERS)[number];
 
+export type PvtGroup = (typeof PVT_GROUP_NAMES)[number];
+
 export type QueryConningData = {
   atpx: { processed: Record<AtpxField, AtpxValue> | null } | null;
   marpower: {
@@ -38,6 +41,14 @@ export type QueryConningData = {
       ThrusterDrive,
       { power: Value<number>; vpEnable: Value<boolean> } | null
     > | null;
+  } | null;
+  thrs: {
+    controller: {
+      pvt: {
+        automationMode: { mode: "MANUAL" | "AUTOMATIC" } | null;
+        controlMode: Record<PvtGroup, { mode: string } | null> | null;
+      } | null;
+    } | null;
   } | null;
 };
 
