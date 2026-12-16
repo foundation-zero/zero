@@ -1,6 +1,7 @@
 import { DEFINITIONS } from "@/modules/thrapp/lib/consts";
+import { MarpowerEnumAmcsMode } from "@/modules/thrapp/lib/mqtt-graphql-enums.generated";
 import { useAutomationStore } from "@/modules/thrapp/stores/automation";
-import { AmcsMode, PvtMode } from "@/modules/thrapp/types/thrs";
+import { PvtMode } from "@/modules/thrapp/types/thrs";
 import { computed, inject, Ref, toRefs } from "vue";
 import { PvtGroup } from "./state.types";
 
@@ -39,6 +40,6 @@ export const useAdvisoryEnabled = () => {
     const module = control.value.modules[key as keyof typeof control.value.modules];
     if (!module?.sensorValues) return null;
 
-    return module.sensorValues.mode?.mode.value === AmcsMode.External;
+    return module.sensorValues.mode?.mode.value === MarpowerEnumAmcsMode.External;
   });
 };

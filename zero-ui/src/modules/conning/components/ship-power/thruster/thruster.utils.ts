@@ -1,20 +1,17 @@
+import { ThrsControlPcsMode } from "@/modules/thrapp/lib/mqtt-graphql-enums.generated";
 import { getFieldValue } from "@/modules/thrapp/mimics/providers";
-import type { ThrusterMode } from "@/modules/thrapp/types/thrs";
 import { createContext } from "reka-ui";
 import { computed, type ComputedRef, type Ref } from "vue";
-import { PROPELLER_HALF_TURNS, THRUSTER_DIAL, THRUSTER_DIAL_TONES } from "./thruster.consts";
+import { PROPELLER_HALF_TURNS, THRUSTER_DIAL } from "./thruster.consts";
 import type { ThrusterDialTone, ThrusterInverterState } from "./thruster.types";
 
 /** A field value as a thruster mode, or undefined when it isn't one. */
-export function toThrusterMode(value: unknown): ThrusterMode | undefined {
-  return typeof value === "string" &&
-    Object.prototype.hasOwnProperty.call(THRUSTER_DIAL_TONES, value)
-    ? (value as ThrusterMode)
-    : undefined;
+export function toThrusterMode(value: unknown): ThrsControlPcsMode | undefined {
+  return Object.values(ThrsControlPcsMode).find((mode) => mode === value);
 }
 
 /** The mode of the thruster whose `SensorValue` is around the caller; unknown is undefined. */
-export function useThrusterMode(): ComputedRef<ThrusterMode | undefined> {
+export function useThrusterMode(): ComputedRef<ThrsControlPcsMode | undefined> {
   const value = getFieldValue<unknown>();
   return computed(() => toThrusterMode(value.value));
 }

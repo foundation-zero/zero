@@ -1,5 +1,6 @@
+import { ThrsControlPcsMode } from "@/modules/thrapp/lib/mqtt-graphql-enums.generated";
 import { getField } from "@/modules/thrapp/mimics/providers";
-import { SensorComponentType, ThrusterMode } from "@/modules/thrapp/types/thrs";
+import { SensorComponentType } from "@/modules/thrapp/types/thrs";
 import { computed } from "vue";
 import type { ThrusterDrive } from "../../../graphql/queries.types";
 import { withDemo, type DemoValue } from "../../../lib/demo.utils";
@@ -42,7 +43,7 @@ const demoRunsWith =
   (demoValueOf) =>
     computed(() => {
       const value = demoValueOf(mode)?.value;
-      return value === undefined ? undefined : value !== ThrusterMode.Off;
+      return value === undefined ? undefined : value !== ThrsControlPcsMode.Off;
     });
 
 /**
@@ -152,21 +153,27 @@ export const THRUSTER_DIAL = {
 
 /**
  * A thruster's dial by its mode: purple with a sheen sliding down while it uses power, lime with a
- * green fill and a sheen sliding up while it regenerates, and its pod in the brand colour while it is off or its mode is unknown.
+ * green fill and a sheen sliding up while it regenerates, and its pod in the brand colour while it
+ * is off, sailing or its mode is unknown.
  */
-export const THRUSTER_DIAL_TONES: Record<ThrusterMode, ThrusterDialTone> = {
-  [ThrusterMode.Off]: { pod: "fill-brand", scale: "consumption", flow: "idle" },
-  [ThrusterMode.Propulsion]: {
+export const THRUSTER_DIAL_TONES: Record<ThrsControlPcsMode, ThrusterDialTone> = {
+  [ThrsControlPcsMode.Off]: { pod: "fill-brand", scale: "consumption", flow: "idle" },
+  [ThrsControlPcsMode.Sailing]: { pod: "fill-brand", scale: "consumption", flow: "idle" },
+  [ThrsControlPcsMode.Propulsion]: {
     pod: "fill-energy-consumption-high",
     scale: "consumption",
     flow: "discharging",
   },
-  [ThrusterMode.Maneuvering]: {
+  [ThrsControlPcsMode.Maneuvering]: {
     pod: "fill-energy-consumption-high",
     scale: "consumption",
     flow: "discharging",
   },
-  [ThrusterMode.Regeneration]: { pod: "fill-attention", scale: "generation", flow: "charging" },
+  [ThrsControlPcsMode.Regeneration]: {
+    pod: "fill-attention",
+    scale: "generation",
+    flow: "charging",
+  },
 };
 
 /**

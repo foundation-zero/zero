@@ -14,6 +14,7 @@ on:
       - specs/fiber-optics.json
       - specs/marpower.json
       - specs/thrs-control.json
+      - specs/schema.graphql
       - docker-compose.yml
       - hasura/**
   release:
@@ -34,6 +35,7 @@ on:
       - specs/fiber-optics.json
       - specs/marpower.json
       - specs/thrs-control.json
+      - specs/schema.graphql
       - docker-compose.yml
       - hasura/**
 

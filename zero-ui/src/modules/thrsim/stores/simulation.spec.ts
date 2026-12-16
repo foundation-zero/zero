@@ -1,5 +1,8 @@
+import {
+  ThrsControlAmcsMode,
+  ThrsControlSimulationStatus,
+} from "@/modules/thrapp/lib/mqtt-graphql-enums.generated";
 import { useThrsHistory } from "@/modules/thrapp/stores/history";
-import { AmcsMode } from "@/modules/thrapp/types/thrs";
 import { createTestingPinia } from "@pinia/testing";
 import { createUseQueryFake } from "@tests/lib/urql";
 import { useClientHandle, useQuery } from "@urql/vue";
@@ -27,7 +30,11 @@ const queries = createUseQueryFake();
 const simulatorQuery = () => queries.resultOf<Simulator>(SIMULATOR_QUERY);
 const mutation = vi.fn();
 
-const running: SimulatorStatus = { status: "RUNNING", mode: "thrusters", simulationTime: "" };
+const running: SimulatorStatus = {
+  status: ThrsControlSimulationStatus.Running,
+  mode: "thrusters",
+  simulationTime: "",
+};
 
 const withSimulator = (
   status: SimulatorStatus | null,
@@ -69,10 +76,25 @@ describe("simulation store", () => {
   });
 
   it.each([
-    { status: "AVAILABLE", isAvailable: true, isRunning: false, isStepping: false },
-    { status: "RUNNING", isAvailable: false, isRunning: true, isStepping: false },
-    { status: "STEPPING", isAvailable: false, isRunning: false, isStepping: true },
-  ] as const)("reports a $status simulation", ({ status, ...flags }) => {
+    {
+      status: ThrsControlSimulationStatus.Available,
+      isAvailable: true,
+      isRunning: false,
+      isStepping: false,
+    },
+    {
+      status: ThrsControlSimulationStatus.Running,
+      isAvailable: false,
+      isRunning: true,
+      isStepping: false,
+    },
+    {
+      status: ThrsControlSimulationStatus.Stepping,
+      isAvailable: false,
+      isRunning: false,
+      isStepping: true,
+    },
+  ])("reports a $status simulation", ({ status, ...flags }) => {
     const simulation = useSimulationStore();
 
     withSimulator({ ...running, status });
@@ -117,7 +139,11 @@ describe("simulation store", () => {
 
   it("steps until the given seconds after the simulation time", async () => {
     const simulation = useSimulationStore();
-    withSimulator({ ...running, status: "AVAILABLE", simulationTime: "2026-11-13T10:00:00Z" });
+    withSimulator({
+      ...running,
+      status: ThrsControlSimulationStatus.Available,
+      simulationTime: "2026-11-13T10:00:00Z",
+    });
 
     await simulation.step(30);
 
@@ -137,16 +163,16 @@ describe("simulation store", () => {
     it("is on when the simulated AMCS hands over control", () => {
       const simulation = useSimulationStore();
 
-      withSimulator(running, { mode: { mode: { value: AmcsMode.External } } });
+      withSimulator(running, { mode: { mode: { value: ThrsControlAmcsMode.External } } });
       expect(simulation.isAdvisory).toBe(true);
 
-      withSimulator(running, { mode: { mode: { value: AmcsMode.Manual } } });
+      withSimulator(running, { mode: { mode: { value: ThrsControlAmcsMode.Manual } } });
       expect(simulation.isAdvisory).toBe(false);
     });
 
     it.each([
-      { enabled: true, mode: AmcsMode.External },
-      { enabled: false, mode: AmcsMode.Manual },
+      { enabled: true, mode: ThrsControlAmcsMode.External },
+      { enabled: false, mode: ThrsControlAmcsMode.Manual },
     ])("sets the AMCS mode to $mode when enabled=$enabled", async ({ enabled, mode }) => {
       const simulation = useSimulationStore();
       const refreshHistory = vi.spyOn(useThrsHistory(), "refresh");

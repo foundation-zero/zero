@@ -1,5 +1,6 @@
 <script setup lang="ts">
-import { SensorComponentType, ThrusterMode } from "@/modules/thrapp/types/thrs";
+import { ThrsControlPcsMode } from "@/modules/thrapp/lib/mqtt-graphql-enums.generated";
+import { SensorComponentType } from "@/modules/thrapp/types/thrs";
 import { computed } from "vue";
 import { useI18n } from "vue-i18n";
 import { getMimicDataProvider, ModuleField } from "../../providers";
@@ -13,26 +14,30 @@ const { getSensorValue } = getMimicDataProvider();
 const pcs = getSensorValue(props.source);
 
 const modeLabelMap = {
-  [ThrusterMode.Off]: {
+  [ThrsControlPcsMode.Off]: {
     mode: ModeBadgeMode.Active,
-    label: t("thrapp.mimics.thrusters.assets.modes.off"),
+    label: t("thrapp.mimics.thrusters.assets.modes.OFF"),
   },
-  [ThrusterMode.Propulsion]: {
+  [ThrsControlPcsMode.Sailing]: {
     mode: ModeBadgeMode.Active,
-    label: t("thrapp.mimics.thrusters.assets.modes.propulsion"),
+    label: t("thrapp.mimics.thrusters.assets.modes.SAILING"),
   },
-  [ThrusterMode.Maneuvering]: {
+  [ThrsControlPcsMode.Propulsion]: {
     mode: ModeBadgeMode.Active,
-    label: t("thrapp.mimics.thrusters.assets.modes.maneuvering"),
+    label: t("thrapp.mimics.thrusters.assets.modes.PROPULSION"),
   },
-  [ThrusterMode.Regeneration]: {
+  [ThrsControlPcsMode.Maneuvering]: {
     mode: ModeBadgeMode.Active,
-    label: t("thrapp.mimics.thrusters.assets.modes.regeneration"),
+    label: t("thrapp.mimics.thrusters.assets.modes.MANEUVERING"),
+  },
+  [ThrsControlPcsMode.Regeneration]: {
+    mode: ModeBadgeMode.Active,
+    label: t("thrapp.mimics.thrusters.assets.modes.REGENERATION"),
   },
 };
 
 const mode = computed(() => {
-  const modeKey = (pcs?.value?.mode?.value as ThrusterMode) ?? ThrusterMode.Off;
+  const modeKey = (pcs?.value?.mode?.value as ThrsControlPcsMode) ?? ThrsControlPcsMode.Off;
   return modeLabelMap[modeKey];
 });
 </script>

@@ -1,6 +1,7 @@
 import i18n from "@/i18n";
+import { MarpowerEnumAmcsMode } from "@/modules/thrapp/lib/mqtt-graphql-enums.generated";
 import { ControlStatus } from "@/modules/thrapp/stores/automation";
-import { AmcsMode, DcMode, DrivesMode, PvtMode } from "@/modules/thrapp/types/thrs";
+import { DcMode, DrivesMode, PvtMode } from "@/modules/thrapp/types/thrs";
 import { describe, expect, it } from "vitest";
 import { NamedValue } from "vue-i18n";
 import { ModeBadgeMode } from "./mode-badge.consts";
@@ -9,7 +10,7 @@ import { getModuleModes } from "./mode-badge.utils";
 const t = (key: string, values?: NamedValue) =>
   i18n.global.t(`thrapp.mimics.modeBadge.${key}`, values ?? {});
 
-const amcs = (value: AmcsMode) => ({ mode: { mode: { value } } });
+const amcs = (value: MarpowerEnumAmcsMode) => ({ mode: { mode: { value } } });
 
 const withModule = (module: string, status: object) =>
   ({ modules: { [module]: status } }) as unknown as ControlStatus;
@@ -17,7 +18,7 @@ const withModule = (module: string, status: object) =>
 const automatic = (module: string, automaticMode: object | null) =>
   withModule(module, {
     controlMode: { automatic: !!automaticMode, automaticMode },
-    sensorValues: amcs(AmcsMode.External),
+    sensorValues: amcs(MarpowerEnumAmcsMode.External),
   });
 
 const labels = (module: Parameters<typeof getModuleModes>[0], control?: ControlStatus) =>
@@ -121,7 +122,7 @@ describe("getModuleModes", () => {
   it("shows no badges while the control mode is unknown", () => {
     const control = withModule("pvt", {
       controlMode: null,
-      sensorValues: amcs(AmcsMode.External),
+      sensorValues: amcs(MarpowerEnumAmcsMode.External),
     });
 
     expect(getModuleModes("pvt", control, t)).toEqual([]);
@@ -130,11 +131,11 @@ describe("getModuleModes", () => {
   it("follows the automatic flag rather than the presence of an automatic mode", () => {
     const automaticWithoutMode = withModule("pvt", {
       controlMode: { automatic: true, automaticMode: null },
-      sensorValues: amcs(AmcsMode.External),
+      sensorValues: amcs(MarpowerEnumAmcsMode.External),
     });
     const manualWithStaleMode = withModule("thrusters", {
       controlMode: { automatic: false, automaticMode: { mode: "cooling" } },
-      sensorValues: amcs(AmcsMode.External),
+      sensorValues: amcs(MarpowerEnumAmcsMode.External),
     });
 
     expect(getModuleModes("pvt", automaticWithoutMode, t)).toEqual([]);
@@ -142,7 +143,7 @@ describe("getModuleModes", () => {
   });
 
   it("names the AMCS mode when the advisory mode is disabled", () => {
-    const control = withModule("pvt", { sensorValues: amcs(AmcsMode.Manual) });
+    const control = withModule("pvt", { sensorValues: amcs(MarpowerEnumAmcsMode.Manual) });
 
     expect(getModuleModes("pvt", control, t)).toEqual([
       { mode: ModeBadgeMode.AdvisoryOff, label: "AMCS manual" },

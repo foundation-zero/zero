@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ThrusterMode } from "@/modules/thrapp/types/thrs";
+import { ThrsControlPcsMode } from "@/modules/thrapp/lib/mqtt-graphql-enums.generated";
 import { computed, toRef } from "vue";
 import { THRUSTER_DIAL as dial, THRUSTER_DIAL_TONES } from "./thruster.consts";
 import { provideThrusterDialContext, useThrusterMode } from "./thruster.utils";
@@ -13,7 +13,7 @@ const props = defineProps<{ x: number; y: number; maxPower: number }>();
 
 const mode = useThrusterMode();
 provideThrusterDialContext({
-  tone: computed(() => THRUSTER_DIAL_TONES[mode.value ?? ThrusterMode.Off]),
+  tone: computed(() => THRUSTER_DIAL_TONES[mode.value ?? ThrsControlPcsMode.Off]),
   maxPower: toRef(props, "maxPower"),
 });
 </script>

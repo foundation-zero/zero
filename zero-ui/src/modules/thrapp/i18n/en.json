@@ -701,10 +701,11 @@
             "power": "Power"
           },
           "modes": {
-            "off": "Off",
-            "propulsion": "Propulsion",
-            "maneuvering": "Maneuvering",
-            "regeneration": "Regeneration"
+            "OFF": "Off",
+            "SAILING": "Sailing",
+            "PROPULSION": "Propulsion",
+            "MANEUVERING": "Maneuvering",
+            "REGENERATION": "Regeneration"
           }
         }
       },

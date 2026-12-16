@@ -1,18 +1,18 @@
 <script setup lang="ts">
-import { PcmChargingState } from "@/modules/thrapp/types/thrs";
+import { ThrsControlPcmChargingState } from "@/modules/thrapp/lib/mqtt-graphql-enums.generated";
 import { computed, toRef } from "vue";
 import { FieldRendererProps } from ".";
 import { ChargingMode, PcmChargingMode } from "../components/pcm";
 import { getFieldValue } from "../providers";
 
-const props = defineProps<FieldRendererProps<PcmChargingState>>();
+const props = defineProps<FieldRendererProps<ThrsControlPcmChargingState>>();
 
 const value = getFieldValue(toRef(props, "value"));
 
-const chargingModeByState: Record<PcmChargingState, ChargingMode> = {
-  [PcmChargingState.Charging]: ChargingMode.Charging,
-  [PcmChargingState.Discharging]: ChargingMode.Discharging,
-  [PcmChargingState.Idle]: ChargingMode.Idle,
+const chargingModeByState: Record<ThrsControlPcmChargingState, ChargingMode> = {
+  [ThrsControlPcmChargingState.Charging]: ChargingMode.Charging,
+  [ThrsControlPcmChargingState.Discharging]: ChargingMode.Discharging,
+  [ThrsControlPcmChargingState.Idle]: ChargingMode.Idle,
 };
 
 const mode = computed<ChargingMode | undefined>(() => {

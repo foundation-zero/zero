@@ -1,5 +1,8 @@
 import {
-  AmcsMode,
+  ThrsControlAmcsMode,
+  ThrsControlPcsMode,
+} from "@/modules/thrapp/lib/mqtt-graphql-enums.generated";
+import {
   ControlDefinitions,
   ExtractControlValues,
   ExtractParameterValues,
@@ -10,7 +13,6 @@ import {
   SchemaDefinition,
   SchemaDefinitions,
   SensorDefinitions,
-  ThrusterMode,
 } from "@/modules/thrapp/types/thrs";
 import { Stamped } from "@common/types";
 import { SimulationComponentType } from "./types.consts";
@@ -67,14 +69,14 @@ export type HvacExchangerSimulation = {
 };
 
 export type AmcsModeSimulation = {
-  mode: Stamped<AmcsMode>;
+  mode: Stamped<ThrsControlAmcsMode>;
 };
 
 export type AdsorptionChillerSimulation = {
   freeCooling: Stamped<boolean>;
 };
 
-export type PcsSimulation = ModeSelector<ThrusterMode>;
+export type PcsSimulation = ModeSelector<ThrsControlPcsMode>;
 
 export type SimulationDefinition<T extends SimulationComponentType = SimulationComponentType> =
   SchemaDefinition<T>;

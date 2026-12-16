@@ -1,4 +1,4 @@
-import { ThrusterMode } from "@/modules/thrapp/types/thrs";
+import { ThrsControlPcsMode } from "@/modules/thrapp/lib/mqtt-graphql-enums.generated";
 import { gql } from "@urql/vue";
 import { SimulationComponentType, SimulationDefinitions, SimulationFields } from "../types";
 import { ThrsSimulationType } from "./consts.types";
@@ -6,11 +6,11 @@ import * as Definitions from "./simulation.consts";
 
 export * from "./consts.types";
 
-export const THRUSTER_MODES: ThrusterMode[] = [
-  ThrusterMode.Maneuvering,
-  ThrusterMode.Off,
-  ThrusterMode.Propulsion,
-  ThrusterMode.Regeneration,
+export const THRUSTER_MODES: ThrsControlPcsMode[] = [
+  ThrsControlPcsMode.Maneuvering,
+  ThrsControlPcsMode.Off,
+  ThrsControlPcsMode.Propulsion,
+  ThrsControlPcsMode.Regeneration,
 ];
 
 export type SimulationInputsOutputs<

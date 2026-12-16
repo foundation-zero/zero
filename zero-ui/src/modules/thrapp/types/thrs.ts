@@ -1,5 +1,11 @@
 import { PID, Stamped, StampedWithSource, Unstamp } from "@common/types";
 import { Ref, WritableComputedRef } from "vue";
+import {
+  MarpowerEnumAmcsMode,
+  ThrsControlPcmChargeStatus,
+  ThrsControlPcmChargingState,
+  ThrsControlTankState,
+} from "../lib/mqtt-graphql-enums.generated";
 
 export type SchemaDefinition<T> = {
   componentType: T;
@@ -25,28 +31,17 @@ export type Degree = number;
 
 export type SchemaDefinitions<T extends SchemaDefinition<unknown>> = Record<string, T>;
 
-export const enum AmcsMode {
-  Local = "LOCAL",
-  Manual = "MANUAL",
-  Auto = "AUTO",
-  External = "EXTERNAL",
-}
-
-export const enum BoilerTankState {
-  InUse = "IN_USE",
-  Filling = "FILLING",
-  Boosting = "BOOSTING",
-  Disabled = "DISABLED",
-  NeedsBoost = "NEEDS_BOOST",
-  NeedsFill = "NEEDS_FILL",
-  Standby = "STANDBY",
-  OnTemperature = "ON_TEMPERATURE",
-}
+/** A DHW tank's state: its controller's, or on temperature, told from the tank's temperature. */
+export const BoilerTankState = {
+  ...ThrsControlTankState,
+  OnTemperature: "ON_TEMPERATURE",
+} as const;
+export type BoilerTankState = (typeof BoilerTankState)[keyof typeof BoilerTankState];
 
 export type DhwTankController = {
-  tank1State: Stamped<BoilerTankState>;
-  tank2State: Stamped<BoilerTankState>;
-  tank3State: Stamped<BoilerTankState>;
+  tank1State: Stamped<ThrsControlTankState>;
+  tank2State: Stamped<ThrsControlTankState>;
+  tank3State: Stamped<ThrsControlTankState>;
   timeToFill: Stamped<number>;
   timeToHot: Stamped<number>;
 };
@@ -62,10 +57,10 @@ export type PIDController = {
 };
 
 export type PcmChargeController = {
-  chargingState: Stamped<PcmChargingState>;
+  chargingState: Stamped<ThrsControlPcmChargingState>;
   charge: Stamped<Ratio | undefined>;
   energy: Stamped<number | undefined>;
-  chargeStatus: Stamped<PcmChargeStatus>;
+  chargeStatus: Stamped<ThrsControlPcmChargeStatus>;
 };
 
 export const enum PvtMode {
@@ -214,19 +209,6 @@ export type ModeSelector<T> = {
   mode: Stamped<T>;
 };
 
-export const enum PcmChargingState {
-  Charging = "CHARGING",
-  Discharging = "DISCHARGING",
-  Idle = "IDLE",
-}
-
-export const enum PcmChargeStatus {
-  Unknown = "UNKNOWN",
-  Empty = "EMPTY",
-  Intermediate = "INTERMEDIATE",
-  Full = "FULL",
-}
-
 /** The heat pump's own readings, from zero-termodinamica's bridge. */
 export type HeatpumpSensor = {
   temperature: Stamped<number | undefined>;
@@ -310,7 +292,7 @@ export type AdsorptionChillerSensor = {
 };
 
 export type AmcsModeSensor = {
-  mode: Stamped<AmcsMode>;
+  mode: Stamped<MarpowerEnumAmcsMode>;
 };
 
 export type SensorType =
@@ -346,13 +328,6 @@ export type ControllerStateType = DhwTankController | PIDController;
 export type Sensors = Record<string, SensorType>;
 export type Controls = Record<string, ControlType>;
 export type ControllerState = Record<string, ControllerStateType>;
-
-export const enum ThrusterMode {
-  Off = "OFF",
-  Propulsion = "PROPULSION",
-  Maneuvering = "MANEUVERING",
-  Regeneration = "REGENERATION",
-}
 
 type FormValue<T> = {
   value: WritableComputedRef<T>;

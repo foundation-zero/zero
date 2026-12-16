@@ -1,5 +1,6 @@
 import { tScoped } from "@/modules/common/lib/utils";
 import { isControlledModule, ThrsModules } from "@/modules/thrapp/lib/consts";
+import { MarpowerEnumAmcsMode } from "@/modules/thrapp/lib/mqtt-graphql-enums.generated";
 import { DcConverterGroup, DrivesTarget, PvtGroup } from "@/modules/thrapp/state/state.types";
 import {
   ControlStatus,
@@ -11,7 +12,7 @@ import {
   ThrustersAutomaticMode,
   useAutomationStore,
 } from "@/modules/thrapp/stores/automation";
-import { AmcsMode, DcMode, DrivesMode, PvtMode } from "@/modules/thrapp/types/thrs";
+import { DcMode, DrivesMode, PvtMode } from "@/modules/thrapp/types/thrs";
 import { computed, MaybeRef, unref } from "vue";
 import { NamedValue } from "vue-i18n";
 import { ModeBadgeMode } from "./mode-badge.consts";
@@ -75,7 +76,11 @@ const THRUSTERS_MODES: Record<string, ModeBadgeMode> = {
   cooldown: ModeBadgeMode.CoolingLow,
 };
 
-const AMCS_MODES = [AmcsMode.Local, AmcsMode.Manual, AmcsMode.Auto];
+const AMCS_MODES = [
+  MarpowerEnumAmcsMode.Local,
+  MarpowerEnumAmcsMode.Manual,
+  MarpowerEnumAmcsMode.Auto,
+];
 
 /**
  * The mode badges of a module: one per target of its automatic mode, or the reason it is not
@@ -105,7 +110,7 @@ export function getModuleModes(
       ? t("prefixed", { prefix: t(`prefixes.${module}.${target}`), label })
       : label;
 
-  if (amcsMode !== AmcsMode.External) {
+  if (amcsMode !== MarpowerEnumAmcsMode.External) {
     const label = amcsMode && AMCS_MODES.includes(amcsMode) ? t(`amcs.${amcsMode}`) : undefined;
     return [{ mode: ModeBadgeMode.AdvisoryOff, label }];
   }

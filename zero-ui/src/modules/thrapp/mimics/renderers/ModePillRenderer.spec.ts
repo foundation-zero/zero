@@ -1,21 +1,22 @@
 import i18n from "@/i18n";
-import { PvtMode, ThrusterMode } from "@/modules/thrapp/types/thrs";
+import { ThrsControlPcsMode } from "@/modules/thrapp/lib/mqtt-graphql-enums.generated";
+import { PvtMode } from "@/modules/thrapp/types/thrs";
 import { mount } from "@vue/test-utils";
 import { describe, expect, test } from "vitest";
 import PvtModePillRenderer from "./PvtModePillRenderer.vue";
 import ThrusterModePillRenderer from "./ThrusterModePillRenderer.vue";
 
 const global = { plugins: [i18n] };
-const thrusterPill = (value?: ThrusterMode) =>
+const thrusterPill = (value?: ThrsControlPcsMode) =>
   mount(ThrusterModePillRenderer, { props: { value }, global }).get("span");
 const pvtPill = (value?: PvtMode) =>
   mount(PvtModePillRenderer, { props: { value }, global }).get("span");
 
 describe("ThrusterModePill", () => {
   test.each([
-    [ThrusterMode.Regeneration, "Regeneration", "bg-attention"],
-    [ThrusterMode.Maneuvering, "Maneuvering", "bg-cooling-medium"],
-    [ThrusterMode.Off, "Off", "bg-disabled"],
+    [ThrsControlPcsMode.Regeneration, "Regeneration", "bg-attention"],
+    [ThrsControlPcsMode.Maneuvering, "Maneuvering", "bg-cooling-medium"],
+    [ThrsControlPcsMode.Off, "Off", "bg-disabled"],
   ])("shows %s as %s", (mode, label, tone) => {
     const pill = thrusterPill(mode);
 
@@ -26,7 +27,7 @@ describe("ThrusterModePill", () => {
   test("shows a placeholder while the mode is unknown", () => {
     expect(thrusterPill().find("[aria-label]").exists()).toBe(true);
     expect(
-      thrusterPill("HI_THRUST" as ThrusterMode)
+      thrusterPill("HI_THRUST" as ThrsControlPcsMode)
         .find("[aria-label]")
         .exists(),
     ).toBe(true);

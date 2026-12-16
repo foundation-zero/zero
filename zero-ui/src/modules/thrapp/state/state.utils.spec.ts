@@ -1,4 +1,5 @@
-import { AmcsMode, PvtMode } from "@/modules/thrapp/types/thrs";
+import { MarpowerEnumAmcsMode } from "@/modules/thrapp/lib/mqtt-graphql-enums.generated";
+import { PvtMode } from "@/modules/thrapp/types/thrs";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { createApp, reactive, ref } from "vue";
 import { useAdvisoryEnabled, useAutomaticMode, usePvtMode } from ".";
@@ -84,17 +85,17 @@ describe("thrapp state", () => {
   });
 
   describe("useAdvisoryEnabled", () => {
-    const withAmcsMode = (mode: AmcsMode) => ({
+    const withAmcsMode = (mode: MarpowerEnumAmcsMode) => ({
       modules: { dhw: { sensorValues: { mode: { mode: stamp(mode) } } } },
     });
 
     it("is enabled when the AMCS hands control to us", () => {
-      automation.control = withAmcsMode(AmcsMode.External);
+      automation.control = withAmcsMode(MarpowerEnumAmcsMode.External);
 
       expect(inModule(useAdvisoryEnabled).value).toBe(true);
     });
 
-    it.each([AmcsMode.Local, AmcsMode.Manual, AmcsMode.Auto])(
+    it.each([MarpowerEnumAmcsMode.Local, MarpowerEnumAmcsMode.Manual, MarpowerEnumAmcsMode.Auto])(
       "is disabled when the AMCS is in %s mode",
       (mode) => {
         automation.control = withAmcsMode(mode);
@@ -107,7 +108,7 @@ describe("thrapp state", () => {
       {
         case: "no module is selected",
         module: undefined,
-        control: withAmcsMode(AmcsMode.External),
+        control: withAmcsMode(MarpowerEnumAmcsMode.External),
       },
       { case: "the control status is not loaded", module: "dhw", control: undefined },
       { case: "the module has no sensor values", module: "dhw", control: { modules: { dhw: {} } } },

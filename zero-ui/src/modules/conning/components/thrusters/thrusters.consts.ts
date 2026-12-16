@@ -1,5 +1,6 @@
+import { ThrsControlPcsMode } from "@/modules/thrapp/lib/mqtt-graphql-enums.generated";
 import { getField } from "@/modules/thrapp/mimics/providers";
-import { SensorComponentType, ThrusterMode } from "@/modules/thrapp/types/thrs";
+import { SensorComponentType } from "@/modules/thrapp/types/thrs";
 import { computed } from "vue";
 import type { ThrusterDrive } from "../../graphql/queries.types";
 import { demoNumber, demoState, withDemo, type DemoValue } from "../../lib/demo.utils";
@@ -17,10 +18,10 @@ const drivePlaceholder = () =>
   getField(SensorComponentType.PropulsionDrive, "propulsionDrive", "placeholder");
 
 const THRUSTER_MODES = [
-  ThrusterMode.Off,
-  ThrusterMode.Propulsion,
-  ThrusterMode.Maneuvering,
-  ThrusterMode.Regeneration,
+  ThrsControlPcsMode.Off,
+  ThrsControlPcsMode.Propulsion,
+  ThrsControlPcsMode.Maneuvering,
+  ThrsControlPcsMode.Regeneration,
 ];
 
 type ModeSource = ReturnType<typeof modePlaceholder>;
@@ -38,8 +39,8 @@ const demoAzimuth =
     const steering = demoNumber(-15, 15)(demoValueOf);
     return computed(() => {
       const value = demoValueOf(mode)?.value;
-      if (value === ThrusterMode.Regeneration) return 180;
-      if (value === ThrusterMode.Maneuvering) return manoeuvring.value;
+      if (value === ThrsControlPcsMode.Regeneration) return 180;
+      if (value === ThrsControlPcsMode.Maneuvering) return manoeuvring.value;
       return steering.value;
     });
   };
@@ -49,7 +50,9 @@ const demoWhileRunning =
   (mode: ModeSource, min: number, max: number): DemoValue =>
   (demoValueOf) => {
     const running = demoNumber(min, max)(demoValueOf);
-    return computed(() => (demoValueOf(mode)?.value === ThrusterMode.Off ? 0 : running.value));
+    return computed(() =>
+      demoValueOf(mode)?.value === ThrsControlPcsMode.Off ? 0 : running.value,
+    );
   };
 
 const thrusterSources = (maxPower: number, drives: ThrusterDrive[]) => {

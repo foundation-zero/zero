@@ -26,8 +26,8 @@ Generates thrapp's definitions (`src/modules/thrapp/lib/definitions.generated.ts
 MQTT GraphQL fragments (`mqtt-graphql-queries.generated.ts`) from the AsyncAPI Specs, the
 marpower Spec from zero-data and the thrs-control Spec, plus the A+T processor's water
 temperature from the A+T Spec as the seawater temperature (until ZERO-2922) and the DHW heat
-pump's own readings from the Termodinamica Spec. It regenerates the Specs first
-(`just generate_specs`), unless `--skip-specs` is given.
+pump's own readings from the Termodinamica Spec. It regenerates the Specs and the MQTT GraphQL
+API's schema first (`just generate_specs`, which needs cargo), unless `--skip-specs` is given.
 
 ```bash
 just generate_mqtt_graphql_queries
@@ -38,6 +38,12 @@ Components are identified by their technical name and grouped by zero-data's mod
 parameter's kind comes from the quantity the thrs-control Spec states for it (`x-quantity`); the
 script fails on a number without a quantity it knows. `MQTT_GRAPHQL_LEFT_OUT` lists what the Specs
 have that thrapp can't show.
+
+It also writes the API's enums under `marpower` and `thrs` (`mqtt-graphql-enums.generated.ts`), as
+TypeScript enums named after their GraphQL types (`ThrsControlTankState`). It reads them from the
+committed `specs/schema.graphql`, the schema the API serves for the Specs, so their values are the
+ones it serves (`IN_USE` for the Spec's `in use`). MQTT GraphQL's CI keeps that file in step with
+the Specs (`just zero-mqtt-graphql/check_schema`).
 
 ### `convert-direction-arrows.ts`
 
