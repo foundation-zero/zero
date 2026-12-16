@@ -43,6 +43,9 @@ export const RING_SWITCHES = [71, 72, 73, 74, 75, 76, 77, 78] as const;
 /** The solar arrays' DC/DC converters: the owners bimini's, and the main bimini's two. */
 export const SOLAR_CONVERTERS = ["_04_31T101", "_04_32T101", "_04_32T102"] as const;
 
+/** The PCM heat storage's modules, each with its own charge controller in THRS control. */
+export const PCM_MODULES = [1, 2, 3, 4] as const;
+
 /** The PVT groups, as THRS control names them. */
 export const PVT_GROUP_NAMES = ["fwd", "aft", "owners"] as const;
 
@@ -53,6 +56,11 @@ export const batteryPackName = (bank: keyof typeof BATTERY_BANK_PACKS, pack: num
   `_05_${bank}_${pack}`;
 
 export type RingSwitch = (typeof RING_SWITCHES)[number];
+
+export type PcmModule = (typeof PCM_MODULES)[number];
+
+export const pcmChargeControllerName = (module: PcmModule) =>
+  `pcmModule${module}ChargeController` as const;
 
 export const ringSwitchName = (coupling: RingSwitch) => `_05_${coupling}Q101`;
 
@@ -97,6 +105,9 @@ export const CONNING_DATA = gql`
     }
     thrs {
       controller {
+        pcm {
+          ${PCM_MODULES.map((module) => `${pcmChargeControllerName(module)} { charge { value } energy { value } }`).join("\n")}
+        }
         pvt {
           automationMode { mode }
           controlMode { ${PVT_GROUP_NAMES.map((group) => `${group} { mode }`).join(" ")} }

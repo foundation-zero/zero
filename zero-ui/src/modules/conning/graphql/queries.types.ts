@@ -2,6 +2,7 @@ import type { QueryVariableActual } from "@/modules/loads/types/queries";
 import type {
   ATPX_FIELDS,
   BATTERY_PACK_FIELDS,
+  pcmChargeControllerName,
   PVT_GROUP_NAMES,
   SOLAR_CONVERTERS,
   THRUSTER_DRIVES,
@@ -29,6 +30,9 @@ export type SolarConverter = (typeof SOLAR_CONVERTERS)[number];
 
 export type PvtGroup = (typeof PVT_GROUP_NAMES)[number];
 
+/** A PCM module's charge (a ratio) and stored energy (J): null until THRS control anchors it. */
+type PcmChargeController = { charge: Value<number | null>; energy: Value<number | null> } | null;
+
 export type QueryConningData = {
   atpx: { processed: Record<AtpxField, AtpxValue> | null } | null;
   marpower: {
@@ -44,6 +48,7 @@ export type QueryConningData = {
   } | null;
   thrs: {
     controller: {
+      pcm: Record<ReturnType<typeof pcmChargeControllerName>, PcmChargeController> | null;
       pvt: {
         automationMode: { mode: "MANUAL" | "AUTOMATIC" } | null;
         controlMode: Record<PvtGroup, { mode: string } | null> | null;
