@@ -6,6 +6,8 @@ from thrs.control.modules.adsorption.control import AdsorptionControllerState
 from thrs.control.modules.consumers.control import ConsumersControllerState
 from thrs.control.modules.drives.control import DrivesControllerState
 from thrs.control.modules.pcm.control import PcmControllerState
+from thrs.control.modules.pvt.control import PvtControllerState
+from thrs.control.modules.pvt.group import PvtGroupControllerState
 from thrs.control.modules.thrusters.control import ThrustersControllerState
 
 
@@ -219,4 +221,33 @@ def test_adsorption_publishes_its_controllers_links() -> None:
             "target": "waste_cooling_temperature_setpoint",
             "tuning": "waste_cooling_tuning",
         },
+    }
+
+
+def test_pvt_groups_publish_their_controllers_links() -> None:
+    assert _published_links(PvtGroupControllerState) == {
+        "pvt_group_pump_controller": {
+            "actuator": "pump.dutypoint",
+            "measurement": "temperature_return.temperature",
+            "output_limits": ["minimum_pump_dutypoint", 1.0],
+            "target": "recovery_temperature",
+            "tuning": "pump_tuning",
+        },
+        "pvt_group_warmup_mix_controller": {
+            "actuator": "mix.setpoint",
+            "measurement": "temperature_return.temperature",
+            "target": "warmup_temperature",
+            "tuning": "warmup_mix_tuning",
+        },
+    }
+
+
+def test_pvt_publishes_its_controllers_links() -> None:
+    assert _published_links(PvtControllerState) == {
+        "pvt_heat_dump_controller": {
+            "actuator": "pvt_mix_exchanger.setpoint",
+            "measurement": "pvt_temperature_supply.temperature",
+            "target": "maximum_supply_temperature",
+            "tuning": "heat_dump_tuning",
+        }
     }
