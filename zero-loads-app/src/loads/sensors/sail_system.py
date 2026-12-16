@@ -632,7 +632,7 @@ class Mast(LoadsModel, ABC):
 
     main_compression: Annotated[
         Load,
-        Field(validation_alias="i_MainMastLoadShim"),
+        Field(validation_alias="MainMastLoadShim/i_Load"),
         VariableMeta(
             name="main_compression",
             display_name="Compression",
@@ -641,7 +641,7 @@ class Mast(LoadsModel, ABC):
     ]
     mizzen_compression: Annotated[
         Load,
-        Field(validation_alias="i_MzznMastLoadShim"),
+        Field(validation_alias="MzznMastLoadShim/i_Load"),
         VariableMeta(
             name="mizzen_compression",
             display_name="Compression",
