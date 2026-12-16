@@ -15,11 +15,16 @@ import { YardTag } from "../components/yard-tag";
 import HeatPumpInstance from "../instances/HeatPumpInstance.vue";
 import { ControlValue, ControlValueForm, getMimicDataProvider, SensorValue } from "../providers";
 import { FieldRenderer } from "../renderers";
+import { componentControllers } from "./controllers.utils";
 import * as Partials from "./partials";
 import SubmitControlForm from "./partials/SubmitControlForm.vue";
 const { items, labels, units } = useTranslations();
 
 const props = defineProps<TooltipComponentContext<MimicComponentType.HeatPump>>();
+
+const controllers = computed(() =>
+  componentControllers([props.source, ...Object.values(props.controls)]),
+);
 
 const { getSensorValue } = getMimicDataProvider();
 const heatPump = getSensorValue(props.source);
@@ -176,9 +181,13 @@ const globallyOn = computed(() => {
       />
     </TooltipList>
 
-    <TooltipList v-if="custom.controller">
+    <TooltipList v-if="controllers.length > 0">
       <TooltipListHeader>{{ labels("controls") }}</TooltipListHeader>
-      <Partials.PIDController v-bind="custom.controller" />
+      <Partials.PIDController
+        v-for="controller in controllers"
+        :key="controller.controller.join()"
+        v-bind="controller"
+      />
     </TooltipList>
   </MimicTooltip>
 </template>

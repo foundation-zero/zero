@@ -6,13 +6,9 @@ import {
 import { toPump } from "../../helpers";
 
 import { getField } from "../../../providers";
-import { pumpController } from "../controllers";
 
 export default toPump(
   {
-    custom: {
-      controllers: [pumpController],
-    },
     source: getField(SensorComponentType.Pump, "thrusters", "thrustersPump1"),
     controls: {
       pump: getField(ControlComponentType.Pump, "thrusters", "thrustersPump1"),
