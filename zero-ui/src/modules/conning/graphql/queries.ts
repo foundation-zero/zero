@@ -27,7 +27,10 @@ export const MAST_LOAD_VARIABLES = {
 /** The main battery banks, `=05.41`–`=05.46`, with their number of packs of three strings. */
 export const BATTERY_BANK_PACKS = { 41: 4, 42: 3, 43: 3, 44: 4, 45: 4, 46: 4 } as const;
 
-/** A pack's state of charge (%), whether it charges or discharges, and its strings' energy (kWh). */
+/**
+ * A pack's state of charge (%), whether it charges or discharges, its strings' energy (kWh), and its
+ * power (kW, positive while it discharges).
+ */
 export const BATTERY_PACK_FIELDS = [
   "stateOfCharge",
   "charging",
@@ -35,10 +38,43 @@ export const BATTERY_PACK_FIELDS = [
   "energy1",
   "energy2",
   "energy3",
+  "batteryPower",
 ] as const;
 
 /** The ring's couplings, `=05.71`–`=05.78` (MDC CPL 01–08). */
 export const RING_SWITCHES = [71, 72, 73, 74, 75, 76, 77, 78] as const;
+
+/** The shore power converters' modules on the ring, `=07.11` and `=07.12`. */
+export const SHORE_CONVERTERS = [
+  "_07_11Tbc1A",
+  "_07_11Tbc1B",
+  "_07_12Tbc1A",
+  "_07_12Tbc1B",
+] as const;
+
+/** The grid converters' incomers on the main AC panel's sections 1 and 3, `=10P0`. */
+export const AC_400V_INCOMERS = ["_10P0_1_100Q01", "_10P0_3_300Q01"] as const;
+
+/** The 400 V AC incomers' phase currents. */
+export const AC_400V_PHASES = ["l1Current", "l2Current", "l3Current"] as const;
+
+/** The 350 V DC/DC converters, aft `=02.71` and fwd `=02.72`. */
+export const DC_350V_CONVERTERS = ["_02_71T101", "_02_71T102", "_02_72T101", "_02_72T102"] as const;
+
+/** The 24 V power supplies of the service `=14E1` and emergency `=14E2` boards. */
+export const DC_24V_POWER_SUPPLIES = [
+  "_14E1_01V01",
+  "_14E1_01V02",
+  "_14E1_01V03",
+  "_14E1_02V01",
+  "_14E1_02V02",
+  "_14E1_02V03",
+  "_14E2_01V01",
+  "_14E2_01V02",
+  "_14E2_01V03",
+  "_14E2_02V01",
+  "_14E2_02V02",
+] as const;
 
 /** The solar arrays' DC/DC converters: the owners bimini's, and the main bimini's two. */
 export const SOLAR_CONVERTERS = ["_04_31T101", "_04_32T101", "_04_32T102"] as const;
@@ -91,7 +127,26 @@ export const CONNING_DATA = gql`
       }
       _45Dc700V {
         dcSwitch {
-          ${RING_SWITCHES.map((coupling) => `${ringSwitchName(coupling)} { closed { value } }`).join("\n")}
+          ${RING_SWITCHES.map((coupling) => `${ringSwitchName(coupling)} { ${values(["closed", "dcvS0", "dcvS1"])} }`).join("\n")}
+        }
+        shoreConverter {
+          ${SHORE_CONVERTERS.map((module) => `${module} { ${values(["running", "esiBatteryCurrent", "esiBatteryVoltage"])} }`).join("\n")}
+        }
+      }
+      _45Ac400V {
+        breaker {
+          ${AC_400V_INCOMERS.map((incomer) => `${incomer} { ${values(AC_400V_PHASES)} }`).join("\n")}
+        }
+      }
+      _45Dc350V {
+        dcDcConverter {
+          ${DC_350V_CONVERTERS.map((converter) => `${converter} { lvdcCurrent { value } }`).join("\n")}
+        }
+      }
+      _45Dc24V {
+        battery { _14E2 { current { value } } }
+        powerSupply {
+          ${DC_24V_POWER_SUPPLIES.map((supply) => `${supply} { current { value } }`).join("\n")}
         }
       }
       _45Solar {

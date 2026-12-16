@@ -1,9 +1,14 @@
 import type { QueryVariableActual } from "@/modules/loads/types/queries";
 import type {
+  AC_400V_INCOMERS,
+  AC_400V_PHASES,
   ATPX_FIELDS,
   BATTERY_PACK_FIELDS,
+  DC_24V_POWER_SUPPLIES,
+  DC_350V_CONVERTERS,
   pcmChargeControllerName,
   PVT_GROUP_NAMES,
+  SHORE_CONVERTERS,
   SOLAR_CONVERTERS,
   THRUSTER_DRIVES,
 } from "./queries";
@@ -37,7 +42,39 @@ export type QueryConningData = {
   atpx: { processed: Record<AtpxField, AtpxValue> | null } | null;
   marpower: {
     _45Battery: { pack: Record<string, BatteryPack> | null } | null;
-    _45Dc700V: { dcSwitch: Record<string, { closed: Value<boolean> } | null> | null } | null;
+    _45Dc700V: {
+      dcSwitch: Record<
+        string,
+        { closed: Value<boolean>; dcvS0: Value<number>; dcvS1: Value<number> } | null
+      > | null;
+      shoreConverter: Record<
+        (typeof SHORE_CONVERTERS)[number],
+        {
+          running: Value<boolean>;
+          esiBatteryCurrent: Value<number>;
+          esiBatteryVoltage: Value<number>;
+        } | null
+      > | null;
+    } | null;
+    _45Ac400V: {
+      breaker: Record<
+        (typeof AC_400V_INCOMERS)[number],
+        Record<(typeof AC_400V_PHASES)[number], Value<number>> | null
+      > | null;
+    } | null;
+    _45Dc350V: {
+      dcDcConverter: Record<
+        (typeof DC_350V_CONVERTERS)[number],
+        { lvdcCurrent: Value<number> } | null
+      > | null;
+    } | null;
+    _45Dc24V: {
+      battery: { _14E2: { current: Value<number> } | null } | null;
+      powerSupply: Record<
+        (typeof DC_24V_POWER_SUPPLIES)[number],
+        { current: Value<number> } | null
+      > | null;
+    } | null;
     _45Solar: {
       dcDcConverter: Record<SolarConverter, { hvdcPower: Value<number> } | null> | null;
     } | null;
