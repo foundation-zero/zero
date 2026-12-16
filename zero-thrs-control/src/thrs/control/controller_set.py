@@ -16,6 +16,7 @@ from thrs.control.controllers import (
     FlowDistributionController,
     FlowPumpController,
     LinkedPidController,
+    PcmChargeController,
     PumpSelector,
 )
 from thrs.control.declarations import (
@@ -25,14 +26,17 @@ from thrs.control.declarations import (
     FlowDistributionLinks,
     FlowPumpLinks,
     ModeTarget,
+    PcmChargeLinks,
     PidLinks,
     PumpsLinks,
     Share,
     Sum,
 )
+from thrs.control.modules.pcm.io import PcmControlValues, PcmSensorValues
 from thrs.control.state import ControlMode
 from thrs.input_output.base import ThrsValues
-from thrs.input_output.definitions.units import Tuning
+from thrs.input_output.definitions.sensor import HeatTransferDevice
+from thrs.input_output.definitions.units import Liter, Tuning, Watt
 from thrs.input_output.links import Link, MeasurementLink, ParameterLink
 
 
@@ -70,7 +74,7 @@ def _references(declaration: Declaration[Any]) -> list[Declaration[Any]]:
     match declaration:
         case PidLinks(actuator=BranchLinks() | PumpsLinks() as actuator):
             return [actuator]
-        case FlowPumpLinks(actuator=actuator):
+        case FlowPumpLinks(actuator=actuator) | PcmChargeLinks(branch=actuator):
             return [actuator]
         case (
             FlowBalanceLinks(branches=branches, pump=None)
@@ -211,6 +215,24 @@ class ControllerSet[
         )
 
     @classmethod
+    def pcm_charge(
+        cls,
+        *,
+        circuits: list[tuple[Callable[[PcmSensorValues], HeatTransferDevice], Liter]],
+        branch: BranchLinks[PcmSensorValues, PcmControlValues, Parameters],
+        heating: Link[PcmControlValues, bool] | None = None,
+        heating_power: Watt = 0.0,
+    ) -> PcmChargeLinks:
+        """A PCM module's charge estimate, over `circuits` of (heat meter, purge volume)."""
+        return PcmChargeLinks(
+            circuits=[heat for heat, _ in circuits],
+            purge_volumes=[purge_volume for _, purge_volume in circuits],
+            heating=heating,
+            heating_power=heating_power,
+            branch=branch,
+        )
+
+    @classmethod
     def flow_balance(
         cls,
         *,
@@ -259,7 +281,10 @@ class ControllerSet[
         return {
             name: controller.values()
             for name, controller in built
-            if isinstance(controller, (LinkedPidController, FlowPumpController))
+            if isinstance(
+                controller,
+                (LinkedPidController, FlowPumpController, PcmChargeController),
+            )
         }
 
     def _build_controllers(
@@ -303,6 +328,12 @@ class ControllerSet[
                     declaration,
                     self,
                     pumps=running(declaration.actuator, PumpSelector),
+                )
+            elif isinstance(declaration, PcmChargeLinks):
+                controller = PcmChargeController(
+                    declaration,
+                    self,
+                    branch=running(declaration.branch, LinkedPidController),
                 )
             elif isinstance(declaration, FlowBalanceLinks):
                 pump = declaration.pump

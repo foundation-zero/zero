@@ -21,9 +21,11 @@ from typing import TYPE_CHECKING, Any, ClassVar, Self, overload
 from pydantic import BaseModel, ConfigDict, Field, JsonValue, model_validator
 from pydantic.fields import FieldInfo
 
+from thrs.control.modules.pcm.io import PcmControlValues, PcmSensorValues
 from thrs.control.state import ControlMode
 from thrs.input_output.base import ThrsValues
-from thrs.input_output.definitions.units import Tuning
+from thrs.input_output.definitions.sensor import HeatTransferDevice
+from thrs.input_output.definitions.units import Liter, Tuning, Watt
 from thrs.input_output.links import (
     Link,
     MeasurementLink,
@@ -42,6 +44,7 @@ if TYPE_CHECKING:
         FlowDistributionController,
         FlowPumpController,
         LinkedPidController,
+        PcmChargeController,
         PumpSelector,
     )
 
@@ -257,6 +260,24 @@ class FlowPumpLinks[
     output_limits: tuple[float, float]
     measurement: Computed = Computed(description="the sum of its branches' flows")
     target: Computed = Computed(description="the sum of its branches' Targets")
+
+
+class PcmChargeLinks(Declaration["PcmChargeController"]):
+    """The charge estimate of one PCM module, over the heat meters of its circuits.
+
+    Each circuit is a heat meter, with in `purge_volumes` the volume that must
+    pass it before its readings count. A module with a heating element adds
+    its power while the Link `heating` reads on. `branch` is the module's flow
+    balance branch.
+    """
+
+    _component_type: ClassVar[str] = "pcm_charge_controller"
+
+    circuits: list[Callable[[PcmSensorValues], HeatTransferDevice]]
+    purge_volumes: list[Liter]
+    heating: Link[PcmControlValues, bool] | None
+    heating_power: Watt
+    branch: BranchLinks[PcmSensorValues, PcmControlValues, Any]
 
 
 class FlowBalanceLinks[
