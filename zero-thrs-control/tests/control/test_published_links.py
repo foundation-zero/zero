@@ -252,7 +252,46 @@ def test_pvt_publishes_its_controllers_links() -> None:
             "measurement": "pvt_temperature_supply.temperature",
             "target": "maximum_supply_temperature",
             "tuning": "heat_dump_tuning",
-        }
+        },
+        "pvt_main_aft_pump_controller": {
+            "actuator": "pvt_pump_main_aft.dutypoint",
+            "measurement": "pvt_temperature_main_aft_return.temperature",
+            "output_limits": ["main_aft_minimum_pump_dutypoint", 1.0],
+            "target": "recovery_temperature",
+            "tuning": "main_aft_pump_tuning",
+        },
+        "pvt_main_aft_warmup_mix_controller": {
+            "actuator": "pvt_mix_main_aft.setpoint",
+            "measurement": "pvt_temperature_main_aft_return.temperature",
+            "target": "warmup_temperature",
+            "tuning": "main_aft_mix_tuning",
+        },
+        "pvt_main_fwd_pump_controller": {
+            "actuator": "pvt_pump_main_fwd.dutypoint",
+            "measurement": "pvt_temperature_main_fwd_return.temperature",
+            "output_limits": ["main_fwd_minimum_pump_dutypoint", 1.0],
+            "target": "recovery_temperature",
+            "tuning": "main_fwd_pump_tuning",
+        },
+        "pvt_main_fwd_warmup_mix_controller": {
+            "actuator": "pvt_mix_main_fwd.setpoint",
+            "measurement": "pvt_temperature_main_fwd_return.temperature",
+            "target": "warmup_temperature",
+            "tuning": "main_fwd_mix_tuning",
+        },
+        "pvt_owners_pump_controller": {
+            "actuator": "pvt_pump_owners.dutypoint",
+            "measurement": "pvt_temperature_owners_return.temperature",
+            "output_limits": ["owners_minimum_pump_dutypoint", 1.0],
+            "target": "recovery_temperature",
+            "tuning": "owners_pump_tuning",
+        },
+        "pvt_owners_warmup_mix_controller": {
+            "actuator": "pvt_mix_owners.setpoint",
+            "measurement": "pvt_temperature_owners_return.temperature",
+            "target": "warmup_temperature",
+            "tuning": "owners_mix_tuning",
+        },
     }
 
 
@@ -275,6 +314,45 @@ def test_dc_converters_publish_their_controllers_links() -> None:
 
 def test_dc_publishes_its_controllers_links() -> None:
     assert _published_links(DcControllerState) == {
+        "dc_brightloops_aft_pump_controller": {
+            "actuator": "dc_pump_aft.dutypoint",
+            "measurement": {
+                "sum": [
+                    "dc_flow_aft1.flow",
+                    "dc_flow_aft2.flow",
+                    "dc_flow_aft3.flow",
+                    "dc_flow_aft4.flow",
+                ]
+            },
+            "target": {"computed": "the converter flow setpoint for each open branch"},
+            "tuning": "brightloops_aft_pump_tuning",
+        },
+        "dc_brightloops_aft_warmup_mix_controller": {
+            "actuator": "dc_mix_aft.setpoint",
+            "measurement": [
+                "dc_temperature_aft1_return.temperature",
+                "dc_temperature_aft2_return.temperature",
+                "dc_temperature_aft3_return.temperature",
+                "dc_temperature_aft4_return.temperature",
+            ],
+            "target": "warmup_temperature",
+            "tuning": "brightloops_aft_mix_tuning",
+        },
+        "dc_brightloops_fwd_pump_controller": {
+            "actuator": "dc_pump_fwd.dutypoint",
+            "measurement": {"sum": ["dc_flow_fwd1.flow", "dc_flow_fwd2.flow"]},
+            "target": {"computed": "the converter flow setpoint for each open branch"},
+            "tuning": "brightloops_fwd_pump_tuning",
+        },
+        "dc_brightloops_fwd_warmup_mix_controller": {
+            "actuator": "dc_mix_fwd.setpoint",
+            "measurement": [
+                "dc_temperature_fwd1_return.temperature",
+                "dc_temperature_fwd2_return.temperature",
+            ],
+            "target": "warmup_temperature",
+            "tuning": "brightloops_fwd_mix_tuning",
+        },
         "dc_heat_dump_controller": {
             "actuator": "dc_mix_exchanger.setpoint",
             "measurement": "dc_temperature_supply.temperature",
@@ -286,6 +364,21 @@ def test_dc_publishes_its_controllers_links() -> None:
             "measurement": "dc_temperature_recovery.temperature",
             "target": "recovery_temperature",
             "tuning": "recovery_mix_tuning",
+        },
+        "dc_ugrids_pump_controller": {
+            "actuator": "dc_pump_ugrid.dutypoint",
+            "measurement": {"sum": ["dc_flow_ugrid1.flow", "dc_flow_ugrid2.flow"]},
+            "target": {"computed": "the converter flow setpoint for each open branch"},
+            "tuning": "ugrids_pump_tuning",
+        },
+        "dc_ugrids_warmup_mix_controller": {
+            "actuator": "dc_mix_ugrid.setpoint",
+            "measurement": [
+                "dc_temperature_ugrid1_return.temperature",
+                "dc_temperature_ugrid2_return.temperature",
+            ],
+            "target": "warmup_temperature",
+            "tuning": "ugrids_mix_tuning",
         },
     }
 

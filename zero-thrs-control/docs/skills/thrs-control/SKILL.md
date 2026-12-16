@@ -34,7 +34,11 @@ Use the vocabulary of [`GLOSSARY.md`](../../../GLOSSARY.md). Commands run from
 
 A module with repeated hardware delegates to a helper control per group
 (`dc/converters.py`, `pvt/group.py`). The helper has its own Parameters, which
-the parent maps from its own; a new helper Parameter needs both.
+the parent maps from its own; a new helper Parameter needs both. The parent
+publishes the helper's controllers on its own fields through one
+`SubControlLinks` per group, declared on its control, which pairs each helper
+field those controllers read with the parent's field; a controller that reads
+a new helper field needs a pair for it in each group.
 
 `control(sensor_values)` runs once per tick and returns the Control values and
 the Controller state. The control keeps its Control values between ticks and

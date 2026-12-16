@@ -6,17 +6,19 @@ from pydantic import Field, model_validator
 
 from thrs.classes.control import Control
 from thrs.control.controller_set import ControllerSet
+from thrs.control.declarations import SubControlLinks
 from thrs.control.modules.dc.converters import (
     ConvertersControl,
     ConvertersControllerState,
     ConvertersControlMode,
     ConvertersControlValues,
     ConvertersParameters,
+    ConvertersSensorValues,
 )
 from thrs.control.modules.dc.io import DcControlValues, DcSensorValues
 from thrs.control.state import ControlMode, ControlState
 from thrs.input_output.alarms import BaseAlarms
-from thrs.input_output.base import ThrsValues, component_meta
+from thrs.input_output.base import ThrsValues
 from thrs.input_output.definitions.controllers import PidControllerValues
 from thrs.input_output.definitions.units import (
     Celsius,
@@ -128,9 +130,22 @@ class DcParameters(ThrsValues):
 class DcControllers(ControllerSet[DcSensorValues, DcControlValues, DcParameters]):
     """The dc controllers, declared with the fields they link to.
 
-    The converters' controllers are not declared: each converter group reads
-    values of its own.
+    The converters' controllers are declared on the converter group, on its own
+    fields; each group's ConvertersLinks publishes them on dc's.
     """
+
+
+class ConvertersLinks(
+    SubControlLinks[
+        ConvertersSensorValues,
+        ConvertersControlValues,
+        ConvertersParameters,
+        DcSensorValues,
+        DcControlValues,
+        DcParameters,
+    ]
+):
+    """The dc fields a converter group's controllers read, paired with the group's."""
 
 
 def brightloops_aft_parameters(dc_parameters: DcParameters) -> ConvertersParameters:
@@ -192,6 +207,136 @@ class DcControl(
         actuator=lambda control_values: control_values.dc_mix_recovery.setpoint,
         target=lambda parameters: parameters.recovery_temperature,
         tuning=lambda parameters: parameters.recovery_mix_tuning,
+    )
+
+    dc_brightloops_aft_group = ConvertersLinks(
+        sensor_values=[
+            (
+                lambda group: group.flows,
+                [
+                    lambda dc: dc.dc_flow_aft1,
+                    lambda dc: dc.dc_flow_aft2,
+                    lambda dc: dc.dc_flow_aft3,
+                    lambda dc: dc.dc_flow_aft4,
+                ],
+            ),
+            (
+                lambda group: group.converter_return_temperatures,
+                [
+                    lambda dc: dc.dc_temperature_aft1_return,
+                    lambda dc: dc.dc_temperature_aft2_return,
+                    lambda dc: dc.dc_temperature_aft3_return,
+                    lambda dc: dc.dc_temperature_aft4_return,
+                ],
+            ),
+        ],
+        control_values=[
+            (lambda group: group.pump, lambda dc: dc.dc_pump_aft),
+            (lambda group: group.mix, lambda dc: dc.dc_mix_aft),
+        ],
+        parameters=[
+            (
+                lambda group: group.converter_warmup_temperature,
+                lambda dc: dc.warmup_temperature,
+            ),
+            (
+                lambda group: group.warmup_mix_tuning,
+                lambda dc: dc.brightloops_aft_mix_tuning,
+            ),
+            (
+                lambda group: group.pump_tuning,
+                lambda dc: dc.brightloops_aft_pump_tuning,
+            ),
+        ],
+        summed=[(lambda group: group.total_flow, lambda group: group.flows)],
+        picked=[
+            (
+                lambda group: group.max_return_temperature_active_components,
+                lambda group: group.converter_return_temperatures,
+            )
+        ],
+    )
+
+    dc_brightloops_fwd_group = ConvertersLinks(
+        sensor_values=[
+            (
+                lambda group: group.flows,
+                [
+                    lambda dc: dc.dc_flow_fwd1,
+                    lambda dc: dc.dc_flow_fwd2,
+                ],
+            ),
+            (
+                lambda group: group.converter_return_temperatures,
+                [
+                    lambda dc: dc.dc_temperature_fwd1_return,
+                    lambda dc: dc.dc_temperature_fwd2_return,
+                ],
+            ),
+        ],
+        control_values=[
+            (lambda group: group.pump, lambda dc: dc.dc_pump_fwd),
+            (lambda group: group.mix, lambda dc: dc.dc_mix_fwd),
+        ],
+        parameters=[
+            (
+                lambda group: group.converter_warmup_temperature,
+                lambda dc: dc.warmup_temperature,
+            ),
+            (
+                lambda group: group.warmup_mix_tuning,
+                lambda dc: dc.brightloops_fwd_mix_tuning,
+            ),
+            (
+                lambda group: group.pump_tuning,
+                lambda dc: dc.brightloops_fwd_pump_tuning,
+            ),
+        ],
+        summed=[(lambda group: group.total_flow, lambda group: group.flows)],
+        picked=[
+            (
+                lambda group: group.max_return_temperature_active_components,
+                lambda group: group.converter_return_temperatures,
+            )
+        ],
+    )
+
+    dc_ugrids_group = ConvertersLinks(
+        sensor_values=[
+            (
+                lambda group: group.flows,
+                [
+                    lambda dc: dc.dc_flow_ugrid1,
+                    lambda dc: dc.dc_flow_ugrid2,
+                ],
+            ),
+            (
+                lambda group: group.converter_return_temperatures,
+                [
+                    lambda dc: dc.dc_temperature_ugrid1_return,
+                    lambda dc: dc.dc_temperature_ugrid2_return,
+                ],
+            ),
+        ],
+        control_values=[
+            (lambda group: group.pump, lambda dc: dc.dc_pump_ugrid),
+            (lambda group: group.mix, lambda dc: dc.dc_mix_ugrid),
+        ],
+        parameters=[
+            (
+                lambda group: group.converter_warmup_temperature,
+                lambda dc: dc.warmup_temperature,
+            ),
+            (lambda group: group.warmup_mix_tuning, lambda dc: dc.ugrids_mix_tuning),
+            (lambda group: group.pump_tuning, lambda dc: dc.ugrids_pump_tuning),
+        ],
+        summed=[(lambda group: group.total_flow, lambda group: group.flows)],
+        picked=[
+            (
+                lambda group: group.max_return_temperature_active_components,
+                lambda group: group.converter_return_temperatures,
+            )
+        ],
     )
 
     def __init__(
@@ -369,22 +514,40 @@ class DcControllerState(ControlState[DcControlValues, DcParameters, DcControlMod
         PidControllerValues, DcControl.dc_recovery_mix_controller.values_field
     ]
     dc_brightloops_aft_pump_controller: Annotated[
-        PidControllerValues, component_meta(component_type="pid_controller")
+        PidControllerValues,
+        DcControl.dc_brightloops_aft_group.published(
+            ConvertersControl.converters_pump_controller
+        ),
     ]
     dc_brightloops_aft_warmup_mix_controller: Annotated[
-        PidControllerValues, component_meta(component_type="pid_controller")
+        PidControllerValues,
+        DcControl.dc_brightloops_aft_group.published(
+            ConvertersControl.converters_warmup_mix_controller
+        ),
     ]
     dc_brightloops_fwd_pump_controller: Annotated[
-        PidControllerValues, component_meta(component_type="pid_controller")
+        PidControllerValues,
+        DcControl.dc_brightloops_fwd_group.published(
+            ConvertersControl.converters_pump_controller
+        ),
     ]
     dc_brightloops_fwd_warmup_mix_controller: Annotated[
-        PidControllerValues, component_meta(component_type="pid_controller")
+        PidControllerValues,
+        DcControl.dc_brightloops_fwd_group.published(
+            ConvertersControl.converters_warmup_mix_controller
+        ),
     ]
     dc_ugrids_pump_controller: Annotated[
-        PidControllerValues, component_meta(component_type="pid_controller")
+        PidControllerValues,
+        DcControl.dc_ugrids_group.published(
+            ConvertersControl.converters_pump_controller
+        ),
     ]
     dc_ugrids_warmup_mix_controller: Annotated[
-        PidControllerValues, component_meta(component_type="pid_controller")
+        PidControllerValues,
+        DcControl.dc_ugrids_group.published(
+            ConvertersControl.converters_warmup_mix_controller
+        ),
     ]
 
 
