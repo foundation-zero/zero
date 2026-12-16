@@ -47,16 +47,19 @@ class _PcmStateMachine(StateChart["PcmControl"]):
         enter=[
             "_set_valves_to_supplying",
             "_activate_pump",
+            "_enable_flow_balancing",
             "_start_mode_tracking",
         ],
-        exit="_deactivate_pump",
+        exit=["_deactivate_pump", "_disable_flow_balancing"],
     )
-    charging = State(enter=["_set_valves_to_charging", "_start_mode_tracking"])
+    charging = State(
+        enter=["_set_valves_to_charging", "_start_mode_tracking"],
+        exit="_disable_charging_flow_control",
+    )
     boosting = State(enter="_set_valves_to_boosting")
     idle = State(
         initial=True,
-        enter=["_set_valves_to_idle", "_disable_flow_balancing", "_deactivate_pump"],
-        exit="_enable_flow_balancing",
+        enter=["_set_valves_to_idle", "_deactivate_pump"],
     )
 
     try_supplying = supplying.from_(idle, cond="_supplying_available")
@@ -150,18 +153,8 @@ class PcmControl(
         )
 
         self._flow_balance_controller = FlowBalanceController(
-            [
-                self._current_values.pcm_flowcontrol_module1,
-                self._current_values.pcm_flowcontrol_module2,
-                self._current_values.pcm_flowcontrol_module3,
-                self._current_values.pcm_flowcontrol_module4,
-            ],
-            [
-                self._module1_flow_controller,
-                self._module2_flow_controller,
-                self._module3_flow_controller,
-                self._module4_flow_controller,
-            ],
+            self._module_valves(),
+            self._module_flow_controllers(),
             self._time,
             self._current_values.pcm_pump,
             self._pump_flow_controller,
@@ -207,7 +200,6 @@ class PcmControl(
             self._update_dropped_modules(
                 PcmChargingState.CHARGING, PcmChargeStatus.FULL
             )
-            self._set_charging_flow_setpoints(sensor_values)
             self._state_machine.check_charging_conditions(sensor_values)
         elif self.mode.is_supplying:
             self._update_dropped_modules(
@@ -221,7 +213,10 @@ class PcmControl(
         return (self._current_values, controller_state)
 
     def _update_controllers(self, sensor_values: PcmSensorValues) -> PcmControllerState:
-        self._control_flow_balance(sensor_values)
+        if self.mode.is_charging:
+            self._control_charging_flows(sensor_values)
+        elif self.mode.is_supplying:
+            self._control_flow_balance(sensor_values)
 
         self._module1_charge_controller(
             sensor_values.pcm_heat_module1,
@@ -252,6 +247,22 @@ class PcmControl(
             self._module2_charge_controller,
             self._module3_charge_controller,
             self._module4_charge_controller,
+        ]
+
+    def _module_valves(self) -> list[Valve]:
+        return [
+            self._current_values.pcm_flowcontrol_module1,
+            self._current_values.pcm_flowcontrol_module2,
+            self._current_values.pcm_flowcontrol_module3,
+            self._current_values.pcm_flowcontrol_module4,
+        ]
+
+    def _module_flow_controllers(self) -> list[PidController[Ratio, LMin]]:
+        return [
+            self._module1_flow_controller,
+            self._module2_flow_controller,
+            self._module3_flow_controller,
+            self._module4_flow_controller,
         ]
 
     def _eligible(
@@ -369,7 +380,6 @@ class PcmControl(
                 self._dropped_modules.add(module)
 
     def _set_supplying_flow_setpoints(self, sensor_values: PcmSensorValues) -> None:
-        self._flow_balance_controller.set_pump(self._current_values.pcm_pump)
         actives = [
             self._active(module, PcmChargeStatus.EMPTY) for module in self._modules()
         ]
@@ -382,19 +392,30 @@ class PcmControl(
             ]
         )
 
-    def _set_charging_flow_setpoints(self, sensor_values: PcmSensorValues) -> None:
-        self._flow_balance_controller.set_pump(None)
-        actives = [
-            self._active(module, PcmChargeStatus.FULL) for module in self._modules()
-        ]
+    def _control_charging_flows(self, sensor_values: PcmSensorValues) -> None:
+        """Each charging module throttles its own valve to the charge flow."""
+        for module, controller, valve, flow in zip(
+            self._modules(),
+            self._module_flow_controllers(),
+            self._module_valves(),
+            _module_flows(sensor_values),
+            strict=True,
+        ):
+            is_active = self._active(module, PcmChargeStatus.FULL)
+            controller.setpoint = self._parameters.pcm_charge_flow if is_active else 0.0
+            if is_active:
+                if not controller.enabled():
+                    controller.enable()
+                valve.setpoint = Stamped(value=controller(flow), timestamp=self._time())
+            else:
+                if controller.enabled():
+                    controller.disable()
+                valve.setpoint = Stamped(value=Valve.CLOSED, timestamp=self._time())
 
-        self._flow_balance_controller.set_active_valves(actives)
-        self._flow_balance_controller.set_setpoints(
-            [
-                self.parameters.pcm_charge_flow if is_active else 0.0
-                for is_active in actives
-            ]
-        )
+    def _disable_charging_flow_control(self, sensor_values: PcmSensorValues) -> None:
+        for controller in self._module_flow_controllers():
+            if controller.enabled():
+                controller.disable()
 
     def _disable_flow_balancing(self, sensor_values: PcmSensorValues) -> None:
         self._flow_balance_controller.disable()
@@ -403,14 +424,7 @@ class PcmControl(
         self._flow_balance_controller.enable([True, True, True, True])
 
     def _control_flow_balance(self, sensor_values: PcmSensorValues) -> None:
-        self._flow_balance_controller(
-            [
-                sensor_values.pcm_flow_module1.flow.value,
-                sensor_values.pcm_flow_module2.flow.value,
-                sensor_values.pcm_flow_module3.flow.value,
-                sensor_values.pcm_flow_module4.flow.value,
-            ]
-        )
+        self._flow_balance_controller(_module_flows(sensor_values))
 
     def _set_valves_to_idle(self, sensor_values: PcmSensorValues) -> None:
         self._current_values.pcm_switch_charging_return.setpoint = Stamped(
@@ -473,6 +487,15 @@ class PcmControl(
 
     def _deactivate_pump(self, sensor_values: PcmSensorValues) -> None:
         self._current_values.pcm_pump.on = Stamped(value=False, timestamp=self._time())
+
+
+def _module_flows(sensor_values: PcmSensorValues) -> list[LMin]:
+    return [
+        sensor_values.pcm_flow_module1.flow.value,
+        sensor_values.pcm_flow_module2.flow.value,
+        sensor_values.pcm_flow_module3.flow.value,
+        sensor_values.pcm_flow_module4.flow.value,
+    ]
 
 
 class PcmAlarms(BaseAlarms[PcmSensorValues, PcmControlValues, PcmControllerState]):
