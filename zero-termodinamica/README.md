@@ -51,6 +51,9 @@ minutes and `/health` never passes. Ignoring unit 35 also drops the
 `termodinamica/heat-pump/set` command. In the Helm chart this is
 `modbus.ignoreUnits: [32, 33, 34]`.
 
+`LOG_LEVEL` and `LOG_FORMAT` set the log level and format, from the environment only: see
+[zero-logging](../packages/py/zero-logging).
+
 For a full list of options for each subcommand, use `--help`:
 
 ```bash

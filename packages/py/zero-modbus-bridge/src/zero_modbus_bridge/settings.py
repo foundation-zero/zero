@@ -50,6 +50,8 @@ class MqttSettings(BaseSettings):
             # 60 s races RabbitMQ's keepalive window.
             "keepalive": 15,
             "on_connection_recovery_failed": exit_on_give_up,
+            # Not under `faststream`, whose own handler would keep it out of the JSON.
+            "logger": logging.getLogger(f"{__name__}.faststream"),
             **extra,
         }
         kwargs["client_id"] = self.mqtt_client_id

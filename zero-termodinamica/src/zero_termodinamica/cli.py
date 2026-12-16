@@ -1,8 +1,9 @@
 import contextlib
 import json
 import logging
+from pathlib import Path
 from secrets import token_hex
-from typing import Any
+from typing import Annotated, Any
 
 from faststream import FastStream
 from faststream.mqtt import MQTTBroker
@@ -11,6 +12,7 @@ from pydantic import BaseModel, Field
 from pydantic_settings import (
     BaseSettings,
     CliApp,
+    CliPositionalArg,
     CliSubCommand,
 )
 from zero_modbus_bridge.bridge import ModbusBridge
@@ -26,11 +28,6 @@ from zero_modbus_bridge.stub import Stub
 
 from zero_termodinamica.commands import modbus_commands
 from zero_termodinamica.io import read_modbus_topics
-
-logging.basicConfig(
-    level=logging.INFO, format="%(asctime)s | %(levelname)-8s | %(message)s"
-)
-
 
 BUFFER_SECONDS = 300
 
@@ -65,23 +62,28 @@ class StubCmd(ModbusSettings):
         stub.run()
 
 
-class AsyncApiCmd(BaseSettings):
+class AsyncApiCmd(BaseModel):
     title: str = "Termodinamica"
     version: str = "1.0.0"
+    output_file: Annotated[
+        CliPositionalArg[Path],
+        Field(description="File to store the resulting asyncapi"),
+    ]
 
     def cli_cmd(self) -> None:
-        broker = MQTTBroker("localhost:1883")
+        # Not under `faststream`, whose own handler would keep it out of the JSON.
+        faststream_logger = logging.getLogger(f"{__name__}.faststream")
+        broker = MQTTBroker("localhost:1883", logger=faststream_logger)
         spec = AsyncAPI(title=self.title, version=self.version)
-        app = FastStream(broker, specification=spec)
+        app = FastStream(broker, specification=spec, logger=faststream_logger)
         topics = read_modbus_topics()
         MqttPublisher.register_publishers(broker, topics)
         register_commands(broker, modbus_commands(topics), _spec_only)
         # FastStream keeps its publishers in a WeakSet; sorted, the committed spec is stable.
-        print(
-            json.dumps(
-                app.schema.to_specification().to_jsonable(), indent=2, sort_keys=True
-            )
+        result = json.dumps(
+            app.schema.to_specification().to_jsonable(), indent=2, sort_keys=True
         )
+        self.output_file.write_text(f"{result}\n")
 
 
 async def _spec_only(command: ModbusCommand[Any], message: BaseModel) -> None:
@@ -91,7 +93,7 @@ async def _spec_only(command: ModbusCommand[Any], message: BaseModel) -> None:
 class ZeroTermodinamica(BaseSettings, cli_kebab_case=True):
     run: CliSubCommand[RunCmd]
     stub: CliSubCommand[StubCmd]
-    print_asyncapi: CliSubCommand[AsyncApiCmd]
+    generate_asyncapi: CliSubCommand[AsyncApiCmd]
 
     def cli_cmd(self) -> None:
         with contextlib.suppress(KeyboardInterrupt):
