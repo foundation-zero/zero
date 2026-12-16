@@ -301,12 +301,10 @@ class DcControl(
         )
 
     def _control_heat_dump(self, sensor_values: DcSensorValues) -> None:
-        if self.dc_heat_dump_controller.enabled():
-            self.dc_heat_dump_controller.step(sensor_values)
+        self.dc_heat_dump_controller.step(sensor_values)
 
     def _control_recovery_mix(self, sensor_values: DcSensorValues) -> None:
-        if self.dc_recovery_mix_controller.enabled():
-            self.dc_recovery_mix_controller.step(sensor_values)
+        self.dc_recovery_mix_controller.step(sensor_values)
 
     def _update_group_control_values(
         self,

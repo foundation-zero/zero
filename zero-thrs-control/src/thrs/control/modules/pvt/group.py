@@ -224,12 +224,10 @@ class PvtGroupControl(
         )
 
     def _control_warmup_mix(self, sensor_values: PvtGroupSensorValues) -> None:
-        if self.pvt_group_warmup_mix_controller.enabled():
-            self.pvt_group_warmup_mix_controller.step(sensor_values)
+        self.pvt_group_warmup_mix_controller.step(sensor_values)
 
     def _control_pump(self, sensor_values: PvtGroupSensorValues) -> None:
-        if self.pvt_group_pump_controller.enabled():
-            self.pvt_group_pump_controller.step(sensor_values)
+        self.pvt_group_pump_controller.step(sensor_values)
 
 
 class PvtGroupControllerState(

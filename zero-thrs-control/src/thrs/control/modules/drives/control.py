@@ -483,12 +483,10 @@ class DrivesControl(
             valve.setpoint = Stamped(value=Valve.OPEN, timestamp=self._time())
 
     def _control_heat_dump(self, sensor_values: DrivesSensorValues) -> None:
-        if self.drives_heat_dump_controller.enabled():
-            self.drives_heat_dump_controller.step(sensor_values)
+        self.drives_heat_dump_controller.step(sensor_values)
 
     def _control_recovery_mix(self, sensor_values: DrivesSensorValues) -> None:
-        if self.drives_recovery_mix_controller.enabled():
-            self.drives_recovery_mix_controller.step(sensor_values)
+        self.drives_recovery_mix_controller.step(sensor_values)
 
     def _shorepower_online(self, sensor_values: DrivesSensorValues) -> bool:
         return sensor_values.drives_shorepower.any_active.value

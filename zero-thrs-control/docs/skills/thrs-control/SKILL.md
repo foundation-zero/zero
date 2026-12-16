@@ -106,9 +106,11 @@ after whatever `mode` reads.
   enter and exit actions; one that always runs is enabled in `__init__`.
   `enable()` on an enabled controller raises, as does `disable()` on a disabled
   one, so every path into a mode must leave it in the state the mode expects.
-- A disabled controller, or one called with `None` as measurement, returns its
-  last result or its initial output. Decide what the actuator should do in that
-  case and write it; the fallback is rarely the answer.
+- `step()` on a disabled controller does nothing: its actuator keeps the value
+  it last had, from the controller or from the control. An enabled one with a
+  missing measurement writes its initial output, the actuator's value when the
+  control was built. Decide what the actuator should do in those cases and
+  write it; the fallback is rarely the answer.
 - Each controller is published as a field of the Controller state, named as
   its attribute and annotated with its declaration's `values_field`, so the
   mimic can show its Target, measurement and output, and the fields it links

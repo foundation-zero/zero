@@ -1009,10 +1009,8 @@ class DhwControl(
                 )
 
     def _control_filling_flow(self, sensor_values: DhwSensorValues) -> None:
-        if self.dhw_drives_flow_controller.enabled():
-            self.dhw_drives_flow_controller.step(sensor_values)
-        if self.dhw_dc_flow_controller.enabled():
-            self.dhw_dc_flow_controller.step(sensor_values)
+        self.dhw_drives_flow_controller.step(sensor_values)
+        self.dhw_dc_flow_controller.step(sensor_values)
 
     def _boosting_loop_open(
         self, sensor_values: DhwSensorValues, tolerance: Ratio = 0.3

@@ -423,8 +423,7 @@ class ThrustersControl(
         self.thrusters_warmup_mix_controller.step(sensor_values)
 
     def _control_heat_dump(self, sensor_values: ThrustersSensorValues) -> None:
-        if self.thrusters_heat_dump_controller.enabled():
-            self.thrusters_heat_dump_controller.step(sensor_values)
+        self.thrusters_heat_dump_controller.step(sensor_values)
 
     def _set_recovery_flow_setpoints(
         self, sensor_values: ThrustersSensorValues
@@ -459,8 +458,7 @@ class ThrustersControl(
         self.thrusters_flow_balance.set_setpoint(self._parameters.cooling_flow)
 
     def _control_flow_balance(self, sensor_values: ThrustersSensorValues) -> None:
-        if self.thrusters_flow_balance.enabled:
-            self.thrusters_flow_balance.step(sensor_values)
+        self.thrusters_flow_balance.step(sensor_values)
 
     def _pcs_off(self, sensor_values: ThrustersSensorValues) -> bool:
         return sensor_values.thrusters_pcs.mode.value == PcsMode.OFF.value

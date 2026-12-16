@@ -327,7 +327,9 @@ class PidController[
             self.disable()
 
     def step(self, sensor_values: SensorValues) -> None:
-        """Sets the actuator to the output for this tick's measurement."""
+        """Sets the actuator to the output for this tick's measurement, while enabled."""
+        if not self.enabled():
+            return
         measurement = self._links.measurement
         self.write(
             self(
