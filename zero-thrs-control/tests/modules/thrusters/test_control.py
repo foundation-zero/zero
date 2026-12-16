@@ -145,6 +145,48 @@ def test_recovery_temperature(
     )
 
 
+def test_recovery_gives_the_hotter_thruster_more_flow(
+    runner: ThrustersRunner, control: ThrustersControl
+):
+    """Each recovery temperature controller sets its own branch's flow Target.
+
+    The aft thruster makes about twice the fwd one's heat, so it needs more flow.
+    """
+    *_, controller_state = runner.run_until_stable(
+        lambda sensor_values, *_: (
+            control.mode.is_recovery
+            and sensor_values.thrusters_temperature_recovery.temperature.value
+            == pytest.approx(control.parameters.recovery_temperature, abs=2)
+        ),
+        stable_for=timedelta(minutes=2),
+        within=timedelta(minutes=20),
+    )
+
+    assert (
+        controller_state.thrusters_aft_flow_controller.target.value
+        > controller_state.thrusters_fwd_flow_controller.target.value
+    )
+
+
+def test_recovery_zeroes_the_flow_target_of_a_thruster_that_stops(
+    runner: ThrustersRunner,
+    control: ThrustersControl,
+    simulation_inputs: ThrustersSimulationInputs,
+):
+    """A thruster that stops during recovery drops out of the cascade."""
+    runner.run_until(lambda *_: control.mode.is_recovery, within=timedelta(minutes=20))
+
+    runner.update_simulation_inputs(_with_thrusters(simulation_inputs, aft=OFF))
+    *_, controller_state = runner.run_until(
+        lambda sensor_values, *_: not sensor_values.thrusters_thruster_aft.active.value,
+        within=timedelta(minutes=1),
+    )
+
+    assert control.mode.is_recovery
+    assert controller_state.thrusters_aft_flow_controller.target.value == 0
+    assert controller_state.thrusters_fwd_flow_controller.target.value > 0
+
+
 def test_recovery_single_thruster(
     runner: ThrustersRunner,
     control: ThrustersControl,

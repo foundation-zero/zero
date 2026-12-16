@@ -3,6 +3,7 @@
 from pydantic import BaseModel, JsonValue
 
 from thrs.control.modules.drives.control import DrivesControllerState
+from thrs.control.modules.thrusters.control import ThrustersControllerState
 
 
 def _published_links(state: type[BaseModel]) -> dict[str, JsonValue]:
@@ -67,5 +68,54 @@ def test_drives_publishes_its_controllers_links() -> None:
                 "propulsion_recovery_temperature",
             ],
             "tuning": "recovery_mix_tuning",
+        },
+    }
+
+
+def test_thrusters_publishes_its_controllers_links() -> None:
+    assert _published_links(ThrustersControllerState) == {
+        "thrusters_aft_flow_controller": {
+            "actuator": "thrusters_flowcontrol_aft.setpoint",
+            "measurement": "thrusters_flow_aft.flow",
+            "target": ["thrusters_minimum_flow", "cooling_flow"],
+            "tuning": "aft_flow_balance_tuning",
+        },
+        "thrusters_aft_recovery_temperature_controller": {
+            "actuator": {"controller": "thrusters_flowcontrol_aft.setpoint"},
+            "measurement": "thrusters_temperature_aft.temperature",
+            "output_limits": ["thrusters_minimum_flow", "thrusters_maximum_flow"],
+            "target": "recovery_temperature",
+            "tuning": "aft_temperature_tuning",
+        },
+        "thrusters_fwd_flow_controller": {
+            "actuator": "thrusters_flowcontrol_fwd.setpoint",
+            "measurement": "thrusters_flow_fwd.flow",
+            "target": ["thrusters_minimum_flow", "cooling_flow"],
+            "tuning": "fwd_flow_balance_tuning",
+        },
+        "thrusters_fwd_recovery_temperature_controller": {
+            "actuator": {"controller": "thrusters_flowcontrol_fwd.setpoint"},
+            "measurement": "thrusters_temperature_fwd.temperature",
+            "output_limits": ["thrusters_minimum_flow", "thrusters_maximum_flow"],
+            "target": "recovery_temperature",
+            "tuning": "fwd_temperature_tuning",
+        },
+        "thrusters_heat_dump_controller": {
+            "actuator": "thrusters_mix_exchanger.setpoint",
+            "measurement": "thrusters_temperature_supply.temperature",
+            "target": ["maximum_supply_temperature", "cooling_temperature"],
+            "tuning": "heat_dump_tuning",
+        },
+        "thrusters_pump_controller": {
+            "actuator": ["thrusters_pump1.dutypoint", "thrusters_pump2.dutypoint"],
+            "measurement": {"computed": "the sum of its branches' flows"},
+            "target": {"computed": "the sum of its branches' Targets"},
+            "tuning": "pump_tuning",
+        },
+        "thrusters_warmup_mix_controller": {
+            "actuator": "thrusters_mix_recovery.setpoint",
+            "measurement": "thrusters_temperature_recovery.temperature",
+            "target": "warmup_temperature",
+            "tuning": "warmup_mix_tuning",
         },
     }
