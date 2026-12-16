@@ -6,6 +6,7 @@ from thrs.control.modules.adsorption.control import AdsorptionControllerState
 from thrs.control.modules.consumers.control import ConsumersControllerState
 from thrs.control.modules.dc.control import DcControllerState
 from thrs.control.modules.dc.converters import ConvertersControllerState
+from thrs.control.modules.dhw.control import DhwControllerState
 from thrs.control.modules.drives.control import DrivesControllerState
 from thrs.control.modules.pcm.control import PcmControllerState
 from thrs.control.modules.pvt.control import PvtControllerState
@@ -285,5 +286,31 @@ def test_dc_publishes_its_controllers_links() -> None:
             "measurement": "dc_temperature_recovery.temperature",
             "target": "recovery_temperature",
             "tuning": "recovery_mix_tuning",
+        },
+    }
+
+
+def test_dhw_publishes_its_controllers_links() -> None:
+    assert _published_links(DhwControllerState) == {
+        "dhw_dc_flow_controller": {
+            "actuator": "dhw_flowcontrol_dc.setpoint",
+            "measurement": "dhw_temperature_dc_return.temperature",
+            "output_limits": ["dc_flowcontrol_minimum_setpoint", 1.0],
+            "target": "filling_temperature_setpoint",
+            "tuning": "dc_flow_tuning",
+        },
+        "dhw_drives_flow_controller": {
+            "actuator": "dhw_flowcontrol_drives.setpoint",
+            "measurement": "dhw_temperature_drives_return.temperature",
+            "output_limits": ["drives_flowcontrol_minimum_setpoint", 1.0],
+            "target": "filling_temperature_setpoint",
+            "tuning": "drives_flow_tuning",
+        },
+        "dhw_pump_flow_controller": {
+            "actuator": "dhw_pump.dutypoint",
+            "measurement": "dhw_flow_boosting.flow",
+            "output_limits": ["minimum_pump_dutypoint", 1.0],
+            "target": ["ht_boosting_flow_setpoint", "heatpump_flow_setpoint"],
+            "tuning": "pump_flow_tuning",
         },
     }
