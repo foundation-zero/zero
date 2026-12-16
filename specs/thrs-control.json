@@ -8436,8 +8436,7 @@
       "ThrustersControlMode": {
         "properties": {
           "Mode": {
-            "title": "Mode",
-            "type": "string"
+            "$ref": "#/components/schemas/ThrustersControlModeName"
           }
         },
         "required": [
@@ -8445,6 +8444,16 @@
         ],
         "title": "ThrustersControlMode",
         "type": "object"
+      },
+      "ThrustersControlModeName": {
+        "enum": [
+          "idle",
+          "warmup",
+          "recovery",
+          "cooling",
+          "cooldown"
+        ],
+        "type": "string"
       },
       "ThrustersControlValues": {
         "properties": {

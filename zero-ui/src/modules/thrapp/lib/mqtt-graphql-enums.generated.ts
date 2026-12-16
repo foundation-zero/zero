@@ -108,3 +108,11 @@ export enum ThrsControlTankState {
   NeedsFill = "NEEDS_FILL",
   Standby = "STANDBY",
 }
+
+export enum ThrsControlThrustersControlModeName {
+  Idle = "IDLE",
+  Warmup = "WARMUP",
+  Recovery = "RECOVERY",
+  Cooling = "COOLING",
+  Cooldown = "COOLDOWN",
+}

@@ -769,11 +769,11 @@
           "AdvisoryOff": "Advisory off",
           "ManualControl": "Manual control",
           "thrusters": {
-            "idle": "Idle",
-            "warmup": "Warmup",
-            "recovery": "Recovery",
-            "cooldown": "Cooldown",
-            "cooling": "Cooling"
+            "IDLE": "Idle",
+            "WARMUP": "Warmup",
+            "RECOVERY": "Recovery",
+            "COOLDOWN": "Cooldown",
+            "COOLING": "Cooling"
           },
           "pcm": {
             "idle": "Idle",

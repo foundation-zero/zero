@@ -1,6 +1,6 @@
 from collections.abc import Callable
 from datetime import datetime
-from typing import Annotated, Self
+from typing import Annotated, Literal, Self
 
 from pydantic import model_validator
 from statemachine import State, StateChart
@@ -26,9 +26,13 @@ from thrs.input_output.definitions.units import (
 )
 from thrs.orchestration.module import ModuleDescription
 
+type ThrustersControlModeName = Literal[
+    "idle", "warmup", "recovery", "cooling", "cooldown"
+]
+
 
 class ThrustersControlMode(ControlMode):
-    mode: str
+    mode: ThrustersControlModeName
 
     @property
     def is_idle(self) -> bool:
@@ -257,7 +261,7 @@ class ThrustersControl(
 
         # Starting with a mode set skips idle's enter actions: the first outputs are
         # the initial control values, and _deactivate_pump needs an active pump.
-        self._state: str = _ThrustersStateMachine.idle.value
+        self._state: ThrustersControlModeName = _ThrustersStateMachine.idle.value
         self._state_machine = _ThrustersStateMachine(model=self, state_field="_state")
         self._build_controllers()
 

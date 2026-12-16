@@ -1,4 +1,5 @@
 from datetime import timedelta
+from typing import get_args
 
 import pytest
 
@@ -8,6 +9,8 @@ from thrs.control.modules.thrusters.control import (
     RECOVERY_MIX_UPPER_BOUND,
     ThrustersControl,
     ThrustersControllerState,
+    ThrustersControlModeName,
+    _ThrustersStateMachine,
 )
 from thrs.control.modules.thrusters.io import (
     ThrustersControlValues,
@@ -43,6 +46,12 @@ def _with_thrusters(
 
 def _modes(runner: ThrustersRunner) -> list[str]:
     return runner.mode_transitions(lambda mode: mode.mode)
+
+
+def test_control_mode_names_are_the_state_machine_states():
+    assert set(get_args(ThrustersControlModeName.__value__)) == {
+        state.value for state in _ThrustersStateMachine.states
+    }
 
 
 def test_idle(runner: ThrustersRunner, simulation_inputs: ThrustersSimulationInputs):

@@ -4,6 +4,7 @@ import {
   MarpowerEnumAmcsMode,
   ThrsControlPropulsionDrivesControlModeName,
   ThrsControlShorepowerControlModeName,
+  ThrsControlThrustersControlModeName,
 } from "@/modules/thrapp/lib/mqtt-graphql-enums.generated";
 import { DcConverterGroup, DrivesTarget, PvtGroup } from "@/modules/thrapp/state/state.types";
 import {
@@ -82,12 +83,12 @@ const DHW_FILLING_MODES: Record<string, ModeBadgeMode> = {
   filling: ModeBadgeMode.Filling,
 };
 
-const THRUSTERS_MODES: Record<string, ModeBadgeMode> = {
-  idle: ModeBadgeMode.Idle,
-  warmup: ModeBadgeMode.BoostingLow,
-  recovery: ModeBadgeMode.Using,
-  cooling: ModeBadgeMode.Cooling,
-  cooldown: ModeBadgeMode.CoolingLow,
+const THRUSTERS_MODES: Record<ThrsControlThrustersControlModeName, ModeBadgeMode> = {
+  [ThrsControlThrustersControlModeName.Idle]: ModeBadgeMode.Idle,
+  [ThrsControlThrustersControlModeName.Warmup]: ModeBadgeMode.BoostingLow,
+  [ThrsControlThrustersControlModeName.Recovery]: ModeBadgeMode.Using,
+  [ThrsControlThrustersControlModeName.Cooling]: ModeBadgeMode.Cooling,
+  [ThrsControlThrustersControlModeName.Cooldown]: ModeBadgeMode.CoolingLow,
 };
 
 const AMCS_MODES = [

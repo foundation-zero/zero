@@ -59,7 +59,7 @@ describe("automation store", () => {
             controlMode: { boostingMode: "idle", fillingMode: "filling" },
           },
           // A control mode left over from before the switch to manual.
-          thrusters: { automationMode: { mode: "MANUAL" }, controlMode: { mode: "warmup" } },
+          thrusters: { automationMode: { mode: "MANUAL" }, controlMode: { mode: "WARMUP" } },
           consumers: { automationMode: { mode: "AUTOMATIC" } },
         },
       },

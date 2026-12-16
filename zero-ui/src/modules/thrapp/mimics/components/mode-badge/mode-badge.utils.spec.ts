@@ -3,6 +3,7 @@ import {
   MarpowerEnumAmcsMode,
   ThrsControlPropulsionDrivesControlModeName,
   ThrsControlShorepowerControlModeName,
+  ThrsControlThrustersControlModeName,
 } from "@/modules/thrapp/lib/mqtt-graphql-enums.generated";
 import { ControlStatus } from "@/modules/thrapp/stores/automation";
 import { DcMode, PvtMode } from "@/modules/thrapp/types/thrs";
@@ -114,6 +115,19 @@ describe("getModuleModes", () => {
     ]);
   });
 
+  it.each([
+    [
+      "thrusters",
+      ThrsControlThrustersControlModeName.Cooldown,
+      ModeBadgeMode.CoolingLow,
+      "Cooldown",
+    ],
+  ] as const)("shows the %s' mode %s", (module, automaticMode, mode, label) => {
+    expect(getModuleModes(module, automatic(module, { mode: automaticMode }), t)).toEqual([
+      { mode, label },
+    ]);
+  });
+
   it("shows one manual control badge per target under manual control", () => {
     expect(getModuleModes("pvt", automatic("pvt", null), t)).toEqual([
       { mode: ModeBadgeMode.ManualControl, label: "FWD - Manual control" },
@@ -138,7 +152,10 @@ describe("getModuleModes", () => {
       sensorValues: amcs(MarpowerEnumAmcsMode.External),
     });
     const manualWithStaleMode = withModule("thrusters", {
-      controlMode: { automatic: false, automaticMode: { mode: "cooling" } },
+      controlMode: {
+        automatic: false,
+        automaticMode: { mode: ThrsControlThrustersControlModeName.Cooling },
+      },
       sensorValues: amcs(MarpowerEnumAmcsMode.External),
     });
 

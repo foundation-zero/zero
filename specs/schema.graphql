@@ -6801,7 +6801,15 @@ input ThrsControlThrusterInput {
 }
 
 type ThrsControlThrustersControlMode {
-	mode: String @semanticNonNull
+	mode: ThrsControlThrustersControlModeName @semanticNonNull
+}
+
+enum ThrsControlThrustersControlModeName {
+	IDLE
+	WARMUP
+	RECOVERY
+	COOLING
+	COOLDOWN
 }
 
 type ThrsControlThrustersControlValues {
