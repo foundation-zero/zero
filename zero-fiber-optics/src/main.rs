@@ -13,12 +13,14 @@ use crate::metrics::{should_log_repeated, MqttMetrics, PortMetrics};
 use crate::mqtt::{MqttConnection, MqttHandler, PublishError};
 use anyhow::{bail, Context, Result};
 use clap::{Parser, Subcommand};
-use log::{debug, error, info, warn};
+use std::backtrace::{Backtrace, BacktraceStatus};
 use std::collections::hash_map::RandomState;
 use std::collections::HashMap;
 use std::hash::{BuildHasher, Hasher};
+use std::io::IsTerminal;
 use std::net::SocketAddr;
 use std::path::PathBuf;
+use std::process::ExitCode;
 use std::sync::Arc;
 use std::time::Duration;
 use tokio::net::UdpSocket;
@@ -28,6 +30,9 @@ use tokio::sync::mpsc::{Receiver, Sender};
 use tokio::task::{JoinHandle, JoinSet};
 use tokio_stream::wrappers::ReceiverStream;
 use tokio_stream::StreamExt;
+use tracing::{debug, error, info, warn};
+use tracing_subscriber::filter::LevelFilter;
+use tracing_subscriber::EnvFilter;
 use zero_readiness::{Readiness, STATUS_FILE};
 
 /// How often the watchdog checks that each port is still receiving packets.
@@ -61,11 +66,57 @@ enum Commands {
 }
 
 #[tokio::main]
-async fn main() -> Result<()> {
+async fn main() -> Result<ExitCode> {
     dotenvy::dotenv().ok();
-    env_logger::init();
+    setup_logging()?;
 
-    let cli = Cli::parse();
+    // Logged, so the reason the process stops reaches the logs as an error line too.
+    if let Err(error) = execute(Cli::parse()).await {
+        error!("{error:#}");
+        return Ok(ExitCode::FAILURE);
+    }
+    Ok(ExitCode::SUCCESS)
+}
+
+/// Log every record, ours and the crates', to stdout: JSON lines, or text with
+/// `LOG_FORMAT=text` (the default on a terminal). `RUST_LOG` sets the level, `info` when unset.
+/// Panics are logged as errors, with a `backtrace` field when `RUST_BACKTRACE` asks for one.
+fn setup_logging() -> Result<()> {
+    let filter = EnvFilter::builder()
+        .with_default_directive(LevelFilter::INFO.into())
+        .from_env()
+        .context("RUST_LOG is not a valid filter")?;
+    let format = std::env::var("LOG_FORMAT").unwrap_or_default();
+    let json = match format.to_lowercase().as_str() {
+        "json" => true,
+        "text" => false,
+        "" => !std::io::stdout().is_terminal(),
+        _ => bail!("LOG_FORMAT must be json or text, not {format:?}"),
+    };
+    let logs = tracing_subscriber::fmt()
+        .with_env_filter(filter)
+        .with_writer(std::io::stdout);
+    if json {
+        logs.json()
+            .flatten_event(true)
+            .with_current_span(false)
+            .with_span_list(false)
+            .init();
+    } else {
+        logs.with_ansi(false).init();
+    }
+    std::panic::set_hook(Box::new(|panic| {
+        let backtrace = Backtrace::capture();
+        if backtrace.status() == BacktraceStatus::Captured {
+            error!(%backtrace, "{panic}");
+        } else {
+            error!("{panic}");
+        }
+    }));
+    Ok(())
+}
+
+async fn execute(cli: Cli) -> Result<()> {
     let config = read_runtime_config(&cli.config)?;
 
     match cli.command.unwrap_or(Commands::Run) {
@@ -178,10 +229,6 @@ async fn send_example_packet(config: &UdpChannels) -> Result<()> {
         "Sent {}-byte example packet to {} for channel {}",
         sent, target, port.channel
     );
-    println!(
-        "Sent {}-byte example packet to {} for channel {}",
-        sent, target, port.channel
-    );
     Ok(())
 }
 
@@ -229,9 +276,10 @@ fn log_startup_config(config: &UdpChannels, app_config: &AppConfig, client_id: &
         "MQTT target {}:{} prefix '{}' client_id '{}'",
         app_config.mqtt_host, app_config.mqtt_port, app_config.mqtt_prefix, client_id
     );
-    match app_config.credentials() {
-        Some((username, _)) => info!("MQTT credentials: configured for user '{username}'"),
-        None => info!("MQTT credentials: NONE (connecting anonymously)"),
+    if let Some((username, _)) = app_config.credentials() {
+        info!("MQTT credentials: configured for user '{username}'");
+    } else {
+        info!("MQTT credentials: NONE (connecting anonymously)");
     }
 }
 
