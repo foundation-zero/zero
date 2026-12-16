@@ -1,6 +1,7 @@
 import i18n from "@/i18n";
 import {
   MarpowerEnumAmcsMode,
+  ThrsControlAdsorptionControlModeName,
   ThrsControlConvertersControlModeName,
   ThrsControlPropulsionDrivesControlModeName,
   ThrsControlPvtGroupControlModeName,
@@ -122,6 +123,12 @@ describe("getModuleModes", () => {
       ThrsControlThrustersControlModeName.Cooldown,
       ModeBadgeMode.CoolingLow,
       "Cooldown",
+    ],
+    [
+      "adsorption",
+      ThrsControlAdsorptionControlModeName.FreeCooling,
+      ModeBadgeMode.Active,
+      "Free cooling",
     ],
   ] as const)("shows the %s' mode %s", (module, automaticMode, mode, label) => {
     expect(getModuleModes(module, automatic(module, { mode: automaticMode }), t)).toEqual([

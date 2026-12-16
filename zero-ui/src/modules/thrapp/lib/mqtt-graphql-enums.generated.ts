@@ -25,6 +25,12 @@ export enum ThrsControlAdsorptionChillerMode {
   Activation = "ACTIVATION",
 }
 
+export enum ThrsControlAdsorptionControlModeName {
+  Idle = "IDLE",
+  Cooling = "COOLING",
+  FreeCooling = "FREE_COOLING",
+}
+
 export enum ThrsControlAmcsMode {
   Local = "LOCAL",
   Manual = "MANUAL",

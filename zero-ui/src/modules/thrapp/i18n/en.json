@@ -787,7 +787,11 @@
             "RECOVERY": "Recovery",
             "COOLDOWN": "Cooldown"
           },
-          "adsorption": "{mode}",
+          "adsorption": {
+            "IDLE": "Idle",
+            "COOLING": "Cooling",
+            "FREE_COOLING": "Free cooling"
+          },
           "consumers": "{mode}",
           "pvt": {
             "IDLE": "Idle",

@@ -10,6 +10,7 @@ import { defineStore } from "pinia";
 import { computed, ref } from "vue";
 import { CONTROLLED_MODULES, ControlledModule, DEFINITIONS } from "../lib/consts";
 import {
+  ThrsControlAdsorptionControlModeName,
   ThrsControlControlModes,
   ThrsControlConvertersControlModeName,
   ThrsControlPropulsionDrivesControlModeName,
@@ -27,7 +28,7 @@ export type PvtAutomaticMode = {
   fwd: { mode: ThrsControlPvtGroupControlModeName };
   owners: { mode: ThrsControlPvtGroupControlModeName };
 };
-export type AdsorptionAutomaticMode = { mode: string };
+export type AdsorptionAutomaticMode = { mode: ThrsControlAdsorptionControlModeName };
 export type ConsumersAutomaticMode = Record<string, never>;
 export type ConvertersAutomaticMode = { mode: ThrsControlConvertersControlModeName };
 export type DcAutomaticMode = {

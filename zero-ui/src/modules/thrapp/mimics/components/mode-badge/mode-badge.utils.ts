@@ -2,6 +2,7 @@ import { tScoped } from "@/modules/common/lib/utils";
 import { isControlledModule, ThrsModules } from "@/modules/thrapp/lib/consts";
 import {
   MarpowerEnumAmcsMode,
+  ThrsControlAdsorptionControlModeName,
   ThrsControlConvertersControlModeName,
   ThrsControlPropulsionDrivesControlModeName,
   ThrsControlPvtGroupControlModeName,
@@ -10,6 +11,7 @@ import {
 } from "@/modules/thrapp/lib/mqtt-graphql-enums.generated";
 import { DcConverterGroup, DrivesTarget, PvtGroup } from "@/modules/thrapp/state/state.types";
 import {
+  AdsorptionAutomaticMode,
   ControlStatus,
   DcAutomaticMode,
   DhwAutomaticMode,
@@ -64,6 +66,13 @@ const drivesModeBadge = (drivesMode: DrivesAutomaticMode, target: DrivesTarget):
   target === "shorepower"
     ? SHOREPOWER_MODES[drivesMode.shorepower.mode]
     : PROPULSION_DRIVES_MODES[drivesMode.drives.mode];
+
+// Every adsorption mode gets the same badge; only its label tells them apart.
+const ADSORPTION_MODES: Record<ThrsControlAdsorptionControlModeName, ModeBadgeMode> = {
+  [ThrsControlAdsorptionControlModeName.Idle]: ModeBadgeMode.Active,
+  [ThrsControlAdsorptionControlModeName.Cooling]: ModeBadgeMode.Active,
+  [ThrsControlAdsorptionControlModeName.FreeCooling]: ModeBadgeMode.Active,
+};
 
 const PCM_MODES: Record<string, ModeBadgeMode> = {
   idle: ModeBadgeMode.Idle,
@@ -174,6 +183,10 @@ export function getModuleModes(
           label: prefixed(target, t(`modes.drives.${mode}`)),
         };
       });
+    }
+    case "adsorption": {
+      const { mode } = automaticMode as AdsorptionAutomaticMode;
+      return [{ mode: ADSORPTION_MODES[mode], label: t(`modes.adsorption.${mode}`) }];
     }
     case "pcm": {
       const { mode } = automaticMode as PcmAutomaticMode;

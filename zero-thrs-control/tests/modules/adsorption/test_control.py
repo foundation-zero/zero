@@ -1,4 +1,5 @@
 from datetime import datetime, timedelta
+from typing import get_args
 
 import pytest
 
@@ -6,7 +7,9 @@ from tests.modules.adsorption.conftest import AdsorptionSimulation
 from thrs.control.modules.adsorption.control import (
     AdsorptionControl,
     AdsorptionControlMode,
+    AdsorptionControlModeName,
     AdsorptionParameters,
+    _AdsorptionStateMachine,
 )
 from thrs.control.modules.adsorption.io import (
     AdsorptionSensorValues,
@@ -22,6 +25,12 @@ from thrs.input_output.definitions.simulation import (
 from thrs.input_output.definitions.system import AmcsMode, AmcsModeStatus
 from thrs.orchestration.simulation import Simulation
 from thrs.simulation.fmu import Fmu
+
+
+def test_control_mode_names_are_the_state_machine_states():
+    assert set(get_args(AdsorptionControlModeName.__value__)) == {
+        state.value for state in _AdsorptionStateMachine.states
+    }
 
 
 def test_state_mode_switches(

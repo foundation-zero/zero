@@ -4479,8 +4479,7 @@
       "AdsorptionControlMode": {
         "properties": {
           "Mode": {
-            "title": "Mode",
-            "type": "string"
+            "$ref": "#/components/schemas/AdsorptionControlModeName"
           }
         },
         "required": [
@@ -4488,6 +4487,14 @@
         ],
         "title": "AdsorptionControlMode",
         "type": "object"
+      },
+      "AdsorptionControlModeName": {
+        "enum": [
+          "idle",
+          "cooling",
+          "free_cooling"
+        ],
+        "type": "string"
       },
       "AdsorptionControlValues": {
         "properties": {

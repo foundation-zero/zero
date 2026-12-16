@@ -5455,7 +5455,13 @@ enum ThrsControlAdsorptionChillerMode {
 }
 
 type ThrsControlAdsorptionControlMode {
-	mode: String @semanticNonNull
+	mode: ThrsControlAdsorptionControlModeName @semanticNonNull
+}
+
+enum ThrsControlAdsorptionControlModeName {
+	IDLE
+	COOLING
+	FREE_COOLING
 }
 
 type ThrsControlAdsorptionControlValues {
