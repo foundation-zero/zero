@@ -7,9 +7,9 @@ from statemachine import State, StateChart
 
 from thrs.classes.control import Control
 from thrs.control.controllers import (
-    FlowBalanceController,
     PcmChargeController,
     PidController,
+    _OldFlowBalanceController,
 )
 from thrs.control.modules.pcm.io import PcmControlValues, PcmSensorValues
 from thrs.control.state import ControlMode, ControlState
@@ -248,7 +248,7 @@ class PcmControl(
             self._time,
         )
 
-        self._flow_balance_controller = FlowBalanceController(
+        self._flow_balance_controller = _OldFlowBalanceController(
             [
                 self._current_values.pcm_flowcontrol_module1,
                 self._current_values.pcm_flowcontrol_module2,

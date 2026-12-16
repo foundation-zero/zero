@@ -1,21 +1,39 @@
-"""How a module declares its controllers.
+"""How a control declares its controllers and builds them.
 
 A module subclasses `ControllerSet` once with its Sensor values, Control
-values, Parameters and Control mode and declares each controller through that
-subclass. Its control builds the running controller from a declaration, such
-as `LinkedPidController(HEAT_DUMP, self)`.
+values, Parameters and Control mode, declares each controller through that
+subclass as an attribute of its control, and the control, which subclasses
+it too, builds them all with `self._build_controllers()`.
 """
 
 from collections.abc import Callable
 from datetime import datetime
 from inspect import signature
-from typing import Protocol, TypeIs
+from typing import Any, ClassVar, Protocol, TypeIs
 
-from thrs.control.declarations import ModeTarget, PidLinks
+from thrs.control.controllers import (
+    FlowBalanceController,
+    FlowDistributionController,
+    FlowPumpController,
+    LinkedPidController,
+    PumpSelector,
+)
+from thrs.control.declarations import (
+    BranchLinks,
+    Declaration,
+    FlowBalanceLinks,
+    FlowDistributionLinks,
+    FlowPumpLinks,
+    ModeTarget,
+    PidLinks,
+    PumpsLinks,
+    Share,
+    Sum,
+)
 from thrs.control.state import ControlMode
 from thrs.input_output.base import ThrsValues
 from thrs.input_output.definitions.units import Tuning
-from thrs.input_output.links import Link, ParameterLink
+from thrs.input_output.links import Link, MeasurementLink, ParameterLink
 
 
 class ControllerHost[ControlValues, Parameters, Mode: ControlMode = ControlMode](
@@ -39,6 +57,32 @@ class ControllerHost[ControlValues, Parameters, Mode: ControlMode = ControlMode]
     def mode(self) -> Mode: ...
 
 
+class _Building[ControlValues, Parameters, Mode: ControlMode](
+    ControllerHost[ControlValues, Parameters, Mode], Protocol
+):
+    """A control building its controllers: a host that knows its declarations."""
+
+    _declared: ClassVar[tuple[tuple[str, Declaration[Any]], ...]]
+
+
+def _references(declaration: Declaration[Any]) -> list[Declaration[Any]]:
+    """The declarations of the controllers `declaration` acts on or is built over."""
+    match declaration:
+        case PidLinks(actuator=BranchLinks() | PumpsLinks() as actuator):
+            return [actuator]
+        case FlowPumpLinks(actuator=actuator):
+            return [actuator]
+        case (
+            FlowBalanceLinks(branches=branches, pump=None)
+            | FlowDistributionLinks(branches=branches)
+        ):
+            return [*branches]
+        case FlowBalanceLinks(branches=branches, pump=FlowPumpLinks() as pump):
+            return [*branches, pump]
+        case _:
+            return []
+
+
 def _picks_by_mode[Parameters, Mode](
     target: ParameterLink[Parameters, float] | Callable[[Parameters, Mode], float],
 ) -> TypeIs[Callable[[Parameters, Mode], float]]:
@@ -54,16 +98,28 @@ class ControllerSet[
     """A control's controllers, each declared with the fields it links to.
 
     Subclass it once per module with its Sensor values, Control values,
-    Parameters and, where a Target is picked by it, Control mode, and declare
-    each controller through the subclass, which types the Links for pyrefly.
+    Parameters and, where a Target is picked by it, Control mode, and make
+    that subclass the control's base. Declare each controller through the
+    subclass, which types the Links for pyrefly, as an attribute of the
+    control's class.
+
+    The control builds each declaration into its running controller, in the
+    order declared, and connects them as declared: a PID controller to the
+    branch it feeds or the pumps it drives, a pump controller to its pumps, a
+    flow balance to its branches and pump. On the built
+    control each attribute is the running controller; on the class it is the
+    declaration. A declaration may only refer to one declared before it in the
+    same class, which is checked when the class is created.
     """
 
     @classmethod
     def pid(
         cls,
         *,
-        measurement: Link[SensorValues, float],
-        actuator: Link[ControlValues, float],
+        measurement: MeasurementLink[SensorValues],
+        actuator: Link[ControlValues, float]
+        | PumpsLinks[ControlValues]
+        | BranchLinks[SensorValues, ControlValues, Parameters],
         target: ParameterLink[Parameters, float]
         | Callable[[Parameters, Mode], float]
         | None,
@@ -75,10 +131,11 @@ class ControllerSet[
     ) -> PidLinks[SensorValues, ControlValues, Parameters, Mode]:
         """A PID controller.
 
-        Its target is a Parameter, a function of the Parameters and the
-        Control mode that picks one, such as `lambda parameters, mode:
-        parameters.a if mode.is_warmup else parameters.b`, or None where the
-        control sets it.
+        Its actuator is a field, pumps of which it drives the one running, or a
+        flow balance branch whose Target it sets. Its target is a Parameter, a
+        function of the Parameters and the Control mode that picks one, such as
+        `lambda parameters, mode: parameters.a if mode.is_warmup else
+        parameters.b`, or None where the control sets it.
         """
         return PidLinks(
             measurement=measurement,
@@ -91,3 +148,181 @@ class ControllerSet[
             tuning=tuning,
             output_limits=output_limits,
         )
+
+    @classmethod
+    def flow_branch(
+        cls,
+        *,
+        actuator: Link[ControlValues, float],
+        measurement: Link[SensorValues, float] | list[Link[SensorValues, float]],
+        target: list[ParameterLink[Parameters, float]],
+        tuning: ParameterLink[Parameters, Tuning],
+    ) -> BranchLinks[SensorValues, ControlValues, Parameters]:
+        """A flow balance branch, measuring a flow or the sum of a list of flows."""
+        return BranchLinks(
+            actuator=actuator,
+            measurement=Sum(flows=measurement)
+            if isinstance(measurement, list)
+            else measurement,
+            target=target,
+            tuning=tuning,
+        )
+
+    @classmethod
+    def distribution_branch(
+        cls,
+        *,
+        actuator: Link[ControlValues, float],
+        measurement: Link[SensorValues, float] | list[Link[SensorValues, float]],
+        ratio: ParameterLink[Parameters, float] | None,
+        tuning: ParameterLink[Parameters, Tuning],
+    ) -> BranchLinks[SensorValues, ControlValues, Parameters]:
+        """A flow distribution branch, measuring a flow or the sum of a list of flows.
+
+        Without a ratio Parameter it takes the rest of the flow.
+        """
+        return BranchLinks(
+            actuator=actuator,
+            measurement=Sum(flows=measurement)
+            if isinstance(measurement, list)
+            else measurement,
+            target=Share(ratio=ratio),
+            tuning=tuning,
+        )
+
+    @classmethod
+    def pumps(
+        cls, *, dutypoints: list[Link[ControlValues, float]]
+    ) -> PumpsLinks[ControlValues]:
+        """Pumps that take turns, each linked by its dutypoint."""
+        return PumpsLinks(dutypoints=dutypoints)
+
+    @classmethod
+    def flow_pump(
+        cls,
+        *,
+        actuator: PumpsLinks[ControlValues],
+        tuning: ParameterLink[Parameters, Tuning],
+        output_limits: tuple[float, float],
+    ) -> FlowPumpLinks[SensorValues, ControlValues, Parameters]:
+        """A flow balance's pump controller, driving whichever `actuator` pump runs."""
+        return FlowPumpLinks(
+            actuator=actuator, tuning=tuning, output_limits=output_limits
+        )
+
+    @classmethod
+    def flow_balance(
+        cls,
+        *,
+        branches: list[BranchLinks[SensorValues, ControlValues, Parameters]],
+        pump: FlowPumpLinks[SensorValues, ControlValues, Parameters] | None = None,
+    ) -> FlowBalanceLinks[SensorValues, ControlValues, Parameters]:
+        """A flow balance over `branches`, driving `pump` where it has one."""
+        return FlowBalanceLinks(branches=branches, pump=pump)
+
+    @classmethod
+    def flow_distribution(
+        cls,
+        *,
+        branches: list[BranchLinks[SensorValues, ControlValues, Parameters]],
+    ) -> FlowDistributionLinks[SensorValues, ControlValues, Parameters]:
+        """A flow distribution over `branches`; exactly one has no ratio Parameter."""
+        return FlowDistributionLinks(branches=branches)
+
+    # The declarations among the class's own attributes, in the order declared.
+    _declared: ClassVar[tuple[tuple[str, Declaration[Any]], ...]] = ()
+
+    def __init_subclass__(cls) -> None:
+        super().__init_subclass__()
+        declared = tuple(
+            (name, value)
+            for name, value in vars(cls).items()
+            if isinstance(value, Declaration)
+        )
+        for index, (name, declaration) in enumerate(declared):
+            earlier = [other for _, other in declared[:index]]
+            if any(reference not in earlier for reference in _references(declaration)):
+                raise TypeError(
+                    f"{cls.__name__}.{name} refers to a controller not declared "
+                    "before it in the same set"
+                )
+        cls._declared = declared
+
+    def controller_values(
+        self,
+    ) -> dict[str, ThrsValues]:
+        """What each built controller publishes, under its name.
+
+        A flow balance or distribution publishes nothing of its own.
+        """
+        built = ((name, getattr(self, name)) for name, _ in self._declared)
+        return {
+            name: controller.values()
+            for name, controller in built
+            if isinstance(controller, (LinkedPidController, FlowPumpController))
+        }
+
+    def _build_controllers(
+        self: _Building[ControlValues, Parameters, Mode],
+    ) -> None:
+        """Builds every declared controller, for this control."""
+        built: list[tuple[Declaration[Any], object]] = []
+
+        def running[T](declaration: Declaration[Any], kind: type[T]) -> T:
+            controller = next(
+                controller for declared, controller in built if declared == declaration
+            )
+            if not isinstance(controller, kind):
+                raise TypeError(f"Expected a {kind.__name__}, built {controller!r}")
+            return controller
+
+        for name, declaration in self._declared:
+            controller: object
+            if isinstance(declaration, PidLinks):
+                actuator = declaration.actuator
+                controller = LinkedPidController(
+                    declaration,
+                    self,
+                    feeds=(
+                        running(actuator, LinkedPidController)
+                        if isinstance(actuator, BranchLinks)
+                        else None
+                    ),
+                    pumps=(
+                        running(actuator, PumpSelector)
+                        if isinstance(actuator, PumpsLinks)
+                        else None
+                    ),
+                )
+            elif isinstance(declaration, BranchLinks):
+                controller = LinkedPidController(declaration, self)
+            elif isinstance(declaration, PumpsLinks):
+                controller = PumpSelector(declaration, self)
+            elif isinstance(declaration, FlowPumpLinks):
+                controller = FlowPumpController(
+                    declaration,
+                    self,
+                    pumps=running(declaration.actuator, PumpSelector),
+                )
+            elif isinstance(declaration, FlowBalanceLinks):
+                pump = declaration.pump
+                controller = FlowBalanceController(
+                    [
+                        (branch, running(branch, LinkedPidController))
+                        for branch in declaration.branches
+                    ],
+                    self._time,
+                    pump=None if pump is None else running(pump, FlowPumpController),
+                )
+            elif isinstance(declaration, FlowDistributionLinks):
+                controller = FlowDistributionController(
+                    [
+                        (branch, running(branch, LinkedPidController))
+                        for branch in declaration.branches
+                    ],
+                    self,
+                )
+            else:
+                raise TypeError(f"Cannot build {name}: {declaration!r}")
+            built.append((declaration, controller))
+            setattr(self, name, controller)

@@ -6,7 +6,7 @@ from pydantic import model_validator
 from statemachine import State, StateChart
 
 from thrs.classes.control import Control
-from thrs.control.controllers import FlowBalanceController, PidController
+from thrs.control.controllers import PidController, _OldFlowBalanceController
 from thrs.control.modules.thrusters.io import (
     ThrustersControlValues,
     ThrustersSensorValues,
@@ -246,7 +246,7 @@ class ThrustersControl(
         self._most_recently_active_pump: Literal["pump1", "pump2"] | None = None
         self._active_pump: Pump | None = None
 
-        self._flow_balance_controller = FlowBalanceController(
+        self._flow_balance_controller = _OldFlowBalanceController(
             [
                 self._current_control_values.thrusters_flowcontrol_aft,
                 self._current_control_values.thrusters_flowcontrol_fwd,
