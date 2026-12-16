@@ -13,6 +13,10 @@ from thrs.control.controllers import (
     LinkedPidController,
 )
 from thrs.control.declarations import PidLinks
+from thrs.control.modules.consumers.control import (
+    ConsumersControl,
+    ConsumersControllers,
+)
 from thrs.control.modules.thrusters.control import (
     ThrustersControl,
     ThrustersControlMode,
@@ -88,6 +92,16 @@ def test_a_set_refuses_a_controller_declared_outside_it():
             aft_recovery_temperature = (
                 ThrustersControl.thrusters_aft_recovery_temperature_controller
             )
+
+
+def test_a_flow_distribution_needs_exactly_one_branch_taking_the_rest():
+    with pytest.raises(ValueError, match="Exactly one branch"):
+        ConsumersControllers.flow_distribution(
+            branches=[
+                ConsumersControl.consumers_bypass_flow_controller,
+                ConsumersControl.consumers_bypass_flow_controller,
+            ]
+        )
 
 
 def _sets() -> list[type[ControllerSet[Any, Any, Any, Any]]]:
