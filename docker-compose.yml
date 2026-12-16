@@ -490,6 +490,8 @@ services:
       ATPX_MQTT_PORT: "1883"
       MQTT_HOST: vernemq
       MQTT_PORT: "1883"
+      # Readable lines here; without it, a container logs JSON as in the pods.
+      LOG_FORMAT: ${LOG_FORMAT:-text}
     depends_on:
       vernemq:
         condition: service_healthy

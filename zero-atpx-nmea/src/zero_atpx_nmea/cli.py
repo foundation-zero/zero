@@ -16,11 +16,6 @@ from pydantic_settings import (
 from zero_atpx_nmea.app import build_app
 from zero_atpx_nmea.asyncapi_spec import build_spec
 
-logging.basicConfig(
-    level=logging.INFO, format="%(asctime)s | %(levelname)-8s | %(message)s"
-)
-
-
 # The chart's readiness probe calls /health on this port.
 HEALTH_PORT = 8080
 
@@ -28,6 +23,9 @@ HEALTH_PORT = 8080
 class RunCmd(BaseModel):
     async def cli_cmd(self) -> None:
         await build_app().run(
+            # Without its own log config uvicorn logs through the root logger,
+            # at the root's level instead of FastStream's default INFO.
+            log_level=logging.getLogger().level,
             run_extra_options={
                 # uvicorn's default, 127.0.0.1, is out of the kubelet's reach.
                 "host": "0.0.0.0",
@@ -35,7 +33,8 @@ class RunCmd(BaseModel):
                 # Or every probe is logged. A string: FastStream parses it
                 # like a CLI flag.
                 "access_log": "false",
-            }
+                "log_config": None,
+            },
         )
 
 
