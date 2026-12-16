@@ -10,7 +10,9 @@ COPY zero-alert-forwarder/src ./zero-alert-forwarder/src
 
 WORKDIR /app/zero-alert-forwarder
 
+# pyproject.toml points at ../packages/py, which is /app/packages/py from here.
 RUN --mount=type=cache,target=/root/.cache/uv \
+    --mount=type=bind,source=packages/py,target=/app/packages/py \
     uv sync --locked --no-dev --no-editable
 
 FROM python:3.15-slim-trixie@sha256:b70a7fb3e60ceaf202ec9643be7d05cfddd334840ec58c54cda64242d743e41d AS runtime

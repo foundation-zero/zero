@@ -10,7 +10,13 @@ import httpx
 from faststream.mqtt import MQTTBroker, ReconnectConfig
 from faststream.security import SASLPlaintext
 from pydantic import BaseModel, Field, SecretStr
-from pydantic_settings import BaseSettings, CliApp, CliSubCommand, SettingsConfigDict
+from pydantic_settings import (
+    BaseSettings,
+    CliApp,
+    CliPositionalArg,
+    CliSubCommand,
+    SettingsConfigDict,
+)
 
 from zero_alert_forwarder.alarm_list import AlarmList
 from zero_alert_forwarder.alert import AlertPriority, AlertUpdate
@@ -28,10 +34,6 @@ from zero_alert_forwarder.readiness import Readiness
 from zero_alert_forwarder.source import PollingAlertSource
 
 logger = logging.getLogger(__name__)
-
-logging.basicConfig(
-    level=logging.INFO, format="%(asctime)s | %(levelname)-8s | %(message)s"
-)
 
 
 SETTINGS_CONFIG = SettingsConfigDict(
@@ -137,6 +139,8 @@ class RunCmd(BaseSettings):
         broker = MQTTBroker(
             f"{self.mqtt_host}:{self.mqtt_port}",
             client_id=f"alert-forwarder-{token_hex(4)}",
+            # Not under `faststream`, whose own handler would keep it out of the JSON.
+            logger=logging.getLogger(f"{__name__}.faststream"),
             reconnect=ReconnectConfig(max_attempts=None, max_delay=30.0),
             keepalive=15,
             security=SASLPlaintext(
@@ -153,19 +157,25 @@ class RunCmd(BaseSettings):
         )
 
 
-class PrintAsyncApiCmd(BaseModel):
-    """Prints the AsyncAPI spec of the alarm list, for zero-mqtt-graphql."""
+class GenerateAsyncApiCmd(BaseModel):
+    """Writes the AsyncAPI spec of the alarm list, for zero-mqtt-graphql."""
+
+    output_file: Annotated[
+        CliPositionalArg[Path],
+        Field(description="File to store the resulting asyncapi"),
+    ]
 
     def cli_cmd(self) -> None:
         # FastStream keeps its publishers in a WeakSet; sorted, the committed spec is stable.
-        print(json.dumps(build_asyncapi(), indent=2, sort_keys=True))
+        spec = json.dumps(build_asyncapi(), indent=2, sort_keys=True)
+        self.output_file.write_text(f"{spec}\n")
 
 
 class ZeroAlertForwarder(BaseSettings, cli_kebab_case=True):
     model_config = SETTINGS_CONFIG
 
     run: CliSubCommand[RunCmd]
-    print_asyncapi: CliSubCommand[PrintAsyncApiCmd]
+    generate_asyncapi: CliSubCommand[GenerateAsyncApiCmd]
 
     def cli_cmd(self) -> None:
         CliApp.run_subcommand(self)
