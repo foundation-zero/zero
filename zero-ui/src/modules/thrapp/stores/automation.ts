@@ -13,18 +13,19 @@ import {
   ThrsControlControlModes,
   ThrsControlConvertersControlModeName,
   ThrsControlPropulsionDrivesControlModeName,
+  ThrsControlPvtGroupControlModeName,
   ThrsControlShorepowerControlModeName,
   ThrsControlThrustersControlModeName,
 } from "../lib/mqtt-graphql-enums.generated";
 import { automationModeMutation } from "../lib/mqtt-graphql.utils";
-import { AmcsModeSensor, PvtMode, SensorComponentType } from "../types/thrs";
+import { AmcsModeSensor, SensorComponentType } from "../types/thrs";
 
 export type ThrustersAutomaticMode = { mode: ThrsControlThrustersControlModeName };
 export type PcmAutomaticMode = { mode: string };
 export type PvtAutomaticMode = {
-  aft: { mode: PvtMode };
-  fwd: { mode: PvtMode };
-  owners: { mode: PvtMode };
+  aft: { mode: ThrsControlPvtGroupControlModeName };
+  fwd: { mode: ThrsControlPvtGroupControlModeName };
+  owners: { mode: ThrsControlPvtGroupControlModeName };
 };
 export type AdsorptionAutomaticMode = { mode: string };
 export type ConsumersAutomaticMode = Record<string, never>;

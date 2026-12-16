@@ -6173,7 +6173,13 @@ input ThrsControlPvtControlValuesInput {
 }
 
 type ThrsControlPvtGroupControlMode {
-	mode: String @semanticNonNull
+	mode: ThrsControlPvtGroupControlModeName @semanticNonNull
+}
+
+enum ThrsControlPvtGroupControlModeName {
+	IDLE
+	WARMUP
+	RECOVERY
 }
 
 type ThrsControlPvtParameters {

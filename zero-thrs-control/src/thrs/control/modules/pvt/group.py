@@ -1,6 +1,6 @@
 from collections.abc import Callable
 from datetime import datetime
-from typing import Annotated, Self
+from typing import Annotated, Literal, Self
 
 from pydantic import model_validator
 from statemachine import State, StateChart
@@ -69,8 +69,11 @@ class PvtGroupControllers(
     """A pvt group's controllers, declared with the group's fields they link to."""
 
 
+type PvtGroupControlModeName = Literal["idle", "warmup", "recovery"]
+
+
 class PvtGroupControlMode(ControlMode):
-    mode: str
+    mode: PvtGroupControlModeName
 
     @property
     def is_idle(self) -> bool:
@@ -136,7 +139,7 @@ class PvtGroupControl(
 
         # Starting with a mode set skips idle's enter actions: the first outputs are
         # the initial control values.
-        self._state: str = _PvtGroupStateMachine.idle.value
+        self._state: PvtGroupControlModeName = _PvtGroupStateMachine.idle.value
         self._state_machine = _PvtGroupStateMachine(model=self, state_field="_state")
         self._build_controllers()
 

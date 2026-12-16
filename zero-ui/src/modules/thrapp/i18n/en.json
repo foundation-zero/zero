@@ -719,9 +719,9 @@
             "temperature": "Temp"
           },
           "modes": {
-            "recovery": "Recovery",
-            "warmup": "Warmup",
-            "idle": "Idle",
+            "RECOVERY": "Recovery",
+            "WARMUP": "Warmup",
+            "IDLE": "Idle",
             "manual": "Manual"
           }
         },
@@ -790,9 +790,9 @@
           "adsorption": "{mode}",
           "consumers": "{mode}",
           "pvt": {
-            "idle": "Idle",
-            "warmup": "Warmup",
-            "recovery": "Recovery"
+            "IDLE": "Idle",
+            "WARMUP": "Warmup",
+            "RECOVERY": "Recovery"
           },
           "dc": {
             "IDLE": "Idle",

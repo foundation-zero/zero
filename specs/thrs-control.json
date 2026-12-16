@@ -6625,8 +6625,7 @@
       "PvtGroupControlMode": {
         "properties": {
           "Mode": {
-            "title": "Mode",
-            "type": "string"
+            "$ref": "#/components/schemas/PvtGroupControlModeName"
           }
         },
         "required": [
@@ -6634,6 +6633,14 @@
         ],
         "title": "PvtGroupControlMode",
         "type": "object"
+      },
+      "PvtGroupControlModeName": {
+        "enum": [
+          "idle",
+          "warmup",
+          "recovery"
+        ],
+        "type": "string"
       },
       "PvtParameters": {
         "properties": {

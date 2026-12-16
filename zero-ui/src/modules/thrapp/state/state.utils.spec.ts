@@ -1,5 +1,7 @@
-import { MarpowerEnumAmcsMode } from "@/modules/thrapp/lib/mqtt-graphql-enums.generated";
-import { PvtMode } from "@/modules/thrapp/types/thrs";
+import {
+  MarpowerEnumAmcsMode,
+  ThrsControlPvtGroupControlModeName,
+} from "@/modules/thrapp/lib/mqtt-graphql-enums.generated";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { createApp, reactive, ref } from "vue";
 import { useAdvisoryEnabled, useAutomaticMode, usePvtMode } from ".";
@@ -39,18 +41,21 @@ describe("thrapp state", () => {
         modules: {
           pvt: {
             controlMode: {
-              automaticMode: { aft: { mode: PvtMode.Warmup }, fwd: { mode: PvtMode.Recovery } },
+              automaticMode: {
+                aft: { mode: ThrsControlPvtGroupControlModeName.Warmup },
+                fwd: { mode: ThrsControlPvtGroupControlModeName.Recovery },
+              },
             },
           },
         },
       };
 
-      expect(usePvtMode("aft").value).toBe(PvtMode.Warmup);
-      expect(usePvtMode("fwd").value).toBe(PvtMode.Recovery);
+      expect(usePvtMode("aft").value).toBe(ThrsControlPvtGroupControlModeName.Warmup);
+      expect(usePvtMode("fwd").value).toBe(ThrsControlPvtGroupControlModeName.Recovery);
     });
 
     it("falls back to idle while the control status is not loaded", () => {
-      expect(usePvtMode("aft").value).toBe(PvtMode.Idle);
+      expect(usePvtMode("aft").value).toBe(ThrsControlPvtGroupControlModeName.Idle);
     });
   });
 

@@ -63,12 +63,6 @@ export type PcmChargeController = {
   chargeStatus: Stamped<ThrsControlPcmChargeStatus>;
 };
 
-export const enum PvtMode {
-  Idle = "idle",
-  Warmup = "warmup",
-  Recovery = "recovery",
-}
-
 export type PumpControl = {
   dutypoint: Stamped<number>;
   on: Stamped<boolean>;

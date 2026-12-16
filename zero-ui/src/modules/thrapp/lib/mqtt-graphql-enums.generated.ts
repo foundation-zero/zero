@@ -86,6 +86,12 @@ export enum ThrsControlPumpControlMode {
   Invalid = "INVALID",
 }
 
+export enum ThrsControlPvtGroupControlModeName {
+  Idle = "IDLE",
+  Warmup = "WARMUP",
+  Recovery = "RECOVERY",
+}
+
 export enum ThrsControlShorepowerControlModeName {
   Idle = "IDLE",
   Recovery = "RECOVERY",

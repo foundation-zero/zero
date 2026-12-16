@@ -1,7 +1,9 @@
 import { DEFINITIONS } from "@/modules/thrapp/lib/consts";
-import { MarpowerEnumAmcsMode } from "@/modules/thrapp/lib/mqtt-graphql-enums.generated";
+import {
+  MarpowerEnumAmcsMode,
+  ThrsControlPvtGroupControlModeName,
+} from "@/modules/thrapp/lib/mqtt-graphql-enums.generated";
 import { useAutomationStore } from "@/modules/thrapp/stores/automation";
-import { PvtMode } from "@/modules/thrapp/types/thrs";
 import { computed, inject, Ref, toRefs } from "vue";
 import { PvtGroup } from "./state.types";
 
@@ -9,7 +11,9 @@ export const usePvtMode = (group: PvtGroup) => {
   const { control } = toRefs(useAutomationStore());
 
   return computed(
-    () => control.value?.modules?.pvt.controlMode?.automaticMode?.[group].mode ?? PvtMode.Idle,
+    () =>
+      control.value?.modules?.pvt.controlMode?.automaticMode?.[group].mode ??
+      ThrsControlPvtGroupControlModeName.Idle,
   );
 };
 

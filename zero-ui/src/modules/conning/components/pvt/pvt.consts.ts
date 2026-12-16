@@ -1,5 +1,6 @@
+import { ThrsControlPvtGroupControlModeName } from "@/modules/thrapp/lib/mqtt-graphql-enums.generated";
 import { getField } from "@/modules/thrapp/mimics/providers";
-import { PvtMode, SensorComponentType } from "@/modules/thrapp/types/thrs";
+import { SensorComponentType } from "@/modules/thrapp/types/thrs";
 import { PVT_GROUP_NAMES } from "../../graphql/queries";
 import type { PvtGroup } from "../../graphql/queries.types";
 import { demoState, withDemo } from "../../lib/demo.utils";
@@ -11,7 +12,11 @@ const modeSource = (group: PvtGroup) =>
   withLive(
     withDemo(
       getField(SensorComponentType.Pvt, "pvt", "placeholder"),
-      demoState([PvtMode.Idle, PvtMode.Warmup, PvtMode.Recovery]),
+      demoState([
+        ThrsControlPvtGroupControlModeName.Idle,
+        ThrsControlPvtGroupControlModeName.Warmup,
+        ThrsControlPvtGroupControlModeName.Recovery,
+      ]),
     ),
     pvtGroupMode(group),
   );

@@ -3,11 +3,11 @@ import {
   MarpowerEnumAmcsMode,
   ThrsControlConvertersControlModeName,
   ThrsControlPropulsionDrivesControlModeName,
+  ThrsControlPvtGroupControlModeName,
   ThrsControlShorepowerControlModeName,
   ThrsControlThrustersControlModeName,
 } from "@/modules/thrapp/lib/mqtt-graphql-enums.generated";
 import { ControlStatus } from "@/modules/thrapp/stores/automation";
-import { PvtMode } from "@/modules/thrapp/types/thrs";
 import { describe, expect, it } from "vitest";
 import { NamedValue } from "vue-i18n";
 import { ModeBadgeMode } from "./mode-badge.consts";
@@ -33,9 +33,9 @@ const labels = (module: Parameters<typeof getModuleModes>[0], control?: ControlS
 describe("getModuleModes", () => {
   it("prefixes each PVT target, front to back and then the owners", () => {
     const control = automatic("pvt", {
-      fwd: { mode: PvtMode.Recovery },
-      aft: { mode: PvtMode.Recovery },
-      owners: { mode: PvtMode.Idle },
+      fwd: { mode: ThrsControlPvtGroupControlModeName.Recovery },
+      aft: { mode: ThrsControlPvtGroupControlModeName.Recovery },
+      owners: { mode: ThrsControlPvtGroupControlModeName.Idle },
     });
 
     expect(getModuleModes("pvt", control, t)).toEqual([
@@ -47,9 +47,9 @@ describe("getModuleModes", () => {
 
   it("only shows the requested targets, prefixed while there are several", () => {
     const control = automatic("pvt", {
-      fwd: { mode: PvtMode.Recovery },
-      aft: { mode: PvtMode.Warmup },
-      owners: { mode: PvtMode.Idle },
+      fwd: { mode: ThrsControlPvtGroupControlModeName.Recovery },
+      aft: { mode: ThrsControlPvtGroupControlModeName.Warmup },
+      owners: { mode: ThrsControlPvtGroupControlModeName.Idle },
     });
 
     expect(getModuleModes("pvt", control, t, ["fwd", "aft"])).toEqual([

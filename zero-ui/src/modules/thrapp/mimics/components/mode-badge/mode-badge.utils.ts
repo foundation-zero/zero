@@ -4,6 +4,7 @@ import {
   MarpowerEnumAmcsMode,
   ThrsControlConvertersControlModeName,
   ThrsControlPropulsionDrivesControlModeName,
+  ThrsControlPvtGroupControlModeName,
   ThrsControlShorepowerControlModeName,
   ThrsControlThrustersControlModeName,
 } from "@/modules/thrapp/lib/mqtt-graphql-enums.generated";
@@ -18,7 +19,6 @@ import {
   ThrustersAutomaticMode,
   useAutomationStore,
 } from "@/modules/thrapp/stores/automation";
-import { PvtMode } from "@/modules/thrapp/types/thrs";
 import { computed, MaybeRef, unref } from "vue";
 import { NamedValue } from "vue-i18n";
 import { ModeBadgeMode } from "./mode-badge.consts";
@@ -37,10 +37,10 @@ const MODULE_TARGETS: Partial<Record<keyof ThrsModules, ModeTarget[]>> = {
   drives: DRIVES_TARGETS,
 };
 
-const PVT_MODES: Record<PvtMode, ModeBadgeMode> = {
-  [PvtMode.Idle]: ModeBadgeMode.Idle,
-  [PvtMode.Warmup]: ModeBadgeMode.BoostingLow,
-  [PvtMode.Recovery]: ModeBadgeMode.Using,
+const PVT_MODES: Record<ThrsControlPvtGroupControlModeName, ModeBadgeMode> = {
+  [ThrsControlPvtGroupControlModeName.Idle]: ModeBadgeMode.Idle,
+  [ThrsControlPvtGroupControlModeName.Warmup]: ModeBadgeMode.BoostingLow,
+  [ThrsControlPvtGroupControlModeName.Recovery]: ModeBadgeMode.Using,
 };
 
 const DC_MODES: Record<ThrsControlConvertersControlModeName, ModeBadgeMode> = {
