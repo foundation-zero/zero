@@ -135,3 +135,40 @@ def test_the_flow_balancer_opens_the_only_active_valve_fully_over_a_stale_contro
 
     assert valves[0].setpoint.value == pytest.approx(control.Valve.OPEN)
     assert valves[1].setpoint.value == control.Valve.CLOSED
+
+
+def test_the_flow_balancer_pump_counts_only_the_flow_of_the_active_branches():
+    clock = _Clock()
+    valves = [
+        control.Valve(setpoint=Stamped.stamp(control.Valve.OPEN)),
+        control.Valve(setpoint=Stamped.stamp(0.2)),
+    ]
+    controllers = [
+        PidController[Ratio, LMin](
+            initial=0.5,
+            setpoint=10,
+            tuning=(0.01, 0.001, 0),
+            time_fn=clock,
+            start_from=lambda valve=valve: valve.setpoint.value,
+        )
+        for valve in valves
+    ]
+    pump = control.Pump(on=Stamped.stamp(True), dutypoint=Stamped.stamp(0.5))
+    pump_controller = PidController[Ratio, LMin](
+        initial=0.5,
+        setpoint=0,
+        tuning=(0.01, 0.001, 0),
+        time_fn=clock,
+        start_from=lambda: pump.dutypoint.value,
+    )
+    balancer = FlowBalanceController(
+        valves, controllers, clock, pump, pump_controller, inactive_opening=lambda: 0.2
+    )
+    balancer.enable([True, False])
+
+    clock.tick()
+    balancer([8, 4])
+
+    pump_values = pump_controller.values()
+    assert pump_values.target.value == 10
+    assert pump_values.measurement.value == 8

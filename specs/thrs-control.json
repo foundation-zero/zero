@@ -5300,6 +5300,11 @@
             "default": 30,
             "description": "Flow through the two drives of each pod."
           },
+          "FlowcontrolMinimumOpening": {
+            "$ref": "#/components/schemas/ValvePosition",
+            "default": 0.2,
+            "description": "Lowest opening of each pod's flow-control valve. The valve sits at it while the pod's drives need no flow, and the flow balancing never closes it further. On board, flow started just above 0.2; with about 90 s full travel, a valve at this opening gives flow within seconds."
+          },
           "CooldownTemperatureDifference": {
             "$ref": "#/components/schemas/thrs__input_output__definitions__units__DeltaT__2",
             "default": 1,
