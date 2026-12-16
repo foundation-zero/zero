@@ -304,6 +304,8 @@ services:
       CANBUS_IP: 127.0.0.1
       CANBUS_PORT: 55001
       CANBUS_BUFFER_SIZE: 1024
+      # Readable lines here; without it, a container logs JSON as in the pods.
+      LOG_FORMAT: ${LOG_FORMAT:-text}
 
   domestic-control-control:
     command: control
