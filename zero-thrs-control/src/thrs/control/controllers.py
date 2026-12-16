@@ -6,6 +6,7 @@ from simple_pid import PID
 
 from thrs.control.declarations import (
     BranchLinks,
+    Computed,
     FlowPumpLinks,
     ModeTarget,
     PcmChargeLinks,
@@ -250,20 +251,19 @@ class LinkedPidController[
         """The controller of `host`, starting from its actuator's current value.
 
         Its Target follows its target Parameter, or the one picked by the
-        host's Control mode. Declared without a target, its Target starts at 0
-        and the control sets it. Declared on pumps, it drives the one `pumps`,
-        the selector its set built for them, has running, starting from the
-        first pump's dutypoint. Declared to feed a flow balance branch, it sets
-        the Target of `feeds`, the controller its set built for that branch, and
-        starts from its lowest output. Its output limits that follow a Parameter
-        are read on every tick. Declared as a branch, it follows its one target
-        Parameter, or its flow balance or distribution sets its Target, and it
-        measures its flow or the sum of its flows.
+        host's Control mode. Declared with a computed target, its Target starts
+        at 0 and the control sets it. Declared on pumps, it drives the one
+        `pumps`, the selector its set built for them, has running, starting
+        from the first pump's dutypoint. Declared to feed a flow balance branch,
+        it sets the Target of `feeds`, the controller its set built for that
+        branch, and starts from its lowest output. Declared as a branch, it
+        follows its one target Parameter, or its flow balance or distribution
+        sets its Target, and it measures its flow or the sum of its flows.
         """
         target: Callable[[], float] | None
         if isinstance(links, PidLinks):
             declared = links.target
-            if declared is None:
+            if isinstance(declared, Computed):
                 target = None
             elif isinstance(declared, ModeTarget):
                 pick = declared.pick

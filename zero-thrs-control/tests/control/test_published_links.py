@@ -4,6 +4,8 @@ from pydantic import BaseModel, JsonValue
 
 from thrs.control.modules.adsorption.control import AdsorptionControllerState
 from thrs.control.modules.consumers.control import ConsumersControllerState
+from thrs.control.modules.dc.control import DcControllerState
+from thrs.control.modules.dc.converters import ConvertersControllerState
 from thrs.control.modules.drives.control import DrivesControllerState
 from thrs.control.modules.pcm.control import PcmControllerState
 from thrs.control.modules.pvt.control import PvtControllerState
@@ -250,4 +252,38 @@ def test_pvt_publishes_its_controllers_links() -> None:
             "target": "maximum_supply_temperature",
             "tuning": "heat_dump_tuning",
         }
+    }
+
+
+def test_dc_converters_publish_their_controllers_links() -> None:
+    assert _published_links(ConvertersControllerState) == {
+        "converters_pump_controller": {
+            "actuator": "pump.dutypoint",
+            "measurement": "total_flow.flow",
+            "target": {"computed": "the converter flow setpoint for each open branch"},
+            "tuning": "pump_tuning",
+        },
+        "converters_warmup_mix_controller": {
+            "actuator": "mix.setpoint",
+            "measurement": "max_return_temperature_active_components.temperature",
+            "target": "converter_warmup_temperature",
+            "tuning": "warmup_mix_tuning",
+        },
+    }
+
+
+def test_dc_publishes_its_controllers_links() -> None:
+    assert _published_links(DcControllerState) == {
+        "dc_heat_dump_controller": {
+            "actuator": "dc_mix_exchanger.setpoint",
+            "measurement": "dc_temperature_supply.temperature",
+            "target": "maximum_supply_temperature",
+            "tuning": "heat_dump_tuning",
+        },
+        "dc_recovery_mix_controller": {
+            "actuator": "dc_mix_recovery.setpoint",
+            "measurement": "dc_temperature_recovery.temperature",
+            "target": "recovery_temperature",
+            "tuning": "recovery_mix_tuning",
+        },
     }

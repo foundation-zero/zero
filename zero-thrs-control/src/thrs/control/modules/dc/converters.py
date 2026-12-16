@@ -6,9 +6,10 @@ from pydantic import Field
 from statemachine import State, StateChart
 
 from thrs.classes.control import Control
-from thrs.control.controllers import PidController
+from thrs.control.controller_set import ControllerSet
+from thrs.control.declarations import Computed
 from thrs.control.state import ControlMode, ControlState
-from thrs.input_output.base import Stamped, ThrsValues, component_meta
+from thrs.input_output.base import Stamped, ThrsValues
 from thrs.input_output.definitions import control, sensor
 from thrs.input_output.definitions.control import Valve
 from thrs.input_output.definitions.controllers import PidControllerValues
@@ -16,7 +17,6 @@ from thrs.input_output.definitions.units import (
     MINIMUM_PUMP_DUTYPOINT,
     Celsius,
     LMin,
-    Ratio,
     Seconds,
     Tuning,
     ValvePosition,
@@ -75,16 +75,26 @@ class ConvertersSensorValues(ThrsValues):
     @property
     def max_return_temperature_active_components(
         self,
-    ) -> Celsius | None:
-        return max(
-            (
-                temperature_sensor.temperature.value
-                for temperature_sensor, flow_sensor in zip(
-                    self.converter_return_temperatures, self.flows, strict=False
-                )
-                if flow_sensor.flow.value > MINIMUM_BRANCH_FLOW
-            ),
-            default=None,
+    ) -> sensor.CalculatedTemperature:
+        """The hottest return temperature of the branches with flow, None without any."""
+        return sensor.CalculatedTemperature(
+            temperature=Stamped.combine(
+                *(
+                    reading.temperature
+                    for reading in self.converter_return_temperatures
+                ),
+                *(reading.flow for reading in self.flows),
+                value=max(
+                    (
+                        temperature_sensor.temperature.value
+                        for temperature_sensor, flow_sensor in zip(
+                            self.converter_return_temperatures, self.flows, strict=False
+                        )
+                        if flow_sensor.flow.value > MINIMUM_BRANCH_FLOW
+                    ),
+                    default=None,
+                ),
+            )
         )
 
     @property
@@ -99,15 +109,10 @@ class ConvertersControlValues(ThrsValues):
     switches: list[control.Valve]
 
 
-class ConvertersControllerState(
-    ControlState[ConvertersControlValues, ConvertersParameters, ConvertersControlMode]
+class ConvertersControllers(
+    ControllerSet[ConvertersSensorValues, ConvertersControlValues, ConvertersParameters]
 ):
-    converters_pump_controller: Annotated[
-        PidControllerValues, component_meta(component_type="pid_controller")
-    ]
-    converters_warmup_mix_controller: Annotated[
-        PidControllerValues, component_meta(component_type="pid_controller")
-    ]
+    """A converter group's controllers, declared with the group's fields they link to."""
 
 
 class _ConvertersStateMachine(StateChart["ConvertersControl"]):
@@ -133,9 +138,27 @@ class ConvertersControl(
         ConvertersControlValues,
         ConvertersParameters,
         ConvertersControlMode,
-        ConvertersControllerState,
-    ]
+        "ConvertersControllerState",
+    ],
+    ConvertersControllers,
 ):
+    converters_pump_controller = ConvertersControllers.pid(
+        measurement=lambda sensor_values: sensor_values.total_flow.flow,
+        actuator=lambda control_values: control_values.pump.dutypoint,
+        target=Computed(description="the converter flow setpoint for each open branch"),
+        tuning=lambda parameters: parameters.pump_tuning,
+        output_limits=(MINIMUM_PUMP_DUTYPOINT, 1),
+    )
+
+    converters_warmup_mix_controller = ConvertersControllers.pid(
+        measurement=lambda sensor_values: (
+            sensor_values.max_return_temperature_active_components.temperature
+        ),
+        actuator=lambda control_values: control_values.mix.setpoint,
+        target=lambda parameters: parameters.converter_warmup_temperature,
+        tuning=lambda parameters: parameters.warmup_mix_tuning,
+    )
+
     def __init__(
         self,
         parameters: ConvertersParameters,
@@ -151,20 +174,7 @@ class ConvertersControl(
 
         self._state: str = _ConvertersStateMachine.idle.value
         self._state_machine = _ConvertersStateMachine(model=self, state_field="_state")
-        self._pump_controller = PidController[Ratio, LMin](
-            initial=self._current_values.pump.dutypoint.value,
-            setpoint=0.0,  # Overwritten in control
-            tuning=lambda: self._parameters.pump_tuning,
-            time_fn=self._time,
-            output_limits=(MINIMUM_PUMP_DUTYPOINT, 1),
-        )
-
-        self._warmup_mix_controller = PidController[Ratio, Celsius](
-            initial=self._current_values.mix.setpoint.value,
-            setpoint=lambda: self._parameters.converter_warmup_temperature,
-            tuning=lambda: self._parameters.warmup_mix_tuning,
-            time_fn=self._time,
-        )
+        self._build_controllers()
 
     @property
     def parameters(self) -> ConvertersParameters:
@@ -184,12 +194,12 @@ class ConvertersControl(
         )
 
     def _enable_controllers(self) -> None:
-        self._pump_controller.enable()
-        self._warmup_mix_controller.enable()
+        self.converters_pump_controller.enable()
+        self.converters_warmup_mix_controller.enable()
 
     def _disable_controllers(self) -> None:
-        self._pump_controller.disable()
-        self._warmup_mix_controller.disable()
+        self.converters_pump_controller.disable()
+        self.converters_warmup_mix_controller.disable()
 
     def _activate_pump(self) -> None:
         self._current_values.pump.on = Stamped(value=True, timestamp=self._time())
@@ -230,9 +240,8 @@ class ConvertersControl(
 
         return (
             self._current_values,
-            ConvertersControllerState(
-                converters_pump_controller=self._pump_controller.values(),
-                converters_warmup_mix_controller=self._warmup_mix_controller.values(),
+            ConvertersControllerState.from_controllers(
+                self,
                 parameters=self._parameters,
                 control_mode=self.mode,
             ),
@@ -244,26 +253,19 @@ class ConvertersControl(
         )
 
     def _control_warmup_mix(self, sensor_values: ConvertersSensorValues) -> None:
-        self._current_values.mix.setpoint = Stamped(
-            value=self._warmup_mix_controller(
-                sensor_values.max_return_temperature_active_components
-            ),
-            timestamp=self._time(),
-        )
+        self.converters_warmup_mix_controller.step(sensor_values)
 
     def _control_flow(self, sensor_values: ConvertersSensorValues) -> None:
         # Control flow based on switch valves to prevent pumping against closed
         # valves, as well as having insufficient flow during the closing of valves
         # (when components are already inactive). Assuming possible flow is
         # approximately quadratic to valve opening.
-        self._pump_controller.setpoint = self._parameters.converter_flow_setpoint * sum(
-            switch.position_rel.value**2 for switch in sensor_values.switches
+        self.converters_pump_controller.setpoint = (
+            self._parameters.converter_flow_setpoint
+            * sum(switch.position_rel.value**2 for switch in sensor_values.switches)
         )
 
-        self._current_values.pump.dutypoint = Stamped(
-            value=self._pump_controller(sensor_values.total_flow.flow.value),
-            timestamp=self._time(),
-        )
+        self.converters_pump_controller.step(sensor_values)
 
     def _control_switch_valves(self) -> None:
         for switch, last_running in zip(
@@ -274,3 +276,16 @@ class ConvertersControl(
             )
             if switch.setpoint.value != setpoint:
                 switch.setpoint = Stamped(value=setpoint, timestamp=self._time())
+
+
+class ConvertersControllerState(
+    ControlState[ConvertersControlValues, ConvertersParameters, ConvertersControlMode]
+):
+    converters_pump_controller: Annotated[
+        PidControllerValues,
+        ConvertersControl.converters_pump_controller.values_field,
+    ]
+    converters_warmup_mix_controller: Annotated[
+        PidControllerValues,
+        ConvertersControl.converters_warmup_mix_controller.values_field,
+    ]
