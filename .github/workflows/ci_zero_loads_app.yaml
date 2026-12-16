@@ -4,6 +4,7 @@ on:
     paths:
       - zero-loads-app/**
       - packages/py/zero-generator/**
+      - packages/py/zero-logging/**
       - zero-ui/src/modules/loads/lib/consts.dashboards.ts
       - docker-compose.yml
       - hasura/**
@@ -17,6 +18,7 @@ on:
     paths:
       - zero-loads-app/**
       - packages/py/zero-generator/**
+      - packages/py/zero-logging/**
       - zero-ui/src/modules/loads/lib/consts.dashboards.ts
       - docker-compose.yml
       - hasura/**

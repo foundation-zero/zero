@@ -5,6 +5,7 @@ import strawberry
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from strawberry.fastapi import GraphQLRouter
+from zero_logging import setup_logging
 
 from loads.api.dependencies import get_context, lifespan
 from loads.registry import (
@@ -124,3 +125,9 @@ app.add_middleware(
 
 app.include_router(graphql_app, prefix="/graphql")
 app.include_router(health_router, prefix="/health")
+
+
+def create_app() -> FastAPI:
+    """The app for uvicorn, with logging set up also in the process it reloads in."""
+    setup_logging()
+    return app
