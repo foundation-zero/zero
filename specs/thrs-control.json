@@ -86,7 +86,13 @@
         }
       },
       "x-ttl": "1h",
-      "x-zero-component-type": "pid_controller"
+      "x-zero-component-type": "pid_controller",
+      "x-zero-links": {
+        "measurement": "adsorption_temperature_hot_supply.temperature",
+        "actuator": "adsorption_mix_hot.setpoint",
+        "target": "hot_supply_temperature_setpoint",
+        "tuning": "hot_mix_tuning"
+      }
     },
     "thrs_controller_adsorption_adsorption-ht-exchanger": {
       "address": "thrs/controller/adsorption/adsorption-ht-exchanger",
@@ -107,7 +113,13 @@
         }
       },
       "x-ttl": "1h",
-      "x-zero-component-type": "pid_controller"
+      "x-zero-component-type": "pid_controller",
+      "x-zero-links": {
+        "measurement": "adsorption_chiller.temperature_waste_out",
+        "actuator": "adsorption_flowcontrol_waste.setpoint",
+        "target": "waste_recovery_temperature_setpoint",
+        "tuning": "recovery_tuning"
+      }
     },
     "thrs_controller_adsorption_adsorption-seawater-exchanger": {
       "address": "thrs/controller/adsorption/adsorption-seawater-exchanger",
@@ -138,7 +150,13 @@
         }
       },
       "x-ttl": "1h",
-      "x-zero-component-type": "pid_controller"
+      "x-zero-component-type": "pid_controller",
+      "x-zero-links": {
+        "measurement": "adsorption_chiller.temperature_waste_in",
+        "actuator": "adsorption_mix_waste.setpoint",
+        "target": "waste_cooling_temperature_setpoint",
+        "tuning": "waste_cooling_tuning"
+      }
     },
     "thrs_controller_adsorption_adsorption-waste-heat": {
       "address": "thrs/controller/adsorption/adsorption-waste-heat",
@@ -280,7 +298,15 @@
         }
       },
       "x-ttl": "1h",
-      "x-zero-component-type": "pid_controller"
+      "x-zero-component-type": "pid_controller",
+      "x-zero-links": {
+        "actuator": "consumers_flowcontrol_adsorption.setpoint",
+        "measurement": "consumers_flow_adsorption.flow",
+        "tuning": "adsorption_flow_balance_tuning",
+        "target": {
+          "ratio": "adsorption_flow_ratio_setpoint"
+        }
+      }
     },
     "thrs_controller_consumers_consumers-bypass-flow-controller": {
       "address": "thrs/controller/consumers/consumers-bypass-flow-controller",
@@ -290,7 +316,15 @@
         }
       },
       "x-ttl": "1h",
-      "x-zero-component-type": "pid_controller"
+      "x-zero-component-type": "pid_controller",
+      "x-zero-links": {
+        "actuator": "consumers_flowcontrol_bypass.setpoint",
+        "measurement": "consumers_flow_bypass.flow",
+        "tuning": "bypass_flow_balance_tuning",
+        "target": {
+          "computed": "the rest of the total flow"
+        }
+      }
     },
     "thrs_controller_consumers_consumers-dhw-exchanger": {
       "address": "thrs/controller/consumers/consumers-dhw-exchanger",
@@ -311,7 +345,15 @@
         }
       },
       "x-ttl": "1h",
-      "x-zero-component-type": "pid_controller"
+      "x-zero-component-type": "pid_controller",
+      "x-zero-links": {
+        "actuator": "consumers_flowcontrol_dhw.setpoint",
+        "measurement": "consumers_flow_dhw.flow",
+        "tuning": "dhw_flow_balance_tuning",
+        "target": {
+          "ratio": "dhw_flow_ratio_setpoint"
+        }
+      }
     },
     "thrs_controller_consumers_control-mode": {
       "address": "thrs/controller/consumers/control-mode",
@@ -597,7 +639,22 @@
         }
       },
       "x-ttl": "1h",
-      "x-zero-component-type": "pid_controller"
+      "x-zero-component-type": "pid_controller",
+      "x-zero-links": {
+        "measurement": {
+          "sum": [
+            "dc_flow_aft1.flow",
+            "dc_flow_aft2.flow",
+            "dc_flow_aft3.flow",
+            "dc_flow_aft4.flow"
+          ]
+        },
+        "actuator": "dc_pump_aft.dutypoint",
+        "target": {
+          "computed": "the converter flow setpoint for each open branch"
+        },
+        "tuning": "brightloops_aft_pump_tuning"
+      }
     },
     "thrs_controller_dc_dc-brightloops-aft-warmup-mix-controller": {
       "address": "thrs/controller/dc/dc-brightloops-aft-warmup-mix-controller",
@@ -607,7 +664,18 @@
         }
       },
       "x-ttl": "1h",
-      "x-zero-component-type": "pid_controller"
+      "x-zero-component-type": "pid_controller",
+      "x-zero-links": {
+        "measurement": [
+          "dc_temperature_aft1_return.temperature",
+          "dc_temperature_aft2_return.temperature",
+          "dc_temperature_aft3_return.temperature",
+          "dc_temperature_aft4_return.temperature"
+        ],
+        "actuator": "dc_mix_aft.setpoint",
+        "target": "warmup_temperature",
+        "tuning": "brightloops_aft_mix_tuning"
+      }
     },
     "thrs_controller_dc_dc-brightloops-fwd-pump-controller": {
       "address": "thrs/controller/dc/dc-brightloops-fwd-pump-controller",
@@ -617,7 +685,20 @@
         }
       },
       "x-ttl": "1h",
-      "x-zero-component-type": "pid_controller"
+      "x-zero-component-type": "pid_controller",
+      "x-zero-links": {
+        "measurement": {
+          "sum": [
+            "dc_flow_fwd1.flow",
+            "dc_flow_fwd2.flow"
+          ]
+        },
+        "actuator": "dc_pump_fwd.dutypoint",
+        "target": {
+          "computed": "the converter flow setpoint for each open branch"
+        },
+        "tuning": "brightloops_fwd_pump_tuning"
+      }
     },
     "thrs_controller_dc_dc-brightloops-fwd-warmup-mix-controller": {
       "address": "thrs/controller/dc/dc-brightloops-fwd-warmup-mix-controller",
@@ -627,7 +708,16 @@
         }
       },
       "x-ttl": "1h",
-      "x-zero-component-type": "pid_controller"
+      "x-zero-component-type": "pid_controller",
+      "x-zero-links": {
+        "measurement": [
+          "dc_temperature_fwd1_return.temperature",
+          "dc_temperature_fwd2_return.temperature"
+        ],
+        "actuator": "dc_mix_fwd.setpoint",
+        "target": "warmup_temperature",
+        "tuning": "brightloops_fwd_mix_tuning"
+      }
     },
     "thrs_controller_dc_dc-dhw-exchanger": {
       "address": "thrs/controller/dc/dc-dhw-exchanger",
@@ -678,7 +768,13 @@
         }
       },
       "x-ttl": "1h",
-      "x-zero-component-type": "pid_controller"
+      "x-zero-component-type": "pid_controller",
+      "x-zero-links": {
+        "measurement": "dc_temperature_supply.temperature",
+        "actuator": "dc_mix_exchanger.setpoint",
+        "target": "maximum_supply_temperature",
+        "tuning": "heat_dump_tuning"
+      }
     },
     "thrs_controller_dc_dc-recovery-mix-controller": {
       "address": "thrs/controller/dc/dc-recovery-mix-controller",
@@ -688,7 +784,13 @@
         }
       },
       "x-ttl": "1h",
-      "x-zero-component-type": "pid_controller"
+      "x-zero-component-type": "pid_controller",
+      "x-zero-links": {
+        "measurement": "dc_temperature_recovery.temperature",
+        "actuator": "dc_mix_recovery.setpoint",
+        "target": "recovery_temperature",
+        "tuning": "recovery_mix_tuning"
+      }
     },
     "thrs_controller_dc_dc-seawater-exchanger": {
       "address": "thrs/controller/dc/dc-seawater-exchanger",
@@ -769,7 +871,20 @@
         }
       },
       "x-ttl": "1h",
-      "x-zero-component-type": "pid_controller"
+      "x-zero-component-type": "pid_controller",
+      "x-zero-links": {
+        "measurement": {
+          "sum": [
+            "dc_flow_ugrid1.flow",
+            "dc_flow_ugrid2.flow"
+          ]
+        },
+        "actuator": "dc_pump_ugrid.dutypoint",
+        "target": {
+          "computed": "the converter flow setpoint for each open branch"
+        },
+        "tuning": "ugrids_pump_tuning"
+      }
     },
     "thrs_controller_dc_dc-ugrids-warmup-mix-controller": {
       "address": "thrs/controller/dc/dc-ugrids-warmup-mix-controller",
@@ -779,7 +894,16 @@
         }
       },
       "x-ttl": "1h",
-      "x-zero-component-type": "pid_controller"
+      "x-zero-component-type": "pid_controller",
+      "x-zero-links": {
+        "measurement": [
+          "dc_temperature_ugrid1_return.temperature",
+          "dc_temperature_ugrid2_return.temperature"
+        ],
+        "actuator": "dc_mix_ugrid.setpoint",
+        "target": "warmup_temperature",
+        "tuning": "ugrids_mix_tuning"
+      }
     },
     "thrs_controller_dc_manual-values": {
       "address": "thrs/controller/dc/manual-values",
@@ -912,7 +1036,17 @@
         }
       },
       "x-ttl": "1h",
-      "x-zero-component-type": "pid_controller"
+      "x-zero-component-type": "pid_controller",
+      "x-zero-links": {
+        "measurement": "dhw_temperature_dc_return.temperature",
+        "actuator": "dhw_flowcontrol_dc.setpoint",
+        "target": "filling_temperature_setpoint",
+        "tuning": "dc_flow_tuning",
+        "output_limits": [
+          "dc_flowcontrol_minimum_setpoint",
+          1.0
+        ]
+      }
     },
     "thrs_controller_dhw_dhw-drives-exchanger": {
       "address": "thrs/controller/dhw/dhw-drives-exchanger",
@@ -933,7 +1067,17 @@
         }
       },
       "x-ttl": "1h",
-      "x-zero-component-type": "pid_controller"
+      "x-zero-component-type": "pid_controller",
+      "x-zero-links": {
+        "measurement": "dhw_temperature_drives_return.temperature",
+        "actuator": "dhw_flowcontrol_drives.setpoint",
+        "target": "filling_temperature_setpoint",
+        "tuning": "drives_flow_tuning",
+        "output_limits": [
+          "drives_flowcontrol_minimum_setpoint",
+          1.0
+        ]
+      }
     },
     "thrs_controller_dhw_dhw-freshwater-flow-supply": {
       "address": "thrs/controller/dhw/dhw-freshwater-flow-supply",
@@ -975,7 +1119,20 @@
         }
       },
       "x-ttl": "1h",
-      "x-zero-component-type": "pid_controller"
+      "x-zero-component-type": "pid_controller",
+      "x-zero-links": {
+        "measurement": "dhw_flow_boosting.flow",
+        "actuator": "dhw_pump.dutypoint",
+        "target": [
+          "ht_boosting_flow_setpoint",
+          "heatpump_flow_setpoint"
+        ],
+        "tuning": "pump_flow_tuning",
+        "output_limits": [
+          "minimum_pump_dutypoint",
+          1.0
+        ]
+      }
     },
     "thrs_controller_dhw_dhw-tanks-controller": {
       "address": "thrs/controller/dhw/dhw-tanks-controller",
@@ -1085,7 +1242,20 @@
         }
       },
       "x-ttl": "1h",
-      "x-zero-component-type": "pid_controller"
+      "x-zero-component-type": "pid_controller",
+      "x-zero-links": {
+        "actuator": "drives_flowcontrol_propdrive_aft.setpoint",
+        "measurement": {
+          "sum": [
+            "drives_flow_propdrive_aft1.flow",
+            "drives_flow_propdrive_aft2.flow"
+          ]
+        },
+        "tuning": "aft_flow_balance_tuning",
+        "target": [
+          "propulsion_drives_flow_setpoint"
+        ]
+      }
     },
     "thrs_controller_drives_drives-aft-oil-cooler-heat": {
       "address": "thrs/controller/drives/drives-aft-oil-cooler-heat",
@@ -1117,7 +1287,20 @@
         }
       },
       "x-ttl": "1h",
-      "x-zero-component-type": "pid_controller"
+      "x-zero-component-type": "pid_controller",
+      "x-zero-links": {
+        "actuator": "drives_flowcontrol_propdrive_fwd.setpoint",
+        "measurement": {
+          "sum": [
+            "drives_flow_propdrive_fwd1.flow",
+            "drives_flow_propdrive_fwd2.flow"
+          ]
+        },
+        "tuning": "fwd_flow_balance_tuning",
+        "target": [
+          "propulsion_drives_flow_setpoint"
+        ]
+      }
     },
     "thrs_controller_drives_drives-fwd-oil-cooler-heat": {
       "address": "thrs/controller/drives/drives-fwd-oil-cooler-heat",
@@ -1138,7 +1321,16 @@
         }
       },
       "x-ttl": "1h",
-      "x-zero-component-type": "pid_controller"
+      "x-zero-component-type": "pid_controller",
+      "x-zero-links": {
+        "measurement": "drives_temperature_supply.temperature",
+        "actuator": "drives_mix_exchanger.setpoint",
+        "target": [
+          "shorepower_maximum_supply_temperature",
+          "propulsion_maximum_supply_temperature"
+        ],
+        "tuning": "heat_dump_tuning"
+      }
     },
     "thrs_controller_drives_drives-propdrive-aft1-heat": {
       "address": "thrs/controller/drives/drives-propdrive-aft1-heat",
@@ -1188,7 +1380,20 @@
         }
       },
       "x-ttl": "1h",
-      "x-zero-component-type": "pid_controller"
+      "x-zero-component-type": "pid_controller",
+      "x-zero-links": {
+        "actuator": [
+          "drives_pump1.dutypoint",
+          "drives_pump2.dutypoint"
+        ],
+        "tuning": "pump_tuning",
+        "measurement": {
+          "computed": "the sum of its branches' flows"
+        },
+        "target": {
+          "computed": "the sum of its branches' Targets"
+        }
+      }
     },
     "thrs_controller_drives_drives-pump-controller-shorepower": {
       "address": "thrs/controller/drives/drives-pump-controller-shorepower",
@@ -1198,7 +1403,16 @@
         }
       },
       "x-ttl": "1h",
-      "x-zero-component-type": "pid_controller"
+      "x-zero-component-type": "pid_controller",
+      "x-zero-links": {
+        "measurement": "drives_flow_shorepower.flow",
+        "actuator": [
+          "drives_pump1.dutypoint",
+          "drives_pump2.dutypoint"
+        ],
+        "target": "shorepower_flow_setpoint",
+        "tuning": "pump_tuning"
+      }
     },
     "thrs_controller_drives_drives-recovery-mix-controller": {
       "address": "thrs/controller/drives/drives-recovery-mix-controller",
@@ -1208,7 +1422,16 @@
         }
       },
       "x-ttl": "1h",
-      "x-zero-component-type": "pid_controller"
+      "x-zero-component-type": "pid_controller",
+      "x-zero-links": {
+        "measurement": "drives_temperature_recovery.temperature",
+        "actuator": "drives_mix_recovery.setpoint",
+        "target": [
+          "shorepower_recovery_temperature",
+          "propulsion_recovery_temperature"
+        ],
+        "tuning": "recovery_mix_tuning"
+      }
     },
     "thrs_controller_drives_drives-seawater-exchanger": {
       "address": "thrs/controller/drives/drives-seawater-exchanger",
@@ -1445,7 +1668,17 @@
         }
       },
       "x-ttl": "1h",
-      "x-zero-component-type": "pcm_charge_controller"
+      "x-zero-component-type": "pcm_charge_controller",
+      "x-zero-links": {
+        "circuits": [
+          "pcm_heat_module1",
+          "pcm_heat_module1_freshwater"
+        ],
+        "heating": "pcm_module1.on",
+        "branch": {
+          "controller": "pcm_flowcontrol_module1.setpoint"
+        }
+      }
     },
     "thrs_controller_pcm_pcm-module1-flow-controller": {
       "address": "thrs/controller/pcm/pcm-module1-flow-controller",
@@ -1455,7 +1688,16 @@
         }
       },
       "x-ttl": "1h",
-      "x-zero-component-type": "pid_controller"
+      "x-zero-component-type": "pid_controller",
+      "x-zero-links": {
+        "actuator": "pcm_flowcontrol_module1.setpoint",
+        "measurement": "pcm_flow_module1.flow",
+        "tuning": "module1_flow_balance_tuning",
+        "target": [
+          "pcm_discharge_flow",
+          "pcm_charge_flow"
+        ]
+      }
     },
     "thrs_controller_pcm_pcm-module2-charge-controller": {
       "address": "thrs/controller/pcm/pcm-module2-charge-controller",
@@ -1465,7 +1707,15 @@
         }
       },
       "x-ttl": "1h",
-      "x-zero-component-type": "pcm_charge_controller"
+      "x-zero-component-type": "pcm_charge_controller",
+      "x-zero-links": {
+        "circuits": [
+          "pcm_heat_module2"
+        ],
+        "branch": {
+          "controller": "pcm_flowcontrol_module2.setpoint"
+        }
+      }
     },
     "thrs_controller_pcm_pcm-module2-flow-controller": {
       "address": "thrs/controller/pcm/pcm-module2-flow-controller",
@@ -1475,7 +1725,16 @@
         }
       },
       "x-ttl": "1h",
-      "x-zero-component-type": "pid_controller"
+      "x-zero-component-type": "pid_controller",
+      "x-zero-links": {
+        "actuator": "pcm_flowcontrol_module2.setpoint",
+        "measurement": "pcm_flow_module2.flow",
+        "tuning": "module2_flow_balance_tuning",
+        "target": [
+          "pcm_discharge_flow",
+          "pcm_charge_flow"
+        ]
+      }
     },
     "thrs_controller_pcm_pcm-module3-charge-controller": {
       "address": "thrs/controller/pcm/pcm-module3-charge-controller",
@@ -1485,7 +1744,15 @@
         }
       },
       "x-ttl": "1h",
-      "x-zero-component-type": "pcm_charge_controller"
+      "x-zero-component-type": "pcm_charge_controller",
+      "x-zero-links": {
+        "circuits": [
+          "pcm_heat_module3"
+        ],
+        "branch": {
+          "controller": "pcm_flowcontrol_module3.setpoint"
+        }
+      }
     },
     "thrs_controller_pcm_pcm-module3-flow-controller": {
       "address": "thrs/controller/pcm/pcm-module3-flow-controller",
@@ -1495,7 +1762,16 @@
         }
       },
       "x-ttl": "1h",
-      "x-zero-component-type": "pid_controller"
+      "x-zero-component-type": "pid_controller",
+      "x-zero-links": {
+        "actuator": "pcm_flowcontrol_module3.setpoint",
+        "measurement": "pcm_flow_module3.flow",
+        "tuning": "module3_flow_balance_tuning",
+        "target": [
+          "pcm_discharge_flow",
+          "pcm_charge_flow"
+        ]
+      }
     },
     "thrs_controller_pcm_pcm-module4-charge-controller": {
       "address": "thrs/controller/pcm/pcm-module4-charge-controller",
@@ -1505,7 +1781,15 @@
         }
       },
       "x-ttl": "1h",
-      "x-zero-component-type": "pcm_charge_controller"
+      "x-zero-component-type": "pcm_charge_controller",
+      "x-zero-links": {
+        "circuits": [
+          "pcm_heat_module4"
+        ],
+        "branch": {
+          "controller": "pcm_flowcontrol_module4.setpoint"
+        }
+      }
     },
     "thrs_controller_pcm_pcm-module4-flow-controller": {
       "address": "thrs/controller/pcm/pcm-module4-flow-controller",
@@ -1515,7 +1799,16 @@
         }
       },
       "x-ttl": "1h",
-      "x-zero-component-type": "pid_controller"
+      "x-zero-component-type": "pid_controller",
+      "x-zero-links": {
+        "actuator": "pcm_flowcontrol_module4.setpoint",
+        "measurement": "pcm_flow_module4.flow",
+        "tuning": "module4_flow_balance_tuning",
+        "target": [
+          "pcm_discharge_flow",
+          "pcm_charge_flow"
+        ]
+      }
     },
     "thrs_controller_pcm_pcm-pump-flow-controller": {
       "address": "thrs/controller/pcm/pcm-pump-flow-controller",
@@ -1525,7 +1818,19 @@
         }
       },
       "x-ttl": "1h",
-      "x-zero-component-type": "pid_controller"
+      "x-zero-component-type": "pid_controller",
+      "x-zero-links": {
+        "actuator": [
+          "pcm_pump.dutypoint"
+        ],
+        "tuning": "pump_tuning",
+        "measurement": {
+          "computed": "the sum of its branches' flows"
+        },
+        "target": {
+          "computed": "the sum of its branches' Targets"
+        }
+      }
     },
     "thrs_controller_pcm_pcm-temperature-consumers-return": {
       "address": "thrs/controller/pcm/pcm-temperature-consumers-return",
@@ -1675,7 +1980,13 @@
         }
       },
       "x-ttl": "1h",
-      "x-zero-component-type": "pid_controller"
+      "x-zero-component-type": "pid_controller",
+      "x-zero-links": {
+        "measurement": "pvt_temperature_supply.temperature",
+        "actuator": "pvt_mix_exchanger.setpoint",
+        "target": "maximum_supply_temperature",
+        "tuning": "heat_dump_tuning"
+      }
     },
     "thrs_controller_pvt_pvt-main-aft-pump-controller": {
       "address": "thrs/controller/pvt/pvt-main-aft-pump-controller",
@@ -1685,7 +1996,17 @@
         }
       },
       "x-ttl": "1h",
-      "x-zero-component-type": "pid_controller"
+      "x-zero-component-type": "pid_controller",
+      "x-zero-links": {
+        "measurement": "pvt_temperature_main_aft_return.temperature",
+        "actuator": "pvt_pump_main_aft.dutypoint",
+        "target": "recovery_temperature",
+        "tuning": "main_aft_pump_tuning",
+        "output_limits": [
+          "main_aft_minimum_pump_dutypoint",
+          1.0
+        ]
+      }
     },
     "thrs_controller_pvt_pvt-main-aft-warmup-mix-controller": {
       "address": "thrs/controller/pvt/pvt-main-aft-warmup-mix-controller",
@@ -1695,7 +2016,13 @@
         }
       },
       "x-ttl": "1h",
-      "x-zero-component-type": "pid_controller"
+      "x-zero-component-type": "pid_controller",
+      "x-zero-links": {
+        "measurement": "pvt_temperature_main_aft_return.temperature",
+        "actuator": "pvt_mix_main_aft.setpoint",
+        "target": "warmup_temperature",
+        "tuning": "main_aft_mix_tuning"
+      }
     },
     "thrs_controller_pvt_pvt-main-fwd-pump-controller": {
       "address": "thrs/controller/pvt/pvt-main-fwd-pump-controller",
@@ -1705,7 +2032,17 @@
         }
       },
       "x-ttl": "1h",
-      "x-zero-component-type": "pid_controller"
+      "x-zero-component-type": "pid_controller",
+      "x-zero-links": {
+        "measurement": "pvt_temperature_main_fwd_return.temperature",
+        "actuator": "pvt_pump_main_fwd.dutypoint",
+        "target": "recovery_temperature",
+        "tuning": "main_fwd_pump_tuning",
+        "output_limits": [
+          "main_fwd_minimum_pump_dutypoint",
+          1.0
+        ]
+      }
     },
     "thrs_controller_pvt_pvt-main-fwd-warmup-mix-controller": {
       "address": "thrs/controller/pvt/pvt-main-fwd-warmup-mix-controller",
@@ -1715,7 +2052,13 @@
         }
       },
       "x-ttl": "1h",
-      "x-zero-component-type": "pid_controller"
+      "x-zero-component-type": "pid_controller",
+      "x-zero-links": {
+        "measurement": "pvt_temperature_main_fwd_return.temperature",
+        "actuator": "pvt_mix_main_fwd.setpoint",
+        "target": "warmup_temperature",
+        "tuning": "main_fwd_mix_tuning"
+      }
     },
     "thrs_controller_pvt_pvt-main-string1-1-heat": {
       "address": "thrs/controller/pvt/pvt-main-string1-1-heat",
@@ -1975,7 +2318,17 @@
         }
       },
       "x-ttl": "1h",
-      "x-zero-component-type": "pid_controller"
+      "x-zero-component-type": "pid_controller",
+      "x-zero-links": {
+        "measurement": "pvt_temperature_owners_return.temperature",
+        "actuator": "pvt_pump_owners.dutypoint",
+        "target": "recovery_temperature",
+        "tuning": "owners_pump_tuning",
+        "output_limits": [
+          "owners_minimum_pump_dutypoint",
+          1.0
+        ]
+      }
     },
     "thrs_controller_pvt_pvt-owners-string1-heat": {
       "address": "thrs/controller/pvt/pvt-owners-string1-heat",
@@ -2051,7 +2404,13 @@
         }
       },
       "x-ttl": "1h",
-      "x-zero-component-type": "pid_controller"
+      "x-zero-component-type": "pid_controller",
+      "x-zero-links": {
+        "measurement": "pvt_temperature_owners_return.temperature",
+        "actuator": "pvt_mix_owners.setpoint",
+        "target": "warmup_temperature",
+        "tuning": "owners_mix_tuning"
+      }
     },
     "thrs_controller_pvt_pvt-pcm-heat": {
       "address": "thrs/controller/pvt/pvt-pcm-heat",
@@ -2325,7 +2684,16 @@
         }
       },
       "x-ttl": "1h",
-      "x-zero-component-type": "pid_controller"
+      "x-zero-component-type": "pid_controller",
+      "x-zero-links": {
+        "actuator": "thrusters_flowcontrol_aft.setpoint",
+        "measurement": "thrusters_flow_aft.flow",
+        "tuning": "aft_flow_balance_tuning",
+        "target": [
+          "thrusters_minimum_flow",
+          "cooling_flow"
+        ]
+      }
     },
     "thrs_controller_thrusters_thrusters-aft-recovery-temperature-controller": {
       "address": "thrs/controller/thrusters/thrusters-aft-recovery-temperature-controller",
@@ -2335,7 +2703,19 @@
         }
       },
       "x-ttl": "1h",
-      "x-zero-component-type": "pid_controller"
+      "x-zero-component-type": "pid_controller",
+      "x-zero-links": {
+        "measurement": "thrusters_temperature_aft.temperature",
+        "actuator": {
+          "controller": "thrusters_flowcontrol_aft.setpoint"
+        },
+        "target": "recovery_temperature",
+        "tuning": "aft_temperature_tuning",
+        "output_limits": [
+          "thrusters_minimum_flow",
+          "thrusters_maximum_flow"
+        ]
+      }
     },
     "thrs_controller_thrusters_thrusters-flow": {
       "address": "thrs/controller/thrusters/thrusters-flow",
@@ -2355,7 +2735,16 @@
         }
       },
       "x-ttl": "1h",
-      "x-zero-component-type": "pid_controller"
+      "x-zero-component-type": "pid_controller",
+      "x-zero-links": {
+        "actuator": "thrusters_flowcontrol_fwd.setpoint",
+        "measurement": "thrusters_flow_fwd.flow",
+        "tuning": "fwd_flow_balance_tuning",
+        "target": [
+          "thrusters_minimum_flow",
+          "cooling_flow"
+        ]
+      }
     },
     "thrs_controller_thrusters_thrusters-fwd-recovery-temperature-controller": {
       "address": "thrs/controller/thrusters/thrusters-fwd-recovery-temperature-controller",
@@ -2365,7 +2754,19 @@
         }
       },
       "x-ttl": "1h",
-      "x-zero-component-type": "pid_controller"
+      "x-zero-component-type": "pid_controller",
+      "x-zero-links": {
+        "measurement": "thrusters_temperature_fwd.temperature",
+        "actuator": {
+          "controller": "thrusters_flowcontrol_fwd.setpoint"
+        },
+        "target": "recovery_temperature",
+        "tuning": "fwd_temperature_tuning",
+        "output_limits": [
+          "thrusters_minimum_flow",
+          "thrusters_maximum_flow"
+        ]
+      }
     },
     "thrs_controller_thrusters_thrusters-heat-dump-controller": {
       "address": "thrs/controller/thrusters/thrusters-heat-dump-controller",
@@ -2375,7 +2776,16 @@
         }
       },
       "x-ttl": "1h",
-      "x-zero-component-type": "pid_controller"
+      "x-zero-component-type": "pid_controller",
+      "x-zero-links": {
+        "measurement": "thrusters_temperature_supply.temperature",
+        "actuator": "thrusters_mix_exchanger.setpoint",
+        "target": [
+          "maximum_supply_temperature",
+          "cooling_temperature"
+        ],
+        "tuning": "heat_dump_tuning"
+      }
     },
     "thrs_controller_thrusters_thrusters-pcm-heat": {
       "address": "thrs/controller/thrusters/thrusters-pcm-heat",
@@ -2395,7 +2805,20 @@
         }
       },
       "x-ttl": "1h",
-      "x-zero-component-type": "pid_controller"
+      "x-zero-component-type": "pid_controller",
+      "x-zero-links": {
+        "actuator": [
+          "thrusters_pump1.dutypoint",
+          "thrusters_pump2.dutypoint"
+        ],
+        "tuning": "pump_tuning",
+        "measurement": {
+          "computed": "the sum of its branches' flows"
+        },
+        "target": {
+          "computed": "the sum of its branches' Targets"
+        }
+      }
     },
     "thrs_controller_thrusters_thrusters-seawater-exchanger": {
       "address": "thrs/controller/thrusters/thrusters-seawater-exchanger",
@@ -2458,7 +2881,13 @@
         }
       },
       "x-ttl": "1h",
-      "x-zero-component-type": "pid_controller"
+      "x-zero-component-type": "pid_controller",
+      "x-zero-links": {
+        "measurement": "thrusters_temperature_recovery.temperature",
+        "actuator": "thrusters_mix_recovery.setpoint",
+        "target": "warmup_temperature",
+        "tuning": "warmup_mix_tuning"
+      }
     },
     "thrs_simulator_simulation-inputs": {
       "address": "thrs/simulator/simulation-inputs",
