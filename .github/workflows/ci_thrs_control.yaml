@@ -4,6 +4,7 @@ on:
     paths:
       - zero-thrs-control/**
       - packages/py/zero-aiomqtt/**
+      - packages/py/zero-logging/**
       - specs/thrs-control.json
       - zero-ui/src/modules/thrapp/documentation/**
       - docker-compose.yml
@@ -17,6 +18,7 @@ on:
     paths:
       - zero-thrs-control/**
       - packages/py/zero-aiomqtt/**
+      - packages/py/zero-logging/**
       - specs/thrs-control.json
       - zero-ui/src/modules/thrapp/documentation/**
       - docker-compose.yml

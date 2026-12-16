@@ -411,6 +411,8 @@ services:
       PG_USER: ${PG_USER}
       PG_PASSWORD: ${PG_PASSWORD}
       PG_DB: ${PG_DB}
+      # Readable lines here; without it, a container logs JSON as in the pods.
+      LOG_FORMAT: ${LOG_FORMAT:-text}
     depends_on:
       vernemq:
         condition: service_healthy

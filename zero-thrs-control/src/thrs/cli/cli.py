@@ -16,7 +16,6 @@ from pydantic_settings import (
 from zero_aiomqtt import Client as ReconnectingMqttClient
 
 from thrs.cli.health import serve_health
-from thrs.cli.log import setup_logging
 from thrs.cli.setup import (
     setup_control_modules,
     setup_database,
@@ -262,6 +261,4 @@ class ThrsCli(BaseSettings, cli_kebab_case=True):
     generate_asyncapi: CliSubCommand[AsyncApiCmd]
 
     def cli_cmd(self) -> None:
-        setup_logging()
-
         CliApp.run_subcommand(self)
