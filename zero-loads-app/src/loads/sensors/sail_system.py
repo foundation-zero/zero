@@ -639,6 +639,27 @@ class Mast(LoadsModel, ABC):
             technical_name="main-mast-compression-load",
         ),
     ]
+    main_compression_failure: Annotated[
+        LoadFailure,
+        Field(validation_alias="MainMastLoadShim/x_Failure"),
+        VariableMeta(
+            name="main_compression_sensor_failure",
+            display_name="Main Mast Compression Load Failure",
+            alarm_for="main_compression",
+        ),
+    ]
+    main_compression_alarm: Annotated[
+        LoadAlarm,
+        Field(validation_alias="MainMastLoadShim/x_MaxLimitReached"),
+        VariableMeta(
+            name="main_compression_max_load_alarm", alarm_for="main_compression"
+        ),
+    ]
+    main_compression_max_load: Annotated[
+        MaxLoad,
+        Field(validation_alias="MainMastLoadShim/i_MaxLoadSetting"),
+        VariableMeta(threshold_for="main_compression_alarm"),
+    ]
     mizzen_compression: Annotated[
         Load,
         Field(validation_alias="MzznMastLoadShim/i_Load"),
@@ -647,6 +668,27 @@ class Mast(LoadsModel, ABC):
             display_name="Compression",
             technical_name="mizzen-mast-compression-load",
         ),
+    ]
+    mizzen_compression_failure: Annotated[
+        LoadFailure,
+        Field(validation_alias="MzznMastLoadShim/x_Failure"),
+        VariableMeta(
+            name="mizzen_compression_sensor_failure",
+            display_name="Mizzen Mast Compression Load Failure",
+            alarm_for="mizzen_compression",
+        ),
+    ]
+    mizzen_compression_alarm: Annotated[
+        LoadAlarm,
+        Field(validation_alias="MzznMastLoadShim/x_MaxLimitReached"),
+        VariableMeta(
+            name="mizzen_compression_max_load_alarm", alarm_for="mizzen_compression"
+        ),
+    ]
+    mizzen_compression_max_load: Annotated[
+        MaxLoad,
+        Field(validation_alias="MzznMastLoadShim/i_MaxLoadSetting"),
+        VariableMeta(threshold_for="mizzen_compression_alarm"),
     ]
 
 
