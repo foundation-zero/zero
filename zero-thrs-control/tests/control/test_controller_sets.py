@@ -10,7 +10,7 @@ from thrs.control.controller_set import ControllerSet
 from thrs.control.controllers import (
     FlowBalanceController,
     FlowPumpController,
-    LinkedPidController,
+    PidController,
 )
 from thrs.control.declarations import PidLinks
 from thrs.control.modules.consumers.control import (
@@ -32,12 +32,8 @@ from thrs.input_output.base import Stamped
 def test_a_set_builds_each_declaration_into_its_running_controller(
     thrusters_control: ThrustersControl,
 ):
-    assert isinstance(
-        thrusters_control.thrusters_heat_dump_controller, LinkedPidController
-    )
-    assert isinstance(
-        thrusters_control.thrusters_aft_flow_controller, LinkedPidController
-    )
+    assert isinstance(thrusters_control.thrusters_heat_dump_controller, PidController)
+    assert isinstance(thrusters_control.thrusters_aft_flow_controller, PidController)
     assert isinstance(thrusters_control.thrusters_pump_controller, FlowPumpController)
     assert isinstance(thrusters_control.thrusters_flow_balance, FlowBalanceController)
     assert isinstance(ThrustersControl.thrusters_heat_dump_controller, PidLinks)

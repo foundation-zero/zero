@@ -89,9 +89,18 @@ just set overwrites it in the same tick.
 
 ## Controllers
 
-`PidController` (`control/controllers.py`) takes its setpoint, tuning and output
-limits as values or as getters; pass getters reading `self._parameters` so a
-Parameter change applies on the next tick.
+A controller is declared once, as a class attribute of the module's control,
+named as its Controller state field. It is declared through the module's
+subclass of `ControllerSet` (`control/controller_set.py`), such as
+`DrivesControllers`, which the control also subclasses, with the fields it
+measures, drives, works towards and is tuned by. The control builds all its controllers in one
+call, `self._build_controllers()`, which connects them as declared: a PID
+controller to the flow balance branch it feeds, a flow balance to its branches
+and pump. A declaration may only refer to one declared before it in the same
+control. Each controller reads its Target and tuning from the Parameters on
+every tick, so a Parameter change applies on the next tick. A Target picked by
+the Control mode is also read when the controllers are built, so build them
+after whatever `mode` reads.
 
 - A controller that runs in some modes only is enabled and disabled by their
   enter and exit actions; one that always runs is enabled in `__init__`.
@@ -100,8 +109,16 @@ Parameter change applies on the next tick.
 - A disabled controller, or one called with `None` as measurement, returns its
   last result or its initial output. Decide what the actuator should do in that
   case and write it; the fallback is rarely the answer.
-- Each controller is published as a field of the Controller state, so the
-  mimic can show its setpoint, measurement and output.
+- Each controller is published as a field of the Controller state, named as
+  its attribute and annotated with its declaration's `values_field`, so the
+  mimic can show its Target, measurement and output, and the fields it links
+  to. The control fills those fields with
+  `XControllerState.from_controllers(self, parameters=...,
+  control_mode=...)`, passing any other component by name;
+  `tests/control/test_controller_sets.py` checks every declared controller has
+  its field. The Controller state follows the control in `control.py`, as its
+  fields read the declarations, so the control's `Control[...]` base names it
+  as a string.
 
 ## Valves and pumps take time
 
