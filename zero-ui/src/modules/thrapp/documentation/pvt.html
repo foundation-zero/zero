@@ -78,6 +78,7 @@ stateDiagram-v2
   recovery : • disable pump flow control
 
   [*] --> idle
+  idle --> recovery : on switching to automatic, the string is warm,<br/>the pump runs and the mix valve is open beyond 5 %
   idle --> warmup : the warmest string temperature rises<br/>above recovery_activation_string_temperature
   warmup --> recovery : the mix valve<br/>opens beyond 20 %
   recovery --> warmup : the mix valve<br/>closes below 5 %
@@ -259,7 +260,7 @@ stateDiagram-v2
 <p
   class="version"
   data-module="pvt"
-  data-facts="bfa4e85"
+  data-facts="39b5a8d"
 >
-  Control version bfa4e85 · 2026-12-16
+  Control version 39b5a8d · 2026-12-16
 </p>

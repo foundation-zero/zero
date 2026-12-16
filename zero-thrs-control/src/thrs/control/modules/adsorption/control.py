@@ -69,13 +69,20 @@ class AdsorptionControl(
         self,
         parameters: AdsorptionParameters,
         time_fn: Callable[[], datetime],
+        starting_values: AdsorptionControlValues | None = None,
     ) -> None:
+        """Starts from `starting_values`, the values the plant has, or else the initial ones."""
         self._parameters = parameters
         self._time = time_fn
-        self._current_values = AdsorptionControlValues.initial(self._time())
+        self._current_values = (
+            starting_values.model_copy(deep=True)
+            if starting_values is not None
+            else AdsorptionControlValues.initial(self._time())
+        )
 
         # Starting with a mode set skips idle's enter actions: the first outputs are
-        # the initial control values.
+        # the starting values. Idle only disables the controllers, which start
+        # disabled.
         self._state: str = _AdsorptionStateMachine.idle.value
         self._state_machine = _AdsorptionStateMachine(model=self, state_field="_state")
         self._hot_mix_controller = PidController[Ratio, Celsius](

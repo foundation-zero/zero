@@ -83,6 +83,7 @@ class _ThrustersStateMachine(StateChart["ThrustersControl"]):
     check_warmup_mix = recovery.from_(warmup, cond="_warmup_mix_open") | warmup.from_(
         recovery, cond="_warmup_mix_closed"
     )
+    apply_idle = idle.to.itself()
 
 
 class ThrustersControl(
@@ -100,13 +101,20 @@ class ThrustersControl(
         self,
         parameters: ThrustersParameters,
         time_fn: Callable[[], datetime],
+        starting_values: ThrustersControlValues | None = None,
     ) -> None:
+        """Starts from `starting_values`, the values the plant has, or else the initial ones."""
         self._parameters = parameters
         self._time: Callable[[], datetime] = time_fn
-        self._current_control_values = ThrustersControlValues.initial(self._time())
+        self._current_control_values = (
+            starting_values.model_copy(deep=True)
+            if starting_values is not None
+            else ThrustersControlValues.initial(self._time())
+        )
+        self._applying_idle = starting_values is not None
 
         # Starting with a mode set skips idle's enter actions: the first outputs are
-        # the initial control values, and _deactivate_pump needs an active pump.
+        # the starting values, and _deactivate_pump needs an active pump.
         self._state: str = _ThrustersStateMachine.idle.value
         self._state_machine = _ThrustersStateMachine(model=self, state_field="_state")
         self._heat_dump_controller = PidController[Ratio, Celsius](
@@ -184,7 +192,10 @@ class ThrustersControl(
             ),
         )
 
-        self._most_recently_active_pump: Literal["pump1", "pump2"] | None = None
+        # The pump that runs is the next to be activated.
+        self._most_recently_active_pump: Literal["pump1", "pump2"] | None = (
+            "pump1" if self._current_control_values.thrusters_pump2.on.value else None
+        )
         self._active_pump: Pump | None = None
 
         self._flow_balance_controller = FlowBalanceController(
@@ -221,6 +232,9 @@ class ThrustersControl(
     ) -> tuple[ThrustersControlValues, ThrustersControllerState]:
         self._state_machine.check_pcs_mode(sensor_values)
         self._state_machine.check_overheat(sensor_values)
+        if self._applying_idle:
+            self._state_machine.apply_idle(sensor_values)
+            self._applying_idle = False
         self._control_heat_dump(sensor_values)
 
         # Recovery controls
@@ -467,6 +481,11 @@ class ThrustersControl(
             self._most_recently_active_pump = "pump1"
             self._active_pump = self._current_control_values.thrusters_pump1
 
+        for pump in (
+            self._current_control_values.thrusters_pump1,
+            self._current_control_values.thrusters_pump2,
+        ):
+            pump.on = Stamped(value=False, timestamp=self._time())
         self._active_pump.on = Stamped(value=True, timestamp=self._time())
 
     @property

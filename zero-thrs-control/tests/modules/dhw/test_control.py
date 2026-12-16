@@ -5,12 +5,14 @@ import pytest
 from tests.modules.dhw.conftest import DhwRunner, DhwSimulation
 from thrs.control.modules.dhw.control import DhwControl, TanksController
 from thrs.control.modules.dhw.io import (
+    DhwControlValues,
     DhwSensorValues,
     DhwSimulationInputs,
 )
 from thrs.control.modules.dhw.state import DhwParameters
 from thrs.input_output.base import Stamped
 from thrs.input_output.definitions import sensor
+from thrs.input_output.definitions.controllers import PidControllerValues
 from thrs.input_output.definitions.units import TankState
 
 
@@ -712,4 +714,93 @@ def test_ht_stall_idles_until_lockout_expires(parameters: DhwParameters):
     clock.advance(control.parameters.boosting_stall_lockout)
     assert _run_ticks(control, sensor_values, clock, 1) == [
         ("boosting_high_temperature", 2)
+    ]
+
+
+def _integral(controller_values: PidControllerValues) -> float:
+    _, integral, _ = controller_values.components.value
+    return integral
+
+
+def test_engaging_while_idle_stops_the_pumps_and_closes_the_boosting_valves(
+    control: DhwControl, runner: DhwRunner, simulation: DhwSimulation
+):
+    at_temperature = control.parameters.model_copy(
+        update={"minimum_tank_temperature": 10, "maximum_tank_temperature": 10}
+    )
+    applied = DhwControlValues.initial()
+    applied.dhw_pump.on = Stamped.stamp(True)
+    applied.dhw_pump.dutypoint = Stamped.stamp(0.6)
+    applied.dhw_heatpump.on = Stamped.stamp(True)
+    applied.dhw_switch_high_temperature.setpoint = Stamped.stamp(1.0)
+
+    runner.engage(DhwControl(at_temperature, simulation.time, applied))
+    _, control_values, _ = runner.tick()
+
+    assert not control_values.dhw_pump.on.value
+    assert not control_values.dhw_heatpump.on.value
+    assert control_values.dhw_switch_high_temperature.setpoint.value == 0.0
+    assert runner.mode_transitions(lambda mode: mode.boosting_mode) == ["idle"]
+
+
+def test_engaging_while_filling_continues_from_the_applied_values(
+    control: DhwControl,
+    runner: DhwRunner,
+    simulation: DhwSimulation,
+    simulation_inputs: DhwSimulationInputs,
+):
+    runner.update_simulation_inputs(
+        simulation_inputs.model_copy(
+            update={
+                "dhw_hotwater_demand": simulation_inputs.dhw_hotwater_demand.model_copy(
+                    update={"flow": Stamped.stamp(0)}
+                )
+            }
+        )
+    )
+    _, applied, _ = runner.run(30)
+
+    runner.engage(DhwControl(control.parameters, simulation.time, applied))
+    _, _, controller_state = runner.tick()
+
+    assert controller_state.dhw_drives_flow_controller.enabled.value
+    assert _integral(controller_state.dhw_drives_flow_controller) == pytest.approx(
+        applied.dhw_flowcontrol_drives.setpoint.value
+    )
+    assert controller_state.dhw_dc_flow_controller.enabled.value
+    assert _integral(controller_state.dhw_dc_flow_controller) == pytest.approx(
+        applied.dhw_flowcontrol_dc.setpoint.value
+    )
+
+
+def test_engaging_while_boosting_continues_from_the_applied_pump_dutypoint(
+    control: DhwControl, runner: DhwRunner, simulation: DhwSimulation
+):
+    control.update_parameters(
+        control.parameters.model_copy(
+            update={
+                "minimum_tank_level": 2,
+                "maximum_tank_level": 10,
+                "full_level_lower_band": 5,
+            }
+        )
+    )
+    runner.run_until(
+        lambda *_: control.mode.is_boosting_high_temperature,
+        within=timedelta(minutes=5),
+    )
+    _, applied, _ = runner.run(120)
+    assert applied.dhw_pump.on.value
+
+    runner.engage(DhwControl(control.parameters, simulation.time, applied))
+    _, control_values, controller_state = runner.tick()
+
+    assert control_values.dhw_pump.on.value
+    assert controller_state.dhw_pump_flow_controller.enabled.value
+    assert _integral(controller_state.dhw_pump_flow_controller) == pytest.approx(
+        applied.dhw_pump.dutypoint.value
+    )
+    assert runner.mode_transitions(lambda mode: mode.boosting_mode) == [
+        "idle",
+        "boosting_high_temperature",
     ]

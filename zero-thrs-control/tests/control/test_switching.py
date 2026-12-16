@@ -126,8 +126,8 @@ def test_manual_to_automatic_rebuilds_and_returns_first_control_tick():
 
     # Switching to automatic builds a fresh control from the current parameters
     assert create_automatic.call_args_list == [
-        mock.call(SimpleParameters()),
-        mock.call(SimpleParameters()),
+        mock.call(SimpleParameters(), None),
+        mock.call(SimpleParameters(), None),
     ]
     assert automatic.control.call_count == 1
     assert control_values.go_with_the.flow.value == 4.0
@@ -137,6 +137,23 @@ def test_manual_to_automatic_rebuilds_and_returns_first_control_tick():
     switching_control.control(simple_advisory_values(flow=9.0))
     assert create_automatic.call_count == 2
     assert automatic.control.call_count == 2
+
+
+def test_manual_to_automatic_starts_the_fresh_control_from_the_actuated_values():
+    automatic = mock.Mock()
+    automatic.control.return_value = (
+        simple_control_values(flow=4.0),
+        SimpleControllerState(parameters=SimpleParameters()),
+    )
+    switching_control, create_automatic = _mock_switching(automatic)
+    actuated = simple_control_values(flow=7.0)
+
+    switching_control.switch_mode(AutomationMode(mode="automatic"))
+    switching_control.control(simple_advisory_values(flow=9.0), actuated)
+
+    assert create_automatic.call_args_list[-1] == mock.call(
+        SimpleParameters(), actuated
+    )
 
 
 def test_manual_to_automatic_ignores_manual(switching: MakeSwitching):

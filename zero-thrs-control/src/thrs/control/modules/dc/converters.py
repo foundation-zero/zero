@@ -113,7 +113,7 @@ class _ConvertersStateMachine(StateChart["ConvertersControl"]):
     # An error in a guard or action raises instead of becoming an unhandled event.
     catch_errors_as_events = False
 
-    idle = State(initial=True)
+    idle = State(initial=True, enter="_deactivate_pump")
     recovery = State(
         enter=["_enable_controllers", "_activate_pump"],
         exit=["_disable_controllers", "_deactivate_pump"],
@@ -122,6 +122,7 @@ class _ConvertersStateMachine(StateChart["ConvertersControl"]):
     check_converters_cooled = recovery.from_(
         idle, cond="_any_converter_cooled"
     ) | idle.from_(recovery, cond="not _any_converter_cooled")
+    apply_idle = idle.to.itself()
 
 
 class ConvertersControl(
@@ -138,10 +139,13 @@ class ConvertersControl(
         parameters: ConvertersParameters,
         time_fn: Callable[[], datetime],
         initial_control_values: ConvertersControlValues,
+        applying_idle: bool,
     ) -> None:
+        """`applying_idle` applies idle's outputs on a first tick that stays idle."""
         self._parameters = parameters
         self._time = time_fn
         self._current_values = initial_control_values
+        self._applying_idle = applying_idle
         self._last_running: list[datetime | None] = [
             None for _ in initial_control_values.switches
         ]
@@ -220,6 +224,9 @@ class ConvertersControl(
     ) -> tuple[ConvertersControlValues, ConvertersControllerState]:
         self._record_running(sensor_values)
         self._state_machine.check_converters_cooled()
+        if self._applying_idle:
+            self._state_machine.apply_idle()
+            self._applying_idle = False
         if self.mode.is_idle:
             self._hold_mix_at_idle_position()
         else:

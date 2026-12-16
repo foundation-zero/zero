@@ -2,7 +2,7 @@ from datetime import timedelta
 
 import pytest
 
-from tests.modules.pvt.conftest import PvtRunner
+from tests.modules.pvt.conftest import PvtRunner, PvtSimulation
 from thrs.control.modules.pvt.control import PvtControl
 from thrs.control.modules.pvt.group import (
     RECOVERY_MIX_LOWER_BOUND,
@@ -15,8 +15,13 @@ from thrs.control.modules.pvt.io import (
     PvtSensorValues,
     PvtSimulationInputs,
 )
-from thrs.control.modules.pvt.state import PvtControllerState, PvtControlMode
+from thrs.control.modules.pvt.state import (
+    PvtControllerState,
+    PvtControlMode,
+    PvtParameters,
+)
 from thrs.input_output.base import Stamped
+from thrs.input_output.definitions.controllers import PidControllerValues
 from thrs.input_output.definitions.simulation import Boundary, HeatSource
 
 
@@ -261,3 +266,51 @@ def test_heat_dump(
         stable_for=timedelta(minutes=2),
         within=timedelta(minutes=10),
     )
+
+
+def _integral(controller_values: PidControllerValues) -> float:
+    _, integral, _ = controller_values.components.value
+    return integral
+
+
+def test_engaging_while_idle_stops_the_pumps_and_sets_the_idle_mix(
+    runner: PvtRunner, simulation: PvtSimulation, simulation_inputs: PvtSimulationInputs
+):
+    runner.update_simulation_inputs(_with_heat_flows(simulation_inputs, 0, 0, 0))
+    applied = PvtControlValues.initial()
+    applied.pvt_pump_main_fwd.on = Stamped.stamp(True)
+    applied.pvt_pump_main_fwd.dutypoint = Stamped.stamp(0.6)
+    applied.pvt_mix_main_fwd.setpoint = Stamped.stamp(0.6)
+
+    runner.engage(PvtControl(PvtParameters(), simulation.time, applied))
+    _, control_values, _ = runner.tick()
+
+    assert not control_values.pvt_pump_main_fwd.on.value
+    assert control_values.pvt_mix_main_fwd.setpoint.value == IDLE_MIX_POSITION
+    assert _group_mode_transitions(runner) == [["idle"]] * 3
+
+
+def test_engaging_during_recovery_continues_from_the_applied_values(
+    runner: PvtRunner, control: PvtControl, simulation: PvtSimulation
+):
+    runner.run_until(
+        lambda *_: _all_groups(control.mode, "recovery"),
+        within=timedelta(minutes=10),
+    )
+    _, applied, _ = runner.run(60)
+    assert applied.pvt_mix_main_fwd.setpoint.value > RECOVERY_MIX_LOWER_BOUND
+
+    runner.engage(PvtControl(PvtParameters(), simulation.time, applied))
+    _, control_values, controller_state = runner.tick()
+
+    assert control_values.pvt_pump_main_fwd.on.value
+    assert _integral(controller_state.pvt_main_fwd_pump_controller) == pytest.approx(
+        applied.pvt_pump_main_fwd.dutypoint.value
+    )
+    assert _integral(
+        controller_state.pvt_main_fwd_warmup_mix_controller
+    ) == pytest.approx(applied.pvt_mix_main_fwd.setpoint.value)
+    assert _integral(controller_state.pvt_heat_dump_controller) == pytest.approx(
+        applied.pvt_mix_exchanger.setpoint.value
+    )
+    assert _group_mode_transitions(runner) == [["idle", "recovery"]] * 3

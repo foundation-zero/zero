@@ -4,7 +4,7 @@ from datetime import timedelta
 import pytest
 from pydantic import ValidationError
 
-from tests.modules.pcm.conftest import PcmRunner
+from tests.modules.pcm.conftest import PcmRunner, PcmSimulation
 from thrs.control.modules.pcm.control import PcmControl
 from thrs.control.modules.pcm.io import (
     PcmControlValues,
@@ -529,3 +529,67 @@ def test_minimum_charging_temperature_must_allow_anchoring_full():
 
     with pytest.raises(ValidationError):
         PcmParameters(pcm_charge_flow=1, minimum_charging_temperature=65)
+
+
+def _integral(controller_values: PidControllerValues) -> float:
+    _, integral, _ = controller_values.components.value
+    return integral
+
+
+def test_engaging_while_idle_stops_the_pump_and_sets_the_idle_switches(
+    runner: PcmRunner, simulation: PcmSimulation
+):
+    applied = PcmControlValues.initial()
+    applied.pcm_pump.on = Stamped.stamp(True)
+    for switch in (
+        applied.pcm_switch_discharging,
+        applied.pcm_switch_charging_supply,
+    ):
+        switch.setpoint = Stamped.stamp(Valve.OPEN)
+    applied.pcm_switch_consumers.setpoint = Stamped.stamp(Valve.CLOSED)
+
+    runner.engage(PcmControl(PcmParameters(), simulation.time, applied))
+    _, control_values, _ = runner.tick()
+
+    assert not control_values.pcm_pump.on.value
+    assert _switch_setpoints(control_values) == [
+        Valve.CLOSED,
+        Valve.CLOSED,
+        Valve.CLOSED,
+        Valve.OPEN,
+    ]
+    assert runner.mode_transitions(lambda mode: mode.mode) == ["idle"]
+
+
+def test_engaging_while_charging_continues_from_the_applied_values(
+    runner: PcmRunner, control: PcmControl, simulation: PcmSimulation
+):
+    _request(control, charging_requested=True)
+    runner.run_until(lambda *_: control.mode.is_charging, within=timedelta(minutes=2))
+    sensor_values, applied, _ = runner.run(150)
+    assert sensor_values is not None
+    # The FMU holds the consumers switch at 0.2 while it is commanded open, so the
+    # switches only read settled once that is set on the sensor values.
+    settled = sensor_values.model_copy(deep=True)
+    settled.pcm_switch_consumers.position_rel = Stamped.stamp(
+        applied.pcm_switch_consumers.setpoint.value
+    )
+
+    engaged = PcmControl(control.parameters, simulation.time, applied)
+    _, controller_state = engaged.control(settled)
+
+    assert engaged.mode.is_charging
+    assert [
+        _integral(flow_controller)
+        for flow_controller in _flow_controllers(controller_state)
+    ] == pytest.approx(
+        [
+            applied.pcm_flowcontrol_module1.setpoint.value,
+            applied.pcm_flowcontrol_module2.setpoint.value,
+            applied.pcm_flowcontrol_module3.setpoint.value,
+            applied.pcm_flowcontrol_module4.setpoint.value,
+        ]
+    )
+    assert _integral(controller_state.pcm_pump_flow_controller) == pytest.approx(
+        applied.pcm_pump.dutypoint.value
+    )

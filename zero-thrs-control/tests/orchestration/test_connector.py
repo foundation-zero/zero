@@ -329,7 +329,7 @@ class TestControlChannelsAutoclear:
             SimpleInOut,
             SimpleInOut,
             SimpleParameters,
-            lambda _parameters, _time: mock.Mock(),
+            lambda _parameters, _time, _starting_values: mock.Mock(),
             SimpleControllerState,
             lambda _time: mock.Mock(),
         )

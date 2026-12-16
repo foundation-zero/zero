@@ -58,6 +58,7 @@ class _ShorepowerStateMachine(StateChart["DrivesControl"]):
     check_shorepower = recovery.from_(idle, cond="_shorepower_online") | idle.from_(
         recovery, cond="not _shorepower_online"
     )
+    apply_idle = idle.to.itself()
 
 
 class _PropulsionDrivesStateMachine(StateChart["DrivesControl"]):
@@ -101,13 +102,20 @@ class DrivesControl(
         self,
         parameters: DrivesParameters,
         time_fn: Callable[[], datetime],
+        starting_values: DrivesControlValues | None = None,
     ) -> None:
+        """Starts from `starting_values`, the values the plant has, or else the initial ones."""
         self._parameters = parameters
         self._time = time_fn
-        self._current_values = DrivesControlValues.initial(self._time())
+        self._current_values = (
+            starting_values.model_copy(deep=True)
+            if starting_values is not None
+            else DrivesControlValues.initial(self._time())
+        )
+        self._applying_idle = starting_values is not None
 
         # Starting with a mode set skips idle's enter actions: the first outputs are
-        # the initial control values.
+        # the starting values.
         self._shorepower_state: str = _ShorepowerStateMachine.idle.value
         self._shorepower_state_machine = _ShorepowerStateMachine(
             model=self, state_field="_shorepower_state"
@@ -120,7 +128,10 @@ class DrivesControl(
         # they are still warm.
         self._aft_drives_need_flow = False
         self._fwd_drives_need_flow = False
-        self._most_recently_active_pump: Literal["pump1", "pump2"] | None = None
+        # The pump that runs is the next to be activated.
+        self._most_recently_active_pump: Literal["pump1", "pump2"] | None = (
+            "pump1" if self._current_values.drives_pump2.on.value else None
+        )
         self._active_pump: Pump | None = None
         self._heat_dump_controller = PidController[Ratio, Celsius](
             initial=self._current_values.drives_mix_exchanger.setpoint.value,
@@ -278,6 +289,8 @@ class DrivesControl(
         )
 
         self._update_circulation()
+        if self._applying_idle:
+            self._apply_idle()
         self._control_heat_dump(sensor_values)
         self._control_recovery_mix(sensor_values)
         self._control_pump(sensor_values)
@@ -432,6 +445,13 @@ class DrivesControl(
         ):
             switch.setpoint = Stamped(value=setpoint, timestamp=self._time())
 
+    def _apply_idle(self) -> None:
+        """Applies idle's outputs to the starting values on a first tick that stays idle."""
+        self._shorepower_state_machine.apply_idle()
+        if self._active_pump is None:
+            self._stop_pumps()
+        self._applying_idle = False
+
     def _activate_pump(self) -> None:
         if self._active_pump:
             raise Warning("A pump was already active upon selecting")
@@ -443,7 +463,15 @@ class DrivesControl(
             self._most_recently_active_pump = "pump1"
             self._active_pump = self._current_values.drives_pump1
 
+        self._stop_pumps()
         self._active_pump.on = Stamped(value=True, timestamp=self._time())
+
+    def _stop_pumps(self) -> None:
+        for pump in (
+            self._current_values.drives_pump1,
+            self._current_values.drives_pump2,
+        ):
+            pump.on = Stamped(value=False, timestamp=self._time())
 
     def _deactivate_pump(self) -> None:
         if not self._active_pump:
