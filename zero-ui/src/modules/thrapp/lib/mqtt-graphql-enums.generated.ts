@@ -67,6 +67,13 @@ export enum ThrsControlPcmChargingState {
   Discharging = "DISCHARGING",
 }
 
+export enum ThrsControlPcmControlModeName {
+  Supplying = "SUPPLYING",
+  Charging = "CHARGING",
+  Boosting = "BOOSTING",
+  Idle = "IDLE",
+}
+
 export enum ThrsControlPcsMode {
   Off = "OFF",
   Sailing = "SAILING",

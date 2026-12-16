@@ -776,10 +776,10 @@
             "COOLING": "Cooling"
           },
           "pcm": {
-            "idle": "Idle",
-            "supplying": "Supplying",
-            "boosting": "Boosting",
-            "charging": "Charging"
+            "IDLE": "Idle",
+            "SUPPLYING": "Supplying",
+            "BOOSTING": "Boosting",
+            "CHARGING": "Charging"
           },
           "drives": {
             "IDLE": "Idle",

@@ -6004,7 +6004,14 @@ enum ThrsControlPcmChargingState {
 }
 
 type ThrsControlPcmControlMode {
-	mode: String @semanticNonNull
+	mode: ThrsControlPcmControlModeName @semanticNonNull
+}
+
+enum ThrsControlPcmControlModeName {
+	SUPPLYING
+	CHARGING
+	BOOSTING
+	IDLE
 }
 
 type ThrsControlPcmControlValues {

@@ -6092,8 +6092,7 @@
       "PcmControlMode": {
         "properties": {
           "Mode": {
-            "title": "Mode",
-            "type": "string"
+            "$ref": "#/components/schemas/PcmControlModeName"
           }
         },
         "required": [
@@ -6101,6 +6100,15 @@
         ],
         "title": "PcmControlMode",
         "type": "object"
+      },
+      "PcmControlModeName": {
+        "enum": [
+          "supplying",
+          "charging",
+          "boosting",
+          "idle"
+        ],
+        "type": "string"
       },
       "PcmControlValues": {
         "properties": {

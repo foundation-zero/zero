@@ -3,6 +3,7 @@ import {
   MarpowerEnumAmcsMode,
   ThrsControlAdsorptionControlModeName,
   ThrsControlConvertersControlModeName,
+  ThrsControlPcmControlModeName,
   ThrsControlPropulsionDrivesControlModeName,
   ThrsControlPvtGroupControlModeName,
   ThrsControlShorepowerControlModeName,
@@ -130,6 +131,7 @@ describe("getModuleModes", () => {
       ModeBadgeMode.Active,
       "Free cooling",
     ],
+    ["pcm", ThrsControlPcmControlModeName.Charging, ModeBadgeMode.Boosting, "Charging"],
   ] as const)("shows the %s' mode %s", (module, automaticMode, mode, label) => {
     expect(getModuleModes(module, automatic(module, { mode: automaticMode }), t)).toEqual([
       { mode, label },

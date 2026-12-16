@@ -4,6 +4,7 @@ import {
   MarpowerEnumAmcsMode,
   ThrsControlAdsorptionControlModeName,
   ThrsControlConvertersControlModeName,
+  ThrsControlPcmControlModeName,
   ThrsControlPropulsionDrivesControlModeName,
   ThrsControlPvtGroupControlModeName,
   ThrsControlShorepowerControlModeName,
@@ -74,11 +75,11 @@ const ADSORPTION_MODES: Record<ThrsControlAdsorptionControlModeName, ModeBadgeMo
   [ThrsControlAdsorptionControlModeName.FreeCooling]: ModeBadgeMode.Active,
 };
 
-const PCM_MODES: Record<string, ModeBadgeMode> = {
-  idle: ModeBadgeMode.Idle,
-  supplying: ModeBadgeMode.Using,
-  boosting: ModeBadgeMode.BoostingLow,
-  charging: ModeBadgeMode.Boosting,
+const PCM_MODES: Record<ThrsControlPcmControlModeName, ModeBadgeMode> = {
+  [ThrsControlPcmControlModeName.Idle]: ModeBadgeMode.Idle,
+  [ThrsControlPcmControlModeName.Supplying]: ModeBadgeMode.Using,
+  [ThrsControlPcmControlModeName.Boosting]: ModeBadgeMode.BoostingLow,
+  [ThrsControlPcmControlModeName.Charging]: ModeBadgeMode.Boosting,
 };
 
 const DHW_BOOSTING_MODES: Record<string, ModeBadgeMode> = {

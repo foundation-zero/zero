@@ -1,6 +1,6 @@
 from collections.abc import Callable
 from datetime import datetime, timedelta
-from typing import Annotated, Self
+from typing import Annotated, Literal, Self
 
 from pydantic import Field, model_validator
 from statemachine import State, StateChart
@@ -33,9 +33,11 @@ from thrs.input_output.definitions.units import (
 )
 from thrs.orchestration.module import ModuleDescription
 
+type PcmControlModeName = Literal["supplying", "charging", "boosting", "idle"]
+
 
 class PcmControlMode(ControlMode):
-    mode: str
+    mode: PcmControlModeName
 
     @property
     def is_idle(self) -> bool:
@@ -285,7 +287,7 @@ class PcmControl(
 
         # Starting with a mode set skips idle's enter actions: the first outputs are
         # the initial control values.
-        self._state: str = _PcmStateMachine.idle.value
+        self._state: PcmControlModeName = _PcmStateMachine.idle.value
         self._state_machine = _PcmStateMachine(model=self, state_field="_state")
         self._build_controllers()
 

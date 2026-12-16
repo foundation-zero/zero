@@ -13,6 +13,7 @@ import {
   ThrsControlAdsorptionControlModeName,
   ThrsControlControlModes,
   ThrsControlConvertersControlModeName,
+  ThrsControlPcmControlModeName,
   ThrsControlPropulsionDrivesControlModeName,
   ThrsControlPvtGroupControlModeName,
   ThrsControlShorepowerControlModeName,
@@ -22,7 +23,7 @@ import { automationModeMutation } from "../lib/mqtt-graphql.utils";
 import { AmcsModeSensor, SensorComponentType } from "../types/thrs";
 
 export type ThrustersAutomaticMode = { mode: ThrsControlThrustersControlModeName };
-export type PcmAutomaticMode = { mode: string };
+export type PcmAutomaticMode = { mode: ThrsControlPcmControlModeName };
 export type PvtAutomaticMode = {
   aft: { mode: ThrsControlPvtGroupControlModeName };
   fwd: { mode: ThrsControlPvtGroupControlModeName };
