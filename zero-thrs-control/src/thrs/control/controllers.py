@@ -45,7 +45,11 @@ class PidController[ActuatorUnit: float, MeasurementUnit: float]:
         tuning: tuple[float, float, float] | Callable[[], tuple[float, float, float]],
         time_fn: Callable[[], datetime],
         output_limits: tuple[float, float] | Callable[[], tuple[float, float]] = (0, 1),
+        *,
+        start_from: Callable[[], ActuatorUnit],
     ) -> None:
+        """`start_from` gives the value the output has now: enabling starts from it."""
+        self._start_from = start_from
         self._setpoint_getter = setpoint if callable(setpoint) else None
         self._tuning_getter = tuning if callable(tuning) else None
         self._output_limits_getter = output_limits if callable(output_limits) else None
@@ -93,7 +97,8 @@ class PidController[ActuatorUnit: float, MeasurementUnit: float]:
     def enable(self) -> None:
         if self._pid.auto_mode:
             raise RuntimeError("PID is already enabled")
-        self._pid.auto_mode = True
+        self._sync_parameters()
+        self._pid.set_auto_mode(True, last_output=self._start_from())
 
     def disable(self) -> None:
         if not self._pid.auto_mode:

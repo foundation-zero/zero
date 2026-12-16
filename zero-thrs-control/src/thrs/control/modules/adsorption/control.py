@@ -83,6 +83,7 @@ class AdsorptionControl(
             lambda: self._parameters.hot_supply_temperature_setpoint,
             lambda: self._parameters.hot_mix_tuning,
             self._time,
+            start_from=lambda: self._current_values.adsorption_mix_hot.setpoint.value,
         )
 
         self._recovery_controller = PidController[Ratio, Celsius](
@@ -90,6 +91,9 @@ class AdsorptionControl(
             lambda: self._parameters.waste_recovery_temperature_setpoint,
             lambda: self._parameters.recovery_tuning,
             self._time,
+            start_from=lambda: (
+                self._current_values.adsorption_flowcontrol_waste.setpoint.value
+            ),
         )
 
         self._waste_cooling_controller = PidController[Ratio, Celsius](
@@ -97,6 +101,7 @@ class AdsorptionControl(
             lambda: self._parameters.waste_cooling_temperature_setpoint,
             lambda: self._parameters.waste_cooling_tuning,
             self._time,
+            start_from=lambda: self._current_values.adsorption_mix_waste.setpoint.value,
         )
 
     @property

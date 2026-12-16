@@ -81,6 +81,7 @@ class PvtControl(
             lambda: self._parameters.maximum_supply_temperature,
             lambda: self._parameters.heat_dump_tuning,
             self._time,
+            start_from=lambda: self._current_values.pvt_mix_exchanger.setpoint.value,
         )
 
         self._heat_dump_controller.enable()  # always enabled

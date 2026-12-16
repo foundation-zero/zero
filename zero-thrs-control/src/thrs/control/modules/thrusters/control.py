@@ -21,6 +21,7 @@ from thrs.input_output.definitions.control import Pump, Valve
 from thrs.input_output.definitions.units import (
     MINIMUM_PUMP_DUTYPOINT,
     Celsius,
+    Dutypoint,
     LMin,
     PcsMode,
     Ratio,
@@ -117,12 +118,18 @@ class ThrustersControl(
             ),
             lambda: self._parameters.heat_dump_tuning,
             self._time,
+            start_from=lambda: (
+                self._current_control_values.thrusters_mix_exchanger.setpoint.value
+            ),
         )
         self._warmup_mix_controller = PidController[Ratio, Celsius](
             self._current_control_values.thrusters_mix_recovery.setpoint.value,
             lambda: self._parameters.warmup_temperature,
             lambda: self._parameters.warmup_mix_tuning,
             self._time,
+            start_from=lambda: (
+                self._current_control_values.thrusters_mix_recovery.setpoint.value
+            ),
         )
         self._pump_controller = PidController[Ratio, LMin](
             self._current_control_values.thrusters_pump1.dutypoint.value,
@@ -130,6 +137,7 @@ class ThrustersControl(
             lambda: self._parameters.pump_tuning,
             self._time,
             output_limits=(MINIMUM_PUMP_DUTYPOINT, 1),
+            start_from=lambda: self._active_dutypoint,
         )
 
         self._aft_recovery_temperature_controller = PidController[LMin, Celsius](
@@ -141,6 +149,7 @@ class ThrustersControl(
                 self._parameters.thrusters_minimum_flow,
                 self._parameters.thrusters_maximum_flow,
             ),
+            start_from=lambda: self._aft_flow_controller.setpoint,
         )
 
         self._fwd_recovery_temperature_controller = PidController[LMin, Celsius](
@@ -152,6 +161,7 @@ class ThrustersControl(
                 self._parameters.thrusters_minimum_flow,
                 self._parameters.thrusters_maximum_flow,
             ),
+            start_from=lambda: self._fwd_flow_controller.setpoint,
         )
 
         self._aft_flow_controller = PidController[Ratio, LMin](
@@ -159,6 +169,9 @@ class ThrustersControl(
             0,  # Gets overridden by flow balance controller
             lambda: self._parameters.aft_flow_balance_tuning,
             self._time,
+            start_from=lambda: (
+                self._current_control_values.thrusters_flowcontrol_aft.setpoint.value
+            ),
         )
 
         self._fwd_flow_controller = PidController[Ratio, LMin](
@@ -166,6 +179,9 @@ class ThrustersControl(
             0,  # Gets overridden by flow balance controller
             lambda: self._parameters.fwd_flow_balance_tuning,
             self._time,
+            start_from=lambda: (
+                self._current_control_values.thrusters_flowcontrol_fwd.setpoint.value
+            ),
         )
 
         self._most_recently_active_pump: Literal["pump1", "pump2"] | None = None
@@ -452,6 +468,12 @@ class ThrustersControl(
             self._active_pump = self._current_control_values.thrusters_pump1
 
         self._active_pump.on = Stamped(value=True, timestamp=self._time())
+
+    @property
+    def _active_dutypoint(self) -> Dutypoint:
+        if self._active_pump is None:
+            raise Warning("No pump active to start the pump controller from")
+        return self._active_pump.dutypoint.value
 
     def _deactivate_pump(self, sensor_values: ThrustersSensorValues) -> None:
         if not self._active_pump:

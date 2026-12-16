@@ -45,6 +45,9 @@ class ConsumersControl(
             0.0,
             lambda: self._parameters.dhw_flow_balance_tuning,
             self._time,
+            start_from=lambda: (
+                self._current_values.consumers_flowcontrol_dhw.setpoint.value
+            ),
         )
 
         self._bypass_flow_controller = PidController[Ratio, LMin](
@@ -52,6 +55,9 @@ class ConsumersControl(
             0.0,
             lambda: self._parameters.bypass_flow_balance_tuning,
             self._time,
+            start_from=lambda: (
+                self._current_values.consumers_flowcontrol_bypass.setpoint.value
+            ),
         )
 
         self._adsorption_flow_controller = PidController[Ratio, LMin](
@@ -59,6 +65,9 @@ class ConsumersControl(
             0.0,
             lambda: self._parameters.adsorption_flow_balance_tuning,
             self._time,
+            start_from=lambda: (
+                self._current_values.consumers_flowcontrol_adsorption.setpoint.value
+            ),
         )
 
         self._flow_distribution_controller = FlowDistributionController(
