@@ -1,5 +1,5 @@
-use log::{debug, warn};
 use std::collections::HashMap;
+use tracing::{debug, warn};
 
 /// How far behind a fragment's last accepted counter a repeat counts as late.
 ///

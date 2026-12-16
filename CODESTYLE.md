@@ -43,7 +43,7 @@ Derives:  serde::Deserialize, Debug, Clone, clap::Parser
 Async:    JoinSet, Arc<T>, log-and-continue on errors
 Testing:  #[cfg(test)] inline modules, unwrap() only in tests
 Coverage: cargo-llvm-cov (lines), llvm-tools-preview in rust-toolchain.toml
-Log:      env_logger + log facade (info!/debug!/error!)
+Log:      tracing-subscriber JSON on stdout, tracing macros, RUST_LOG, LOG_FORMAT
 Config:   config crate (env vars) + dotenvy
 Idioms:   match/if let, ? everywhere, /// docs on all public API
 ```
@@ -498,8 +498,26 @@ generated GraphQL code. Each suite writes to its own `coverage/<suite>/` directo
 
 ### 4.6 Logging
 
-- `env_logger::init()` at startup, after `dotenvy::dotenv().ok()`.
-- `log` facade: `info!`, `debug!`, `error!`. No structured logging.
+Each service's `main` calls its `setup_logging()` right after `dotenvy::dotenv().ok()`: a
+tracing-subscriber `fmt()` subscriber, written out in `main.rs`. Every event, ours and those
+of `log`-based crates, then goes to stdout as one JSON line (`timestamp`, `level`, `target`,
+`message`, then the event's fields), or as a readable line on a terminal.
+
+- `RUST_LOG` sets the level and per-crate filters (`info,rumqttc=warn`); unset, it is `info`.
+  An invalid value stops the start.
+- `LOG_FORMAT` is `json` or `text`; unset, it is text on a terminal and JSON otherwise.
+  In docker compose each service sets `LOG_FORMAT: ${LOG_FORMAT:-text}`, and its justfile
+  `export LOG_FORMAT := env("LOG_FORMAT", "text")`.
+- Log with the `tracing` macros (`use tracing::{info, warn};`), not `log`'s: context goes into
+  fields, not the message: `warn!(topic, "Publish failed: {error}")`. The JSON format drops
+  the fields of `log` calls and adds `log.*` fields of its own.
+- No `println!`/`eprintln!` (clippy `print_stdout`/`print_stderr`): stdout carries the log
+  lines. A command that produces an artifact (a spec, a schema) writes it to a file it is
+  given; a diagnostic command (battery-cells' `dissect`) logs what it finds.
+- `main` logs the error that stops it with `error!("{error:#}")` and returns
+  `ExitCode::FAILURE`, and `setup_logging()` sets a panic hook that logs with `error!` (with a
+  `backtrace` field when `RUST_BACKTRACE` asks for one), so the reason a process stops reaches
+  the logs as an error line too.
 
 ### 4.7 Configuration
 

@@ -189,6 +189,8 @@ services:
       # Optional: restrict this instance to some of the 22 known list ids (all
       # when unset); a redundant replica runs with the other ids.
       # OWN_LIST_IDS: "[411, 413, 421, 423]"
+      # Readable lines here; without it, a container logs JSON as in the pods.
+      LOG_FORMAT: ${LOG_FORMAT:-text}
     depends_on:
       vernemq:
         condition: service_healthy
