@@ -8,9 +8,9 @@ use async_graphql::dynamic::{
     TypeRef,
 };
 use async_graphql::futures_util::stream::{self, Stream, StreamExt};
-use log::warn;
 use serde_json::Value as JsonValue;
 use tokio::sync::broadcast::{Receiver, error::RecvError};
+use tracing::warn;
 
 use crate::api_model::{Api, GraphqlPath, MetadataByTopic, PathNode, TopicDef, TopicKind};
 use crate::cache::TopicCache;

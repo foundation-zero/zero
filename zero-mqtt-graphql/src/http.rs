@@ -7,8 +7,8 @@ use axum::{
     response::{Html, IntoResponse, Response},
     routing::get,
 };
-use log::warn;
 use tower_http::cors::{Any, CorsLayer};
+use tracing::warn;
 
 const GRAPHQL_PATH: &str = "/graphql";
 const SUBSCRIPTION_PATH: &str = "/graphql/ws";

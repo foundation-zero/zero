@@ -166,6 +166,8 @@ services:
       MQTT_PORT: 1883
       # The local broker only; thrsim's play, pause and step and the integration tests use them.
       ENABLE_MUTATIONS: "true"
+      # Readable lines here; without it, a container logs JSON as in the pods.
+      LOG_FORMAT: ${LOG_FORMAT:-text}
     depends_on:
       vernemq:
         condition: service_healthy

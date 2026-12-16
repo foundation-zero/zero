@@ -2,11 +2,11 @@ use std::sync::Arc;
 use std::time::Duration;
 
 use jsonschema::Validator;
-use log::{Level, debug, error, info, log_enabled, warn};
 use rumqttc::{
     AsyncClient, ConnectReturnCode, ConnectionError, Event, EventLoop, Incoming, MqttOptions, QoS,
 };
 use serde_json::Value;
+use tracing::{Level, debug, enabled, error, info, warn};
 
 use crate::graphql::{PublishFuture, Publisher};
 use crate::{cache::TopicCache, topic_map::TopicMap};
@@ -222,7 +222,7 @@ impl MqttSubscriber {
         // caches the payload regardless of validity.
         let _ = self.validate_payload(topic, &value);
 
-        if log_enabled!(Level::Debug) {
+        if enabled!(Level::DEBUG) {
             let rendered = value.to_string();
             let preview_len = rendered
                 .char_indices()

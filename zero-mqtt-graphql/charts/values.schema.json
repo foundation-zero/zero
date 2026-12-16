@@ -39,8 +39,8 @@
     },
     "command": {
       "type": "string",
-      "description": "Subcommand to run: serve (default), validate, listen or print-schema.",
-      "enum": ["serve", "validate", "listen", "print-schema"]
+      "description": "Subcommand to run: serve (default), validate or listen.",
+      "enum": ["serve", "validate", "listen"]
     },
     "defaultTtlSecs": {
       "type": "integer",
