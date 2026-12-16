@@ -1508,7 +1508,7 @@ dependencies = [
 name = "zero-readiness"
 version = "0.1.0"
 dependencies = [
- "log",
+ "tracing",
 ]
 
 [[package]]

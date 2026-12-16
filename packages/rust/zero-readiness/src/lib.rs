@@ -1,9 +1,9 @@
 //! Pod readiness for the chart's exec probe (ADR 0001).
 
-use log::{debug, error};
 use std::path::PathBuf;
 use std::sync::{Arc, Mutex, MutexGuard};
 use std::time::{SystemTime, UNIX_EPOCH};
+use tracing::{debug, error};
 
 /// Status file the chart's exec readiness probe prints; ready when it starts with `ready:`.
 pub const STATUS_FILE: &str = "/tmp/ready";
