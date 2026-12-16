@@ -9,6 +9,7 @@ readme = "README.md"
 dependencies = [
     "zero-modbus-bridge",
     "zero-aiomqtt",
+    "zero-logging",
     "aiomqtt>=2.4.0,<3.0.0",
     "jsonpath-ng>=1.7.0,<2.0.0",
     "pydantic>=2.11.7,<3.0.0",
@@ -138,3 +139,4 @@ default-groups = ["dev", "test"]
 [tool.uv.sources]
 zero-aiomqtt = { path = "../packages/py/zero-aiomqtt", editable = true }
 zero-modbus-bridge = { path = "../packages/py/zero-modbus-bridge", editable = true }
+zero-logging = { path = "../packages/py/zero-logging", editable = true }
