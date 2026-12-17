@@ -6,6 +6,7 @@ from pathlib import Path
 from secrets import token_hex
 from typing import Annotated, Any, Literal
 
+import structlog
 from faststream.mqtt import MQTTBroker
 from faststream.specification import AsyncAPI
 from pydantic import BaseModel, Field
@@ -36,6 +37,8 @@ from zero_hull_temperature.addresses import (
 from zero_hull_temperature.bridge_relay import RelaySwitchingBridge
 from zero_hull_temperature.stub import Stub
 
+logger = structlog.stdlib.get_logger(__name__)
+
 
 class MqttSend(CliMutuallyExclusiveGroup):
     mqtt: MqttSettings | None = None
@@ -58,7 +61,7 @@ class ReadWithMqttCmd(ModbusSettings, MqttSettings):
                 self.activate_json_path,
             )
             await bridge.run_once()
-        print("Read complete — temperatures published to MQTT")
+        logger.info("Read complete — temperatures published to MQTT")
 
 
 class ReadSkipMqttCmd(ModbusSettings):
@@ -87,7 +90,7 @@ class StubCmd(ModbusSettings, MqttSettings):
         async with Stub.from_settings(
             self, self, self.activate_topic, self.activate_json_path, self.temperature
         ) as stub:
-            print("Running stub...")
+            logger.info("Running stub")
             task = asyncio.create_task(await stub.run())
             if self.seconds == -1:
                 await task
