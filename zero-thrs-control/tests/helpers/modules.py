@@ -42,6 +42,7 @@ class ConfigurableControl(
         self,
         parameters: ConfigurableParameters,
         time_fn: Callable[[], datetime] | None = None,
+        starting_values: SimpleInOut | None = None,
     ) -> None:
         self._parameters = parameters
         self._time_fn = time_fn or datetime.now

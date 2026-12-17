@@ -71,10 +71,17 @@ class PvtControl(
         self,
         parameters: PvtParameters,
         time_fn: Callable[[], datetime],
+        starting_values: PvtControlValues | None = None,
     ) -> None:
+        """Starts from `starting_values`, the values the plant has, or else the initial ones."""
         self._parameters = parameters
         self._time = time_fn
-        self._current_values = PvtControlValues.initial(self._time())
+        self._current_values = (
+            starting_values.model_copy(deep=True)
+            if starting_values is not None
+            else PvtControlValues.initial(self._time())
+        )
+        applying_idle = starting_values is not None
 
         self._heat_dump_controller = PidController[Ratio, Celsius](
             self._current_values.pvt_mix_exchanger.setpoint.value,
@@ -93,6 +100,7 @@ class PvtControl(
                 mix=self._current_values.pvt_mix_main_fwd,
             ),
             time_fn=time_fn,
+            applying_idle=applying_idle,
         )
         self._main_aft_control = PvtGroupControl(
             aft_pvt_group_parameters(parameters),
@@ -101,6 +109,7 @@ class PvtControl(
                 mix=self._current_values.pvt_mix_main_aft,
             ),
             time_fn=time_fn,
+            applying_idle=applying_idle,
         )
         self._owners_control = PvtGroupControl(
             owners_pvt_group_parameters(parameters),
@@ -109,6 +118,7 @@ class PvtControl(
                 mix=self._current_values.pvt_mix_owners,
             ),
             time_fn=time_fn,
+            applying_idle=applying_idle,
         )
 
     @property

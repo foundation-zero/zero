@@ -543,7 +543,12 @@ class _DhwStateMachine(StateChart["DhwControl"]):
 
     idle = State(
         initial=True,
-        enter=["_deactivate_pump", "_close_boosting_valves", "_clear_pump_control"],
+        enter=[
+            "_deactivate_pump",
+            "_deactivate_heatpump",
+            "_close_boosting_valves",
+            "_clear_pump_control",
+        ],
         exit="_activate_pump",
     )
     # TODO: Low temperature boosting not implemented yet
@@ -574,6 +579,7 @@ class _DhwStateMachine(StateChart["DhwControl"]):
         | idle.from_(boosting_heatpump, cond="not _heatpump_boosting_available")
         | idle.from_(boosting_high_temperature, cond="not _ht_boosting_available")
     )
+    apply_idle = idle.to.itself()
 
 
 class DhwControl(
@@ -589,16 +595,24 @@ class DhwControl(
         self,
         parameters: DhwParameters,
         time_fn: Callable[[], datetime],
+        starting_values: DhwControlValues | None = None,
     ) -> None:
+        """Starts from `starting_values`, the values the plant has, or else the initial ones."""
         self._parameters = parameters
         self._time = time_fn
-        self._current_values, self._current_controller_state = self.initial()
+        initial_values, self._current_controller_state = self.initial()
+        self._current_values = (
+            starting_values.model_copy(deep=True)
+            if starting_values is not None
+            else initial_values
+        )
+        self._applying_idle = starting_values is not None
         self._boosting_entered_at: datetime | None = None
         self._boosting_shortfall_since: datetime | None = None
         self._stall_tracking_key: tuple[BoostingSource, Tank] | None = None
 
         # Starting with a mode set skips idle's enter actions: the first outputs are
-        # the initial control values.
+        # the starting values.
         self._state: str = _DhwStateMachine.idle.value
         self._state_machine = _DhwStateMachine(model=self, state_field="_state")
         self._pump_flow_controller = PidController[Ratio, LMin](
@@ -700,6 +714,9 @@ class DhwControl(
         self._lock_out_stalled_boosting_tank(sensor_values)
         self._tanks_controller(sensor_values, self._parameters)
         self._state_machine.try_boosting(sensor_values)
+        if self._applying_idle:
+            self._state_machine.apply_idle(sensor_values)
+            self._applying_idle = False
         self._tanks_controller.apply_boosting(self._boosting_source)
         self._track_boosting_stall()
         self._enforce_boosting_source_valves()

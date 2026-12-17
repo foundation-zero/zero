@@ -368,6 +368,8 @@ async def test_automatic_control_rebuilds_and_returns_first_control_tick(
 
     assert manual_control_values == actuated
     assert mock_description.control.call_count == 2  # rebuilt on engage
+    _, _, starting_values = mock_description.control.call_args.args
+    assert starting_values == actuated
     assert mock_control.control.call_args_list == [mock.call(advisory_sensor_values)]
     assert automatic_control_values == fresh_values
     assert automatic_control_values != initial

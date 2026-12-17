@@ -20,7 +20,7 @@ class Switching[
     def __init__(
         self,
         create_automatic: Callable[
-            [ControlParameters],
+            [ControlParameters, ControlValues | None],
             Control[
                 SensorValues,
                 ControlValues,
@@ -32,14 +32,15 @@ class Switching[
         parameters: ControlParameters,
         name: str,
     ) -> None:
-        """Builds a fresh automatic control from the current parameters each time it engages.
+        """Builds a fresh automatic control each time it engages.
 
-        The manual values start at its initial values, until they are set from
-        the first actuated values.
+        The fresh control gets the current parameters and the actuated values to
+        start from, or None while there are none. The manual values start at its
+        initial values, until they are set from the first actuated values.
         """
         self._create_automatic = create_automatic
         self._parameters = parameters
-        self._automatic_control = create_automatic(parameters)
+        self._automatic_control = create_automatic(parameters, None)
         self._manual_controls, _ = self._automatic_control.initial()
         self._name = name
         self._mode: ControlModes = "manual"
@@ -78,7 +79,9 @@ class Switching[
             return self.manual_controls, self.idle_state()
 
         if self._last_mode == "manual":
-            self._automatic_control = self._create_automatic(self._parameters)
+            self._automatic_control = self._create_automatic(
+                self._parameters, actuated_control_values
+            )
         control_values, controller_state = self._automatic_control.control(
             sensor_values
         )

@@ -2,7 +2,7 @@ from datetime import timedelta
 
 import pytest
 
-from tests.modules.thrusters.conftest import ThrustersRunner
+from tests.modules.thrusters.conftest import ThrustersRunner, ThrustersSimulation
 from thrs.control.modules.thrusters.control import (
     RECOVERY_MIX_LOWER_BOUND,
     RECOVERY_MIX_UPPER_BOUND,
@@ -13,9 +13,13 @@ from thrs.control.modules.thrusters.io import (
     ThrustersSensorValues,
     ThrustersSimulationInputs,
 )
-from thrs.control.modules.thrusters.state import ThrustersControllerState
+from thrs.control.modules.thrusters.state import (
+    ThrustersControllerState,
+    ThrustersParameters,
+)
 from thrs.input_output.base import Stamped
 from thrs.input_output.definitions.control import Valve
+from thrs.input_output.definitions.controllers import PidControllerValues
 from thrs.input_output.definitions.simulation import Pcs, Thruster
 from thrs.input_output.definitions.units import PcsMode
 
@@ -418,3 +422,59 @@ def test_cooldown(
         assert not control_values.thrusters_pump2.on.value
 
     assert _modes(runner) == ["idle", "warmup", "recovery", "cooldown", "idle"]
+
+
+def _integral(controller_values: PidControllerValues) -> float:
+    _, integral, _ = controller_values.components.value
+    return integral
+
+
+def test_engaging_while_idle_stops_the_pumps_and_opens_the_flow_control_valves(
+    runner: ThrustersRunner,
+    simulation: ThrustersSimulation,
+    simulation_inputs: ThrustersSimulationInputs,
+):
+    runner.update_simulation_inputs(
+        _with_thrusters(simulation_inputs, PcsMode.OFF, aft=OFF, fwd=OFF)
+    )
+    applied = ThrustersControlValues.initial()
+    applied.thrusters_pump2.on = Stamped.stamp(True)
+    applied.thrusters_flowcontrol_aft.setpoint = Stamped.stamp(0.3)
+
+    runner.engage(ThrustersControl(ThrustersParameters(), simulation.time, applied))
+    _, control_values, _ = runner.tick()
+
+    assert not control_values.thrusters_pump1.on.value
+    assert not control_values.thrusters_pump2.on.value
+    assert control_values.thrusters_flowcontrol_aft.setpoint.value == Valve.OPEN
+    assert control_values.thrusters_flowcontrol_fwd.setpoint.value == Valve.OPEN
+    assert _modes(runner) == ["idle"]
+
+
+def test_engaging_while_cooling_keeps_one_pump_and_continues_from_the_applied_values(
+    runner: ThrustersRunner,
+    simulation: ThrustersSimulation,
+    simulation_inputs: ThrustersSimulationInputs,
+):
+    runner.update_simulation_inputs(
+        _with_thrusters(simulation_inputs, PcsMode.MANEUVERING)
+    )
+    _, applied, _ = runner.run_until_stable(
+        lambda s, *_: s.thrusters_flow_aft.flow.value > 1,
+        stable_for=timedelta(minutes=1),
+        within=timedelta(minutes=5),
+    )
+    assert applied.thrusters_pump1.on.value
+    applied.thrusters_pump2.on = Stamped.stamp(True)
+    applied.thrusters_pump2.dutypoint = Stamped.stamp(0.7)
+
+    runner.engage(ThrustersControl(ThrustersParameters(), simulation.time, applied))
+    _, control_values, controller_state = runner.tick()
+
+    assert control_values.thrusters_pump2.on.value
+    assert not control_values.thrusters_pump1.on.value
+    assert _integral(controller_state.thrusters_pump_controller) == pytest.approx(0.7)
+    assert _integral(controller_state.thrusters_heat_dump_controller) == pytest.approx(
+        applied.thrusters_mix_exchanger.setpoint.value
+    )
+    assert _modes(runner) == ["idle", "cooling"]

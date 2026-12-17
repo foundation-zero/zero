@@ -37,7 +37,9 @@ class ModuleDescription[
         sensor_values_cls: type[S],
         control_values_cls: type[C],
         parameters_cls: type[P],
-        control: Callable[[P, Callable[[], datetime]], Control[S, C, P, M, CS]],
+        control: Callable[
+            [P, Callable[[], datetime], C | None], Control[S, C, P, M, CS]
+        ],
         controller_state_cls: type[CS],
         alarms: Callable[[Callable[[], datetime]], BaseAlarms[S, C, CS]],
     ) -> None:
@@ -68,7 +70,9 @@ class Module[
         """Starts with the given parameters, or the defaults, and automation mode."""
         self._name = name
         self._control = Switching(
-            lambda parameters: description.control(parameters, time_fn),
+            lambda parameters, starting_values: description.control(
+                parameters, time_fn, starting_values
+            ),
             parameters if parameters is not None else description.parameters_cls(),
             name=name,
         )

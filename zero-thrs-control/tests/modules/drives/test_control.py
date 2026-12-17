@@ -8,6 +8,7 @@ from tests.modules.drives.conftest import (
     FWD_DRIVE_HEAT,
     SHOREPOWER_HEAT,
     DrivesRunner,
+    DrivesSimulation,
     drives_inputs,
 )
 from thrs.control.modules.drives.control import DrivesControl
@@ -646,6 +647,88 @@ def test_circulation_starts_the_heat_dump_from_its_mix_valve_position(
     assert _integral(controller_state.drives_heat_dump_controller) == pytest.approx(
         Valve.MIXING_A_TO_AB
     )
+
+
+def _engage(
+    runner: DrivesRunner,
+    simulation: DrivesSimulation,
+    applied: DrivesControlValues,
+    parameters: DrivesParameters,
+) -> DrivesControl:
+    engaged = DrivesControl(parameters, simulation.time, applied)
+    runner.engage(engaged)
+    return engaged
+
+
+def test_engaging_during_shorepower_cooling_continues_from_the_applied_values(
+    runner: DrivesRunner, control: DrivesControl, simulation: DrivesSimulation
+):
+    control.update_parameters(FMU_FLOW_PARAMETERS)
+    runner.update_simulation_inputs(drives_inputs(shorepower=SHOREPOWER_HEAT))
+    _, applied, _ = runner.run_until_stable(
+        lambda s, *_: s.drives_flow_shorepower.flow.value == pytest.approx(20, abs=0.5),
+        stable_for=timedelta(minutes=1),
+        within=timedelta(minutes=10),
+    )
+    assert applied.drives_pump1.dutypoint.value > 0.2
+
+    _engage(runner, simulation, applied, FMU_FLOW_PARAMETERS)
+    _, control_values, controller_state = runner.tick()
+
+    assert control_values.drives_pump1.on.value
+    assert not control_values.drives_pump2.on.value
+    assert _integral(
+        controller_state.drives_pump_controller_shorepower
+    ) == pytest.approx(applied.drives_pump1.dutypoint.value)
+    assert _integral(controller_state.drives_heat_dump_controller) == pytest.approx(
+        applied.drives_mix_exchanger.setpoint.value
+    )
+    assert _integral(controller_state.drives_recovery_mix_controller) == pytest.approx(
+        applied.drives_mix_recovery.setpoint.value
+    )
+    assert runner.mode_transitions(_shorepower) == ["idle", "recovery"]
+
+
+def test_engaging_keeps_the_running_pump_and_stops_the_other(
+    runner: DrivesRunner, simulation: DrivesSimulation
+):
+    applied = DrivesControlValues.initial()
+    applied.drives_pump1.on = Stamped.stamp(True)
+    applied.drives_pump2.on = Stamped.stamp(True)
+    applied.drives_pump2.dutypoint = Stamped.stamp(0.7)
+    runner.update_simulation_inputs(drives_inputs(shorepower=SHOREPOWER_HEAT))
+    runner.tick()
+
+    _engage(runner, simulation, applied, FMU_FLOW_PARAMETERS)
+    _, control_values, controller_state = runner.tick()
+
+    assert control_values.drives_pump2.on.value
+    assert not control_values.drives_pump1.on.value
+    assert _integral(
+        controller_state.drives_pump_controller_shorepower
+    ) == pytest.approx(0.7)
+
+
+def test_engaging_without_anything_to_cool_stops_the_pumps_and_closes_the_switches(
+    runner: DrivesRunner, simulation: DrivesSimulation
+):
+    applied = DrivesControlValues.initial()
+    applied.drives_pump1.on = Stamped.stamp(True)
+    applied.drives_pump1.dutypoint = Stamped.stamp(0.8)
+    for switch in (
+        applied.drives_switch_shorepower_supply,
+        applied.drives_switch_shorepower_return,
+    ):
+        switch.setpoint = Stamped.stamp(Valve.OPEN)
+
+    _engage(runner, simulation, applied, DrivesParameters())
+    _, control_values, _ = runner.tick()
+
+    assert not control_values.drives_pump1.on.value
+    assert not control_values.drives_pump2.on.value
+    assert _shorepower_switches(control_values) == [Valve.CLOSED, Valve.CLOSED]
+    assert runner.mode_transitions(_shorepower) == ["idle"]
+    assert runner.mode_transitions(_drives) == ["idle"]
 
 
 def test_shorepower_holds_the_supply_at_its_maximum_while_a_pod_runs(

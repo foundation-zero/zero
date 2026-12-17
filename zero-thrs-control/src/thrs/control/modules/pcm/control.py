@@ -55,7 +55,7 @@ class _PcmStateMachine(StateChart["PcmControl"]):
     boosting = State(enter="_set_valves_to_boosting")
     idle = State(
         initial=True,
-        enter=["_set_valves_to_idle", "_disable_flow_balancing"],
+        enter=["_set_valves_to_idle", "_disable_flow_balancing", "_deactivate_pump"],
         exit="_enable_flow_balancing",
     )
 
@@ -63,6 +63,7 @@ class _PcmStateMachine(StateChart["PcmControl"]):
     check_supplying_conditions = idle.from_(supplying, cond="_supplying_should_stop")
     try_charging = charging.from_(idle, cond="_charging_available")
     check_charging_conditions = idle.from_(charging, cond="_charging_should_stop")
+    apply_idle = idle.to.itself()
 
 
 class PcmControl(
@@ -78,10 +79,17 @@ class PcmControl(
         self,
         parameters: PcmParameters,
         time_fn: Callable[[], datetime],
+        starting_values: PcmControlValues | None = None,
     ) -> None:
+        """Starts from `starting_values`, the values the plant has, or else the initial ones."""
         self._parameters = parameters
         self._time = time_fn
-        self._current_values = PcmControlValues.initial(self._time())
+        self._current_values = (
+            starting_values.model_copy(deep=True)
+            if starting_values is not None
+            else PcmControlValues.initial(self._time())
+        )
+        self._applying_idle = starting_values is not None
         self._mode_entered_at: datetime | None = None
         self._module_last_active: dict[PcmChargeController, datetime] = {}
         self._dropped_modules: set[PcmChargeController] = set()
@@ -89,7 +97,7 @@ class PcmControl(
         self._supplying_retry_until: datetime | None = None
 
         # Starting with a mode set skips idle's enter actions: the first outputs are
-        # the initial control values.
+        # the starting values.
         self._state: str = _PcmStateMachine.idle.value
         self._state_machine = _PcmStateMachine(model=self, state_field="_state")
         self._pump_flow_controller = PidController[Ratio, LMin](
@@ -191,6 +199,9 @@ class PcmControl(
     ) -> tuple[PcmControlValues, PcmControllerState]:
         self._state_machine.try_supplying(sensor_values)
         self._state_machine.try_charging(sensor_values)
+        if self._applying_idle:
+            self._state_machine.apply_idle(sensor_values)
+            self._applying_idle = False
 
         if self.mode.is_charging:
             self._update_dropped_modules(
