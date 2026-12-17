@@ -1,14 +1,14 @@
 import asyncio
-import logging
 from collections.abc import AsyncGenerator
 from contextlib import asynccontextmanager
 
+import structlog
 from aiomqtt import Client
 from aiomqtt import Client as MqttClient
 
 from loads.config import Settings
 
-logger = logging.getLogger("sensor_stub")
+logger = structlog.stdlib.get_logger("sensor_stub")
 
 
 INTERVAL = 5

@@ -1,4 +1,3 @@
-import logging
 import sys
 from asyncio import Task, create_task
 from collections.abc import AsyncGenerator, Sequence
@@ -8,6 +7,7 @@ from itertools import groupby
 from typing import Annotated
 
 import strawberry
+import structlog
 from aiomqtt import Client as MqttClient
 from fastapi import Depends, FastAPI, Request
 from strawberry.dataloader import DataLoader
@@ -39,7 +39,7 @@ from .types import (
     VariableType,
 )
 
-logger = logging.getLogger("api")
+logger = structlog.stdlib.get_logger("api")
 sessionmanager = SessionManager()
 
 

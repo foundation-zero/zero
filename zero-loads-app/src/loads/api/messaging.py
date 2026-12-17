@@ -1,11 +1,11 @@
 # Adapted from THRS messaging (zero-thrs-control/src/thrs/graphql/messaging.py)
 
-import logging
 import time
 from collections.abc import Callable, Coroutine
 from datetime import timedelta
 from typing import Any
 
+import structlog
 from aiomqtt import Client as MqttClient
 from aiomqtt import Message
 from pydantic import ValidationError
@@ -13,7 +13,7 @@ from pydantic import ValidationError
 from loads.registry import AlarmDefinition, MessagingModule, SensorVariable
 from loads.sensors import LoadsModel
 
-logger = logging.getLogger(__name__)
+logger = structlog.stdlib.get_logger(__name__)
 
 
 class MessageReceiver[T: LoadsModel]:
@@ -107,9 +107,9 @@ class Messaging:
             raise TypeError(f"Expected string or bytes, got {type(message.payload)}")
         try:
             return model.parse_message_payload(message.payload)
-        except (ValidationError, ValueError, TypeError) as e:
-            logger.error(
-                f"Failed to parse message payload for topic {message.topic.value}: {e}"
+        except ValidationError, ValueError, TypeError:
+            logger.exception(
+                "Failed to parse message payload", topic=message.topic.value
             )
             return None
 

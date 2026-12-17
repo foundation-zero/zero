@@ -1,9 +1,9 @@
-import logging
 from collections import defaultdict
 from collections.abc import Sequence
 from itertools import combinations
 from typing import Literal
 
+import structlog
 from sqlalchemy import Column, Select, Subquery, cast, literal, or_, select, text
 from sqlalchemy.dialects.postgresql import ARRAY, TEXT, insert
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -40,7 +40,7 @@ from .types import (
     VariableType,
 )
 
-logger = logging.getLogger("api")
+logger = structlog.stdlib.get_logger("api")
 
 ThresholdColumn = Literal["alarm_low", "warning_low", "warning_high", "alarm_high"]
 
@@ -73,7 +73,13 @@ async def get_loads_reference_values(
         str(reference.variable_id): reference for reference in result.scalars().all()
     }
     if not references:
-        logger.info(f"No reference values found for case: {case}")
+        logger.info(
+            "No reference values found for case",
+            awa_range=case.awa_range.value,
+            aws_range=case.aws_range.value,
+            tack=case.tack.value,
+            sailset=case.sailset,
+        )
 
     return [
         merge_reference_value(
@@ -332,7 +338,7 @@ def get_variables(ids: Sequence[str]) -> list[VariableType]:
             )
             for var in variables
         ]
-    logger.info(f"No variables found for ids: {ids}")
+    logger.info("No variables found for ids", variable_ids=ids)
     return []
 
 
@@ -355,7 +361,7 @@ async def get_sails(ids: Sequence[str] | None, session: AsyncSession) -> list[Sa
             )
             for sail in sails
         ]
-    logger.info(f"No sails found for ids: {ids}")
+    logger.info("No sails found for ids", sail_ids=ids)
     return []
 
 
@@ -374,7 +380,7 @@ def get_alarms(ids: Sequence[str]) -> list[AlarmType]:
             )
             for alarm in alarms
         ]
-    logger.info(f"No alarms found for ids: {ids}")
+    logger.info("No alarms found for ids", alarm_ids=ids)
     return []
 
 
