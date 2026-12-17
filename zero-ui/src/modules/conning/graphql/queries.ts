@@ -82,6 +82,19 @@ export const SOLAR_CONVERTERS = ["_04_31T101", "_04_32T101", "_04_32T102"] as co
 /** The PCM heat storage's modules, each with its own charge controller in THRS control. */
 export const PCM_MODULES = [1, 2, 3, 4] as const;
 
+/**
+ * The heat THRS control's DHW module measures going into the boiler water: the exchangers from the
+ * adsorption chiller, the HVAC, the DC and the drives circuits (which carry the shore power's heat
+ * too), and the heat pump.
+ */
+export const BOILER_WATER_HEAT = [
+  "dhwAdsorptionExchanger",
+  "dhwHvacExchanger",
+  "dhwDcExchanger",
+  "dhwDrivesExchanger",
+  "dhwHeatpumpHeat",
+] as const;
+
 /** The PVT groups, as THRS control names them. */
 export const PVT_GROUP_NAMES = ["fwd", "aft", "owners"] as const;
 
@@ -160,12 +173,20 @@ export const CONNING_DATA = gql`
     }
     thrs {
       controller {
+        dhw {
+          ${BOILER_WATER_HEAT.map((exchanger) => `${exchanger} { heat { value } }`).join("\n")}
+        }
         pcm {
           ${PCM_MODULES.map((module) => `${pcmChargeControllerName(module)} { charge { value } energy { value } }`).join("\n")}
+          controlValues { pcmModule1 { on { value } } }
         }
         pvt {
           automationMode { mode }
           controlMode { ${PVT_GROUP_NAMES.map((group) => `${group} { mode }`).join(" ")} }
+          pvtPcmHeat { heat { value } }
+        }
+        thrusters {
+          thrustersPcmHeat { heat { value } }
         }
       }
     }

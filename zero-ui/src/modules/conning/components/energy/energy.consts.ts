@@ -15,7 +15,11 @@ import {
   propulsionPower,
   solarPowerTotal,
 } from "../../lib/marpower.utils";
-import { heatStorageEnergy, heatStorageStateOfCharge } from "../../lib/thrs.utils";
+import {
+  heatRecoveryPower,
+  heatStorageEnergy,
+  heatStorageStateOfCharge,
+} from "../../lib/thrs.utils";
 
 /**
  * The scales are in the units the THRS fields use (J, W), so the renderers that show the values
@@ -43,8 +47,8 @@ export const HEAT_STORAGE_RESERVE = 0.12;
 
 /**
  * Each energy value reads from its own THRS placeholder field. The batteries, the solar arrays, the
- * propulsion and the circuit loads are live from MarPower, the heat storage from THRS control; the
- * total power, the time to full and the heat recovery power have no source yet, so they stay
+ * propulsion and the circuit loads are live from MarPower, the heat storage and the heat recovery
+ * power from THRS control; the total power and the time to full have no source yet, so they stay
  * placeholders outside the demo.
  */
 const drivePlaceholder = () =>
@@ -151,5 +155,5 @@ export const HEAT_RECOVERY_SOURCES = {
     ),
     heatStorageEnergy,
   ),
-  power: withDemo(heatPlaceholder(), demoNumber(0, 40e3)),
+  power: withLive(withDemo(heatPlaceholder(), demoNumber(0, 40e3)), heatRecoveryPower),
 };

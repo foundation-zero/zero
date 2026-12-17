@@ -20,6 +20,7 @@ import type {
   ThrusterDrive,
 } from "../graphql/queries.types";
 import type { LiveValue } from "./live.utils";
+import { allKnown, isNumber, sum } from "./totals.utils";
 
 /** MarPower sends power in kW and energy in kWh, where the renderers take W and J. */
 const KILOWATT = 1e3; // W
@@ -28,13 +29,6 @@ const KILOWATT_HOUR = 3.6e6; // J
 export type BatteryBank = keyof typeof BATTERY_BANK_PACKS;
 
 const BATTERY_BANKS = Object.keys(BATTERY_BANK_PACKS).map(Number) as BatteryBank[];
-
-const sum = (values: number[]) => values.reduce((total, value) => total + value, 0);
-
-const isNumber = (value: unknown): value is number => typeof value === "number";
-
-/** The values, or undefined while any is unknown, as a total over fewer would look right but be too low. */
-const allKnown = (values: unknown[]) => (values.every(isNumber) ? values : undefined);
 
 /**
  * The packs of the banks given; undefined while any of them hasn't sent its values, as a total

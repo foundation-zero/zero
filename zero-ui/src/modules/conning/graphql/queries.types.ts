@@ -4,6 +4,7 @@ import type {
   AC_400V_PHASES,
   ATPX_FIELDS,
   BATTERY_PACK_FIELDS,
+  BOILER_WATER_HEAT,
   DC_24V_POWER_SUPPLIES,
   DC_350V_CONVERTERS,
   pcmChargeControllerName,
@@ -37,6 +38,9 @@ export type PvtGroup = (typeof PVT_GROUP_NAMES)[number];
 
 /** A PCM module's charge (a ratio) and stored energy (J): null until THRS control anchors it. */
 type PcmChargeController = { charge: Value<number | null>; energy: Value<number | null> } | null;
+
+/** A heat exchange THRS control calculates, in W: null while any of its sensors is unknown. */
+type HeatTransfer = { heat: Value<number | null> } | null;
 
 export type QueryConningData = {
   atpx: { processed: Record<AtpxField, AtpxValue> | null } | null;
@@ -85,11 +89,18 @@ export type QueryConningData = {
   } | null;
   thrs: {
     controller: {
-      pcm: Record<ReturnType<typeof pcmChargeControllerName>, PcmChargeController> | null;
+      dhw: Record<(typeof BOILER_WATER_HEAT)[number], HeatTransfer> | null;
+      pcm:
+        | (Record<ReturnType<typeof pcmChargeControllerName>, PcmChargeController> & {
+            controlValues: { pcmModule1: { on: Value<boolean> } | null } | null;
+          })
+        | null;
       pvt: {
         automationMode: { mode: "MANUAL" | "AUTOMATIC" } | null;
         controlMode: Record<PvtGroup, { mode: string } | null> | null;
+        pvtPcmHeat: HeatTransfer;
       } | null;
+      thrusters: { thrustersPcmHeat: HeatTransfer } | null;
     } | null;
   } | null;
 };
