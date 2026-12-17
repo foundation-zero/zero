@@ -1,11 +1,11 @@
 import asyncio
-import logging
 import re
 from collections.abc import AsyncGenerator, Mapping
 from concurrent.futures import Future
 from contextlib import asynccontextmanager
 from typing import Annotated, Literal, assert_never
 
+import structlog
 from homeassistant_api import Client as HassClient
 from homeassistant_api import Domain, Service
 from homeassistant_api import WebsocketClient as HassWsClient
@@ -22,7 +22,7 @@ from domestic_control.messages import Blind, LightingGroup
 from domestic_control.sink import Sink
 from domestic_control.util import invert_dict
 
-logger = logging.getLogger(__name__)
+logger = structlog.stdlib.get_logger(__name__)
 
 _id_replacer = re.compile(r"[-/]")
 
@@ -257,16 +257,16 @@ class Hass:
         # On and off run the ship's scripts, which flip the helper's sign inside Home
         # Assistant, so the level is kept; a light that never had one goes on at 100.
         if lighting_group.level >= 1:
-            logger.info(f"turning on {entity_id}")
+            logger.info("Turning on", entity_id=entity_id)
             turn_on = await self._service("script", "light_turn_on")
             await turn_on.async_trigger(dim_level=entity_id, min_level=100)
         elif lighting_group.level > 0:
             value = level_to_helper_value(lighting_group.level)
-            logger.info(f"sending {value} to {entity_id}")
+            logger.info("Sending value", value=value, entity_id=entity_id)
             set_value = await self._service("input_number", "set_value")
             await set_value.async_trigger(value=value, entity_id=entity_id)
         else:
-            logger.info(f"turning off {entity_id}")
+            logger.info("Turning off", entity_id=entity_id)
             turn_off = await self._service("script", "light_turn_off")
             await turn_off.async_trigger(dim_level=entity_id)
 
@@ -278,7 +278,11 @@ class Hass:
         set_cover_position = cover.get_service("set_cover_position")
         if set_cover_position is None:
             raise LookupError("unable to find set_cover_position service")
-        logger.info(f"sending {blind.level} to cover.{id_to_hass_id(blind.id)}")
+        logger.info(
+            "Sending position",
+            position=blind.level,
+            entity_id=f"cover.{id_to_hass_id(blind.id)}",
+        )
         await set_cover_position.async_trigger(
             position=blind.level * 100, entity_id=f"cover.{id_to_hass_id(blind.id)}"
         )
@@ -401,7 +405,7 @@ def _log_send_error(sent: Future[None]) -> None:
     if sent.cancelled():
         return
     if (error := sent.exception()) is not None:
-        logger.error("publishing a Home Assistant change failed", exc_info=error)
+        logger.error("Publishing a Home Assistant change failed", exc_info=error)
 
 
 class HassControl:
@@ -417,7 +421,8 @@ class HassControl:
         except Exception:
             # One event must not stop the listener, and with it all control.
             logger.exception(
-                "skipping a Home Assistant change of %s", event_data.get("entity_id")
+                "Skipping a Home Assistant change",
+                entity_id=event_data.get("entity_id"),
             )
             return
         if message is not None:
@@ -436,7 +441,7 @@ class HassControl:
             except Exception:
                 # Without the current states the levels catch up with the next
                 # changes; that must not stop the listener, and with it all control.
-                logger.exception("reading Home Assistant's current states failed")
+                logger.exception("Reading Home Assistant's current states failed")
                 states = ()
             for state in states:
                 self._publish(

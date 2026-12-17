@@ -1,10 +1,10 @@
-import logging
 from unittest.mock import AsyncMock
 
 import pytest
 import zero_aiomqtt
 from aiomqtt import MqttError
 from pytest_mock import MockerFixture
+from structlog.testing import capture_logs
 
 from domestic_control.messages import Message
 from domestic_control.mqtt import PUBLISH_TIMEOUT, DataCollection, send_message
@@ -46,26 +46,33 @@ def reconnecting_client(mocker: MockerFixture, connected: bool) -> AsyncMock:
 
 
 async def test_reconnecting_client_drops_a_failed_message_with_a_warning(
-    mocker: MockerFixture, caplog: pytest.LogCaptureFixture
+    mocker: MockerFixture,
 ):
     mqtt = reconnecting_client(mocker, connected=True)
 
-    with caplog.at_level(logging.WARNING, logger="domestic_control.mqtt"):
+    with capture_logs() as logs:
         await DataCollection(mqtt).send(MessageWithoutIdInTopic(id="1", value=1))
 
-    assert len(caplog.records) == 1
+    assert logs == [
+        {
+            "event": "Dropping MQTT message",
+            "log_level": "warning",
+            "topic": "test",
+            "error": str(mqtt.publish.side_effect),
+        }
+    ]
 
 
 async def test_reconnecting_client_drops_quietly_while_disconnected(
-    mocker: MockerFixture, caplog: pytest.LogCaptureFixture
+    mocker: MockerFixture,
 ):
     mqtt = reconnecting_client(mocker, connected=False)
 
-    with caplog.at_level(logging.WARNING, logger="domestic_control.mqtt"):
+    with capture_logs() as logs:
         await DataCollection(mqtt).send(MessageWithoutIdInTopic(id="1", value=1))
 
     # zero_aiomqtt.Client logs the outage itself
-    assert caplog.records == []
+    assert [entry["log_level"] for entry in logs] == ["debug"]
 
 
 async def test_per_request_client_raises_for_the_api(mocker: MockerFixture):

@@ -556,6 +556,7 @@ dependencies = [
     { name = "pymodbustcp" },
     { name = "sqlmodel" },
     { name = "strawberry-graphql", extra = ["fastapi"] },
+    { name = "structlog" },
     { name = "zero-aiomqtt" },
     { name = "zero-logging" },
 ]
@@ -591,6 +592,7 @@ requires-dist = [
     { name = "pymodbustcp", specifier = ">=0.3.0,<1.0.0" },
     { name = "sqlmodel", specifier = ">=0.0.22,<1.0.0" },
     { name = "strawberry-graphql", extras = ["debug-server", "fastapi"], specifier = ">=0.256.1,<1.0.0" },
+    { name = "structlog", specifier = ">=26.1.0,<27" },
     { name = "zero-aiomqtt", editable = "../packages/py/zero-aiomqtt" },
     { name = "zero-logging", editable = "../packages/py/zero-logging" },
 ]

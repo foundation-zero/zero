@@ -1,9 +1,10 @@
 import asyncio
-import logging
 from asyncio import TaskGroup, sleep
 from collections.abc import Callable, Coroutine, Generator
 from functools import partial
 from typing import assert_never
+
+import structlog
 
 from domestic_control.messages import (
     RoomCo2Setpoint,
@@ -27,7 +28,7 @@ VENTILATION_CONTROL_BUS_INTERVAL_SEC = 0.1  # 100 ms
 
 type CommOp = Callable[[], None]
 
-logger = logging.getLogger(__name__)
+logger = structlog.stdlib.get_logger(__name__)
 
 
 class VentilationControl:
@@ -99,7 +100,13 @@ class VentilationControl:
                 room_id, prop = read()
                 old_value = prop.get(self._rooms[room_id])
                 if old_value != prop.value:
-                    logger.debug(f"Update for {room_id} {prop}. Old value: {old_value}")
+                    logger.debug(
+                        "Update for room",
+                        room=room_id,
+                        property=type(prop).__name__,
+                        value=prop.value,
+                        old_value=old_value,
+                    )
                     await self._control_messages.put(
                         VentilationUpdate(room=room_id, value=prop)
                     )
@@ -116,7 +123,7 @@ class VentilationControl:
             if isinstance(message, RoomCo2Setpoint):
                 self._rooms[message.id].co2_setpoint = message.co2
                 msg_co2: RoomCo2Setpoint = message
-                logger.info(f"CO2 setpoint changed: {message.id}: {message.co2}")
+                logger.info("CO2 setpoint changed", room=message.id, co2=message.co2)
                 await self._write_ops.put(
                     partial(
                         self._ventilation.write_room_co2_setpoint,
@@ -127,7 +134,10 @@ class VentilationControl:
                 await self._data_collection.send(self._rooms[message.id])
             elif isinstance(message, VentilationUpdate):
                 logger.info(
-                    f"Ventilation update received: {message.room}: {message.value}"
+                    "Ventilation update received",
+                    room=message.room,
+                    property=type(message.value).__name__,
+                    value=message.value.value,
                 )
                 await self._data_collection.send(self._rooms[message.room])
             else:
