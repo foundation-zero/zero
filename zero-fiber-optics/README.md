@@ -34,19 +34,22 @@ The log level comes from `RUST_LOG` (default `info`); the Helm chart sets it fro
 `logLevel`. Logs are JSON lines on stdout; `LOG_FORMAT=text` gives readable lines, the
 default on a terminal and in the just recipes.
 
+Values are fields of the line (in JSON, keys next to `message`), so Loki can filter
+on `port` or `topic`. The examples below are text lines, without the timestamp, level and target.
+
 At startup the process logs the configuration it resolved, including the topic
-each port publishes to. Check `topic=` and `expected_packet_len=` against what
+each port publishes to. Check `topic` and `expected_bytes` against what
 consumers expect before looking anywhere else:
 
 ```
-port 50000: channel 'values' mode=Receive frequency=10 variables=390 expected_packet_len=1560 topic='fiber-optics/values'
+Port config port=50000 channel="values" mode="Receive" frequency=10.0 variables=390 expected_bytes=1560 topic="fiber-optics/values"
 ```
 
 At `info` it also emits a counter summary every 60 seconds:
 
 ```
-port 50000 counters: received=0 enqueued=0 parse_errors=0 length_mismatches=0 queue_dropped=0 publish_errors=0 publish_timeouts=0
-mqtt counters: connects=1 reconnects=0 enqueued=0 acked=0 publish_errors=0 publish_timeouts=0
+Port counters port=50000 received=0 enqueued=0 parse_errors=0 length_mismatches=0 queue_dropped=0 publish_errors=0 publish_timeouts=0
+MQTT counters connects=1 reconnects=0 enqueued=0 acked=0 publish_errors=0 publish_timeouts=0
 ```
 
 `enqueued` counts packets handed to the MQTT client and `acked` counts PUBACKs
@@ -56,7 +59,7 @@ If a port stops receiving packets, the watchdog says so within 10 seconds. This
 is the signal that the pipeline has stalled:
 
 ```
-port 50000: no UDP packets received in the last 10s (total received 12345)
+No UDP packets received port=50000 interval_s=10.0 received=12345
 ```
 
 ## Broker outages

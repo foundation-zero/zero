@@ -138,7 +138,7 @@ impl MqttHandler {
             Ok(payload) => payload,
             Err(e) => {
                 self.metrics.incr_publish_errors();
-                error!("failed to build payload for '{topic}': {e}");
+                error!(topic, error = %e, "Payload build failed");
                 return Err(PublishError::Payload);
             }
         };
@@ -146,7 +146,7 @@ impl MqttHandler {
             Ok(payload) => payload,
             Err(e) => {
                 self.metrics.incr_publish_errors();
-                error!("failed to serialize payload for '{topic}': {e}");
+                error!(topic, error = %e, "Payload serialisation failed");
                 return Err(PublishError::Payload);
             }
         };
@@ -161,12 +161,12 @@ impl MqttHandler {
         {
             Ok(Ok(())) => {
                 self.metrics.incr_enqueued();
-                debug!("enqueued {payload_len} bytes to '{topic}'");
+                debug!(bytes = payload_len, topic, "Publish enqueued");
                 Ok(())
             }
             Ok(Err(e)) => {
                 self.metrics.incr_publish_errors();
-                error!("failed to publish to '{topic}': {e}");
+                error!(topic, error = %e, "Publish failed");
                 Err(PublishError::Request)
             }
             Err(_elapsed) => {
@@ -175,8 +175,10 @@ impl MqttHandler {
                 // packet, which would be ten lines a second for the whole outage.
                 if should_log_repeated(timeouts) {
                     warn!(
-                        "publish to '{topic}' timed out after {PUBLISH_TIMEOUT:?}: broker not acknowledging, \
-                         dropping packet ({timeouts} timeouts so far)"
+                        topic,
+                        timeout_s = PUBLISH_TIMEOUT.as_secs_f64(),
+                        timeouts,
+                        "Publish timed out: broker not acknowledging, packet dropped"
                     );
                 }
                 Err(PublishError::Timeout)
@@ -198,13 +200,18 @@ impl MqttConnection {
         let mut unacked_since = None;
         loop {
             if self.acks_stalled(&mut unacked_since) {
+                let in_flight = self.event_loop.state.inflight();
                 let stall = format!(
-                    "no PUBACK for {:?} with {} publishes in flight",
-                    self.ack_timeout,
-                    self.event_loop.state.inflight()
+                    "no PUBACK for {:?} with {in_flight} publishes in flight",
+                    self.ack_timeout
                 );
                 let attempt = self.metrics.incr_reconnects();
-                warn!("MQTT {stall} (attempt {attempt}): reconnecting");
+                warn!(
+                    attempt,
+                    ack_timeout_s = self.ack_timeout.as_secs_f64(),
+                    in_flight,
+                    "MQTT publishes unacknowledged, reconnecting"
+                );
                 readiness.not_ready(format!("mqtt: {stall}"));
                 self.event_loop.clean();
                 drop_collision(&mut self.event_loop);
@@ -213,7 +220,7 @@ impl MqttConnection {
             match self.event_loop.poll().await {
                 Ok(Event::Incoming(Incoming::ConnAck(_))) => {
                     self.metrics.incr_connects();
-                    info!("MQTT connected to {}", self.broker);
+                    info!(broker = self.broker, "MQTT connected");
                     readiness.ready("mqtt connected");
                     backoff = INITIAL_BACKOFF;
                     refusals = 0;
@@ -224,7 +231,7 @@ impl MqttConnection {
                 }
                 // rumqttc reconnects on the next poll, as after an error.
                 Ok(Event::Incoming(Incoming::Disconnect)) => {
-                    warn!("MQTT broker {} disconnected this client", self.broker);
+                    warn!(broker = self.broker, "MQTT broker disconnected this client");
                     readiness.not_ready("mqtt: disconnected by the broker");
                 }
                 Ok(_) => {}
@@ -239,7 +246,7 @@ impl MqttConnection {
                         refusals += 1;
                         if refusals >= PERMANENT_ERROR_ATTEMPTS {
                             let message = format!("mqtt: giving up after {refusals} refusals: {e}");
-                            error!("{message}");
+                            error!(refusals, error = %e, "MQTT gave up after repeated refusals");
                             write_termination_message(&message);
                             return;
                         }
@@ -248,7 +255,10 @@ impl MqttConnection {
                     }
                     let attempt = self.metrics.incr_reconnects();
                     warn!(
-                        "MQTT connection error (attempt {attempt}): {e} - reconnecting in {backoff:?}"
+                        attempt,
+                        backoff_s = backoff.as_secs_f64(),
+                        error = %e,
+                        "MQTT connection error, retrying"
                     );
                     tokio::time::sleep(backoff).await;
                     backoff = (backoff * 2).min(MAX_BACKOFF);
@@ -277,8 +287,9 @@ impl MqttConnection {
 fn drop_collision(event_loop: &mut EventLoop) {
     if let Some(publish) = event_loop.state.collision.take() {
         warn!(
-            "MQTT dropping the publish to '{}' held by a collision on packet id {}",
-            publish.topic, publish.pkid
+            topic = publish.topic,
+            packet_id = publish.pkid,
+            "MQTT publish dropped: packet id collision"
         );
     }
 }

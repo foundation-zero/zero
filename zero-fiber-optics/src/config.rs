@@ -16,7 +16,7 @@ pub struct Port {
     #[serde(rename = "@channel")]
     pub channel: String,
     #[serde(rename = "@frequency")]
-    pub frequency: Option<f32>,
+    pub frequency: Option<f64>,
     #[serde(rename = "@mode")]
     pub mode: Option<String>,
     #[serde(rename = "Var", default)]
