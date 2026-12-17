@@ -7,6 +7,7 @@ from secrets import token_hex
 from typing import Annotated
 
 import httpx
+import structlog
 from faststream.mqtt import MQTTBroker, ReconnectConfig
 from faststream.security import SASLPlaintext
 from pydantic import BaseModel, Field, SecretStr
@@ -33,7 +34,7 @@ from zero_alert_forwarder.ntfy import LogNotifier, Notifier, NtfyNotifier
 from zero_alert_forwarder.readiness import Readiness
 from zero_alert_forwarder.source import PollingAlertSource
 
-logger = logging.getLogger(__name__)
+logger = structlog.stdlib.get_logger(__name__)
 
 
 SETTINGS_CONFIG = SettingsConfigDict(
@@ -80,11 +81,15 @@ class RunCmd(BaseSettings):
     async def cli_cmd(self) -> None:
         interval = timedelta(seconds=self.poll_interval_seconds)
         logger.info(
-            f"Starting alert forwarder: polling {', '.join(self.mysql_hosts)}"
-            f" (port {self.mysql_port}, database {self.mysql_database})"
-            f" each every {interval.total_seconds():g}s, forwarding {self.min_priority} and up"
-            f" ({', '.join(sorted(self.updates))}) to {self.ntfy_url}"
-            f"{' (dry run)' if self.dry_run else ''}"
+            "Starting alert forwarder",
+            hosts=self.mysql_hosts,
+            port=self.mysql_port,
+            database=self.mysql_database,
+            interval_s=interval.total_seconds(),
+            min_priority=self.min_priority,
+            updates=sorted(self.updates),
+            ntfy_url=self.ntfy_url,
+            dry_run=self.dry_run,
         )
         tables = [
             MysqlDayTables(
@@ -133,8 +138,10 @@ class RunCmd(BaseSettings):
 
     def _publisher(self, alarms: AlarmList) -> AlarmListPublisher:
         logger.info(
-            f"Publishing alarms of {self.alarm_list_min_priority} and up to"
-            f" {self.mqtt_host}:{self.mqtt_port}/{ALARM_LIST_TOPIC}"
+            "Alarm list target",
+            min_priority=self.alarm_list_min_priority,
+            broker=f"{self.mqtt_host}:{self.mqtt_port}",
+            topic=ALARM_LIST_TOPIC,
         )
         broker = MQTTBroker(
             f"{self.mqtt_host}:{self.mqtt_port}",

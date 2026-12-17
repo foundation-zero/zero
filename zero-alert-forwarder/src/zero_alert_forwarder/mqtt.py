@@ -1,15 +1,15 @@
 import asyncio
-import logging
 from collections.abc import Awaitable, Callable
 from contextlib import AbstractAsyncContextManager
 from datetime import UTC, datetime, timedelta
 from typing import Any, Protocol
 
+import structlog
 from faststream.mqtt import MQTTBroker, QoS
 
 from zero_alert_forwarder.alarm_list import AlarmList, AlarmListMessage
 
-logger = logging.getLogger(__name__)
+logger = structlog.stdlib.get_logger(__name__)
 
 ALARM_LIST_TOPIC = "alerts/alarm-list"
 
@@ -50,7 +50,7 @@ class AlarmListPublisher:
         while True:
             try:
                 async with self._connection():
-                    logger.info(f"Publishing the alarm list to {ALARM_LIST_TOPIC}")
+                    logger.info("Publishing the alarm list", topic=ALARM_LIST_TOPIC)
                     while True:
                         if self._alarms.loaded:
                             await self._publish_logged()

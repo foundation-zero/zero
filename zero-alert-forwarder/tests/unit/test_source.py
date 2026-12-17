@@ -1,9 +1,11 @@
 import asyncio
-from collections.abc import Iterable
+from collections.abc import Iterable, MutableMapping
 from datetime import UTC, date, datetime, timedelta
+from typing import Any
 from unittest.mock import Mock
 
 import pytest
+from structlog.testing import capture_logs
 
 from zero_alert_forwarder.alert import Alert
 from zero_alert_forwarder.liveness import Liveness
@@ -72,14 +74,13 @@ async def test_first_poll_skips_history(clock: FakeClock):
     assert ids(await source.poll()) == [3]
 
 
-async def test_first_poll_logs_connection(
-    clock: FakeClock, caplog: pytest.LogCaptureFixture
-):
+async def test_first_poll_logs_connection(clock: FakeClock):
     source = PollingAlertSource([FakeTables()], timedelta(seconds=1), clock)
 
-    await source.poll()
+    with capture_logs() as logs:
+        await source.poll()
 
-    assert "Connected to database" in caplog.text
+    assert connections(logs) == ["db"]
 
 
 async def test_each_alert_is_returned_once(clock: FakeClock):
@@ -198,20 +199,26 @@ async def test_other_mirror_covers_for_a_failing_one(clock: FakeClock):
     assert ids(await source.poll()) == [2]
 
 
-async def test_logs_connection_of_each_mirror(
-    clock: FakeClock, caplog: pytest.LogCaptureFixture
-):
+async def test_logs_connection_of_each_mirror(clock: FakeClock):
     source = PollingAlertSource(
         [FakeTables(name="first"), FakeTables(name="second")],
         timedelta(seconds=10),
         clock,
     )
 
-    for _ in range(3):
-        await source.poll()
+    with capture_logs() as logs:
+        for _ in range(3):
+            await source.poll()
 
-    assert caplog.text.count("Connected to database first") == 1
-    assert caplog.text.count("Connected to database second") == 1
+    assert connections(logs) == ["first", "second"]
+
+
+def connections(logs: list[MutableMapping[str, Any]]) -> list[str]:
+    return [
+        entry["database"]
+        for entry in logs
+        if entry["event"] == "Connected to database" and entry["log_level"] == "info"
+    ]
 
 
 async def test_mirrors_split_the_interval(
