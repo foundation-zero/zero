@@ -2410,10 +2410,14 @@ name = "zero-aiomqtt"
 source = { editable = "../packages/py/zero-aiomqtt" }
 dependencies = [
     { name = "aiomqtt" },
+    { name = "structlog" },
 ]
 
 [package.metadata]
-requires-dist = [{ name = "aiomqtt", specifier = ">=2.5.1,<3.0.0" }]
+requires-dist = [
+    { name = "aiomqtt", specifier = ">=2.5.1,<3.0.0" },
+    { name = "structlog", specifier = ">=26.1.0,<27" },
+]
 
 [package.metadata.requires-dev]
 dev = [

@@ -14,6 +14,7 @@ from pathlib import Path
 from typing import TYPE_CHECKING, Any, NamedTuple, NoReturn, Self
 
 import aiomqtt
+import structlog
 from aiomqtt.exceptions import MqttConnectError
 from paho.mqtt.subscribeoptions import SubscribeOptions
 
@@ -25,7 +26,7 @@ if TYPE_CHECKING:
     from paho.mqtt.properties import Properties
     from paho.mqtt.reasoncodes import ReasonCode
 
-logger = logging.getLogger(__name__)
+logger = structlog.stdlib.get_logger(__name__)
 
 KEEPALIVE_SECONDS = 15
 
@@ -42,7 +43,10 @@ def exit_with_reason(reason: str) -> NoReturn:
     try:
         _TERMINATION_LOG.write_text(reason)
     except OSError:
-        logger.debug("No %s to write to (not in Kubernetes?)", _TERMINATION_LOG)
+        logger.debug(
+            "No termination log to write to (not in Kubernetes?)",
+            file=str(_TERMINATION_LOG),
+        )
     logging.shutdown()
     os._exit(1)
 
@@ -174,7 +178,7 @@ class Client:
                     topic, qos, options, properties, timeout=timeout
                 )
             except aiomqtt.MqttError as error:
-                logger.debug(f"Subscribing on the next connect: {error}")
+                logger.debug("Subscribing on the next connect", error=str(error))
                 return None
 
     async def unsubscribe(
@@ -195,7 +199,9 @@ class Client:
             try:
                 await self._client.unsubscribe(topic, properties, timeout=timeout)
             except aiomqtt.MqttError as error:
-                logger.debug(f"Not subscribed again on the next connect: {error}")
+                logger.debug(
+                    "Not subscribed again on the next connect", error=str(error)
+                )
 
     async def publish(  # noqa: PLR0913 (aiomqtt's own arguments)
         self,
@@ -319,18 +325,22 @@ class Client:
             logger.info("MQTT connected")
         else:
             down = self._clock() - self._down_since
-            logger.info(f"MQTT connected again after {down:.0f} s")
+            logger.info("MQTT connected again", down_s=down)
             self._down_since = None
 
     def _retry_after(self, error: aiomqtt.MqttError) -> None:
         now = self._clock()
         if self._connected:
             logger.warning(
-                f"MQTT connection lost: {error}; reconnecting in {self._backoff:.0f} s"
+                "MQTT connection lost, reconnecting",
+                backoff_s=self._backoff,
+                error=str(error),
             )
         else:
             logger.warning(
-                f"MQTT broker unavailable: {error}; retrying in {self._backoff:.0f} s"
+                "MQTT broker unavailable, retrying",
+                backoff_s=self._backoff,
+                error=str(error),
             )
         if self._down_since is None:
             self._down_since = now
@@ -342,7 +352,11 @@ class Client:
             self._refused_since = now
         if now - self._refused_since >= self._refusal_limit:
             reason = f"MQTT broker still refuses the connection after {self._refusal_limit:.0f} s: {error}"
-            logger.error(reason)
+            logger.error(
+                "MQTT broker still refuses the connection",
+                refusal_limit_s=self._refusal_limit,
+                exc_info=error,
+            )
             self._exit_process(reason)
 
 
