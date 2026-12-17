@@ -68,7 +68,7 @@ async fn main() -> Result<ExitCode> {
 
     // Logged, so the reason the process stops reaches the logs as an error line too.
     if let Err(error) = execute(Cli::parse()).await {
-        error!("{error:#}");
+        error!(error = %format_args!("{error:#}"), "Stopped on error");
         return Ok(ExitCode::FAILURE);
     }
     Ok(ExitCode::SUCCESS)
@@ -104,9 +104,9 @@ fn setup_logging() -> Result<()> {
     std::panic::set_hook(Box::new(|panic| {
         let backtrace = Backtrace::capture();
         if backtrace.status() == BacktraceStatus::Captured {
-            error!(%backtrace, "{panic}");
+            error!(%panic, %backtrace, "Panicked");
         } else {
-            error!("{panic}");
+            error!(%panic, "Panicked");
         }
     }));
     Ok(())
@@ -119,8 +119,8 @@ async fn execute(cli: Cli) -> Result<()> {
 
     if api.is_empty() {
         info!(
-            "No queryable or settable topics found in spec directory '{}'",
-            cli.spec_dir
+            spec_dir = cli.spec_dir,
+            "No queryable or settable topics in the spec directory"
         );
     }
 
@@ -157,13 +157,13 @@ fn offline_mutations(config: &AppConfig) -> Option<Mutations> {
 /// Strict validation for the `validate` subcommand: a missing or malformed
 /// metadata file must fail so CI catches it (serve/listen stay lenient).
 fn validate_command(api: &Api, mutations: Option<&Mutations>) -> Result<()> {
-    info!("Validating the graphql schema...");
+    info!("Validating the GraphQL schema");
 
     let cache = Arc::new(TopicCache::new());
 
     let _schema = build_schema(api, &cache, mutations)?;
 
-    info!("Validated — the GraphQL schema builds");
+    info!("GraphQL schema validated");
     Ok(())
 }
 
@@ -179,7 +179,7 @@ async fn run_serve(config: AppConfig, api: &Api) -> Result<()> {
 
     let schema = build_schema(api, &cache, mutations.as_ref())?;
     let addr = SocketAddr::from(([0, 0, 0, 0], config.listen_port));
-    info!("Listening on http://{addr}");
+    info!(address = %addr, "Listening");
     let listener = TcpListener::bind(addr).await?;
 
     let server = axum::serve(listener, router(schema)).with_graceful_shutdown(shutdown_signal());
@@ -217,12 +217,16 @@ async fn shutdown_signal() {
 
     tokio::select! {
         result = ctrl_c => match result {
-            Ok(()) => info!("Received SIGINT, shutting down"),
-            Err(e) => error!("Failed to listen for SIGINT: {e} — shutting down"),
+            Ok(()) => info!(signal = "SIGINT", "Shutting down"),
+            Err(e) => {
+                error!(signal = "SIGINT", error = %e, "Signal listener failed, shutting down");
+            }
         },
         result = terminate => match result {
-            Ok(()) => info!("Received SIGTERM, shutting down"),
-            Err(e@Error {..}) => error!("Failed to listen for SIGTERM: {e} — shutting down"),
+            Ok(()) => info!(signal = "SIGTERM", "Shutting down"),
+            Err(e@Error {..}) => {
+                error!(signal = "SIGTERM", error = %e, "Signal listener failed, shutting down");
+            }
         },
     }
 }
@@ -286,7 +290,7 @@ async fn report_mqtt_subscriber_death(handle: JoinHandle<()>) {
     }
     match handle.await {
         Err(e) if e.is_panic() => {
-            error!("MQTT subscriber panicked: {e} — shutting down");
+            error!(error = %e, "MQTT subscriber panicked — shutting down");
         }
         Err(_) => error!("MQTT subscriber task cancelled unexpectedly — shutting down"),
         Ok(()) => error!("MQTT subscriber task exited unexpectedly — shutting down"),
@@ -300,7 +304,7 @@ async fn reap_mqtt_subscriber(handle: JoinHandle<()>) {
     match handle.await {
         Err(e) if e.is_cancelled() => info!("MQTT subscriber task cancelled"),
         Ok(()) => info!("MQTT subscriber task exited"),
-        Err(e) => error!("MQTT subscriber task panicked: {e}"),
+        Err(e) => error!(error = %e, "MQTT subscriber task panicked"),
     }
 }
 
@@ -342,18 +346,14 @@ async fn run_listen_only(api: &Api, config: AppConfig) -> Result<()> {
 /// Used by the `generate-schema` subcommand so the SDL can be exported for
 /// client codegen without starting the server.
 fn export_sdl(api: &Api, mutations: Option<&Mutations>, output_file: &Path) -> Result<()> {
-    info!("Exporting graphql schema sdl.");
+    info!("Exporting the GraphQL schema SDL");
 
     let cache = Arc::new(TopicCache::new());
     let schema = build_schema(api, &cache, mutations)?;
     let sdl = schema_sdl(&schema);
     std::fs::write(output_file, &sdl)
         .with_context(|| format!("writing schema to '{}'", output_file.display()))?;
-    info!(
-        "Wrote GraphQL schema ({} bytes) to {}",
-        sdl.len(),
-        output_file.display()
-    );
+    info!(bytes = sdl.len(), file = %output_file.display(), "GraphQL schema written");
     Ok(())
 }
 

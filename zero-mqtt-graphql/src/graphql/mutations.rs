@@ -67,11 +67,11 @@ impl TreeResolver for MutationResolver<'_> {
         let Some(setter) = &topic.setter else {
             return Ok(Leaf::default());
         };
-        info!("Building mutation for topic {}", setter.topic);
+        info!(%path, topic = setter.topic, "Building mutation");
         if setter.payload.name.is_empty() {
             warn!(
-                "Topic {} would create an invalid input type, ignoring",
-                setter.topic
+                topic = setter.topic,
+                "Topic with an invalid input type ignored"
             );
             return Ok(Leaf::default());
         }
@@ -87,7 +87,7 @@ impl TreeResolver for MutationResolver<'_> {
         // Query field, so Query has already built its object type.
         let state_type = match (topic.operation, &topic.payload) {
             (Direction::Send, Some(state)) if !signal && !state.name.is_empty() => {
-                info!("Mutation '{path}' confirms through '{}'", topic.topic);
+                info!(%path, topic = topic.topic, "Mutation confirms through topic");
                 Some(payload_type_name(spec, &state.name))
             }
             _ => None,
@@ -150,7 +150,10 @@ fn input_objects(spec: &str, name: &str, fields: &BTreeMap<String, FieldDef>) ->
     for (raw_name, field) in fields {
         let field_name = sanitize_to_graphql_name(raw_name);
         if field_name.is_empty() {
-            warn!("Skipping input field '{raw_name}' sanitizes to empty GraphQL name");
+            warn!(
+                field = raw_name,
+                "Input field skipped: its GraphQL name is empty"
+            );
             continue;
         }
         let type_ref = input_type_ref(spec, &field.field_type, &mut nested);
@@ -279,7 +282,7 @@ impl Target {
                 errors.join("; ")
             );
         }
-        info!("Publishing mutation on '{}': {payload}", self.topic);
+        info!(topic = self.topic, payload = %payload, "Publishing mutation");
         self.mutations
             .publisher
             .publish(self.topic.clone(), serde_json::to_vec(payload)?)

@@ -37,9 +37,7 @@ pub(super) fn payload_validator(
     validator_builder
         .build_validator(schema_ref)
         .inspect_err(|e| {
-            warn!(
-                "Failed to compile JSON Schema for topic '{topic}': {e} — skipping validation for this topic"
-            );
+            warn!(topic, error = %e, "JSON Schema not compiled, topic not validated");
         })
         .ok()
 }

@@ -99,7 +99,7 @@ impl MqttSubscriber {
 
     /// Queue topics to subscribe to once the broker connection is up.
     pub fn set_pending_subscriptions(&mut self, topics: &[String]) {
-        debug!("Queuing {} subscription(s)", topics.len());
+        debug!(topics = topics.len(), "Queuing subscriptions");
         self.pending_subscriptions = topics.to_vec();
     }
 
@@ -137,11 +137,17 @@ impl MqttSubscriber {
                 Err(e) => {
                     let Some(backoff) = reconnect.failed(&e) else {
                         error!(
-                            "MQTT giving up after {PERMANENT_ERROR_ATTEMPTS} refusals in a row: {e}"
+                            refusals = PERMANENT_ERROR_ATTEMPTS,
+                            error = %e,
+                            "MQTT gave up after repeated refusals"
                         );
                         return;
                     };
-                    error!("MQTT connection error: {e}. Reconnecting in {backoff:?}...");
+                    error!(
+                        backoff_s = backoff.as_secs_f64(),
+                        error = %e,
+                        "MQTT connection error, retrying"
+                    );
                     tokio::time::sleep(backoff).await;
                 }
             }
@@ -164,12 +170,12 @@ impl MqttSubscriber {
         tokio::spawn(async move {
             let count = topics.len();
             for topic in topics {
-                info!("Subscribing to {topic}");
+                info!(topic, "Subscribing");
                 if let Err(e) = client.subscribe(&topic, QoS::AtLeastOnce).await {
-                    error!("Failed to subscribe to '{topic}': {e}");
+                    error!(topic, error = %e, "Subscribe failed");
                 }
             }
-            info!("Subscribed to {count} topic(s)");
+            info!(topics = count, "Subscribed");
         });
     }
 
@@ -183,13 +189,13 @@ impl MqttSubscriber {
         let payload = match std::str::from_utf8(payload) {
             Ok(s) => s,
             Err(e) => {
-                warn!("Non-UTF8 payload on topic '{topic}': {e}");
+                warn!(topic, error = %e, "Non-UTF8 payload");
                 return;
             }
         };
 
         if payload.is_empty() {
-            debug!("Empty payload on topic '{topic}', clearing it");
+            debug!(topic, "Empty payload, topic cleared");
             self.cache.remove(topic);
             return;
         }
@@ -197,7 +203,7 @@ impl MqttSubscriber {
         match serde_json::from_str::<Value>(payload) {
             Ok(value) => self.handle_json_payload(topic, value),
             Err(e) => {
-                warn!("Non-JSON payload on topic '{topic}': {e}");
+                warn!(topic, error = %e, "Non-JSON payload");
             }
         }
     }
@@ -207,13 +213,13 @@ impl MqttSubscriber {
     fn handle_json_payload(&self, topic: &str, value: Value) {
         if self.listen_only {
             match self.validate_payload(topic, &value) {
-                Some(true) => info!("Schema OK for topic '{topic}': {value}"),
+                Some(true) => info!(topic, payload = %value, "Schema OK"),
                 Some(false) => {} // mismatch already logged
                 // Avoid high volume warnings
-                None if self.validators.is_empty() => info!(
-                    "Received on topic '{topic}' but no schemas/validators are loaded: {value}"
-                ),
-                None => warn!("Received on unknown topic '{topic}' (not in specs): {value}"),
+                None if self.validators.is_empty() => {
+                    info!(topic, payload = %value, "Received, but no schemas are loaded");
+                }
+                None => warn!(topic, payload = %value, "Received on a topic not in the specs"),
             }
             return;
         }
@@ -230,11 +236,12 @@ impl MqttSubscriber {
                 .map_or(rendered.len(), |(idx, _)| idx);
             if preview_len < rendered.len() {
                 debug!(
-                    "Caching payload for topic '{topic}': {}...",
-                    &rendered[..preview_len]
+                    topic,
+                    payload = %format_args!("{}...", &rendered[..preview_len]),
+                    "Payload cached"
                 );
             } else {
-                debug!("Caching payload for topic '{topic}': {rendered}");
+                debug!(topic, payload = %rendered, "Payload cached");
             }
         }
 
@@ -253,7 +260,7 @@ impl MqttSubscriber {
                 .iter_errors(value)
                 .map(|e| format!("{}: {e}", e.instance_path()))
                 .collect();
-            warn!("Schema mismatch on topic '{topic}': {}", details.join("; "));
+            warn!(topic, error = details.join("; "), "Schema mismatch");
         }
         Some(valid)
     }
