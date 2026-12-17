@@ -180,6 +180,7 @@ class DrivesControl(
             setpoint=lambda: self._parameters.propulsion_drives_flow_setpoint,
             tuning=lambda: self._parameters.aft_flow_balance_tuning,
             time_fn=self._time,
+            output_limits=lambda: (self._parameters.flowcontrol_minimum_opening, 1),
             start_from=lambda: (
                 self._current_values.drives_flowcontrol_propdrive_aft.setpoint.value
             ),
@@ -190,6 +191,7 @@ class DrivesControl(
             setpoint=lambda: self._parameters.propulsion_drives_flow_setpoint,
             tuning=lambda: self._parameters.fwd_flow_balance_tuning,
             time_fn=self._time,
+            output_limits=lambda: (self._parameters.flowcontrol_minimum_opening, 1),
             start_from=lambda: (
                 self._current_values.drives_flowcontrol_propdrive_fwd.setpoint.value
             ),
@@ -204,6 +206,7 @@ class DrivesControl(
             self._time,
             self._active_pump,
             self._pump_controller_propulsion,
+            inactive_opening=lambda: self._parameters.flowcontrol_minimum_opening,
         )
 
     @property
@@ -328,7 +331,7 @@ class DrivesControl(
             self._control_pump_propulsion(sensor_values)
         else:
             self._stop_flow_balancing()
-            self._open_flowcontrol_valves()
+            self._set_flowcontrol_valves_to_minimum_opening()
             if self._shorepower_mode.is_recovery:
                 self._control_pump_shorepower(sensor_values)
             elif self._pump_controller_shorepower.enabled():
@@ -375,12 +378,15 @@ class DrivesControl(
         if self._flow_balance_controller.enabled:
             self._flow_balance_controller.disable()
 
-    def _open_flowcontrol_valves(self) -> None:
+    def _set_flowcontrol_valves_to_minimum_opening(self) -> None:
         for valve in (
             self._current_values.drives_flowcontrol_propdrive_aft,
             self._current_values.drives_flowcontrol_propdrive_fwd,
         ):
-            valve.setpoint = Stamped(value=Valve.OPEN, timestamp=self._time())
+            valve.setpoint = Stamped(
+                value=self._parameters.flowcontrol_minimum_opening,
+                timestamp=self._time(),
+            )
 
     def _control_heat_dump(self, sensor_values: DrivesSensorValues) -> None:
         if self._heat_dump_controller.enabled():

@@ -151,8 +151,10 @@ class FlowBalanceController:
         time_fn: Callable[[], datetime],
         pump: Pump | None = None,
         pump_controller: PidController[Ratio, LMin] | None = None,
+        inactive_opening: Callable[[], Ratio] = lambda: Valve.CLOSED,
     ) -> None:
         self._valve_controllers = valve_controllers
+        self._inactive_opening = inactive_opening
         self._pump_controller = pump_controller
         self._valves = valves
         self._pump = pump
@@ -236,7 +238,9 @@ class FlowBalanceController:
             if controller.enabled():
                 valve.setpoint = Stamped(value=value + offset, timestamp=self._time())
             else:
-                valve.setpoint = Stamped(value=Valve.CLOSED, timestamp=self._time())
+                valve.setpoint = Stamped(
+                    value=self._inactive_opening(), timestamp=self._time()
+                )
         if self._pump is not None and self._pump_controller is not None:
             self._pump_controller.setpoint = sum(
                 [
@@ -246,8 +250,15 @@ class FlowBalanceController:
                     )
                 ]
             )
+            active_flow = sum(
+                measurement
+                for measurement, active in zip(
+                    measurements, self.get_active_valves(), strict=True
+                )
+                if active
+            )
             self._pump.dutypoint = Stamped(
-                value=self._pump_controller(sum(measurements)),
+                value=self._pump_controller(active_flow),
                 timestamp=self._time(),
             )
 

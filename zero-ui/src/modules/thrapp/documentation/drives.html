@@ -29,12 +29,16 @@
 </p>
 <p>
   Propulsion follows each pod's propeller mode on the PCS. A pod in Sailing gets its switch valves
-  opened, but the pump does not start for it; while shore power is cooled, a little water passes
-  through it. A pod in Propulsion, Maneuvering or Regeneration gets flow: the pump starts and the
-  flow control valves balance <code>propulsion_drives_flow_setpoint</code> over each pod that gets
-  flow. A pod that leaves those modes keeps its flow, also while the other pod gets flow, until
-  every drive return is less than <code>cooldown_temperature_difference</code> above its supply;
-  then its switch valves close.
+  opened, but the pump does not start for it. A pod in Propulsion, Maneuvering or Regeneration gets
+  flow: the pump starts and the flow control valves balance
+  <code>propulsion_drives_flow_setpoint</code> over each pod that gets flow. A pod that leaves those
+  modes keeps its flow, also while the other pod gets flow, until every drive return is less than
+  <code>cooldown_temperature_difference</code> above its supply; then its switch valves close.
+</p>
+<p>
+  A flow control valve never closes below <code>flowcontrol_minimum_opening</code>; a pod without
+  flow keeps its valve there, so in Sailing it takes little water from the shore power converters,
+  and flow returns within seconds when it starts.
 </p>
 <p>
   Each pod's propeller oil cooler (aft 50001012, forward 50001013) sits in its supply line, ahead of
@@ -83,11 +87,13 @@ stateDiagram-v2
     state "Idle" as idle
     idle : <b>On entry</b>
     idle : • close the drive switch valves
+    idle : • set the flow control valves to flowcontrol_minimum_opening
     idle : • stop the pump, unless shore power is in Recovery
 
     state "Standby" as standby
     standby : <b>On entry</b>
     standby : • open the switch valves of each pod in Sailing
+    standby : • set the flow control valves to flowcontrol_minimum_opening
     standby : • stop the pump, unless shore power is in Recovery
 
     state "Recovery" as recovery
@@ -246,6 +252,15 @@ stateDiagram-v2
         P&amp;ID.
       </td>
     </tr>
+    <tr>
+      <td><code>flowcontrol_minimum_opening</code></td>
+      <td>0.2</td>
+      <td>
+        Lowest opening of each pod's flow control valve, and its opening while the pod gets no flow.
+        On board, with the pump at full speed, flow started just above 0.2: 0.3 gave about 7 l/min
+        per pod.
+      </td>
+    </tr>
   </tbody>
 </table>
 
@@ -301,7 +316,7 @@ stateDiagram-v2
 <p
   class="version"
   data-module="drives"
-  data-facts="fb06e47"
+  data-facts="6ccabf7"
 >
-  Control version fb06e47 · 2026-12-16
+  Control version 6ccabf7 · 2026-12-16
 </p>
