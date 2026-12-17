@@ -75,7 +75,7 @@
   --destructive-dull: var(--color-accent-d-300);
 
   /* Roles of heat in the thermal flows page; Foundations group --thermalflows. */
-  --thermalflows-capture: var(--constructive-muted);
+  --thermalflows-capture: #22a050;
   --thermalflows-generation: #c26a12;
   --thermalflows-buffer: #6e52c2;
   --thermalflows-buffer-foreground: #5b3fb0;
