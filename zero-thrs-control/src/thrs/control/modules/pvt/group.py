@@ -121,6 +121,7 @@ class PvtGroupControl(
             lambda: self._parameters.warmup_temperature,
             lambda: self._parameters.warmup_mix_tuning,
             self._time,
+            start_from=lambda: self._current_values.mix.setpoint.value,
         )
 
         self._pump_controller = PidController[Ratio, Celsius](
@@ -129,6 +130,7 @@ class PvtGroupControl(
             lambda: self._parameters.pump_tuning,
             self._time,
             lambda: (self._parameters.minimum_pump_dutypoint, 1),
+            start_from=lambda: self._current_values.pump.dutypoint.value,
         )
 
     @property

@@ -98,6 +98,7 @@ class PcmControl(
             lambda: self._parameters.pump_tuning,
             self._time,
             output_limits=(MINIMUM_PUMP_DUTYPOINT, 1),
+            start_from=lambda: self._current_values.pcm_pump.dutypoint.value,
         )
 
         self._module1_flow_controller = PidController[Ratio, LMin](
@@ -105,6 +106,9 @@ class PcmControl(
             0,
             lambda: self._parameters.module1_flow_balance_tuning,
             self._time,
+            start_from=lambda: (
+                self._current_values.pcm_flowcontrol_module1.setpoint.value
+            ),
         )
 
         self._module2_flow_controller = PidController[Ratio, LMin](
@@ -112,6 +116,9 @@ class PcmControl(
             0,
             lambda: self._parameters.module2_flow_balance_tuning,
             self._time,
+            start_from=lambda: (
+                self._current_values.pcm_flowcontrol_module2.setpoint.value
+            ),
         )
 
         self._module3_flow_controller = PidController[Ratio, LMin](
@@ -119,6 +126,9 @@ class PcmControl(
             0,
             lambda: self._parameters.module3_flow_balance_tuning,
             self._time,
+            start_from=lambda: (
+                self._current_values.pcm_flowcontrol_module3.setpoint.value
+            ),
         )
 
         self._module4_flow_controller = PidController[Ratio, LMin](
@@ -126,6 +136,9 @@ class PcmControl(
             0,
             lambda: self._parameters.module4_flow_balance_tuning,
             self._time,
+            start_from=lambda: (
+                self._current_values.pcm_flowcontrol_module4.setpoint.value
+            ),
         )
 
         self._flow_balance_controller = FlowBalanceController(

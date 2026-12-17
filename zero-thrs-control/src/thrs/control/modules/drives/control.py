@@ -131,6 +131,7 @@ class DrivesControl(
             ),
             tuning=lambda: self._parameters.heat_dump_tuning,
             time_fn=self._time,
+            start_from=lambda: self._current_values.drives_mix_exchanger.setpoint.value,
         )
 
         self._recovery_mix_controller = PidController[Ratio, Celsius](
@@ -142,6 +143,7 @@ class DrivesControl(
             ),
             tuning=lambda: self._parameters.recovery_mix_tuning,
             time_fn=self._time,
+            start_from=lambda: self._current_values.drives_mix_recovery.setpoint.value,
         )
 
         self._pump_controller_shorepower = PidController[Ratio, LMin](
@@ -150,6 +152,7 @@ class DrivesControl(
             tuning=lambda: self._parameters.pump_tuning,
             time_fn=self._time,
             output_limits=lambda: (self._minimum_pump_dutypoint, 1),
+            start_from=lambda: self._active_dutypoint,
         )
 
         self._pump_controller_propulsion = PidController[Ratio, LMin](
@@ -158,6 +161,7 @@ class DrivesControl(
             tuning=lambda: self._parameters.pump_tuning,
             time_fn=self._time,
             output_limits=lambda: (self._minimum_pump_dutypoint, 1),
+            start_from=lambda: self._active_dutypoint,
         )
 
         self._aft_flow_controller = PidController[Ratio, LMin](
@@ -165,6 +169,9 @@ class DrivesControl(
             setpoint=lambda: self._parameters.propulsion_drives_flow_setpoint,
             tuning=lambda: self._parameters.aft_flow_balance_tuning,
             time_fn=self._time,
+            start_from=lambda: (
+                self._current_values.drives_flowcontrol_propdrive_aft.setpoint.value
+            ),
         )
 
         self._fwd_flow_controller = PidController[Ratio, LMin](
@@ -172,6 +179,9 @@ class DrivesControl(
             setpoint=lambda: self._parameters.propulsion_drives_flow_setpoint,
             tuning=lambda: self._parameters.fwd_flow_balance_tuning,
             time_fn=self._time,
+            start_from=lambda: (
+                self._current_values.drives_flowcontrol_propdrive_fwd.setpoint.value
+            ),
         )
 
         self._flow_balance_controller = FlowBalanceController(
@@ -201,6 +211,12 @@ class DrivesControl(
         if self._shorepower_mode.is_recovery:
             return self._parameters.shorepower_minimum_pump_dutypoint
         return MINIMUM_PUMP_DUTYPOINT
+
+    @property
+    def _active_dutypoint(self) -> Dutypoint:
+        if self._active_pump is None:
+            raise Warning("No pump active to start the pump controller from")
+        return self._active_pump.dutypoint.value
 
     @property
     def _drives_mode(self) -> PropulsionDrivesControlMode:

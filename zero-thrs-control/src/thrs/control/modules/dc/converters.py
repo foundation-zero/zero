@@ -154,6 +154,7 @@ class ConvertersControl(
             tuning=lambda: self._parameters.pump_tuning,
             time_fn=self._time,
             output_limits=(MINIMUM_PUMP_DUTYPOINT, 1),
+            start_from=lambda: self._current_values.pump.dutypoint.value,
         )
 
         self._warmup_mix_controller = PidController[Ratio, Celsius](
@@ -161,6 +162,7 @@ class ConvertersControl(
             setpoint=lambda: self._parameters.converter_warmup_temperature,
             tuning=lambda: self._parameters.warmup_mix_tuning,
             time_fn=self._time,
+            start_from=lambda: self._current_values.mix.setpoint.value,
         )
 
     @property

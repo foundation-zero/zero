@@ -607,6 +607,7 @@ class DhwControl(
             lambda: self._parameters.pump_flow_tuning,
             self._time,
             lambda: (self._parameters.minimum_pump_dutypoint, 1.0),
+            start_from=lambda: self._current_values.dhw_pump.dutypoint.value,
         )
 
         self._drives_flow_controller = PidController[Ratio, Celsius](
@@ -615,6 +616,9 @@ class DhwControl(
             lambda: self._parameters.drives_flow_tuning,
             self._time,
             lambda: (self._parameters.drives_flowcontrol_minimum_setpoint, 1.0),
+            start_from=lambda: (
+                self._current_values.dhw_flowcontrol_drives.setpoint.value
+            ),
         )
 
         self._dc_flow_controller = PidController[Ratio, Celsius](
@@ -623,6 +627,7 @@ class DhwControl(
             lambda: self._parameters.dc_flow_tuning,
             self._time,
             lambda: (self._parameters.dc_flowcontrol_minimum_setpoint, 1.0),
+            start_from=lambda: self._current_values.dhw_flowcontrol_dc.setpoint.value,
         )
 
         self._tanks_controller = TanksController(

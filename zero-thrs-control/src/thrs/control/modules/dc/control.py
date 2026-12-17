@@ -74,6 +74,7 @@ class DcControl(
             setpoint=lambda: self._parameters.maximum_supply_temperature,
             tuning=lambda: self._parameters.heat_dump_tuning,
             time_fn=self._time,
+            start_from=lambda: self._current_values.dc_mix_exchanger.setpoint.value,
         )
 
         self._heat_dump_controller.enable()  # always enabled
@@ -83,6 +84,7 @@ class DcControl(
             setpoint=lambda: self._parameters.recovery_temperature,
             tuning=lambda: self._parameters.recovery_mix_tuning,
             time_fn=self._time,
+            start_from=lambda: self._current_values.dc_mix_recovery.setpoint.value,
         )
 
         self._recovery_mix_controller.enable()  # always enabled
