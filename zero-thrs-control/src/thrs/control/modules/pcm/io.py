@@ -1,5 +1,5 @@
 from datetime import UTC, datetime
-from typing import Annotated, Self, cast, override
+from typing import Annotated, Self, override
 
 from pydantic import ConfigDict, computed_field
 from pydantic.alias_generators import to_snake
@@ -18,7 +18,7 @@ from thrs.input_output.definitions.system import AmcsModeStatus
 from thrs.input_output.definitions.units import (
     GLYCOL_20_HEAT_TRANSFER_CONVERSION,
     WATER_HEAT_TRANSFER_CONVERSION,
-    OptionalCelsius,
+    Celsius,
 )
 from thrs.input_output.root_types import (
     AmcsHeartbeatControlValues,
@@ -224,14 +224,14 @@ class PcmSensorValues(AmcsModeSensorValues):
         )
 
     @property
-    def _module_inlet_temperature(self) -> Stamped[OptionalCelsius]:
+    def _module_inlet(
+        self,
+    ) -> sensor.Reading[Self, Celsius]:
+        """The temperature flowing into the modules, from the side that supplies them."""
         if self._supply_from_producers:
-            return cast(
-                Stamped[OptionalCelsius],
-                self.pcm_temperature_producers_return.temperature,
-            )
+            return lambda values: values.pcm_temperature_producers_return.temperature
         if self._supply_from_consumers:
-            return self.pcm_temperature_consumers_return.temperature
+            return lambda values: values.pcm_temperature_consumers_return.temperature
 
         return sensor.stamped_by_valves(
             [
@@ -241,18 +241,6 @@ class PcmSensorValues(AmcsModeSensorValues):
             ],
             None,
         )
-
-    @property
-    def _module_inlet_source(self) -> str:
-        if self._supply_from_producers:
-            return sensor.extract_source_yardtag(
-                self, "pcm_temperature_producers_return"
-            )
-        if self._supply_from_consumers:
-            return sensor.extract_source_yardtag(
-                self, "pcm_temperature_consumers_return"
-            )
-        return "unknown"
 
     @computed_field(
         json_schema_extra=computed_meta(
@@ -285,15 +273,13 @@ class PcmSensorValues(AmcsModeSensorValues):
     )
     @property
     def pcm_heat_module1(self) -> sensor.HeatTransferDevice:
-        return sensor.HeatTransferDevice.from_sensors(
-            temperature_supply=self._module_inlet_temperature,
-            temperature_return=self.pcm_temperature_module1.temperature,
-            flow=self.pcm_flow_module1.flow,
-            temperature_supply_source=self._module_inlet_source,
-            temperature_return_source=sensor.extract_source_yardtag(
-                self, "pcm_temperature_module1"
+        return sensor.HeatTransferDevice.from_links(
+            self,
+            temperature_supply=self._module_inlet,
+            temperature_return=lambda values: (
+                values.pcm_temperature_module1.temperature
             ),
-            flow_source=sensor.extract_source_yardtag(self, "pcm_flow_module1"),
+            flow=lambda values: values.pcm_flow_module1.flow,
             heat_transfer_conversion=GLYCOL_20_HEAT_TRANSFER_CONVERSION,
         )
 
@@ -305,17 +291,15 @@ class PcmSensorValues(AmcsModeSensorValues):
     @property
     def pcm_heat_module1_freshwater(self) -> sensor.HeatTransferDevice:
         """Module 1's A-D exchanger, discharged by the freshwater system."""
-        return sensor.HeatTransferDevice.from_sensors(
-            temperature_supply=self.freshwater_temperature_pcm_supply.temperature,
-            temperature_return=self.freshwater_temperature_pcm_return.temperature,
-            flow=self.freshwater_flow_pcm.flow,
-            temperature_supply_source=sensor.extract_source_yardtag(
-                self, "freshwater_temperature_pcm_supply"
+        return sensor.HeatTransferDevice.from_links(
+            self,
+            temperature_supply=lambda values: (
+                values.freshwater_temperature_pcm_supply.temperature
             ),
-            temperature_return_source=sensor.extract_source_yardtag(
-                self, "freshwater_temperature_pcm_return"
+            temperature_return=lambda values: (
+                values.freshwater_temperature_pcm_return.temperature
             ),
-            flow_source=sensor.extract_source_yardtag(self, "freshwater_flow_pcm"),
+            flow=lambda values: values.freshwater_flow_pcm.flow,
             heat_transfer_conversion=WATER_HEAT_TRANSFER_CONVERSION,
         )
 
@@ -326,15 +310,13 @@ class PcmSensorValues(AmcsModeSensorValues):
     )
     @property
     def pcm_heat_module2(self) -> sensor.HeatTransferDevice:
-        return sensor.HeatTransferDevice.from_sensors(
-            temperature_supply=self._module_inlet_temperature,
-            temperature_return=self.pcm_temperature_module2.temperature,
-            flow=self.pcm_flow_module2.flow,
-            temperature_supply_source=self._module_inlet_source,
-            temperature_return_source=sensor.extract_source_yardtag(
-                self, "pcm_temperature_module2"
+        return sensor.HeatTransferDevice.from_links(
+            self,
+            temperature_supply=self._module_inlet,
+            temperature_return=lambda values: (
+                values.pcm_temperature_module2.temperature
             ),
-            flow_source=sensor.extract_source_yardtag(self, "pcm_flow_module2"),
+            flow=lambda values: values.pcm_flow_module2.flow,
             heat_transfer_conversion=GLYCOL_20_HEAT_TRANSFER_CONVERSION,
         )
 
@@ -345,15 +327,13 @@ class PcmSensorValues(AmcsModeSensorValues):
     )
     @property
     def pcm_heat_module3(self) -> sensor.HeatTransferDevice:
-        return sensor.HeatTransferDevice.from_sensors(
-            temperature_supply=self._module_inlet_temperature,
-            temperature_return=self.pcm_temperature_module3.temperature,
-            flow=self.pcm_flow_module3.flow,
-            temperature_supply_source=self._module_inlet_source,
-            temperature_return_source=sensor.extract_source_yardtag(
-                self, "pcm_temperature_module3"
+        return sensor.HeatTransferDevice.from_links(
+            self,
+            temperature_supply=self._module_inlet,
+            temperature_return=lambda values: (
+                values.pcm_temperature_module3.temperature
             ),
-            flow_source=sensor.extract_source_yardtag(self, "pcm_flow_module3"),
+            flow=lambda values: values.pcm_flow_module3.flow,
             heat_transfer_conversion=GLYCOL_20_HEAT_TRANSFER_CONVERSION,
         )
 
@@ -364,15 +344,13 @@ class PcmSensorValues(AmcsModeSensorValues):
     )
     @property
     def pcm_heat_module4(self) -> sensor.HeatTransferDevice:
-        return sensor.HeatTransferDevice.from_sensors(
-            temperature_supply=self._module_inlet_temperature,
-            temperature_return=self.pcm_temperature_module4.temperature,
-            flow=self.pcm_flow_module4.flow,
-            temperature_supply_source=self._module_inlet_source,
-            temperature_return_source=sensor.extract_source_yardtag(
-                self, "pcm_temperature_module4"
+        return sensor.HeatTransferDevice.from_links(
+            self,
+            temperature_supply=self._module_inlet,
+            temperature_return=lambda values: (
+                values.pcm_temperature_module4.temperature
             ),
-            flow_source=sensor.extract_source_yardtag(self, "pcm_flow_module4"),
+            flow=lambda values: values.pcm_flow_module4.flow,
             heat_transfer_conversion=GLYCOL_20_HEAT_TRANSFER_CONVERSION,
         )
 
@@ -383,17 +361,15 @@ class PcmSensorValues(AmcsModeSensorValues):
     )
     @property
     def pcm_freshwater_heat(self) -> sensor.HeatTransferDevice:
-        return sensor.HeatTransferDevice.from_sensors(
-            temperature_supply=self.freshwater_temperature_pcm_supply.temperature,
-            temperature_return=self.freshwater_temperature_pcm_return.temperature,
-            flow=self.freshwater_flow_pcm.flow,
-            temperature_supply_source=sensor.extract_source_yardtag(
-                self, "freshwater_temperature_pcm_supply"
+        return sensor.HeatTransferDevice.from_links(
+            self,
+            temperature_supply=lambda values: (
+                values.freshwater_temperature_pcm_supply.temperature
             ),
-            temperature_return_source=sensor.extract_source_yardtag(
-                self, "freshwater_temperature_pcm_return"
+            temperature_return=lambda values: (
+                values.freshwater_temperature_pcm_return.temperature
             ),
-            flow_source=sensor.extract_source_yardtag(self, "freshwater_flow_pcm"),
+            flow=lambda values: values.freshwater_flow_pcm.flow,
             heat_transfer_conversion=WATER_HEAT_TRANSFER_CONVERSION,
         )
 

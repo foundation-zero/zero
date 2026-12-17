@@ -4,7 +4,7 @@ from datetime import UTC, datetime, timedelta
 import pytest
 
 from thrs.control.controllers import PcmChargeController
-from thrs.input_output.base import Stamped
+from thrs.input_output.base import Stamped, ThrsValues
 from thrs.input_output.definitions import sensor
 from thrs.input_output.definitions.controllers import (
     PCM_ANCHOR_DWELL,
@@ -47,13 +47,11 @@ class Clock:
 def _device(
     inlet: Celsius | None, outlet: Celsius, flow: LMin, timestamp: datetime
 ) -> sensor.HeatTransferDevice:
-    return sensor.HeatTransferDevice.from_sensors(
+    return sensor.HeatTransferDevice.from_links(
+        ThrsValues(),
         temperature_supply=Stamped(value=inlet, timestamp=timestamp),
         temperature_return=Stamped(value=outlet, timestamp=timestamp),
         flow=Stamped(value=flow, timestamp=timestamp),
-        temperature_supply_source="inlet",
-        temperature_return_source="outlet",
-        flow_source="flow",
         heat_transfer_conversion=GLYCOL_20_HEAT_TRANSFER_CONVERSION,
     )
 

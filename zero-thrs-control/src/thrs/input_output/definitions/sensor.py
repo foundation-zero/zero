@@ -32,6 +32,7 @@ from thrs.input_output.definitions.units import (
     Watt,
     WattMeter2,
 )
+from thrs.input_output.links import Link, link_path
 
 
 class AmcsComponentAlarms(ThrsValues):
@@ -204,16 +205,26 @@ class HeatTransferDevice(ThrsValues):
     heat: Stamped[Watt | None]
 
     @classmethod
-    def from_sensors(
+    def from_links[Values: ThrsValues](
         cls,
-        temperature_supply: Stamped[Celsius] | Stamped[Celsius | None],
-        temperature_return: Stamped[Celsius] | Stamped[Celsius | None],
-        flow: Stamped[LMin] | Stamped[LMin | None],
-        temperature_supply_source: str,
-        temperature_return_source: str,
-        flow_source: str,
+        owner: Values,
+        *,
+        temperature_supply: Reading[Values, Celsius],
+        temperature_return: Reading[Values, Celsius],
+        flow: Reading[Values, LMin],
         heat_transfer_conversion: float,
     ) -> Self:
+        """The heat transfer between a supply and a return temperature at a flow.
+
+        Each reading is a Link to the field of `owner` it reads, which names
+        that field once: the field's yard tag is the reading's source. A reading
+        that is no field, such as one unknown while a valve is closed, is given
+        as it is: its source is "unknown" while it has no value and "calculated"
+        once it has one, unless it carries a source of its own.
+        """
+        temperature_supply = _reading(owner, temperature_supply)
+        temperature_return = _reading(owner, temperature_return)
+        flow = _reading(owner, flow)
         delta_t: Stamped[Celsius | None] = Stamped.combine(
             temperature_supply,
             temperature_return,
@@ -232,42 +243,39 @@ class HeatTransferDevice(ThrsValues):
         )
         heat = Stamped.combine(delta_t, flow, value=heat_value)
         return cls(
-            temperature_supply=StampedWithSource.from_stamped(
-                temperature_supply,  # pyrefly: ignore[bad-argument-type]
-                temperature_supply_source,
-            ),
-            temperature_return=StampedWithSource.from_stamped(
-                temperature_return,  # pyrefly: ignore[bad-argument-type]
-                temperature_return_source,
-            ),
+            temperature_supply=temperature_supply,
+            temperature_return=temperature_return,
             delta_t=delta_t,
-            flow=StampedWithSource.from_stamped(flow, flow_source),  # pyrefly: ignore[bad-argument-type]
+            flow=flow,
             heat=heat,
         )
 
     @classmethod
-    def from_sensors_with_mix_valve(
+    def from_links_with_mix_valve[Values: ThrsValues](
         cls,
-        temperature_supply: Stamped[Celsius] | Stamped[Celsius | None],
-        temperature_return: Stamped[Celsius] | Stamped[Celsius | None],
-        flow: Stamped[LMin] | Stamped[LMin | None],
+        owner: Values,
+        *,
+        temperature_supply: Reading[Values, Celsius],
+        temperature_return: Reading[Values, Celsius],
+        flow: Reading[Values, LMin],
         mix_valve: Valve,
-        temperature_supply_source: str,
-        temperature_return_source: str,
         heat_transfer_conversion: float,
-    ) -> HeatTransferDevice:
+    ) -> Self:
         """Calculate heat transfer device for seawater exchangers where a mix valve determines the ratio that actually passed the heat exchanger.
 
-        Because the mix valve that is in between the sensors we don't know most values
+        Because the mix valve that is in between the sensors we don't know most values.
+        The readings are given as for `from_links`, but the flow, read through
+        a Link or given without a source, has the source "unknown".
         """
-        heat_transfer = HeatTransferDevice.from_sensors(
-            temperature_supply,
-            temperature_return,
-            flow,
-            temperature_supply_source,
-            temperature_return_source,
-            "unknown",
-            heat_transfer_conversion,
+        supply = _reading(owner, temperature_supply)
+        return_ = _reading(owner, temperature_return)
+        measured_flow = _reading(owner, flow, source="unknown")
+        heat_transfer = cls.from_links(
+            owner,
+            temperature_supply=supply,
+            temperature_return=return_,
+            flow=measured_flow,
+            heat_transfer_conversion=heat_transfer_conversion,
         )
         if valves_open_closed(closed_valves=[mix_valve]):
             # A closed mix valve closes the bypass, so all measured flow passes the exchanger
@@ -282,31 +290,15 @@ class HeatTransferDevice(ThrsValues):
                 mix_valve.position_rel, value=0, source="calculated"
             )
         else:
-            heat_transfer.delta_t = Stamped.combine(
-                temperature_supply, temperature_return, value=None
-            )
+            heat_transfer.delta_t = Stamped.combine(supply, return_, value=None)
             heat_transfer.flow = StampedWithSource.combine(
-                flow, value=None, source="unknown"
+                measured_flow, value=None, source="unknown"
             )
         heat_transfer.temperature_return = StampedWithSource.combine(
-            temperature_return, value=None, source="unknown"
+            return_, value=None, source="unknown"
         )
 
         return heat_transfer
-
-
-def extract_source_yardtag(model: ThrsValues, key: str) -> str:
-    klass = type(model)
-    field_info = klass.model_fields.get(key)
-    computed_field_info = klass.model_computed_fields.get(key)
-
-    if not field_info and computed_field_info:
-        yard_tag: str = computed_field_info.json_schema_extra.get("yard_tag")  # pyrefly: ignore[missing-attribute]
-        if not yard_tag:
-            return "calculated"
-        return yard_tag
-
-    return field_info.json_schema_extra.get("yard_tag", "unknown")  # pyrefly: ignore[missing-attribute]
 
 
 class Valve(AmcsComponentAlarms, ThrsValues):
@@ -711,3 +703,48 @@ __all__ = [
     "UgridGroup",
     "Valve",
 ]
+
+
+type Reading[Values, T] = (
+    Link[Values, T]
+    | Link[Values, T | None]
+    | Stamped[T]
+    | Stamped[T | None]
+    | Stamped[None]
+)
+"""A heat transfer's reading: a Link to the field it reads, or a reading that is no field.
+
+`Stamped[None]` is a reading known to be missing.
+"""
+
+type _Sourced[T] = (
+    StampedWithSource[T] | StampedWithSource[T | None] | StampedWithSource[None]
+)
+
+
+def _reading[Values: ThrsValues, T](
+    owner: Values, given: Reading[Values, T], source: str | None = None
+) -> _Sourced[T]:
+    """The reading `given`, or the one its Link reads from `owner`, with its source.
+
+    A Link's reading takes its field's yard tag; a reading that is no field is
+    "unknown" without a value and "calculated" with one; a reading that carries
+    a source keeps it. `source` replaces the first two.
+    """
+    if isinstance(given, StampedWithSource):
+        return given
+    if isinstance(given, Stamped):
+        derived = "unknown" if given.value is None else "calculated"
+        return StampedWithSource.from_stamped(
+            given,  # pyrefly: ignore[bad-argument-type]
+            derived if source is None else source,
+        )
+    if source is None:
+        field_name = link_path(given).split(".", 1)[0]
+        fields = owner.__class__.model_fields
+        if field_name in fields:
+            source = fields[field_name].json_schema_extra.get("yard_tag", "unknown")  # pyrefly: ignore[missing-attribute]
+        else:
+            computed = owner.__class__.model_computed_fields[field_name]
+            source = computed.json_schema_extra.get("yard_tag") or "calculated"  # pyrefly: ignore[missing-attribute]
+    return StampedWithSource.from_stamped(given(owner), source)  # pyrefly: ignore[bad-argument-type]

@@ -3,7 +3,7 @@ from datetime import datetime
 import pytest
 
 from thrs.control.controllers import PcmChargeController
-from thrs.input_output.base import Stamped
+from thrs.input_output.base import Stamped, ThrsValues
 from thrs.input_output.definitions import sensor
 from thrs.input_output.definitions.controllers import (
     PcmChargeControllerValues,
@@ -17,14 +17,12 @@ FLOW = 5.0
 def _heat_exchanger(
     supply: float, module: float, flow: float = FLOW
 ) -> sensor.HeatTransferDevice:
-    return sensor.HeatTransferDevice.from_sensors(
+    return sensor.HeatTransferDevice.from_links(
+        ThrsValues(),
         temperature_supply=Stamped.stamp(supply),
         temperature_return=Stamped.stamp(module),
         flow=Stamped.stamp(flow),
         heat_transfer_conversion=WATER_HEAT_TRANSFER_CONVERSION,
-        temperature_supply_source="",
-        temperature_return_source="",
-        flow_source="",
     )
 
 
