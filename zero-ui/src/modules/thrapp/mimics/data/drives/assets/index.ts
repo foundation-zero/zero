@@ -11,6 +11,7 @@ const propdrive = (
     | "drivesPropdriveAft2Heat"
     | "drivesPropdriveFwd1Heat"
     | "drivesPropdriveFwd2Heat",
+  pcs: "pcsAft" | "pcsFwd",
   title: string,
 ) =>
   toInstance<MimicComponentType.PropulsionDrive>({
@@ -20,6 +21,7 @@ const propdrive = (
     parameters: {},
     sensors: {
       heatTransfer: getField(SensorComponentType.HeatTransferDevice, "drives", heatField),
+      pcs: getField(SensorComponentType.Pcs, "propulsionPcs", pcs),
     },
     source: getField(SensorComponentType.PropulsionDrive, "propulsionDrive", field),
     get tooltip() {
@@ -74,10 +76,10 @@ export const DRIVES_ASSET_DATA = toFieldsMap({
     }),
   },
   [MimicComponentType.PropulsionDrive]: {
-    propdriveAft1: propdrive("pcsAftAra1", "drivesPropdriveAft1Heat", "Aradex AFT 1"),
-    propdriveAft2: propdrive("pcsAftAra2", "drivesPropdriveAft2Heat", "Aradex AFT 2"),
-    propdriveFwd1: propdrive("pcsFwdAra1", "drivesPropdriveFwd1Heat", "Aradex FWD 1"),
-    propdriveFwd2: propdrive("pcsFwdAra2", "drivesPropdriveFwd2Heat", "Aradex FWD 2"),
+    propdriveAft1: propdrive("pcsAftAra1", "drivesPropdriveAft1Heat", "pcsAft", "Aradex AFT 1"),
+    propdriveAft2: propdrive("pcsAftAra2", "drivesPropdriveAft2Heat", "pcsAft", "Aradex AFT 2"),
+    propdriveFwd1: propdrive("pcsFwdAra1", "drivesPropdriveFwd1Heat", "pcsFwd", "Aradex FWD 1"),
+    propdriveFwd2: propdrive("pcsFwdAra2", "drivesPropdriveFwd2Heat", "pcsFwd", "Aradex FWD 2"),
   },
   [MimicComponentType.ShorePowerConverter]: {
     shorepower: toInstance<MimicComponentType.ShorePowerConverter>({

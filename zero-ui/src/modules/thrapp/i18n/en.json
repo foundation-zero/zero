@@ -530,6 +530,7 @@
       },
       "items": {
         "mode": "Mode",
+        "driveEnable": "Drive enable",
         "outputMinimum": "Output minimum",
         "tankState": "Tank state",
         "incomingFlow": "Incoming flow",
@@ -691,6 +692,15 @@
           "drivesTitle": "Drives",
           "adsorptionTitle": "Adsorption",
           "domesticHotWaterTitle": "Fresh water system"
+        }
+      },
+      "pcs": {
+        "modes": {
+          "off": "Off",
+          "sailing": "Sailing",
+          "propulsion": "Propulsion",
+          "maneuvering": "Maneuvering",
+          "regeneration": "Regeneration"
         }
       },
       "thrusters": {

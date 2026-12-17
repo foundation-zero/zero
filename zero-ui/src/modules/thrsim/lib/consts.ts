@@ -1,17 +1,9 @@
-import { ThrusterMode } from "@/modules/thrapp/types/thrs";
 import { gql } from "@urql/vue";
 import { SimulationComponentType, SimulationDefinitions, SimulationFields } from "../types";
 import { ThrsSimulationType } from "./consts.types";
 import * as Definitions from "./simulation.consts";
 
 export * from "./consts.types";
-
-export const THRUSTER_MODES: ThrusterMode[] = [
-  ThrusterMode.Maneuvering,
-  ThrusterMode.Off,
-  ThrusterMode.Propulsion,
-  ThrusterMode.Regeneration,
-];
 
 export type SimulationInputsOutputs<
   TInput extends Record<string, SimulationDefinitions> = Record<string, SimulationDefinitions>,

@@ -244,7 +244,10 @@ export const HIGH_TEMPERATURE_SIMULATION_INPUTS = toSimulationDefinition({
   pvtSeawaterSupply: {
     componentType: SimulationComponentType.Boundary,
   },
-  thrustersPcs: {
+  thrustersPcsAft: {
+    componentType: SimulationComponentType.Pcs,
+  },
+  thrustersPcsFwd: {
     componentType: SimulationComponentType.Pcs,
   },
   thrustersSeawaterSupply: {
@@ -466,7 +469,10 @@ export const THRS_SIMULATION_INPUTS = toSimulationDefinition({
   pvtSeawaterSupply: {
     componentType: SimulationComponentType.Boundary,
   },
-  thrustersPcs: {
+  thrustersPcsAft: {
+    componentType: SimulationComponentType.Pcs,
+  },
+  thrustersPcsFwd: {
     componentType: SimulationComponentType.Pcs,
   },
   thrustersSeawaterSupply: {
@@ -574,7 +580,10 @@ export const THRUSTERS_SIMULATION_INPUTS = toSimulationDefinition({
   thrustersPcmSupply: {
     componentType: SimulationComponentType.Temperature,
   },
-  thrustersPcs: {
+  thrustersPcsAft: {
+    componentType: SimulationComponentType.Pcs,
+  },
+  thrustersPcsFwd: {
     componentType: SimulationComponentType.Pcs,
   },
   thrustersSeawaterSupply: {

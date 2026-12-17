@@ -1,3 +1,4 @@
+from collections.abc import Callable
 from datetime import timedelta
 
 import pytest
@@ -26,23 +27,54 @@ from thrs.input_output.definitions.units import PcsMode
 OFF = Thruster(heat_flow=Stamped.stamp(0))
 
 
+def _pcs(mode: PcsMode | None, current: Pcs) -> Pcs:
+    return Pcs(mode=Stamped.stamp(mode)) if mode is not None else current
+
+
 def _with_thrusters(
     simulation_inputs: ThrustersSimulationInputs,
     pcs_mode: PcsMode | None = None,
     aft: Thruster | None = None,
     fwd: Thruster | None = None,
+    *,
+    pcs_aft: PcsMode | None = None,
+    pcs_fwd: PcsMode | None = None,
 ) -> ThrustersSimulationInputs:
+    """`pcs_mode` sets both pods' mode; `pcs_aft` and `pcs_fwd` override one pod."""
     return simulation_inputs.model_copy(
         update={
-            "thrusters_pcs": Pcs(
-                mode=Stamped.stamp(pcs_mode)
-                if pcs_mode is not None
-                else simulation_inputs.thrusters_pcs.mode
+            "thrusters_pcs_aft": _pcs(
+                pcs_aft or pcs_mode, simulation_inputs.thrusters_pcs_aft
+            ),
+            "thrusters_pcs_fwd": _pcs(
+                pcs_fwd or pcs_mode, simulation_inputs.thrusters_pcs_fwd
             ),
             "thrusters_thruster_aft": aft or simulation_inputs.thrusters_thruster_aft,
             "thrusters_thruster_fwd": fwd or simulation_inputs.thrusters_thruster_fwd,
         }
     )
+
+
+def _flowcontrol_valves(control_values: ThrustersControlValues) -> list[float]:
+    return [
+        control_values.thrusters_flowcontrol_aft.setpoint.value,
+        control_values.thrusters_flowcontrol_fwd.setpoint.value,
+    ]
+
+
+def _flowcontrol_valves_at_least(
+    minimum_opening: float,
+) -> Callable[
+    [ThrustersSensorValues, ThrustersControlValues, ThrustersControllerState], None
+]:
+    def check(
+        _: ThrustersSensorValues,
+        control_values: ThrustersControlValues,
+        __: ThrustersControllerState,
+    ) -> None:
+        assert min(_flowcontrol_valves(control_values)) >= minimum_opening
+
+    return check
 
 
 def _modes(runner: ThrustersRunner) -> list[str]:
@@ -154,9 +186,11 @@ def test_recovery_single_thruster(
     control: ThrustersControl,
     simulation_inputs: ThrustersSimulationInputs,
 ):
-    runner.update_simulation_inputs(_with_thrusters(simulation_inputs, aft=OFF))
+    runner.update_simulation_inputs(
+        _with_thrusters(simulation_inputs, aft=OFF, pcs_aft=PcsMode.SAILING)
+    )
 
-    sensor_values, *_ = runner.run_until_stable(
+    sensor_values, control_values, controller_state = runner.run_until_stable(
         lambda sensor_values, *_: (
             sensor_values.thrusters_temperature_recovery.temperature.value
             == pytest.approx(
@@ -169,7 +203,10 @@ def test_recovery_single_thruster(
     )
 
     assert control.mode.is_recovery
-    assert sensor_values.thrusters_flow_aft.flow.value == pytest.approx(0, abs=0.1)
+    assert not controller_state.thrusters_aft_flow_controller.enabled.value
+    assert control_values.thrusters_flowcontrol_aft.setpoint.value == (
+        control.parameters.flowcontrol_minimum_opening
+    )
     assert sensor_values.thrusters_flow_fwd.flow.value > 0
 
 
@@ -209,25 +246,127 @@ def test_recovery_falls_back_to_warmup(
     assert _modes(runner) == ["idle", "warmup", "recovery", "warmup"]
 
 
-def test_flow_thrusters_off(
+def test_both_pods_sailing_keep_the_pumps_off_with_the_flow_control_valves_at_the_minimum_opening(
     runner: ThrustersRunner,
     control: ThrustersControl,
     simulation_inputs: ThrustersSimulationInputs,
 ):
     runner.update_simulation_inputs(
-        _with_thrusters(simulation_inputs, aft=OFF, fwd=OFF)
+        _with_thrusters(simulation_inputs, PcsMode.SAILING, aft=OFF, fwd=OFF)
     )
 
-    runner.run_until_stable(
-        lambda sensor_values, *_: (
-            sensor_values.thrusters_flow_aft.flow.value == pytest.approx(0, abs=0.1)
-            and sensor_values.thrusters_flow_fwd.flow.value == pytest.approx(0, abs=0.1)
+    for sensor_values, control_values, _ in runner.ticks_for(timedelta(minutes=2)):
+        assert not control_values.thrusters_pump1.on.value
+        assert not control_values.thrusters_pump2.on.value
+        assert sensor_values.thrusters_flow_aft.flow.value == pytest.approx(0, abs=0.1)
+        assert sensor_values.thrusters_flow_fwd.flow.value == pytest.approx(0, abs=0.1)
+
+    assert (
+        _flowcontrol_valves(control_values)
+        == [control.parameters.flowcontrol_minimum_opening] * 2
+    )
+    assert _modes(runner) == ["idle", "standby"]
+
+
+def test_pods_going_from_propulsion_to_sailing_cool_down_into_standby(
+    runner: ThrustersRunner,
+    control: ThrustersControl,
+    simulation_inputs: ThrustersSimulationInputs,
+):
+    minimum_opening = control.parameters.flowcontrol_minimum_opening
+    runner.run_until(
+        lambda *_: control.mode.is_recovery,
+        within=timedelta(minutes=10),
+        check=_flowcontrol_valves_at_least(minimum_opening),
+    )
+
+    runner.update_simulation_inputs(
+        _with_thrusters(simulation_inputs, PcsMode.SAILING, aft=OFF, fwd=OFF)
+    )
+    _, control_values, _ = runner.run_until(
+        lambda *_: control.mode.is_standby,
+        within=timedelta(minutes=15),
+        check=_flowcontrol_valves_at_least(minimum_opening),
+    )
+
+    assert not control_values.thrusters_pump1.on.value
+    assert not control_values.thrusters_pump2.on.value
+    assert _flowcontrol_valves(control_values) == [minimum_opening] * 2
+    assert _modes(runner) == ["idle", "warmup", "recovery", "cooldown", "standby"]
+
+
+def test_a_pod_starting_from_sailing_warms_up_while_the_other_pod_sails(
+    runner: ThrustersRunner,
+    control: ThrustersControl,
+    simulation_inputs: ThrustersSimulationInputs,
+):
+    minimum_opening = control.parameters.flowcontrol_minimum_opening
+    runner.update_simulation_inputs(
+        _with_thrusters(simulation_inputs, PcsMode.SAILING, aft=OFF, fwd=OFF)
+    )
+    runner.run_until(lambda *_: control.mode.is_standby, within=timedelta(minutes=1))
+
+    runner.update_simulation_inputs(
+        _with_thrusters(
+            simulation_inputs,
+            fwd=OFF,
+            pcs_aft=PcsMode.PROPULSION,
+            pcs_fwd=PcsMode.SAILING,
+        )
+    )
+    _, control_values, controller_state = runner.run_until(
+        lambda s, *_: (
+            s.thrusters_flow_aft.flow.value
+            == pytest.approx(control.parameters.thrusters_minimum_flow, abs=0.5)
         ),
-        stable_for=timedelta(minutes=1),
         within=timedelta(minutes=5),
+        check=_flowcontrol_valves_at_least(minimum_opening),
     )
 
     assert control.mode.is_warmup
+    assert control_values.thrusters_pump1.on.value
+    assert controller_state.thrusters_aft_flow_controller.enabled.value
+    assert not controller_state.thrusters_fwd_flow_controller.enabled.value
+    assert control_values.thrusters_flowcontrol_fwd.setpoint.value == minimum_opening
+    assert _modes(runner) == ["idle", "standby", "warmup"]
+
+
+def test_both_pods_switched_off_from_sailing_go_idle(
+    runner: ThrustersRunner,
+    control: ThrustersControl,
+    simulation_inputs: ThrustersSimulationInputs,
+):
+    runner.update_simulation_inputs(
+        _with_thrusters(simulation_inputs, PcsMode.SAILING, aft=OFF, fwd=OFF)
+    )
+    runner.run_until(lambda *_: control.mode.is_standby, within=timedelta(minutes=1))
+
+    runner.update_simulation_inputs(
+        _with_thrusters(simulation_inputs, PcsMode.OFF, aft=OFF, fwd=OFF)
+    )
+    _, control_values, _ = runner.tick()
+
+    assert not control_values.thrusters_pump1.on.value
+    assert not control_values.thrusters_pump2.on.value
+    assert _modes(runner) == ["idle", "standby", "idle"]
+
+
+def test_a_maneuvering_pod_cools_both_pods_while_the_other_runs_in_propulsion(
+    runner: ThrustersRunner,
+    control: ThrustersControl,
+    simulation_inputs: ThrustersSimulationInputs,
+):
+    runner.update_simulation_inputs(
+        _with_thrusters(
+            simulation_inputs, pcs_aft=PcsMode.MANEUVERING, pcs_fwd=PcsMode.PROPULSION
+        )
+    )
+
+    _, _, controller_state = runner.run(30)
+
+    assert controller_state.thrusters_aft_flow_controller.enabled.value
+    assert controller_state.thrusters_fwd_flow_controller.enabled.value
+    assert _modes(runner) == ["idle", "cooling"]
 
 
 def test_cooling_dumps_heat_to_seawater(
@@ -288,11 +427,17 @@ def test_flow_cooling(
             PcsMode.MANEUVERING,
             aft=None if aft_active else OFF,
             fwd=None if fwd_active else OFF,
+            pcs_aft=None if aft_active else PcsMode.SAILING,
+            pcs_fwd=None if fwd_active else PcsMode.SAILING,
         )
     )
     cooling_flow = 20
+    # The FMU's flow-control valves pass much of the flow at the default minimum
+    # opening, so closing them fully lets the flows reach their targets.
     control.update_parameters(
-        control.parameters.model_copy(update={"cooling_flow": cooling_flow})
+        control.parameters.model_copy(
+            update={"cooling_flow": cooling_flow, "flowcontrol_minimum_opening": 0}
+        )
     )
 
     def expected_flow(active: bool) -> float:

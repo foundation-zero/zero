@@ -7240,7 +7240,10 @@
           "ThrustersSeawaterSupply": {
             "$ref": "#/components/schemas/Boundary"
           },
-          "ThrustersPcs": {
+          "ThrustersPcsAft": {
+            "$ref": "#/components/schemas/Pcs"
+          },
+          "ThrustersPcsFwd": {
             "$ref": "#/components/schemas/Pcs"
           },
           "PvtMainFwd": {
@@ -7648,7 +7651,8 @@
           "ThrustersThrusterAft",
           "ThrustersThrusterFwd",
           "ThrustersSeawaterSupply",
-          "ThrustersPcs",
+          "ThrustersPcsAft",
+          "ThrustersPcsFwd",
           "PvtMainFwd",
           "PvtMainAft",
           "PvtOwners",
@@ -8139,6 +8143,11 @@
           "ThrustersMaximumFlow": {
             "$ref": "#/components/schemas/thrs__input_output__definitions__units__LMin__1",
             "default": 30
+          },
+          "FlowcontrolMinimumOpening": {
+            "$ref": "#/components/schemas/ValvePosition",
+            "default": 0.2,
+            "description": "Lowest opening of each thruster's flow-control valve. The valve sits at it while the pods sail, and the flow balancing never closes it further, so the thrusters get flow within seconds when a pod starts. 0.2 is where flow started on the Drives valves on board."
           },
           "PumpTuning": {
             "$ref": "#/components/schemas/Tuning",

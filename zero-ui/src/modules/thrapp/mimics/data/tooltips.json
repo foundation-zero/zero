@@ -6863,6 +6863,12 @@
             "drives",
             "drivesPropdriveAft1Heat",
             null
+          ],
+          "pcs": [
+            "sensor:pcs",
+            "propulsionPcs",
+            "pcsAft",
+            null
           ]
         },
         "source": [
@@ -6884,6 +6890,12 @@
             "sensor:heatTransferDevice",
             "drives",
             "drivesPropdriveAft2Heat",
+            null
+          ],
+          "pcs": [
+            "sensor:pcs",
+            "propulsionPcs",
+            "pcsAft",
             null
           ]
         },
@@ -6907,6 +6919,12 @@
             "drives",
             "drivesPropdriveFwd1Heat",
             null
+          ],
+          "pcs": [
+            "sensor:pcs",
+            "propulsionPcs",
+            "pcsFwd",
+            null
           ]
         },
         "source": [
@@ -6928,6 +6946,12 @@
             "sensor:heatTransferDevice",
             "drives",
             "drivesPropdriveFwd2Heat",
+            null
+          ],
+          "pcs": [
+            "sensor:pcs",
+            "propulsionPcs",
+            "pcsFwd",
             null
           ]
         },
@@ -12744,8 +12768,8 @@
         "sensors": {
           "pcs": [
             "sensor:pcs",
-            "thrusters",
-            "placeholder",
+            "propulsionPcs",
+            "pcsAft",
             null
           ],
           "heatTransfer": [
@@ -12774,8 +12798,8 @@
         "sensors": {
           "pcs": [
             "sensor:pcs",
-            "thrusters",
-            "placeholder",
+            "propulsionPcs",
+            "pcsFwd",
             null
           ],
           "heatTransfer": [

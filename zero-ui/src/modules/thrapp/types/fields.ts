@@ -96,6 +96,7 @@ export type SensorFieldDefinitions = SensorFields<{
   };
   [MimicComponentType.PropulsionDrive]: {
     heatTransfer: SensorComponentType.HeatTransferDevice;
+    pcs: SensorComponentType.Pcs;
   };
   [MimicComponentType.PropulsionCooler]: EmptyObject;
   [MimicComponentType.ShorePowerConverter]: {

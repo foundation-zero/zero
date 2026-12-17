@@ -301,7 +301,16 @@ export type PyranometerSensor = {
   irradiance: Stamped<number>;
 };
 
-export type PcsSensor = ModeSelector<string>;
+/** A pod's propeller mode on the PCS (`PropellorSailingMode`). */
+export const enum PcsMode {
+  Off = 0,
+  Sailing = 1,
+  Propulsion = 2,
+  Maneuvering = 3,
+  Regeneration = 4,
+}
+
+export type PcsSensor = ModeSelector<PcsMode>;
 
 export type AdsorptionChillerSensor = {
   operating: Stamped<boolean>;
