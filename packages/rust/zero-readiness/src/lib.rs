@@ -88,11 +88,7 @@ impl Readiness {
         let written = std::fs::write(&staging, status.line() + "\n")
             .and_then(|()| std::fs::rename(&staging, &self.path));
         if let Err(e) = written {
-            error!(
-                "Failed to write readiness to {}: {}",
-                self.path.display(),
-                e
-            );
+            error!(file = %self.path.display(), error = %e, "Readiness write failed");
         }
     }
 }
@@ -101,7 +97,7 @@ impl Readiness {
 pub fn write_termination_message(message: &str) {
     if let Err(e) = std::fs::write(TERMINATION_LOG, message) {
         // Outside Kubernetes the file does not exist; the log line says the same.
-        debug!("Failed to write {TERMINATION_LOG}: {e}");
+        debug!(file = TERMINATION_LOG, error = %e, "Termination message write failed");
     }
 }
 
