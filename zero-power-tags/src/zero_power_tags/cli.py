@@ -1,12 +1,12 @@
 import asyncio
 import contextlib
 import json
-import logging
 import re
 from pathlib import Path
 from secrets import token_hex
 from typing import Annotated, Literal
 
+import structlog
 from faststream.asgi import make_ping_asgi
 from pydantic import BaseModel, Field
 from pydantic_settings import (
@@ -32,7 +32,7 @@ from zero_power_tags.io import (
     read_modbus_bridge_specs,
 )
 
-logger = logging.getLogger(__name__)
+logger = structlog.stdlib.get_logger(__name__)
 
 dynamic_settings_config = SettingsConfigDict(
     env_file=".env",
@@ -111,7 +111,7 @@ def resolve_bridge_endpoints(
     )
     if skipped:
         logger.warning(
-            f"Skipping panels with no configured gateway host: {', '.join(skipped)}"
+            "Skipping panels with no configured gateway host", panels=skipped
         )
     if not configured:
         raise ValueError("No Modbus gateway hosts configured for any panel")
@@ -189,9 +189,9 @@ class RunCmd(MqttSettings):
             for endpoint in endpoints
         ]
         logger.info(
-            "Starting %d modbus bridge(s): %s",
-            len(bridges),
-            ", ".join(f"{e.spec.panel}→{e.host}:{e.port}" for e in endpoints),
+            "Starting modbus bridges",
+            bridges=len(bridges),
+            gateways={e.spec.panel: f"{e.host}:{e.port}" for e in endpoints},
         )
 
         async def run_bridges() -> None:
@@ -225,7 +225,7 @@ class StubCmd(BaseSettings):
             float_default=self.default_register_value,
         )
         for server in stub.servers:
-            logger.info("Stub serving on %s:%d", server.host, server.port)
+            logger.info("Stub serving", address=f"{server.host}:{server.port}")
         stub.run()
 
 
