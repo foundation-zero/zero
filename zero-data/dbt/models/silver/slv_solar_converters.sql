@@ -23,8 +23,9 @@ select
         when converter = 'epc-31-t101' then 'Owners bimini'
         else 'Main bimini'
     end                                    as bimini,
-    -- Marpower reports HVDC power negative when it flows from the panels to the DC bus;
-    -- flip it so power is the production delivered to the bus (positive).
+    -- HVDC power is negative when it flows from the panels to the DC bus; flip it so power is the
+    -- production delivered to the bus (positive). The EPCs have only sent zeros so far: the sign is that of
+    -- the 350 VDC converters, the same converter family on the same CAN bus.
     -hvdc_power__value                     as power
 from converters
 where converter is not null

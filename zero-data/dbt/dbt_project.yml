@@ -26,3 +26,4 @@ on-run-start:
   - "{{ load_24vdc_metadata() }}"
   - "{{ load_marpower_device_metadata() }}"
   - "{{ load_dc_ring_metadata() }}"
+  - "{{ load_consumer_sub_group_metadata() }}"

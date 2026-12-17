@@ -61,6 +61,11 @@
             -- Shore power converters, ESI =07.11 and =07.12.
             ('1970-01-01 00:00:00', 'shore_converter', '07-11', 'SB.01.P01'),
             ('1970-01-01 00:00:00', 'shore_converter', '07-12', 'SB.01.P04'),
+            -- Solar converters, EPC =04.31 and =04.32, from the Eplan cable list: 04.31 is fed from
+            -- SB.01.P02-F101, 04.32 (both converters) from SB.01.P03-F101. They haven't produced yet, so the
+            -- placement isn't checked against the data.
+            ('1970-01-01 00:00:00', 'solar_converter', '04-31', 'SB.01.P02'),
+            ('1970-01-01 00:00:00', 'solar_converter', '04-32', 'SB.01.P03'),
             -- Battery converters, Brightloop =05.41 to =05.46. 05.45 and 05.46 are offline; their
             -- placement is from the functional description.
             ('1970-01-01 00:00:00', 'battery', '05-41', 'SB.01.P01'),
