@@ -1,12 +1,12 @@
 """The AsyncAPI 3.0 document of the MarPower (AMCS) topics, built from the IO list."""
 
-import logging
 import re
 from collections import defaultdict
 from enum import IntEnum
 from typing import Any
 
 import stringcase
+import structlog
 
 from zero_data.device_metadata import read_devices
 from zero_data.io_list.enums import field_enum
@@ -18,7 +18,7 @@ from zero_data.io_list.managed_topics import (
 )
 from zero_data.io_list.types import IOResult, IOTopic
 
-logger = logging.getLogger(__name__)
+logger = structlog.stdlib.get_logger(__name__)
 
 # The IO list names every topic under this segment; the document keeps it as
 # an address parameter, filled in from the environment variable of the same
@@ -138,9 +138,9 @@ def without_colliding_names(fields: dict[str, str], owner: str) -> dict[str, str
     for names in by_words.values():
         if len(names) > 1:
             logger.warning(
-                "Leaving out fields of %s whose GraphQL names collide: %s",
-                owner,
-                ", ".join(sorted(names)),
+                "Leaving out fields whose GraphQL names collide",
+                owner=owner,
+                fields=sorted(names),
             )
     return {
         names[0]: fields[names[0]] for names in by_words.values() if len(names) == 1
@@ -169,10 +169,10 @@ def _merge_component_fields(
     )
     if conflicting:
         logger.warning(
-            "Fields of component '%s' on topic '%s' have another type than before, keeping the first: %s",
-            topic.component,
-            topic.topic.topic,
-            ", ".join(conflicting),
+            "Component fields have another type than before, keeping the first",
+            component=topic.component,
+            topic=topic.topic.topic,
+            fields=conflicting,
         )
     return existing | {
         name: data_type for name, data_type in fields.items() if name not in existing

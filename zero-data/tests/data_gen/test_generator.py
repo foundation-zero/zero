@@ -1,15 +1,14 @@
 import asyncio
 import contextlib
 import datetime as dt
-import logging
 import random
 from typing import Any
 from unittest.mock import AsyncMock, call, patch
 
-import pytest
 from aiomqtt import MqttError
 from freezegun import freeze_time
 from pydantic import TypeAdapter
+from structlog.testing import capture_logs
 
 from zero_data.config import MQTTConfig
 from zero_data.data_gen.marpower_generator import MarpowerGenerator, MarpowerStruct
@@ -82,9 +81,7 @@ async def test_marpower_generator():
             assert mock_client.publish.call_args_list == expected_calls
 
 
-async def test_generator_skips_rounds_while_the_broker_is_down(
-    caplog: pytest.LogCaptureFixture,
-):
+async def test_generator_skips_rounds_while_the_broker_is_down():
     client = AsyncMock()
     client.__aenter__.return_value = client
     outages = iter([True, True, False, True])
@@ -98,13 +95,13 @@ async def test_generator_skips_rounds_while_the_broker_is_down(
 
     with patch("zero_data.data_gen.generator.Client", return_value=client):
         gen = MarpowerGenerator(0, MQTTConfig(host="mocked", port=1885), topics)
-        with caplog.at_level(logging.WARNING), contextlib.suppress(TimeoutError):
+        with capture_logs() as logs, contextlib.suppress(TimeoutError):
             async with asyncio.timeout(0.1):
                 await gen.run()
 
     assert client.publish.await_count > 4
-    warnings = [r for r in caplog.records if r.levelno == logging.WARNING]
-    assert len(warnings) == 2
+    warnings = [entry["event"] for entry in logs if entry["log_level"] == "warning"]
+    assert warnings == ["Skipping rounds until MQTT is back"] * 2
 
 
 def test_marpower_generator_picks_named_values_for_enum_fields():

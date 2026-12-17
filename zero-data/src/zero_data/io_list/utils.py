@@ -1,9 +1,10 @@
-import logging
 from itertools import groupby
+
+import structlog
 
 from zero_data.io_list.types import IOTopic
 
-logger = logging.getLogger(__name__)
+logger = structlog.stdlib.get_logger(__name__)
 
 _NESTED_TOPIC_PARTS = 3
 
@@ -35,7 +36,7 @@ def detect_same_format(
                 set(topic.fields) == set(list_of_group[0].fields)
                 for topic in list_of_group
             ):
-                logger.info(f"Generating single table for nesting: {nest}")
+                logger.info("Generating single table for nesting", nesting=nest)
                 squashed_topics.append(
                     IOTopic(
                         topic="/".join([*nest, "#"]),
@@ -44,7 +45,8 @@ def detect_same_format(
                 )
             else:
                 logger.warning(
-                    f"Different formats found in nesting: {nest}, generating separate tables."
+                    "Different formats found in nesting, generating separate tables",
+                    nesting=nest,
                 )
                 unsquashed_topics.extend(list_of_group)
         else:

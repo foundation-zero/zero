@@ -13,7 +13,6 @@ either copied with all its columns or left out and reported.
 """
 
 import itertools
-import logging
 import signal
 import socket
 import time
@@ -25,13 +24,14 @@ from functools import partial
 from typing import Any, Self
 
 import psycopg
+import structlog
 from pydantic import BaseModel
 
 from zero_data.greptime.config import GreptimeConnection
 from zero_data.greptime.migration_spec import MigrationSpec, Unit
 from zero_data.greptime.snapshot import open_handle
 
-logger = logging.getLogger(__name__)
+logger = structlog.stdlib.get_logger(__name__)
 
 SUFFIXES = ("value", "timestamp", "is_valid", "has_value")
 DAY_NS = 86_400 * 10**9
@@ -132,7 +132,9 @@ class Greptime:
             except psycopg.Error as error:
                 if not (isinstance(error, CONNECTION_DROPPED) or self._handle.broken):
                     raise
-                logger.warning("Attempt %d failed, trying again: %s", attempt, error)
+                logger.warning(
+                    "Attempt failed, trying again", attempt=attempt, error=str(error)
+                )
                 self._sleep(RETRY_WAIT)
         return action()
 
@@ -687,7 +689,7 @@ def run(
             copied_today += there - present
             greptime.pause(pause)
         copied += copied_today
-        logger.info("%s: %d rows copied", day_label(day), copied_today)
+        logger.info("Rows copied", day=day_label(day), rows=copied_today)
     return copied
 
 

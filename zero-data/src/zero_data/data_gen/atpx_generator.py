@@ -8,15 +8,15 @@ wide shape later), so this generator simply publishes one value per classified
 field for each reporting source every cycle — no grouping or merge windows.
 """
 
-import logging
 import random
 
+import structlog
 from zero_aiomqtt import Client
 
 from zero_data.config import MQTTConfig
 from zero_data.data_gen.generator import BaseGenerator
 
-logger = logging.getLogger(__name__)
+logger = structlog.stdlib.get_logger(__name__)
 
 _ATPROCESSOR_SENDER = 15  # ATProcessor sender id
 _SOURCES = [
@@ -44,7 +44,7 @@ class AtpxGenerator(BaseGenerator):
 
     async def send_messages(self, client: Client) -> None:
         """Publish one value per field, for every source."""
-        logger.info(f"Sending ATPX values for {len(self._field_ids)} fields")
+        logger.info("Sending ATPX values", field_count=len(self._field_ids))
         for field_id in self._field_ids:
             for source in _SOURCES:
                 payload = self.serialize_message(self._generate_value())
