@@ -67,7 +67,8 @@ impl ListReassembler {
         let partial = self.lists.entry(list_id).or_default();
         if !partial.accept_counter(packet_index, counter) {
             debug!(
-                "list {list_id}: packet {packet_index} with counter {counter} is a late or duplicate repeat; ignoring"
+                list_id,
+                packet_index, counter, "Late or duplicate packet ignored"
             );
             return None;
         }
@@ -75,8 +76,10 @@ impl ListReassembler {
         let starts_transmission = packet_index == 0 || partial.holds(packet_index);
         if starts_transmission && partial.bytes > 0 {
             warn!(
-                "list {}: transmission incomplete ({} of {} byte(s)); dropping",
-                list_id, partial.bytes, expected_bytes
+                list_id,
+                bytes = partial.bytes,
+                expected_bytes,
+                "Incomplete transmission dropped"
             );
             partial.discard_fragments();
         }

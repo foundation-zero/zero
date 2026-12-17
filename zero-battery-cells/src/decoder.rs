@@ -37,14 +37,18 @@ impl Decoder {
         for (list_id, pack) in mapping::KNOWN_PACKS {
             if let Some(owned) = &config.owned_list_ids {
                 if !owned.contains(&list_id) {
-                    info!("list {list_id} (pack {pack}): decoded by another replica, skipping");
+                    info!(list_id, pack, "List skipped: another replica decodes it");
                     continue;
                 }
             }
             let spec = template.for_list_id(list_id)?;
             info!(
-                "list {} (pack {}): {} cell voltages, {} temperatures, {} declared byte(s)",
-                list_id, spec.pack, spec.voltage_count, spec.temperature_count, spec.declared_bytes
+                list_id,
+                pack = spec.pack,
+                voltages = spec.voltage_count,
+                temperatures = spec.temperature_count,
+                expected_bytes = spec.declared_bytes,
+                "List layout"
             );
             packs.insert(spec.list_id, spec);
         }
@@ -108,7 +112,9 @@ impl Decoder {
 fn note_preamble(reported: &mut HashSet<u16>, list_id: u16, preamble: &[u8]) {
     if !netvar::has_known_preamble(preamble) && reported.insert(list_id) {
         warn!(
-            "list {list_id}: unexpected NetVar preamble {preamble:02x?}; confirm against a live capture"
+            list_id,
+            preamble = %format_args!("{preamble:02x?}"),
+            "Unexpected NetVar preamble: confirm against a live capture"
         );
     }
 }
