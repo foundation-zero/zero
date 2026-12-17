@@ -43,7 +43,7 @@ Derives:  serde::Deserialize, Debug, Clone, clap::Parser
 Async:    JoinSet, Arc<T>, log-and-continue on errors
 Testing:  #[cfg(test)] inline modules, unwrap() only in tests
 Coverage: cargo-llvm-cov (lines), llvm-tools-preview in rust-toolchain.toml
-Log:      tracing-subscriber JSON on stdout, tracing macros, RUST_LOG, LOG_FORMAT
+Log:      tracing-subscriber JSON on stdout, tracing macros, values in fields (5.6), RUST_LOG, LOG_FORMAT
 Config:   config crate (env vars) + dotenvy
 Idioms:   match/if let, ? everywhere, /// docs on all public API
 ```
@@ -525,16 +525,26 @@ of `log`-based crates, then goes to stdout as one JSON line (`timestamp`, `level
 - `LOG_FORMAT` is `json` or `text`; unset, it is text on a terminal and JSON otherwise.
   In docker compose each service sets `LOG_FORMAT: ${LOG_FORMAT:-text}`, and its justfile
   `export LOG_FORMAT := env("LOG_FORMAT", "text")`.
-- Log with the `tracing` macros (`use tracing::{info, warn};`), not `log`'s: context goes into
-  fields, not the message: `warn!(topic, "Publish failed: {error}")`. The JSON format drops
-  the fields of `log` calls and adds `log.*` fields of its own.
+- Log with the `tracing` macros (`use tracing::{info, warn};`), not `log`'s. The JSON format
+  drops the fields of `log` calls and adds `log.*` fields of its own.
+- Values go into fields named as in [5.6](#56-log-fields), the message stays fixed text:
+  `warn!(topic, error = %e, "Publish failed")`.
+  - Numbers, bools and strings go in bare, as shorthand when the variable has the field's name.
+  - `%` for a value shown by its `Display` (an address, `file = %path.display()`), `?` only
+    where `Debug` is the readable form (an `Option`, a list): on a string it adds a second pair
+    of quotes.
+  - A `Duration` goes in as seconds: `backoff_s = backoff.as_secs_f64()`.
+  - An error is `error = %e`; an `anyhow::Error` is `error = %format_args!("{e:#}")`, so its
+    causes come along.
+  - The text format doesn't quote `%` values, so those that may hold spaces (a file name, an
+    error) go after the others, and `error` last of all.
 - No `println!`/`eprintln!` (clippy `print_stdout`/`print_stderr`): stdout carries the log
   lines. A command that produces an artifact (a spec, a schema) writes it to a file it is
   given; a diagnostic command (battery-cells' `dissect`) logs what it finds.
-- `main` logs the error that stops it with `error!("{error:#}")` and returns
-  `ExitCode::FAILURE`, and `setup_logging()` sets a panic hook that logs with `error!` (with a
-  `backtrace` field when `RUST_BACKTRACE` asks for one), so the reason a process stops reaches
-  the logs as an error line too.
+- `main` logs the error that stops it as `"Stopped on error"` with an `error` field and returns
+  `ExitCode::FAILURE`, and `setup_logging()` sets a panic hook that logs `"Panicked"` with a
+  `panic` field (and a `backtrace` field when `RUST_BACKTRACE` asks for one), so the reason a
+  process stops reaches the logs as an error line too.
 
 ### 4.7 Configuration
 
@@ -662,3 +672,34 @@ Multi-arch (`linux/amd64,linux/arm64`) for services, single-arch for frontend/in
 
 - `.vscode/settings.json` configures pytest for `zero-loads-app`.
 - No repo-level `.editorconfig`. Configure tooling via editor extensions.
+
+### 5.6 Log fields
+
+Rust and Python services log JSON lines with the same field names, so one Loki query works
+across services.
+
+- The message is fixed text in sentence case, without a trailing `.` or `...`: what happened,
+  and what the service does next when that matters (`"Channel without address skipped"`). The
+  values go into fields, so every kind of event has one message to count by.
+- Fields are snake_case and named after the thing they hold, not after a variable (`e`, `s`,
+  `amt`, `name`).
+- Numbers stay numbers. A duration is seconds as a number, named `<x>_s`.
+
+| Field | Holds |
+| --- | --- |
+| `error` | the error's text as a string, its causes included where the language gives them |
+| `exception` | a traceback: Python's `exc_info`, as `logger.exception()` writes it |
+| `topic` | an MQTT topic, in full |
+| `port` | a UDP or TCP port number |
+| `address` | an address the service listens on |
+| `source` | the address a datagram came from |
+| `broker` | the MQTT broker, `host:port` |
+| `file` | a file on disk |
+| `path` | a URL or GraphQL path, not a file |
+| `bytes` | a size in bytes; `expected_bytes` for the size it should have |
+| `payload` | a message payload, as text |
+| `signal` | a signal's name, `SIGTERM` |
+| `attempt`, `client_id`, `username` | as named |
+
+A counter keeps its own name (`received`, `dropped`); a domain noun keeps the service's word
+for it (`pack`, `list_id`, `channel`).
