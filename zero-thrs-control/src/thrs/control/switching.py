@@ -1,13 +1,14 @@
-import logging
 from collections.abc import Callable
 from typing import Any
+
+import structlog
 
 from thrs.classes.control import Control
 from thrs.control.state import AutomationMode, ControlModes, ControlState
 from thrs.input_output.base import ThrsValues
 from thrs.input_output.root_types import AmcsModeSensorValues
 
-logger = logging.getLogger(__name__)
+logger = structlog.stdlib.get_logger(__name__)
 
 
 class Switching[
@@ -57,11 +58,10 @@ class Switching[
         is_advisory = sensor_values.mode.is_advisory
         if self._was_advisory and not is_advisory:
             logger.warning(
-                "AMCS advisory was disabled for %s (amcs_mode=%s, control_mode=%s); "
-                "forcing manual mode and echoing actuated values from AMCS",
-                self._name,
-                sensor_values.mode.mode.value,
-                self._mode,
+                "AMCS advisory was disabled, forcing manual mode and echoing actuated values from AMCS",
+                module=self._name,
+                amcs_mode=sensor_values.mode.mode.value,
+                control_mode=self._mode,
             )
         self._was_advisory = is_advisory
         if not is_advisory:

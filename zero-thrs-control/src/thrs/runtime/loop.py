@@ -1,4 +1,3 @@
-import logging
 from asyncio import (
     Queue,
     TaskGroup,
@@ -9,6 +8,8 @@ from dataclasses import dataclass
 from datetime import datetime, timedelta
 from typing import TYPE_CHECKING, Protocol
 
+import structlog
+
 from thrs.runtime.messages import SimulationStatus
 from thrs.runtime.runners.base import Runner
 
@@ -16,7 +17,7 @@ if TYPE_CHECKING:
     from thrs.runtime.directives import DirectiveHandling
 
 
-logger: logging.Logger = logging.getLogger(__name__)
+logger = structlog.stdlib.get_logger(__name__)
 
 
 @dataclass(frozen=True)
@@ -109,7 +110,12 @@ class ControllableLoop(Loop):
         await self._directive_handling.send_status(self, status)
 
     def request(self, request: Request) -> None:
-        logger.debug("Loop request: %s", request)
+        logger.debug(
+            "Loop request",
+            status=request.status,
+            playback_rate=request.playback_rate,
+            pause_at=None if request.pause_at is None else request.pause_at.isoformat(),
+        )
         self._requests.put_nowait(request)
 
     async def play(self) -> None:

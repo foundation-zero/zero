@@ -2,6 +2,7 @@ from datetime import timedelta
 
 import pytest
 from sqlalchemy.exc import OperationalError
+from structlog.testing import capture_logs
 
 from tests.helpers.modules import ConfigurableControllerState, ConfigurableParameters
 from thrs.control.state import AutomationMode, ControlModes
@@ -113,11 +114,17 @@ async def test_a_loaded_snapshot_is_not_written_back_unchanged():
     assert store.snapshots["test"] == stored
 
 
-async def test_load_ignores_a_corrupt_row(caplog: pytest.LogCaptureFixture):
+async def test_load_ignores_a_corrupt_row():
     manager = PersistManager(CorruptSnapshotStore(), HEARTBEAT)
 
-    assert await manager.load("test") is None
-    assert "Stored config for module test doesn't validate" in caplog.text
+    with capture_logs() as logs:
+        assert await manager.load("test") is None
+
+    [warning] = logs
+    assert warning["event"] == "Stored config for module doesn't validate, ignoring it"
+    assert warning["log_level"] == "warning"
+    assert warning["module"] == "test"
+    assert "validation error" in warning["error"]
 
 
 async def test_database_errors_propagate_from_load_and_persist():

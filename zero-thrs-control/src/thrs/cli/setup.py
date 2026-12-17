@@ -1,8 +1,8 @@
-import logging
 from collections.abc import Callable
 from datetime import UTC, datetime, timedelta
 from typing import Any
 
+import structlog
 from pydantic import ValidationError
 from sqlalchemy import text
 from sqlalchemy.exc import SQLAlchemyError
@@ -30,7 +30,7 @@ from thrs.persistence.engine import (
 from thrs.persistence.manager import PersistManager
 from thrs.persistence.module_snapshot import ModulePersistenceSnapshot
 
-logger: logging.Logger = logging.getLogger(__name__)
+logger = structlog.stdlib.get_logger(__name__)
 
 
 def initial_control_values(
@@ -152,9 +152,9 @@ def _stored_configuration(
         )
     except ValidationError as error:
         logger.warning(
-            "Stored config for module %s no longer validates, starting from defaults in manual: %s",
-            module_name,
-            error,
+            "Stored config for module no longer validates, starting from defaults in manual",
+            module=module_name,
+            error=str(error),
         )
         return None, "manual"
     return parameters, automation_mode

@@ -1,8 +1,9 @@
-import logging
 from collections.abc import Callable
 from dataclasses import dataclass
 from datetime import datetime, timedelta
 from typing import Any
+
+import structlog
 
 from thrs.input_output.base import (
     CombinedValues,
@@ -13,7 +14,7 @@ from thrs.orchestration.module import ModuleClassMap
 from thrs.simulation.fmu import FmuLike
 from thrs.simulation.io_mapping import CombinedIoMapping, IoMapping, ThrsModelIoMapping
 
-logger = logging.getLogger(__name__)
+logger = structlog.stdlib.get_logger(__name__)
 
 
 @dataclass

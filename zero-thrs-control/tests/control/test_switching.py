@@ -1,7 +1,9 @@
-import logging
+from collections.abc import MutableMapping
+from typing import Any
 from unittest import mock
 
 import pytest
+from structlog.testing import capture_logs
 
 from tests.control.conftest import MakeSwitching, SimpleSwitching
 from tests.orchestration.simples import (
@@ -197,7 +199,6 @@ def test_non_advisory_staying_keeps_echoing(switching: MakeSwitching):
 @pytest.mark.parametrize("start_automatic", [True, False])
 def test_advisory_disable_logs_warning_on_falling_edge_only(
     switching: MakeSwitching,
-    caplog: pytest.LogCaptureFixture,
     start_automatic: bool,
 ):
     switching_control = switching(manual_flow=1.0)
@@ -206,25 +207,31 @@ def test_advisory_disable_logs_warning_on_falling_edge_only(
         switching_control.switch_mode(AutomationMode(mode="automatic"))
         switching_control.control(simple_advisory_values(flow=8.0))
 
-    with caplog.at_level(logging.WARNING, logger="thrs.control.switching"):
+    with capture_logs() as logs:
         control_values, controller_state = switching_control.control(
             simple_non_advisory_values(flow=2.0), simple_control_values(flow=6.0)
         )
 
     assert controller_state.automation_mode == AutomationMode(mode="manual")
     assert control_values.go_with_the.flow.value == 6.0
-    assert (
-        sum("advisory was disabled for simple" in r.message for r in caplog.records)
-        == 1
-    )
+    assert advisory_disabled_modules(logs) == ["simple"]
 
-    caplog.clear()
-    with caplog.at_level(logging.WARNING, logger="thrs.control.switching"):
+    with capture_logs() as logs:
         switching_control.control(
             simple_non_advisory_values(flow=2.0), simple_control_values(flow=6.0)
         )
 
-    assert caplog.records == []
+    assert [entry for entry in logs if entry["log_level"] == "warning"] == []
+
+
+def advisory_disabled_modules(logs: list[MutableMapping[str, Any]]) -> list[str]:
+    return [
+        entry["module"]
+        for entry in logs
+        if entry["event"]
+        == "AMCS advisory was disabled, forcing manual mode and echoing actuated values from AMCS"
+        and entry["log_level"] == "warning"
+    ]
 
 
 def test_idle_state_has_the_mode_once_the_automatic_control_runs(

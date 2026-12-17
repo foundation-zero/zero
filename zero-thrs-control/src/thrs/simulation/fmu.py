@@ -1,4 +1,3 @@
-import logging
 import shutil
 import weakref
 from collections.abc import Callable, Iterable
@@ -8,6 +7,7 @@ from tempfile import mkdtemp
 from types import TracebackType
 from typing import Any, Protocol, Self, runtime_checkable
 
+import structlog
 from fmpy import extract
 from fmpy.fmi2 import FMU2Slave
 from fmpy.model_description import ModelDescription, read_model_description
@@ -40,7 +40,7 @@ def _var_mapper(
     return lambda names: [_var_name_to_ref[name] for name in names]
 
 
-logger = logging.getLogger(__name__)
+logger = structlog.stdlib.get_logger(__name__)
 
 
 class Fmu:

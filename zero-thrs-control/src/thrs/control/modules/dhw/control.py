@@ -1,8 +1,8 @@
-import logging
 from collections.abc import Callable
 from datetime import datetime, timedelta
 from typing import Annotated, Literal, Self
 
+import structlog
 from pydantic import Field, model_validator
 from statemachine import State, StateChart
 
@@ -180,7 +180,7 @@ class DhwControllerState(ControlState[DhwControlValues, DhwParameters, DhwContro
     ]
 
 
-logger = logging.getLogger(__name__)
+logger = structlog.stdlib.get_logger(__name__)
 
 BoostingSource = Literal["boosting_high_temperature", "boosting_heatpump"]
 _VALVE_CLOSING_TIME: Seconds = 90
@@ -928,11 +928,11 @@ class DhwControl(
 
         heat = self._tanks_controller.boosting_heat(sensor_values, mode_name)
         logger.info(
-            "Boosting stalled in %s: heat %s W below %s W for %.0fs; locking out tank",
-            mode_name,
-            f"{heat:.0f}" if heat is not None else "none",
-            f"{self._parameters.boosting_minimum_heat:.0f}",
-            shortfall.total_seconds(),
+            "Boosting stalled, locking out tank",
+            mode=mode_name,
+            heat_w=heat,
+            minimum_heat_w=self._parameters.boosting_minimum_heat,
+            shortfall_s=shortfall.total_seconds(),
         )
         self._boosting_shortfall_since = None
         return True
