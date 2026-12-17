@@ -1,16 +1,16 @@
 """Publishes generated values on MQTT."""
 
 import asyncio
-import logging
 from collections.abc import AsyncGenerator
 from contextlib import asynccontextmanager
 
+import structlog
 from aiomqtt import Client as MqttClient
 
 from .base import GeneratorConfig
 from .config import Settings
 
-logger = logging.getLogger("generator")
+logger = structlog.stdlib.get_logger("generator")
 
 
 class DataGenerator:
@@ -54,21 +54,21 @@ class DataGenerator:
                 )
             ]
         """
-        logger.info("Starting data generator...")
+        logger.info("Starting data generator")
         try:
             async with asyncio.TaskGroup() as group:
                 for topic_config in config:
-                    logger.debug(f"Creating task for topic: {topic_config.topic}")
+                    logger.debug("Creating task for topic", topic=topic_config.topic)
                     group.create_task(self._generate_single_topic(topic_config))
 
         except Exception:
-            logger.info("Data generator stopped due to an exception.")
+            logger.info("Data generator stopped due to an exception")
             raise
 
     async def _generate_single_topic(self, config: GeneratorConfig) -> None:
         while True:
             logger.info(
-                f"sending message on topic: {config.topic} with interval {config.interval}"
+                "Sending message", topic=config.topic, interval_s=config.interval
             )
             send_task = self._mqtt_client.publish(config.topic, config.generator.gen())
             sleep_task = asyncio.sleep(config.interval)

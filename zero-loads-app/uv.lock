@@ -726,12 +726,14 @@ source = { editable = "../packages/py/zero-generator" }
 dependencies = [
     { name = "aiomqtt" },
     { name = "pydantic-settings" },
+    { name = "structlog" },
 ]
 
 [package.metadata]
 requires-dist = [
     { name = "aiomqtt", specifier = ">=2.4.0,<3.0.0" },
     { name = "pydantic-settings", specifier = ">=2.11.0,<3.0.0" },
+    { name = "structlog", specifier = ">=26.1.0,<27" },
 ]
 
 [package.metadata.requires-dev]

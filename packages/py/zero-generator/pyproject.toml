@@ -7,7 +7,11 @@ authors = [
 ]
 requires-python = ">=3.15.1,<4.0"
 readme = "README.md"
-dependencies = ["aiomqtt>=2.4.0,<3.0.0", "pydantic-settings>=2.11.0,<3.0.0"]
+dependencies = [
+    "aiomqtt>=2.4.0,<3.0.0",
+    "pydantic-settings>=2.11.0,<3.0.0",
+    "structlog>=26.1.0,<27",
+]
 
 [dependency-groups]
 dev = ["pyrefly~=1.5", "ruff~=0.17.6"]
@@ -89,7 +93,6 @@ ignore = [
   "CPY",     # No copyright headers
   "E501",    # The formatter owns line length
   "COM812",  # Conflicts with the formatter
-  "G004",    # CODESTYLE: f-strings, in log calls too
   "TD002",   # A plain `# TODO:` is the convention: no author
   "TD003",   # A plain `# TODO:` is the convention: no issue link
   "FIX002",  # TODO is the marker for deferred work (CODESTYLE)
