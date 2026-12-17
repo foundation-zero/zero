@@ -61,12 +61,14 @@ The dbt views hold one row per sample, in W, without time buckets or groups, so 
 the raw tables. Each dashboard has one base query, in its production and consumption panel; the treemap reuses
 its result. The base query:
 
-1. averages each device per time bucket: an hour on the electrical energy dashboard, a day on the historical
-   one, and one bucket of the last 5 minutes for the flow canvas;
+1. averages each device per time bucket: an hour on both dashboards, and one bucket of the last 5 minutes for
+   the flow canvas;
 2. joins the groups from the metadata tables to those averages;
 3. makes the series that combine signals as sums and differences of the averages, so they don't depend on
    the bucket size;
 4. turns power into energy: the average power × the part of the bucket inside the time range and before now.
+   The historical dashboard then sums the hours per day, so a day there is the sum of its hours on the
+   electrical energy dashboard.
 
 The treemap shows each consumer sub group by its short name from `consumer_sub_group_metadata`, or its full name when it
 has none. A sub group under 1 % of the consumption in the time range goes into *Other* of its main group: its box
@@ -132,12 +134,13 @@ The SoC, the energy and the number of connected packs come from the PMS (`slv_ba
 totals it sends to the AFT propulsion control system. SoC is how full the connected packs are; energy is what
 they hold in kWh. Disconnected packs aren't in either, so the SoC doesn't change when packs are connected or
 disconnected, but the energy does. The SoC panel of the historical dashboard shows the number of connected packs
-as bars: the average of each day, rounded, where hours without a connected pack count as 0.
+as bars: the average of each day, rounded, where hours with data but no connected pack count as 0.
 
 The SoC forecast on the historical dashboard runs from a start date until 7 days after today, whatever the time
-range. The start is the average of a day in the last week (UTC). For *Today* it is now, or, when no pack is
-connected now, the last moment in the past day with a connected pack, so the lines don't disappear during a
-disconnect.
+range. The start is the average of a day in the last week (UTC). For *Today* it is a minute ago, or, when no pack
+is connected then, the last moment in the past day with a connected pack, so the lines don't disappear during a
+disconnect. The minute keeps the start fixed while the query runs: data that arrives in the meantime would
+otherwise move it, and the start point could drop out.
 
 - **SoC:** the SoC per day from the start date until today, as in the SoC panel, so a forecast can be
   compared with what happened.
@@ -218,7 +221,9 @@ Measured on Zero on 25 Nov 2026 (the base queries) and 30 Nov 2026 (the battery)
 | Historical: SoC per day | ≥ 71 s | – | – | 0.9 s |
 | Historical: SoC forecast | – | 1–4 s, whatever the range | | |
 
-The old numbers don't depend on the range: no time filter reached the raw tables. The new ones grow with it.
+The old numbers don't depend on the range: no time filter reached the raw tables. The new ones grow with it, and
+with the raw tables: on 10 Dec 2026 the historical base query took 82 s for 30 days (74 s on 25 Nov) and 155 s for
+60.
 
 ## Where the groups are set
 
@@ -235,11 +240,15 @@ The old numbers don't depend on the range: no time filter reached the raw tables
 
 ### A bucket without samples counts as zero (no forward-fill)
 
-A query averages the samples of each device within a time bucket. A device with samples in part of a bucket
-counts at that average for the whole bucket; a bucket without any sample counts as 0 W. Within a bucket, the
-average weighs each sample the same, not by how long its value held. The AMCS publishes a topic only when one
-of its tags changes and `zero-power-tags` publishes at a fixed interval; both arrive often enough that hour and
-day buckets aren't left empty.
+A query averages the samples of each device within a time bucket. A device with samples in part of a bucket counts
+at that average for the whole bucket; a bucket without any sample counts as 0 W. Within a bucket, the average
+weighs each sample the same, not by how long its value held. Sources publish more often while their power changes,
+which is often when it is higher, so an average over a whole day would weigh busy hours more: on 9 Dec 2026, DC
+switch 05-76 sent half its samples in the morning and all of them in the afternoon, and a day average put 16 kWh
+more in *700VDC unallocated* than the sum of the hours. Since 20 Oct 2026 a switch was off by 3 kWh or more on
+about half the days. Hence the hourly buckets on the historical dashboard. The AMCS publishes a topic only when
+one of its tags changes and `zero-power-tags` publishes at a fixed interval; both arrive often enough that hour
+buckets aren't left empty.
 
 The *unallocated* series take the hit when a source does go quiet: when the breakers or power tags have no
 data in a bucket, all of the 24 VDC or AC output counts as unallocated.
@@ -247,7 +256,7 @@ data in a bucket, all of the 24 VDC or AC output counts as unallocated.
 ### Long time ranges are slow
 
 Without stored aggregates, a query reads every raw row in its range. 30 days on the historical dashboard take
-about 75 s and 60 days about 150 s; 7 days on the electrical energy dashboard about 18 s. The historical
+about 85 s and 60 days about 155 s; 7 days on the electrical energy dashboard about 18 s. The historical
 dashboard warns in its *Range* link when the range is longer than 30 days.
 
 ### Known errors and assumptions
