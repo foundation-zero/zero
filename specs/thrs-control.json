@@ -5290,6 +5290,11 @@
             "default": 1,
             "description": "Flow below which the pump will run at minimum speed, since the converters will have closed their valves. Set it below the flow the converters draw at low load."
           },
+          "ShorepowerMinimumPumpDutypoint": {
+            "$ref": "#/components/schemas/Dutypoint",
+            "default": 0.4,
+            "description": "Lowest pump duty point while shore power is on, also while a pod gets flow. Below it the pump does not push water through the shore power converters: on board 0.4 gave about 1 l/min with the drive valves closed."
+          },
           "PropulsionDrivesFlowSetpoint": {
             "$ref": "#/components/schemas/thrs__input_output__definitions__units__LMin__2",
             "default": 30,

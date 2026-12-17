@@ -37,6 +37,8 @@ def test_the_propulsion_recovery_temperature_must_be_below_its_maximum_supply(
         ("propulsion_maximum_supply_temperature", 65.5),
         ("shorepower_flow_setpoint", -1),
         ("shorepower_minimum_flow", -1),
+        ("shorepower_minimum_pump_dutypoint", 0.05),
+        ("shorepower_minimum_pump_dutypoint", 1.1),
         ("propulsion_drives_flow_setpoint", -1),
         ("cooldown_temperature_difference", 0),
     ],

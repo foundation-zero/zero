@@ -2142,6 +2142,7 @@ fragment DrivesParameters on Query {
           shorepowerFlowSetpoint
           shorepowerMaximumSupplyTemperature
           shorepowerMinimumFlow
+          shorepowerMinimumPumpDutypoint
           shorepowerRecoveryTemperature
         }
       }

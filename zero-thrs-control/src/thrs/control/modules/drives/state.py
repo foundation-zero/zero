@@ -9,6 +9,7 @@ from thrs.input_output.definitions.controllers import PidControllerValues
 from thrs.input_output.definitions.units import (
     Celsius,
     DeltaT,
+    Dutypoint,
     LMin,
     Tuning,
 )
@@ -100,6 +101,12 @@ class DrivesParameters(ThrsValues):
             le=100,
         ),
     ] = 1
+    shorepower_minimum_pump_dutypoint: Annotated[
+        Dutypoint,
+        Field(
+            description="Lowest pump duty point while shore power is on, also while a pod gets flow. Below it the pump does not push water through the shore power converters: on board 0.4 gave about 1 l/min with the drive valves closed.",
+        ),
+    ] = 0.4
     propulsion_drives_flow_setpoint: Annotated[
         LMin,
         Field(description="Flow through the two drives of each pod.", ge=0, le=100),

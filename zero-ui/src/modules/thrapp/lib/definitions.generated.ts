@@ -2174,6 +2174,14 @@ export const DRIVES_PARAMETERS_DEFINITION = {
     bounds: { minimum: 0, maximum: 100 },
     path: ["thrs", "controller", "drives", "parameters", "shorepowerMinimumFlow"],
   },
+  shorepowerMinimumPumpDutypoint: {
+    componentType: ParametersType.Dutypoint,
+    description:
+      "Lowest pump duty point while shore power is on, also while a pod gets flow. Below it the pump does not push water through the shore power converters: on board 0.4 gave about 1 l/min with the drive valves closed.",
+    default: 0.4,
+    bounds: { minimum: 0.1, maximum: 1 },
+    path: ["thrs", "controller", "drives", "parameters", "shorepowerMinimumPumpDutypoint"],
+  },
   shorepowerRecoveryTemperature: {
     componentType: ParametersType.Temperature,
     description:
