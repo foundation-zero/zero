@@ -7,12 +7,14 @@ from statemachine import State, StateChart
 
 from thrs.classes.control import Control
 from thrs.control.controllers import PidController
-from thrs.control.modules.pvt.io import IDLE_MIX_POSITION
-from thrs.control.state import ControlMode
+from thrs.control.state import ControlMode, ControlState
 from thrs.input_output.base import Stamped, ThrsValues, component_meta
 from thrs.input_output.definitions import control, sensor
 from thrs.input_output.definitions.controllers import PidControllerValues
 from thrs.input_output.definitions.units import Celsius, Dutypoint, Ratio, Tuning
+
+# The position of a PVT group's mix valve while the group is idle, and at start.
+IDLE_MIX_POSITION: Ratio = 0.2
 
 RECOVERY_MIX_UPPER_BOUND: Ratio = 0.2
 RECOVERY_MIX_LOWER_BOUND: Ratio = 0.05
@@ -24,7 +26,14 @@ class PvtGroupSensorValues(ThrsValues):
     temperature_return: sensor.TemperatureSensor
     pressure: sensor.PressureSensor
     mix: sensor.Valve
-    max_temperature_strings: sensor.CalculatedTemperature
+    string_temperatures: list[sensor.TemperatureSensor]
+
+    @property
+    def max_temperature_strings(self) -> sensor.CalculatedTemperature:
+        """The hottest of the group's string temperatures."""
+        return sensor.CalculatedTemperature.from_max_temperature(
+            self.string_temperatures
+        )
 
 
 class PvtGroupControlValues(ThrsValues):
@@ -33,13 +42,13 @@ class PvtGroupControlValues(ThrsValues):
 
 
 class PvtGroupParameters(ThrsValues):
-    warmup_temperature: Celsius
-    recovery_temperature: Celsius
-    warmup_mix_tuning: Tuning
-    pump_tuning: Tuning
-    minimum_pump_dutypoint: Dutypoint
-    recovery_activation_string_temperature: Celsius
-    minimum_return_temperature: Celsius
+    warmup_temperature: Celsius = 55
+    recovery_temperature: Celsius = 70
+    warmup_mix_tuning: Tuning = (-0.005, -0.001, 0.0)
+    pump_tuning: Tuning = (-0.0005, -0.0001, -0.00001)
+    minimum_pump_dutypoint: Dutypoint = 0.3  # minimum dutypoint to ensure flow past temperature sensor in recovery mode (~10l/min)
+    recovery_activation_string_temperature: Celsius = 40
+    minimum_return_temperature: Celsius = 40
 
     @model_validator(mode="after")
     def check_temperature_setpoints(self) -> Self:
@@ -62,7 +71,9 @@ class PvtGroupControlMode(ControlMode):
         return self.mode == "idle"
 
 
-class PvtGroupControllerState(ControlMode):
+class PvtGroupControllerState(
+    ControlState[PvtGroupControlValues, PvtGroupParameters, PvtGroupControlMode]
+):
     pvt_group_warmup_mix_controller: Annotated[
         PidControllerValues, component_meta(component_type="pid_controller")
     ]
@@ -210,6 +221,8 @@ class PvtGroupControl(
             PvtGroupControllerState(
                 pvt_group_pump_controller=self._pump_controller.values(),
                 pvt_group_warmup_mix_controller=self._warmup_mix_controller.values(),
+                parameters=self._parameters,
+                control_mode=self.mode,
             ),
         )
 

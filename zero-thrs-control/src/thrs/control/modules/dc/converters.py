@@ -7,7 +7,7 @@ from statemachine import State, StateChart
 
 from thrs.classes.control import Control
 from thrs.control.controllers import PidController
-from thrs.control.state import ControlMode
+from thrs.control.state import ControlMode, ControlState
 from thrs.input_output.base import Stamped, ThrsValues, component_meta
 from thrs.input_output.definitions import control, sensor
 from thrs.input_output.definitions.control import Valve
@@ -43,31 +43,22 @@ class ConvertersParameters(ThrsValues):
         Field(
             description="Setpoint of the group mix valve PID, on the hottest return temperature of the converters with flow"
         ),
-    ]
+    ] = 55
     converter_flow_setpoint: Annotated[
         LMin, Field(description="Water flow through each open branch")
-    ]
-    warmup_mix_tuning: Tuning
-    pump_tuning: Tuning
+    ] = 5
+    warmup_mix_tuning: Tuning = (-0.01, -0.001, -0.01)
+    pump_tuning: Tuning = (0.01, 0.001, 0)
     idle_mix_position: Annotated[
         ValvePosition,
         Field(
             description="Mix valve position while no converter runs or is in its run-on"
         ),
-    ]
+    ] = 0.2
     run_on: Annotated[
         Seconds,
         Field(description="How long a converter keeps its flow after it stops"),
-    ]
-
-
-class ConvertersControllerState(ThrsValues):
-    converters_pump_controller: Annotated[
-        PidControllerValues, component_meta(component_type="pid_controller")
-    ]
-    converters_warmup_mix_controller: Annotated[
-        PidControllerValues, component_meta(component_type="pid_controller")
-    ]
+    ] = 60
 
 
 class ConvertersSensorValues(ThrsValues):
@@ -97,14 +88,26 @@ class ConvertersSensorValues(ThrsValues):
         )
 
     @property
-    def total_flow(self) -> LMin:
-        return sum([flow_sensor.flow.value for flow_sensor in self.flows])
+    def total_flow(self) -> sensor.CalculatedFlow:
+        """The sum of the group's flows, stamped with the oldest of them."""
+        return sensor.CalculatedFlow.from_sensors(self.flows)
 
 
 class ConvertersControlValues(ThrsValues):
     pump: control.Pump
     mix: control.Valve
     switches: list[control.Valve]
+
+
+class ConvertersControllerState(
+    ControlState[ConvertersControlValues, ConvertersParameters, ConvertersControlMode]
+):
+    converters_pump_controller: Annotated[
+        PidControllerValues, component_meta(component_type="pid_controller")
+    ]
+    converters_warmup_mix_controller: Annotated[
+        PidControllerValues, component_meta(component_type="pid_controller")
+    ]
 
 
 class _ConvertersStateMachine(StateChart["ConvertersControl"]):
@@ -230,6 +233,8 @@ class ConvertersControl(
             ConvertersControllerState(
                 converters_pump_controller=self._pump_controller.values(),
                 converters_warmup_mix_controller=self._warmup_mix_controller.values(),
+                parameters=self._parameters,
+                control_mode=self.mode,
             ),
         )
 
@@ -256,7 +261,7 @@ class ConvertersControl(
         )
 
         self._current_values.pump.dutypoint = Stamped(
-            value=self._pump_controller(sensor_values.total_flow),
+            value=self._pump_controller(sensor_values.total_flow.flow.value),
             timestamp=self._time(),
         )
 

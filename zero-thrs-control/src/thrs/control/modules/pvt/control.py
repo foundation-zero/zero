@@ -8,7 +8,6 @@ from thrs.control.modules.pvt.group import (
     PvtGroupControllerState,
     PvtGroupControlValues,
     PvtGroupParameters,
-    PvtGroupSensorValues,
 )
 from thrs.control.modules.pvt.io import PvtControlValues, PvtSensorValues
 from thrs.control.modules.pvt.state import (
@@ -160,79 +159,44 @@ class PvtControl(
 
     def _control_groups(
         self, sensor_values: PvtSensorValues
-    ) -> dict[str, PvtGroupControllerState]:
+    ) -> tuple[
+        PvtGroupControllerState, PvtGroupControllerState, PvtGroupControllerState
+    ]:
         main_fwd_control_values, main_fwd_controller_state = (
-            self._main_fwd_control.control(
-                PvtGroupSensorValues(
-                    pump=sensor_values.pvt_pump_main_fwd,
-                    temperature_supply=sensor_values.pvt_temperature_main_fwd_supply,
-                    temperature_return=sensor_values.pvt_temperature_main_fwd_return,
-                    pressure=sensor_values.pvt_pressure_main_fwd,
-                    mix=sensor_values.pvt_mix_main_fwd,
-                    max_temperature_strings=sensor_values.pvt_max_temperature_main_fwd_strings,
-                )
-            )
+            self._main_fwd_control.control(sensor_values.pvt_main_fwd_group)
         )
         main_aft_control_values, main_aft_controller_state = (
-            self._main_aft_control.control(
-                PvtGroupSensorValues(
-                    pump=sensor_values.pvt_pump_main_aft,
-                    temperature_supply=sensor_values.pvt_temperature_main_aft_supply,
-                    temperature_return=sensor_values.pvt_temperature_main_aft_return,
-                    pressure=sensor_values.pvt_pressure_main_aft,
-                    mix=sensor_values.pvt_mix_main_aft,
-                    max_temperature_strings=sensor_values.pvt_max_temperature_main_aft_strings,
-                )
-            )
+            self._main_aft_control.control(sensor_values.pvt_main_aft_group)
         )
         owners_control_values, owners_controller_state = self._owners_control.control(
-            PvtGroupSensorValues(
-                pump=sensor_values.pvt_pump_owners,
-                temperature_supply=sensor_values.pvt_temperature_owners_supply,
-                temperature_return=sensor_values.pvt_temperature_owners_return,
-                pressure=sensor_values.pvt_pressure_owners,
-                mix=sensor_values.pvt_mix_owners,
-                max_temperature_strings=sensor_values.pvt_max_temperature_owners_strings,
-            )
+            sensor_values.pvt_owners_group
         )
 
         self._update_group_control_values(
             main_fwd_control_values, main_aft_control_values, owners_control_values
         )
 
-        return {
-            "pvt_main_fwd": main_fwd_controller_state,
-            "pvt_main_aft": main_aft_controller_state,
-            "pvt_owners": owners_controller_state,
-        }
+        return (
+            main_fwd_controller_state,
+            main_aft_controller_state,
+            owners_controller_state,
+        )
 
     def control(
         self, sensor_values: PvtSensorValues
     ) -> tuple[PvtControlValues, PvtControllerState]:
         self._control_heat_dump(sensor_values)
 
-        pvt_group_state = self._control_groups(sensor_values)
+        main_fwd, main_aft, owners = self._control_groups(sensor_values)
 
         controller_state = PvtControllerState(
             pvt_heat_dump_controller=self._heat_dump_controller.values(),
-            pvt_main_aft_warmup_mix_controller=pvt_group_state[
-                "pvt_main_aft"
-            ].pvt_group_warmup_mix_controller,
-            pvt_main_aft_pump_controller=pvt_group_state[
-                "pvt_main_aft"
-            ].pvt_group_pump_controller,
-            pvt_main_fwd_warmup_mix_controller=pvt_group_state[
-                "pvt_main_fwd"
-            ].pvt_group_warmup_mix_controller,
-            pvt_main_fwd_pump_controller=pvt_group_state[
-                "pvt_main_fwd"
-            ].pvt_group_pump_controller,
-            pvt_owners_warmup_mix_controller=pvt_group_state[
-                "pvt_owners"
-            ].pvt_group_warmup_mix_controller,
-            pvt_owners_pump_controller=pvt_group_state[
-                "pvt_owners"
-            ].pvt_group_pump_controller,
+            pvt_main_aft_warmup_mix_controller=main_aft.pvt_group_warmup_mix_controller,
+            pvt_main_aft_pump_controller=main_aft.pvt_group_pump_controller,
+            pvt_main_fwd_warmup_mix_controller=main_fwd.pvt_group_warmup_mix_controller,
+            pvt_main_fwd_pump_controller=main_fwd.pvt_group_pump_controller,
+            pvt_owners_warmup_mix_controller=owners.pvt_group_warmup_mix_controller,
+            pvt_owners_pump_controller=owners.pvt_group_pump_controller,
             parameters=self._parameters,
             control_mode=self.mode,
         )

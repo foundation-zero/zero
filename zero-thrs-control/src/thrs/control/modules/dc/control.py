@@ -8,7 +8,6 @@ from thrs.control.modules.dc.converters import (
     ConvertersControllerState,
     ConvertersControlValues,
     ConvertersParameters,
-    ConvertersSensorValues,
 )
 from thrs.control.modules.dc.io import DcControlValues, DcSensorValues
 from thrs.control.modules.dc.state import (
@@ -163,31 +162,19 @@ class DcControl(
         self._control_heat_dump(sensor_values)
         self._control_recovery_mix(sensor_values)
 
-        converter_state = self._control_groups(sensor_values)
+        brightloops_aft, brightloops_fwd, ugrids = self._control_groups(sensor_values)
 
         return (
             self._current_values,
             DcControllerState(
                 dc_heat_dump_controller=self._heat_dump_controller.values(),
                 dc_recovery_mix_controller=self._recovery_mix_controller.values(),
-                dc_brightloops_aft_pump_controller=converter_state[
-                    "dc_brightloops_aft"
-                ].converters_pump_controller,
-                dc_brightloops_aft_warmup_mix_controller=converter_state[
-                    "dc_brightloops_aft"
-                ].converters_warmup_mix_controller,
-                dc_brightloops_fwd_pump_controller=converter_state[
-                    "dc_brightloops_fwd"
-                ].converters_pump_controller,
-                dc_brightloops_fwd_warmup_mix_controller=converter_state[
-                    "dc_brightloops_fwd"
-                ].converters_warmup_mix_controller,
-                dc_ugrids_pump_controller=converter_state[
-                    "dc_ugrids"
-                ].converters_pump_controller,
-                dc_ugrids_warmup_mix_controller=converter_state[
-                    "dc_ugrids"
-                ].converters_warmup_mix_controller,
+                dc_brightloops_aft_pump_controller=brightloops_aft.converters_pump_controller,
+                dc_brightloops_aft_warmup_mix_controller=brightloops_aft.converters_warmup_mix_controller,
+                dc_brightloops_fwd_pump_controller=brightloops_fwd.converters_pump_controller,
+                dc_brightloops_fwd_warmup_mix_controller=brightloops_fwd.converters_warmup_mix_controller,
+                dc_ugrids_pump_controller=ugrids.converters_pump_controller,
+                dc_ugrids_warmup_mix_controller=ugrids.converters_warmup_mix_controller,
                 parameters=self._parameters,
                 control_mode=self.mode,
             ),
@@ -234,86 +221,23 @@ class DcControl(
 
     def _control_groups(
         self, sensor_values: DcSensorValues
-    ) -> dict[str, ConvertersControllerState]:
+    ) -> tuple[
+        ConvertersControllerState, ConvertersControllerState, ConvertersControllerState
+    ]:
         brightloops_aft_control_values, brightloops_aft_controller_state = (
             self._brightloops_aft_control.control(
-                ConvertersSensorValues(
-                    pump=sensor_values.dc_pump_aft,
-                    temperature_supply=sensor_values.dc_temperature_aft_supply,
-                    temperature_return=sensor_values.dc_temperature_aft_return,
-                    pressure=sensor_values.dc_pressure_aft,
-                    mix=sensor_values.dc_mix_aft,
-                    flows=[
-                        sensor_values.dc_flow_aft1,
-                        sensor_values.dc_flow_aft2,
-                        sensor_values.dc_flow_aft3,
-                        sensor_values.dc_flow_aft4,
-                    ],
-                    switches=[
-                        sensor_values.dc_switch_aft1,
-                        sensor_values.dc_switch_aft2,
-                        sensor_values.dc_switch_aft3,
-                        sensor_values.dc_switch_aft4,
-                    ],
-                    converters=[
-                        sensor_values.dc_brightloop_aft1,
-                        sensor_values.dc_brightloop_aft2,
-                        sensor_values.dc_brightloop_aft3,
-                        sensor_values.dc_brightloop_aft4,
-                    ],
-                    converter_return_temperatures=[
-                        sensor_values.dc_temperature_aft1_return,
-                        sensor_values.dc_temperature_aft2_return,
-                        sensor_values.dc_temperature_aft3_return,
-                        sensor_values.dc_temperature_aft4_return,
-                    ],
-                )
+                sensor_values.dc_brightloops_aft_converters
             )
         )
 
         brightloops_fwd_control_values, brightloops_fwd_controller_state = (
             self._brightloops_fwd_control.control(
-                ConvertersSensorValues(
-                    pump=sensor_values.dc_pump_fwd,
-                    temperature_supply=sensor_values.dc_temperature_fwd_supply,
-                    temperature_return=sensor_values.dc_temperature_fwd_return,
-                    pressure=sensor_values.dc_pressure_fwd,
-                    mix=sensor_values.dc_mix_fwd,
-                    flows=[sensor_values.dc_flow_fwd1, sensor_values.dc_flow_fwd2],
-                    switches=[
-                        sensor_values.dc_switch_fwd1,
-                        sensor_values.dc_switch_fwd2,
-                    ],
-                    converters=[
-                        sensor_values.dc_brightloop_fwd1,
-                        sensor_values.dc_brightloop_fwd2,
-                    ],
-                    converter_return_temperatures=[
-                        sensor_values.dc_temperature_fwd1_return,
-                        sensor_values.dc_temperature_fwd2_return,
-                    ],
-                )
+                sensor_values.dc_brightloops_fwd_converters
             )
         )
 
         ugrids_control_values, ugrids_controller_state = self._ugrids_control.control(
-            ConvertersSensorValues(
-                pump=sensor_values.dc_pump_ugrid,
-                temperature_supply=sensor_values.dc_temperature_ugrid_supply,
-                temperature_return=sensor_values.dc_temperature_ugrid_return,
-                pressure=sensor_values.dc_pressure_ugrid,
-                mix=sensor_values.dc_mix_ugrid,
-                flows=[sensor_values.dc_flow_ugrid1, sensor_values.dc_flow_ugrid2],
-                switches=[
-                    sensor_values.dc_switch_ugrid1,
-                    sensor_values.dc_switch_ugrid2,
-                ],
-                converters=[sensor_values.dc_ugrid1, sensor_values.dc_ugrid2],
-                converter_return_temperatures=[
-                    sensor_values.dc_temperature_ugrid1_return,
-                    sensor_values.dc_temperature_ugrid2_return,
-                ],
-            )
+            sensor_values.dc_ugrids_converters
         )
 
         self._update_group_control_values(
@@ -322,11 +246,11 @@ class DcControl(
             ugrids_control_values,
         )
 
-        return {
-            "dc_brightloops_aft": brightloops_aft_controller_state,
-            "dc_brightloops_fwd": brightloops_fwd_controller_state,
-            "dc_ugrids": ugrids_controller_state,
-        }
+        return (
+            brightloops_aft_controller_state,
+            brightloops_fwd_controller_state,
+            ugrids_controller_state,
+        )
 
 
 class DcAlarms(BaseAlarms[DcSensorValues, DcControlValues, DcControllerState]):

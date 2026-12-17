@@ -2,7 +2,10 @@ from typing import Annotated, Self
 
 from pydantic import Field, model_validator
 
-from thrs.control.modules.dc.converters import ConvertersControlMode
+from thrs.control.modules.dc.converters import (
+    ConvertersControlMode,
+    ConvertersParameters,
+)
 from thrs.control.modules.dc.io import DcControlValues
 from thrs.control.state import ControlMode, ControlState
 from thrs.input_output.base import ThrsValues, component_meta
@@ -22,6 +25,10 @@ class DcControlMode(ControlMode):
     brightloops_aft: ConvertersControlMode
     brightloops_fwd: ConvertersControlMode
     ugrids: ConvertersControlMode
+
+
+# The converter groups' own defaults, which dc's Parameters for its groups share.
+_GROUP_DEFAULTS = ConvertersParameters()
 
 
 class DcParameters(ThrsValues):
@@ -48,7 +55,7 @@ class DcParameters(ThrsValues):
             ge=0,
             le=100,
         ),
-    ] = 5
+    ] = _GROUP_DEFAULTS.converter_flow_setpoint
     ugrid_flow_setpoint: Annotated[
         LMin,
         Field(
@@ -64,13 +71,13 @@ class DcParameters(ThrsValues):
             ge=20,
             le=65,
         ),
-    ] = 55
+    ] = _GROUP_DEFAULTS.converter_warmup_temperature
     idle_mix_position: Annotated[
         ValvePosition,
         Field(
             description="Position of a group's mix valve while none of its converters runs or is in its run-on: 0 sends all of the group's water back into the group, 1 all to the ring."
         ),
-    ] = 0.2
+    ] = _GROUP_DEFAULTS.idle_mix_position
     converter_run_on: Annotated[
         Seconds,
         Field(
@@ -78,15 +85,15 @@ class DcParameters(ThrsValues):
             ge=0,
             le=3600,
         ),
-    ] = 60
+    ] = _GROUP_DEFAULTS.run_on
     heat_dump_tuning: Tuning = (0.01, 0.001, 0.001)
     recovery_mix_tuning: Tuning = (-0.01, -0.001, -0.01)
-    brightloops_fwd_mix_tuning: Tuning = (-0.01, -0.001, -0.01)
-    brightloops_aft_mix_tuning: Tuning = (-0.01, -0.001, -0.01)
-    ugrids_mix_tuning: Tuning = (-0.01, -0.001, -0.01)
-    brightloops_fwd_pump_tuning: Tuning = (0.01, 0.001, 0)
-    brightloops_aft_pump_tuning: Tuning = (0.01, 0.001, 0)
-    ugrids_pump_tuning: Tuning = (0.01, 0.001, 0)
+    brightloops_fwd_mix_tuning: Tuning = _GROUP_DEFAULTS.warmup_mix_tuning
+    brightloops_aft_mix_tuning: Tuning = _GROUP_DEFAULTS.warmup_mix_tuning
+    ugrids_mix_tuning: Tuning = _GROUP_DEFAULTS.warmup_mix_tuning
+    brightloops_fwd_pump_tuning: Tuning = _GROUP_DEFAULTS.pump_tuning
+    brightloops_aft_pump_tuning: Tuning = _GROUP_DEFAULTS.pump_tuning
+    ugrids_pump_tuning: Tuning = _GROUP_DEFAULTS.pump_tuning
 
     @model_validator(mode="after")
     def check_recovery_below_maximum_supply(self) -> Self:
