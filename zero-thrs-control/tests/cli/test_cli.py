@@ -8,12 +8,12 @@ import pytest
 from aiomqtt import Client
 
 from thrs.cli.setup import setup_control_modules, setup_simulation_module
+from thrs.control.modules.thrusters.control import ThrustersParameters
 from thrs.control.modules.thrusters.io import (
     ThrustersControlValues,
     ThrustersSimulationInputs,
     ThrustersSimulationOutputs,
 )
-from thrs.control.modules.thrusters.state import ThrustersParameters
 from thrs.input_output.definitions.wire_context import AMCS_WRITE_CONTEXT
 from thrs.input_output.model_builder import PartialModelBuilder
 from thrs.orchestration.comms import DirectivesChannels, MqttConnector

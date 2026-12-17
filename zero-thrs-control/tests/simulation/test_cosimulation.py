@@ -3,22 +3,20 @@ from typing import Any, Self, override
 
 from pydantic import computed_field
 
-from thrs.control.modules.dhw.control import DhwControl
+from thrs.control.modules.dhw.control import DhwControl, DhwParameters
 from thrs.control.modules.dhw.io import (
     DhwControlValues,
     DhwSensorValues,
     DhwSimulationInputs,
     DhwSimulationOutputs,
 )
-from thrs.control.modules.dhw.state import DhwParameters
-from thrs.control.modules.drives.control import DrivesControl
+from thrs.control.modules.drives.control import DrivesControl, DrivesParameters
 from thrs.control.modules.drives.io import (
     DrivesControlValues,
     DrivesSensorValues,
     DrivesSimulationInputs,
     DrivesSimulationOutputs,
 )
-from thrs.control.modules.drives.state import DrivesParameters
 from thrs.input_output.base import (
     CombinedValues,
     Stamped,

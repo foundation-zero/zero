@@ -3,15 +3,15 @@ from datetime import datetime, timedelta
 import pytest
 
 from tests.modules.adsorption.conftest import AdsorptionSimulation
-from thrs.control.modules.adsorption.control import AdsorptionControl
+from thrs.control.modules.adsorption.control import (
+    AdsorptionControl,
+    AdsorptionControlMode,
+    AdsorptionParameters,
+)
 from thrs.control.modules.adsorption.io import (
     AdsorptionSensorValues,
     AdsorptionSimulationInputs,
     AdsorptionSimulationOutputs,
-)
-from thrs.control.modules.adsorption.state import (
-    AdsorptionControlMode,
-    AdsorptionParameters,
 )
 from thrs.input_output.base import Stamped
 from thrs.input_output.definitions.simulation import (

@@ -3,12 +3,11 @@ from datetime import UTC, datetime, timedelta
 import pytest
 
 from tests.modules.dhw.conftest import DhwRunner, DhwSimulation
-from thrs.control.modules.dhw.control import DhwControl, TanksController
+from thrs.control.modules.dhw.control import DhwControl, DhwParameters, TanksController
 from thrs.control.modules.dhw.io import (
     DhwSensorValues,
     DhwSimulationInputs,
 )
-from thrs.control.modules.dhw.state import DhwParameters
 from thrs.input_output.base import Stamped
 from thrs.input_output.definitions import sensor
 from thrs.input_output.definitions.units import TankState

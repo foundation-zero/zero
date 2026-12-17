@@ -3,12 +3,11 @@ from datetime import timedelta
 import pytest
 
 from tests.modules.consumers.conftest import ConsumersRunner, ConsumersSimulation
-from thrs.control.modules.consumers.control import ConsumersControl
+from thrs.control.modules.consumers.control import ConsumersControl, ConsumersParameters
 from thrs.control.modules.consumers.io import (
     ConsumersControlValues,
     ConsumersSensorValues,
 )
-from thrs.control.modules.consumers.state import ConsumersParameters
 from thrs.input_output.definitions.control import Valve
 
 

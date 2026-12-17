@@ -10,17 +10,17 @@ from tests.modules.drives.conftest import (
     DrivesRunner,
     drives_inputs,
 )
-from thrs.control.modules.drives.control import DrivesControl
-from thrs.control.modules.drives.io import (
-    DrivesControlValues,
-    DrivesSensorValues,
-    DrivesSimulationInputs,
-)
-from thrs.control.modules.drives.state import (
+from thrs.control.modules.drives.control import (
+    DrivesControl,
     DrivesControllerState,
     DrivesControlMode,
     DrivesParameters,
     PropulsionDrivesControlMode,
+)
+from thrs.control.modules.drives.io import (
+    DrivesControlValues,
+    DrivesSensorValues,
+    DrivesSimulationInputs,
 )
 from thrs.input_output.base import Stamped
 from thrs.input_output.definitions.control import Valve

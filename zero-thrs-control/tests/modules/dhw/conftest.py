@@ -6,6 +6,9 @@ from tests.helpers.simulation_runner import SimulationTestRunner
 from thrs.control.modules.dhw.control import (
     DhwAlarms,
     DhwControl,
+    DhwControllerState,
+    DhwControlMode,
+    DhwParameters,
     Tank,
     TanksController,
 )
@@ -14,11 +17,6 @@ from thrs.control.modules.dhw.io import (
     DhwSensorValues,
     DhwSimulationInputs,
     DhwSimulationOutputs,
-)
-from thrs.control.modules.dhw.state import (
-    DhwControllerState,
-    DhwControlMode,
-    DhwParameters,
 )
 from thrs.input_output.base import Stamped
 from thrs.input_output.definitions.simulation import (

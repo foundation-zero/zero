@@ -3,17 +3,18 @@ from datetime import UTC, datetime, timedelta
 import pytest
 
 from tests.helpers.simulation_runner import SimulationTestRunner
-from thrs.control.modules.consumers.control import ConsumersAlarms, ConsumersControl
+from thrs.control.modules.consumers.control import (
+    ConsumersAlarms,
+    ConsumersControl,
+    ConsumersControllerState,
+    ConsumersControlMode,
+    ConsumersParameters,
+)
 from thrs.control.modules.consumers.io import (
     ConsumersControlValues,
     ConsumersSensorValues,
     ConsumersSimulationInputs,
     ConsumersSimulationOutputs,
-)
-from thrs.control.modules.consumers.state import (
-    ConsumersControllerState,
-    ConsumersControlMode,
-    ConsumersParameters,
 )
 from thrs.input_output.base import Stamped
 from thrs.input_output.definitions.simulation import Boundary

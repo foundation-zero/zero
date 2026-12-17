@@ -1,7 +1,7 @@
 import pytest
 from pydantic import ValidationError
 
-from thrs.control.modules.drives.state import DrivesParameters
+from thrs.control.modules.drives.control import DrivesParameters
 
 
 def test_the_default_parameters_are_valid():

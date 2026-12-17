@@ -13,13 +13,12 @@ from tests.orchestration.simples import (
     SimpleParameters,
     simple_control_values,
 )
-from thrs.control.modules.thrusters.control import ThrustersControl
+from thrs.control.modules.thrusters.control import ThrustersControl, ThrustersParameters
 from thrs.control.modules.thrusters.io import (
     ThrustersSensorValues,
     ThrustersSimulationInputs,
     ThrustersSimulationOutputs,
 )
-from thrs.control.modules.thrusters.state import ThrustersParameters
 from thrs.control.switching import Switching
 from thrs.orchestration.simulation import Simulation
 from thrs.runtime.descriptions.simulation import THRUSTERS_SIMULATION_INPUTS

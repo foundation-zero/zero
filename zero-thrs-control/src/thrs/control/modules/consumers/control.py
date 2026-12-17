@@ -1,5 +1,6 @@
 from collections.abc import Callable
 from datetime import datetime
+from typing import Annotated
 
 from thrs.classes.control import Control
 from thrs.control.controllers import (
@@ -10,16 +11,41 @@ from thrs.control.modules.consumers.io import (
     ConsumersControlValues,
     ConsumersSensorValues,
 )
-from thrs.control.modules.consumers.state import (
-    ConsumersControllerState,
-    ConsumersControlMode,
-    ConsumersParameters,
-)
+from thrs.control.state import ControlMode, ControlState
 from thrs.input_output.alarms import BaseAlarms
-from thrs.input_output.base import Stamped
+from thrs.input_output.base import Stamped, ThrsValues, component_meta
 from thrs.input_output.definitions.control import Valve
-from thrs.input_output.definitions.units import LMin, Ratio
+from thrs.input_output.definitions.controllers import PidControllerValues
+from thrs.input_output.definitions.units import FlowRatio, LMin, Ratio, Tuning
 from thrs.orchestration.module import ModuleDescription
+
+
+class ConsumersControlMode(ControlMode):
+    pass
+
+
+class ConsumersParameters(ThrsValues):
+    dhw_enabled: bool = True
+    dhw_flow_ratio_setpoint: FlowRatio = 0.3
+    adsorption_enabled: bool = True
+    adsorption_flow_ratio_setpoint: FlowRatio = 0.3
+    dhw_flow_balance_tuning: Tuning = (0.01, 0.001, 0)
+    bypass_flow_balance_tuning: Tuning = (0.01, 0.001, 0)
+    adsorption_flow_balance_tuning: Tuning = (0.01, 0.001, 0)
+
+
+class ConsumersControllerState(
+    ControlState[ConsumersControlValues, ConsumersParameters, ConsumersControlMode]
+):
+    consumers_dhw_flow_controller: Annotated[
+        PidControllerValues, component_meta(component_type="pid_controller")
+    ]
+    consumers_bypass_flow_controller: Annotated[
+        PidControllerValues, component_meta(component_type="pid_controller")
+    ]
+    consumers_adsorption_flow_controller: Annotated[
+        PidControllerValues, component_meta(component_type="pid_controller")
+    ]
 
 
 class ConsumersControl(

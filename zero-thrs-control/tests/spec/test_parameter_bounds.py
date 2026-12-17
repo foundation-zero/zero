@@ -2,9 +2,9 @@ from typing import Any
 
 import pytest
 
-from thrs.control.modules.dc.state import DcParameters
-from thrs.control.modules.dhw.state import DhwParameters
-from thrs.control.modules.drives.state import DrivesParameters
+from thrs.control.modules.dc.control import DcParameters
+from thrs.control.modules.dhw.control import DhwParameters
+from thrs.control.modules.drives.control import DrivesParameters
 from thrs.input_output.base import ThrsValues
 from thrs.spec.asyncapi import _NamedEnumsJsonSchema
 
