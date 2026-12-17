@@ -1,7 +1,6 @@
 """MQTT publisher: registers FastStream publishers and dispatches payloads."""
 
 import asyncio
-import logging
 import re
 from collections.abc import Sequence
 from datetime import datetime
@@ -25,7 +24,9 @@ if TYPE_CHECKING:
     from faststream.mqtt.broker.config import MQTTBrokerConfig
     from faststream.specification.schema import PublisherSpec
 
-logger = logging.getLogger(__name__)
+import structlog
+
+logger = structlog.stdlib.get_logger(__name__)
 
 
 TIMESTAMP_FIELD = "TimeStamp"
@@ -148,7 +149,7 @@ class MqttPublisher:
         if publisher := self._publishers.get(topic):
             await publisher.publish(timestamped_body(payload, read_at))
         else:
-            logger.warning("No publisher for topic %s", topic)
+            logger.warning("No publisher for topic", topic=topic)
 
 
 class ParametrizedPublisherSpecification(MQTTPublisherSpecification):
@@ -305,7 +306,7 @@ class ParametrizedMQTTPublisher(MQTTPublisher):
     ) -> None:
         """Publish to the concrete topic, creating its publisher on first use."""
         if self._match(topic) is None:
-            logger.warning("No publisher for topic %s", topic)
+            logger.warning("No publisher for topic", topic=topic)
             return
 
         async with self._lock:

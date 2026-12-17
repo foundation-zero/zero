@@ -5,11 +5,11 @@ Development helper for the services that read from Modbus gateways
 ``Stub`` and renders their register space as an editable, human-scaled table.
 """
 
-import logging
 from collections.abc import Sequence
 from dataclasses import dataclass
 from typing import ClassVar, Literal, cast, override
 
+import structlog
 from pydantic import BaseModel
 from textual.app import App, ComposeResult
 from textual.binding import Binding, BindingType
@@ -33,7 +33,7 @@ from zero_modbus_bridge.io import (
 )
 from zero_modbus_bridge.stub import MultiUnitDataHandler, Stub
 
-logger = logging.getLogger(__name__)
+logger = structlog.stdlib.get_logger(__name__)
 
 type EditableDataType = Literal["uint16", "int16", "float32"]
 
@@ -324,7 +324,7 @@ def run_tui(
     ]
 
     for server in stub.servers:
-        logger.info("Starting stub server on %s:%d", server.host, server.port)
+        logger.info("Starting stub server", address=f"{server.host}:{server.port}")
         server.start()
     try:
         StubTui(tabs).run()

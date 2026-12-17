@@ -1,16 +1,16 @@
 """Modbus reader: yields model instances from annotated topics."""
 
-import logging
 from collections.abc import Iterator, Sequence
 from typing import Any
 
+import structlog
 from pydantic import BaseModel
 from pyModbusTCP.client import ModbusClient
 
 from zero_modbus_bridge.bit_ops import lsw_registers_to_float, uint16_to_int16
 from zero_modbus_bridge.io import _FLOAT32_REGISTER_COUNT, ModbusField, ModbusTopic
 
-logger = logging.getLogger(__name__)
+logger = structlog.stdlib.get_logger(__name__)
 
 
 class ModbusReader:
@@ -49,8 +49,8 @@ class ModbusReader:
                 # would fail too; stop rather than warn once per remaining topic.
                 logger.warning(
                     "Modbus connection unavailable - skipping remaining topics "
-                    "this probe (at %s)",
-                    topic.topic,
+                    "this probe",
+                    topic=topic.topic,
                 )
                 break
             self._modbus.unit_id = topic.unit_id
@@ -59,7 +59,7 @@ class ModbusReader:
                 if payload is not None:
                     yield topic.topic, payload
             except Exception:
-                logger.exception("Failed to read topic %s", topic.topic)
+                logger.exception("Failed to read topic", topic=topic.topic)
 
     def read_topic[T: BaseModel](self, topic: ModbusTopic[T]) -> T:
         """Read the registers of ``topic`` and convert them to its model."""
@@ -82,7 +82,7 @@ class ModbusReader:
                 reads.append((reg, raw))
             except ValueError:
                 logger.warning(
-                    "Failed to read register %s for topic %s", reg, topic.topic
+                    "Failed to read register", register=reg, topic=topic.topic
                 )
                 reads.append((None, None))
         return reads

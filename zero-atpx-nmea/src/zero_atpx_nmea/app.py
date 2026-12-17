@@ -10,6 +10,7 @@ pure `parse` function.
 
 import logging
 
+import structlog
 from faststream.asgi import AsgiFastStream
 from faststream.mqtt import MQTTMessage, QoS
 from zmqtt import MQTTDisconnectedError
@@ -18,7 +19,7 @@ from zero_atpx_nmea.health import live, make_health_asgi
 from zero_atpx_nmea.parser import parse
 from zero_atpx_nmea.settings import InputMqttSettings, OutputMqttSettings
 
-logger = logging.getLogger(__name__)
+logger = structlog.stdlib.get_logger(__name__)
 
 INPUT_TOPIC = "atpx/nmea0183/#"
 OUTPUT_TOPIC_TEMPLATE = "atpx/processed/nmea/{type}/{sender}"
@@ -48,7 +49,7 @@ def build_app(
         envelope = parse(raw_sentence, topic)
         if envelope is None:
             logger.warning(
-                f"dropping unparseable NMEA sentence on {topic}: {raw_sentence!r}"
+                "Unparseable NMEA sentence dropped", topic=topic, payload=raw_sentence
             )
             return
 
@@ -61,14 +62,14 @@ def build_app(
             # Left to FastStream, every dropped message logs a traceback.
             if not dropped:
                 logger.warning(
-                    "Publishing to the output broker failed (%s), "
+                    "Publishing to the output broker failed, "
                     "dropping messages until it is back",
-                    exc,
+                    error=str(exc),
                 )
             dropped += 1
             return
         if dropped:
-            logger.info("Publishing again, dropped %d message(s)", dropped)
+            logger.info("Publishing again", dropped=dropped)
             dropped = 0
 
     # Both brokers start after the HTTP server is up, so /health answers while

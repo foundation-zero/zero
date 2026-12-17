@@ -4,6 +4,7 @@ import logging
 from secrets import token_hex
 from typing import Annotated, Any
 
+import structlog
 from faststream.mqtt import ReconnectConfig
 from faststream.security import SASLPlaintext
 from pydantic import BaseModel, Field, field_validator
@@ -15,7 +16,7 @@ from zero_modbus_bridge.commands import ModbusCommand
 from zero_modbus_bridge.io import ModbusTopic
 from zero_modbus_bridge.mqtt import RecoveringBroker, exit_with_reason
 
-logger = logging.getLogger(__name__)
+logger = structlog.stdlib.get_logger(__name__)
 
 model_config = SettingsConfigDict(
     env_file=".env",
@@ -111,12 +112,14 @@ class IgnoredUnitsSettings(BaseSettings):
                 f"Every topic is on an ignored unit {sorted(ignored)}: nothing to poll"
             )
         logger.info(
-            "Ignoring Modbus units %s: not polling %s",
-            sorted(ignored),
-            [topic.topic for topic in topics if topic.unit_id in ignored],
+            "Ignoring Modbus units: not polling their topics",
+            unit_ids=sorted(ignored),
+            topics=[topic.topic for topic in topics if topic.unit_id in ignored],
         )
         if unknown := ignored - {topic.unit_id for topic in topics}:
-            logger.warning("Ignored Modbus units %s have no topics", sorted(unknown))
+            logger.warning(
+                "Ignored Modbus units have no topics", unit_ids=sorted(unknown)
+            )
         return connected
 
     def connected_commands(
@@ -126,6 +129,8 @@ class IgnoredUnitsSettings(BaseSettings):
         ignored = set(self.modbus_ignore_units)
         if dropped := [c.topic for c in commands if c.unit_id in ignored]:
             logger.info(
-                "Ignoring Modbus units %s: not offering %s", sorted(ignored), dropped
+                "Ignoring Modbus units: not offering their commands",
+                unit_ids=sorted(ignored),
+                topics=dropped,
             )
         return [command for command in commands if command.unit_id not in ignored]

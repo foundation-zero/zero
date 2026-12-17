@@ -1,7 +1,6 @@
 """Core bridge: Modbus TCP → MQTT using ModbusReader + MqttPublisher."""
 
 import asyncio
-import logging
 import time
 from collections import deque
 from collections.abc import Callable, Sequence
@@ -9,6 +8,7 @@ from concurrent.futures import ThreadPoolExecutor
 from datetime import UTC, datetime
 from typing import Any
 
+import structlog
 from faststream.mqtt import MQTTBroker
 from pydantic import BaseModel
 from pyModbusTCP.client import ModbusClient
@@ -21,7 +21,7 @@ from zero_modbus_bridge.reader import ModbusReader
 from zero_modbus_bridge.settings import ModbusSettings
 from zero_modbus_bridge.writer import ModbusWriteError, ModbusWriter, RegisterWrite
 
-logger = logging.getLogger(__name__)
+logger = structlog.stdlib.get_logger(__name__)
 
 # Failures that buffer the message for replay; other MQTTErrors (auth,
 # protocol, invalid topic) are misconfigs that must surface.
@@ -170,24 +170,23 @@ class ModbusBridge:
             and applied[0] == writes
             and time.monotonic() - applied[1] < command.rewrite_after.total_seconds()
         ):
-            logger.debug("Command on %s already applied", command.topic)
+            logger.debug("Command already applied", topic=command.topic)
             return
         # Forgotten until the write succeeds: a failed or cancelled write may
         # have applied part of its batch.
         self._applied.pop(command.topic, None)
         try:
             await self._on_modbus_thread(self._writer.write, command.unit_id, writes)
-        except ModbusWriteError as exc:
-            logger.error(
-                "Command on %s not applied: %s: %s",
-                command.topic,
-                message.model_dump_json(),
-                exc,
+        except ModbusWriteError:
+            logger.exception(
+                "Command not applied",
+                topic=command.topic,
+                payload=message.model_dump_json(),
             )
             return
         self._applied[command.topic] = (writes, time.monotonic())
         logger.info(
-            "Command on %s applied: %s", command.topic, message.model_dump_json()
+            "Command applied", topic=command.topic, payload=message.model_dump_json()
         )
 
     async def run(self) -> None:
@@ -231,10 +230,10 @@ class ModbusBridge:
         if dropped:
             self._dropped += dropped
             logger.warning(
-                "Buffer full (%d): dropped the %d oldest reading(s), %d dropped in total",
-                self._buffer_size,
-                dropped,
-                self._dropped,
+                "Buffer full, oldest readings dropped",
+                buffer_size=self._buffer_size,
+                dropped=dropped,
+                dropped_total=self._dropped,
             )
 
     async def _flush(self) -> bool:
@@ -249,18 +248,19 @@ class ModbusBridge:
                 await self._publisher.publish(topic_name, payload, read_at)
             except TRANSIENT_PUBLISH_ERRORS as exc:
                 logger.warning(
-                    "Publish failed (broker unavailable?), %d reading(s) buffered, "
-                    "%d dropped in total: %r",
-                    len(self._buffer),
-                    self._dropped,
-                    exc,
+                    "Publish failed (broker unavailable?), readings buffered",
+                    buffered=len(self._buffer),
+                    dropped_total=self._dropped,
+                    error=repr(exc),
                 )
                 self._failing = True
                 return False
             self._buffer.popleft()
             replayed += 1
         if self._failing:
-            logger.info("Broker accepting again: replayed %d reading(s)", replayed)
+            logger.info(
+                "Broker accepting again, buffered readings replayed", replayed=replayed
+            )
             self._failing = False
         return True
 
