@@ -23,7 +23,8 @@ class HighTemperatureSimulationInputs(ThrsValues):
     thrusters_thruster_aft: simulation.Thruster
     thrusters_thruster_fwd: simulation.Thruster
     thrusters_seawater_supply: simulation.Boundary
-    thrusters_pcs: simulation.Pcs
+    thrusters_pcs_aft: simulation.Pcs
+    thrusters_pcs_fwd: simulation.Pcs
     pvt_main_fwd: simulation.HeatSource
     pvt_main_aft: simulation.HeatSource
     pvt_owners: simulation.HeatSource

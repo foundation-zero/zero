@@ -2911,6 +2911,19 @@ export const PROPULSION_DRIVE_SENSOR_VALUES_DEFINITION = {
   },
 } as const satisfies SensorDefinitions;
 
+export const PROPULSION_PCS_SENSOR_VALUES_DEFINITION = {
+  pcsAft: {
+    yardTag: "15001001",
+    componentType: SensorComponentType.Pcs,
+    path: ["marpower", "_150000Propulsion", "pcsAft"],
+  },
+  pcsFwd: {
+    yardTag: "15001002",
+    componentType: SensorComponentType.Pcs,
+    path: ["marpower", "_150000Propulsion", "pcsFwd"],
+  },
+} as const satisfies SensorDefinitions;
+
 export const PVT_CONTROLLER_STATE_DEFINITION = {
   pvtHeatDumpController: {
     componentType: ControllerStateComponentType.PIDController,
@@ -3964,6 +3977,14 @@ export const THRUSTERS_PARAMETERS_DEFINITION = {
     bounds: { minimum: -273.15 },
     path: ["thrs", "controller", "thrusters", "parameters", "coolingTemperature"],
   },
+  flowcontrolMinimumOpening: {
+    componentType: ParametersType.FlowControl,
+    description:
+      "Lowest opening of each thruster's flow-control valve. The valve sits at it while the pods sail, and the flow balancing never closes it further, so the thrusters get flow within seconds when a pod starts. 0.2 is where flow started on the Drives valves on board.",
+    default: 0.2,
+    bounds: { minimum: 0, maximum: 1 },
+    path: ["thrs", "controller", "thrusters", "parameters", "flowcontrolMinimumOpening"],
+  },
   fwdFlowBalanceTuning: {
     componentType: ParametersType.Tuning,
     default: [0.01, 0.001, 0],
@@ -4228,6 +4249,12 @@ export const MQTT_GRAPHQL_DEFINITIONS = {
     parameters: {},
     controllerState: {},
   },
+  propulsionPcs: {
+    sensorValues: PROPULSION_PCS_SENSOR_VALUES_DEFINITION,
+    controlValues: {},
+    parameters: {},
+    controllerState: {},
+  },
   pvt: {
     sensorValues: PVT_SENSOR_VALUES_DEFINITION,
     controlValues: PVT_CONTROL_VALUES_DEFINITION,
@@ -4250,8 +4277,10 @@ export const MQTT_GRAPHQL_DEFINITIONS = {
 
 /** The MQTT topic of each component, by technical name. */
 export const MQTT_TOPICS = {
+  pcsAft: "marpower/150000-propulsion/pcs-aft",
   pcsAftAra1: "marpower/150000-propulsion/pcs-aft-ara1",
   pcsAftAra2: "marpower/150000-propulsion/pcs-aft-ara2",
+  pcsFwd: "marpower/150000-propulsion/pcs-fwd",
   pcsFwdAra1: "marpower/150000-propulsion/pcs-fwd-ara1",
   pcsFwdAra2: "marpower/150000-propulsion/pcs-fwd-ara2",
   hotFlowCaptainsCabin: "marpower/250000-fresh-water/hot/hot-flow-captains-cabin",

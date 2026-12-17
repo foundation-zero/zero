@@ -54,9 +54,9 @@ const { labels, items } = useTranslations();
         field="active"
       >
         <Partials.ListItem no-source>
-          {{ items("state") }}
+          {{ items("driveEnable") }}
           <template #value>
-            <FieldRenderer.HeatPumpMode />
+            <FieldRenderer.EnabledDisabled />
           </template>
         </Partials.ListItem>
       </SensorValue>

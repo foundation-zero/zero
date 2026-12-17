@@ -51,7 +51,7 @@ def test_yard_tags():
     compare_yard_tags(
         ThrustersSensorValues,
         ThrustersControlValues,
-        {"thrusters_mode", "thrusters_pcs"},
+        {"thrusters_mode"},
     )
 
 

@@ -45,6 +45,7 @@ export const THRUSTERS_MIMIC_QUERY = gql`
     ...PvtParameters
     ...PcmSensorValues
     ...SeaWaterColdSensorValues
+    ...PropulsionPcsSensorValues
   }
   ${F.THRUSTERS_SENSOR_VALUES_FRAGMENT}
   ${F.THRUSTERS_CONTROL_VALUES_FRAGMENT}
@@ -55,6 +56,7 @@ export const THRUSTERS_MIMIC_QUERY = gql`
   ${F.PVT_PARAMETERS_FRAGMENT}
   ${F.PCM_SENSOR_VALUES_FRAGMENT}
   ${F.SEA_WATER_COLD_SENSOR_VALUES_FRAGMENT}
+  ${F.PROPULSION_PCS_SENSOR_VALUES_FRAGMENT}
 `;
 
 export const PVT_MIMIC_QUERY = gql`
@@ -162,6 +164,7 @@ export const DRIVES_MIMIC_QUERY = gql`
     ...DcSensorValues
     ...DhwSensorValues
     ...PropulsionDriveSensorValues
+    ...PropulsionPcsSensorValues
     ...Dc700VShoreConverterSensorValues
     ...SeaWaterColdSensorValues
   }
@@ -170,6 +173,7 @@ export const DRIVES_MIMIC_QUERY = gql`
   ${F.DC_SENSOR_VALUES_FRAGMENT}
   ${F.DHW_SENSOR_VALUES_FRAGMENT}
   ${F.PROPULSION_DRIVE_SENSOR_VALUES_FRAGMENT}
+  ${F.PROPULSION_PCS_SENSOR_VALUES_FRAGMENT}
   ${F.DC700_V_SHORE_CONVERTER_SENSOR_VALUES_FRAGMENT}
   ${F.SEA_WATER_COLD_SENSOR_VALUES_FRAGMENT}
 `;

@@ -1,12 +1,12 @@
 from typing import Annotated, Self
 
-from pydantic import model_validator
+from pydantic import Field, model_validator
 
 from thrs.control.modules.thrusters.io import ThrustersControlValues
 from thrs.control.state import ControlMode, ControlState
 from thrs.input_output.base import ThrsValues, component_meta
 from thrs.input_output.definitions.controllers import PidControllerValues
-from thrs.input_output.definitions.units import Celsius, LMin, Tuning
+from thrs.input_output.definitions.units import Celsius, LMin, Tuning, ValvePosition
 
 
 class ThrustersControlMode(ControlMode):
@@ -15,6 +15,10 @@ class ThrustersControlMode(ControlMode):
     @property
     def is_idle(self) -> bool:
         return self.mode == "idle"
+
+    @property
+    def is_standby(self) -> bool:
+        return self.mode == "standby"
 
     @property
     def is_warmup(self) -> bool:
@@ -33,6 +37,12 @@ class ThrustersParameters(ThrsValues):
     warmup_temperature: Celsius = 60
     thrusters_minimum_flow: LMin = 5
     thrusters_maximum_flow: LMin = 30
+    flowcontrol_minimum_opening: Annotated[
+        ValvePosition,
+        Field(
+            description="Lowest opening of each thruster's flow-control valve. The valve sits at it while the pods sail, and the flow balancing never closes it further, so the thrusters get flow within seconds when a pod starts. 0.2 is where flow started on the Drives valves on board.",
+        ),
+    ] = 0.2
     pump_tuning: Tuning = (0.01, 0.001, 0)
     warmup_mix_tuning: Tuning = (-0.05, -0.001, 0)
     heat_dump_tuning: Tuning = (0.05, 0.01, 0)

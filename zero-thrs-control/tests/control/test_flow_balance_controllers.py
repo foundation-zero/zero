@@ -55,7 +55,7 @@ def test_inactive_valves(thrusters_control: ThrustersControl):
 
     assert (
         thrusters_control._current_control_values.thrusters_flowcontrol_aft.setpoint.value
-        == 0
+        == thrusters_control.parameters.flowcontrol_minimum_opening
     )
     assert (
         thrusters_control._current_control_values.thrusters_flowcontrol_fwd.setpoint.value
@@ -70,11 +70,11 @@ def test_inactive_valves(thrusters_control: ThrustersControl):
 
     assert (
         thrusters_control._current_control_values.thrusters_flowcontrol_aft.setpoint.value
-        == 0
+        == thrusters_control.parameters.flowcontrol_minimum_opening
     )
     assert (
         thrusters_control._current_control_values.thrusters_flowcontrol_fwd.setpoint.value
-        == 0
+        == thrusters_control.parameters.flowcontrol_minimum_opening
     )
     assert thrusters_control._pump_controller.setpoint == 0.0
     assert (

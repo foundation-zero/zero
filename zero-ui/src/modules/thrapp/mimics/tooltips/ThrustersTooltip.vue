@@ -8,8 +8,8 @@ import {
 } from "../../components/tooltip";
 import { TooltipList, TooltipListHeader } from "../../components/tooltip-list";
 import { MimicComponentType } from "../../types";
+import { PcsModeBadge } from "../components/pcs";
 import { SensorGraph } from "../components/sensor-graph";
-import { ThrusterMode } from "../components/thrusters";
 import { ThrusterInstance } from "../instances";
 import { getField, SensorValue } from "../providers";
 import * as Partials from "./partials";
@@ -52,7 +52,7 @@ const { labels, items } = useTranslations();
       <Partials.ListItem no-source>
         {{ items("state") }}
         <template #value>
-          <ThrusterMode :source="sensors.pcs" />
+          <PcsModeBadge :source="sensors.pcs" />
         </template>
       </Partials.ListItem>
       <SensorValue :source="getField(SensorComponentType.Thruster, 'thrusters', 'placeholder')">

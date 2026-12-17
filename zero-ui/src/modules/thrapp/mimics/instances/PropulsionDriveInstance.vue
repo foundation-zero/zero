@@ -6,6 +6,7 @@ import { MimicTooltipTrigger, TooltipComponentContext } from "../../components/t
 import { MimicComponentType } from "../../types";
 import { AssetBox, AssetBoxTitle } from "../components/asset-box";
 import { DC_CONVERTER_WIDTH } from "../components/dc-converter";
+import { PcsModeBadge } from "../components/pcs";
 import {
   ValueList,
   ValueListDeltaTItem,
@@ -15,8 +16,7 @@ import {
   ValueListTemperatureItem,
 } from "../components/value-list";
 import { YardTag } from "../components/yard-tag";
-import { getMimicDataProvider, SensorValue } from "../providers";
-import { FieldRenderer } from "../renderers";
+import { getMimicDataProvider } from "../providers";
 
 const props = withDefaults(
   defineProps<
@@ -53,13 +53,7 @@ const forwardedProps = reactiveOmit(props, ["registerField", "type"]);
         {{ tooltip?.title }}
       </AssetBoxTitle>
 
-      <SensorValue
-        v-if="source"
-        :source="source"
-        field="active"
-      >
-        <FieldRenderer.HeatPumpMode />
-      </SensorValue>
+      <PcsModeBadge :source="sensors.pcs" />
 
       <ValueList
         dense

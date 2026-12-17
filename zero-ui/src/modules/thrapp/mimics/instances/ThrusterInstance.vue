@@ -8,7 +8,7 @@ import { MimicComponentInstanceProps } from ".";
 import { MimicTooltipTrigger, TooltipComponentContext } from "../../components/tooltip";
 import { MimicComponentType } from "../../types";
 import { AssetBox, AssetBoxTitle } from "../components/asset-box";
-import { ThrusterMode } from "../components/thrusters";
+import { PcsModeBadge } from "../components/pcs";
 import {
   ValueList,
   ValueListDeltaTItem,
@@ -57,7 +57,7 @@ const forwardedProps = reactiveOmit(props, ["registerField", "type"]);
         {{ t(`thrapp.mimics.thrusters.assets.${custom.titleKey}`) }}
       </AssetBoxTitle>
 
-      <ThrusterMode :source="sensors.pcs" />
+      <PcsModeBadge :source="sensors.pcs" />
 
       <ValueList
         dense
