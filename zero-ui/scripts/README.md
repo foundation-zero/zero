@@ -12,7 +12,8 @@ An ESLint rule for DESIGN.md's Semantic-Only Rule. It reports hard-coded colours
 and layout values (`%`, `em`, `vh`, `calc()`, `var()`, grid templates) are allowed; mimics and
 tests are exempt.
 
-It runs only in the advisory design lint, outside `pnpm lint` and CI:
+It runs only in the advisory design lint, outside `pnpm lint`. CI runs it as a separate step, whose
+warnings don't fail the build:
 
 ```bash
 pnpm lint:design

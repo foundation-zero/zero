@@ -67,6 +67,11 @@ jobs:
         working-directory: zero-ui
         run: pnpm lint
 
+      # Advisory: it reports warnings, which don't fail the step.
+      - name: Report hard-coded colours and sizes
+        working-directory: zero-ui
+        run: pnpm lint:design
+
       - name: Type-check the app, tests and scripts
         working-directory: zero-ui
         run: pnpm typecheck
