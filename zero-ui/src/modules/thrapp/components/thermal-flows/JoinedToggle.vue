@@ -7,7 +7,7 @@ defineProps<{ options: { value: T; label: string }[]; label: string }>();
 const model = defineModel<T>({ required: true });
 
 const ITEM_CLASS =
-  "h-7 flex-none rounded-md px-3 text-muted-foreground first:rounded-md last:rounded-md hover:bg-transparent hover:text-foreground data-[state=on]:bg-foreground data-[state=on]:text-inverse-foreground";
+  "h-7 flex-1 rounded-md px-3 text-muted-foreground first:rounded-md last:rounded-md hover:bg-transparent hover:text-foreground data-[state=on]:bg-foreground data-[state=on]:text-inverse-foreground sm:flex-none";
 
 // A single toggle group can be cleared by clicking the active item; keep the last choice.
 const select = (value: unknown) => {

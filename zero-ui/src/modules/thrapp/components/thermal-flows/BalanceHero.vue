@@ -302,7 +302,8 @@ const UNIT = "ml-1.5 text-xl font-semibold text-muted-foreground";
       </div>
     </article>
 
-    <article :class="CARD">
+    <!-- Two columns leave the fifth card alone, so it takes the whole row. -->
+    <article :class="[CARD, 'md:max-xl:col-span-2']">
       <h2 :class="TITLE">{{ t("consumption.title") }}</h2>
       <div :class="METRIC">
         {{ kW(summary.heatOut) }}<span :class="UNIT">{{ t("unit.kW") }}</span>

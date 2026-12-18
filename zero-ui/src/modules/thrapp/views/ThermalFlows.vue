@@ -116,15 +116,16 @@ const kW = (value: number) => value.toFixed(1);
       aria-hidden="true"
     />
     <div
-      class="sticky top-0 z-30 border-b border-border bg-background transition-shadow"
+      class="sticky top-0 z-30 border-b border-border-subtle bg-background transition-shadow"
       :class="stuck && 'shadow-lg shadow-black/30'"
     >
-      <div class="mx-auto flex max-w-[120rem] flex-wrap items-center justify-between gap-2 px-4 py-3 md:px-6">
+      <div class="flex flex-wrap items-center justify-between gap-2 px-4 py-3 md:px-6">
         <TimePicker
           v-model="timeRange"
           v-model:dates="dates"
+          class="max-sm:w-full"
         />
-        <div class="flex flex-wrap items-center gap-2">
+        <div class="flex flex-wrap items-center gap-2 max-sm:w-full">
           <HeaderFilters
             v-model="filters"
             :live="timeRange === 'live'"
@@ -133,7 +134,7 @@ const kW = (value: number) => value.toFixed(1);
           <Select v-model="scenarioId">
             <SelectTrigger
               size="sm"
-              class="min-w-64"
+              class="max-sm:w-full sm:min-w-64"
               :aria-label="t('data')"
             >
               <span class="mr-1 text-muted-foreground">{{ t("data") }}:</span>
@@ -158,7 +159,7 @@ const kW = (value: number) => value.toFixed(1);
       />
     </div>
 
-    <div class="mx-auto flex w-full max-w-[120rem] flex-col gap-6 px-4 pt-6 pb-6 md:px-6">
+    <div class="flex flex-col gap-6 p-4 md:p-6">
       <BalanceHero
         :scenario="scenario"
         :summary="summary"
