@@ -509,7 +509,7 @@
         "tank2": "tank 2 enabled",
         "tank3": "tank 3 enabled",
         "tankState": "Tank controller",
-        "heatPumpController": "Heat pump controller",
+        "heatPumpController": "Heatpump controller",
         "pumpTemperatureController": "Pump temperature controller",
         "pumpFlowController": "Pump flow controller",
         "heatPumpTemperatureParameter": "Heatpump temperature parameter",
@@ -679,7 +679,7 @@
       },
       "dhw": {
         "assets": {
-          "heatPumpTitle": "Heat pump",
+          "heatPumpTitle": "Heatpump",
           "hvacTitle": "HVAC"
         },
         "boilerTanks": {
@@ -907,7 +907,7 @@
       "heatPump": {
         "title": "Asset - Heatpump",
         "description": "The heatpump is Active or Inactive. Its values come from its own sensors.",
-        "assetTitle": "Heat pump"
+        "assetTitle": "Heatpump"
       },
       "hvac": {
         "title": "Asset - HVAC",
