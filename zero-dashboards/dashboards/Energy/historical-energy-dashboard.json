@@ -37,65 +37,12 @@
         "spec": {
           "id": 2,
           "title": "State of charge (SoC)",
-          "description": "State of charge of the connected battery packs per day (UTC), from the PMS. Disconnected packs aren't in it, so the SoC stays the same when packs are connected or disconnected. The bars show how many packs were connected: the average of the day, rounded, where hours without a connected pack count as 0.",
+          "description": "State of charge of the connected battery packs per day (UTC), from the PMS. Disconnected packs aren't in it, so the SoC stays the same when packs are connected or disconnected. The bars show how many packs were connected: the average of the day, rounded, where hours with data but no connected pack count as 0.",
           "links": [],
           "data": {
             "kind": "QueryGroup",
             "spec": {
               "queries": [
-                {
-                  "kind": "PanelQuery",
-                  "spec": {
-                    "query": {
-                      "kind": "DataQuery",
-                      "group": "info8fcc-greptimedb-datasource",
-                      "version": "v0",
-                      "datasource": {
-                        "name": "${datasource}"
-                      },
-                      "spec": {
-                        "dataset": "dev",
-                        "editorMode": "code",
-                        "editorType": "sql",
-                        "format": 1,
-                        "meta": {
-                          "builderOptions": {
-                            "columns": [],
-                            "database": "",
-                            "limit": 1000,
-                            "meta": {},
-                            "mode": "list",
-                            "queryType": "table",
-                            "table": ""
-                          }
-                        },
-                        "pluginVersion": "3.0.2",
-                        "queryType": "table",
-                        "rawQuery": true,
-                        "rawSql": "-- Per day (UTC), from the PMS: the state of charge of the connected battery packs, over the samples with a pack\n-- connected (the SoC reads 0 without), and the average number of connected packs, rounded to whole packs.\nSELECT\n  date_bin(INTERVAL '1 day', ts)        AS day,\n  avg(CASE WHEN packs > 0 THEN soc END) AS soc,\n  round(avg(packs))                     AS packs\nFROM views.slv_battery_totals\nWHERE $__timeFilter(ts)\nGROUP BY day\nORDER BY day",
-                        "sql": {
-                          "columns": [
-                            {
-                              "parameters": [],
-                              "type": "function"
-                            }
-                          ],
-                          "groupBy": [
-                            {
-                              "property": {
-                                "type": "string"
-                              },
-                              "type": "groupBy"
-                            }
-                          ],
-                          "limit": 50
-                        }
-                      }
-                    },
-                    "refId": "SoC",
-                    "hidden": false
-                  }
-                },
                 {
                   "kind": "PanelQuery",
                   "spec": {
@@ -148,6 +95,59 @@
                     "refId": "SoC threshold",
                     "hidden": false
                   }
+                },
+                {
+                  "kind": "PanelQuery",
+                  "spec": {
+                    "query": {
+                      "kind": "DataQuery",
+                      "group": "info8fcc-greptimedb-datasource",
+                      "version": "v0",
+                      "datasource": {
+                        "name": "${datasource}"
+                      },
+                      "spec": {
+                        "dataset": "dev",
+                        "editorMode": "code",
+                        "editorType": "sql",
+                        "format": 1,
+                        "meta": {
+                          "builderOptions": {
+                            "columns": [],
+                            "database": "",
+                            "limit": 1000,
+                            "meta": {},
+                            "mode": "list",
+                            "queryType": "table",
+                            "table": ""
+                          }
+                        },
+                        "pluginVersion": "3.0.2",
+                        "queryType": "table",
+                        "rawQuery": true,
+                        "rawSql": "-- Per day (UTC), from the PMS: the state of charge of the connected battery packs, over the samples with a pack\n-- connected (the SoC reads 0 without), and the average number of connected packs, rounded to whole packs.\nSELECT\n  date_bin(INTERVAL '1 day', ts)        AS day,\n  avg(CASE WHEN packs > 0 THEN soc END) AS soc,\n  round(avg(packs))                     AS packs\nFROM views.slv_battery_totals\nWHERE $__timeFilter(ts)\nGROUP BY day\nORDER BY day",
+                        "sql": {
+                          "columns": [
+                            {
+                              "parameters": [],
+                              "type": "function"
+                            }
+                          ],
+                          "groupBy": [
+                            {
+                              "property": {
+                                "type": "string"
+                              },
+                              "type": "groupBy"
+                            }
+                          ],
+                          "limit": 50
+                        }
+                      }
+                    },
+                    "refId": "SoC",
+                    "hidden": false
+                  }
                 }
               ],
               "transformations": [
@@ -162,7 +162,6 @@
                       "renameByName": {
                         "day": "Day",
                         "soc": "State of charge",
-                        "soc_threshold": "Minimal state of charge",
                         "packs": "Connected packs"
                       }
                     }
@@ -189,7 +188,7 @@
                 ],
                 "tooltip": {
                   "hideZeros": false,
-                  "mode": "single",
+                  "mode": "multi",
                   "sort": "none"
                 }
               },
@@ -260,6 +259,10 @@
                     },
                     "properties": [
                       {
+                        "id": "displayName",
+                        "value": "Minimal SoC (${min_soc} %)"
+                      },
+                      {
                         "id": "color",
                         "value": {
                           "fixedColor": "dark-red",
@@ -287,7 +290,7 @@
                       {
                         "id": "custom.hideFrom",
                         "value": {
-                          "legend": true,
+                          "legend": false,
                           "tooltip": true,
                           "viz": false
                         }
@@ -422,7 +425,7 @@
                         "pluginVersion": "3.0.2",
                         "queryType": "table",
                         "rawQuery": true,
-                        "rawSql": "-- Energy per main group and sub group per day, in Wh: the base query of this dashboard; the other\n-- panels reuse its result. Each source is filtered on its raw time and averaged per device and day, and\n-- only then joined to its metadata; the series that combine signals are sums and differences of those averages.\n-- Energy is the average power × the part of the day inside the time range and before now. group_energy\n-- is a main group's energy over the whole range (the treemap's colour). Each view is read once: a row that counts\n-- in two series is repeated with a role (CROSS JOIN VALUES), as Greptime runs a CTE again for every reference.\n-- See zero-data/docs/energy-dashboard-model.md.\nWITH\n-- Devices whose groups are fixed: shore, shore converter losses, solar, thrusters, chiller, 350 VDC\nfixed AS (\n  SELECT date_bin('1 day'::INTERVAL, ts) AS time, main_group, sub_group, device, avg(power) AS power\n  FROM views.gld_fixed_group_power\n  WHERE $__timeFilter(ts)\n  GROUP BY time, main_group, sub_group, device\n),\n\n-- Power tags: their own group, and subtracted from the grid converters' AC output as AC unallocated\ntag AS (\n  SELECT t.time, m.main_group, m.sub_group, t.power\n  FROM (\n    SELECT date_bin('1 day'::INTERVAL, ts) AS time, topic, avg(active_power_total) AS power\n    FROM views.slv_power_tags\n    WHERE $__timeFilter(ts)\n    GROUP BY time, topic\n  ) AS t\n  JOIN public.power_tag_metadata AS m ON t.topic = m.topic\n  WHERE m.main_group IS NOT NULL AND m.excluded IS NOT TRUE\n),\n\n-- Grid converters: their AC output for AC unallocated, and DC input minus AC output as their loss\ngrid AS (\n  SELECT\n    date_bin('1 day'::INTERVAL, ts) AS time,\n    converter,\n    avg(CASE WHEN side = 'dc' THEN power END) AS dc_power,\n    avg(CASE WHEN side = 'ac' THEN power END) AS ac_power\n  FROM views.slv_grid_converters\n  WHERE $__timeFilter(ts)\n  GROUP BY time, converter\n),\n\n-- 24 VDC power supplies: their output power per converter group, for 24VDC unallocated and the ring\ndc_24v_supply AS (\n  SELECT s.time, m.converter, sum(s.power) AS power\n  FROM (\n    SELECT date_bin('1 day'::INTERVAL, ts) AS time, topic, avg(power) AS power\n    FROM views.slv_24vdc_power_supplies\n    WHERE $__timeFilter(ts)\n    GROUP BY time, topic\n  ) AS s\n  JOIN public.dc_24v_metadata AS m ON s.topic = m.topic\n  WHERE m.converter IS NOT NULL AND m.converter_subnr IS NOT NULL\n  GROUP BY s.time, m.converter\n),\n\n-- 24 VDC breakers: current × their converter's voltage (the first supply with a valid voltage, else 24 V). Their\n-- own group, and subtracted from the supplies' output as 24VDC unallocated\ndc_24v_breaker AS (\n  SELECT c.time, m.main_group, m.sub_group, c.current * coalesce(v.voltage, 24.0) / 1000.0 AS power\n  FROM (\n    SELECT date_bin('1 day'::INTERVAL, ts) AS time, topic, avg(output_current) AS current\n    FROM views.slv_24vdc_currents\n    WHERE $__timeFilter(ts)\n    GROUP BY time, topic\n  ) AS c\n  JOIN public.dc_24v_metadata AS m ON c.topic = m.topic\n  LEFT JOIN (\n    SELECT\n      s.time,\n      m.converter,\n      coalesce(\n        avg(CASE WHEN m.converter_subnr = 1 THEN s.voltage END),\n        avg(CASE WHEN m.converter_subnr = 2 THEN s.voltage END),\n        avg(CASE WHEN m.converter_subnr = 3 THEN s.voltage END)\n      ) AS voltage\n    FROM (\n      SELECT date_bin('1 day'::INTERVAL, ts) AS time, topic, avg(voltage) AS voltage\n      FROM views.slv_24vdc_converter_voltages\n      WHERE $__timeFilter(ts)\n      GROUP BY time, topic\n    ) AS s\n    JOIN public.dc_24v_metadata AS m ON s.topic = m.topic\n    WHERE m.converter IS NOT NULL AND m.converter_subnr IS NOT NULL\n    GROUP BY s.time, m.converter\n  ) AS v ON v.time = c.time AND v.converter = m.converter\n  WHERE m.converter IS NOT NULL AND m.main_group IS NOT NULL\n),\n\n-- 700 VDC ring switches: the power through each switch, and how many switches have data in the bucket\nring_switch AS (\n  SELECT time, technical_name, power, count(*) OVER (PARTITION BY time) AS switches\n  FROM (\n    SELECT date_bin('1 day'::INTERVAL, ts) AS time, technical_name, avg(power) AS power\n    FROM views.slv_dc_ring_switches\n    WHERE $__timeFilter(ts)\n    GROUP BY time, technical_name\n  ) AS s\n),\n\n-- Every series. A series with an anchor (AC unallocated: the grid converters' AC output; 24VDC unallocated:\n-- the supplies' output; a ring segment: its switches, when all 8 have data) only counts in the buckets where\n-- its anchor has data: anchor is 1 for those rows, 0 for the other rows of the series, and NULL for every\n-- other series.\npower AS (\n  SELECT time, main_group, sub_group, power, NULL AS anchor FROM fixed\n  UNION ALL\n  SELECT\n    t.time,\n    CASE r.k WHEN 1 THEN t.main_group ELSE 'Technical' END,\n    CASE r.k WHEN 1 THEN t.sub_group ELSE 'AC unallocated' END,\n    CASE r.k WHEN 1 THEN t.power ELSE -t.power END,\n    CASE r.k WHEN 1 THEN NULL ELSE 0 END\n  FROM tag AS t CROSS JOIN (VALUES (1), (2)) AS r(k)\n  UNION ALL\n  SELECT\n    g.time,\n    CASE r.k WHEN 1 THEN 'Technical' ELSE 'Losses' END,\n    CASE r.k WHEN 1 THEN 'AC unallocated' ELSE 'Grid converters' END,\n    CASE r.k WHEN 1 THEN g.ac_power ELSE g.dc_power - g.ac_power END,\n    CASE r.k WHEN 1 THEN 1 END\n  FROM grid AS g CROSS JOIN (VALUES (1), (2)) AS r(k)\n  WHERE g.ac_power IS NOT NULL AND (r.k = 1 OR g.dc_power IS NOT NULL)\n  UNION ALL\n  SELECT\n    b.time,\n    CASE r.k WHEN 1 THEN b.main_group ELSE 'Technical' END,\n    CASE r.k WHEN 1 THEN b.sub_group ELSE '24VDC unallocated' END,\n    CASE r.k WHEN 1 THEN b.power ELSE -b.power END,\n    CASE r.k WHEN 1 THEN NULL ELSE 0 END\n  FROM dc_24v_breaker AS b CROSS JOIN (VALUES (1), (2)) AS r(k)\n  UNION ALL\n  -- 24 VDC supplies: the anchor of 24VDC unallocated, and taken from their ring segment\n  SELECT\n    s.time,\n    CASE r.k WHEN 1 THEN 'Technical' ELSE g.main_group END,\n    CASE r.k WHEN 1 THEN '24VDC unallocated' ELSE g.sub_group END,\n    CASE r.k WHEN 1 THEN s.power ELSE -s.power END,\n    CASE r.k WHEN 1 THEN 1 ELSE 0 END\n  FROM dc_24v_supply AS s\n  CROSS JOIN (VALUES (1), (2)) AS r(k)\n  LEFT JOIN public.dc_ring_source_metadata AS m ON m.kind = 'dc_24v_converter' AND s.converter = m.unit\n  LEFT JOIN public.dc_ring_segment_metadata AS g ON m.segment = g.segment\n  WHERE r.k = 1 OR g.main_group IS NOT NULL\n  UNION ALL\n  -- 700 VDC ring: per segment, the flow in through its DC switches minus what its measured sources take.\n  -- Each switch counts for the segment on both sides.\n  SELECT\n    s.time,\n    g.main_group,\n    g.sub_group,\n    CASE side.k WHEN 1 THEN m.sign * s.power ELSE -m.sign * s.power END,\n    CASE WHEN s.switches = 8 THEN 1 ELSE 0 END\n  FROM ring_switch AS s\n  JOIN public.dc_ring_switch_metadata AS m ON s.technical_name = m.technical_name\n  CROSS JOIN (VALUES (1), (2)) AS side(k)\n  JOIN public.dc_ring_segment_metadata AS g\n    ON g.segment = CASE side.k WHEN 1 THEN m.downstream_segment ELSE m.upstream_segment END\n  WHERE g.main_group IS NOT NULL\n  UNION ALL\n  SELECT u.time, g.main_group, g.sub_group, -u.power, 0\n  FROM (\n    SELECT time, kind, unit, sum(power) AS power\n    FROM (\n      SELECT date_bin('1 day'::INTERVAL, ts) AS time, kind, unit, device, avg(power) AS power\n      FROM views.slv_dc_ring_sources\n      WHERE $__timeFilter(ts)\n      GROUP BY time, kind, unit, device\n    ) AS d\n    GROUP BY time, kind, unit\n  ) AS u\n  JOIN public.dc_ring_source_metadata AS m ON u.kind = m.kind AND u.unit = m.unit\n  JOIN public.dc_ring_segment_metadata AS g ON m.segment = g.segment\n  WHERE g.main_group IS NOT NULL\n)\n,\n\nenergy AS (\n  SELECT\n    time,\n    main_group,\n    coalesce(sub_group, main_group) AS sub_group,\n    sum(power) * (\n      least(to_unixtime(time) + 86400, to_unixtime($__toTime), to_unixtime(now()))\n      - greatest(to_unixtime(time), to_unixtime($__fromTime))\n    ) / 3600.0 AS energy\n  FROM power\n  GROUP BY time, main_group, coalesce(sub_group, main_group)\n  HAVING count(anchor) = 0 OR max(anchor) = 1\n)\n\nSELECT\n  time,\n  main_group,\n  sub_group,\n  energy,\n  sum(energy) OVER (PARTITION BY main_group) AS group_energy\nFROM energy\nORDER BY time, main_group, sub_group\n",
+                        "rawSql": "-- Energy per main group and sub group per day, in Wh: the base query of this dashboard; the other\n-- panels reuse its result. Each source is filtered on its raw time and averaged per device and hour, and\n-- only then joined to its metadata; the series that combine signals are sums and differences of those averages.\n-- Energy is the average power × the part of the hour inside the time range and before now, summed per day: the\n-- sources publish more often while their power changes, so a day average would weigh busy hours more. group_energy\n-- is a main group's energy over the whole range (the treemap's colour). Each view is read once: a row that counts\n-- in two series is repeated with a role (CROSS JOIN VALUES), as Greptime runs a CTE again for every reference.\n-- See zero-data/docs/energy-dashboard-model.md.\nWITH\n-- Devices whose groups are fixed: shore, shore converter losses, solar, thrusters, chiller, 350 VDC\nfixed AS (\n  SELECT date_bin('1 hour'::INTERVAL, ts) AS time, main_group, sub_group, device, avg(power) AS power\n  FROM views.gld_fixed_group_power\n  WHERE $__timeFilter(ts)\n  GROUP BY time, main_group, sub_group, device\n),\n\n-- Power tags: their own group, and subtracted from the grid converters' AC output as AC unallocated\ntag AS (\n  SELECT t.time, m.main_group, m.sub_group, t.power\n  FROM (\n    SELECT date_bin('1 hour'::INTERVAL, ts) AS time, topic, avg(active_power_total) AS power\n    FROM views.slv_power_tags\n    WHERE $__timeFilter(ts)\n    GROUP BY time, topic\n  ) AS t\n  JOIN public.power_tag_metadata AS m ON t.topic = m.topic\n  WHERE m.main_group IS NOT NULL AND m.excluded IS NOT TRUE\n),\n\n-- Grid converters: their AC output for AC unallocated, and DC input minus AC output as their loss\ngrid AS (\n  SELECT\n    date_bin('1 hour'::INTERVAL, ts) AS time,\n    converter,\n    avg(CASE WHEN side = 'dc' THEN power END) AS dc_power,\n    avg(CASE WHEN side = 'ac' THEN power END) AS ac_power\n  FROM views.slv_grid_converters\n  WHERE $__timeFilter(ts)\n  GROUP BY time, converter\n),\n\n-- 24 VDC power supplies: their output power per converter group, for 24VDC unallocated and the ring\ndc_24v_supply AS (\n  SELECT s.time, m.converter, sum(s.power) AS power\n  FROM (\n    SELECT date_bin('1 hour'::INTERVAL, ts) AS time, topic, avg(power) AS power\n    FROM views.slv_24vdc_power_supplies\n    WHERE $__timeFilter(ts)\n    GROUP BY time, topic\n  ) AS s\n  JOIN public.dc_24v_metadata AS m ON s.topic = m.topic\n  WHERE m.converter IS NOT NULL AND m.converter_subnr IS NOT NULL\n  GROUP BY s.time, m.converter\n),\n\n-- 24 VDC breakers: current × their converter's voltage (the first supply with a valid voltage, else 24 V). Their\n-- own group, and subtracted from the supplies' output as 24VDC unallocated\ndc_24v_breaker AS (\n  SELECT c.time, m.main_group, m.sub_group, c.current * coalesce(v.voltage, 24.0) / 1000.0 AS power\n  FROM (\n    SELECT date_bin('1 hour'::INTERVAL, ts) AS time, topic, avg(output_current) AS current\n    FROM views.slv_24vdc_currents\n    WHERE $__timeFilter(ts)\n    GROUP BY time, topic\n  ) AS c\n  JOIN public.dc_24v_metadata AS m ON c.topic = m.topic\n  LEFT JOIN (\n    SELECT\n      s.time,\n      m.converter,\n      coalesce(\n        avg(CASE WHEN m.converter_subnr = 1 THEN s.voltage END),\n        avg(CASE WHEN m.converter_subnr = 2 THEN s.voltage END),\n        avg(CASE WHEN m.converter_subnr = 3 THEN s.voltage END)\n      ) AS voltage\n    FROM (\n      SELECT date_bin('1 hour'::INTERVAL, ts) AS time, topic, avg(voltage) AS voltage\n      FROM views.slv_24vdc_converter_voltages\n      WHERE $__timeFilter(ts)\n      GROUP BY time, topic\n    ) AS s\n    JOIN public.dc_24v_metadata AS m ON s.topic = m.topic\n    WHERE m.converter IS NOT NULL AND m.converter_subnr IS NOT NULL\n    GROUP BY s.time, m.converter\n  ) AS v ON v.time = c.time AND v.converter = m.converter\n  WHERE m.converter IS NOT NULL AND m.main_group IS NOT NULL\n),\n\n-- 700 VDC ring switches: the power through each switch, and how many switches have data in the bucket\nring_switch AS (\n  SELECT time, technical_name, power, count(*) OVER (PARTITION BY time) AS switches\n  FROM (\n    SELECT date_bin('1 hour'::INTERVAL, ts) AS time, technical_name, avg(power) AS power\n    FROM views.slv_dc_ring_switches\n    WHERE $__timeFilter(ts)\n    GROUP BY time, technical_name\n  ) AS s\n),\n\n-- Every series. A series with an anchor (AC unallocated: the grid converters' AC output; 24VDC unallocated:\n-- the supplies' output; a ring segment: its switches, when all 8 have data) only counts in the buckets where\n-- its anchor has data: anchor is 1 for those rows, 0 for the other rows of the series, and NULL for every\n-- other series.\npower AS (\n  SELECT time, main_group, sub_group, power, NULL AS anchor FROM fixed\n  UNION ALL\n  SELECT\n    t.time,\n    CASE r.k WHEN 1 THEN t.main_group ELSE 'Technical' END,\n    CASE r.k WHEN 1 THEN t.sub_group ELSE 'AC unallocated' END,\n    CASE r.k WHEN 1 THEN t.power ELSE -t.power END,\n    CASE r.k WHEN 1 THEN NULL ELSE 0 END\n  FROM tag AS t CROSS JOIN (VALUES (1), (2)) AS r(k)\n  UNION ALL\n  SELECT\n    g.time,\n    CASE r.k WHEN 1 THEN 'Technical' ELSE 'Losses' END,\n    CASE r.k WHEN 1 THEN 'AC unallocated' ELSE 'Grid converters' END,\n    CASE r.k WHEN 1 THEN g.ac_power ELSE g.dc_power - g.ac_power END,\n    CASE r.k WHEN 1 THEN 1 END\n  FROM grid AS g CROSS JOIN (VALUES (1), (2)) AS r(k)\n  WHERE g.ac_power IS NOT NULL AND (r.k = 1 OR g.dc_power IS NOT NULL)\n  UNION ALL\n  SELECT\n    b.time,\n    CASE r.k WHEN 1 THEN b.main_group ELSE 'Technical' END,\n    CASE r.k WHEN 1 THEN b.sub_group ELSE '24VDC unallocated' END,\n    CASE r.k WHEN 1 THEN b.power ELSE -b.power END,\n    CASE r.k WHEN 1 THEN NULL ELSE 0 END\n  FROM dc_24v_breaker AS b CROSS JOIN (VALUES (1), (2)) AS r(k)\n  UNION ALL\n  -- 24 VDC supplies: the anchor of 24VDC unallocated, and taken from their ring segment\n  SELECT\n    s.time,\n    CASE r.k WHEN 1 THEN 'Technical' ELSE g.main_group END,\n    CASE r.k WHEN 1 THEN '24VDC unallocated' ELSE g.sub_group END,\n    CASE r.k WHEN 1 THEN s.power ELSE -s.power END,\n    CASE r.k WHEN 1 THEN 1 ELSE 0 END\n  FROM dc_24v_supply AS s\n  CROSS JOIN (VALUES (1), (2)) AS r(k)\n  LEFT JOIN public.dc_ring_source_metadata AS m ON m.kind = 'dc_24v_converter' AND s.converter = m.unit\n  LEFT JOIN public.dc_ring_segment_metadata AS g ON m.segment = g.segment\n  WHERE r.k = 1 OR g.main_group IS NOT NULL\n  UNION ALL\n  -- 700 VDC ring: per segment, the flow in through its DC switches minus what its measured sources take.\n  -- Each switch counts for the segment on both sides.\n  SELECT\n    s.time,\n    g.main_group,\n    g.sub_group,\n    CASE side.k WHEN 1 THEN m.sign * s.power ELSE -m.sign * s.power END,\n    CASE WHEN s.switches = 8 THEN 1 ELSE 0 END\n  FROM ring_switch AS s\n  JOIN public.dc_ring_switch_metadata AS m ON s.technical_name = m.technical_name\n  CROSS JOIN (VALUES (1), (2)) AS side(k)\n  JOIN public.dc_ring_segment_metadata AS g\n    ON g.segment = CASE side.k WHEN 1 THEN m.downstream_segment ELSE m.upstream_segment END\n  WHERE g.main_group IS NOT NULL\n  UNION ALL\n  SELECT u.time, g.main_group, g.sub_group, -u.power, 0\n  FROM (\n    SELECT time, kind, unit, sum(power) AS power\n    FROM (\n      SELECT date_bin('1 hour'::INTERVAL, ts) AS time, kind, unit, device, avg(power) AS power\n      FROM views.slv_dc_ring_sources\n      WHERE $__timeFilter(ts)\n      GROUP BY time, kind, unit, device\n    ) AS d\n    GROUP BY time, kind, unit\n  ) AS u\n  JOIN public.dc_ring_source_metadata AS m ON u.kind = m.kind AND u.unit = m.unit\n  JOIN public.dc_ring_segment_metadata AS g ON m.segment = g.segment\n  WHERE g.main_group IS NOT NULL\n)\n,\n\nhourly_energy AS (\n  SELECT\n    time,\n    main_group,\n    coalesce(sub_group, main_group) AS sub_group,\n    sum(power) * (\n      least(to_unixtime(time) + 3600, to_unixtime($__toTime), to_unixtime(now()))\n      - greatest(to_unixtime(time), to_unixtime($__fromTime))\n    ) / 3600.0 AS energy\n  FROM power\n  GROUP BY time, main_group, coalesce(sub_group, main_group)\n  HAVING count(anchor) = 0 OR max(anchor) = 1\n),\n\nenergy AS (\n  SELECT date_bin('1 day'::INTERVAL, time) AS time, main_group, sub_group, sum(energy) AS energy\n  FROM hourly_energy\n  GROUP BY date_bin('1 day'::INTERVAL, time), main_group, sub_group\n)\n\nSELECT\n  e.time,\n  e.main_group,\n  e.sub_group,\n  e.energy,\n  sum(e.energy) OVER (PARTITION BY e.main_group) AS group_energy,\n  -- The treemap's label: the sub group's short name, or 'Other' for a consumer sub group under 1 % of the\n  -- consumption in the range, whose box would be too small for its name\n  CASE\n    WHEN e.main_group IN ('Domestic', 'HVAC', 'Technical', 'Propulsion', 'Losses')\n      AND sum(e.energy) OVER (PARTITION BY e.main_group, e.sub_group) < 0.01 * sum(\n        CASE WHEN e.main_group IN ('Domestic', 'HVAC', 'Technical', 'Propulsion', 'Losses') THEN e.energy ELSE 0 END\n      ) OVER ()\n      THEN 'Other'\n    ELSE coalesce(m.short_name, e.sub_group)\n  END AS label\nFROM energy AS e\nLEFT JOIN public.consumer_sub_group_metadata AS m ON m.main_group = e.main_group AND m.sub_group = e.sub_group\nORDER BY e.time, e.main_group, e.sub_group",
                         "sql": {
                           "columns": [
                             {
@@ -491,7 +494,17 @@
                     "options": {
                       "excludeByName": {},
                       "includeByName": {},
-                      "indexByName": {},
+                      "indexByName": {
+                        "time\\main_group": 0,
+                        "Solar": 1,
+                        "Shore": 2,
+                        "Hydrogeneration": 3,
+                        "HVAC": 4,
+                        "Domestic": 5,
+                        "Technical": 6,
+                        "Propulsion": 7,
+                        "Losses": 8
+                      },
                       "renameByName": {
                         "time\\main_group": "day",
                         "Solar": "Solar power",
@@ -549,7 +562,7 @@
                     "barAlignment": 0,
                     "barWidthFactor": 0.6,
                     "drawStyle": "line",
-                    "fillOpacity": 20,
+                    "fillOpacity": 60,
                     "gradientMode": "none",
                     "hideFrom": {
                       "legend": false,
@@ -558,7 +571,7 @@
                     },
                     "insertNulls": false,
                     "lineInterpolation": "linear",
-                    "lineWidth": 2,
+                    "lineWidth": 0,
                     "pointSize": 5,
                     "scaleDistribution": {
                       "type": "linear"
@@ -731,7 +744,8 @@
                 ]
               }
             }
-          }
+          },
+          "description": "Electrical energy produced (up) and consumed (down) per day (UTC). Today counts up to now."
         }
       },
       "panel-4": {
@@ -833,7 +847,7 @@
                           "aggregations": [],
                           "operation": "groupby"
                         },
-                        "sub_group": {
+                        "label": {
                           "aggregations": [],
                           "operation": "groupby"
                         },
@@ -867,7 +881,7 @@
                 "groupByField": "main_group",
                 "labelFields": [],
                 "sizeField": "energy (sum)",
-                "textField": "sub_group",
+                "textField": "label",
                 "tiling": "treemapSquarify"
               },
               "fieldConfig": {
@@ -901,7 +915,7 @@
         "spec": {
           "id": 5,
           "title": "SoC forecast",
-          "description": "SoC of the connected packs from the start date until 7 days after today, whatever the time range. The start is the average of the start date (UTC); for today it's now, or the last moment in the past day with a connected pack when none is connected now.\n\n- **SoC:** the SoC per day from the start date until today, as in the SoC panel.\n- **SoC prediction:** $daily_consumption kWh per day taken off the energy the packs held at the start, without charging, shown as SoC of the same packs, until it reaches 0 %. The slope is steeper when fewer packs are connected.\n- **SoC calculated:** the straight line through the SoC of the start date and the SoC of today (the first and the last point of SoC), extended. It rises when the packs charged in between. Not drawn for today.",
+          "description": "SoC of the connected packs from the start date until 7 days after today, whatever the time range. The start is the average of the start date (UTC); for today it's a minute ago, or the last moment in the past day with a connected pack when none is connected then.\n\n- **SoC:** the SoC per day from the start date until today, as in the SoC panel.\n- **SoC prediction:** $daily_consumption kWh per day taken off the energy the packs held at the start, without charging, shown as SoC of the same packs, until it reaches 0 %. The slope is steeper when fewer packs are connected.\n- **SoC calculated:** the straight line through the SoC of the start date and the SoC of today (the first and the last point of SoC), extended. It rises when the packs charged in between. Not drawn for today.",
           "links": [],
           "data": {
             "kind": "QueryGroup",
@@ -936,7 +950,7 @@
                         "pluginVersion": "3.0.2",
                         "queryType": "table",
                         "rawQuery": true,
-                        "rawSql": "-- The SoC forecast from the start date ($start_date) until 7 days after today, whatever the time range, from the battery\n-- totals of the PMS. SoC is how full the connected packs are and energy (kWh) what they hold, so their capacity is\n-- energy / SoC. For today the start is the last moment in the past day with a connected pack (now, unless all packs\n-- are disconnected), averaged over the 5 minutes before it; else the average of the start date (UTC), at 00:00 as in\n-- the SoC panel.\n--   actual:     the SoC per day from the start date until today, as in the SoC panel (none for today);\n--   prediction: the energy at the start minus $daily_consumption kWh per day, without charging, as SoC of the packs\n--               connected at the start, until it reaches 0 %;\n--   calculated: the straight line through the SoC of the start date and the SoC of today (the first and the last\n--               point of actual), extended until it reaches 0 or 100 % (none for today).\n-- Times are epoch ms, so the lines can run past the time range. Every read starts 9 days back, so the time filter\n-- reaches the raw table (the start date is at most 7 days back).\nWITH\nlast_connected AS (\n  SELECT max(ts) AS ts\n  FROM views.slv_battery_totals\n  WHERE ts >= date_sub(now(), '1 day'::INTERVAL)\n  AND packs > 0\n),\nparams AS (\n  SELECT\n    start_ts,\n    date_part('epoch', start_ts) * 1000             AS start_ms,\n    date_part('epoch', now()) * 1000 + 7 * 86400000 AS end_ms,\n    past\n  FROM (\n    SELECT\n      CASE WHEN '$start_date'::DATE >= CAST(now() AS DATE) THEN l.ts ELSE CAST('$start_date'::DATE AS TIMESTAMP) END\n        AS start_ts,\n      '$start_date'::DATE < CAST(now() AS DATE) AS past\n    FROM last_connected AS l\n  )\n),\nbattery_start AS (\n  SELECT avg(b.soc) AS soc, avg(b.energy) AS energy, avg(b.energy) / NULLIF(avg(b.soc), 0) * 100 AS capacity\n  FROM views.slv_battery_totals AS b\n  CROSS JOIN params AS p\n  WHERE b.ts >= date_sub(now(), '9 days'::INTERVAL)\n  AND b.packs > 0\n  AND (\n    (NOT p.past AND b.ts >= p.start_ts - '5 minutes'::INTERVAL AND b.ts <= p.start_ts)\n    OR (p.past AND b.ts >= p.start_ts AND b.ts < p.start_ts + '1 day'::INTERVAL)\n  )\n),\nbattery_today AS (\n  SELECT avg(soc) AS soc\n  FROM views.slv_battery_totals\n  WHERE ts >= date_trunc('day', now())\n  AND packs > 0\n),\n-- The slope of the calculated line in SoC % per day, from the start date to today\ntrend AS (\n  SELECT\n    CASE\n      WHEN p.past\n      THEN (n.soc - s.soc) / ((date_part('epoch', date_trunc('day', now())) * 1000 - p.start_ms) / 86400000)\n    END AS soc_per_day\n  FROM params AS p\n  CROSS JOIN battery_start AS s\n  CROSS JOIN battery_today AS n\n),\nactual AS (\n  SELECT date_part('epoch', date_bin('1 day'::INTERVAL, b.ts)) * 1000 AS time_ms, avg(b.soc) AS soc_actual\n  FROM views.slv_battery_totals AS b\n  CROSS JOIN params AS p\n  WHERE b.ts >= date_sub(now(), '9 days'::INTERVAL)\n  AND b.ts >= p.start_ts\n  AND p.past\n  AND b.packs > 0\n  GROUP BY date_bin('1 day'::INTERVAL, b.ts)\n),\n-- The points of the lines: the start, every day after it, 7 days after now, and where each line reaches 0 or 100 %\nline AS (\n  SELECT p.start_ms + d.n * 86400000 AS time_ms\n  FROM params AS p\n  CROSS JOIN (VALUES (0), (1), (2), (3), (4), (5), (6), (7), (8), (9), (10), (11), (12), (13), (14)) AS d(n)\n  UNION ALL\n  SELECT end_ms FROM params\n  UNION ALL\n  SELECT p.start_ms + s.energy / $daily_consumption * 86400000\n  FROM params AS p CROSS JOIN battery_start AS s\n  UNION ALL\n  SELECT\n    p.start_ms + CASE WHEN t.soc_per_day < 0 THEN s.soc / -t.soc_per_day ELSE (100 - s.soc) / t.soc_per_day END\n      * 86400000\n  FROM params AS p CROSS JOIN battery_start AS s CROSS JOIN trend AS t\n  WHERE t.soc_per_day <> 0\n),\npoints AS (\n  SELECT time_ms, soc_actual, NULL AS soc_prediction, NULL AS soc_calculated\n  FROM actual\n  UNION ALL\n  SELECT\n    l.time_ms,\n    NULL,\n    -- 0.001 absorbs the rounding at the point where a line reaches 0 or 100 %\n    CASE\n      WHEN s.energy - $daily_consumption * (l.time_ms - p.start_ms) / 86400000 > -0.001\n      THEN greatest(s.energy - $daily_consumption * (l.time_ms - p.start_ms) / 86400000, 0) / s.capacity * 100\n    END,\n    CASE\n      WHEN s.soc + t.soc_per_day * (l.time_ms - p.start_ms) / 86400000 BETWEEN -0.001 AND 100.001\n      THEN least(greatest(s.soc + t.soc_per_day * (l.time_ms - p.start_ms) / 86400000, 0), 100)\n    END\n  FROM line AS l\n  CROSS JOIN params AS p\n  CROSS JOIN battery_start AS s\n  CROSS JOIN trend AS t\n  WHERE l.time_ms >= p.start_ms AND l.time_ms <= p.end_ms\n)\nSELECT\n  time_ms,\n  max(soc_actual)     AS soc_actual,\n  max(soc_prediction) AS soc_prediction,\n  max(soc_calculated) AS soc_calculated,\n  $min_soc            AS soc_threshold\nFROM points\nGROUP BY time_ms\nORDER BY time_ms",
+                        "rawSql": "-- The SoC forecast from the start date ($start_date) until 7 days after today, whatever the time range, from the battery\n-- totals of the PMS. SoC is how full the connected packs are and energy (kWh) what they hold, so their capacity is\n-- energy / SoC. For today the start is the last moment in the past day with a connected pack (now, unless all packs\n-- are disconnected), averaged over the 5 minutes before it; else the average of the start date (UTC), at 00:00 as in\n-- the SoC panel. Today reads only data older than a minute: Greptime runs a CTE again for every reference, and\n-- newer data arriving in between would give each run another start.\n--   actual:     the SoC per day from the start date until today, as in the SoC panel (none for today);\n--   prediction: the energy at the start minus $daily_consumption kWh per day, without charging, as SoC of the packs\n--               connected at the start, until it reaches 0 %;\n--   calculated: the straight line through the SoC of the start date and the SoC of today (the first and the last\n--               point of actual), extended until it reaches 0 or 100 % (none for today).\n-- Times are epoch ms, so the lines can run past the time range. Every read starts 9 days back, so the time filter\n-- reaches the raw table (the start date is at most 7 days back).\nWITH\nlast_connected AS (\n  SELECT max(ts) AS ts\n  FROM views.slv_battery_totals\n  WHERE ts >= date_sub(now(), '1 day'::INTERVAL)\n  AND ts <= date_sub(now(), '1 minute'::INTERVAL)\n  AND packs > 0\n),\nparams AS (\n  SELECT\n    start_ts,\n    date_part('epoch', start_ts) * 1000             AS start_ms,\n    date_part('epoch', now()) * 1000 + 7 * 86400000 AS end_ms,\n    past\n  FROM (\n    SELECT\n      CASE WHEN s.day IS NULL THEN l.ts ELSE CAST(s.day AS TIMESTAMP) END AS start_ts,\n      s.day IS NOT NULL AS past\n    FROM last_connected AS l\n    -- The start date when it is one of the 7 days before today (the options of the variable), else NULL: today\n    CROSS JOIN (\n      SELECT max(day) AS day\n      FROM (\n        SELECT CAST(date_trunc('day', now()) - CAST(CAST(n AS STRING) || ' days' AS INTERVAL) AS DATE) AS day\n        FROM (VALUES (1), (2), (3), (4), (5), (6), (7)) AS d(n)\n      )\n      WHERE CAST(day AS STRING) = '$start_date'\n    ) AS s\n  )\n),\nbattery_start AS (\n  SELECT avg(b.soc) AS soc, avg(b.energy) AS energy, avg(b.energy) / NULLIF(avg(b.soc), 0) * 100 AS capacity\n  FROM views.slv_battery_totals AS b\n  CROSS JOIN params AS p\n  WHERE b.ts >= date_sub(now(), '9 days'::INTERVAL)\n  AND b.packs > 0\n  AND (\n    (NOT p.past AND b.ts >= p.start_ts - '5 minutes'::INTERVAL AND b.ts <= p.start_ts)\n    OR (p.past AND b.ts >= p.start_ts AND b.ts < p.start_ts + '1 day'::INTERVAL)\n  )\n),\nbattery_today AS (\n  SELECT avg(soc) AS soc\n  FROM views.slv_battery_totals\n  WHERE ts >= date_trunc('day', now())\n  AND ts <= date_sub(now(), '1 minute'::INTERVAL)\n  AND packs > 0\n),\n-- The slope of the calculated line in SoC % per day, from the start date to today\ntrend AS (\n  SELECT\n    CASE\n      WHEN p.past\n      THEN (n.soc - s.soc) / ((date_part('epoch', date_trunc('day', now())) * 1000 - p.start_ms) / 86400000)\n    END AS soc_per_day\n  FROM params AS p\n  CROSS JOIN battery_start AS s\n  CROSS JOIN battery_today AS n\n),\nactual AS (\n  SELECT date_part('epoch', date_bin('1 day'::INTERVAL, b.ts)) * 1000 AS time_ms, avg(b.soc) AS soc_actual\n  FROM views.slv_battery_totals AS b\n  CROSS JOIN params AS p\n  WHERE b.ts >= date_sub(now(), '9 days'::INTERVAL)\n  AND b.ts >= p.start_ts\n  AND p.past\n  AND b.packs > 0\n  GROUP BY date_bin('1 day'::INTERVAL, b.ts)\n),\n-- The points of the lines: the start, every day after it, 7 days after now, and where each line reaches 0 or 100 %\nline AS (\n  SELECT p.start_ms + d.n * 86400000 AS time_ms\n  FROM params AS p\n  CROSS JOIN (VALUES (0), (1), (2), (3), (4), (5), (6), (7), (8), (9), (10), (11), (12), (13), (14)) AS d(n)\n  UNION ALL\n  SELECT end_ms FROM params\n  UNION ALL\n  SELECT p.start_ms + s.energy / $daily_consumption * 86400000\n  FROM params AS p CROSS JOIN battery_start AS s\n  UNION ALL\n  SELECT\n    p.start_ms + CASE WHEN t.soc_per_day < 0 THEN s.soc / -t.soc_per_day ELSE (100 - s.soc) / t.soc_per_day END\n      * 86400000\n  FROM params AS p CROSS JOIN battery_start AS s CROSS JOIN trend AS t\n  WHERE t.soc_per_day <> 0\n),\npoints AS (\n  SELECT time_ms, soc_actual, NULL AS soc_prediction, NULL AS soc_calculated\n  FROM actual\n  UNION ALL\n  SELECT\n    l.time_ms,\n    NULL,\n    -- 0.001 absorbs the rounding at the point where a line reaches 0 or 100 %\n    CASE\n      WHEN s.energy - $daily_consumption * (l.time_ms - p.start_ms) / 86400000 > -0.001\n      THEN greatest(s.energy - $daily_consumption * (l.time_ms - p.start_ms) / 86400000, 0) / s.capacity * 100\n    END,\n    CASE\n      WHEN s.soc + t.soc_per_day * (l.time_ms - p.start_ms) / 86400000 BETWEEN -0.001 AND 100.001\n      THEN least(greatest(s.soc + t.soc_per_day * (l.time_ms - p.start_ms) / 86400000, 0), 100)\n    END\n  FROM line AS l\n  CROSS JOIN params AS p\n  CROSS JOIN battery_start AS s\n  CROSS JOIN trend AS t\n  WHERE l.time_ms >= p.start_ms AND l.time_ms <= p.end_ms\n)\nSELECT\n  time_ms,\n  max(soc_actual)     AS soc_actual,\n  max(soc_prediction) AS soc_prediction,\n  max(soc_calculated) AS soc_calculated,\n  $min_soc            AS soc_threshold\nFROM points\nGROUP BY time_ms\nORDER BY time_ms",
                         "sql": {
                           "columns": [
                             {
@@ -1125,7 +1139,7 @@
                     "properties": [
                       {
                         "id": "displayName",
-                        "value": "Minimal state of charge"
+                        "value": "Minimal SoC (${min_soc} %)"
                       },
                       {
                         "id": "color",
@@ -1145,7 +1159,7 @@
                       {
                         "id": "custom.hideFrom",
                         "value": {
-                          "legend": true,
+                          "legend": false,
                           "tooltip": true,
                           "viz": false
                         }
@@ -1358,12 +1372,12 @@
           "name": "start_date",
           "current": {
             "text": "Today",
-            "value": ""
+            "value": "today"
           },
           "label": "Start date",
           "hide": "dontHide",
-          "refresh": "onDashboardLoad",
-          "skipUrlSync": false,
+          "refresh": "onTimeRangeChanged",
+          "skipUrlSync": true,
           "query": {
             "kind": "DataQuery",
             "group": "info8fcc-greptimedb-datasource",
@@ -1373,7 +1387,7 @@
             },
             "spec": {
               "queryType": "sql",
-              "rawSql": "-- Today and the 7 days before it (UTC): the date as the value, 'Today' or the date as the text\nSELECT\n  CAST(CAST(date_trunc('day', now()) - CAST(CAST(n AS STRING) || ' days' AS INTERVAL) AS DATE) AS STRING) AS value,\n  CASE\n    WHEN n = 0 THEN 'Today'\n    ELSE to_char(CAST(date_trunc('day', now()) - CAST(CAST(n AS STRING) || ' days' AS INTERVAL) AS DATE), '%d %b %Y')\n  END AS text\nFROM (VALUES (0), (1), (2), (3), (4), (5), (6), (7)) AS d(n)\nORDER BY n",
+              "rawSql": "-- Today and the 7 days before it (UTC): 'today' or the date as the value, 'Today' or the date as the text. Today's\n-- value is fixed, so the saved default stays today.\nSELECT\n  CASE\n    WHEN n = 0 THEN 'today'\n    ELSE CAST(CAST(date_trunc('day', now()) - CAST(CAST(n AS STRING) || ' days' AS INTERVAL) AS DATE) AS STRING)\n  END AS value,\n  CASE\n    WHEN n = 0 THEN 'Today'\n    ELSE to_char(CAST(date_trunc('day', now()) - CAST(CAST(n AS STRING) || ' days' AS INTERVAL) AS DATE), '%d %b %Y')\n  END AS text\nFROM (VALUES (0), (1), (2), (3), (4), (5), (6), (7)) AS d(n)\nORDER BY n",
               "refId": "var"
             }
           },
@@ -1423,10 +1437,10 @@
               "name": "${datasource}"
             },
             "spec": {
-              "__legacyStringValue": "-- For the Range link: a warning when the time range is longer than 30 days. The panels read the raw data of\n-- the whole range, so a long range is slow and loads Zero's Greptime. The value is the link's status (\"ok\" or\n-- \"⚠️ 45 days\"), the text its tooltip. Reads no table. The GreptimeDB plugin takes the first column as the\n-- value and the second as the text, whatever their names.\nSELECT\n  CASE WHEN days > 30 THEN '⚠️ ' || cast(days AS STRING) || ' days' ELSE 'ok' END AS __value,\n  CASE\n    WHEN days > 30 THEN cast(days AS STRING) || ' days is over 30: the panels read the raw data of the whole range, about 75 s for 30 days and 2.5 min for 60'\n    ELSE cast(days AS STRING) || ' days: up to 30 days loads in about a minute or less'\n  END AS __text\nFROM (\n  SELECT cast(round((to_unixtime($__toTime) - to_unixtime($__fromTime)) / 86400.0) AS BIGINT) AS days\n)"
+              "__legacyStringValue": "-- For the Range link: a warning when the time range is longer than 30 days. The panels read the raw data of\n-- the whole range, so a long range is slow and loads Zero's Greptime. The value is the link's status (\"ok\" or\n-- \"⚠️ 45 days\"), the text its tooltip. Reads no table. The GreptimeDB plugin takes the first column as the\n-- value and the second as the text, whatever their names.\nSELECT\n  CASE WHEN days > 30 THEN '⚠️ ' || cast(days AS STRING) || ' days' ELSE 'ok' END AS __value,\n  CASE\n    WHEN days > 30 THEN cast(days AS STRING) || ' days is over 30: the panels read the raw data of the whole range, about 85 s for 30 days and 2.6 min for 60'\n    ELSE cast(days AS STRING) || ' days: up to 30 days loads in about a minute or less'\n  END AS __text\nFROM (\n  SELECT cast(round((to_unixtime($__toTime) - to_unixtime($__fromTime)) / 86400.0) AS BIGINT) AS days\n)"
             }
           },
-          "definition": "-- For the Range link: a warning when the time range is longer than 30 days. The panels read the raw data of\n-- the whole range, so a long range is slow and loads Zero's Greptime. The value is the link's status (\"ok\" or\n-- \"⚠️ 45 days\"), the text its tooltip. Reads no table. The GreptimeDB plugin takes the first column as the\n-- value and the second as the text, whatever their names.\nSELECT\n  CASE WHEN days > 30 THEN '⚠️ ' || cast(days AS STRING) || ' days' ELSE 'ok' END AS __value,\n  CASE\n    WHEN days > 30 THEN cast(days AS STRING) || ' days is over 30: the panels read the raw data of the whole range, about 75 s for 30 days and 2.5 min for 60'\n    ELSE cast(days AS STRING) || ' days: up to 30 days loads in about a minute or less'\n  END AS __text\nFROM (\n  SELECT cast(round((to_unixtime($__toTime) - to_unixtime($__fromTime)) / 86400.0) AS BIGINT) AS days\n)",
+          "definition": "-- For the Range link: a warning when the time range is longer than 30 days. The panels read the raw data of\n-- the whole range, so a long range is slow and loads Zero's Greptime. The value is the link's status (\"ok\" or\n-- \"⚠️ 45 days\"), the text its tooltip. Reads no table. The GreptimeDB plugin takes the first column as the\n-- value and the second as the text, whatever their names.\nSELECT\n  CASE WHEN days > 30 THEN '⚠️ ' || cast(days AS STRING) || ' days' ELSE 'ok' END AS __value,\n  CASE\n    WHEN days > 30 THEN cast(days AS STRING) || ' days is over 30: the panels read the raw data of the whole range, about 85 s for 30 days and 2.6 min for 60'\n    ELSE cast(days AS STRING) || ' days: up to 30 days loads in about a minute or less'\n  END AS __text\nFROM (\n  SELECT cast(round((to_unixtime($__toTime) - to_unixtime($__fromTime)) / 86400.0) AS BIGINT) AS days\n)",
           "regex": "",
           "sort": "disabled",
           "options": [],
