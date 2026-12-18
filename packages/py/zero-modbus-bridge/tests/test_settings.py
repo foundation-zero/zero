@@ -1,9 +1,9 @@
-import logging
 import re
 
 import pytest
 from pydantic import ValidationError
 from pydantic_settings import CliApp
+from structlog.testing import capture_logs
 
 from tests.conftest import UintModel
 from zero_modbus_bridge.commands import ModbusCommand
@@ -107,25 +107,35 @@ def test_connected_topics_keeps_everything_by_default():
     assert settings.connected_topics(topics) == topics
 
 
-def test_connected_topics_leaves_out_ignored_units(caplog: pytest.LogCaptureFixture):
+def test_connected_topics_leaves_out_ignored_units():
     topics = [_topic("a", 32), _topic("b", 33), _topic("c", 35)]
     settings = IgnoredUnitsSettings(_env_file=None, modbus_ignore_units=[32, 33])
 
-    with caplog.at_level(logging.INFO):
+    with capture_logs() as logs:
         connected = settings.connected_topics(topics)
 
     assert [topic.topic for topic in connected] == ["c"]
-    assert "Ignoring Modbus units [32, 33]: not polling ['a', 'b']" in caplog.text
+    assert logs == [
+        {
+            "event": "Ignoring Modbus units: not polling their topics",
+            "log_level": "info",
+            "unit_ids": [32, 33],
+            "topics": ["a", "b"],
+        }
+    ]
 
 
-def test_connected_topics_warns_about_units_without_topics(
-    caplog: pytest.LogCaptureFixture,
-):
+def test_connected_topics_warns_about_units_without_topics():
     settings = IgnoredUnitsSettings(_env_file=None, modbus_ignore_units=[32, 99])
 
-    settings.connected_topics([_topic("a", 32), _topic("b", 35)])
+    with capture_logs() as logs:
+        settings.connected_topics([_topic("a", 32), _topic("b", 35)])
 
-    assert "Ignored Modbus units [99] have no topics" in caplog.text
+    assert {
+        "event": "Ignored Modbus units have no topics",
+        "log_level": "warning",
+        "unit_ids": [99],
+    } in logs
 
 
 def test_connected_topics_refuses_to_ignore_everything():
@@ -144,17 +154,22 @@ def _command(name: str, unit_id: int) -> ModbusCommand[UintModel]:
     )
 
 
-def test_connected_commands_leaves_out_ignored_units(
-    caplog: pytest.LogCaptureFixture,
-):
+def test_connected_commands_leaves_out_ignored_units():
     commands = [_command("a/set", 32), _command("b/set", 35)]
     settings = IgnoredUnitsSettings(_env_file=None, modbus_ignore_units=[35])
 
-    with caplog.at_level(logging.INFO):
+    with capture_logs() as logs:
         connected = settings.connected_commands(commands)
 
     assert [command.topic for command in connected] == ["a/set"]
-    assert "Ignoring Modbus units [35]: not offering ['b/set']" in caplog.text
+    assert logs == [
+        {
+            "event": "Ignoring Modbus units: not offering their commands",
+            "log_level": "info",
+            "unit_ids": [35],
+            "topics": ["b/set"],
+        }
+    ]
 
 
 def test_plain_modbus_settings_have_no_ignored_units(monkeypatch: pytest.MonkeyPatch):

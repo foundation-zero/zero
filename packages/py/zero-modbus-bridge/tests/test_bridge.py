@@ -6,6 +6,7 @@ from unittest.mock import AsyncMock, MagicMock
 
 import pytest
 from pydantic import BaseModel
+from structlog.testing import capture_logs
 from zmqtt import (
     MQTTConnectError,
     MQTTDisconnectedError,
@@ -507,13 +508,23 @@ async def test_write_sends_command_to_its_unit():
 
 
 @pytest.mark.asyncio
-async def test_failed_write_is_logged_not_raised(caplog: pytest.LogCaptureFixture):
+async def test_failed_write_is_logged_not_raised():
     modbus = MagicMock(is_open=True)
     modbus.write_single_register.return_value = None
 
-    await _command_bridge(modbus, ModbusWriter(modbus)).write(_SWITCH, _Switch(on=True))
+    with capture_logs() as logs:
+        await _command_bridge(modbus, ModbusWriter(modbus)).write(
+            _SWITCH, _Switch(on=True)
+        )
 
-    assert 'Command on test/switch/set not applied: {"on":true}' in caplog.text
+    [entry] = logs
+    assert entry == {
+        "event": "Command not applied",
+        "log_level": "error",
+        "topic": "test/switch/set",
+        "payload": '{"on":true}',
+        "exc_info": True,
+    }
 
 
 @pytest.mark.asyncio

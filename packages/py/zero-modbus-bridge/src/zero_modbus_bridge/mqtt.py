@@ -13,6 +13,7 @@ from dataclasses import replace
 from pathlib import Path
 from typing import Any, NoReturn, override
 
+import structlog
 import zmqtt
 from faststream.mqtt import MQTTBroker
 from zmqtt import (
@@ -21,9 +22,7 @@ from zmqtt import (
     MQTTProtocolError,
 )
 
-from zero_modbus_bridge.logs import log_prefix
-
-logger = logging.getLogger(__name__)
+logger = structlog.stdlib.get_logger(__name__)
 
 TERMINATION_LOG = Path("/dev/termination-log")
 
@@ -38,13 +37,37 @@ def exit_with_reason(reason: str) -> NoReturn:
     ``os._exit`` because this runs inside client tasks, where a ``SystemExit``
     would start a graceful shutdown that waits on the very client that failed.
     """
-    logger.critical("Exiting: %s", reason)
+    logger.critical("Exiting", reason=reason)
     try:
         TERMINATION_LOG.write_text(reason)
     except OSError:
-        logger.debug("No %s to write to (not in Kubernetes?)", TERMINATION_LOG)
+        logger.debug(
+            "No termination log to write to (not in Kubernetes?)",
+            file=str(TERMINATION_LOG),
+        )
     logging.shutdown()
     os._exit(1)
+
+
+class _ErrorWithoutTraceback(logging.Filter):
+    """Put a warning's exception in an ``error`` field as text, without its traceback.
+
+    zmqtt logs every failed reconnect with a full traceback.
+
+    TODO(ZERO-2668, ZERO-2669): drop this once zmqtt does it itself.
+    """
+
+    @override
+    def filter(self, record: logging.LogRecord) -> bool:
+        if record.exc_info and record.levelno < logging.ERROR:
+            exc = record.exc_info[1]
+            record.__dict__["error"] = f"{type(exc).__name__}: {exc}"
+            record.exc_info = None
+        return True
+
+
+for _logger_name in ("zmqtt.client", "zmqtt.protocol"):
+    logging.getLogger(_logger_name).addFilter(_ErrorWithoutTraceback())
 
 
 class RecoveringClient(zmqtt.MQTTClient):
@@ -128,8 +151,8 @@ class RecoveringBroker(MQTTBroker):
     async def _connect(self) -> zmqtt.MQTTClient:
         # Same as MQTTBroker._connect, with our client class.
         client = RecoveringClient(name=self._name, **self._connection_kwargs)
-        # The run loop started here keeps the prefix through every reconnect.
-        with log_prefix(self._name):
+        # The run loop started here keeps the field through every reconnect.
+        with structlog.contextvars.bound_contextvars(broker_name=self._name):
             await client.connect()
         self.config.connect(client)
         return client

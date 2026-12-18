@@ -4,11 +4,10 @@ pyModbusTCP isn't thread-safe: callers sharing a client run reads and writes
 on one thread (``ModbusBridge`` does).
 """
 
-import logging
-
+import structlog
 from pyModbusTCP.client import ModbusClient
 
-logger = logging.getLogger(__name__)
+logger = structlog.stdlib.get_logger(__name__)
 
 type RegisterWrite = tuple[int, int]
 """``(register, raw value)``: one write of a single holding register."""
@@ -38,4 +37,6 @@ class ModbusWriter:
                 raise ModbusWriteError(
                     f"Failed to write {value} to register {register} of unit {unit_id}"
                 )
-            logger.debug("Wrote %s to register %s of unit %s", value, register, unit_id)
+            logger.debug(
+                "Register written", unit_id=unit_id, register=register, value=value
+            )

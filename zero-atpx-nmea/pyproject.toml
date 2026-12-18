@@ -12,6 +12,7 @@ dependencies = [
     "faststream[mqtt]>=0.7.5,<1.0.0",
     "zmqtt>=0.2.6,<0.3.0",
     "pynmea2>=1.19.0,<2.0.0",
+    "structlog>=26.1.0,<27",
     "uvicorn>=0.57.0,<0.58.0",
     "zero-logging",
 ]
@@ -49,7 +50,6 @@ ignore = [
   "CPY",     # No copyright headers
   "E501",    # The formatter owns line length
   "COM812",  # Conflicts with the formatter
-  "G004",    # CODESTYLE: f-strings, in log calls too
   "TD002",   # A plain `# TODO:` is the convention: no author
   "TD003",   # A plain `# TODO:` is the convention: no issue link
   "FIX002",  # TODO is the marker for deferred work (CODESTYLE)
