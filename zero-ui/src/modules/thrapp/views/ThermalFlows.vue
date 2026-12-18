@@ -147,19 +147,13 @@ const kW = (value: number) => value.toFixed(1);
                   class="size-2 rounded-xs"
                   :style="{ background: ROLE_COLOR[role] }"
                 />
-                {{
-                  t(
-                    view === "module" && role === "loss"
-                      ? "moduleView.legend.loss"
-                      : `roles.${role}`,
-                  )
-                }}
+                {{ t(`roles.${role}`) }}
               </li>
               <li class="flex items-center gap-1">
                 <span class="relative size-2 overflow-hidden rounded-xs bg-thermalflows-buffer">
                   <span class="absolute inset-0 bg-white/45" />
                 </span>
-                {{ t(view === "module" ? "moduleView.legend.stored" : "roles.stored") }}
+                {{ t("roles.stored") }}
               </li>
             </ul>
             <HoverCard :open-delay="100">

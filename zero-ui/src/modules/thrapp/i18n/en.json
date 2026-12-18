@@ -449,7 +449,7 @@
           "use": "Use",
           "loss": "Loss",
           "unmeasured": "Unmeasured",
-          "stored": "Stored"
+          "stored": "Into / from storage"
         },
         "nodes": {
           "pvt": "PVT panels",
@@ -464,7 +464,7 @@
           "dhw": "Water tanks",
           "adsorption": "Adsorption chiller",
           "cooling": "Cooling delivered",
-          "freshWater": "Fresh water heating",
+          "freshWater": "Hot water consumption",
           "hotWater": "Domestic hot water",
           "loss": "Loss to sea",
           "unmeasured": "Unmeasured",
@@ -568,11 +568,7 @@
             "dhw": "Heat pump & HVAC"
           },
           "into": "{value} kW · into {modules}",
-          "from": "{value} kW · {modules}",
-          "legend": {
-            "loss": "Cooling via seawater",
-            "stored": "Into / from storage"
-          }
+          "from": "{value} kW · {modules}"
         }
       }
     },
