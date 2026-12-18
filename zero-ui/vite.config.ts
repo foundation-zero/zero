@@ -39,6 +39,14 @@ export default defineConfig(({ mode }) => {
         },
       },
     },
+    build: {
+      rolldownOptions: {
+        // Rolldown does not apply Vue's @__NO_SIDE_EFFECTS__ on defineComponent to calls in other
+        // modules, so it kept every @remixicon/vue icon (2.7 MB), not just the imported ones.
+        // This marks every defineComponent call in the build as pure, not only Vue's.
+        treeshake: { manualPureFunctions: ["defineComponent"] },
+      },
+    },
     plugins: [vue(), tailwindcss()],
     resolve: {
       alias: {
