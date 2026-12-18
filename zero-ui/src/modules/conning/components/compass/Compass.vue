@@ -107,7 +107,7 @@ const t = tScoped("conning.compass.points");
       v-bind="getCompassPoint(angle, COMPASS_LETTER_RADIUS)"
       text-anchor="middle"
       dominant-baseline="central"
-      class="fill-foreground text-[8px] font-medium"
+      class="fill-foreground text-3xs font-medium"
     >
       {{ t(point) }}
     </text>

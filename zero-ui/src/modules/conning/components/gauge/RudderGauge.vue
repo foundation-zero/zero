@@ -48,7 +48,7 @@ const labels = RUDDER.labels.values.flatMap((value) =>
 </script>
 
 <template>
-  <div :class="cn('relative size-[143px]', props.class)">
+  <div :class="cn('relative size-35.75', props.class)">
     <svg
       :viewBox="`${-RUDDER.radius} ${-RUDDER.radius} ${RUDDER.radius * 2} ${RUDDER.radius * 2}`"
       class="size-full overflow-visible"
@@ -108,7 +108,7 @@ const labels = RUDDER.labels.values.flatMap((value) =>
       />
     </svg>
     <span
-      class="absolute inset-x-0 top-[38px] text-center text-sm leading-3.5 font-semibold text-foreground"
+      class="absolute inset-x-0 top-9.5 text-center text-sm leading-3.5 font-semibold text-foreground"
     >
       <!-- The readout shows the same value as the drawing, even when `angle` overrides the field. -->
       <DerivedValue :value="reading"><FieldRenderer.RelativeBearing /></DerivedValue>

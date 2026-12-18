@@ -23,7 +23,7 @@ const { documentation } = useThrappNavigation();
             ICON_BUTTON_CLASS,
             'relative rounded-xs hover:bg-foreground/5 focus-visible:ring-2 focus-visible:ring-brand',
             documentation.active &&
-              'bg-foreground/5 text-foreground after:absolute after:inset-x-0 after:bottom-0 after:mx-auto after:h-0.5 after:w-5 after:rounded-[1px] after:bg-attention',
+              'bg-foreground/5 text-foreground after:absolute after:inset-x-0 after:bottom-0 after:mx-auto after:h-0.5 after:w-5 after:rounded-full after:bg-attention',
           )
         "
       >

@@ -66,7 +66,7 @@ const props = defineProps<
   )
 >();
 
-const categoryColours = ["#7b9ce1", "#bd6d6c", "#75d874", "#e0bc78", "#dc77dc", "#72b362"];
+const categoryColours = [1, 2, 3, 4, 5].map((n) => `var(--color-chart-${n})`);
 
 const toCategoryEntry = (timestamp: Date, value: T | V): [Date, number] => {
   const category = typeof value === "string" ? (value as V) : props.format!(value);

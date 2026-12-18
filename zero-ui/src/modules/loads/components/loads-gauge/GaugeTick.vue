@@ -17,13 +17,13 @@ defineProps<{
       :y1="y - TICK_LENGTH"
       :x2="x"
       :y2="y + TICK_LENGTH"
-      class="stroke-neutral-grey-700"
+      class="stroke-inverse-border-subtle dark:stroke-border-subtle"
       stroke-width="0.5"
     />
     <text
       :x="x"
       :y="y - TICK_RADIUS"
-      class="fill-neutral-grey-500"
+      class="fill-disabled-foreground"
       font-size="1em"
       text-anchor="middle"
       dominant-baseline="hanging"

@@ -17,7 +17,7 @@ const { t } = useI18n();
     :title="t('thrapp.labels.legend')"
   >
     <template #title>
-      <h2 class="border-b px-4 pb-2 text-left text-2xl font-semibold sm:px-6 md:text-[2rem]">
+      <h2 class="border-b px-4 pb-2 text-left text-2xl font-semibold sm:px-6 md:text-3xl">
         {{ t("thrapp.labels.legend") }}
       </h2>
     </template>

@@ -22,7 +22,7 @@ defineProps<{ state: ValidationStatus; icon?: Component }>();
     <RiCheckboxCircleLine
       v-if="state === ValidationStatus.OK"
       size="16"
-      class="text-green-500/90"
+      class="text-constructive"
     />
     <RiAlertLine
       v-else

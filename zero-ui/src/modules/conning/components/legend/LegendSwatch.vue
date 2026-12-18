@@ -9,6 +9,6 @@ const props = defineProps<{ class?: HTMLAttributes["class"] }>();
 <template>
   <span
     aria-hidden="true"
-    :class="cn('size-1 shrink-0 rounded-[1px]', props.class)"
+    :class="cn('size-1 shrink-0', props.class)"
   />
 </template>

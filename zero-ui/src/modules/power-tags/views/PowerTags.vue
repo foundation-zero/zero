@@ -60,7 +60,7 @@ useIntervalFn(() => store.refresh(), POLL_INTERVAL_MS);
       </div>
       <div
         v-if="store.allReadingsNull"
-        class="text-sm text-amber-600 dark:text-amber-400"
+        class="text-sm text-warning"
         data-testid="power-tags-offline-notice"
       >
         {{ t("powerTags.offlineNotice") }}

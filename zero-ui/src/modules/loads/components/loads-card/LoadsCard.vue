@@ -28,11 +28,7 @@ const state = computed(() =>
   <Card
     data-slot="card"
     :class="
-      cn(
-        'relative h-[13.375rem] min-w-[11em] gap-2 transition-all duration-500',
-        state,
-        props.class,
-      )
+      cn('relative h-53.5 min-w-[11em] gap-2 transition-all duration-500', state, props.class)
     "
   >
     <GaugeTarget

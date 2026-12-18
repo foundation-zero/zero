@@ -26,7 +26,7 @@ const print = () => window.print();
 
 <template>
   <div
-    class="min-h-0 grow overflow-y-auto bg-border-subtle py-8 print:overflow-visible print:bg-white print:p-0"
+    class="min-h-0 grow overflow-y-auto bg-border-subtle py-8 print:overflow-visible print:bg-card print:p-0"
   >
     <header class="mx-auto mb-6 flex w-[210mm] justify-between gap-4 print:hidden">
       <Button
@@ -45,7 +45,7 @@ const print = () => window.print();
     </header>
     <!-- One A4 sheet, inside the 18 mm margins the crew PDF is printed with. -->
     <div
-      class="mx-auto min-h-[297mm] w-[210mm] bg-white p-[18mm] shadow-lg print:min-h-0 print:w-auto print:p-0 print:shadow-none"
+      class="mx-auto min-h-[297mm] w-[210mm] bg-card p-[18mm] shadow-lg print:min-h-0 print:w-auto print:p-0 print:shadow-none"
     >
       <ManualDocument
         v-if="html"

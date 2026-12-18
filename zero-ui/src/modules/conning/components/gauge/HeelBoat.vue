@@ -42,7 +42,7 @@ const wordmarkScale = boat.wordmark.width / ZERO_WORDMARK.width;
     <path
       :d="ZERO_WORDMARK.path"
       :transform="`translate(${boat.wordmark.x} ${boat.wordmark.y}) scale(${wordmarkScale})`"
-      class="fill-neutral-1000"
+      class="fill-foreground dark:fill-muted"
     />
   </g>
 </template>

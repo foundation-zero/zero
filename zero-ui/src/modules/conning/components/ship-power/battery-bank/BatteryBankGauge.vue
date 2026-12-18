@@ -20,7 +20,7 @@ const scale = computed(() => BATTERY_BANK_SCALES[chargingState.value ?? "idle"])
 </script>
 
 <template>
-  <div class="flex flex-col items-center gap-[7px]">
+  <div class="flex flex-col items-center gap-1.75">
     <span
       class="text-sm leading-2.5 font-medium text-border"
       aria-hidden="true"
@@ -34,7 +34,7 @@ const scale = computed(() => BATTERY_BANK_SCALES[chargingState.value ?? "idle"])
         :flow="chargingState"
         orientation="vertical"
         size="sm"
-        class="h-[62px] shadow-[inset_0_4px_4px_rgb(0_0_0/0.25)]"
+        class="h-15.5 shadow-[inset_0_4px_4px_rgb(0_0_0/0.25)]"
       />
     </SensorValue>
     <span

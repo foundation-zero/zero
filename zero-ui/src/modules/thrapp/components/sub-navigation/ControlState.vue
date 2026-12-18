@@ -62,8 +62,8 @@ const returnFocus = (event: Event) => {
         ref="toggleSwitch"
         :model-value="state === 'automatic' || isUnlocking"
         :disabled="isProcessing"
-        class="relative h-6 w-12 cursor-pointer focus-visible:ring-2 focus-visible:ring-brand data-[state=checked]:bg-brand-dull data-[state=unchecked]:border-warning data-[state=unchecked]:bg-neutral-grey-1000"
-        thumb-class="size-6 data-[state=checked]:bg-border data-[state=unchecked]:bg-warning data-[state=checked]:translate-x-[23px] data-[state=unchecked]:-translate-x-px"
+        class="relative h-6 w-12 cursor-pointer focus-visible:ring-2 focus-visible:ring-brand data-[state=checked]:bg-brand-dull data-[state=unchecked]:border-warning data-[state=unchecked]:bg-inverse-muted dark:data-[state=unchecked]:bg-muted"
+        thumb-class="size-6 data-[state=checked]:bg-border data-[state=unchecked]:bg-warning data-[state=checked]:translate-x-5.75 data-[state=unchecked]:-translate-x-px"
         @update:model-value="toggle"
       >
         <RiLockLine

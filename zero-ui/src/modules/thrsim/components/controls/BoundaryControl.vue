@@ -92,7 +92,7 @@ const { submit, isSubmitting, error, flow, temperature } = simulationInputsForm(
 
     <div
       v-if="error"
-      class="mt-3 text-red-500"
+      class="mt-3 text-destructive"
     >
       {{ error }}
     </div>

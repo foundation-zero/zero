@@ -93,7 +93,7 @@ const DataProvider = computed(() => (isDemo.value ? ConningDemoProvider : Connin
         <EnergyHeatRecovery />
       </ConningCard>
 
-      <div class="flex flex-col justify-center gap-[100px]">
+      <div class="flex flex-col justify-center gap-25">
         <ConningCard
           v-for="{ thruster, sources } in THRUSTERS"
           :key="thruster"

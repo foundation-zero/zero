@@ -12,7 +12,7 @@ const props = defineProps<{ active: boolean; class?: HTMLAttributes["class"] }>(
     :aria-current="props.active || undefined"
     :class="
       cn(
-        'flex-1 rounded-lg border border-border-subtle bg-disabled px-2 py-[7px] text-center text-base leading-3 font-medium text-disabled-foreground',
+        'flex-1 rounded-lg border border-border-subtle bg-disabled px-2 py-1.75 text-center text-base leading-3 font-medium text-disabled-foreground',
         'data-[state=on]:bg-constructive data-[state=on]:text-inverse-foreground',
         props.class,
       )

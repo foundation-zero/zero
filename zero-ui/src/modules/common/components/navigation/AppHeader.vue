@@ -34,7 +34,7 @@ const route = useRoute();
         <component
           :is="$slots.nav ? 'nav' : 'div'"
           :aria-label="$slots.nav ? (navLabel ?? t('labels.mainNavigation')) : undefined"
-          class="flex h-[73px] items-center gap-6 border-b border-border-subtle px-6 font-ui"
+          class="flex h-18.25 items-center gap-6 border-b border-border-subtle px-6 font-ui"
         >
           <span class="mr-4 flex">
             <slot name="logo" />

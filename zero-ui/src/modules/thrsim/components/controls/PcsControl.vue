@@ -72,7 +72,7 @@ const { submit, isSubmitting, error, mode } = simulationInputsForm(props.compone
 
     <div
       v-if="error"
-      class="mt-3 text-red-500"
+      class="mt-3 text-destructive"
     >
       {{ error }}
     </div>

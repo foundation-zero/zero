@@ -44,7 +44,7 @@ const selected = computed(() => {
 <template>
   <section
     v-if="blinds.length === 1"
-    class="flex w-full grow items-center justify-center max-md:pb-[96px] md:pb-[32px]"
+    class="flex w-full grow items-center justify-center max-md:pb-24 md:pb-8"
   >
     <BlindsList
       class="w-full"
@@ -54,7 +54,7 @@ const selected = computed(() => {
   </section>
   <section
     v-else
-    class="grid grid-cols-1 gap-6 px-4 max-md:pb-[96px] md:grid-cols-2 md:px-6 md:pb-[32px] xl:grid-cols-3 landscape:lg:grid-cols-3"
+    class="grid grid-cols-1 gap-6 px-4 max-md:pb-24 md:grid-cols-2 md:px-6 md:pb-8 xl:grid-cols-3 landscape:lg:grid-cols-3"
     :class="{
       'max-xl:w-full xl:container xl:px-0': !breakpoints.touch,
       'w-full': breakpoints.touch,

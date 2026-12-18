@@ -39,7 +39,7 @@ const toggle = () => {
     </header>
     <p
       class="overflow-hidden transition-all duration-200"
-      :class="{ 'max-h-0': !isOpen, 'max-h-[1000px]': isOpen }"
+      :class="{ 'max-h-0': !isOpen, 'max-h-250': isOpen }"
     >
       <slot />
     </p>
