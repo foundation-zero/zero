@@ -1,22 +1,26 @@
 import { getField } from "@/modules/thrapp/mimics/providers";
 import { SensorComponentType } from "@/modules/thrapp/types/thrs";
 import { RiCheckLine } from "@remixicon/vue";
-import { BATTERY_BANK_PACKS } from "../../graphql/queries";
+import { BATTERY_BANK_PACKS, PCM_MODULES } from "../../graphql/queries";
 import { demoFrom, demoNumber, demoState, withDemo } from "../../lib/demo.utils";
 import { withLive } from "../../lib/live.utils";
 import {
+  ac400VCurrent,
   batteriesChargingState,
   batteriesEnergy,
   batteriesStateOfCharge,
+  dc24VCurrent,
+  dc350VCurrent,
+  dc700VCurrent,
   propulsionPower,
   solarPowerTotal,
 } from "../../lib/marpower.utils";
+import {
+  heatRecoveryPower,
+  heatStorageEnergy,
+  heatStorageStateOfCharge,
+} from "../../lib/thrs.utils";
 
-/**
- * Each energy value reads from its own THRS placeholder field. The batteries, the solar arrays and
- * the propulsion are live from MarPower; the circuit loads, the total power, the time to full and
- * the heat recovery have no source yet, so they stay placeholders outside the demo.
- */
 /**
  * The scales are in the units the THRS fields use (J, W), so the renderers that show the values
  * also show the scales.
@@ -33,10 +37,20 @@ export const BATTERY_CAPACITY =
   STRING_CAPACITY;
 export const BATTERY_RESERVE = 0.15;
 
-/** The heat storage as designed: 80 kWh, of which the lowest 12% is kept in reserve. */
-export const HEAT_STORAGE_CAPACITY = 80e3 * WATTHOUR;
+/**
+ * The heat storage's capacity as THRS control counts it: 7 kWh per PCM module, 28 kWh, where the
+ * design has 80 kWh. The lowest 12% is kept in reserve.
+ */
+const PCM_MODULE_CAPACITY = 7e3 * WATTHOUR;
+export const HEAT_STORAGE_CAPACITY = PCM_MODULES.length * PCM_MODULE_CAPACITY;
 export const HEAT_STORAGE_RESERVE = 0.12;
 
+/**
+ * Each energy value reads from its own THRS placeholder field. The batteries, the solar arrays, the
+ * propulsion and the circuit loads are live from MarPower, the heat storage and the heat recovery
+ * power from THRS control; the total power and the time to full have no source yet, so they stay
+ * placeholders outside the demo.
+ */
 const drivePlaceholder = () =>
   getField(SensorComponentType.PropulsionDrive, "propulsionDrive", "placeholder");
 const electricalPlaceholder = () =>
@@ -65,11 +79,24 @@ export const BATTERY_SOURCES = {
   timeToFull: withDemo(drivePlaceholder(), demoNumber(30 * 60, 14 * 3600)), // s
 };
 
+/** Each circuit's load in A, live from MarPower. */
 export const CIRCUIT_LOADS = [
-  { circuit: "dc700", current: withDemo(electricalPlaceholder(), demoNumber(500, 1100)) },
-  { circuit: "ac400", current: withDemo(electricalPlaceholder(), demoNumber(50, 150)) },
-  { circuit: "dc350", current: withDemo(electricalPlaceholder(), demoNumber(20, 60)) },
-  { circuit: "dc24", current: withDemo(electricalPlaceholder(), demoNumber(20, 80)) },
+  {
+    circuit: "dc700",
+    current: withLive(withDemo(electricalPlaceholder(), demoNumber(500, 1100)), dc700VCurrent),
+  },
+  {
+    circuit: "ac400",
+    current: withLive(withDemo(electricalPlaceholder(), demoNumber(50, 150)), ac400VCurrent),
+  },
+  {
+    circuit: "dc350",
+    current: withLive(withDemo(electricalPlaceholder(), demoNumber(20, 60)), dc350VCurrent),
+  },
+  {
+    circuit: "dc24",
+    current: withLive(withDemo(electricalPlaceholder(), demoNumber(20, 80)), dc24VCurrent),
+  },
 ] as const;
 
 export const BATTERY_CHARGING_BADGES = {
@@ -114,13 +141,19 @@ export const POWER_GROUPS = [
   },
 ] as const;
 
-const heatStateOfCharge = withDemo(heatPlaceholder(), demoNumber(0.1, 1));
+const heatStateOfCharge = withLive(
+  withDemo(heatPlaceholder(), demoNumber(0.1, 1)),
+  heatStorageStateOfCharge,
+);
 
 export const HEAT_RECOVERY_SOURCES = {
   stateOfCharge: heatStateOfCharge,
-  energy: withDemo(
-    heatPlaceholder(),
-    demoFrom([heatStateOfCharge], (soc) => soc * HEAT_STORAGE_CAPACITY),
+  energy: withLive(
+    withDemo(
+      heatPlaceholder(),
+      demoFrom([heatStateOfCharge], (soc) => soc * HEAT_STORAGE_CAPACITY),
+    ),
+    heatStorageEnergy,
   ),
-  power: withDemo(heatPlaceholder(), demoNumber(0, 40e3)),
+  power: withLive(withDemo(heatPlaceholder(), demoNumber(0, 40e3)), heatRecoveryPower),
 };
