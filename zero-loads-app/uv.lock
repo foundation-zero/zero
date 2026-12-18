@@ -1415,7 +1415,7 @@ requires-dist = [
     { name = "pyjwt", specifier = ">=2.11.0,<3" },
     { name = "requests", specifier = ">=2.31.0,<3" },
     { name = "sqlalchemy", specifier = ">=2.0.43,<3.0.0" },
-    { name = "strawberry-graphql", extras = ["fastapi"], specifier = ">=0.341.3,<0.342.0" },
+    { name = "strawberry-graphql", extras = ["fastapi"], specifier = ">=0.345.4,<0.346.0" },
     { name = "uvicorn", specifier = ">=0.57.0,<0.58.0" },
     { name = "zero-logging", editable = "../packages/py/zero-logging" },
 ]
@@ -2817,7 +2817,7 @@ wheels = [
 
 [[package]]
 name = "strawberry-graphql"
-version = "0.341.3"
+version = "0.345.4"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "cross-web" },
@@ -2826,9 +2826,9 @@ dependencies = [
     { name = "python-dateutil" },
     { name = "typing-extensions" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/cc/4f/2723427bb683ab5cc489a4a1a841e210d8ba2ad77bafe04d1e205ee2192f/strawberry_graphql-0.341.3.tar.gz", hash = "sha256:f5c472f0c716b2c6ce5a552fa11160e35bcae1c2160101de256f63b6f23b18be", size = 299335, upload-time = "2026-11-23T17:27:18.589Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/97/e0/3a26ccb3e742502ab0aff05c789a4b4ce9feaaf41214647703a86eed9ace/strawberry_graphql-0.345.4.tar.gz", hash = "sha256:5780a2d4202a82871736bd974b4b1471a35451495544f408fcf37e76ff803823", size = 308500, upload-time = "2026-12-13T15:28:31.073Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/41/e0/75572fdbbb21bfe549855c491b959ddc8360c4fdf18037db4632f9a8c1fc/strawberry_graphql-0.341.3-py3-none-any.whl", hash = "sha256:0ae2c8cf5e721ec6634bbf56d95cb3b4cb762b400295fa3205f5c1d22f781c1f", size = 396138, upload-time = "2026-11-23T17:27:16.598Z" },
+    { url = "https://files.pythonhosted.org/packages/57/f6/916b0a4e589ebf97a9cb8f3e8452836f1d4c7846ac1f4b386d8b26ccb3f1/strawberry_graphql-0.345.4-py3-none-any.whl", hash = "sha256:5d808f7a65be1488feb465c24759a32169e63bbb774ecd52c276b9df7f5226ff", size = 406783, upload-time = "2026-12-13T15:28:29.226Z" },
 ]
 
 [package.optional-dependencies]
