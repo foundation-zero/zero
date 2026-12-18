@@ -7,17 +7,17 @@ a checksum check (or the service drops them), so payloads go through
 `_sentence`, which appends the correct NMEA checksum.
 """
 
-import logging
 import random
 from collections.abc import Callable
 from dataclasses import dataclass
 
+import structlog
 from zero_aiomqtt import Client
 
 from zero_data.config import MQTTConfig
 from zero_data.data_gen.generator import BaseGenerator
 
-logger = logging.getLogger(__name__)
+logger = structlog.stdlib.get_logger(__name__)
 
 
 def _checksum(body: str) -> str:
@@ -95,7 +95,7 @@ class AtpxNmeaGenerator(BaseGenerator):
         self._corpus = corpus
 
     async def send_messages(self, client: Client) -> None:
-        logger.info(f"Sending ATPX NMEA sentences for {len(self._corpus)} types")
+        logger.info("Sending ATPX NMEA sentences", types=len(self._corpus))
         for spec in self._corpus:
             payload = _sentence(spec.body())
             topic = f"atpx/nmea0183/{spec.sender}/{spec.sentence_type}"

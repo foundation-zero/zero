@@ -3,6 +3,7 @@ from pathlib import Path
 from typing import Any
 
 import pytest
+from structlog.testing import capture_logs
 
 from zero_data.asyncapi import (
     JSON_TYPES,
@@ -346,9 +347,7 @@ def test_document_does_not_depend_on_io_list_order(io_result: IOResult):
     assert build_asyncapi(reversed_result) == build_asyncapi(io_result)
 
 
-def test_fields_whose_graphql_names_collide_are_both_left_out(
-    caplog: pytest.LogCaptureFixture,
-):
+def test_fields_whose_graphql_names_collide_are_both_left_out():
     topic = IOTopic(
         "marpower/280000-hydraulic-sail/hydraulics",
         [
@@ -360,8 +359,15 @@ def test_fields_whose_graphql_names_collide_are_both_left_out(
         ],
     )
 
-    assert list(served_fields(topic)) == ["Pressure", "Temperature"]
-    assert "Tank_Level_Sensor, Tank_level_sensor" in caplog.text
+    with capture_logs() as logs:
+        assert list(served_fields(topic)) == ["Pressure", "Temperature"]
+
+    assert {
+        "event": "Leaving out fields whose GraphQL names collide",
+        "log_level": "warning",
+        "owner": "marpower/280000-hydraulic-sail/hydraulics",
+        "fields": ["Tank_Level_Sensor", "Tank_level_sensor"],
+    } in logs
 
 
 def valve(technical_name: str, fields: list[IOValue]) -> ManagedTopic:
@@ -374,26 +380,31 @@ def valve(technical_name: str, fields: list[IOValue]) -> ManagedTopic:
     )
 
 
-def test_a_component_schema_has_the_fields_of_all_its_topics(
-    caplog: pytest.LogCaptureFixture,
-):
-    schemas = extract_schemas(
-        [
-            valve("dc-switch-aft1", [IOValue("Position", "REAL")]),
-            valve(
-                "dc-mix-exchanger",
-                [
-                    IOValue("Position", "INTEGER"),
-                    IOValue("TC_DesiredTemperature", "REAL"),
-                ],
-            ),
-        ]
-    )
+def test_a_component_schema_has_the_fields_of_all_its_topics():
+    with capture_logs() as logs:
+        schemas = extract_schemas(
+            [
+                valve("dc-switch-aft1", [IOValue("Position", "REAL")]),
+                valve(
+                    "dc-mix-exchanger",
+                    [
+                        IOValue("Position", "INTEGER"),
+                        IOValue("TC_DesiredTemperature", "REAL"),
+                    ],
+                ),
+            ]
+        )
 
     properties = schemas[component_name(ComponentType.VALVE)]["properties"]
     assert list(properties) == ["Position", "TC_DesiredTemperature"]
     assert properties["Position"] == {"$ref": f"{SCHEMA_REF_PREFIX}stampedNumber"}
-    assert "dc-mix-exchanger" in caplog.text
+    assert {
+        "event": "Component fields have another type than before, keeping the first",
+        "log_level": "warning",
+        "component": ComponentType.VALVE,
+        "topic": "marpower/500000-thrs/dc/dc-mix-exchanger",
+        "fields": ["Position"],
+    } in logs
 
 
 def test_no_schema_has_two_fields_with_one_graphql_name(document: dict[str, Any]):
@@ -402,18 +413,22 @@ def test_no_schema_has_two_fields_with_one_graphql_name(document: dict[str, Any]
         assert len(words) == len(set(words)), name
 
 
-def test_fields_named_differently_by_topics_of_a_component_are_both_left_out(
-    caplog: pytest.LogCaptureFixture,
-):
-    schemas = extract_schemas(
-        [
-            valve("dc-mix-exchanger", [IOValue("TC_DesiredTemperature", "REAL")]),
-            valve("hot-mix-pcm", [IOValue("TC_Desired_Temperature", "REAL")]),
-        ]
-    )
+def test_fields_named_differently_by_topics_of_a_component_are_both_left_out():
+    with capture_logs() as logs:
+        schemas = extract_schemas(
+            [
+                valve("dc-mix-exchanger", [IOValue("TC_DesiredTemperature", "REAL")]),
+                valve("hot-mix-pcm", [IOValue("TC_Desired_Temperature", "REAL")]),
+            ]
+        )
 
     assert schemas[component_name(ComponentType.VALVE)]["properties"] == {}
-    assert "TC_DesiredTemperature, TC_Desired_Temperature" in caplog.text
+    assert {
+        "event": "Leaving out fields whose GraphQL names collide",
+        "log_level": "warning",
+        "owner": ComponentType.VALVE,
+        "fields": ["TC_DesiredTemperature", "TC_Desired_Temperature"],
+    } in logs
 
 
 def bridge_name(words: tuple[str, ...]) -> str:

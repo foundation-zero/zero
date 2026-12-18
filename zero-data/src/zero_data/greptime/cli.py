@@ -1,9 +1,9 @@
-import logging
 from contextlib import ExitStack
 from datetime import date
 from pathlib import Path
 from typing import Annotated
 
+import structlog
 from pydantic import BaseModel, Field
 from pydantic_settings import (
     CliApp,
@@ -35,7 +35,7 @@ from zero_data.greptime.snapshot import (
     snapshot_curated_tables,
 )
 
-logger = logging.getLogger(__name__)
+logger = structlog.stdlib.get_logger(__name__)
 
 
 def _connection(host: str | None) -> GreptimeConnection:
@@ -57,7 +57,9 @@ class SnapshotCmd(BaseModel):
         written = snapshot_curated_tables(
             _connection(self.host), SNAPSHOT_DIR, CURATED_TABLES_FILE
         )
-        logger.info("Wrote %d snapshot file(s) to %s", len(written), SNAPSHOT_DIR)
+        logger.info(
+            "Wrote snapshot files", written=len(written), directory=str(SNAPSHOT_DIR)
+        )
 
 
 class LoadCmd(BaseModel):
@@ -70,7 +72,7 @@ class LoadCmd(BaseModel):
 
     def cli_cmd(self) -> None:
         loaded = load_snapshot(_connection(self.host), SNAPSHOT_DIR)
-        logger.info("Loaded %d table(s) into %s", len(loaded), self.host or "local")
+        logger.info("Loaded tables", loaded=len(loaded), host=self.host or "local")
 
 
 class InitCmd(BaseModel):
@@ -84,7 +86,7 @@ class InitCmd(BaseModel):
     def cli_cmd(self) -> None:
         with connect(_connection(self.host)) as handle:
             ensure_databases(handle)
-        logger.info("Ensured dbt databases on %s", self.host or "local")
+        logger.info("Ensured dbt databases", host=self.host or "local")
 
 
 class _MigrateCmd(BaseModel):
@@ -111,7 +113,7 @@ class MigrateBuildSpecCmd(BaseModel):
     def cli_cmd(self) -> None:
         spec = build_spec(read_mapping(self.mapping))
         self.out.write_text(spec.model_dump_json(indent=1))
-        logger.info("Wrote %d units to %s", len(spec.units), self.out)
+        logger.info("Wrote units", units=len(spec.units), file=str(self.out))
 
 
 class MigrateRunCmd(_MigrateCmd):
@@ -168,10 +170,10 @@ class MigrateRunCmd(_MigrateCmd):
                 migration = load(greptime, spec, self.table, up_to=self.from_)
                 for refusal in migration.refused:
                     logger.warning(
-                        "Left out %s: %s", refusal.unit.label, refusal.reason
+                        "Unit left out", unit=refusal.unit.label, reason=refusal.reason
                     )
                 copied = run(greptime, migration, self.until, self.pause)
-        logger.info("Copied %d rows", copied)
+        logger.info("Copied rows", rows=copied)
 
 
 class MigrateCheckCmd(_MigrateCmd):

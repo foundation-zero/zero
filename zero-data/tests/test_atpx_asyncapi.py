@@ -1,9 +1,9 @@
-import logging
 from contextlib import AbstractContextManager, nullcontext
 from pathlib import Path
 
 import polars as pl
 import pytest
+from structlog.testing import capture_logs
 
 from zero_data.atpx_asyncapi import (
     FIELDS_FILE,
@@ -83,15 +83,18 @@ def test_check_fields(fields: list[str], expectation: AbstractContextManager[obj
         check_fields(a_t_fields((5376, "heading_degt")), fields)
 
 
-def test_check_fields_warns_on_a_shared_name(caplog: pytest.LogCaptureFixture):
-    with caplog.at_level(logging.WARNING):
+def test_check_fields_warns_on_a_shared_name():
+    with capture_logs() as logs:
         check_fields(
             a_t_fields((1280, "heading_degt"), (5376, "heading_degt")), ["heading_degt"]
         )
 
-    assert caplog.messages == [
-        (
-            "Field ids 1280, 5376 share the name heading_degt; "
-            "its channel carries whichever of them atprocessor_0 sends"
-        )
+    assert logs == [
+        {
+            "event": "Field ids share a name; its channel carries whichever of them the sender sends",
+            "log_level": "warning",
+            "field_ids": [1280, 5376],
+            "field": "heading_degt",
+            "sender": "atprocessor_0",
+        }
     ]

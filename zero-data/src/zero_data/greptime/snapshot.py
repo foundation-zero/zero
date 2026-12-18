@@ -5,12 +5,12 @@ prod's DDL via `SHOW CREATE TABLE` into committed files, then replay them into a
 local Greptime to recreate prod's table shapes (empty) for offline dbt development.
 """
 
-import logging
 from collections.abc import Generator
 from contextlib import contextmanager
 from pathlib import Path
 
 import psycopg
+import structlog
 
 from zero_data.greptime.config import (
     DBT_DATABASES,
@@ -18,7 +18,7 @@ from zero_data.greptime.config import (
     read_curated_tables,
 )
 
-logger = logging.getLogger(__name__)
+logger = structlog.stdlib.get_logger(__name__)
 
 
 # A connection that dies silently (Greptime restarts, the network path drops) would otherwise
@@ -88,7 +88,7 @@ def write_snapshot(
             ddl = dump_table_ddl(handle, table)
             path = snapshot_dir / f"{table}.sql"
             path.write_text(ddl)
-            logger.info("Snapshotted %s -> %s", table, path)
+            logger.info("Table snapshotted", table=table, file=str(path))
             written.append(path)
     return written
 
@@ -116,7 +116,7 @@ def load_snapshot(connection: GreptimeConnection, snapshot_dir: Path) -> list[st
         with handle.cursor() as cursor:
             for path in sorted(snapshot_dir.glob("*.sql")):
                 cursor.execute(path.read_text())  # pyrefly: ignore[no-matching-overload]
-                logger.info("Loaded %s", path.name)
+                logger.info("Table loaded", file=path.name)
                 loaded.append(path.stem)
     return loaded
 
@@ -128,7 +128,5 @@ def snapshot_curated_tables(
 ) -> list[Path]:
     """Snapshot the curated table list (from `tables_file`) out of `connection`."""
     tables = read_curated_tables(tables_file)
-    logger.info(
-        "Snapshotting %d curated table(s) from %s", len(tables), connection.host
-    )
+    logger.info("Snapshotting curated tables", tables=len(tables), host=connection.host)
     return write_snapshot(connection, tables, snapshot_dir)

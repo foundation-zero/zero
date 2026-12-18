@@ -1,8 +1,9 @@
 import asyncio
-import logging
 import os
 from collections.abc import Callable
 from pathlib import Path
+
+import structlog
 
 from zero_data.config import MQTTConfig, io_lists
 from zero_data.data_gen.atpx_generator import AtpxGenerator
@@ -13,7 +14,7 @@ from zero_data.data_gen.sail_system_generator import SailSystemGenerator
 from zero_data.io_list import read_io_list
 from zero_data.io_list.types import IOResult, Source
 
-logger = logging.getLogger(__name__)
+logger = structlog.stdlib.get_logger(__name__)
 
 __all__ = [
     "DEFAULT_PUBLISH_INTERVAL_SECONDS",
@@ -73,19 +74,23 @@ async def _run_all_generators(
 
         for source, file_names in io_lists:
             if source in excluded_set:
-                logger.info(f"Skipping {source}; excluded by name")
+                logger.info("IO list skipped: excluded by name", io_list=source)
                 continue
 
             build = _GENERATORS.get(source)
             if build is None:
-                logger.warning(f"No data generator found for source: {source}")
+                logger.warning("No data generator for IO list", io_list=source)
                 continue
 
             paths = [Path(f"io_lists/{file_name}") for file_name in file_names]
-            logger.debug(f"Processing {source} {paths}")
+            logger.debug(
+                "Processing IO list",
+                io_list=source,
+                files=[str(path) for path in paths],
+            )
 
             io_result = read_io_list(paths, source, cache_dir=cache_dir)
-            logger.info(f"Starting {source} generator")
+            logger.info("Starting generator", io_list=source)
             tg.create_task(build(interval, mqtt_config, io_result).run())
 
 
@@ -97,9 +102,9 @@ def generate_data(
     """Generate data for all IO lists."""
     logger.info("Generating data for all IO lists")
     if excluded_io_list_names:
-        logger.info(f"Excluding IO lists: {excluded_io_list_names}")
+        logger.info("Excluding IO lists", io_lists=excluded_io_list_names)
     mqtt_config = MQTTConfig()
-    logger.info(f"Using MQTTConfig: {mqtt_config.model_dump_json()}")
+    logger.info("Using MQTTConfig", mqtt_config=mqtt_config.model_dump(mode="json"))
     asyncio.run(
         _run_all_generators(mqtt_config, interval, excluded_io_list_names, cache_dir)
     )

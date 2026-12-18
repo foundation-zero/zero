@@ -1,13 +1,13 @@
-import logging
 import re
 from dataclasses import dataclass
 from enum import StrEnum
 
+import structlog
 from more_itertools import partition
 
 from .types import IOTopic
 
-logger = logging.getLogger(__name__)
+logger = structlog.stdlib.get_logger(__name__)
 
 
 class ComponentType(StrEnum):
@@ -261,7 +261,7 @@ def extract_managed_topics(
     ]
 
     for topic in invalid_topics:
-        logger.warning(f"Invalid managed topic {topic[1].topic}: {topic[0]}")
+        logger.warning("Invalid managed topic", topic=topic[1].topic, reason=topic[0])
 
     return (
         managed_topics,

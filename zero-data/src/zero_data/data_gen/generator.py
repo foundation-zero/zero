@@ -1,16 +1,16 @@
 import asyncio
 import json
-import logging
 from abc import ABC, abstractmethod
 from typing import Any
 
+import structlog
 from aiomqtt import MqttError
 from zero_aiomqtt import Client
 
 from zero_data.config import MQTTConfig
 from zero_data.io_list.types import IOTopic, IOValue
 
-logger = logging.getLogger(__name__)
+logger = structlog.stdlib.get_logger(__name__)
 
 
 class BaseGenerator(ABC):
@@ -42,7 +42,7 @@ class BaseGenerator(ABC):
             await self.send_messages(client)
         except MqttError as error:
             if not self._broker_down:
-                logger.warning(f"Skipping rounds until MQTT is back: {error}")
+                logger.warning("Skipping rounds until MQTT is back", error=str(error))
             self._broker_down = True
         else:
             self._broker_down = False
@@ -70,7 +70,7 @@ class Generator(BaseGenerator, ABC):
     async def send_messages(self, client: Client) -> None:
         """Send values to the MQTT broker at regular intervals."""
         logger.info(
-            f"Sending values to {len(self.topics)} topics with an interval of {self.interval}"
+            "Sending values", topic_count=len(self.topics), interval_s=self.interval
         )
         for topic in self.topics:
             next_value = self.generate_message(topic)

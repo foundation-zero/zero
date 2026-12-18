@@ -5,14 +5,15 @@ combines them into one answer, so the document describes only its fields.
 """
 
 import json
-import logging
 from collections import Counter, defaultdict
 from pathlib import Path
 from typing import Any
 
+import structlog
+
 from zero_data.io_list.types import IOResult
 
-logger = logging.getLogger(__name__)
+logger = structlog.stdlib.get_logger(__name__)
 
 SENDER = "atprocessor_0"
 FIELDS_FILE = Path("io_lists/atpx/atprocessor_fields.json")
@@ -77,8 +78,10 @@ def check_fields(io_result: IOResult, fields: list[str]) -> None:
     for field in fields:
         if len(ids := ids_by_field[field]) > 1:
             logger.warning(
-                f"Field ids {', '.join(map(str, ids))} share the name {field}; "
-                f"its channel carries whichever of them {SENDER} sends"
+                "Field ids share a name; its channel carries whichever of them the sender sends",
+                field_ids=ids,
+                field=field,
+                sender=SENDER,
             )
 
 
