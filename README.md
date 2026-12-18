@@ -55,7 +55,6 @@ docker compose --profile <profile_name> up
 
 ### Data Tools
 *   **data-gen**: Python tool to generate synthetic data for testing.
-*   **dbt-gen**: Generates DBT models for data transformation.
 
 ### Data Collection
 *   **vector**: Collects and routes MQTT events into the time-series backend.

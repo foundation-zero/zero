@@ -1,7 +1,6 @@
 use crate::config::{Port, Var};
 use crate::layout::{Layout, Variable, VariableValue};
 use crate::metrics::PortMetrics;
-use log::{debug, error, warn};
 use nom::{
     number::complete::{
         be_i16, be_i32, be_i64, be_i8, be_u16, be_u32, be_u64, be_u8, le_f32, le_f64,
@@ -10,6 +9,7 @@ use nom::{
 };
 use std::sync::Arc;
 use tokio_stream::{Stream, StreamExt};
+use tracing::{debug, error, warn};
 
 /// Parse one UDP packet according to `port_config` and return a `Vec<Variable>`
 /// where every key is borrowed from `layout`.

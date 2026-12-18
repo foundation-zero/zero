@@ -1,16 +1,22 @@
+use std::backtrace::{Backtrace, BacktraceStatus};
 use std::future;
+use std::io::IsTerminal;
 use std::net::SocketAddr;
+use std::path::{Path, PathBuf};
+use std::process::ExitCode;
 use std::sync::Arc;
 use std::time::Duration;
 
 use anyhow::{Context, Result, bail};
 use clap::Parser;
-use log::{error, info, warn};
 use rumqttc::{AsyncClient, MqttOptions};
 use std::io::Error;
 use tokio::net::TcpListener;
 use tokio::sync::oneshot;
 use tokio::task::JoinHandle;
+use tracing::{error, info, warn};
+use tracing_subscriber::EnvFilter;
+use tracing_subscriber::filter::LevelFilter;
 
 #[cfg(unix)]
 use tokio::signal::unix::{SignalKind, signal};
@@ -48,20 +54,65 @@ enum Command {
     Listen,
     /// Validate AsyncAPI specs and sanitized GraphQL names without starting the server
     Validate,
-    /// Print or export the GraphQL schema SDL without starting the server
-    PrintSchema {
-        /// Write the SDL to this file instead of stdout
-        #[arg(long)]
-        output: Option<String>,
+    /// Write the GraphQL schema SDL to a file without starting the server
+    GenerateSchema {
+        /// File to write the SDL to
+        output_file: PathBuf,
     },
 }
 
 #[tokio::main]
-async fn main() -> Result<()> {
+async fn main() -> Result<ExitCode> {
     dotenvy::dotenv().ok();
-    env_logger::init();
+    setup_logging()?;
 
-    let cli = Cli::parse();
+    // Logged, so the reason the process stops reaches the logs as an error line too.
+    if let Err(error) = execute(Cli::parse()).await {
+        error!("{error:#}");
+        return Ok(ExitCode::FAILURE);
+    }
+    Ok(ExitCode::SUCCESS)
+}
+
+/// Log every record, ours and the crates', to stdout: JSON lines, or text with
+/// `LOG_FORMAT=text` (the default on a terminal). `RUST_LOG` sets the level, `info` when unset.
+/// Panics are logged as errors, with a `backtrace` field when `RUST_BACKTRACE` asks for one.
+fn setup_logging() -> Result<()> {
+    let filter = EnvFilter::builder()
+        .with_default_directive(LevelFilter::INFO.into())
+        .from_env()
+        .context("RUST_LOG is not a valid filter")?;
+    let format = std::env::var("LOG_FORMAT").unwrap_or_default();
+    let json = match format.to_lowercase().as_str() {
+        "json" => true,
+        "text" => false,
+        "" => !std::io::stdout().is_terminal(),
+        _ => bail!("LOG_FORMAT must be json or text, not {format:?}"),
+    };
+    let logs = tracing_subscriber::fmt()
+        .with_env_filter(filter)
+        .with_writer(std::io::stdout);
+    if json {
+        logs.json()
+            .flatten_event(true)
+            .with_current_span(false)
+            .with_span_list(false)
+            .init();
+    } else {
+        logs.with_ansi(false).init();
+    }
+    std::panic::set_hook(Box::new(|panic| {
+        let backtrace = Backtrace::capture();
+        if backtrace.status() == BacktraceStatus::Captured {
+            error!(%backtrace, "{panic}");
+        } else {
+            error!("{panic}");
+        }
+    }));
+    Ok(())
+}
+
+async fn execute(cli: Cli) -> Result<()> {
     let config = AppConfig::load()?;
     let command = cli.command.unwrap_or(Command::Serve);
     let api = load_specs(&cli.spec_dir, command != Command::Validate)?;
@@ -75,8 +126,8 @@ async fn main() -> Result<()> {
 
     match command {
         Command::Validate => validate_command(&api, offline_mutations(&config).as_ref())?,
-        Command::PrintSchema { output } => {
-            export_sdl(&api, offline_mutations(&config).as_ref(), output.as_deref())?;
+        Command::GenerateSchema { output_file } => {
+            export_sdl(&api, offline_mutations(&config).as_ref(), &output_file)?;
         }
         Command::Listen => run_listen_only(&api, config).await?,
         Command::Serve => run_serve(config, &api).await?,
@@ -106,13 +157,13 @@ fn offline_mutations(config: &AppConfig) -> Option<Mutations> {
 /// Strict validation for the `validate` subcommand: a missing or malformed
 /// metadata file must fail so CI catches it (serve/listen stay lenient).
 fn validate_command(api: &Api, mutations: Option<&Mutations>) -> Result<()> {
-    println!("Validating the graphql schema...");
+    info!("Validating the graphql schema...");
 
     let cache = Arc::new(TopicCache::new());
 
     let _schema = build_schema(api, &cache, mutations)?;
 
-    println!("Validated — the GraphQL schema builds");
+    info!("Validated — the GraphQL schema builds");
     Ok(())
 }
 
@@ -286,23 +337,23 @@ async fn run_listen_only(api: &Api, config: AppConfig) -> Result<()> {
     Ok(())
 }
 
-/// Print the schema SDL to stdout, or write it to `output` when given.
+/// Write the schema SDL to `output_file`.
 ///
-/// Used by the `print-schema` subcommand so the SDL can be exported for
+/// Used by the `generate-schema` subcommand so the SDL can be exported for
 /// client codegen without starting the server.
-fn export_sdl(api: &Api, mutations: Option<&Mutations>, output: Option<&str>) -> Result<()> {
+fn export_sdl(api: &Api, mutations: Option<&Mutations>, output_file: &Path) -> Result<()> {
     info!("Exporting graphql schema sdl.");
 
     let cache = Arc::new(TopicCache::new());
     let schema = build_schema(api, &cache, mutations)?;
     let sdl = schema_sdl(&schema);
-    match output {
-        Some(path) => {
-            std::fs::write(path, &sdl).with_context(|| format!("writing schema to '{path}'"))?;
-            info!("Wrote GraphQL schema ({} bytes) to {}", sdl.len(), path);
-        }
-        None => println!("{sdl}"),
-    }
+    std::fs::write(output_file, &sdl)
+        .with_context(|| format!("writing schema to '{}'", output_file.display()))?;
+    info!(
+        "Wrote GraphQL schema ({} bytes) to {}",
+        sdl.len(),
+        output_file.display()
+    );
     Ok(())
 }
 
@@ -336,22 +387,17 @@ mod tests {
 
     #[test_log::test]
     fn test_export_sdl_to_file() {
-        let dir = std::env::temp_dir().join("mqtt-graphql-print-schema-test");
+        let dir = std::env::temp_dir().join("mqtt-graphql-generate-schema-test");
         let _ = std::fs::remove_dir_all(&dir);
         std::fs::create_dir_all(&dir).unwrap();
         let path = dir.join("schema.graphql");
 
-        export_sdl(&sample_api(), None, path.to_str()).unwrap();
+        export_sdl(&sample_api(), None, &path).unwrap();
 
         let sdl = std::fs::read_to_string(&path).unwrap();
         assert!(sdl.contains("type Query"), "{sdl}");
         assert!(sdl.contains("test: QueryTest\n"), "{sdl}");
 
         let _ = std::fs::remove_dir_all(&dir);
-    }
-
-    #[test_log::test]
-    fn test_export_sdl_stdout_does_not_fail() {
-        export_sdl(&sample_api(), None, None).unwrap();
     }
 }

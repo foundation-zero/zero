@@ -22,6 +22,7 @@ dependencies = [
   "more_itertools==11.2.1",
   "python-statemachine>=3.2.2,<4",
   "zero-aiomqtt",
+  "zero-logging",
 ]
 dynamic = ["version"]
 license-files = ["LICENSE"]
@@ -203,6 +204,7 @@ default-groups = ["dev", "test", "analysis"]
 
 [tool.uv.sources]
 zero-aiomqtt = { path = "../packages/py/zero-aiomqtt", editable = true }
+zero-logging = { path = "../packages/py/zero-logging", editable = true }
 
 [tool.hatch.build.targets.wheel]
 packages = ["src/thrs"]

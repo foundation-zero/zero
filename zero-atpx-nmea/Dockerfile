@@ -5,10 +5,12 @@ ENV UV_PYTHON_DOWNLOADS=0
 
 WORKDIR /app/zero-atpx-nmea
 
-# Install dependencies
+# Install dependencies. pyproject.toml points at ../packages/py, which is
+# /app/packages/py from the app directory.
 RUN --mount=type=cache,target=/root/.cache/uv \
     --mount=type=bind,source=zero-atpx-nmea/uv.lock,target=uv.lock \
     --mount=type=bind,source=zero-atpx-nmea/pyproject.toml,target=pyproject.toml \
+    --mount=type=bind,source=packages/py,target=/app/packages/py \
     uv sync --locked --no-install-project --no-dev --no-editable
 
 # Copy the project
@@ -17,6 +19,7 @@ COPY zero-atpx-nmea/src ./src
 
 # Sync the project
 RUN --mount=type=cache,target=/root/.cache/uv \
+    --mount=type=bind,source=packages/py,target=/app/packages/py \
     uv sync --locked --no-dev --no-editable
 
 FROM python:3.15-slim-trixie@sha256:b70a7fb3e60ceaf202ec9643be7d05cfddd334840ec58c54cda64242d743e41d AS runtime

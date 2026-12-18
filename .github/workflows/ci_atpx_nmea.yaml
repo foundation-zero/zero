@@ -3,6 +3,7 @@ on:
   pull_request:
     paths:
       - zero-atpx-nmea/**
+      - packages/py/zero-logging/**
       - .github/workflows/ci_atpx_nmea.yaml
       - .github/actions/coverage-report/**
   release:
@@ -12,6 +13,7 @@ on:
       - main
     paths:
       - zero-atpx-nmea/**
+      - packages/py/zero-logging/**
       - .github/workflows/ci_atpx_nmea.yaml
       - .github/actions/coverage-report/**
 

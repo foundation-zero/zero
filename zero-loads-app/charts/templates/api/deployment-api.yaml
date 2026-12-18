@@ -37,7 +37,7 @@ spec:
           type: RuntimeDefault
       containers:
         - name: loads
-          command: ["uvicorn", "loads.api.api:app", "--host", "0.0.0.0", "--port", "5101"]
+          command: ["python", "-m", "loads", "api"]
           securityContext:
             allowPrivilegeEscalation: false
             capabilities:

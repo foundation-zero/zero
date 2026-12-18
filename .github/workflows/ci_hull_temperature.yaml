@@ -4,6 +4,7 @@ on:
     paths:
       - packages/py/zero-modbus-bridge/**
       - packages/py/zero-aiomqtt/**
+      - packages/py/zero-logging/**
       - zero-hull-temperature/**
       - specs/hull-temperature.json
       - docker-compose.yml
@@ -19,6 +20,7 @@ on:
     paths:
       - packages/py/zero-modbus-bridge/**
       - packages/py/zero-aiomqtt/**
+      - packages/py/zero-logging/**
       - zero-hull-temperature/**
       - specs/hull-temperature.json
       - docker-compose.yml
@@ -74,11 +76,16 @@ jobs:
           path: zero-hull-temperature/coverage.xml
           retention-days: 90
       - name: Run stub
+        # Readable lines, as through just.
+        env:
+          LOG_FORMAT: text
         run: |
           uv run python -m zero_hull_temperature stub --mqtt-host localhost --mqtt-port 1883 --modbus-host localhost --modbus-port 11502 --seconds 30 &
           sleep 2
         working-directory: zero-hull-temperature
       - name: Read once
+        env:
+          LOG_FORMAT: text
         run: timeout 45s uv run python -m zero_hull_temperature read-with-mqtt --mqtt-host localhost --mqtt-port 1883 --modbus-host localhost --modbus-port 11502
         working-directory: zero-hull-temperature
 

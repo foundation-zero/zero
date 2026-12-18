@@ -14,7 +14,7 @@ Package:  snake_case, uv, hatch-vcs
 Types:    pydantic BaseModel/BaseSettings, 3.12+ generics (list[T] not List[T])
 Checker:  pyrefly, [tool.pyrefly] in pyproject.toml, # pyrefly: ignore[<kind>]
 Async:    asyncio.TaskGroup, aiomqtt, @asynccontextmanager
-Log:      %(asctime)s | %(levelname)-8s | %(message)s
+Log:      zero-logging setup_logging(): JSON lines on stdout, LOG_LEVEL, LOG_FORMAT
 Testing:  pytest + pytest-asyncio, asyncio_mode=auto, function loop scope
 Coverage: pytest-cov, branch=true, [tool.coverage] in pyproject.toml
 CLI:      pydantic-settings (CliApp), not argparse/click
@@ -43,7 +43,7 @@ Derives:  serde::Deserialize, Debug, Clone, clap::Parser
 Async:    JoinSet, Arc<T>, log-and-continue on errors
 Testing:  #[cfg(test)] inline modules, unwrap() only in tests
 Coverage: cargo-llvm-cov (lines), llvm-tools-preview in rust-toolchain.toml
-Log:      env_logger + log facade (info!/debug!/error!)
+Log:      tracing-subscriber JSON on stdout, tracing macros, RUST_LOG, LOG_FORMAT
 Config:   config crate (env vars) + dotenvy
 Idioms:   match/if let, ? everywhere, /// docs on all public API
 ```
@@ -155,18 +155,34 @@ stock_ms = 20 # Unclear between milliseconds and MicroSoft
 
 ### 2.4 Logging
 
-The shared log format is:
+Every service calls `setup_logging()` from [zero-logging](packages/py/zero-logging) at start,
+before it reads its settings. Every record then goes to stdout as one JSON line
+(`timestamp`, `level`, `logger`, `message`, ...), or as a readable line on a terminal; `LOG_LEVEL`
+and `LOG_FORMAT` set the level and format.
 
-```
-%(asctime)s | %(levelname)-8s | %(message)s
-```
-
-- Use `logging.getLogger(__name__)` for per-module loggers, stored as `logger`:
+- uvicorn starts with `log_config=None`, and FastStream brokers and apps get
+  `logger=logging.getLogger(f"{__name__}.faststream")`, so their records reach the same handler.
+  Not `faststream` or a name under it: their records end at FastStream's own text handler and
+  never reach ours.
+- An app that uvicorn imports calls `setup_logging()` again in an app factory (`factory=True`),
+  not on import. That sets it up in the process that serves, also when uvicorn reloads, after
+  imports that set their own exception hooks (strawberry does), and leaves importing the module,
+  as tests do, free of side effects. With `--reload`, a settings error on that import still
+  prints as plain text.
+- In docker compose, each service sets `LOG_FORMAT: ${LOG_FORMAT:-text}`, and its justfile
+  `export LOG_FORMAT := env("LOG_FORMAT", "text")`, so local containers and the just recipes, also
+  in CI, print readable lines.
+- Use structlog's typed logger per module, stored as `logger`, and put context in fields, not in
+  the message. `structlog.get_logger()` is typed `Any`; this one is the `BoundLogger` that
+  `setup_logging()` configures:
   ```python
-  import logging
-  logger = logging.getLogger(__name__)
+  import structlog
+  logger = structlog.stdlib.get_logger(__name__)
+  logger.info("Switched mode", module="pvt", mode="automatic")
   ```
-- Pytest config adds millisecond precision: `%(asctime)s.%(msecs)03d`.
+  Calls on a stdlib `logging.getLogger(__name__)` logger go through the same handler and format,
+  until each service moves to structlog.
+- Pytest `log_format` is `%(asctime)s.%(msecs)03d | %(levelname)-8s | %(message)s`.
 - Pytest `log_level` is `DEBUG`.
 
 ### 2.5 Testing (pytest)
@@ -239,7 +255,8 @@ resource factories. Use `contextmanager` to hide setup/teardown at call sites.
 **Walrus operator (`:=`):** Use sparingly in conditionals:
 `if (result := self.result()) and condition(result):`.
 
-**String formatting:** f-strings. Avoid `str.format()` and `%`-formatting.
+**String formatting:** f-strings. Avoid `str.format()` and `%`-formatting. Not in log calls:
+context goes into fields (§2.4).
 
 **Concurrent tasks**:
 - Use `asyncio.TaskGroup` for structured concurrency. Avoid `asyncio.gather`.
@@ -253,7 +270,7 @@ Use `@property` or a named getter.
 
 **Functional boundaries:** Prefer callables over dict-lookup dispatch.
 
-**`print`:** For CLI output. Use `logging.getLogger(__name__)` for runtime messages.
+**`print`:** For CLI output. Use `structlog.stdlib.get_logger(__name__)` for runtime messages.
 
 **`assert`:** Not in production code — `python -O` strips assertions, turning a
 guard into a silent no-op. Raise an explicit exception (or validate via pydantic).
@@ -369,7 +386,7 @@ export * from "./pump.types";
 export const PUMP_WIDTH = 54;
 ```
 
-Barrels, consts and types files are excluded from coverage. ESLint warns about anything other than re-exports in an `index.ts`. Generated shadcn components (`components/ui/`), the mimic data aggregates (`mimics/data/`) and route records (`router/`, excluded from coverage as a whole) are exempt.
+Barrels, consts and types files are excluded from coverage. ESLint warns about anything other than re-exports in an `index.ts`. Generated shadcn components (`components/ui/`), the mimic data aggregates (`mimics/data/<module>/`) and route records (`router/`, excluded from coverage as a whole) are exempt.
 
 Shared code in `modules/common/`:
 
@@ -498,8 +515,26 @@ generated GraphQL code. Each suite writes to its own `coverage/<suite>/` directo
 
 ### 4.6 Logging
 
-- `env_logger::init()` at startup, after `dotenvy::dotenv().ok()`.
-- `log` facade: `info!`, `debug!`, `error!`. No structured logging.
+Each service's `main` calls its `setup_logging()` right after `dotenvy::dotenv().ok()`: a
+tracing-subscriber `fmt()` subscriber, written out in `main.rs`. Every event, ours and those
+of `log`-based crates, then goes to stdout as one JSON line (`timestamp`, `level`, `target`,
+`message`, then the event's fields), or as a readable line on a terminal.
+
+- `RUST_LOG` sets the level and per-crate filters (`info,rumqttc=warn`); unset, it is `info`.
+  An invalid value stops the start.
+- `LOG_FORMAT` is `json` or `text`; unset, it is text on a terminal and JSON otherwise.
+  In docker compose each service sets `LOG_FORMAT: ${LOG_FORMAT:-text}`, and its justfile
+  `export LOG_FORMAT := env("LOG_FORMAT", "text")`.
+- Log with the `tracing` macros (`use tracing::{info, warn};`), not `log`'s: context goes into
+  fields, not the message: `warn!(topic, "Publish failed: {error}")`. The JSON format drops
+  the fields of `log` calls and adds `log.*` fields of its own.
+- No `println!`/`eprintln!` (clippy `print_stdout`/`print_stderr`): stdout carries the log
+  lines. A command that produces an artifact (a spec, a schema) writes it to a file it is
+  given; a diagnostic command (battery-cells' `dissect`) logs what it finds.
+- `main` logs the error that stops it with `error!("{error:#}")` and returns
+  `ExitCode::FAILURE`, and `setup_logging()` sets a panic hook that logs with `error!` (with a
+  `backtrace` field when `RUST_BACKTRACE` asks for one), so the reason a process stops reaches
+  the logs as an error line too.
 
 ### 4.7 Configuration
 
@@ -543,7 +578,7 @@ Every service has a `Dockerfile` in its project directory.
 | Profile | Services |
 |---------|----------|
 | `zero` | vernemq, postgres, hasura, hass |
-| `data` | data-gen, dbt-gen, grafana |
+| `data` | data-gen, grafana |
 | `data-collection` | vector-atpx, vector-process, greptimedb |
 | `domestic` | domestic-control-api, domestic-control-control, domestic-control-stub |
 | `loads` | loads-api, loads-sail-system-sensors-stub |

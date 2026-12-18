@@ -43,7 +43,7 @@ export default [
     files: ["src/**/index.ts"],
     ignores: [
       "src/components/ui/**",
-      "src/modules/thrapp/mimics/data/**",
+      "src/modules/thrapp/mimics/data/*/**",
       "src/modules/**/router/**",
     ],
     rules: {

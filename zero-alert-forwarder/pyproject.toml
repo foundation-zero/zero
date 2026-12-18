@@ -12,6 +12,7 @@ dependencies = [
     "httpx>=0.28.1,<1.0.0",
     "pydantic>=2.11.7,<3.0.0",
     "pydantic-settings>=2.10.1,<3.0.0",
+    "zero-logging",
 ]
 dynamic = ["version"]
 
@@ -62,9 +63,6 @@ convention = "google"
 ]
 "tests/unit/test_source.py" = [
   "N818",    # A sentinel that stops a loop, not an error
-]
-"src/zero_alert_forwarder/cli.py" = [
-  "T201",    # The CLI prints its output
 ]
 
 [tool.pyrefly]
@@ -136,3 +134,6 @@ packages = ["src/zero_alert_forwarder"]
 
 [tool.uv]
 default-groups = ["dev", "test"]
+
+[tool.uv.sources]
+zero-logging = { path = "../packages/py/zero-logging", editable = true }

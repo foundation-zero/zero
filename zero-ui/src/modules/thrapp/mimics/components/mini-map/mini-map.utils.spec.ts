@@ -7,8 +7,10 @@ import { SolarPanelSize } from "../solar-panel";
 import { BiminiString, MimicWithMiniMapProps } from "./mini-map.types";
 import { getMiniMapLayout, toBiminiStringProps, useOverlayLevels } from "./mini-map.utils";
 
-// Each string reads the heat, flow and temperature its source names.
-vi.mock("../../providers", () => ({
+// Each string reads the heat, flow and temperature its source names. Partial: the mimic data the
+// PVT string contexts come from builds its fields with the real providers.
+vi.mock("../../providers", async (importOriginal) => ({
+  ...(await importOriginal<object>()),
   getMimicDataProvider: () => ({
     getSensorValue: ([heat, flow, temperature]: number[]) =>
       computed(() => ({

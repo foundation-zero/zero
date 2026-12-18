@@ -3,9 +3,9 @@
 use std::path::{Path, PathBuf};
 
 use anyhow::Context;
-use log::{info, warn};
 use roas_asyncapi::common::Resolution;
 use serde_json::Value;
+use tracing::{info, warn};
 
 use crate::api_model::{Api, Spec};
 use channels::document_topics;

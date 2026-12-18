@@ -10,16 +10,13 @@ from pydantic_settings import (
 )
 
 from domestic_control.config import Settings, settings
-from domestic_control.logging import setup_logging
 
 # Control and Stub load sqlalchemy and Home Assistant, which the other
 # commands (`api`, `generate-jwt`, `--help`) don't need at startup.
 lazy from domestic_control.control import Control
 lazy from domestic_control.services.stubs import Stub
 
-setup_logging()
-
-logger = logging.getLogger("cli")
+logger = logging.getLogger(__name__)
 
 
 class ApiCli(Settings):
@@ -28,7 +25,12 @@ class ApiCli(Settings):
     def cli_cmd(self) -> None:
         logger.info("Running API...")
         uvicorn.run(
-            "domestic_control.app:app", host="0.0.0.0", port=5100, reload=self.reload
+            "domestic_control.app:create_app",
+            factory=True,
+            host="0.0.0.0",
+            port=5100,
+            reload=self.reload,
+            log_config=None,
         )
 
 

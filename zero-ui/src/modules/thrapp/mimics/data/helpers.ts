@@ -15,7 +15,7 @@ type TooltipOverrides = Partial<TooltipContent>;
 
 type InstanceFields<Type extends MimicComponentType> = Omit<
   TooltipComponentContext<Type>,
-  "tooltip" | "registerField" | "type"
+  "tooltip" | "registerField" | "type" | "module"
 >;
 
 // Fields that accept an empty object, so they can be left out and default to `{}`.

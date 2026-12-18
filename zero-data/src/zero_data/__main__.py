@@ -1,13 +1,12 @@
 import contextlib
 import json
-import logging
 import signal
-import sys
 from pathlib import Path
 from typing import Annotated, Any, Literal, assert_never, get_args
 
 from pydantic import BaseModel, Field
 from pydantic_settings import BaseSettings, CliApp, CliPositionalArg, CliSubCommand
+from zero_logging import setup_logging
 
 from zero_data import atpx_asyncapi
 from zero_data.asyncapi import build_asyncapi
@@ -17,14 +16,6 @@ from zero_data.device_metadata import generate_device_metadata
 from zero_data.greptime.cli import GreptimeCmd
 from zero_data.io_list import read_io_list
 from zero_data.vector_gen import generate_vector
-
-
-def setup_logging() -> None:
-    logging.basicConfig(
-        level=logging.INFO,
-        format="%(asctime)s | %(levelname)-8s | %(message)s",
-        stream=sys.stdout,
-    )
 
 
 class GenerateDataCmd(BaseModel):

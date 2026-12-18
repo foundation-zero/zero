@@ -3,6 +3,7 @@ on:
   pull_request:
     paths:
       - packages/py/zero-modbus-bridge/**
+      - packages/py/zero-logging/**
       - zero-power-tags/**
       - specs/power-tags.json
       - .github/workflows/ci_power_tags.yaml
@@ -14,6 +15,7 @@ on:
       - main
     paths:
       - packages/py/zero-modbus-bridge/**
+      - packages/py/zero-logging/**
       - zero-power-tags/**
       - specs/power-tags.json
       - .github/workflows/ci_power_tags.yaml

@@ -4,6 +4,7 @@ on:
     paths:
       - zero-domestic-control/**
       - packages/py/zero-aiomqtt/**
+      - packages/py/zero-logging/**
       - docker-compose.yml
       - hass/**
       - .github/workflows/ci_domestic_control.yaml
@@ -16,6 +17,7 @@ on:
     paths:
       - zero-domestic-control/**
       - packages/py/zero-aiomqtt/**
+      - packages/py/zero-logging/**
       - docker-compose.yml
       - hass/**
       - .github/workflows/ci_domestic_control.yaml

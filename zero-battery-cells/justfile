@@ -1,5 +1,8 @@
 set dotenv-load := true
 
+# Readable log lines from the service's commands, here and in CI; the pods log JSON.
+export LOG_FORMAT := env("LOG_FORMAT", "text")
+
 default: check
 
 check: format lint test
@@ -17,6 +20,6 @@ format:
 run:
     cargo run --locked -- run
 
-# Print the topics a recording (repeated u32 LE length + datagram) would publish, without MQTT.
+# Log the topics a recording (repeated u32 LE length + datagram) would publish, without MQTT.
 dissect file:
     cargo run --locked -- dissect --file {{ file }}

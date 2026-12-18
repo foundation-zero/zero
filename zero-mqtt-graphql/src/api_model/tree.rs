@@ -2,7 +2,7 @@ use std::collections::BTreeMap;
 
 use anyhow::bail;
 use jsonschema::Validator;
-use log::warn;
+use tracing::warn;
 
 use crate::api_model::{GraphqlPath, Setter, TopicDef};
 use crate::topic_map::TopicMap;
