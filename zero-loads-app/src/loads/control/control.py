@@ -1,9 +1,9 @@
-import logging
 from asyncio import Future
 from collections.abc import AsyncGenerator, Coroutine
 from contextlib import asynccontextmanager
 from typing import Any
 
+import structlog
 from aiomqtt import Client
 from aiomqtt import Client as MqttClient
 from aiomqtt import Message as MqttMessage
@@ -12,7 +12,7 @@ from loads.config import Settings
 
 from .message import Conditions, Message, SensorInput
 
-logger = logging.getLogger("control")
+logger = structlog.stdlib.get_logger("control")
 
 
 class Control:
@@ -79,7 +79,7 @@ class Control:
         return model.model_validate_json(message.payload)
 
     async def _send_mqtt_message(self, message: Message) -> None:
-        logger.info(f"Publishing messages to topic {message.TOPIC}")
+        logger.info("Publishing messages", topic=message.TOPIC)
         await self._mqtt_client.publish(
             message.TOPIC,
             message.model_dump_json(exclude_none=True),

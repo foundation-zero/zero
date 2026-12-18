@@ -1,11 +1,11 @@
-import logging
 from pathlib import Path
 
 import polars as pl
+import structlog
 from bs4 import BeautifulSoup
 from bs4.element import NavigableString, Tag
 
-logger = logging.getLogger(__name__)
+logger = structlog.stdlib.get_logger(__name__)
 
 
 def parse_directory(input_source: Path) -> pl.DataFrame:
@@ -139,9 +139,13 @@ def parse_tables(soup: BeautifulSoup) -> list[pl.DataFrame]:
                     pl.lit(table_description).alias("table_description"),
                 )
             )
-        except Exception as e:  # noqa: BLE001 - a table that doesn't parse is reported and skipped
+        except Exception as e:
             logger.warning(
-                f"Error parsing table: {table_description}, rows: {rows}, header: {header}: {e}"
+                "Error parsing table",
+                table_description=table_description,
+                rows=rows,
+                header=header,
+                exc_info=e,
             )
 
     return result
