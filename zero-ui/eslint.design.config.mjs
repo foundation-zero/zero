@@ -1,9 +1,8 @@
 import baseConfig from "./eslint.config.mjs";
 import noHardcodedDesignValues from "./scripts/eslint/no-hardcoded-design-values.mjs";
 
-// Advisory design lint (`pnpm lint:design`), kept out of `pnpm lint`, which fails on any warning: it
-// reports hard-coded colours and sizes that DESIGN.md's Semantic-Only Rule forbids. CI runs it as a
-// separate step, where the warnings don't fail the build.
+// Design lint (`pnpm lint:design`): it fails on hard-coded colours and sizes, which DESIGN.md's
+// Semantic-Only Rule forbids. CI runs it after `pnpm lint`.
 
 /** @type {import('eslint').Linter.Config[]} */
 export default [

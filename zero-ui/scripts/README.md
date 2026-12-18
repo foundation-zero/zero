@@ -13,8 +13,8 @@ and layout values (`%`, `em`, `vh`, `calc()`, `var()`, grid templates) are allow
 tests are exempt, and the rule's `allowedColors` option allows single hex colours that have no token on
 purpose, such as the teak deck in the heel gauge.
 
-It runs only in the advisory design lint, outside `pnpm lint`. CI runs it as a separate step, whose
-warnings don't fail the build:
+It runs only in the design lint, outside `pnpm lint`. CI runs it as a separate step, which fails on any
+hit:
 
 ```bash
 pnpm lint:design

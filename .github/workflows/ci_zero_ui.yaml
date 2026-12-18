@@ -67,8 +67,7 @@ jobs:
         working-directory: zero-ui
         run: pnpm lint
 
-      # Advisory: it reports warnings, which don't fail the step.
-      - name: Report hard-coded colours and sizes
+      - name: Check for hard-coded colours and sizes
         working-directory: zero-ui
         run: pnpm lint:design
 
