@@ -20,6 +20,7 @@ tester.run("no-hardcoded-design-values", rule, {
     vue(`<div class="h-[var(--reka-select-trigger-height)] rounded-[calc(var(--radius)-5px)]" />`),
     vue(`<a href="#top" />`),
     { code: `const id = "#section-2";` },
+    { code: `const teak = "#766A5C";`, options: [{ allowedColors: ["#766a5c"] }] },
     { code: `const cls = "bg-destructive text-inverse-foreground";` },
   ],
   invalid: [
@@ -32,6 +33,11 @@ tester.run("no-hardcoded-design-values", rule, {
     { ...vue(`<path fill="#fff" />`), errors: [error] },
     { ...vue(`<div :class="ok ? 'bg-muted' : 'text-accent-a-500'" />`), errors: [error] },
     { code: `const color = "#7b9ce1";`, errors: [error] },
+    {
+      code: `const color = "#7b9ce1";`,
+      options: [{ allowedColors: ["#766a5c"] }],
+      errors: [error],
+    },
     { code: "const c = `rgba(0, 0, 0, ${alpha})`;", errors: [error] },
     { code: `const c = "oklch(0.5 0.1 200)";`, errors: [error] },
   ],

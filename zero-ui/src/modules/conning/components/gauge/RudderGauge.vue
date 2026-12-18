@@ -64,7 +64,7 @@ const labels = RUDDER.labels.values.flatMap((value) =>
           :to="GAUGE_BOTTOM + END"
           v-bind="RUDDER.band"
           :fade="RUDDER.fades.port"
-          class="text-accent-a-500"
+          class="text-port"
         />
         <GaugeBand
           :from="GAUGE_BOTTOM - END"

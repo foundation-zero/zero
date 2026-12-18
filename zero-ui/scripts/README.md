@@ -10,7 +10,8 @@ An ESLint rule for DESIGN.md's Semantic-Only Rule. It reports hard-coded colours
 `oklch()` …), Tailwind palette and primitive colour classes (`text-red-500`, `bg-black/80`,
 `fill-neutral-grey-500`) and arbitrary pixel or rem values (`p-[13px]`, `text-[10px]`). Relative
 and layout values (`%`, `em`, `vh`, `calc()`, `var()`, grid templates) are allowed; mimics and
-tests are exempt.
+tests are exempt, and the rule's `allowedColors` option allows single hex colours that have no token on
+purpose, such as the teak deck in the heel gauge.
 
 It runs only in the advisory design lint, outside `pnpm lint`. CI runs it as a separate step, whose
 warnings don't fail the build:

@@ -102,6 +102,9 @@
 
   --ring: oklch(0.708 0 0);
 
+  /* The port side, next to starboard in constructive. The same in both themes. */
+  --port: var(--color-accent-a-500);
+
   --heating-low: var(--color-accent-e-200);
   --heating-medium: var(--color-accent-e-400);
   --heating-high: var(--color-accent-e-600);
@@ -496,6 +499,8 @@ h6 {
   --color-flows-pipe: var(--flows-pipe);
   --color-flows-pipe-arrow: var(--flows-pipe-arrow);
   --color-flows-connecting: var(--flows-connecting);
+
+  --color-port: var(--port);
 
   --color-heating-low: var(--heating-low);
   --color-heating-medium: var(--heating-medium);

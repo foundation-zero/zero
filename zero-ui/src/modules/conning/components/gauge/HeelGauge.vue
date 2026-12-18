@@ -39,7 +39,7 @@ const heel = computed(() =>
         :to="GAUGE_BOTTOM + HEEL.max"
         v-bind="HEEL.band"
         :fade="HEEL.fades.port"
-        class="text-accent-a-500"
+        class="text-port"
       />
       <GaugeBand
         :from="GAUGE_BOTTOM - HEEL.max"

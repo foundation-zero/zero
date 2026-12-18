@@ -130,17 +130,18 @@ Each entry: what Figma says, what the code does, what agents do meanwhile.
   Probably a Figma typo.
 - Logged: 2026-12-03, baseline.
 
-### G-12 No colour for port
-- **Figma:** the Conning gauges draw port in orange, next to starboard in `constructive` green.
-- **Code:** `accent-a-500` in `HeelGauge`, `RudderGauge` and `ThrusterDialDisc`. No semantic token
-  means port; `warning` and `heating-*` have the hue but mean something else.
-- **Meanwhile:** leave the primitive; `pnpm lint:design` keeps reporting it. Needs a port token.
+### G-12 Port token only in code
+- **Figma:** the Conning gauges draw port in orange, next to starboard in `constructive` green,
+  without a semantic token for it.
+- **Code:** `port` (`accent-a-500` in both modes), used by `HeelGauge`, `RudderGauge` and
+  `ThrusterDialDisc`.
+- **Meanwhile:** use `port` for the port side only. Fix: add it to Foundations › Semantic.
 - Logged: 2026-12-18.
 
-### G-13 No colours for the teak deck
+### G-13 No tokens for the teak deck
 - **Figma:** the boat in the heel gauge has a teak gradient, #766A5C to #998B79.
-- **Code:** the same hex values in `gauge.consts.ts`.
-- **Meanwhile:** leave them; `pnpm lint:design` keeps reporting them.
+- **Code:** the same hex values in `gauge.consts.ts`, allowed in `eslint.design.config.mjs`.
+- **Decided (2026-12-18):** no token, because only this drawing uses them.
 - Logged: 2026-12-18.
 
 ### G-14 No token for a dialog overlay

@@ -32,9 +32,9 @@ function utilityOf(token) {
   return token.slice(start);
 }
 
-function findProblem(text) {
+function findProblem(text, allowedColors) {
   const hex = HEX.exec(text);
-  if (hex) return `the colour ${hex[1]}`;
+  if (hex && !allowedColors.includes(hex[1].toLowerCase())) return `the colour ${hex[1]}`;
   const fn = COLOR_FUNCTION.exec(text);
   if (fn) return `the colour function ${fn[0]}…)`;
   for (const token of text.split(/\s+/)) {
@@ -54,16 +54,26 @@ export default {
       description:
         "Disallow hard-coded colours, Tailwind palette and primitive colour classes, and arbitrary values (DESIGN.md).",
     },
-    schema: [],
+    schema: [
+      {
+        type: "object",
+        properties: {
+          // Hex colours that have no token on purpose.
+          allowedColors: { type: "array", items: { type: "string" } },
+        },
+        additionalProperties: false,
+      },
+    ],
     messages: {
       hardcoded:
         "Use a semantic token or a scale step instead of {{what}}. See DESIGN.md › Colors and Layout; log a missing token in zero-ui/GAPS.md.",
     },
   },
   create(context) {
+    const allowedColors = (context.options[0]?.allowedColors ?? []).map((c) => c.toLowerCase());
     const check = (node, text) => {
       if (typeof text !== "string") return;
-      const what = findProblem(text);
+      const what = findProblem(text, allowedColors);
       if (what) context.report({ node, messageId: "hardcoded", data: { what } });
     };
     const scriptVisitor = {
