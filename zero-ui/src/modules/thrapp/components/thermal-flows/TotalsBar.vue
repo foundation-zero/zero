@@ -10,7 +10,12 @@ import { FlowRole, FlowSummary, TimeRange } from "./thermal-flows.types";
  * balance sheet, capture and generation in, buffer, use, loss and unmeasured out, and its
  * squares are the legend for the role colours of every chart on the page.
  */
-const props = defineProps<{ summary: FlowSummary; range: TimeRange }>();
+const props = defineProps<{
+  summary: FlowSummary;
+  range: TimeRange;
+  /** Replaces the range's own label, e.g. with picked dates or the hours the filters keep. */
+  status?: string;
+}>();
 
 const t = tScoped("thrapp.views.thermalFlows");
 
@@ -68,7 +73,7 @@ const items = computed(() => {
         v-if="range === 'live'"
         class="size-2 rounded-full bg-constructive"
       />
-      {{ t(`totals.status.${range}`) }}
+      {{ status ?? t(`totals.status.${range}`) }}
     </span>
     <button
       type="button"

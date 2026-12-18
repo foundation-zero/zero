@@ -1,14 +1,26 @@
 import { sumBy } from "lodash";
 import { describe, expect, it } from "vitest";
-import { MODULE_KEYS, SANKEY_SIZE, SCENARIO_IDS, SCENARIOS } from "./thermal-flows.consts";
+import {
+  FILTER_OPTIONS,
+  FILTER_SHARE,
+  MODULE_KEYS,
+  NO_FILTERS,
+  SANKEY_SIZE,
+  SCENARIO_IDS,
+  SCENARIOS,
+} from "./thermal-flows.consts";
 import { Scenario } from "./thermal-flows.types";
 import {
   arcPath,
   foldSmallSources,
+  formatDateRange,
   heatInSegments,
   heatOutSegments,
   layoutModuleSankey,
   layoutSankey,
+  matchingHours,
+  rangeDays,
+  rangeHours,
   ringArcs,
   sliceTreemap,
   sourceRows,
@@ -16,6 +28,7 @@ import {
   summarise,
   timelinePaths,
   timelineWindow,
+  windBand,
 } from "./thermal-flows.utils";
 
 const scenario = (flows: Scenario["flows"], electricity: Scenario["electricity"] = {}) =>
@@ -350,5 +363,40 @@ describe("layoutModuleSankey", () => {
     expect(nodes.some((n) => n.id.startsWith("source:") && n.id !== "source:fromStorage")).toBe(
       false,
     );
+  });
+});
+
+describe("header filters", () => {
+  it("gives each filter group shares that add up to the whole", () => {
+    for (const options of Object.values(FILTER_OPTIONS)) {
+      expect(sumBy(options, (option) => FILTER_SHARE[option])).toBeCloseTo(1);
+    }
+  });
+
+  it("keeps every hour without filters, and the picked share with them", () => {
+    expect(matchingHours(NO_FILTERS, 24)).toBe(24);
+    expect(matchingHours({ ...NO_FILTERS, context: ["sailing"], wind: ["medium"] }, 168)).toBe(20);
+    expect(matchingHours({ ...NO_FILTERS, context: ["sailing", "anchor"] }, 24)).toBe(17);
+  });
+
+  it("bands the wind at 10 and 21 kn", () => {
+    expect([0, 10, 11, 21, 22].map(windBand)).toEqual(["low", "low", "medium", "medium", "high"]);
+  });
+
+  it("counts both ends of a range of days", () => {
+    const dates = { from: new Date(2026, 11, 1), to: new Date(2026, 11, 14) };
+    expect(rangeDays(dates)).toBe(14);
+    expect(rangeHours("week", dates, 13)).toBe(336);
+    expect(rangeHours("today", null, 13)).toBe(13);
+  });
+
+  it("names the month and year once when the ends share them", () => {
+    const day = (month: number, date: number, year = 2026) => new Date(year, month, date);
+    expect(formatDateRange({ from: day(11, 1), to: day(11, 14) })).toBe("1 – 14 Dec 2026");
+    expect(formatDateRange({ from: day(10, 28), to: day(11, 3) })).toBe("28 Nov – 3 Dec 2026");
+    expect(formatDateRange({ from: day(11, 30, 2025), to: day(0, 2) })).toBe(
+      "30 Dec 2025 – 2 Jan 2026",
+    );
+    expect(formatDateRange({ from: day(11, 5), to: day(11, 5) })).toBe("5 Dec 2026");
   });
 });

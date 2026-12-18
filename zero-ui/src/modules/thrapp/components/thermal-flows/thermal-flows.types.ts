@@ -210,3 +210,23 @@ export type ModuleSankeyLayout = {
   columnX: number[];
   headers: { key: "sources" | "distribution" | "consumption"; x: number }[];
 };
+
+/** What the boat was doing; the header's filters keep only the hours in the conditions picked. */
+export type BoatContext = "sailing" | "motoring" | "hydrogeneration" | "anchor" | "dock";
+
+export type Weather = "sunny" | "partlySunny" | "cloudy";
+
+export type WindBand = "low" | "medium" | "high";
+
+export type FilterGroup = "context" | "weather" | "wind";
+
+export type FilterOption = BoatContext | Weather | WindBand;
+
+/** The options picked per group; an empty group keeps every hour. */
+export type Filters = Record<FilterGroup, FilterOption[]>;
+
+/** The conditions now, shown read-only in Live, where there is nothing to filter. */
+export type Conditions = { context: BoatContext; weather: Weather; windKn: number };
+
+/** First and last day of a picked range, both whole days. */
+export type DateRange = { from: Date; to: Date };

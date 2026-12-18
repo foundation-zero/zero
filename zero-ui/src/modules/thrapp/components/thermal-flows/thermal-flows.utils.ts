@@ -2,6 +2,8 @@ import { groupBy, sortBy, sum, sumBy } from "lodash";
 import {
   END_OF,
   END_ROLE,
+  FILTER_GROUPS,
+  FILTER_SHARE,
   FLOW_NODES,
   MODULE_ENDS,
   MODULE_KEYS,
@@ -15,9 +17,12 @@ import {
   SANKEY_SIZE,
   SMALL_SOURCE_SHARE,
   SOURCE_ROLES,
+  WIND_LIMITS,
 } from "./thermal-flows.consts";
 import {
   Arc,
+  DateRange,
+  Filters,
   Flow,
   FlowNodeId,
   FlowRole,
@@ -36,6 +41,7 @@ import {
   TimelineTick,
   TimelineWindow,
   TimeRange,
+  WindBand,
 } from "./thermal-flows.types";
 
 const BUFFERS = ["pcm", "dhw"] as const;
@@ -743,4 +749,64 @@ export function layoutModuleSankey(
       { key: "consumption", x: columnX[columnX.length - 1] },
     ],
   };
+}
+
+/** The wind band of a true wind speed in knots. */
+export function windBand(knots: number): WindBand {
+  if (knots <= WIND_LIMITS.low) {
+    return "low";
+  }
+  return knots <= WIND_LIMITS.medium ? "medium" : "high";
+}
+
+const DAY_MS = 24 * 3600 * 1000;
+
+/** Whole days from the first to the last day of a range, both counted. */
+export function rangeDays({ from, to }: DateRange) {
+  const day = (date: Date) => Date.UTC(date.getFullYear(), date.getMonth(), date.getDate());
+  return Math.round((day(to) - day(from)) / DAY_MS) + 1;
+}
+
+/** Hours a time range covers; Live is a moment. */
+export function rangeHours(range: TimeRange, dates: DateRange | null, now: number) {
+  if (dates) {
+    return rangeDays(dates) * 24;
+  }
+  return { live: 0, today: now, day: 24, week: 168 }[range];
+}
+
+/**
+ * Hours of `hours` that match the filters, to the half hour. The share per condition is a guess
+ * (FILTER_SHARE) and the groups are taken as independent; an empty group keeps every hour.
+ */
+export function matchingHours(filters: Filters, hours: number) {
+  const share = FILTER_GROUPS.reduce(
+    (product, group) =>
+      filters[group].length
+        ? product * sum(filters[group].map((option) => FILTER_SHARE[option]))
+        : product,
+    1,
+  );
+  return Math.round(hours * share * 2) / 2;
+}
+
+/** A range of days as "1 – 14 Dec 2026", naming the month and year once when they are shared. */
+export function formatDateRange({ from, to }: DateRange, locale = "en-GB") {
+  const format = (date: Date, parts: Intl.DateTimeFormatOptions) =>
+    new Intl.DateTimeFormat(locale, parts).format(date);
+  const full = format(to, { day: "numeric", month: "short", year: "numeric" });
+  if (rangeDays({ from, to }) === 1) {
+    return full;
+  }
+  const sameYear = from.getFullYear() === to.getFullYear();
+  const start =
+    sameYear && from.getMonth() === to.getMonth()
+      ? String(from.getDate())
+      : format(
+          from,
+          sameYear
+            ? { day: "numeric", month: "short" }
+            : { day: "numeric", month: "short", year: "numeric" },
+        );
+  return `${start} – ${full}`;
 }

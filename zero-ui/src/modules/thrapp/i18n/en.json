@@ -580,6 +580,54 @@
           },
           "more": "Show all totals",
           "less": "Show fewer totals"
+        },
+        "timePicker": {
+          "label": "Time range",
+          "live": "Live",
+          "day": "Last 24 h",
+          "pick": "Pick dates",
+          "today": "Today",
+          "week": "Last 7 days",
+          "custom": "Custom range",
+          "previous": "Previous month",
+          "next": "Next month",
+          "summary": "{range} · {count} days",
+          "hint": "Pick the first and last day",
+          "cancel": "Cancel",
+          "apply": "Apply"
+        },
+        "filters": {
+          "label": "Filters",
+          "count": "Filters · {count}",
+          "now": "Now",
+          "clear": "Clear all",
+          "remove": "Remove {filter}",
+          "groups": {
+            "context": "Context",
+            "weather": "Weather",
+            "wind": "Wind"
+          },
+          "options": {
+            "sailing": "Sailing",
+            "motoring": "Motoring",
+            "hydrogeneration": "Hydrogeneration",
+            "anchor": "At anchor",
+            "dock": "At dock",
+            "sunny": "Sunny",
+            "partlySunny": "Partly sunny",
+            "cloudy": "Cloudy",
+            "low": "Low",
+            "medium": "Medium",
+            "high": "High"
+          },
+          "hints": {
+            "low": "0–10 kn",
+            "medium": "11–21 kn",
+            "high": "22 kn and up"
+          },
+          "windChip": "Wind: {band} {hint}",
+          "windNow": "{knots} kn · {band}",
+          "match": "{range} · {hours} of {total} h match"
         }
       }
     },

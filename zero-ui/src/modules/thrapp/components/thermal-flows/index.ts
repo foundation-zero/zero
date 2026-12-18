@@ -4,6 +4,8 @@ export { default as FlowSankey } from "./FlowSankey.vue";
 export { default as JoinedToggle } from "./JoinedToggle.vue";
 export { default as ModuleSankey } from "./ModuleSankey.vue";
 export { default as FlowTimeline } from "./FlowTimeline.vue";
+export { default as HeaderFilters } from "./HeaderFilters.vue";
+export { default as TimePicker } from "./TimePicker.vue";
 export { default as TotalsBar } from "./TotalsBar.vue";
 export * from "./thermal-flows.consts";
 export * from "./thermal-flows.types";

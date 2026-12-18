@@ -1,10 +1,13 @@
 <script setup lang="ts" generic="T extends string">
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
 
-/** Joined buttons for one choice, as the "Numeric / gauges toggle" in the app screens. */
+/** One choice from a few, as a track with the active option filled solid, so it reads at a glance. */
 defineProps<{ options: { value: T; label: string }[]; label: string }>();
 
 const model = defineModel<T>({ required: true });
+
+const ITEM_CLASS =
+  "h-7 flex-none rounded-md px-3 text-muted-foreground first:rounded-md last:rounded-md hover:bg-transparent hover:text-foreground data-[state=on]:bg-foreground data-[state=on]:text-inverse-foreground";
 
 // A single toggle group can be cleared by clicking the active item; keep the last choice.
 const select = (value: unknown) => {
@@ -17,8 +20,8 @@ const select = (value: unknown) => {
 <template>
   <ToggleGroup
     type="single"
-    variant="outline"
     size="sm"
+    class="gap-0.5 rounded-lg border border-border-subtle bg-muted p-0.5"
     :aria-label="label"
     :model-value="model"
     @update:model-value="select"
@@ -27,9 +30,14 @@ const select = (value: unknown) => {
       v-for="option in options"
       :key="option.value"
       :value="option.value"
-      class="flex-none px-3"
+      :class="ITEM_CLASS"
     >
       {{ option.label }}
     </ToggleGroupItem>
+    <!-- More items with the same look, such as one that opens a popover. -->
+    <slot
+      name="after"
+      :item-class="ITEM_CLASS"
+    />
   </ToggleGroup>
 </template>

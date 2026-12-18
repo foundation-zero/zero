@@ -10,19 +10,28 @@ import {
 import { tScoped } from "@/modules/common/lib/utils";
 import {
   BalanceHero,
+  DateRange,
+  Filters,
+  FILTER_GROUPS,
   FlowExplore,
   FlowNodeId,
   FlowSankey,
   FlowTimeline,
+  formatDateRange,
+  HeaderFilters,
   JoinedToggle,
   layoutSankey,
+  matchingHours,
   ModuleSankey,
+  NO_FILTERS,
   NOW_HOUR,
+  rangeHours,
+  SCENARIO_CONDITIONS,
   SCENARIO_IDS,
   ScenarioId,
   SCENARIOS,
   summarise,
-  TIME_RANGES,
+  TimePicker,
   TimeRange,
   TotalsBar,
   VIEWS,
@@ -37,6 +46,9 @@ const scenarioId = ref<ScenarioId>("sunnyAnchor");
 const view = ref<(typeof VIEWS)[number]>("asset");
 const sources = ref(true);
 const timeRange = ref<TimeRange>("live");
+const dates = ref<DateRange | null>(null);
+// A demo of the header: the filters only change the hours the totals bar says match.
+const filters = ref<Filters>(NO_FILTERS);
 const highlight = ref<FlowNodeId[]>([]);
 const cursorHour = ref(NOW_HOUR);
 
@@ -49,11 +61,28 @@ watch(
   scenario,
   ({ period }) => {
     timeRange.value = period === "week" ? "week" : "live";
+    dates.value = null;
     highlight.value = [];
   },
   { immediate: true },
 );
 watch(timeRange, () => (cursorHour.value = NOW_HOUR));
+
+const status = computed(() => {
+  if (timeRange.value === "live") {
+    return undefined;
+  }
+  const range = dates.value ? formatDateRange(dates.value) : t(`totals.status.${timeRange.value}`);
+  if (FILTER_GROUPS.every((group) => !filters.value[group].length)) {
+    return range;
+  }
+  const total = rangeHours(timeRange.value, dates.value, NOW_HOUR);
+  return t("filters.match", {
+    range,
+    hours: String(matchingHours(filters.value, total)),
+    total: String(total),
+  });
+});
 
 // The sub header casts a shadow once the page scrolls under it.
 const top = useTemplateRef("top");
@@ -91,16 +120,15 @@ const kW = (value: number) => value.toFixed(1);
       :class="stuck && 'shadow-lg shadow-black/30'"
     >
       <div class="mx-auto flex max-w-[120rem] flex-wrap items-center justify-between gap-2 px-4 py-3 md:px-6">
-        <JoinedToggle
-          v-model="view"
-          :label="t('views.label')"
-          :options="VIEWS.map((value) => ({ value, label: t(`views.${value}`) }))"
+        <TimePicker
+          v-model="timeRange"
+          v-model:dates="dates"
         />
         <div class="flex flex-wrap items-center gap-2">
-          <JoinedToggle
-            v-model="timeRange"
-            :label="t('timeRanges.label')"
-            :options="TIME_RANGES.map((value) => ({ value, label: t(`timeRanges.${value}`) }))"
+          <HeaderFilters
+            v-model="filters"
+            :live="timeRange === 'live'"
+            :conditions="SCENARIO_CONDITIONS[scenarioId]"
           />
           <Select v-model="scenarioId">
             <SelectTrigger
@@ -126,6 +154,7 @@ const kW = (value: number) => value.toFixed(1);
       <TotalsBar
         :summary="summary"
         :range="timeRange"
+        :status="status"
       />
     </div>
 
@@ -138,7 +167,14 @@ const kW = (value: number) => value.toFixed(1);
 
       <section class="rounded-xl border border-border-subtle bg-card p-6">
         <header class="flex flex-wrap items-center justify-between gap-x-6 gap-y-2">
-          <h2 class="font-headers text-xl">{{ t("sankey.title") }}</h2>
+          <div class="flex flex-wrap items-center gap-x-6 gap-y-2">
+            <h2 class="font-headers text-xl">{{ t("sankey.title") }}</h2>
+            <JoinedToggle
+              v-model="view"
+              :label="t('views.label')"
+              :options="VIEWS.map((value) => ({ value, label: t(`views.${value}`) }))"
+            />
+          </div>
           <div class="text-xs">
             <HoverCard :open-delay="100">
               <HoverCardTrigger as-child>

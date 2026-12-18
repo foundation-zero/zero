@@ -1,6 +1,10 @@
 import {
+  Conditions,
   ExploreFlow,
   FlowNodeDefinition,
+  FilterGroup,
+  FilterOption,
+  Filters,
   FlowNodeId,
   FlowRole,
   ModuleEnd,
@@ -206,6 +210,48 @@ export const SCENARIOS: Record<ScenarioId, Scenario> = {
 };
 
 export const SCENARIO_IDS = Object.keys(SCENARIOS) as ScenarioId[];
+
+export const FILTER_GROUPS: FilterGroup[] = ["context", "weather", "wind"];
+
+export const FILTER_OPTIONS: Filters = {
+  context: ["sailing", "motoring", "hydrogeneration", "anchor", "dock"],
+  weather: ["sunny", "partlySunny", "cloudy"],
+  wind: ["low", "medium", "high"],
+};
+
+export const NO_FILTERS: Filters = { context: [], weather: [], wind: [] };
+
+/**
+ * Share of the hours in each condition, a guess that stands in for the data the filters will
+ * read: the header shows how many hours a choice keeps. Each group adds up to 1.
+ */
+export const FILTER_SHARE: Record<FilterOption, number> = {
+  sailing: 0.3,
+  motoring: 0.1,
+  hydrogeneration: 0.05,
+  anchor: 0.4,
+  dock: 0.15,
+  sunny: 0.4,
+  partlySunny: 0.35,
+  cloudy: 0.25,
+  low: 0.45,
+  medium: 0.4,
+  high: 0.15,
+};
+
+/** Upper bound of the low and medium wind bands in knots of true wind (Beaufort 0–3, 4–5). */
+export const WIND_LIMITS = { low: 10, medium: 21 };
+
+/** Weather from the measured irradiance in W/m²: sunny above the first, cloudy below the second. */
+export const IRRADIANCE_LIMITS = { sunny: 600, cloudy: 200 };
+
+/** The conditions now in each configuration, for the header in Live. */
+export const SCENARIO_CONDITIONS: Record<ScenarioId, Conditions> = {
+  lastWeek: { context: "anchor", weather: "partlySunny", windKn: 9 },
+  sailing: { context: "sailing", weather: "partlySunny", windKn: 14 },
+  sunnyAnchor: { context: "anchor", weather: "sunny", windKn: 6 },
+  coldShore: { context: "dock", weather: "cloudy", windKn: 18 },
+};
 
 export const OTHER_NODES: FlowNodeDefinition[] = [
   { id: "otherCapture", role: "capture" },
