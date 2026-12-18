@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { computed } from "vue";
 import { useTranslations } from ".";
 import {
   MimicTooltip,
@@ -15,9 +16,12 @@ import { SensorGraph } from "../components/sensor-graph";
 import { YardTag } from "../components/yard-tag";
 import TemperatureSensorInstance from "../instances/TemperatureSensorInstance.vue";
 import { SensorValue } from "../providers";
+import { componentControllers } from "./controllers.utils";
 import * as Partials from "./partials";
 
 const props = defineProps<TooltipComponentContext<MimicComponentType.TemperatureSensor>>();
+
+const controllers = computed(() => componentControllers([props.source]));
 
 const { items, labels } = useTranslations();
 </script>
@@ -52,14 +56,15 @@ const { items, labels } = useTranslations();
       </SensorValue>
     </TooltipList>
 
-    <TooltipList v-if="custom.controller">
+    <TooltipList v-if="controllers.length > 0">
       <TooltipListHeader>
         {{ labels("controls") }}
         <TooltipListItemAction>{{ labels("viewControls") }}</TooltipListItemAction>
       </TooltipListHeader>
       <Partials.PIDController
-        v-if="custom.controller"
-        v-bind="custom.controller"
+        v-for="controller in controllers"
+        :key="controller.controller.join()"
+        v-bind="controller"
       />
     </TooltipList>
   </MimicTooltip>

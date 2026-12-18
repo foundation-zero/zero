@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { computed } from "vue";
 import { useTranslations } from ".";
 import {
   MimicTooltip,
@@ -17,11 +18,16 @@ import { FieldEditor } from "../editors";
 import MixValveInstance from "../instances/MixValveInstance.vue";
 import { ControlValueForm } from "../providers";
 import { FieldRenderer } from "../renderers";
+import { componentControllers } from "./controllers.utils";
 import * as Partials from "./partials";
 import ComponentInfo from "./partials/ComponentInfo.vue";
 import ManualControl from "./partials/ManualControl.vue";
 import SubmitControlForm from "./partials/SubmitControlForm.vue";
 const props = defineProps<TooltipComponentContext<MimicComponentType.MixValve>>();
+
+const controllers = computed(() =>
+  componentControllers([props.source, ...Object.values(props.controls)]),
+);
 
 const { labels, items, sources } = useTranslations();
 </script>
@@ -66,12 +72,16 @@ const { labels, items, sources } = useTranslations();
       <Partials.ValvePosition :valve="source" />
     </TooltipList>
 
-    <TooltipList v-if="custom.controller">
+    <TooltipList v-if="controllers.length > 0">
       <TooltipListHeader>
         {{ labels("controls") }}
         <TooltipListItemAction>{{ labels("viewControls") }}</TooltipListItemAction>
       </TooltipListHeader>
-      <Partials.PIDController v-bind="custom.controller" />
+      <Partials.PIDController
+        v-for="controller in controllers"
+        :key="controller.controller.join()"
+        v-bind="controller"
+      />
     </TooltipList>
   </MimicTooltip>
 </template>

@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { computed } from "vue";
 import { useTranslations } from ".";
 import {
   MimicTooltip,
@@ -16,11 +17,16 @@ import { YardTag } from "../components/yard-tag";
 import PumpInstance from "../instances/PumpInstance.vue";
 import { ControlValue, ControlValueForm, SensorValue } from "../providers";
 import { FieldRenderer } from "../renderers";
+import { componentControllers } from "./controllers.utils";
 import * as Partials from "./partials";
 import ComponentInfo from "./partials/ComponentInfo.vue";
 import ManualControl from "./partials/ManualControl.vue";
 import SubmitControlForm from "./partials/SubmitControlForm.vue";
 const props = defineProps<TooltipComponentContext<MimicComponentType.Pump>>();
+
+const controllers = computed(() =>
+  componentControllers([props.source, ...Object.values(props.controls)]),
+);
 
 const { labels, actions, items, t } = useTranslations();
 const tController = (fieldName: string) => t(`thrapp.parameters.pid.${fieldName}.title`);
@@ -52,11 +58,11 @@ const tController = (fieldName: string) => t(`thrapp.parameters.pid.${fieldName}
           :source="controls.pump"
           field="dutypoint"
         >
-          <Partials.EditableListItem :no-source="!custom.controllers?.length">
+          <Partials.EditableListItem :no-source="controllers.length === 0">
             {{ items("relativeDutyPoint") }}
             <template #source>
               <FieldRenderer.Source
-                :source="custom.controllers?.[0]?.controller"
+                :source="controllers[0]?.controller"
                 :t="tController"
               />
             </template>
@@ -66,11 +72,11 @@ const tController = (fieldName: string) => t(`thrapp.parameters.pid.${fieldName}
           :source="controls.pump"
           field="on"
         >
-          <Partials.EditableListItem :no-source="!custom.controllers?.length">
+          <Partials.EditableListItem :no-source="controllers.length === 0">
             {{ items("onOff") }}
             <template #source>
               <FieldRenderer.Source
-                :source="custom.controllers?.[0]?.controller"
+                :source="controllers[0]?.controller"
                 :t="tController"
               />
             </template>
@@ -139,14 +145,14 @@ const tController = (fieldName: string) => t(`thrapp.parameters.pid.${fieldName}
       </SensorValue>
     </TooltipList>
 
-    <TooltipList v-if="custom.controllers?.length">
+    <TooltipList v-if="controllers.length > 0">
       <TooltipListHeader>
         {{ labels("controls") }}
         <TooltipListItemAction>{{ actions("viewControls") }}</TooltipListItemAction>
       </TooltipListHeader>
       <Partials.PIDController
-        v-for="controller in custom.controllers"
-        :key="controller.type"
+        v-for="controller in controllers"
+        :key="controller.controller.join()"
         v-bind="controller"
       />
     </TooltipList>

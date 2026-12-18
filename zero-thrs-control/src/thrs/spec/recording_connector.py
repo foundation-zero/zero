@@ -13,6 +13,7 @@ from thrs.input_output.base import (
     ComponentType,
     ThrsValues,
     get_component_type,
+    get_links,
     get_yard_tag,
 )
 from thrs.orchestration.comms import (
@@ -41,6 +42,7 @@ class TopicMapping:
     component_type: ComponentType
     retain: bool = False
     yard_tag: str | None = None
+    links: dict[str, Any] | None = None
 
 
 def _strip_none(annotation: Any) -> Any:
@@ -60,7 +62,9 @@ def _field_annotation(field: FieldInfo | ComputedFieldInfo) -> type[ThrsValues]:
 def _describe_mapping(
     config: Config,
     mapping: MqttSendMapping[ThrsValues] | MqttReceiveMapping[ThrsValues],
-) -> list[tuple[str, type[ThrsValues], ComponentType, str | None]]:
+) -> list[
+    tuple[str, type[ThrsValues], ComponentType, str | None, dict[str, Any] | None]
+]:
     """Each topic of a mapping, using its own topic-building logic."""
     if isinstance(mapping, PartialMqttMapping):
         if mapping._topic_prefix == config.mqtt_devices_topic_prefix:
@@ -77,11 +81,12 @@ def _describe_mapping(
                 _field_annotation(field),
                 get_component_type(field),
                 get_yard_tag(field),
+                get_links(field),
             )
             for name, field in fields.items()
         ]
     if isinstance(mapping, DirectMqttMapping):
-        return [(mapping._topic, mapping._cls, None, None)]
+        return [(mapping._topic, mapping._cls, None, None, None)]
     if isinstance(mapping, ModuleMqttMapping):
         return [
             pair
@@ -109,7 +114,7 @@ class RecordingConnector(MqttConnector):
 
     @override
     def _register_listener(self, receiver: MqttReceiveMapping[Any]) -> None:
-        for topic, payload, component_type, yard_tag in _describe_mapping(
+        for topic, payload, component_type, yard_tag, links in _describe_mapping(
             self._config, receiver
         ):
             self.topics.append(
@@ -119,6 +124,7 @@ class RecordingConnector(MqttConnector):
                     direction="receive",
                     component_type=component_type,
                     yard_tag=yard_tag,
+                    links=links,
                 )
             )
 
@@ -126,7 +132,7 @@ class RecordingConnector(MqttConnector):
     def _create_publisher(
         self, sender: MqttSendMapping[Any], retain: bool = False
     ) -> Callable[[Any], Awaitable[None]]:
-        for topic, payload, component_type, yard_tag in _describe_mapping(
+        for topic, payload, component_type, yard_tag, links in _describe_mapping(
             self._config, sender
         ):
             self.topics.append(
@@ -137,6 +143,7 @@ class RecordingConnector(MqttConnector):
                     component_type=component_type,
                     retain=retain,
                     yard_tag=yard_tag,
+                    links=links,
                 )
             )
 

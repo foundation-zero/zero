@@ -1,7 +1,10 @@
 import { describe, expect, it } from "vitest";
 import {
   bounds,
+  controllersByComponent,
   fieldBounds,
+  linkKey,
+  linkPaths,
   parameterKind,
   resolve,
   Schema,
@@ -108,5 +111,64 @@ describe("bounds", () => {
     };
 
     expect(fieldBounds(spec, pump)).toEqual({ dutypoint: { minimum: 0.1, maximum: 1 } });
+  });
+});
+
+describe("linkPaths", () => {
+  it.each([
+    ["drives_pump1.dutypoint", ["drives_pump1.dutypoint"]],
+    [
+      ["a", "b"],
+      ["a", "b"],
+    ],
+    [{ sum: ["a.flow", "b.flow"] }, ["a.flow", "b.flow"]],
+    [{ controller: "valve.setpoint" }, ["valve.setpoint"]],
+    [{ ratio: "ratio_setpoint" }, ["ratio_setpoint"]],
+    [{ computed: "the sum of its branches' flows" }, []],
+    [["minimum_setpoint", 1], ["minimum_setpoint"]],
+  ])("reads %o as %o", (value, paths) => {
+    expect(linkPaths(value)).toEqual(paths);
+  });
+});
+
+describe("linkKey", () => {
+  it.each([
+    ["drives_pump1.dutypoint", "drivesPump1"],
+    ["drives_temperature_supply.temperature", "drivesTemperatureSupply"],
+    ["shorepower_flow_setpoint", "shorepowerFlowSetpoint"],
+  ])("reads %s as %s", (path, key) => {
+    expect(linkKey(path)).toBe(key);
+  });
+});
+
+describe("controllersByComponent", () => {
+  const part = () => [];
+  const controller = (key: string, actuators: string[], measurements: string[]) => ({
+    key,
+    componentType: "ControllerStateComponentType.PIDController",
+    path: [],
+    links: { actuators, measurements, targets: [] },
+  });
+
+  it("lists each controller under what it drives and what it measures", () => {
+    const modules = {
+      drives: {
+        definitions: {
+          sensorValues: part(),
+          controlValues: part(),
+          parameters: part(),
+          controllerState: [
+            controller("shorepower", ["pump1", "pump2"], ["flowShorepower"]),
+            controller("propulsion", ["pump1", "pump2"], []),
+          ],
+        },
+        selections: { sensorValues: [], controlValues: [], parameters: [], controllerState: [] },
+      },
+    };
+    expect(controllersByComponent(modules)).toEqual({
+      "drives:flowShorepower": ["shorepower"],
+      "drives:pump1": ["propulsion", "shorepower"],
+      "drives:pump2": ["propulsion", "shorepower"],
+    });
   });
 });

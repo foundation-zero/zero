@@ -135,6 +135,8 @@ def _build_asyncapi(
         }
         if topic_data.yard_tag:
             extensions["x-zero-yard-tag"] = topic_data.yard_tag
+        if topic_data.links:
+            extensions["x-zero-links"] = topic_data.links
         channel = Channel(
             address=topic_data.topic,
             messages=Messages(root={"message": Reference(**{"$ref": message_ref})}),

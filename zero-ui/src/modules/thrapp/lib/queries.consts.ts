@@ -78,9 +78,13 @@ export const PVT_MIMIC_QUERY = gql`
 export const PVT_SECTION_MIMIC_QUERY = gql`
   query PvtSectionMimic {
     ...PvtSensorValues
+    ...PvtParameters
+    ...PvtControllerState
     ...PcmSensorValues
   }
   ${F.PVT_SENSOR_VALUES_FRAGMENT}
+  ${F.PVT_PARAMETERS_FRAGMENT}
+  ${F.PVT_CONTROLLER_STATE_FRAGMENT}
   ${F.PCM_SENSOR_VALUES_FRAGMENT}
 `;
 
@@ -113,12 +117,14 @@ export const DC_MIMIC_QUERY = gql`
   query DcMimic {
     ...DcSensorValues
     ...DcControlValues
+    ...DcControllerState
     ...DhwSensorValues
     ...DcAcInverterSensorValues
     ...SeaWaterColdSensorValues
   }
   ${F.DC_SENSOR_VALUES_FRAGMENT}
   ${F.DC_CONTROL_VALUES_FRAGMENT}
+  ${F.DC_CONTROLLER_STATE_FRAGMENT}
   ${F.DHW_SENSOR_VALUES_FRAGMENT}
   ${F.DC_AC_INVERTER_SENSOR_VALUES_FRAGMENT}
   ${F.SEA_WATER_COLD_SENSOR_VALUES_FRAGMENT}
@@ -129,11 +135,13 @@ export const DC_SECTION_MIMIC_QUERY = gql`
   query DcSectionMimic {
     ...DcSensorValues
     ...DcControlValues
+    ...DcControllerState
     ...DcAcInverterSensorValues
     ...BatteryPackSensorValues
   }
   ${F.DC_SENSOR_VALUES_FRAGMENT}
   ${F.DC_CONTROL_VALUES_FRAGMENT}
+  ${F.DC_CONTROLLER_STATE_FRAGMENT}
   ${F.DC_AC_INVERTER_SENSOR_VALUES_FRAGMENT}
   ${F.BATTERY_PACK_SENSOR_VALUES_FRAGMENT}
 `;
@@ -142,6 +150,7 @@ export const ADSORPTION_MIMIC_QUERY = gql`
   query AdsorptionMimic {
     ...AdsorptionSensorValues
     ...AdsorptionControlValues
+    ...AdsorptionControllerState
     ...ConsumersSensorValues
     ...DhwSensorValues
     ...CoolingSensorValues
@@ -149,6 +158,7 @@ export const ADSORPTION_MIMIC_QUERY = gql`
   }
   ${F.ADSORPTION_SENSOR_VALUES_FRAGMENT}
   ${F.ADSORPTION_CONTROL_VALUES_FRAGMENT}
+  ${F.ADSORPTION_CONTROLLER_STATE_FRAGMENT}
   ${F.CONSUMERS_SENSOR_VALUES_FRAGMENT}
   ${F.DHW_SENSOR_VALUES_FRAGMENT}
   ${F.COOLING_SENSOR_VALUES_FRAGMENT}
@@ -159,6 +169,7 @@ export const DRIVES_MIMIC_QUERY = gql`
   query DrivesMimic {
     ...DrivesSensorValues
     ...DrivesControlValues
+    ...DrivesControllerState
     ...DcSensorValues
     ...DhwSensorValues
     ...PropulsionDriveSensorValues
@@ -167,6 +178,7 @@ export const DRIVES_MIMIC_QUERY = gql`
   }
   ${F.DRIVES_SENSOR_VALUES_FRAGMENT}
   ${F.DRIVES_CONTROL_VALUES_FRAGMENT}
+  ${F.DRIVES_CONTROLLER_STATE_FRAGMENT}
   ${F.DC_SENSOR_VALUES_FRAGMENT}
   ${F.DHW_SENSOR_VALUES_FRAGMENT}
   ${F.PROPULSION_DRIVE_SENSOR_VALUES_FRAGMENT}

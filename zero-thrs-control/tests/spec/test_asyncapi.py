@@ -171,6 +171,23 @@ def test_build_asyncapi_yard_tag_on_channel():
     assert "x-zero-yard-tag" not in channels["a_untagged"]
 
 
+def test_build_asyncapi_links_on_channel():
+    links = {"actuator": "pump.dutypoint", "target": ["a", "b"]}
+    topics = [
+        TopicMapping("a/linked", SimplePayload, "send", "pid_controller", links=links),
+        TopicMapping("a/unlinked", SimplePayload, "send", "pid_controller"),
+    ]
+    doc = _build_asyncapi("THRS", "1.0", Mode("", {}, None), topics)  # pyrefly: ignore[bad-argument-type]
+
+    assert doc.channels
+    channels = {
+        key: channel.model_dump(by_alias=True, exclude_none=True)
+        for key, channel in doc.channels.root.items()
+    }
+    assert channels["a_linked"]["x-zero-links"] == links
+    assert "x-zero-links" not in channels["a_unlinked"]
+
+
 def test_build_asyncapi_message_deduplication(sample_topics: list[TopicMapping]):
     doc = _build_asyncapi("THRS Control", "1.0.0", Mode("", {}, None), sample_topics)  # pyrefly: ignore[bad-argument-type]
 
