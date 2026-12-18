@@ -36,7 +36,7 @@ const t = tScoped("thrapp.labels.zoom");
         <RiSearch2Line class="size-5" />
         <!-- "1" inside the magnifier lens, as in the design. -->
         <span
-          class="absolute top-2.25 left-1.5 w-1.5 -translate-y-1/2 text-center text-[10px] leading-none"
+          class="absolute top-2.25 left-1.5 w-1.5 -translate-y-1/2 text-center text-2xs leading-none"
           aria-hidden="true"
         >
           1

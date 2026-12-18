@@ -21,7 +21,7 @@ const titleId = provideRegion();
     :aria-labelledby="titleId"
     :class="
       cn(
-        'absolute flex w-13 flex-col items-center gap-2 rounded-2xl bg-background px-2 py-4 backdrop-blur-[24px]',
+        'absolute flex w-13 flex-col items-center gap-2 rounded-2xl bg-background px-2 py-4 backdrop-blur-xl',
         props.class,
       )
     "

@@ -48,7 +48,7 @@ watch([() => route.fullPath, isDesktop], () => {
     </DialogTrigger>
 
     <DialogPortal>
-      <DialogOverlay class="bg-black/60 max-md:hidden" />
+      <DialogOverlay class="bg-inverse-muted/60 max-md:hidden dark:bg-muted/60" />
       <DialogContent
         :aria-describedby="undefined"
         class="fixed inset-0 z-50 flex flex-col border-border-subtle bg-background duration-200 outline-none data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:animate-in data-[state=open]:fade-in-0 md:right-auto md:w-90 md:border-r md:data-[state=closed]:slide-out-to-left md:data-[state=open]:slide-in-from-left"

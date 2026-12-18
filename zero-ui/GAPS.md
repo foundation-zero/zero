@@ -129,3 +129,28 @@ Each entry: what Figma says, what the code does, what agents do meanwhile.
 - `Thermal/Cooling/800` and `/900` are both #111a28 in Figma, and so in code (`accent-f-800/900`).
   Probably a Figma typo.
 - Logged: 2026-12-03, baseline.
+
+### G-12 Port token only in code
+- **Figma:** the Conning gauges draw port in orange, next to starboard in `constructive` green,
+  without a semantic token for it.
+- **Code:** `port` (`accent-a-500` in both modes), used by `HeelGauge`, `RudderGauge` and
+  `ThrusterDialDisc`.
+- **Meanwhile:** use `port` for the port side only. Fix: add it to Foundations › Semantic.
+- Logged: 2026-12-18.
+
+### G-13 No tokens for the teak deck
+- **Figma:** the boat in the heel gauge has a teak gradient, #766A5C to #998B79.
+- **Code:** the same hex values in `gauge.consts.ts`, allowed in `eslint.design.config.mjs`.
+- **Decided (2026-12-18):** no token, because only this drawing uses them.
+- Logged: 2026-12-18.
+
+### G-14 No token for a dialog overlay
+- **Code:** dialogs, drawers and the compact menu dim the page with near-black in both modes. No
+  token is dark in both, so they use `bg-inverse-muted/80 dark:bg-muted/80`.
+- **Meanwhile:** use that pair.
+- Logged: 2026-12-18.
+
+### G-15 No token for white paper
+- **Code:** the printed manual needs pure white, which `background` (#fafafa) isn't. It uses the
+  shadcn default `card` (see G-04), which is white in light mode; the page is always light.
+- Logged: 2026-12-18.

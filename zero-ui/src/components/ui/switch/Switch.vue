@@ -34,7 +34,7 @@ useAutoFocus<HTMLButtonElement>(useTemplateRef("switch"), props.autofocus);
     v-bind="forwarded"
     :class="
       cn(
-        'peer inline-flex h-[1.15rem] w-8 shrink-0 items-center rounded-full border border-border bg-dull shadow-xs transition-all outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 disabled:cursor-not-allowed disabled:opacity-50',
+        'peer inline-flex h-4.5 w-8 shrink-0 items-center rounded-full border border-border bg-dull shadow-xs transition-all outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 disabled:cursor-not-allowed disabled:opacity-50',
         props.class,
       )
     "

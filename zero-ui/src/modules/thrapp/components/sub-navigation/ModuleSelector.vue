@@ -59,7 +59,7 @@ const select = async (module: unknown) => {
 
     <SelectContent
       align="start"
-      class="w-[270px] rounded-lg border-0"
+      class="w-67.5 rounded-lg border-0"
     >
       <SelectGroup
         v-for="group in groups"
@@ -67,7 +67,7 @@ const select = async (module: unknown) => {
         class="border-inverse-border-subtle not-first:border-t"
       >
         <SelectLabel
-          class="px-4 pt-4 pb-1 text-[11px] font-semibold tracking-[0.1em] text-inverse-muted-foreground/70 uppercase"
+          class="px-4 pt-4 pb-1 text-xs font-semibold tracking-[0.1em] text-inverse-muted-foreground/70 uppercase"
         >
           {{ tNav(`groups.${group.key}`) }}
         </SelectLabel>

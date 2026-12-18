@@ -28,7 +28,7 @@ const heel = computed(() =>
 </script>
 
 <template>
-  <div :class="cn('relative h-[142px] w-[157px]', props.class)">
+  <div :class="cn('relative h-35.5 w-39.25', props.class)">
     <svg
       :viewBox="`${-HEEL.width / 2} ${-HEEL.centre} ${HEEL.width} ${HEEL.height}`"
       class="size-full"
@@ -39,7 +39,7 @@ const heel = computed(() =>
         :to="GAUGE_BOTTOM + HEEL.max"
         v-bind="HEEL.band"
         :fade="HEEL.fades.port"
-        class="text-accent-a-500"
+        class="text-port"
       />
       <GaugeBand
         :from="GAUGE_BOTTOM - HEEL.max"
@@ -70,7 +70,7 @@ const heel = computed(() =>
       </g>
     </svg>
     <span
-      class="absolute top-[63.5px] left-1/2 -translate-x-1/2 bg-dull px-1 py-0.5 text-sm leading-2.5 font-semibold text-foreground"
+      class="absolute top-16 left-1/2 -translate-x-1/2 bg-dull px-1 py-0.5 text-sm leading-2.5 font-semibold text-foreground"
     >
       <!-- The readout shows the same value as the drawing, even when `angle` overrides the field. -->
       <DerivedValue :value="reading"><FieldRenderer.Degree /></DerivedValue>

@@ -4,6 +4,22 @@ Node.js scripts that generate or convert zero-ui's code and data.
 
 ## Scripts
 
+### `eslint/no-hardcoded-design-values.mjs`
+
+An ESLint rule for DESIGN.md's Semantic-Only Rule. It reports hard-coded colours (hex, `rgb()`,
+`oklch()` …), Tailwind palette and primitive colour classes (`text-red-500`, `bg-black/80`,
+`fill-neutral-grey-500`) and arbitrary pixel or rem values (`p-[13px]`, `text-[10px]`). Relative
+and layout values (`%`, `em`, `vh`, `calc()`, `var()`, grid templates) are allowed; mimics and
+tests are exempt, and the rule's `allowedColors` option allows single hex colours that have no token on
+purpose, such as the teak deck in the heel gauge.
+
+It runs only in the design lint, outside `pnpm lint`. CI runs it as a separate step, which fails on any
+hit:
+
+```bash
+pnpm lint:design
+```
+
 ### `generate-tooltips.ts`
 
 Generates `src/modules/thrapp/mimics/data/tooltips.json` from every

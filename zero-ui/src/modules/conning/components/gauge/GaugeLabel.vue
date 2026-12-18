@@ -12,7 +12,7 @@ const point = getCompassPoint(props.angle, props.radius);
     v-bind="point"
     text-anchor="middle"
     dominant-baseline="central"
-    class="fill-muted-foreground text-[10px]"
+    class="fill-muted-foreground text-2xs"
   >
     <slot />
   </text>

@@ -9,7 +9,7 @@ export const variableStateVariants = cva("relative inline-flex justify-center tr
       warning: "text-warning",
     },
     size: {
-      xl: "items-baseline text-5xl leading-[4rem] font-semibold [&>[data-slot='load-value']]:font-headers",
+      xl: "items-baseline text-5xl leading-16 font-semibold [&>[data-slot='load-value']]:font-headers",
       lg: "text-xl font-medium",
       sm: "text-sm font-medium",
     },

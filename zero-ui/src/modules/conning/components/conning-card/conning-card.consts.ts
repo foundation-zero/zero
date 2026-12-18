@@ -4,8 +4,8 @@ export const CONNING_CARD_CLASS =
 
 /** The panels (Energy, Sailing) are large cards; the instruments and thrusters are default. */
 export const CONNING_CARD_SIZES = {
-  default: "gap-2 rounded-md p-2 backdrop-blur-[2px]",
-  lg: "gap-8 overflow-hidden rounded-2xl p-6 backdrop-blur-[24px]",
+  default: "gap-2 rounded-md p-2 backdrop-blur-xs",
+  lg: "gap-8 overflow-hidden rounded-2xl p-6 backdrop-blur-xl",
 } as const;
 
 export const CONNING_CARD_TITLE_SIZES = {

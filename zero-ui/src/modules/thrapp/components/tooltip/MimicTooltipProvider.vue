@@ -36,7 +36,7 @@ const isOpen = computed({
     >
       <ResponsivePopupTitle
         v-if="title"
-        class="px-4 text-left text-3xl text-[2rem] font-semibold sm:px-6"
+        class="px-4 text-left text-3xl font-semibold sm:px-6"
       >
         {{ title }}
       </ResponsivePopupTitle>

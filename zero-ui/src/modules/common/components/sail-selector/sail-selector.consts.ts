@@ -26,5 +26,5 @@ export const SAIL_SELECTOR_POSITION_VARIANTS = {
 export const SAIL_SELECTOR_ITEM_VARIANTS = {
   default: "",
   compact:
-    "border-disabled-foreground text-disabled-foreground data-[state=on]:border-brand-dull data-[state=on]:bg-brand-dull data-[state=on]:text-foreground rounded-lg border p-[7px] text-sm leading-2.5 font-medium whitespace-nowrap",
+    "border-disabled-foreground text-disabled-foreground data-[state=on]:border-brand-dull data-[state=on]:bg-brand-dull data-[state=on]:text-foreground rounded-lg border p-1.75 text-sm leading-2.5 font-medium whitespace-nowrap",
 } as const;

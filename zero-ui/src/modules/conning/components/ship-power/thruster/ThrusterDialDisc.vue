@@ -22,7 +22,7 @@ const diameter = toDialPercent(dial.disc.radius * 2);
     >
       <path
         :d="dial.edges.port"
-        class="stroke-accent-a-500 [stroke-opacity:0.4]"
+        class="stroke-port [stroke-opacity:0.4]"
       />
       <path
         :d="dial.edges.starboard"

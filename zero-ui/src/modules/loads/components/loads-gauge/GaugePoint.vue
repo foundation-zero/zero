@@ -68,7 +68,7 @@ const shadowOffset = computed(() => {
       :cx="cx + shadowOffset.x"
       :cy="cy + shadowOffset.y"
       :r="r"
-      class="fill-neutral-0/15"
+      class="fill-background/15 dark:fill-foreground/15"
       :mask="`url(#${shadowMaskId})`"
     />
   </g>

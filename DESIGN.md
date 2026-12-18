@@ -152,6 +152,7 @@ backgrounds) and `-muted` for borders and secondary marks on that fill.
 | --- | --- |
 | `heating-low/medium/high` | Heat, by intensity |
 | `cooling-low/medium/high` | Cold, by intensity |
+| `port` | The port side of the boat; starboard is `constructive` |
 | `flows-fill-*`, `flows-heat-*`, `flows-use-*`, `flows-pipe*`, `flows-connecting` | Flows in mimics and Sankey-style diagrams |
 | `energy-generation-*`, `energy-consumption-*`, `energy-netto-*` | Energy balance charts |
 
