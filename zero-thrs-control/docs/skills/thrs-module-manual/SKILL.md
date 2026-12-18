@@ -194,6 +194,9 @@ paraphrase that drops the number**.
   names (`_ht_boosting_available`, `TanksController`) never appear. Parameter
   names do, verbatim and often — they are the labels on the panel, and naming
   one is how the reader connects a sentence to something they can change.
+- **Use the UI glossary's names.** `zero-ui/GLOSSARY.md` holds the names the crew reads in the
+  app for modules, devices, modes and states; where it names something, use its term (in sentence
+  case in running text), also over the rules below.
 - **Use the system's own vocabulary.** If the control calls the tank states
   *needs fill*, *needs boost*, *standby*, use those words rather than inventing
   a paraphrase like "each tank has one job". Invented vocabulary reads as
