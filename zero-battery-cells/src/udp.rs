@@ -2,11 +2,11 @@ use crate::cells::ModuleFrame;
 use crate::decoder::Decoder;
 use crate::mqtt::MqttGone;
 use crate::throttle::log_event;
-use log::{debug, error, info, warn};
 use std::time::Duration;
 use tokio::net::UdpSocket;
 use tokio::sync::mpsc::error::TrySendError;
 use tokio::sync::mpsc::Sender;
+use tracing::{debug, error, info, warn};
 
 /// How often queue-full drops are logged, so an outage stays readable.
 const DROP_LOG_INTERVAL: u64 = 1000;

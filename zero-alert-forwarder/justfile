@@ -1,5 +1,8 @@
 set dotenv-load := true
 
+# Readable log lines from the service's commands, here and in CI; the pods log JSON.
+export LOG_FORMAT := env("LOG_FORMAT", "text")
+
 default: check
 
 check: lint type_check test
@@ -22,7 +25,7 @@ test *args:
     uv run pytest --cov --cov-report=term-missing:skip-covered {{ args }}
 
 generate-asyncapi file="../specs/alert-forwarder.json":
-    uv run python -m zero_alert_forwarder print-asyncapi > {{ file }}
+    uv run python -m zero_alert_forwarder generate-asyncapi {{ file }}
 
 # Fail when the committed spec differs from what this service generates (as in CI)
 check_spec: generate-asyncapi

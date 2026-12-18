@@ -2,8 +2,8 @@
 
 use std::collections::BTreeMap;
 
-use log::warn;
 use serde_json::Value;
+use tracing::warn;
 
 use super::roas::{Channel, Document};
 use super::schema::channel_messages;

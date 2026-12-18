@@ -1,6 +1,7 @@
 """Power-tags topic loader using annotated offset-model."""
 
 import json
+import logging
 import os
 import re
 from functools import partial
@@ -195,7 +196,7 @@ def create_publisher(
     """Register the parametrized publisher for the whole topic family.
 
     Single registration point: runtime publishing (run) and spec generation
-    (print-asyncapi) must describe exactly the same publisher.
+    (generate-asyncapi) must describe exactly the same publisher.
     """
     return ParametrizedMQTTPublisher.create(
         broker,
@@ -215,7 +216,9 @@ def build_asyncapi(title: str = "Power Tags", version: str = "1.0.0") -> dict[st
     as parameter enums collected from modbus_bridges.json.
     """
     specs = read_modbus_bridge_specs()
-    broker = MQTTBroker("localhost:1883")
+    broker = MQTTBroker(
+        "localhost:1883", logger=logging.getLogger(f"{__name__}.faststream")
+    )
     publisher = create_publisher(broker, specs)
     doc = (
         AsyncAPI(broker, title=title, version=version).to_specification().to_jsonable()

@@ -2,7 +2,7 @@ use std::sync::Arc;
 
 use async_graphql::Value as GraphQlValue;
 use async_graphql::dynamic::{Field, TypeRef};
-use log::info;
+use tracing::info;
 
 use crate::api_model::{GraphqlPath, TopicDef, TopicKind};
 use crate::cache::TopicCache;

@@ -2,9 +2,9 @@
 
 use std::collections::{BTreeMap, BTreeSet};
 
-use log::{info, warn};
 use roas_asyncapi::common::reference::RefOr;
 use serde_json::Value;
+use tracing::{info, warn};
 
 use super::roas::{
     Channel, Document, Items, Message, Schema, SchemaOrMultiFormat, SchemaType, SubSchema,

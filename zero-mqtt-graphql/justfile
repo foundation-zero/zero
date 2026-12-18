@@ -1,5 +1,8 @@
 set dotenv-load := true
 
+# Readable log lines from the service's commands, here and in CI; the pods log JSON.
+export LOG_FORMAT := env("LOG_FORMAT", "text")
+
 spec_dir := "../specs"
 
 default: check
@@ -24,9 +27,9 @@ run_fresh: generate_specs run
 validate:
     cargo run --locked -- --spec-dir {{ spec_dir }} validate
 
-# Print the GraphQL schema (SDL), no broker needed
-print_schema:
-    cargo run --locked -- --spec-dir {{ spec_dir }} print-schema --output {{ spec_dir }}/schema.graphql
+# Write the GraphQL schema (SDL) to ../specs/schema.graphql, no broker needed
+generate_schema:
+    cargo run --locked -- --spec-dir {{ spec_dir }} generate-schema {{ spec_dir }}/schema.graphql
 
 check: format lint test
 

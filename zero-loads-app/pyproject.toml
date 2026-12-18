@@ -20,6 +20,7 @@ dependencies = [
     "greenlet>=3.2.4,<4.0.0",
     "uvicorn>=0.56.0,<0.57.0",
     "generator",
+    "zero-logging",
     "pyjwt>=2.11.0,<3",
     "requests>=2.31.0,<3",
 ]
@@ -62,6 +63,7 @@ default-groups = ["dev", "test"]
 
 [tool.uv.sources]
 generator = { path = "../packages/py/zero-generator", editable = true }
+zero-logging = { path = "../packages/py/zero-logging", editable = true }
 
 [tool.pyrefly]
 project-includes = ["**/*.py*", "**/*.ipynb"]

@@ -86,4 +86,6 @@ def build_app(
             ("/live", live),
         ],
         on_shutdown=[stop_input_broker],
+        # Not under `faststream`, whose own handler would keep it out of the JSON.
+        logger=logging.getLogger(f"{__name__}.faststream"),
     )

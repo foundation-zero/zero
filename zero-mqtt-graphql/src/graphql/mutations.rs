@@ -13,10 +13,10 @@ use async_graphql::dynamic::{
 };
 use jiff::{Span, SpanCompare, Timestamp, civil};
 use jsonschema::Validator;
-use log::{info, warn};
 use serde_json::{Map, Value as JsonValue};
 use tokio::sync::broadcast::{Receiver, error::RecvError};
 use tokio::time::Instant;
+use tracing::{info, warn};
 
 use crate::api_model::{Direction, FieldDef, FieldType, GraphqlPath, TopicDef};
 use crate::cache::TopicCache;

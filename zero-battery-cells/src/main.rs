@@ -17,11 +17,13 @@ use crate::throttle::log_event;
 use anyhow::{bail, Context, Result};
 use clap::{Parser, Subcommand};
 use futures_util::{StreamExt, TryStreamExt};
-use log::{debug, error, info, warn};
 use nom::multi::{length_data, many0};
 use nom::number::complete::le_u32;
 use nom::Parser as _;
+use std::backtrace::{Backtrace, BacktraceStatus};
+use std::io::IsTerminal;
 use std::net::SocketAddr;
+use std::process::ExitCode;
 use std::sync::atomic::{AtomicU64, Ordering};
 use std::time::{SystemTime, UNIX_EPOCH};
 use tokio::net::UdpSocket;
@@ -29,6 +31,9 @@ use tokio::signal::unix::{signal, SignalKind};
 use tokio::sync::mpsc::Receiver;
 use tokio::task::JoinSet;
 use tokio_stream::wrappers::ReceiverStream;
+use tracing::{debug, error, info, warn};
+use tracing_subscriber::filter::LevelFilter;
+use tracing_subscriber::EnvFilter;
 use zero_readiness::{Readiness, STATUS_FILE};
 
 /// Module-frame backlog between the UDP listener and the MQTT publisher, before drops.
@@ -62,15 +67,59 @@ enum Commands {
 }
 
 #[tokio::main]
-async fn main() -> Result<()> {
+async fn main() -> Result<ExitCode> {
     dotenvy::dotenv().ok();
-    env_logger::init();
+    setup_logging()?;
 
     let cli = Cli::parse();
-    match cli.command.unwrap_or(Commands::Run) {
+    let outcome = match cli.command.unwrap_or(Commands::Run) {
         Commands::Run => run().await,
         Commands::Dissect { file } => dissect(file.as_deref()).await,
+    };
+    // Logged, so the reason the process stops reaches the logs as an error line too.
+    if let Err(error) = outcome {
+        error!("{error:#}");
+        return Ok(ExitCode::FAILURE);
     }
+    Ok(ExitCode::SUCCESS)
+}
+
+/// Log every record, ours and the crates', to stdout: JSON lines, or text with
+/// `LOG_FORMAT=text` (the default on a terminal). `RUST_LOG` sets the level, `info` when unset.
+/// Panics are logged as errors, with a `backtrace` field when `RUST_BACKTRACE` asks for one.
+fn setup_logging() -> Result<()> {
+    let filter = EnvFilter::builder()
+        .with_default_directive(LevelFilter::INFO.into())
+        .from_env()
+        .context("RUST_LOG is not a valid filter")?;
+    let format = std::env::var("LOG_FORMAT").unwrap_or_default();
+    let json = match format.to_lowercase().as_str() {
+        "json" => true,
+        "text" => false,
+        "" => !std::io::stdout().is_terminal(),
+        _ => bail!("LOG_FORMAT must be json or text, not {format:?}"),
+    };
+    let logs = tracing_subscriber::fmt()
+        .with_env_filter(filter)
+        .with_writer(std::io::stdout);
+    if json {
+        logs.json()
+            .flatten_event(true)
+            .with_current_span(false)
+            .with_span_list(false)
+            .init();
+    } else {
+        logs.with_ansi(false).init();
+    }
+    std::panic::set_hook(Box::new(|panic| {
+        let backtrace = Backtrace::capture();
+        if backtrace.status() == BacktraceStatus::Captured {
+            error!(%backtrace, "{panic}");
+        } else {
+            error!("{panic}");
+        }
+    }));
+    Ok(())
 }
 
 async fn run() -> Result<()> {
@@ -194,7 +243,7 @@ fn mqtt_client_id() -> String {
     format!("zero-battery-cells-{:05x}", nanos % 0xffff_ffff_ffff)
 }
 
-/// Decode datagrams without publishing: for bring-up against PLC traffic.
+/// Decode datagrams and log their frames without publishing: for bring-up against PLC traffic.
 async fn dissect(recording: Option<&str>) -> Result<()> {
     let config = PipelineConfig::load().context("Failed to load configuration")?;
     let mut decoder = Decoder::load(&config)?;
@@ -223,18 +272,18 @@ fn dissect_file(decoder: &mut Decoder, prefix: &str, path: &str) -> Result<()> {
         .parse()
         .context("invalid built-in sender address")?;
     for record in records {
-        print_datagram(decoder, prefix, recorded_source, record);
+        log_datagram(decoder, prefix, recorded_source, record);
     }
     Ok(())
 }
 
-/// Bind UDP and print streams as they arrive; ctrl-c ends the session.
+/// Bind UDP and log streams as they arrive; ctrl-c ends the session.
 async fn dissect_live(decoder: &mut Decoder, prefix: &str, port: u16) -> Result<()> {
     let address = format!("0.0.0.0:{port}");
     let socket = UdpSocket::bind(&address)
         .await
         .with_context(|| format!("Failed to bind UDP port {address}"))?;
-    println!("listening on {address} (ctrl-c ends the session)");
+    info!("Listening on {address} (ctrl-c ends the session)");
 
     let mut buffer = vec![0u8; 65535];
     loop {
@@ -242,9 +291,9 @@ async fn dissect_live(decoder: &mut Decoder, prefix: &str, port: u16) -> Result<
             result = socket.recv_from(&mut buffer) => {
                 match result {
                     Ok((amount, source)) => {
-                        print_datagram(decoder, prefix, source, &buffer[..amount]);
+                        log_datagram(decoder, prefix, source, &buffer[..amount]);
                     }
-                    Err(error) => println!("receive error: {error}"),
+                    Err(error) => warn!("Receive error: {error}"),
                 }
             }
             _ = tokio::signal::ctrl_c() => break,
@@ -253,18 +302,19 @@ async fn dissect_live(decoder: &mut Decoder, prefix: &str, port: u16) -> Result<
     Ok(())
 }
 
-/// Print one datagram's topic lines, or the reason it was dropped.
-fn print_datagram(decoder: &mut Decoder, prefix: &str, source: SocketAddr, bytes: &[u8]) {
+/// Log one datagram's frames with the topic each would go to, or the reason it was dropped.
+fn log_datagram(decoder: &mut Decoder, prefix: &str, source: SocketAddr, bytes: &[u8]) {
     match decoder.decode(source, bytes) {
         Ok(frames) => {
             for frame in frames.into_iter().flatten() {
+                let topic = frame.topic(prefix);
                 match serde_json::to_string(&frame) {
-                    Ok(payload) => println!("{} {}", frame.topic(prefix), payload),
-                    Err(error) => println!("{}: unserialisable: {}", frame.topic(prefix), error),
+                    Ok(payload) => info!(%topic, %payload, "Frame"),
+                    Err(error) => warn!(%topic, "Unserialisable frame: {error}"),
                 }
             }
         }
-        Err(reason) => println!("from {source}: dropped: {reason:#}"),
+        Err(reason) => warn!(%source, "Dropped datagram: {reason:#}"),
     }
 }
 

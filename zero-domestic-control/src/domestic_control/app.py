@@ -1,6 +1,4 @@
 import logging
-import os
-import sys
 from asyncio import TaskGroup
 from collections.abc import AsyncGenerator, AsyncIterator, Awaitable, Callable
 from contextlib import asynccontextmanager
@@ -27,6 +25,7 @@ from strawberry.experimental.pydantic.conversion_types import (
 from strawberry.fastapi import BaseContext, GraphQLRouter
 from strawberry.schema.config import StrawberryConfig
 from strawberry.types.field import StrawberryField
+from zero_logging import setup_logging
 
 from domestic_control.config import Settings
 from domestic_control.history import (
@@ -50,12 +49,6 @@ from domestic_control.services.av import Av, Gude
 from domestic_control.services.hass import Hass, id_to_room_id
 from domestic_control.services.ventilation import Ventilation
 from domestic_control.sink import CompositeSink, PostgresSink, Sink
-
-logging.basicConfig(
-    level=os.environ.get("LOGLEVEL", "INFO").upper(),
-    format="%(asctime)s | %(levelname)-8s | %(message)s",
-    stream=sys.stdout,
-)
 
 settings = Settings()
 logger = logging.getLogger(__name__)
@@ -487,3 +480,9 @@ async def log_request(
     clean_body = body.replace("\n", "").replace("\r", "").strip()
     logger.info(f"Request: {clean_body}")
     return await call_next(request)
+
+
+def create_app() -> FastAPI:
+    """The app for uvicorn, with logging set up also in the process it reloads in."""
+    setup_logging()
+    return app

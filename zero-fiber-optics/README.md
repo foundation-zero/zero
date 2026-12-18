@@ -30,8 +30,9 @@ Copy `.env.example` to `.env` and fill in values for local development. The appl
 
 ## Logging
 
-The log level comes from `RUST_LOG`; the Helm chart sets it from `logLevel`
-(default `info`).
+The log level comes from `RUST_LOG` (default `info`); the Helm chart sets it from
+`logLevel`. Logs are JSON lines on stdout; `LOG_FORMAT=text` gives readable lines, the
+default on a terminal and in the just recipes.
 
 At startup the process logs the configuration it resolved, including the topic
 each port publishes to. Check `topic=` and `expected_packet_len=` against what

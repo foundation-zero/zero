@@ -121,6 +121,9 @@ The container runs `run` by default, with its settings in the environment.
 | `--alarm-list-window-minutes` | `ALARM_LIST_WINDOW_MINUTES` | `60` |
 | `--alarm-list-interval-seconds` | `ALARM_LIST_INTERVAL_SECONDS` | `5` (1 - 60) |
 
+`LOG_LEVEL` and `LOG_FORMAT` set the log level and format, from the environment only: see
+[zero-logging](../packages/py/zero-logging).
+
 ntfy topics on ntfy.sh are public to anyone who knows the name, so pick a long random one.
 
 ## Usage

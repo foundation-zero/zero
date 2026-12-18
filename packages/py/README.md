@@ -19,5 +19,7 @@ workflow in `.github/workflows`; there is no uv workspace.
 
 - [zero-aiomqtt](zero-aiomqtt): reconnect loop for aiomqtt 2.x apps, until
   aiomqtt 3 reconnects by itself.
+- [zero-logging](zero-logging): one log setup for every service, JSON lines
+  on stdout.
 - [zero-modbus-bridge](zero-modbus-bridge): Modbus-TCP to MQTT bridge with
   AsyncAPI generation.

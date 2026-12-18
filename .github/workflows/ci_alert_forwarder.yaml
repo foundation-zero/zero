@@ -3,6 +3,7 @@ on:
   pull_request:
     paths:
       - zero-alert-forwarder/**
+      - packages/py/zero-logging/**
       - specs/alert-forwarder.json
       - .github/workflows/ci_alert_forwarder.yaml
       - .github/actions/coverage-report/**
@@ -13,6 +14,7 @@ on:
       - main
     paths:
       - zero-alert-forwarder/**
+      - packages/py/zero-logging/**
       - specs/alert-forwarder.json
       - .github/workflows/ci_alert_forwarder.yaml
       - .github/actions/coverage-report/**

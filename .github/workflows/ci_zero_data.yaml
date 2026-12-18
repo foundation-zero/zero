@@ -4,6 +4,7 @@ on:
     paths:
       - zero-data/**
       - packages/py/zero-aiomqtt/**
+      - packages/py/zero-logging/**
       - specs/marpower.json
       - specs/atpx.json
       - vector/processing/process_0_consts.vrl
@@ -19,6 +20,7 @@ on:
     paths:
       - zero-data/**
       - packages/py/zero-aiomqtt/**
+      - packages/py/zero-logging/**
       - specs/marpower.json
       - specs/atpx.json
       - vector/processing/process_0_consts.vrl

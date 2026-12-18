@@ -1,3 +1,4 @@
+import logging
 from typing import Any
 
 from faststream.mqtt import MQTTBroker
@@ -13,7 +14,9 @@ def build_asyncapi(
 
     Built from the same publisher the forwarder registers, so spec and runtime cannot drift.
     """
-    broker = MQTTBroker("localhost:1883")
+    broker = MQTTBroker(
+        "localhost:1883", logger=logging.getLogger(f"{__name__}.faststream")
+    )
     alarm_list_publisher(broker)
     return (
         AsyncAPI(broker, title=title, version=version).to_specification().to_jsonable()

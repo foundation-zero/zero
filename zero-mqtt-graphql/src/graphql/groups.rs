@@ -6,8 +6,8 @@ use crate::graphql::{non_null, path_type_name, payload_object, payload_type_name
 use async_graphql::Name;
 use async_graphql::Value as GraphQlValue;
 use async_graphql::dynamic::{Field, FieldValue, InputValue, Object, Type, TypeRef};
-use log::warn;
 use serde_json::Value as JsonValue;
+use tracing::warn;
 
 use crate::api_model::{GraphqlPath, GroupDef, MetadataByTopic, Payload};
 use crate::cache::TopicCache;

@@ -7,6 +7,7 @@ Locally both resolve to the same `vernemq` container; in production
 `ATPX_MQTT_HOST` points at A+T's real broker instead.
 """
 
+import logging
 from secrets import token_hex
 from typing import Any
 
@@ -80,5 +81,7 @@ def _make_broker(url: str, name: str, **kwargs: Any) -> RecoveringBroker:
         # 60 s races RabbitMQ's keepalive window.
         keepalive=15,
         on_connection_recovery_failed=exit_on_give_up,
+        # Not under `faststream`, whose own handler would keep it out of the JSON.
+        logger=logging.getLogger(f"{__name__}.faststream"),
         **kwargs,
     )

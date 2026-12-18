@@ -17,12 +17,7 @@
       "options": { "sortImports": false }
     }
   ],
-  "ignorePatterns": [
-    "*.md",
-    "charts/templates",
-    "docs/.vitepress",
-    "src/modules/thrapp/mimics/data/tooltips.json"
-  ],
+  "ignorePatterns": ["*.md", "charts/templates", "docs/.vitepress"],
   "sortImports": {
     "groups": [
       [

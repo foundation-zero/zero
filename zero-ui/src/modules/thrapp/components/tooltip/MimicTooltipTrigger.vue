@@ -3,6 +3,7 @@ import { computed } from "vue";
 import { useRouter } from "vue-router";
 import { getTooltipContext, TooltipComponentContext } from ".";
 import { provideLabelTarget } from "../../mimics/components/label/label.utils";
+import { toTooltipQuery } from "../../mimics/data";
 import { TOOLTIPS } from "../../mimics/tooltips";
 import { MimicComponentType } from "../../types";
 
@@ -20,13 +21,12 @@ provideLabelTarget();
 const interactive = computed(() => !disabled && !!props.data.type && !!TOOLTIPS[props.data.type]);
 
 const setTooltip = () => {
-  if (interactive.value && props.data.registerField) {
+  const { registerField, type, module } = props.data;
+  if (interactive.value && registerField && type && module) {
     router.push({
       query: {
         ...router.currentRoute.value.query,
-        tooltip: String(props.data.registerField),
-        type: props.data.type,
-        index: props.data.index != undefined && props.data.index > 0 ? props.data.index : undefined,
+        ...toTooltipQuery({ registerField, type, module }),
       },
     });
   }

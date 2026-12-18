@@ -5,9 +5,9 @@ use crate::netvar;
 use crate::nvl::{self, PackSpec};
 use crate::reassembly::ListReassembler;
 use anyhow::{bail, Context, Result};
-use log::{info, warn};
 use std::collections::{HashMap, HashSet};
 use std::net::SocketAddr;
+use tracing::{info, warn};
 
 /// Turns NetVar datagrams of the owned lists into module frames.
 ///
