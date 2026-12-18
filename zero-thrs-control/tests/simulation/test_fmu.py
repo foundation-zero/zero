@@ -3,6 +3,7 @@ from pathlib import Path
 
 import pytest
 from fmpy.fmi2 import FMU2Slave
+from structlog.testing import capture_logs
 
 from thrs.simulation.fmu import Fmu
 
@@ -72,7 +73,7 @@ def test_fmu_whose_terminate_fails_is_freed_and_starts_fresh_when_reentered(
 
 
 def test_fmu_reports_its_own_error_when_terminate_then_fails(
-    monkeypatch: pytest.MonkeyPatch, caplog: pytest.LogCaptureFixture
+    monkeypatch: pytest.MonkeyPatch,
 ):
     def failing_terminate(_: FMU2Slave) -> None:
         raise RuntimeError("terminate failed")
@@ -91,11 +92,15 @@ def test_fmu_reports_its_own_error_when_terminate_then_fails(
 
     monkeypatch.setattr(FMU2Slave, "terminate", failing_terminate)
     monkeypatch.setattr(FMU2Slave, "freeInstance", recording_free_instance)
-    with pytest.raises(ValueError, match="step failed"):
+    with capture_logs() as logs, pytest.raises(ValueError, match="step failed"):
         step_then_fail()
 
     assert len(freed) == 1
-    assert "Terminating the FMU failed after an earlier error" in caplog.text
+    assert {
+        "event": "Terminating the FMU failed after an earlier error",
+        "log_level": "error",
+        "exc_info": True,
+    } in logs
 
 
 def test_fmu_frees_an_instance_whose_setup_fails(monkeypatch: pytest.MonkeyPatch):

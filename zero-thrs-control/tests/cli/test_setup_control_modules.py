@@ -3,6 +3,7 @@ from typing import Any
 from unittest import mock
 
 import pytest
+from structlog.testing import capture_logs
 
 from tests.helpers.modules import (
     CONFIGURABLE_MODULE_DESCRIPTION,
@@ -80,17 +81,24 @@ async def test_a_module_starts_from_its_stored_config(settings: Config):
     ],
 )
 async def test_bad_stored_parameters_start_the_module_from_defaults_in_manual(
-    settings: Config, bad_parameters: dict[str, Any], caplog: pytest.LogCaptureFixture
+    settings: Config, bad_parameters: dict[str, Any]
 ):
     stored = ModulePersistenceSnapshot(
         parameters=bad_parameters, control_mode="automatic"
     )
-    module = await build_module(settings, stored)
+    with capture_logs() as logs:
+        module = await build_module(settings, stored)
+        _, state = await module.tick(None)
 
-    _, state = await module.tick(None)
     assert state.parameters == DEFAULTS
     assert state.automation_mode == AutomationMode(mode="manual")
-    assert "Stored config for module test no longer validates" in caplog.text
+    [warning] = [entry for entry in logs if entry["log_level"] == "warning"]
+    assert (
+        warning["event"]
+        == "Stored config for module no longer validates, starting from defaults in manual"
+    )
+    assert warning["module"] == "test"
+    assert "validation error" in warning["error"]
 
 
 async def test_a_bad_stored_config_leaves_the_other_modules_on_their_stored_config(
@@ -148,7 +156,7 @@ async def test_stored_parameters_that_validate_via_field_defaults_are_accepted(
 
 
 async def test_a_malformed_stored_mode_starts_the_module_from_defaults_in_manual(
-    settings: Config, caplog: pytest.LogCaptureFixture
+    settings: Config,
 ):
     """A snapshot bypassing normal validation must not smuggle an unrecognized mode into the module.
 
@@ -158,9 +166,16 @@ async def test_a_malformed_stored_mode_starts_the_module_from_defaults_in_manual
         parameters={"setpoint": 60.0},
         control_mode="deleted-enum-value",  # pyrefly: ignore[bad-argument-type]
     )
-    module = await build_module(settings, corrupt)
+    with capture_logs() as logs:
+        module = await build_module(settings, corrupt)
+        _, state = await module.tick(None)
 
-    _, state = await module.tick(None)
     assert state.parameters == DEFAULTS
     assert state.automation_mode == AutomationMode(mode="manual")
-    assert "Stored config for module test no longer validates" in caplog.text
+    [warning] = [entry for entry in logs if entry["log_level"] == "warning"]
+    assert (
+        warning["event"]
+        == "Stored config for module no longer validates, starting from defaults in manual"
+    )
+    assert warning["module"] == "test"
+    assert "validation error" in warning["error"]

@@ -1,7 +1,8 @@
-import logging
 from collections.abc import Callable, Mapping
 from datetime import datetime
 from typing import TYPE_CHECKING, Any
+
+import structlog
 
 from thrs.classes.control import Control
 from thrs.control.state import AutomationMode, ControlModes, ControlState
@@ -20,7 +21,7 @@ if TYPE_CHECKING:
 
 type ModuleClassMap = Mapping[str, type[ThrsValues]]
 
-logger = logging.getLogger(__name__)
+logger = structlog.stdlib.get_logger(__name__)
 
 
 class ModuleDescription[
@@ -125,7 +126,15 @@ class Module[
 
         if alarms:
             logger.debug(
-                "Alarms detected: %s", alarms
+                "Alarms detected",
+                alarms=[
+                    {
+                        "code": alarm.code,
+                        "message": alarm.message,
+                        "severity": alarm.severity.value,
+                    }
+                    for alarm in alarms
+                ],
             )  # TODO: properly handle alarms for AMCS
 
         return alarms
@@ -147,7 +156,7 @@ class Module[
 
     async def tick(self, sensor_values: S | None) -> tuple[C, CS]:
         if sensor_values is None:
-            logger.info("Module %s has no sensor values yet", self._name)
+            logger.info("Module has no sensor values yet", module=self._name)
             control_values = self._control.manual_controls
             controller_state = self._control.idle_state()
         else:

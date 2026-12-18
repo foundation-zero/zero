@@ -1,9 +1,9 @@
-import logging
 from datetime import timedelta
 from unittest import mock
 
 import pytest
 from sqlalchemy.exc import OperationalError
+from structlog.testing import capture_logs
 
 from thrs.cli.setup import setup_persistence_manager
 from thrs.persistence.database import PostgresDatabase
@@ -58,20 +58,21 @@ def _fake_database(
     return database
 
 
-async def test_falls_back_to_noop_when_postgres_is_unreachable(
-    caplog: pytest.LogCaptureFixture,
-):
-    caplog.set_level(logging.WARNING, logger="thrs.cli.setup")
+async def test_falls_back_to_noop_when_postgres_is_unreachable():
     database = _fake_database(_FailingSessionFactory())
 
-    manager = await setup_persistence_manager(
-        database,
-        module_persistence_enabled=True,
-        allow_boot_without_persistence_having_active_postgres=True,
-    )
+    with capture_logs() as logs:
+        manager = await setup_persistence_manager(
+            database,
+            module_persistence_enabled=True,
+            allow_boot_without_persistence_having_active_postgres=True,
+        )
 
     assert isinstance(manager._persistence_engine, NoopPersistentEngine)
-    assert "not reachable" in caplog.text
+    assert {
+        "event": "Postgres is not reachable - module persistence disabled",
+        "log_level": "warning",
+    } in logs
 
     # And, concretely: nothing is loaded, so modules start from their defaults.
     assert await manager.load("dhw") is None

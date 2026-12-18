@@ -1,14 +1,14 @@
-import logging
 from datetime import datetime, timedelta
 from typing import Any
 
+import structlog
 from pydantic import ValidationError
 
 from thrs.control.state import ControlState
 from thrs.persistence.engine import PersistentEngine
 from thrs.persistence.module_snapshot import ModulePersistenceSnapshot
 
-logger: logging.Logger = logging.getLogger(__name__)
+logger = structlog.stdlib.get_logger(__name__)
 
 
 class PersistManager:
@@ -36,21 +36,21 @@ class PersistManager:
             snapshot = await self._persistence_engine.load(module_name)
         except ValidationError as error:
             logger.warning(
-                "Stored config for module %s doesn't validate, ignoring it: %s",
-                module_name,
-                error,
+                "Stored config for module doesn't validate, ignoring it",
+                module=module_name,
+                error=str(error),
             )
             return None
         if snapshot is None:
-            logger.info("No stored config found for module %s", module_name)
+            logger.info("No stored config found for module", module=module_name)
             return None
 
         # Cached as saved, so the first tick after loading doesn't write it back.
         self._persisted[module_name] = (snapshot, datetime.now())
         logger.info(
-            "Loaded config for module %s (mode: %s)",
-            module_name,
-            snapshot.control_mode,
+            "Loaded config for module",
+            module=module_name,
+            mode=snapshot.control_mode,
         )
         return snapshot
 
@@ -75,5 +75,5 @@ class PersistManager:
 
         await self._persistence_engine.save(module_name, snapshot)
         self._persisted[module_name] = (snapshot, datetime.now())
-        logger.debug("Saved config for module %s", module_name)
+        logger.debug("Saved config for module", module=module_name)
         return True

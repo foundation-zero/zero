@@ -1,8 +1,7 @@
-import logging
 from datetime import UTC, datetime
 from unittest import mock
 
-import pytest
+from structlog.testing import capture_logs
 
 from tests.helpers.modules import (
     ConfigurableParameters,
@@ -423,7 +422,6 @@ async def test_automatic_to_manual_snaps_to_actuated_while_advisory(
 
 
 async def test_disable_warning_names_module(
-    caplog: pytest.LogCaptureFixture,
     manual_values: SimpleInOut,
     mock_channels: mock.Mock,
     mock_control: mock.Mock,
@@ -442,11 +440,15 @@ async def test_disable_warning_names_module(
     module = module_factory(name="dummy")
 
     await module.tick(simple_advisory_values(flow=1.0))
-    with caplog.at_level(logging.WARNING, logger="thrs.control.switching"):
+    with capture_logs() as logs:
         await module.tick(manual_values)
 
     assert any(
-        "advisory was disabled for dummy" in record.message for record in caplog.records
+        entry["event"]
+        == "AMCS advisory was disabled, forcing manual mode and echoing actuated values from AMCS"
+        and entry["log_level"] == "warning"
+        and entry["module"] == "dummy"
+        for entry in logs
     )
 
 

@@ -1,8 +1,8 @@
-import logging
 from datetime import UTC, datetime
 from pathlib import Path
 from typing import Annotated, Any
 
+import structlog
 from aiomqtt import Client as MqttClient
 from pydantic import BaseModel, Field
 from pydantic_settings import (
@@ -44,7 +44,7 @@ from thrs.runtime.runtime import Runtime
 # of the runtime commands.
 lazy from thrs.spec.asyncapi import generate_asyncapi
 
-logger: logging.Logger = logging.getLogger(__name__)
+logger = structlog.stdlib.get_logger(__name__)
 
 
 class ControlCmd(BaseSettings):
@@ -53,7 +53,7 @@ class ControlCmd(BaseSettings):
     allow_boot_without_persistence_having_active_postgres: CliImplicitFlag[bool] = False
 
     async def cli_cmd(self) -> None:
-        logger.debug("Starting control command: %s", self.mode)
+        logger.debug("Starting control command", mode=self.mode)
         settings = Config()
 
         liveness_check = Liveness(settings.liveness_path)
@@ -103,7 +103,7 @@ class SimulationCmd(BaseSettings):
     mode: ModeName
 
     async def cli_cmd(self) -> None:
-        logger.debug("Starting simulation command: %s", self.mode)
+        logger.debug("Starting simulation command", mode=self.mode)
         settings = Config()
 
         liveness_check = Liveness(settings.liveness_path)
@@ -149,7 +149,7 @@ class LockstepCmd(BaseSettings):
     allow_boot_without_persistence_having_active_postgres: CliImplicitFlag[bool] = False
 
     async def setup(self, settings: Config, mqtt_client: MqttClient) -> Runtime:
-        logger.debug("Starting lockstep command: %s", self.mode)
+        logger.debug("Starting lockstep command", mode=self.mode)
         mode = lookup_mode(self.mode)
 
         connector = MqttConnector(mqtt_client)

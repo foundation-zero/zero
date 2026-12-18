@@ -3,9 +3,9 @@
 Channels are recorded from the runtime's own channel wiring, so the document cannot drift from it.
 """
 
-import logging
 from typing import Any, override
 
+import structlog
 from asyncapi3 import AsyncAPI3
 from asyncapi3.models import (
     Channel,
@@ -35,7 +35,7 @@ from thrs.orchestration.config import Config
 from thrs.runtime.descriptions.simulation import Mode
 from thrs.spec.recording_connector import TopicMapping, collect_topics
 
-logger = logging.getLogger(__name__)
+logger = structlog.stdlib.get_logger(__name__)
 
 CHANNEL_TTL = "1h"
 
@@ -143,13 +143,14 @@ def _build_asyncapi(
 
         if channel_key in channels:
             logger.warning(
-                "Channel id %s is already taken, this should not happen", channel_key
+                "Channel id is already taken, this should not happen",
+                channel_id=channel_key,
             )
 
         if operation_key in operations:
             logger.warning(
-                "Operation id %s is already taken, this should not happen",
-                operation_key,
+                "Operation id is already taken, this should not happen",
+                operation_id=operation_key,
             )
 
         channels[channel_key] = channel

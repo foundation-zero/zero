@@ -1,5 +1,4 @@
 import json
-import logging
 from asyncio import TaskGroup
 from collections import defaultdict
 from collections.abc import Awaitable, Callable, Coroutine, Iterable, Mapping
@@ -11,6 +10,7 @@ from typing import (
 )
 
 import aiomqtt
+import structlog
 import zero_aiomqtt
 from aiomqtt import MqttError
 from pydantic import TypeAdapter
@@ -32,7 +32,7 @@ from thrs.runtime.messages import (
 )
 from thrs.utils.string import hyphenize
 
-logger = logging.getLogger(__name__)
+logger = structlog.stdlib.get_logger(__name__)
 
 DEVICE_NAMESPACE = "500000-thrs"
 SIMULATION_INPUTS_TOPIC = "simulation-inputs"
@@ -626,7 +626,7 @@ class MqttConnector:
         try:
             async with TaskGroup() as tg:
                 for topic, payload in payloads.items():
-                    logger.debug("Publishing on %s", topic)
+                    logger.debug("Publishing", topic=topic)
                     tg.create_task(
                         self._mqtt_client.publish(
                             topic,
@@ -637,7 +637,7 @@ class MqttConnector:
                         )
                     )
         except* MqttError as group:
-            logger.debug(f"Dropped MQTT publish: {group.exceptions[0]}")
+            logger.debug("Dropped MQTT publish", error=str(group.exceptions[0]))
 
     async def _start(self) -> None:
         for mapping in self._listeners:

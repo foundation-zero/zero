@@ -4,12 +4,13 @@ from collections.abc import Callable
 from contextlib import suppress
 from typing import Any
 
+import structlog
 from pydantic import TypeAdapter, ValidationError
 
 from thrs.input_output.base import ThrsValues
 from thrs.input_output.definitions.wire_context import WireContext
 
-logger = logging.getLogger(__name__)
+logger = structlog.stdlib.get_logger(__name__)
 
 
 class ModelBuilder[T](ABC):
@@ -81,7 +82,9 @@ class PartialModelBuilder[T: ThrsValues](ModelBuilder[T]):
             self._on_complete.append(hook)
 
     def result(self) -> T | None:
-        if logger.isEnabledFor(logging.DEBUG):
+        # The stdlib logger's level: until setup_logging() configures structlog, as in
+        # tests, structlog's own `is_enabled_for` is true for every level.
+        if logging.getLogger(__name__).isEnabledFor(logging.DEBUG):
             try:
                 self._cls(**self._values)
             except ValidationError as e:
