@@ -5,8 +5,8 @@ use std::path::Path;
 
 use anyhow::{Context, anyhow};
 use jsonschema::Validator;
-use log::{debug, info, warn};
 use roas_asyncapi::common::Resolution;
+use tracing::{debug, info, warn};
 
 use super::roas::{Channel, Document, Operation, OperationAction};
 use super::schema::{MessagePayload, message_payload};

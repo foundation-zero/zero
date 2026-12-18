@@ -1,11 +1,11 @@
 use crate::cells::ModuleFrame;
 use crate::config::AppConfig;
-use log::{error, info, warn};
 use rumqttc::{
     AsyncClient, ConnectReturnCode, ConnectionError, Event, EventLoop, Incoming, MqttOptions, QoS,
 };
 use std::time::{Duration, Instant};
 use tokio::time::timeout;
+use tracing::{error, info, warn};
 use zero_readiness::{write_termination_message, Readiness};
 
 /// MQTT keep-alive interval: how quickly a dead connection is noticed.

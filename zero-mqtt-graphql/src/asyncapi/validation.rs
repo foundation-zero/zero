@@ -1,6 +1,6 @@
 use jsonschema::{Registry, Resource, Validator};
-use log::warn;
 use serde_json::{Value, json};
+use tracing::warn;
 
 #[derive(Debug, Clone)]
 pub struct ValidatorBuilder<'a> {

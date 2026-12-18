@@ -130,5 +130,5 @@ Replicas split the lists via `OWN_LIST_IDS`.
 ## Tooling
 
 - `zero-battery-cells run` (default): the pipeline.
-- `zero-battery-cells dissect [--file F]`: print the topics a datagram stream
+- `zero-battery-cells dissect [--file F]`: log the topics a datagram stream
   would publish, without MQTT. Recording format: repeated `u32 LE length + datagram`.

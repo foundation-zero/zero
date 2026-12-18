@@ -29,7 +29,7 @@ use async_graphql::dynamic::{
     TypeRef,
 };
 use async_graphql::{Name, PathSegment, ServerError};
-use log::{info, warn};
+use tracing::{info, warn};
 
 use crate::graphql::mutations::{MutationResolver, equal_value};
 pub use crate::graphql::mutations::{Mutations, PublishFuture, Publisher};
