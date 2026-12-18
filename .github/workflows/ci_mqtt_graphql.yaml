@@ -65,6 +65,10 @@ jobs:
       - name: Validate specs (no sanitization collisions)
         run: just validate
         working-directory: zero-mqtt-graphql
+      # specs/** in the paths runs this on a change to any service's Spec.
+      - name: Check that specs/schema.graphql is up to date
+        run: just check_schema
+        working-directory: zero-mqtt-graphql
       # The committed specs; each service's CI checks its spec is up to date.
       - name: Copy specs into image build context
         run: cp -r specs zero-mqtt-graphql/specs

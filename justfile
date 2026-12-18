@@ -15,7 +15,8 @@ helm_version := "v4.3.3"
 # PersistentVolumeClaim, PriorityClass), which are stable across versions.
 kubernetes_version := "1.34.12"
 
-# Generate the AsyncAPI specs of all services into ./specs, continuing past a failing service
+# Generate the AsyncAPI specs of all services into ./specs, continuing past a failing service,
+# and the GraphQL schema the MQTT GraphQL API prints for them
 generate_specs:
     #!/usr/bin/env bash
     set -uo pipefail
@@ -29,7 +30,8 @@ generate_specs:
     just zero-data/generate-asyncapi "$specs" || failed+=(data)
     just zero-thrs-control/generate-asyncapi "$specs/thrs-control.json" || failed+=(thrs-control)
     just zero-alert-forwarder/generate-asyncapi "$specs/alert-forwarder.json" || failed+=(alert-forwarder)
-    if [ ${#failed[@]} -gt 0 ]; then echo "WARNING: no spec generated for: ${failed[*]}" >&2; fi
+    just zero-mqtt-graphql/generate_schema || failed+=(schema.graphql)
+    if [ ${#failed[@]} -gt 0 ]; then echo "WARNING: not generated: ${failed[*]}" >&2; fi
 
 # Generate HTML docs of each committed spec into specs/docs/<spec>/ (git-ignored).
 # The AsyncAPI CLI and html-template versions match zero-atpx-nmea's docs recipe and CI.
