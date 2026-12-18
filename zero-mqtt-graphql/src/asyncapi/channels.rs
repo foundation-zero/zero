@@ -28,9 +28,9 @@ pub(super) fn document_topics(
     for (operation, channel_ref, channel) in operation_channels(doc, path)? {
         let Some(address) = channel.address() else {
             warn!(
-                "Channel '{}' in {} has no address, skipping",
-                operation.channel.reference,
-                path.display()
+                channel = operation.channel.reference,
+                file = %path.display(),
+                "Channel without address skipped"
             );
             continue;
         };
@@ -63,13 +63,13 @@ fn operation_channels<'a>(
     path: &Path,
 ) -> anyhow::Result<Vec<(&'a Operation, String, &'a Channel)>> {
     if doc.operations.is_empty() {
-        info!("File {} has no operations, skipping", path.display());
+        info!(file = %path.display(), "Spec without operations skipped");
     }
 
     doc.operations
         .iter()
         .map(|(operation_name, operation_ref)| {
-            debug!("Parsing operation {operation_name} from {}", path.display());
+            debug!(operation = operation_name, file = %path.display(), "Parsing operation");
             let operation = found(operation_ref.get_item(doc)).with_context(|| {
                 format!(
                     "unresolvable operation $ref '{}' ({}) in {}",
@@ -117,16 +117,16 @@ fn topic_from_channel(
 ) -> anyhow::Result<TopicDef> {
     let name = &operation.channel.reference;
     if channel.messages.is_empty() {
-        info!("Channel '{name}' (address: '{address}') has no messages");
+        info!(channel = name, topic = address, "Channel without messages");
     }
-    debug!("Parsed channel {name} with payload {message_payload:?}");
+    debug!(channel = name, payload_schema = ?message_payload, "Channel parsed");
 
     let kind = if is_parametrized_channel(Some(address)) {
         let field_attributes = message_payload
             .as_ref()
             .map_or_default(|m| m.field_attributes.clone());
         let group = group_from_channel(name, channel, field_attributes, path)?;
-        info!("Loaded topic group '{address}' from {}", path.display());
+        info!(topic = address, file = %path.display(), "Topic group loaded");
         TopicKind::Group(group)
     } else {
         TopicKind::Single

@@ -30,11 +30,11 @@ const RECV_RETRY: Duration = Duration::from_millis(500);
 /// bind fails; the pipeline then shuts the process down.
 pub async fn run(port: u16, mut decoder: Decoder, frames: Sender<ModuleFrame<'static>>) {
     let address = format!("0.0.0.0:{port}");
-    info!("Binding UDP listener on {address}");
+    info!(address, "Binding UDP listener");
     let socket = match UdpSocket::bind(&address).await {
         Ok(socket) => socket,
         Err(error) => {
-            error!("Failed to bind UDP port {port}: {error}");
+            error!(port, %error, "UDP bind failed");
             return;
         }
     };
@@ -45,23 +45,23 @@ pub async fn run(port: u16, mut decoder: Decoder, frames: Sender<ModuleFrame<'st
         let (amount, source) = match socket.recv_from(&mut buffer).await {
             Ok(received) => received,
             Err(error) => {
-                error!("Error receiving on {address}: {error}");
+                error!(address, %error, "UDP receive failed");
                 tokio::time::sleep(RECV_RETRY).await;
                 continue;
             }
         };
-        debug!("received {amount} bytes from {source}");
+        debug!(bytes = amount, %source, "Datagram received");
 
         let module_frames = match decoder.decode(source, &buffer[..amount]) {
             Ok(module_frames) => module_frames,
             Err(reason) => {
-                debug!("dropping datagram from {source}: {reason:#}");
+                debug!(%source, error = %format_args!("{reason:#}"), "Datagram dropped");
                 continue;
             }
         };
         for frame in module_frames.into_iter().flatten() {
             if let Err(gone) = sink_frame(&frames, frame, &mut dropped) {
-                error!("UDP listener halts: {gone} ({dropped} frame(s) unsent in total)");
+                error!(dropped, error = %gone, "UDP listener halted");
                 return;
             }
         }
@@ -85,7 +85,7 @@ fn sink_frame(
         Err(TrySendError::Full(())) => {
             *dropped += 1;
             if log_event(*dropped, DROP_LOG_INTERVAL) {
-                warn!("frame queue full; dropped {dropped} frame(s) so far");
+                warn!(dropped, "Frame queue full, frame dropped");
             }
             Ok(())
         }

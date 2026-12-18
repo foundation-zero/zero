@@ -250,7 +250,7 @@ fn tree_fields(
                 let branch_fields =
                     tree_fields(prefix, &path, grandchildren, resolver, known_types)?;
                 let Some(branch_object) = object(&type_name, branch_fields) else {
-                    info!("Branch '{path}' has no fields, leaving out {type_name}");
+                    info!(%path, type_name, "Branch without fields left out");
                     continue;
                 };
                 (
@@ -279,13 +279,13 @@ fn readable_payload(topic: &TopicDef) -> Option<&Payload> {
         return None;
     }
     let Some(payload) = topic.payload.as_ref() else {
-        warn!("Topic {} without payload, ignoring", topic.topic);
+        warn!(topic = topic.topic, "Topic without payload ignored");
         return None;
     };
     if payload.name.is_empty() {
         warn!(
-            "Topic {} would create an invalid payload type, ignoring",
-            topic.topic
+            topic = topic.topic,
+            "Topic with an invalid payload type ignored"
         );
         return None;
     }
@@ -324,7 +324,7 @@ fn payload_type_name(name_prefix: &str, name: &str) -> String {
 /// [`payload_type_name`], followed by the types of its nested fields.
 fn payload_object(name_prefix: &str, name: &str, fields: &BTreeMap<String, FieldDef>) -> Vec<Type> {
     if fields.is_empty() {
-        warn!("Object {name} can't have zero fields!");
+        warn!(object = name, "Object without fields");
     }
 
     let type_name = payload_type_name(name_prefix, name);
@@ -355,7 +355,7 @@ fn payload_field(name_prefix: &str, name: &str, def: &FieldDef) -> Option<(Field
     let field_name = sanitize_to_graphql_name(name);
 
     if field_name.is_empty() {
-        warn!("Skipping field '{name}' sanitizes to empty GraphQL name");
+        warn!(field = name, "Field skipped: its GraphQL name is empty");
         return None;
     }
 

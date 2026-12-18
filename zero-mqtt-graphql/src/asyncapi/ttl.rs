@@ -46,7 +46,8 @@ fn parse_ttl_str(s: &str) -> Option<u64> {
         (num, 1)
     } else {
         warn!(
-            "Unsupported x-ttl value '{s}' (expected seconds, '30s', '5m' or '1h') — using default"
+            ttl = s,
+            "Unsupported x-ttl value (expected seconds, 30s, 5m or 1h), using the default"
         );
         return None;
     };
@@ -54,7 +55,8 @@ fn parse_ttl_str(s: &str) -> Option<u64> {
         Some(n * mult)
     } else {
         warn!(
-            "Unparseable x-ttl value '{s}' (expected seconds, '30s', '5m' or '1h') — using default"
+            ttl = s,
+            "Unparseable x-ttl value (expected seconds, 30s, 5m or 1h), using the default"
         );
         None
     }

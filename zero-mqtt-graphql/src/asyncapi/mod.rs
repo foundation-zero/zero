@@ -97,11 +97,7 @@ fn load_spec(path: &Path, document_json: &Value) -> anyhow::Result<Spec> {
 
     let (topics, validators) = document_topics(&document, &validator_builder, path)?;
 
-    info!(
-        "Parsed: {} topic(s) from '{}'.",
-        topics.len(),
-        path.display()
-    );
+    info!(topics = topics.len(), file = %path.display(), "Spec parsed");
 
     Spec::new(
         path.file_prefix()
@@ -129,7 +125,11 @@ pub fn load_specs(spec_dir: &str, ignore_failures: bool) -> anyhow::Result<Api> 
                 .and_then(|document_json| load_spec(path, &document_json));
 
             if ignore_failures && let Err(error) = spec {
-                warn!("Skipping AsyncAPI spec '{}': {:#}", path.display(), error);
+                warn!(
+                    file = %path.display(),
+                    error = %format_args!("{error:#}"),
+                    "AsyncAPI spec skipped"
+                );
                 None
             } else {
                 Some(spec)
@@ -137,7 +137,7 @@ pub fn load_specs(spec_dir: &str, ignore_failures: bool) -> anyhow::Result<Api> 
         })
         .collect::<anyhow::Result<Vec<_>>>()?;
 
-    info!("Loaded {} api's from {spec_dir} ", api_models.len());
+    info!(apis = api_models.len(), spec_dir, "Specs loaded");
 
     Ok(Api::new(api_models))
 }

@@ -27,7 +27,7 @@ fn group_metadata_fields(
 ) -> anyhow::Result<Option<Vec<(String, TypeRef)>>> {
     let fields = union_metadata_fields(&group.topic_metadata);
     if fields.is_empty() {
-        warn!("Topic group '{topic}' metadata is empty — no list query exposed");
+        warn!(topic, "Topic group metadata empty — no list query exposed");
         return Ok(None);
     }
     if fields.iter().any(|(name, _)| name == "values") {
@@ -100,29 +100,33 @@ fn attribute_keys(group: &GroupDef) -> Vec<String> {
 /// plus every field attribute (e.g. `unit`) as a string field.
 fn value_meta_descriptor_fields(topic: &str, group: &GroupDef) -> impl Iterator<Item = Field> {
     let group_id = topic.to_string();
-    once(row_projection_field("name", TypeRef::named(TypeRef::STRING))).chain(
-        attribute_keys(group)
-            .into_iter()
-            .filter_map(move |key| {
-                let sanitized = sanitize_to_graphql_name(&key);
-                if sanitized.is_empty() {
-                    warn!(
-                        "Skipping group '{group_id}' field attribute '{key}' with empty GraphQL name"
-                    );
-                    return None;
-                }
-                if sanitized == "name" {
-                    warn!(
-                        "Group '{group_id}' field attribute '{key}' collides with the reserved 'name' descriptor, skipping"
-                    );
-                    return None;
-                }
-                Some(row_projection_field(
-                    &sanitized,
-                    TypeRef::named(TypeRef::STRING),
-                ))
-            }),
-    )
+    once(row_projection_field(
+        "name",
+        TypeRef::named(TypeRef::STRING),
+    ))
+    .chain(attribute_keys(group).into_iter().filter_map(move |key| {
+        let sanitized = sanitize_to_graphql_name(&key);
+        if sanitized.is_empty() {
+            warn!(
+                topic = group_id,
+                field = key,
+                "Group field attribute skipped: its GraphQL name is empty"
+            );
+            return None;
+        }
+        if sanitized == "name" {
+            warn!(
+                topic = group_id,
+                field = key,
+                "Group field attribute skipped: it collides with the reserved name descriptor"
+            );
+            return None;
+        }
+        Some(row_projection_field(
+            &sanitized,
+            TypeRef::named(TypeRef::STRING),
+        ))
+    }))
 }
 
 /// A row's bucket id for the `group_by` attribute, defaulting to
@@ -232,7 +236,7 @@ pub(super) fn member_types(
         anyhow::bail!("topic group '{topic}' resolves to a reserved query name '{field_name}'");
     }
     let Some(metadata_fields) = group_metadata_fields(topic, group)? else {
-        warn!("No metadata for this group, ignoring");
+        warn!(topic, "Group without metadata ignored");
         return Ok(None);
     };
     let name_prefix = path_type_name(path);

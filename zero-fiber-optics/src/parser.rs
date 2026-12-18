@@ -46,32 +46,31 @@ where
         if packet.len() != expected_len {
             metrics.incr_length_mismatches();
             warn!(
-                "port {}: packet length {} does not match expected length {} \
-                 (wrong config file for this feed?)",
-                port_config.numport,
-                packet.len(),
-                expected_len
+                port = port_config.numport,
+                bytes = packet.len(),
+                expected_bytes = expected_len,
+                "Packet length mismatch: wrong config file for this feed?"
             );
         }
 
         match parse_packet(&packet, port_config, layout) {
             Ok((_, vars)) => {
                 debug!(
-                    "port {}: parsed {} variables from {} bytes",
-                    port_config.numport,
-                    vars.len(),
-                    packet.len()
+                    port = port_config.numport,
+                    variables = vars.len(),
+                    bytes = packet.len(),
+                    "Packet parsed"
                 );
                 Ok(vars)
             }
             Err(e) => {
                 metrics.incr_parse_errors();
                 error!(
-                    "port {}: failed to parse {} bytes [{}]: {}",
-                    port_config.numport,
-                    packet.len(),
-                    hex_preview(&packet),
-                    e
+                    port = port_config.numport,
+                    bytes = packet.len(),
+                    preview = hex_preview(&packet),
+                    error = %e,
+                    "Packet parse failed"
                 );
                 Err(e.to_string())
             }

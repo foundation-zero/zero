@@ -72,7 +72,7 @@ async fn main() -> Result<ExitCode> {
 
     // Logged, so the reason the process stops reaches the logs as an error line too.
     if let Err(error) = execute(Cli::parse()).await {
-        error!("{error:#}");
+        error!(error = %format_args!("{error:#}"), "Stopped on error");
         return Ok(ExitCode::FAILURE);
     }
     Ok(ExitCode::SUCCESS)
@@ -108,9 +108,9 @@ fn setup_logging() -> Result<()> {
     std::panic::set_hook(Box::new(|panic| {
         let backtrace = Backtrace::capture();
         if backtrace.status() == BacktraceStatus::Captured {
-            error!(%backtrace, "{panic}");
+            error!(%panic, %backtrace, "Panicked");
         } else {
-            error!("{panic}");
+            error!(%panic, "Panicked");
         }
     }));
     Ok(())
@@ -226,14 +226,16 @@ async fn send_example_packet(config: &UdpChannels) -> Result<()> {
         .with_context(|| format!("Failed to send example packet to {target}"))?;
 
     info!(
-        "Sent {}-byte example packet to {} for channel {}",
-        sent, target, port.channel
+        bytes = sent,
+        destination = target,
+        channel = port.channel,
+        "Example packet sent"
     );
     Ok(())
 }
 
 fn read_runtime_config(config_path: &str) -> Result<crate::config::UdpChannels> {
-    info!("Loading configuration from {config_path}");
+    info!(file = config_path, "Loading configuration");
     let config_content = std::fs::read_to_string(config_path)
         .with_context(|| format!("Failed to read config file {config_path}"))?;
 
@@ -256,30 +258,33 @@ fn mqtt_client_id() -> String {
 /// The `topic=` field makes a wrong config file or a wrong prefix obvious in the
 /// first lines of the logs, rather than only being visible on the broker.
 fn log_startup_config(config: &UdpChannels, app_config: &AppConfig, client_id: &str) {
-    info!("UDP config: ip={} ports={}", config.ip, config.ports.len());
+    info!(
+        address = config.ip,
+        ports = config.ports.len(),
+        "UDP config"
+    );
     for port in &config.ports {
         info!(
-            "port {}: channel '{}' mode={} frequency={} variables={} \
-             expected_packet_len={} topic='{}/{}'",
-            port.numport,
-            port.channel,
-            port.mode.as_deref().unwrap_or("<unset>"),
-            port.frequency
-                .map_or_else(|| "<unset>".to_string(), |frequency| frequency.to_string()),
-            port.variables.len(),
-            crate::parser::expected_packet_len(port),
-            app_config.mqtt_prefix,
-            port.channel,
+            port = port.numport,
+            channel = port.channel,
+            mode = port.mode.as_deref(),
+            frequency = port.frequency,
+            variables = port.variables.len(),
+            expected_bytes = crate::parser::expected_packet_len(port),
+            topic = format!("{}/{}", app_config.mqtt_prefix, port.channel),
+            "Port config"
         );
     }
     info!(
-        "MQTT target {}:{} prefix '{}' client_id '{}'",
-        app_config.mqtt_host, app_config.mqtt_port, app_config.mqtt_prefix, client_id
+        broker = format!("{}:{}", app_config.mqtt_host, app_config.mqtt_port),
+        prefix = app_config.mqtt_prefix,
+        client_id,
+        "MQTT target"
     );
     if let Some((username, _)) = app_config.credentials() {
-        info!("MQTT credentials: configured for user '{username}'");
+        info!(username, "MQTT credentials configured");
     } else {
-        info!("MQTT credentials: NONE (connecting anonymously)");
+        info!("MQTT credentials not configured, connecting anonymously");
     }
 }
 
@@ -288,8 +293,8 @@ fn create_mqtt_handler(
     client_id: &str,
 ) -> (Arc<MqttHandler>, MqttConnection) {
     info!(
-        "Connecting to MQTT at {}:{}",
-        app_config.mqtt_host, app_config.mqtt_port
+        broker = format!("{}:{}", app_config.mqtt_host, app_config.mqtt_port),
+        "Connecting to MQTT"
     );
     let (mqtt_handler, connection) = MqttHandler::new(
         &app_config.mqtt_host,
@@ -308,11 +313,11 @@ fn spawn_udp_listener_task(
     metrics: Arc<PortMetrics>,
 ) -> JoinHandle<()> {
     tokio::spawn(async move {
-        info!("Binding UDP listener on {addr}");
+        info!(address = %addr, "Binding UDP listener");
         let socket = match UdpSocket::bind(addr).await {
             Ok(s) => s,
             Err(e) => {
-                error!("Failed to bind to {addr}: {e}");
+                error!(address = %addr, error = %e, "UDP bind failed");
                 return;
             }
         };
@@ -323,9 +328,9 @@ fn spawn_udp_listener_task(
                 Ok((amt, src)) => {
                     metrics.incr_received();
                     if metrics.mark_first_packet() {
-                        info!("port {port_num}: first packet received ({amt} bytes from {src})");
+                        info!(port = port_num, bytes = amt, source = %src, "First packet received");
                     }
-                    debug!("port {port_num}: received {amt} bytes from {src}");
+                    debug!(port = port_num, bytes = amt, source = %src, "Datagram received");
 
                     // Never block on the hand-off. An awaited send would park this
                     // task as soon as the parser falls behind, and the kernel would
@@ -339,19 +344,19 @@ fn spawn_udp_listener_task(
                             let dropped = metrics.incr_queue_dropped();
                             if should_log_repeated(dropped) {
                                 warn!(
-                                    "port {port_num}: packet dropped, parser queue full \
-                                     ({dropped} dropped so far)"
+                                    port = port_num,
+                                    dropped, "Parser queue full, packet dropped"
                                 );
                             }
                         }
                         Err(TrySendError::Closed(())) => {
-                            error!("port {port_num}: parser task is gone, stopping listener");
+                            error!(port = port_num, "Parser task gone, listener stopped");
                             break;
                         }
                     }
                 }
                 Err(e) => {
-                    error!("Error receiving on port {port_num}: {e}");
+                    error!(port = port_num, error = %e, "UDP receive failed");
                     tokio::time::sleep(Duration::from_millis(500)).await;
                 }
             }
@@ -419,7 +424,7 @@ fn spawn_port_tasks(
             let addr: SocketAddr = match addr_str.parse() {
                 Ok(a) => a,
                 Err(e) => {
-                    error!("Invalid address {addr_str}: {e}");
+                    error!(address = addr_str, error = %e, "Invalid address");
                     return None;
                 }
             };
@@ -471,8 +476,10 @@ fn spawn_watchdog_task(ports: PortMetricsByPort, mqtt_metrics: Arc<MqttMetrics>)
                 let previous = last_received.get(port_num).copied().unwrap_or(received);
                 if received == previous {
                     warn!(
-                        "port {port_num}: no UDP packets received in the last {WATCHDOG_INTERVAL:?} \
-                         (total received {received})"
+                        port = *port_num,
+                        interval_s = WATCHDOG_INTERVAL.as_secs_f64(),
+                        received,
+                        "No UDP packets received"
                     );
                 }
                 last_received.insert(*port_num, received);
@@ -485,17 +492,15 @@ fn spawn_watchdog_task(ports: PortMetricsByPort, mqtt_metrics: Arc<MqttMetrics>)
                 for (port_num, metrics) in &ports {
                     let snapshot = metrics.snapshot();
                     info!(
-                        "port {} counters: received={} enqueued={} parse_errors={} \
-                         length_mismatches={} queue_dropped={} publish_errors={} \
-                         publish_timeouts={}",
-                        port_num,
-                        snapshot.received,
-                        snapshot.enqueued,
-                        snapshot.parse_errors,
-                        snapshot.length_mismatches,
-                        snapshot.queue_dropped,
-                        snapshot.publish_errors,
-                        snapshot.publish_timeouts,
+                        port = *port_num,
+                        received = snapshot.received,
+                        enqueued = snapshot.enqueued,
+                        parse_errors = snapshot.parse_errors,
+                        length_mismatches = snapshot.length_mismatches,
+                        queue_dropped = snapshot.queue_dropped,
+                        publish_errors = snapshot.publish_errors,
+                        publish_timeouts = snapshot.publish_timeouts,
+                        "Port counters"
                     );
                 }
 
@@ -504,14 +509,13 @@ fn spawn_watchdog_task(ports: PortMetricsByPort, mqtt_metrics: Arc<MqttMetrics>)
                 // is the signature of a broker that has stopped acknowledging.
                 let snapshot = mqtt_metrics.snapshot();
                 info!(
-                    "mqtt counters: connects={} reconnects={} enqueued={} acked={} \
-                     publish_errors={} publish_timeouts={}",
-                    snapshot.connects,
-                    snapshot.reconnects,
-                    snapshot.enqueued,
-                    snapshot.acked,
-                    snapshot.publish_errors,
-                    snapshot.publish_timeouts,
+                    connects = snapshot.connects,
+                    reconnects = snapshot.reconnects,
+                    enqueued = snapshot.enqueued,
+                    acked = snapshot.acked,
+                    publish_errors = snapshot.publish_errors,
+                    publish_timeouts = snapshot.publish_timeouts,
+                    "MQTT counters"
                 );
             }
         }
@@ -525,7 +529,7 @@ async fn shutdown_signal() -> Result<()> {
         result = tokio::signal::ctrl_c() => result.map(|()| "SIGINT")?,
         _ = terminate.recv() => "SIGTERM",
     };
-    info!("Shutting down on {name}");
+    info!(signal = name, "Shutting down");
     Ok(())
 }
 
@@ -534,14 +538,14 @@ async fn await_tasks(handles: Vec<JoinHandle<()>>) {
     for handle in handles {
         join_set.spawn(async move {
             if let Err(e) = handle.await {
-                error!("Task failed: {e}");
+                error!(error = %e, "Task failed");
             }
         });
     }
 
     while let Some(result) = join_set.join_next().await {
         if let Err(e) = result {
-            error!("Task monitor failed: {e}");
+            error!(error = %e, "Task monitor failed");
         }
     }
 }

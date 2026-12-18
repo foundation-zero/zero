@@ -208,7 +208,7 @@ fn events(updates: Receiver<String>, topics: BTreeSet<String>) -> impl Stream<It
                 Ok(topic) if topics.contains(&topic) => Event::Message(topic),
                 Ok(_) => continue,
                 Err(RecvError::Lagged(missed)) => {
-                    warn!("A subscription missed {missed} updates, sending a snapshot");
+                    warn!(missed, "Subscription lagged, sending a snapshot");
                     // Skip the updates still queued: they are older than
                     // the snapshot, and would undo it.
                     updates = updates.resubscribe();

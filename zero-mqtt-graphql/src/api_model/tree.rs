@@ -60,8 +60,8 @@ pub(super) fn tree(
             receive.payload.clone(),
         ) else {
             warn!(
-                "Receive Topic '{}' has no JSON Schema validator, leaving it out of Mutation",
-                receive.topic
+                topic = receive.topic,
+                "Receive Topic without a JSON Schema validator left out of Mutation"
             );
             continue;
         };

@@ -78,7 +78,7 @@ async fn main() -> Result<ExitCode> {
     };
     // Logged, so the reason the process stops reaches the logs as an error line too.
     if let Err(error) = outcome {
-        error!("{error:#}");
+        error!(error = %format_args!("{error:#}"), "Stopped on error");
         return Ok(ExitCode::FAILURE);
     }
     Ok(ExitCode::SUCCESS)
@@ -114,9 +114,9 @@ fn setup_logging() -> Result<()> {
     std::panic::set_hook(Box::new(|panic| {
         let backtrace = Backtrace::capture();
         if backtrace.status() == BacktraceStatus::Captured {
-            error!(%backtrace, "{panic}");
+            error!(%panic, %backtrace, "Panicked");
         } else {
-            error!("{panic}");
+            error!(%panic, "Panicked");
         }
     }));
     Ok(())
@@ -167,8 +167,10 @@ async fn publish_task(mqtt: MqttPublisher, frames: Receiver<ModuleFrame<'static>
         .map(|(frame, outcome)| match outcome {
             Ok(()) => {
                 debug!(
-                    "published pack {} string {} module {}",
-                    frame.pack, frame.string, frame.module
+                    pack = frame.pack,
+                    string = frame.string,
+                    module = frame.module,
+                    "Frame published"
                 );
                 Ok(())
             }
@@ -176,8 +178,9 @@ async fn publish_task(mqtt: MqttPublisher, frames: Receiver<ModuleFrame<'static>
                 let occurrences = timeouts.fetch_add(1, Ordering::Relaxed) + 1;
                 if log_event(occurrences, WARNING_LOG_INTERVAL) {
                     warn!(
-                        "MQTT stalled on pack {}; dropped {} message(s) so far",
-                        frame.pack, occurrences
+                        pack = frame.pack,
+                        dropped = occurrences,
+                        "MQTT stalled, frame dropped"
                     );
                 }
                 Ok(())
@@ -190,8 +193,8 @@ async fn publish_task(mqtt: MqttPublisher, frames: Receiver<ModuleFrame<'static>
         .await;
 
     match outcome {
-        Ok(()) => debug!("message stream closed"),
-        Err(gone) => error!("publisher halts: {gone}"),
+        Ok(()) => debug!("Frame stream closed"),
+        Err(gone) => error!(error = %gone, "Publisher halted"),
     }
 }
 
@@ -216,7 +219,9 @@ async fn await_tasks(tasks: &mut JoinSet<()>) -> Result<()> {
     tasks.abort_all();
     while let Some(result) = tasks.join_next().await {
         match result {
-            Err(e) if !e.is_cancelled() => error!("Pipeline task failed during shutdown: {e}"),
+            Err(e) if !e.is_cancelled() => {
+                error!(error = %e, "Pipeline task failed during shutdown");
+            }
             _ => {}
         }
     }
@@ -230,7 +235,7 @@ async fn shutdown_signal() -> Result<()> {
         result = tokio::signal::ctrl_c() => result.map(|()| "SIGINT")?,
         _ = terminate.recv() => "SIGTERM",
     };
-    info!("Shutting down on {name}");
+    info!(signal = name, "Shutting down");
     Ok(())
 }
 
@@ -283,7 +288,7 @@ async fn dissect_live(decoder: &mut Decoder, prefix: &str, port: u16) -> Result<
     let socket = UdpSocket::bind(&address)
         .await
         .with_context(|| format!("Failed to bind UDP port {address}"))?;
-    info!("Listening on {address} (ctrl-c ends the session)");
+    info!(address, "Listening (ctrl-c ends the session)");
 
     let mut buffer = vec![0u8; 65535];
     loop {
@@ -293,7 +298,7 @@ async fn dissect_live(decoder: &mut Decoder, prefix: &str, port: u16) -> Result<
                     Ok((amount, source)) => {
                         log_datagram(decoder, prefix, source, &buffer[..amount]);
                     }
-                    Err(error) => warn!("Receive error: {error}"),
+                    Err(error) => warn!(%error, "Receive failed"),
                 }
             }
             _ = tokio::signal::ctrl_c() => break,
@@ -309,12 +314,12 @@ fn log_datagram(decoder: &mut Decoder, prefix: &str, source: SocketAddr, bytes: 
             for frame in frames.into_iter().flatten() {
                 let topic = frame.topic(prefix);
                 match serde_json::to_string(&frame) {
-                    Ok(payload) => info!(%topic, %payload, "Frame"),
-                    Err(error) => warn!(%topic, "Unserialisable frame: {error}"),
+                    Ok(payload) => info!(topic, %payload, "Frame"),
+                    Err(error) => warn!(topic, %error, "Frame not serialisable"),
                 }
             }
         }
-        Err(reason) => warn!(%source, "Dropped datagram: {reason:#}"),
+        Err(reason) => warn!(%source, error = %format_args!("{reason:#}"), "Datagram dropped"),
     }
 }
 

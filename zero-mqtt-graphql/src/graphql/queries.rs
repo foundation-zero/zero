@@ -34,7 +34,7 @@ impl TreeResolver for QueryResolver<'_> {
         let Some(payload) = readable_payload(topic) else {
             return Ok(Leaf::default());
         };
-        info!("Building schema for topic {}", topic.topic);
+        info!(topic = topic.topic, "Building schema");
 
         match &topic.kind {
             TopicKind::Single => {

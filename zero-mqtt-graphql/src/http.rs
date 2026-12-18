@@ -44,7 +44,7 @@ async fn graphql_handler(
     }
     let response = schema.execute(request).await;
     if response.is_err() {
-        warn!("GraphQL errors: {:?}", response.errors);
+        warn!(error = ?response.errors, "GraphQL errors");
     }
     let mut response = GraphQLResponse::from(response).into_response();
     // A GET answer may be cached by default, but it holds live values.

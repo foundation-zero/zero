@@ -39,19 +39,22 @@ pub(super) fn message_payload(
         .into_iter()
         .next()
     else {
-        info!("Channel {channel_ref} has no message");
+        info!(channel = channel_ref, "Channel without message");
         return None;
     };
     // The message payload may be inline or a `$ref` into components
     let Some(payload_ref) = &message.payload else {
-        info!("Channel {channel_ref} message has no payload");
+        info!(channel = channel_ref, "Channel message without payload");
         return None;
     };
 
     let resolution = payload_ref.get_item(doc);
     let reason = unresolved_reason(&resolution);
     let Some(schema_or_multi) = resolution.found() else {
-        info!("Channel {channel_ref} message payload reference {reason}");
+        info!(
+            channel = channel_ref,
+            reason, "Channel message payload reference unresolved"
+        );
         return None;
     };
 
@@ -179,8 +182,10 @@ fn field_def_for_subschema(name: String, sub: &SubSchema, doc: &Document) -> Opt
     let reason = unresolved_reason(&resolution);
     let Some(schema) = resolution.found() else {
         warn!(
-            "Schema reference {:?} of {name} {reason}",
-            entry.reference().map(|r| r.reference.as_str()),
+            reference = entry.reference().map(|r| r.reference.as_str()),
+            field = name,
+            reason,
+            "Schema reference unresolved"
         );
         return None;
     };
@@ -347,7 +352,10 @@ fn enum_field_type(name: String, schema: &Schema, plain: FieldType) -> FieldType
         _ => {
             let raw: Vec<&Value> = candidates.iter().map(|&(raw, _)| raw).collect();
             warn!(
-                "Enum {name} {raw:?} has values without a distinct GraphQL name, using {plain:?}"
+                field = name,
+                values = ?raw,
+                fallback = ?plain,
+                "Enum values without distinct GraphQL names, using the fallback type"
             );
             plain
         }
