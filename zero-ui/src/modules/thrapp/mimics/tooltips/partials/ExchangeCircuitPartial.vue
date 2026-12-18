@@ -73,7 +73,7 @@ const medium = computed(() =>
     :field="inverted ? 'temperatureReturn' : 'temperatureSupply'"
   >
     <Partials.ListItem size="sm">
-      {{ items("incomingTemperature") }}
+      {{ items("supplyTemperature") }}
       <template #source>
         <FieldRenderer.Source api-only />
       </template>
@@ -84,7 +84,7 @@ const medium = computed(() =>
     :field="inverted ? 'temperatureSupply' : 'temperatureReturn'"
   >
     <Partials.ListItem size="sm">
-      {{ items("outgoingTemperature") }}
+      {{ items("returnTemperature") }}
       <template #source>
         <FieldRenderer.Source api-only />
       </template>

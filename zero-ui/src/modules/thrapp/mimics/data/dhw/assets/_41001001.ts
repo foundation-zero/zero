@@ -14,7 +14,7 @@ export default toInstance<MimicComponentType.HVAC>({
   get tooltip() {
     return fieldTooltip(this.source, {
       title: "HVAC",
-      componentType: "HVAC Exchanger",
+      componentType: "HVAC heat exchanger",
     });
   },
 });

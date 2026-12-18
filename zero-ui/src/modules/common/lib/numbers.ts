@@ -60,11 +60,14 @@ export const formatNumber =
     const valueToFormat = transformFn ? transformFn(value) : value;
 
     // Handle the case where the valueToFormat is 0 and digits is 0, to avoid formatting issues (-0 edge case).
-    return new Intl.NumberFormat(locale, {
+    const formatted = new Intl.NumberFormat(locale, {
       minimumFractionDigits: digits,
       maximumFractionDigits: digits,
       ...options,
     }).format(digits === 0 && Math.round(valueToFormat) === 0 ? 0 : valueToFormat);
+
+    // Intl writes "62.5°C" and "45%"; DESIGN.md puts a space before every unit.
+    return options?.style === "unit" ? formatted.replace(/(\d)(°[CF]|%)/, "$1 $2") : formatted;
   };
 
 export const formatUnit = (

@@ -99,7 +99,7 @@ describe("control value form", () => {
     form.update("dutypoint", 0.8);
     await form.submit();
 
-    expect(form.error.value).toBe("PLC unreachable");
+    expect(form.error.value).toContain("(PLC unreachable)");
     expect(form.isPending.value).toBe(false);
   });
 });

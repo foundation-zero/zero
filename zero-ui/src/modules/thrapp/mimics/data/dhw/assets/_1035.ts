@@ -25,8 +25,8 @@ export default toInstance<MimicComponentType.HeatPump>({
   },
   get tooltip() {
     return fieldTooltip(this.source, {
-      title: "Heat pump",
-      componentType: "Heat pump",
+      title: "Heatpump",
+      componentType: "Heatpump",
       // thrs-control's name for it, which its heat transfer's graph is named after
       technicalName: "dhw-heatpump",
       mqttTopic: MQTT_TOPICS.heatPump,

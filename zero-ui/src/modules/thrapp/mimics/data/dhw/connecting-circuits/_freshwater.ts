@@ -7,7 +7,7 @@ import { getCustomField, getField } from "../../../providers";
 export default toInstance<MimicComponentType.FreshwaterCircuit>({
   controls: {},
   controllerState: {},
-  custom: { circuitName: "Fresh water" },
+  custom: { circuitName: "Fresh water system" },
   parameters: {},
   source: getCustomField("dhw", {}),
   sensors: {

@@ -67,7 +67,7 @@ const globallyOn = computed(() => {
           field="temperatureSetpoint"
         >
           <Partials.EditableListItem :source="parameters.temperatureSetpoint">
-            {{ items("temperature") }}
+            {{ items("temperatureSetpoint") }}
           </Partials.EditableListItem>
         </ControlValue>
 

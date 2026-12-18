@@ -58,7 +58,7 @@ describe("lookup by type and register key", () => {
       parameters: {},
       controllerState: {},
       custom: {},
-      tooltip: { title: "Manual valve", yardTag: "1155" },
+      tooltip: { title: "Manual switch valve", yardTag: "1155" },
     });
   });
 
