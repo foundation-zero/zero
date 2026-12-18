@@ -6,9 +6,9 @@ from pydantic import model_validator
 from statemachine import State, StateChart
 
 from thrs.classes.control import Control
-from thrs.control.controllers import PidController
+from thrs.control.controller_set import ControllerSet
 from thrs.control.state import ControlMode, ControlState
-from thrs.input_output.base import Stamped, ThrsValues, component_meta
+from thrs.input_output.base import Stamped, ThrsValues
 from thrs.input_output.definitions import control, sensor
 from thrs.input_output.definitions.controllers import PidControllerValues
 from thrs.input_output.definitions.units import Celsius, Dutypoint, Ratio, Tuning
@@ -63,23 +63,18 @@ class PvtGroupParameters(ThrsValues):
         return self
 
 
+class PvtGroupControllers(
+    ControllerSet[PvtGroupSensorValues, PvtGroupControlValues, PvtGroupParameters]
+):
+    """A pvt group's controllers, declared with the group's fields they link to."""
+
+
 class PvtGroupControlMode(ControlMode):
     mode: str
 
     @property
     def is_idle(self) -> bool:
         return self.mode == "idle"
-
-
-class PvtGroupControllerState(
-    ControlState[PvtGroupControlValues, PvtGroupParameters, PvtGroupControlMode]
-):
-    pvt_group_warmup_mix_controller: Annotated[
-        PidControllerValues, component_meta(component_type="pid_controller")
-    ]
-    pvt_group_pump_controller: Annotated[
-        PidControllerValues, component_meta(component_type="pid_controller")
-    ]
 
 
 class _PvtGroupStateMachine(StateChart["PvtGroupControl"]):
@@ -110,9 +105,25 @@ class PvtGroupControl(
         PvtGroupControlValues,
         PvtGroupParameters,
         PvtGroupControlMode,
-        PvtGroupControllerState,
-    ]
+        "PvtGroupControllerState",
+    ],
+    PvtGroupControllers,
 ):
+    pvt_group_warmup_mix_controller = PvtGroupControllers.pid(
+        measurement=lambda sensor_values: sensor_values.temperature_return.temperature,
+        actuator=lambda control_values: control_values.mix.setpoint,
+        target=lambda parameters: parameters.warmup_temperature,
+        tuning=lambda parameters: parameters.warmup_mix_tuning,
+    )
+
+    pvt_group_pump_controller = PvtGroupControllers.pid(
+        measurement=lambda sensor_values: sensor_values.temperature_return.temperature,
+        actuator=lambda control_values: control_values.pump.dutypoint,
+        target=lambda parameters: parameters.recovery_temperature,
+        tuning=lambda parameters: parameters.pump_tuning,
+        output_limits=(lambda parameters: parameters.minimum_pump_dutypoint, 1),
+    )
+
     def __init__(
         self,
         parameters: PvtGroupParameters,
@@ -127,20 +138,7 @@ class PvtGroupControl(
         # the initial control values.
         self._state: str = _PvtGroupStateMachine.idle.value
         self._state_machine = _PvtGroupStateMachine(model=self, state_field="_state")
-        self._warmup_mix_controller = PidController[Ratio, Celsius](
-            self._current_values.mix.setpoint.value,
-            lambda: self._parameters.warmup_temperature,
-            lambda: self._parameters.warmup_mix_tuning,
-            self._time,
-        )
-
-        self._pump_controller = PidController[Ratio, Celsius](
-            self._current_values.pump.dutypoint.value,
-            lambda: self._parameters.recovery_temperature,
-            lambda: self._parameters.pump_tuning,
-            self._time,
-            lambda: (self._parameters.minimum_pump_dutypoint, 1),
-        )
+        self._build_controllers()
 
     @property
     def parameters(self) -> PvtGroupParameters:
@@ -191,16 +189,16 @@ class PvtGroupControl(
         )
 
     def _enable_warmup_mix(self, sensor_values: PvtGroupSensorValues) -> None:
-        self._warmup_mix_controller.enable()
+        self.pvt_group_warmup_mix_controller.enable()
 
     def _disable_warmup_mix(self, sensor_values: PvtGroupSensorValues) -> None:
-        self._warmup_mix_controller.disable()
+        self.pvt_group_warmup_mix_controller.disable()
 
     def _enable_pump_control(self, sensor_values: PvtGroupSensorValues) -> None:
-        self._pump_controller.enable()
+        self.pvt_group_pump_controller.enable()
 
     def _disable_pump_control(self, sensor_values: PvtGroupSensorValues) -> None:
-        self._pump_controller.disable()
+        self.pvt_group_pump_controller.disable()
 
     def _activate_pump(self, sensor_values: PvtGroupSensorValues) -> None:
         self._current_values.pump.on = Stamped(value=True, timestamp=self._time())
@@ -218,28 +216,28 @@ class PvtGroupControl(
 
         return (
             self._current_values,
-            PvtGroupControllerState(
-                pvt_group_pump_controller=self._pump_controller.values(),
-                pvt_group_warmup_mix_controller=self._warmup_mix_controller.values(),
+            PvtGroupControllerState.from_controllers(
+                self,
                 parameters=self._parameters,
                 control_mode=self.mode,
             ),
         )
 
     def _control_warmup_mix(self, sensor_values: PvtGroupSensorValues) -> None:
-        if self._warmup_mix_controller.enabled():
-            self._current_values.mix.setpoint = Stamped(
-                value=self._warmup_mix_controller(
-                    sensor_values.temperature_return.temperature.value
-                ),
-                timestamp=self._time(),
-            )
+        self.pvt_group_warmup_mix_controller.step(sensor_values)
 
     def _control_pump(self, sensor_values: PvtGroupSensorValues) -> None:
-        if self._pump_controller.enabled():
-            self._current_values.pump.dutypoint = Stamped(
-                value=self._pump_controller(
-                    sensor_values.temperature_return.temperature.value
-                ),
-                timestamp=self._time(),
-            )
+        self.pvt_group_pump_controller.step(sensor_values)
+
+
+class PvtGroupControllerState(
+    ControlState[PvtGroupControlValues, PvtGroupParameters, PvtGroupControlMode]
+):
+    pvt_group_warmup_mix_controller: Annotated[
+        PidControllerValues,
+        PvtGroupControl.pvt_group_warmup_mix_controller.values_field,
+    ]
+    pvt_group_pump_controller: Annotated[
+        PidControllerValues,
+        PvtGroupControl.pvt_group_pump_controller.values_field,
+    ]

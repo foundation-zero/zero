@@ -51,8 +51,8 @@ async def test_filling_flow(
 
     sensor_values, _control_values, controller_state = runner.run(60)
 
-    assert not control._drives_flow_controller.enabled()
-    assert control._dc_flow_controller.enabled()
+    assert not control.dhw_drives_flow_controller.enabled()
+    assert control.dhw_dc_flow_controller.enabled()
 
     assert isinstance(sensor_values, DhwSensorValues)
     assert sensor_values.dhw_flow_drives.flow.value == pytest.approx(0.0, abs=0.01)
@@ -327,32 +327,32 @@ def test_boosting_pump_held_until_boosting_loop_open(
     # while the boosting valves travel the pump must not be driven
     while not control._boosting_loop_open(runner.tick()[0]):
         assert control._current_values.dhw_pump.dutypoint.value == 0.1
-        assert not control._pump_flow_controller.enabled()
+        assert not control.dhw_pump_flow_controller.enabled()
 
     sensor_values, *_ = runner.run(120)
 
     assert sensor_values is not None
-    assert control._pump_flow_controller.enabled()
+    assert control.dhw_pump_flow_controller.enabled()
     assert sensor_values.dhw_flow_boosting.flow.value > 0.1
 
 
 def test_pump_minimum_dutypoint_follows_parameters(parameters: DhwParameters):
     control = DhwControl(parameters, datetime.now)
-    pump = control._pump_flow_controller
+    pump = control.dhw_pump_flow_controller
 
     pump(None)
-    assert pump._output_limits == (parameters.minimum_pump_dutypoint, 1.0)
+    assert pump._pid.output_limits == (parameters.minimum_pump_dutypoint, 1.0)
 
     control.update_parameters(
         parameters.model_copy(update={"minimum_pump_dutypoint": 0.4})
     )
     pump(None)
-    assert pump._output_limits == (0.4, 1.0)
+    assert pump._pid.output_limits == (0.4, 1.0)
 
 
 def test_pump_flow_setpoint_follows_boosting_source(parameters: DhwParameters):
     control = DhwControl(parameters, datetime.now)
-    controller = control._pump_flow_controller
+    controller = control.dhw_pump_flow_controller
 
     control._state = "boosting_heatpump"
     controller(None)  # syncs the setpoint getter

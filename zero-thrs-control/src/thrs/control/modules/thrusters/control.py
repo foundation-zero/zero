@@ -1,20 +1,20 @@
 from collections.abc import Callable
 from datetime import datetime
-from typing import Annotated, Literal, NoReturn, Self
+from typing import Annotated, Self
 
 from pydantic import model_validator
 from statemachine import State, StateChart
 
 from thrs.classes.control import Control
-from thrs.control.controllers import FlowBalanceController, PidController
+from thrs.control.controller_set import ControllerSet
 from thrs.control.modules.thrusters.io import (
     ThrustersControlValues,
     ThrustersSensorValues,
 )
 from thrs.control.state import ControlMode, ControlState
 from thrs.input_output.alarms import BaseAlarms, Severity, alarm
-from thrs.input_output.base import Stamped, ThrsValues, component_meta
-from thrs.input_output.definitions.control import Pump, Valve
+from thrs.input_output.base import Stamped, ThrsValues
+from thrs.input_output.definitions.control import Valve
 from thrs.input_output.definitions.controllers import PidControllerValues
 from thrs.input_output.definitions.units import (
     MINIMUM_PUMP_DUTYPOINT,
@@ -76,30 +76,15 @@ class ThrustersParameters(ThrsValues):
         return self
 
 
-class ThrustersControllerState(
-    ControlState[ThrustersControlValues, ThrustersParameters, ThrustersControlMode]
+class ThrustersControllers(
+    ControllerSet[
+        ThrustersSensorValues,
+        ThrustersControlValues,
+        ThrustersParameters,
+        ThrustersControlMode,
+    ]
 ):
-    thrusters_heat_dump_controller: Annotated[
-        PidControllerValues, component_meta(component_type="pid_controller")
-    ]
-    thrusters_warmup_mix_controller: Annotated[
-        PidControllerValues, component_meta(component_type="pid_controller")
-    ]
-    thrusters_pump_controller: Annotated[
-        PidControllerValues, component_meta(component_type="pid_controller")
-    ]
-    thrusters_aft_recovery_temperature_controller: Annotated[
-        PidControllerValues, component_meta(component_type="pid_controller")
-    ]
-    thrusters_fwd_recovery_temperature_controller: Annotated[
-        PidControllerValues, component_meta(component_type="pid_controller")
-    ]
-    thrusters_aft_flow_controller: Annotated[
-        PidControllerValues, component_meta(component_type="pid_controller")
-    ]
-    thrusters_fwd_flow_controller: Annotated[
-        PidControllerValues, component_meta(component_type="pid_controller")
-    ]
+    """The thrusters controllers, declared with the fields they link to."""
 
 
 RECOVERY_MIX_UPPER_BOUND: Ratio = 0.2
@@ -165,9 +150,100 @@ class ThrustersControl(
         ThrustersControlValues,
         ThrustersParameters,
         ThrustersControlMode,
-        ThrustersControllerState,
-    ]
+        "ThrustersControllerState",
+    ],
+    ThrustersControllers,
 ):
+    thrusters_heat_dump_controller = ThrustersControllers.pid(
+        measurement=lambda sensor_values: (
+            sensor_values.thrusters_temperature_supply.temperature
+        ),
+        actuator=lambda control_values: control_values.thrusters_mix_exchanger.setpoint,
+        target=lambda parameters, mode: (
+            parameters.maximum_supply_temperature
+            if mode.is_warmup or mode.is_recovery
+            else parameters.cooling_temperature
+        ),
+        tuning=lambda parameters: parameters.heat_dump_tuning,
+    )
+
+    thrusters_warmup_mix_controller = ThrustersControllers.pid(
+        measurement=lambda sensor_values: (
+            sensor_values.thrusters_temperature_recovery.temperature
+        ),
+        actuator=lambda control_values: control_values.thrusters_mix_recovery.setpoint,
+        target=lambda parameters: parameters.warmup_temperature,
+        tuning=lambda parameters: parameters.warmup_mix_tuning,
+    )
+
+    thrusters_aft_flow_controller = ThrustersControllers.flow_branch(
+        actuator=lambda control_values: (
+            control_values.thrusters_flowcontrol_aft.setpoint
+        ),
+        measurement=lambda sensor_values: sensor_values.thrusters_flow_aft.flow,
+        target=[
+            lambda parameters: parameters.thrusters_minimum_flow,
+            lambda parameters: parameters.cooling_flow,
+        ],
+        tuning=lambda parameters: parameters.aft_flow_balance_tuning,
+    )
+
+    thrusters_fwd_flow_controller = ThrustersControllers.flow_branch(
+        actuator=lambda control_values: (
+            control_values.thrusters_flowcontrol_fwd.setpoint
+        ),
+        measurement=lambda sensor_values: sensor_values.thrusters_flow_fwd.flow,
+        target=[
+            lambda parameters: parameters.thrusters_minimum_flow,
+            lambda parameters: parameters.cooling_flow,
+        ],
+        tuning=lambda parameters: parameters.fwd_flow_balance_tuning,
+    )
+
+    thrusters_pumps = ThrustersControllers.pumps(
+        dutypoints=[
+            lambda control_values: control_values.thrusters_pump1.dutypoint,
+            lambda control_values: control_values.thrusters_pump2.dutypoint,
+        ]
+    )
+
+    thrusters_pump_controller = ThrustersControllers.flow_pump(
+        actuator=thrusters_pumps,
+        tuning=lambda parameters: parameters.pump_tuning,
+        output_limits=(MINIMUM_PUMP_DUTYPOINT, 1),
+    )
+
+    thrusters_aft_recovery_temperature_controller = ThrustersControllers.pid(
+        measurement=lambda sensor_values: (
+            sensor_values.thrusters_temperature_aft.temperature
+        ),
+        actuator=thrusters_aft_flow_controller,
+        target=lambda parameters: parameters.recovery_temperature,
+        tuning=lambda parameters: parameters.aft_temperature_tuning,
+        output_limits=(
+            lambda parameters: parameters.thrusters_minimum_flow,
+            lambda parameters: parameters.thrusters_maximum_flow,
+        ),
+    )
+
+    thrusters_fwd_recovery_temperature_controller = ThrustersControllers.pid(
+        measurement=lambda sensor_values: (
+            sensor_values.thrusters_temperature_fwd.temperature
+        ),
+        actuator=thrusters_fwd_flow_controller,
+        target=lambda parameters: parameters.recovery_temperature,
+        tuning=lambda parameters: parameters.fwd_temperature_tuning,
+        output_limits=(
+            lambda parameters: parameters.thrusters_minimum_flow,
+            lambda parameters: parameters.thrusters_maximum_flow,
+        ),
+    )
+
+    thrusters_flow_balance = ThrustersControllers.flow_balance(
+        branches=[thrusters_aft_flow_controller, thrusters_fwd_flow_controller],
+        pump=thrusters_pump_controller,
+    )
+
     _parameters: ThrustersParameters
 
     def __init__(
@@ -177,85 +253,13 @@ class ThrustersControl(
     ) -> None:
         self._parameters = parameters
         self._time: Callable[[], datetime] = time_fn
-        self._current_control_values = ThrustersControlValues.initial(self._time())
+        self._current_values = ThrustersControlValues.initial(self._time())
 
         # Starting with a mode set skips idle's enter actions: the first outputs are
         # the initial control values, and _deactivate_pump needs an active pump.
         self._state: str = _ThrustersStateMachine.idle.value
         self._state_machine = _ThrustersStateMachine(model=self, state_field="_state")
-        self._heat_dump_controller = PidController[Ratio, Celsius](
-            self._current_control_values.thrusters_mix_exchanger.setpoint.value,
-            lambda: (
-                self._parameters.maximum_supply_temperature
-                if self.mode.is_warmup or self.mode.is_recovery
-                else self._parameters.cooling_temperature
-            ),
-            lambda: self._parameters.heat_dump_tuning,
-            self._time,
-        )
-        self._warmup_mix_controller = PidController[Ratio, Celsius](
-            self._current_control_values.thrusters_mix_recovery.setpoint.value,
-            lambda: self._parameters.warmup_temperature,
-            lambda: self._parameters.warmup_mix_tuning,
-            self._time,
-        )
-        self._pump_controller = PidController[Ratio, LMin](
-            self._current_control_values.thrusters_pump1.dutypoint.value,
-            0,  # Gets overridden by flow balance controller
-            lambda: self._parameters.pump_tuning,
-            self._time,
-            output_limits=(MINIMUM_PUMP_DUTYPOINT, 1),
-        )
-
-        self._aft_recovery_temperature_controller = PidController[LMin, Celsius](
-            parameters.thrusters_minimum_flow,
-            lambda: self._parameters.recovery_temperature,
-            lambda: self._parameters.aft_temperature_tuning,
-            self._time,
-            lambda: (
-                self._parameters.thrusters_minimum_flow,
-                self._parameters.thrusters_maximum_flow,
-            ),
-        )
-
-        self._fwd_recovery_temperature_controller = PidController[LMin, Celsius](
-            parameters.thrusters_minimum_flow,
-            lambda: self._parameters.recovery_temperature,
-            lambda: self._parameters.fwd_temperature_tuning,
-            self._time,
-            lambda: (
-                self._parameters.thrusters_minimum_flow,
-                self._parameters.thrusters_maximum_flow,
-            ),
-        )
-
-        self._aft_flow_controller = PidController[Ratio, LMin](
-            self._current_control_values.thrusters_flowcontrol_aft.setpoint.value,
-            0,  # Gets overridden by flow balance controller
-            lambda: self._parameters.aft_flow_balance_tuning,
-            self._time,
-        )
-
-        self._fwd_flow_controller = PidController[Ratio, LMin](
-            self._current_control_values.thrusters_flowcontrol_fwd.setpoint.value,
-            0,  # Gets overridden by flow balance controller
-            lambda: self._parameters.fwd_flow_balance_tuning,
-            self._time,
-        )
-
-        self._most_recently_active_pump: Literal["pump1", "pump2"] | None = None
-        self._active_pump: Pump | None = None
-
-        self._flow_balance_controller = FlowBalanceController(
-            [
-                self._current_control_values.thrusters_flowcontrol_aft,
-                self._current_control_values.thrusters_flowcontrol_fwd,
-            ],
-            [self._aft_flow_controller, self._fwd_flow_controller],
-            self._time,
-            self._active_pump,
-            self._pump_controller,
-        )
+        self._build_controllers()
 
     @property
     def parameters(self) -> ThrustersParameters:
@@ -294,19 +298,13 @@ class ThrustersControl(
         # Basic controls
         self._control_flow_balance(sensor_values)
 
-        controller_state = ThrustersControllerState(
-            thrusters_heat_dump_controller=self._heat_dump_controller.values(),
-            thrusters_warmup_mix_controller=self._warmup_mix_controller.values(),
-            thrusters_pump_controller=self._pump_controller.values(),
-            thrusters_aft_recovery_temperature_controller=self._aft_recovery_temperature_controller.values(),
-            thrusters_fwd_recovery_temperature_controller=self._fwd_recovery_temperature_controller.values(),
-            thrusters_aft_flow_controller=self._aft_flow_controller.values(),
-            thrusters_fwd_flow_controller=self._fwd_flow_controller.values(),
+        controller_state = ThrustersControllerState.from_controllers(
+            self,
             parameters=self._parameters,
             control_mode=self.mode,
         )
 
-        return (self._current_control_values, controller_state)
+        return (self._current_values, controller_state)
 
     def _is_overheating(self, sensor_values: ThrustersSensorValues) -> bool:
         return (
@@ -329,178 +327,138 @@ class ThrustersControl(
         )
 
     def _set_valves_to_cooling(self, sensor_values: ThrustersSensorValues) -> None:
-        self._current_control_values.thrusters_switch_aft.setpoint = Stamped(
+        self._current_values.thrusters_switch_aft.setpoint = Stamped(
             value=Valve.SWITCH_A, timestamp=self._time()
         )
-        self._current_control_values.thrusters_switch_fwd.setpoint = Stamped(
+        self._current_values.thrusters_switch_fwd.setpoint = Stamped(
             value=Valve.SWITCH_A, timestamp=self._time()
         )
-        self._current_control_values.thrusters_switch_recovery.setpoint = Stamped(
+        self._current_values.thrusters_switch_recovery.setpoint = Stamped(
             value=Valve.CLOSED, timestamp=self._time()
         )
 
     def _set_valves_to_recovery(self, sensor_values: ThrustersSensorValues) -> None:
-        self._current_control_values.thrusters_switch_aft.setpoint = Stamped(
+        self._current_values.thrusters_switch_aft.setpoint = Stamped(
             value=Valve.SWITCH_B, timestamp=self._time()
         )
-        self._current_control_values.thrusters_switch_fwd.setpoint = Stamped(
+        self._current_values.thrusters_switch_fwd.setpoint = Stamped(
             value=Valve.SWITCH_B, timestamp=self._time()
         )
-        self._current_control_values.thrusters_switch_recovery.setpoint = Stamped(
+        self._current_values.thrusters_switch_recovery.setpoint = Stamped(
             value=Valve.OPEN, timestamp=self._time()
         )
 
     def _enable_flow_balancing(self, sensor_values: ThrustersSensorValues) -> None:
-        self._flow_balance_controller.enable(
-            [
-                sensor_values.thrusters_thruster_aft.active.value,
-                sensor_values.thrusters_thruster_fwd.active.value,
-            ]
+        self._set_active_branches(sensor_values)
+        self.thrusters_flow_balance.enable()
+
+    def _set_active_branches(self, sensor_values: ThrustersSensorValues) -> None:
+        """Enables the flow branch of each active thruster, disables the others."""
+        self.thrusters_aft_flow_controller.set_active(
+            sensor_values.thrusters_thruster_aft.active.value
+        )
+        self.thrusters_fwd_flow_controller.set_active(
+            sensor_values.thrusters_thruster_fwd.active.value
         )
 
     def _open_flowcontrol_valves(self, sensor_values: ThrustersSensorValues) -> None:
-        self._current_control_values.thrusters_flowcontrol_aft.setpoint = Stamped(
+        self._current_values.thrusters_flowcontrol_aft.setpoint = Stamped(
             value=Valve.OPEN, timestamp=self._time()
         )
-        self._current_control_values.thrusters_flowcontrol_fwd.setpoint = Stamped(
+        self._current_values.thrusters_flowcontrol_fwd.setpoint = Stamped(
             value=Valve.OPEN, timestamp=self._time()
         )
 
     def _disable_flow_balancing(self, sensor_values: ThrustersSensorValues) -> None:
-        self._flow_balance_controller.disable()
+        self.thrusters_flow_balance.disable()
 
     def _enable_recovery_temperature_controllers(
         self, sensor_values: ThrustersSensorValues
     ) -> None:
-        self._aft_recovery_temperature_controller.enable()
-        self._fwd_recovery_temperature_controller.enable()
+        self.thrusters_aft_recovery_temperature_controller.enable()
+        self.thrusters_fwd_recovery_temperature_controller.enable()
 
     def _disable_recovery_temperature_controllers(
         self, sensor_values: ThrustersSensorValues
     ) -> None:
-        self._aft_recovery_temperature_controller.disable()
-        self._fwd_recovery_temperature_controller.disable()
+        self.thrusters_aft_recovery_temperature_controller.disable()
+        self.thrusters_fwd_recovery_temperature_controller.disable()
 
     def _enable_warmup_mix(self, sensor_values: ThrustersSensorValues) -> None:
-        if not self._warmup_mix_controller.enabled():
-            self._warmup_mix_controller.enable()
+        if not self.thrusters_warmup_mix_controller.enabled():
+            self.thrusters_warmup_mix_controller.enable()
 
     def _stop_warmup_mix(self, sensor_values: ThrustersSensorValues) -> None:
-        if self._warmup_mix_controller.enabled():
-            self._warmup_mix_controller.disable()
-        self._current_control_values.thrusters_mix_recovery.setpoint = Stamped(
+        if self.thrusters_warmup_mix_controller.enabled():
+            self.thrusters_warmup_mix_controller.disable()
+        self._current_values.thrusters_mix_recovery.setpoint = Stamped(
             value=Valve.MIXING_B_TO_AB, timestamp=self._time()
         )
 
     def _warmup_mix_open(self, sensor_values: ThrustersSensorValues) -> bool:
         return (
-            self._current_control_values.thrusters_mix_recovery.setpoint.value
+            self._current_values.thrusters_mix_recovery.setpoint.value
             > RECOVERY_MIX_UPPER_BOUND
         )
 
     def _warmup_mix_closed(self, sensor_values: ThrustersSensorValues) -> bool:
         return (
-            self._current_control_values.thrusters_mix_recovery.setpoint.value
+            self._current_values.thrusters_mix_recovery.setpoint.value
             < RECOVERY_MIX_LOWER_BOUND
         )
 
     def _set_recovery_temperature(self, sensor_values: ThrustersSensorValues) -> None:
-        self._flow_balance_controller.set_setpoint(
-            self._parameters.recovery_temperature
-        )
+        self.thrusters_flow_balance.set_setpoint(self._parameters.recovery_temperature)
 
     def _set_cooling_flow(self, sensor_values: ThrustersSensorValues) -> None:
-        self._flow_balance_controller.set_setpoint(self._parameters.cooling_flow)
+        self.thrusters_flow_balance.set_setpoint(self._parameters.cooling_flow)
 
     def _enable_heat_dump(self, sensor_values: ThrustersSensorValues) -> None:
-        self._heat_dump_controller.enable()
+        self.thrusters_heat_dump_controller.enable()
 
     def _disable_heat_dump(self, sensor_values: ThrustersSensorValues) -> None:
-        self._heat_dump_controller.disable()
+        self.thrusters_heat_dump_controller.disable()
 
     def _control_warmup_mix(self, sensor_values: ThrustersSensorValues) -> None:
-        self._current_control_values.thrusters_mix_recovery.setpoint = Stamped(
-            value=(
-                self._warmup_mix_controller(
-                    sensor_values.thrusters_temperature_recovery.temperature.value,
-                )
-            ),
-            timestamp=self._time(),
-        )
+        self.thrusters_warmup_mix_controller.step(sensor_values)
 
     def _control_heat_dump(self, sensor_values: ThrustersSensorValues) -> None:
-        if self._heat_dump_controller.enabled():
-            self._current_control_values.thrusters_mix_exchanger.setpoint = Stamped(
-                value=(
-                    self._heat_dump_controller(
-                        sensor_values.thrusters_temperature_supply.temperature.value,
-                    )
-                ),
-                timestamp=self._time(),
-            )
+        self.thrusters_heat_dump_controller.step(sensor_values)
 
     def _set_recovery_flow_setpoints(
         self, sensor_values: ThrustersSensorValues
     ) -> None:
-        self._flow_balance_controller.set_active_valves(
-            [
-                sensor_values.thrusters_thruster_aft.active.value,
-                sensor_values.thrusters_thruster_fwd.active.value,
-            ]
-        )
+        self._set_active_branches(sensor_values)
 
-        flow_setpoints = [
-            self._aft_recovery_temperature_controller(
-                sensor_values.thrusters_temperature_aft.temperature.value,
-            )
-            if sensor_values.thrusters_thruster_aft.active.value
-            else 0,
-            self._fwd_recovery_temperature_controller(
-                sensor_values.thrusters_temperature_fwd.temperature.value,
-            )
-            if sensor_values.thrusters_thruster_fwd.active.value
-            else 0,
-        ]
-
-        self._flow_balance_controller.set_setpoints(flow_setpoints)
+        if sensor_values.thrusters_thruster_aft.active.value:
+            self.thrusters_aft_recovery_temperature_controller.step(sensor_values)
+        else:
+            self.thrusters_aft_flow_controller.setpoint = 0
+        if sensor_values.thrusters_thruster_fwd.active.value:
+            self.thrusters_fwd_recovery_temperature_controller.step(sensor_values)
+        else:
+            self.thrusters_fwd_flow_controller.setpoint = 0
 
     def _set_warmup_flow_setpoints(self, sensor_values: ThrustersSensorValues) -> None:
-        actives = [
-            sensor_values.thrusters_thruster_aft.active.value,
-            sensor_values.thrusters_thruster_fwd.active.value,
-        ]
-        self._flow_balance_controller.set_active_valves(actives)
-        self._flow_balance_controller.set_setpoints(
-            [
-                self._parameters.thrusters_minimum_flow if active else 0
-                for active in actives
-            ]
-        )
+        self._set_active_branches(sensor_values)
+        aft_active = sensor_values.thrusters_thruster_aft.active.value
+        fwd_active = sensor_values.thrusters_thruster_fwd.active.value
+        minimum_flow = self._parameters.thrusters_minimum_flow
+        self.thrusters_aft_flow_controller.setpoint = minimum_flow if aft_active else 0
+        self.thrusters_fwd_flow_controller.setpoint = minimum_flow if fwd_active else 0
 
     def _set_cooling_flow_setpoints(self, sensor_values: ThrustersSensorValues) -> None:
-        self._flow_balance_controller.set_active_valves(
-            [
-                sensor_values.thrusters_thruster_aft.active.value,
-                sensor_values.thrusters_thruster_fwd.active.value,
-            ]
-        )
-        self._flow_balance_controller.set_setpoint(self._parameters.cooling_flow)
+        self._set_active_branches(sensor_values)
+        self.thrusters_flow_balance.set_setpoint(self._parameters.cooling_flow)
 
     def _set_cooldown_flow_setpoints(
         self, sensor_values: ThrustersSensorValues
     ) -> None:
         # cool only the last used thrusters by not updating active valves
-        self._flow_balance_controller.set_setpoint(self._parameters.cooling_flow)
+        self.thrusters_flow_balance.set_setpoint(self._parameters.cooling_flow)
 
     def _control_flow_balance(self, sensor_values: ThrustersSensorValues) -> None:
-        if self._flow_balance_controller.enabled:
-            self._flow_balance_controller.set_pump(self._active_pump)
-            self._flow_balance_controller(
-                [
-                    sensor_values.thrusters_flow_aft.flow.value,
-                    sensor_values.thrusters_flow_fwd.flow.value,
-                ]
-            )
+        self.thrusters_flow_balance.step(sensor_values)
 
     def _pcs_off(self, sensor_values: ThrustersSensorValues) -> bool:
         return sensor_values.thrusters_pcs.mode.value == PcsMode.OFF.value
@@ -517,26 +475,43 @@ class ThrustersControl(
         }
 
     def _activate_pump(self, sensor_values: ThrustersSensorValues) -> None:
-        if self._active_pump:
-            self._raise_warning("A pump was already active upon selecting")
-        elif self._most_recently_active_pump == "pump1":
-            self._most_recently_active_pump = "pump2"
-            self._active_pump = self._current_control_values.thrusters_pump2
-        else:
-            self._most_recently_active_pump = "pump1"
-            self._active_pump = self._current_control_values.thrusters_pump1
-
-        self._active_pump.on = Stamped(value=True, timestamp=self._time())
+        self.thrusters_pumps.activate()
 
     def _deactivate_pump(self, sensor_values: ThrustersSensorValues) -> None:
-        if not self._active_pump:
-            self._raise_warning("No pump active when deactivating")
+        self.thrusters_pumps.deactivate()
 
-        self._active_pump.on = Stamped(value=False, timestamp=self._time())
-        self._active_pump = None
 
-    def _raise_warning(self, message: str) -> NoReturn:
-        raise Warning(message)
+class ThrustersControllerState(
+    ControlState[ThrustersControlValues, ThrustersParameters, ThrustersControlMode]
+):
+    thrusters_heat_dump_controller: Annotated[
+        PidControllerValues,
+        ThrustersControl.thrusters_heat_dump_controller.values_field,
+    ]
+    thrusters_warmup_mix_controller: Annotated[
+        PidControllerValues,
+        ThrustersControl.thrusters_warmup_mix_controller.values_field,
+    ]
+    thrusters_pump_controller: Annotated[
+        PidControllerValues,
+        ThrustersControl.thrusters_pump_controller.values_field,
+    ]
+    thrusters_aft_recovery_temperature_controller: Annotated[
+        PidControllerValues,
+        ThrustersControl.thrusters_aft_recovery_temperature_controller.values_field,
+    ]
+    thrusters_fwd_recovery_temperature_controller: Annotated[
+        PidControllerValues,
+        ThrustersControl.thrusters_fwd_recovery_temperature_controller.values_field,
+    ]
+    thrusters_aft_flow_controller: Annotated[
+        PidControllerValues,
+        ThrustersControl.thrusters_aft_flow_controller.values_field,
+    ]
+    thrusters_fwd_flow_controller: Annotated[
+        PidControllerValues,
+        ThrustersControl.thrusters_fwd_flow_controller.values_field,
+    ]
 
 
 class ThrustersAlarms(

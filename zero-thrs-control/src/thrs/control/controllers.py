@@ -1,10 +1,22 @@
 from collections.abc import Callable, Sequence
 from datetime import datetime
-from typing import cast
+from typing import TYPE_CHECKING, Any, cast
 
 from simple_pid import PID
 
-from thrs.input_output.base import Stamped
+from thrs.control.declarations import (
+    BranchLinks,
+    Computed,
+    FlowPumpLinks,
+    ModeTarget,
+    PcmChargeLinks,
+    PidLinks,
+    PumpsLinks,
+    Share,
+)
+from thrs.control.modules.pcm.io import PcmControlValues, PcmSensorValues
+from thrs.control.state import ControlMode
+from thrs.input_output.base import Stamped, ThrsValues
 from thrs.input_output.definitions.control import Pump, Valve
 from thrs.input_output.definitions.controllers import (
     PCM_ANCHOR_DWELL,
@@ -15,7 +27,6 @@ from thrs.input_output.definitions.controllers import (
     PCM_MELT_TEMP,
     PCM_MIN_FLOW,
     PCM_MODULE_CAPACITY,
-    PCM_MODULE_PURGE_VOLUME,
     PCM_STANDBY_LOSS,
     PCM_STATUS_DEADBAND,
     PcmChargeControllerValues,
@@ -29,63 +40,62 @@ from thrs.input_output.definitions.units import (
     Celsius,
     DeltaT,
     Joule,
-    Liter,
     LMin,
     Ratio,
     Seconds,
+    Tuning,
     Watt,
 )
+from thrs.input_output.links import ParameterLink, link_path
+
+if TYPE_CHECKING:
+    from thrs.control.controller_set import ControllerHost
 
 
-class PidController[ActuatorUnit: float, MeasurementUnit: float]:
+class _BasePidController[Parameters]:
+    """A PID controller tuned by a Parameter of its host, on its host's clock."""
+
     def __init__(
         self,
-        initial: ActuatorUnit,
-        setpoint: MeasurementUnit | Callable[[], MeasurementUnit],
-        tuning: tuple[float, float, float] | Callable[[], tuple[float, float, float]],
-        time_fn: Callable[[], datetime],
+        tuning: ParameterLink[Parameters, Tuning],
+        host: ControllerHost[Any, Parameters],
+        *,
+        initial: float,
+        target: Callable[[], float] | None,
         output_limits: tuple[float, float] | Callable[[], tuple[float, float]] = (0, 1),
     ) -> None:
-        self._setpoint_getter = setpoint if callable(setpoint) else None
-        self._tuning_getter = tuning if callable(tuning) else None
-        self._output_limits_getter = output_limits if callable(output_limits) else None
+        """A disabled controller, its output `initial` until it has one.
 
-        self._setpoint = setpoint() if callable(setpoint) else setpoint
-        self._tuning = tuning() if callable(tuning) else tuning
-        self._output_limits = (
-            output_limits() if callable(output_limits) else output_limits
-        )
-
-        kp, ki, kd = self._tuning
-
-        initial_setpoint = self._setpoint
+        Its Target follows `target`, or without it starts at 0 and the control
+        sets it. Its tuning, and its output limits where they are a getter, are
+        read on every tick.
+        """
+        self._tuning = _parameter(tuning, host)
+        self._target = target
+        self._output_limits = output_limits if callable(output_limits) else None
+        time_fn = host._time
+        kp, ki, kd = self._tuning()
         self._pid = PID(
             kp,
             ki,
             kd,
-            setpoint=initial_setpoint,
+            setpoint=0.0 if target is None else target(),
             sample_time=None,
-            output_limits=self._output_limits,
+            output_limits=output_limits() if callable(output_limits) else output_limits,
             auto_mode=False,
             time_fn=lambda: time_fn().timestamp(),
         )
         self._initial = initial
-        self._pid_result: ActuatorUnit | None = None
-        self._measurement: MeasurementUnit | None = None
+        self._pid_result: float | None = None
+        self._measurement: float | None = None
         self._time = time_fn
 
     def _sync_parameters(self) -> None:
-        if self._tuning_getter:
-            self._tuning = self._tuning_getter()
-            self._pid.tunings = self._tuning
-
-        if self._setpoint_getter:
-            self._setpoint = self._setpoint_getter()
-            self._pid.setpoint = self._setpoint
-
-        if self._output_limits_getter:
-            self._output_limits = self._output_limits_getter()
-            self._pid.output_limits = self._output_limits
+        self._pid.tunings = self._tuning()
+        if self._target is not None:
+            self._pid.setpoint = self._target()
+        if self._output_limits is not None:
+            self._pid.output_limits = self._output_limits()
 
     def enabled(self) -> bool:
         return self._pid.auto_mode
@@ -101,28 +111,28 @@ class PidController[ActuatorUnit: float, MeasurementUnit: float]:
         self._pid.auto_mode = False
 
     @property
-    def setpoint(self) -> MeasurementUnit:
-        return cast(MeasurementUnit, self._pid.setpoint)
+    def setpoint(self) -> float:
+        return self._pid.setpoint
 
     @setpoint.setter
-    def setpoint(self, value: MeasurementUnit) -> None:
+    def setpoint(self, value: float) -> None:
         self._pid.setpoint = value
 
-    def __call__(self, measurement: MeasurementUnit | None) -> ActuatorUnit:
+    def __call__(self, measurement: float | None) -> float:
         self._sync_parameters()
         self._measurement = measurement
 
         if measurement is None:
             self._pid_result = None
         else:
-            self._pid_result = cast(ActuatorUnit | None, self._pid(measurement))
+            self._pid_result = self._pid(measurement)
         return (
             self._pid_result if self._pid_result is not None else self._initial
         )  # TODO: is returning self._initial desireable? Perhaps better return either None or last value. Better handled in the control than in here..
 
     @property
-    def error(self) -> MeasurementUnit | None:
-        return cast(MeasurementUnit | None, self._pid._last_error)  # pyrefly: ignore[missing-attribute]
+    def error(self) -> float | None:
+        return cast(float | None, self._pid._last_error)  # pyrefly: ignore[missing-attribute]
 
     def values(self) -> PidControllerValues:
         self._sync_parameters()
@@ -133,156 +143,358 @@ class PidController[ActuatorUnit: float, MeasurementUnit: float]:
             output=Stamped(value=self._pid_result, timestamp=timestamp),
             error=Stamped(value=self.error, timestamp=timestamp),
             enabled=Stamped(value=self.enabled(), timestamp=timestamp),
-            tuning=Stamped(value=self._tuning, timestamp=timestamp),
+            tuning=Stamped(value=self._pid.tunings, timestamp=timestamp),
             components=Stamped(value=self._pid.components, timestamp=timestamp),
         )
 
 
-class FlowBalanceController:
+def _parameter[Parameters, T](
+    link: ParameterLink[Parameters, T], host: ControllerHost[Any, Parameters]
+) -> Callable[[], T]:
+    def read() -> T:
+        return link(host._parameters)
+
+    return read
+
+
+def _output_limits[Parameters](
+    limits: tuple[
+        ParameterLink[Parameters, float] | float,
+        ParameterLink[Parameters, float] | float,
+    ],
+    host: ControllerHost[Any, Parameters],
+) -> tuple[float, float] | Callable[[], tuple[float, float]]:
+    """Fixed limits as they are, or a getter where one follows a Parameter."""
+    lowest, highest = limits
+    if not callable(lowest) and not callable(highest):
+        return lowest, highest
+
+    def read() -> tuple[float, float]:
+        return (
+            lowest(host._parameters) if callable(lowest) else lowest,
+            highest(host._parameters) if callable(highest) else highest,
+        )
+
+    return read
+
+
+def _component(values: object, path: str) -> Any:
+    """The component holding the field at `path`, such as the Valve of `x.setpoint`."""
+    component = values
+    for name in path.split(".")[:-1]:
+        component = getattr(component, name)
+    return component
+
+
+class PumpSelector[ControlValues: ThrsValues]:
+    """Picks which of its pumps runs, each in turn.
+
+    `activate` switches on the pump after the one used last, the first at the start,
+    and `deactivate` switches it off.
+    """
+
     def __init__(
         self,
-        valves: list[Valve],
-        valve_controllers: list[PidController[Ratio, LMin]],
-        time_fn: Callable[[], datetime],
-        pump: Pump | None = None,
-        pump_controller: PidController[Ratio, LMin] | None = None,
+        links: PumpsLinks[ControlValues],
+        host: ControllerHost[ControlValues, Any],
     ) -> None:
-        self._valve_controllers = valve_controllers
-        self._pump_controller = pump_controller
-        self._valves = valves
-        self._pump = pump
+        """The selector over the pumps `links` names, none running yet."""
+        self._pumps: list[Pump] = [
+            _component(host._current_values, link_path(dutypoint))
+            for dutypoint in links.dutypoints
+        ]
+        self._time = host._time
+        self._last_index: int | None = None
+        self._active: Pump | None = None
+
+    @property
+    def active_pump(self) -> Pump | None:
+        return self._active
+
+    def activate(self) -> None:
+        if self._active is not None:
+            raise Warning("A pump was already active upon selecting")
+        index = 0 if self._last_index is None else self._last_index + 1
+        self._last_index = index % len(self._pumps)
+        self._active = self._pumps[self._last_index]
+        self._active.on = Stamped(value=True, timestamp=self._time())
+
+    def deactivate(self) -> None:
+        if self._active is None:
+            raise Warning("No pump active when deactivating")
+        self._active.on = Stamped(value=False, timestamp=self._time())
+        self._active = None
+
+
+class PidController[
+    SensorValues: ThrsValues,
+    ControlValues: ThrsValues,
+    Parameters: ThrsValues,
+    Mode: ControlMode,
+](_BasePidController[Parameters]):
+    """A PID controller that reads its measurement and writes its actuator itself."""
+
+    def __init__(
+        self,
+        links: PidLinks[SensorValues, ControlValues, Parameters, Mode]
+        | BranchLinks[SensorValues, ControlValues, Parameters],
+        host: ControllerHost[ControlValues, Parameters, Mode],
+        *,
+        feeds: PidController[SensorValues, ControlValues, Parameters, Any]
+        | None = None,
+        pumps: PumpSelector[ControlValues] | None = None,
+    ) -> None:
+        """The controller of `host`, starting from its actuator's current value.
+
+        Its Target follows its target Parameter, or the one picked by the
+        host's Control mode. Declared with a computed target, its Target starts
+        at 0 and the control sets it. Declared on pumps, it drives the one
+        `pumps`, the selector its set built for them, has running, starting
+        from the first pump's dutypoint. Declared to feed a flow balance branch,
+        it sets the Target of `feeds`, the controller its set built for that
+        branch, and starts from its lowest output. Declared as a branch, it
+        follows its one target Parameter, or its flow balance or distribution
+        sets its Target, and it measures its flow or the sum of its flows.
+        """
+        target: Callable[[], float] | None
+        if isinstance(links, PidLinks):
+            declared = links.target
+            if isinstance(declared, Computed):
+                target = None
+            elif isinstance(declared, ModeTarget):
+                pick = declared.pick
+
+                def target() -> float:
+                    return pick(host._parameters, host.mode)
+
+            else:
+                target = _parameter(declared, host)
+            output_limits = _output_limits(links.output_limits, host)
+        else:
+            targets = links.target
+            target = (
+                _parameter(targets[0], host)
+                if not isinstance(targets, Share) and len(targets) == 1
+                else None
+            )
+            output_limits = (0, 1)
+        actuator = links.actuator
+        if isinstance(actuator, BranchLinks):
+            if feeds is None:
+                raise ValueError("A controller feeding a branch is built by its set")
+            branch = feeds
+            initial, _ = output_limits() if callable(output_limits) else output_limits
+
+            def write(output: float) -> None:
+                branch.setpoint = output
+
+        elif isinstance(actuator, PumpsLinks):
+            if pumps is None:
+                raise ValueError("A controller on pumps is built by its set")
+            selector = pumps
+
+            def write(output: float) -> None:
+                pump = selector.active_pump
+                if pump is None:
+                    raise Warning("No pump active to drive")
+                pump.dutypoint = Stamped(value=output, timestamp=host._time())
+
+            initial = actuator.dutypoints[0](host._current_values).value
+        else:
+            path = link_path(actuator)
+            component = _component(host._current_values, path)
+            field = path.rsplit(".", 1)[-1]
+
+            def write(output: float) -> None:
+                setattr(component, field, Stamped(value=output, timestamp=host._time()))
+
+            initial = actuator(host._current_values).value
+        super().__init__(
+            links.tuning,
+            host,
+            initial=initial,
+            target=target,
+            output_limits=output_limits,
+        )
+        self._links = links
+        self.write = write
+
+    def set_active(self, active: bool) -> None:
+        """Enables the controller while `active`, disables it otherwise."""
+        if active and not self.enabled():
+            self.enable()
+        elif not active and self.enabled():
+            self.disable()
+
+    def step(self, sensor_values: SensorValues) -> None:
+        """Sets the actuator to the output for this tick's measurement, while enabled."""
+        if not self.enabled():
+            return
+        measurement = self._links.measurement
+        self.write(
+            self(
+                measurement(sensor_values).value
+                if callable(measurement)
+                else sum(flow(sensor_values).value for flow in measurement.flows)
+            )
+        )
+
+
+class FlowPumpController[
+    SensorValues: ThrsValues,
+    ControlValues: ThrsValues,
+    Parameters: ThrsValues,
+](_BasePidController[Parameters]):
+    """The PID controller the flow balance drives its running pump with."""
+
+    def __init__(
+        self,
+        links: FlowPumpLinks[SensorValues, ControlValues, Parameters],
+        host: ControllerHost[ControlValues, Parameters],
+        *,
+        pumps: PumpSelector[ControlValues],
+    ) -> None:
+        """The controller on `pumps`, starting from the first pump's dutypoint."""
+        super().__init__(
+            links.tuning,
+            host,
+            initial=links.actuator.dutypoints[0](host._current_values).value,
+            target=None,
+            output_limits=links.output_limits,
+        )
+        self._pumps = pumps
+
+    @property
+    def active_pump(self) -> Pump | None:
+        return self._pumps.active_pump
+
+
+class FlowBalanceController[
+    SensorValues: ThrsValues,
+    ControlValues: ThrsValues,
+    Parameters: ThrsValues,
+]:
+    """Balances the flows of its branches, each measuring the sum of its flows."""
+
+    def __init__(
+        self,
+        branches: Sequence[
+            tuple[
+                BranchLinks[SensorValues, ControlValues, Parameters],
+                PidController[SensorValues, ControlValues, Parameters, Any],
+            ]
+        ],
+        time_fn: Callable[[], datetime],
+        pump: FlowPumpController[SensorValues, ControlValues, Parameters] | None = None,
+    ) -> None:
+        """A balance over `branches`, each declaration with the controller built for it."""
+        self._measurements = [links.measurement for links, _ in branches]
+        self._branches = [branch for _, branch in branches]
+        self._pump_controller = pump
         self._time = time_fn
 
     def disable(self) -> None:
-        for controller in self._valve_controllers:
-            if controller.enabled():
-                controller.disable()
+        for branch in self._branches:
+            if branch.enabled():
+                branch.disable()
         if self._pump_controller is not None:
             self._pump_controller.disable()
 
-    def enable(self, actives: list[bool]) -> None:
-        self.set_active_valves(actives)
+    def enable(self) -> None:
+        """Enables its pump controller; each branch is enabled by its `set_active`."""
         if self._pump_controller is not None:
             self._pump_controller.enable()
 
     @property
     def enabled(self) -> bool:
-        return any(controller.enabled() for controller in self._valve_controllers) or (
+        return any(branch.enabled() for branch in self._branches) or (
             self._pump_controller is not None and self._pump_controller.enabled()
         )
 
-    def set_active_valves(self, actives: list[bool]) -> None:
-        if len(actives) != len(self._valve_controllers):
-            raise ValueError("Actives length must match valves length")
-        for controller, active in zip(self._valve_controllers, actives, strict=False):
-            if not controller.enabled() and active:
-                controller.enable()
-            elif controller.enabled() and not active:
-                controller.disable()
-
-    def set_pump(self, pump: Pump | None) -> None:
-        self._pump = pump
-
-    def get_active_valves(self) -> list[bool]:
-        return [controller.enabled() for controller in self._valve_controllers]
-
     def set_setpoint(self, setpoint: LMin) -> None:
-        for controller in self._valve_controllers:
-            controller.setpoint = setpoint
+        for branch in self._branches:
+            branch.setpoint = setpoint
 
-    def set_setpoints(self, setpoints: list[LMin]) -> None:
-        if len(setpoints) != len(self._valve_controllers):
-            raise ValueError("Setpoints length must match valves length")
+    def flows(self, sensor_values: SensorValues) -> list[LMin]:
+        """Each branch's flow this tick: the flow it measures, or their sum."""
+        return [
+            measurement(sensor_values).value
+            if callable(measurement)
+            else sum(flow(sensor_values).value for flow in measurement.flows)
+            for measurement in self._measurements
+        ]
 
-        for controller, setpoint in zip(
-            self._valve_controllers, setpoints, strict=False
-        ):
-            controller.setpoint = setpoint
+    def step(self, sensor_values: SensorValues) -> None:
+        """Balances the branches' flows on this tick's measurements, while enabled.
 
-    def get_setpoints(self) -> list[LMin]:
-        return [controller.setpoint for controller in self._valve_controllers]
-
-    def __call__(self, measurements: list[LMin]) -> None:
+        It drives the running pump through its pump controller.
+        """
         if not self.enabled:
             return
 
-        if len(measurements) != len(self._valve_controllers):
-            raise ValueError("Measurements length must match valves length")
-        controller_values = [
-            controller(measurement)
-            for controller, measurement in zip(
-                self._valve_controllers, measurements, strict=False
-            )
+        flows = self.flows(sensor_values)
+        outputs = [
+            branch(flow) for branch, flow in zip(self._branches, flows, strict=True)
         ]
-        offset = 1 - max(*controller_values)
-        for value, controller, valve in zip(
-            controller_values, self._valve_controllers, self._valves, strict=False
-        ):
-            if controller.enabled():
-                valve.setpoint = Stamped(value=value + offset, timestamp=self._time())
-            else:
-                valve.setpoint = Stamped(value=Valve.CLOSED, timestamp=self._time())
-        if self._pump is not None and self._pump_controller is not None:
-            self._pump_controller.setpoint = sum(
-                [
-                    setpoint * active
-                    for setpoint, active in zip(
-                        self.get_setpoints(), self.get_active_valves(), strict=False
-                    )
-                ]
+        offset = 1 - max(outputs)
+        for output, branch in zip(outputs, self._branches, strict=True):
+            branch.write(output + offset if branch.enabled() else Valve.CLOSED)
+        pump = self._pump_controller
+        if pump is not None and pump.active_pump is not None:
+            pump.setpoint = sum(
+                branch.setpoint for branch in self._branches if branch.enabled()
             )
-            self._pump.dutypoint = Stamped(
-                value=self._pump_controller(sum(measurements)),
-                timestamp=self._time(),
+            pump.active_pump.dutypoint = Stamped(
+                value=pump(sum(flows)), timestamp=self._time()
             )
 
 
-class FlowDistributionController:
+class FlowDistributionController[
+    SensorValues: ThrsValues,
+    ControlValues: ThrsValues,
+    Parameters: ThrsValues,
+]:
+    """Shares the total flow over the active branches by their ratio Parameters.
+
+    The branch without a ratio Parameter takes the rest; its declaration
+    checks that exactly one branch has none.
+    """
+
     def __init__(
         self,
-        valves: list[Valve],
-        valve_controllers: list[PidController[Ratio, LMin]],
-        time_fn: Callable[[], datetime],
+        branches: list[
+            tuple[
+                BranchLinks[SensorValues, ControlValues, Parameters],
+                PidController[SensorValues, ControlValues, Parameters, Any],
+            ]
+        ],
+        host: ControllerHost[ControlValues, Parameters],
     ) -> None:
-        self._flow_balance_controller = FlowBalanceController(
-            valves, valve_controllers, time_fn
-        )
-        self._ratios: list[Ratio | None] = [None] * len(valve_controllers)
+        """A distribution over `branches`, each declaration with its controller."""
+        self._flow_balance_controller = FlowBalanceController(branches, host._time)
+        shares = [
+            (branch, links.target.ratio if isinstance(links.target, Share) else None)
+            for links, branch in branches
+        ]
+        self._ratios = [
+            (branch, None if ratio is None else _parameter(ratio, host))
+            for branch, ratio in shares
+        ]
 
-    def set_active_valves(self, actives: list[bool]) -> None:
-        self._flow_balance_controller.set_active_valves(actives)
-
-    def set_ratios(self, ratios: list[Ratio | None]) -> None:
-        if len(ratios) != (len(self._flow_balance_controller._valve_controllers)):
-            raise ValueError("Ratios length must be valves length")
-        if sum(ratio for ratio in ratios if ratio is not None) != 1.0:
-            raise ValueError("Ratios must sum to 1.0")
-
-        self._ratios = ratios
-
-    def __call__(self, measurements: list[LMin]) -> None:
-        if len(measurements) != len(self._flow_balance_controller._valve_controllers):
-            raise ValueError("Measurements length must match valves length")
-        if any(
-            (
-                True
-                for ratio, active in zip(
-                    self._ratios,
-                    self._flow_balance_controller.get_active_valves(),
-                    strict=False,
-                )
-                if (ratio is None and active) or (ratio is not None and not active)
-            )
-        ):
-            raise ValueError(
-                "Ratios must be set for active valves and None for inactive valves"
-            )
-
-        total_flow = sum(measurements)
+    def step(self, sensor_values: SensorValues) -> None:
+        """Distributes the total flow on this tick's measurements."""
+        ratios = {
+            branch: None if ratio is None else ratio()
+            for branch, ratio in self._ratios
+            if branch.enabled()
+        }
+        rest = 1 - sum(ratio for ratio in ratios.values() if ratio is not None)
+        total_flow = sum(self._flow_balance_controller.flows(sensor_values))
         # Inactive valves have their PID disabled, so their 0 setpoint is never used
-        setpoints = [total_flow * (ratio or 0.0) for ratio in self._ratios]
-        self._flow_balance_controller.set_setpoints(setpoints)
-        self._flow_balance_controller(measurements)
+        for branch, _ in self._ratios:
+            ratio = ratios.get(branch, 0.0)
+            branch.setpoint = total_flow * (rest if ratio is None else ratio)
+        self._flow_balance_controller.step(sensor_values)
 
 
 class PcmChargeController:
@@ -301,8 +513,7 @@ class PcmChargeController:
     the effectiveness drops to zero. Circuits anchoring in opposite directions cancel.
 
     The sensors sit in the pipework, so a circuit only counts once its purge volume has
-    passed since flow started and all its readings are known. Pass circuits in the order
-    of `purge_volumes`.
+    passed since flow started and all its readings are known.
 
     `charge_status` starts UNKNOWN and is set to FULL/EMPTY by an anchor. Once FULL (EMPTY), it moves
     to INTERMEDIATE once the *measured* heat moved through the circuits since the anchor
@@ -311,15 +522,24 @@ class PcmChargeController:
 
     def __init__(
         self,
-        time_fn: Callable[[], datetime],
-        purge_volumes: Sequence[Liter] = (PCM_MODULE_PURGE_VOLUME,),
+        links: PcmChargeLinks,
+        host: ControllerHost[Any, Any],
+        *,
+        branch: PidController[PcmSensorValues, PcmControlValues, Any, Any],
         capacity: Joule = PCM_MODULE_CAPACITY,
-        heating_power: Watt = 0.0,
     ) -> None:
-        self._time = time_fn
+        """The estimate of `host`'s module, whose flow balance branch is `branch`.
+
+        It reads the heat meters of the circuits `links` declares, each with its
+        purge volume, and their heating.
+        """
+        self._links = links
+        self._host = host
+        self.branch = branch
+        self._time = host._time
         self._capacity = capacity
-        self._heating_power = heating_power
-        self._purge_volumes = tuple(purge_volumes)
+        self._heating_power = links.heating_power
+        self._purge_volumes = tuple(links.purge_volumes)
         self._purged = [0.0] * len(self._purge_volumes)
         self._energy: Joule | None = None
         self._charging_state = PcmChargingState.IDLE
@@ -328,6 +548,14 @@ class PcmChargeController:
         self._empty_since: datetime | None = None
         self._charge_status = PcmChargeStatus.UNKNOWN
         self._net_since_anchor: Joule = 0.0
+
+    def step(self, sensor_values: PcmSensorValues) -> None:
+        """Updates the estimate from this tick's heat meters and heating."""
+        heating = self._links.heating
+        self(
+            *(heat(sensor_values) for heat in self._links.circuits),
+            heating=heating is not None and heating(self._host._current_values).value,
+        )
 
     def __call__(
         self, *heat_transfer_devices: HeatTransferDevice, heating: bool = False

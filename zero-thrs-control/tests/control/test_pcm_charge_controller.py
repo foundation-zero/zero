@@ -1,9 +1,14 @@
-from collections.abc import Callable
+from collections.abc import Callable, Sequence
 from datetime import UTC, datetime, timedelta
 
 import pytest
 
 from thrs.control.controllers import PcmChargeController
+from thrs.control.modules.pcm.control import (
+    PcmControl,
+    PcmControllers,
+    PcmParameters,
+)
 from thrs.input_output.base import Stamped, ThrsValues
 from thrs.input_output.definitions import sensor
 from thrs.input_output.definitions.controllers import (
@@ -21,7 +26,9 @@ from thrs.input_output.definitions.controllers import (
 from thrs.input_output.definitions.units import (
     GLYCOL_20_HEAT_TRANSFER_CONVERSION,
     Celsius,
+    Liter,
     LMin,
+    Watt,
 )
 
 FLOW: LMin = 5.0
@@ -42,6 +49,26 @@ class Clock:
 
     def advance(self, seconds: float) -> None:
         self.now += timedelta(seconds=seconds)
+
+
+def _controller(
+    clock: Clock,
+    purge_volumes: Sequence[Liter] = (PCM_MODULE_PURGE_VOLUME,),
+    heating_power: Watt = 0.0,
+) -> PcmChargeController:
+    """A charge estimate over one circuit per purge volume, fed by hand."""
+    control = PcmControl(PcmParameters(), clock)
+    links = PcmControllers.pcm_charge(
+        circuits=[
+            (lambda sensor_values: sensor_values.pcm_heat_module1, purge_volume)
+            for purge_volume in purge_volumes
+        ],
+        branch=PcmControl.pcm_module1_flow_controller,
+        heating_power=heating_power,
+    )
+    return PcmChargeController(
+        links, control, branch=control.pcm_module1_flow_controller
+    )
 
 
 def _device(
@@ -87,7 +114,7 @@ def _discharge(clock: Clock, controller: PcmChargeController, seconds: float) ->
 
 def test_charge_is_unknown_before_any_anchor():
     clock = Clock()
-    controller = PcmChargeController(clock)
+    controller = _controller(clock)
 
     _feed(controller, clock, _single(inlet=70.0, outlet=58.0), seconds=3600)
 
@@ -96,14 +123,14 @@ def test_charge_is_unknown_before_any_anchor():
 
 
 def test_status_is_unknown_before_any_anchor():
-    controller = PcmChargeController(Clock())
+    controller = _controller(Clock())
 
     assert controller.values().charge_status.value == PcmChargeStatus.UNKNOWN.value
 
 
 def test_converged_hot_inlet_anchors_full():
     clock = Clock()
-    controller = PcmChargeController(clock)
+    controller = _controller(clock)
 
     _charge(clock, controller, PURGE_SECONDS + DWELL_SECONDS)
 
@@ -114,7 +141,7 @@ def test_converged_hot_inlet_anchors_full():
 
 def test_converged_cold_inlet_anchors_empty():
     clock = Clock()
-    controller = PcmChargeController(clock)
+    controller = _controller(clock)
 
     _discharge(clock, controller, PURGE_SECONDS + DWELL_SECONDS)
 
@@ -125,7 +152,7 @@ def test_converged_cold_inlet_anchors_empty():
 def test_no_anchor_before_the_circuit_is_purged():
     """The sensors are in the pipework, so they read stale water until it is flushed."""
     clock = Clock()
-    controller = PcmChargeController(clock)
+    controller = _controller(clock)
 
     _charge(clock, controller, PURGE_SECONDS - 3 * STEP)
 
@@ -134,7 +161,7 @@ def test_no_anchor_before_the_circuit_is_purged():
 
 def test_no_anchor_before_the_dwell_has_elapsed():
     clock = Clock()
-    controller = PcmChargeController(clock)
+    controller = _controller(clock)
 
     _charge(clock, controller, PURGE_SECONDS + PCM_ANCHOR_DWELL - 4 * STEP)
 
@@ -144,7 +171,7 @@ def test_no_anchor_before_the_dwell_has_elapsed():
 def test_outlet_far_from_inlet_does_not_anchor():
     """A module still taking heat has phase change left, whatever its outlet reads."""
     clock = Clock()
-    controller = PcmChargeController(clock)
+    controller = _controller(clock)
 
     _feed(
         controller,
@@ -159,7 +186,7 @@ def test_outlet_far_from_inlet_does_not_anchor():
 def test_discharge_outlet_in_the_manufacturer_band_does_not_anchor_empty():
     """50-55 C out is the exchanger approach, not an empty module."""
     clock = Clock()
-    controller = PcmChargeController(clock)
+    controller = _controller(clock)
 
     _charge(clock, controller, PURGE_SECONDS + DWELL_SECONDS)
     _feed(
@@ -177,7 +204,7 @@ def test_discharge_outlet_in_the_manufacturer_band_does_not_anchor_empty():
 def test_small_dt_does_not_anchor_with_little_drive():
     """1 K across a module with its inlet 4 K past the melt point is still melting."""
     clock = Clock()
-    controller = PcmChargeController(clock)
+    controller = _controller(clock)
 
     _feed(
         controller,
@@ -191,7 +218,7 @@ def test_small_dt_does_not_anchor_with_little_drive():
 
 def test_same_dt_anchors_with_a_large_drive():
     clock = Clock()
-    controller = PcmChargeController(clock)
+    controller = _controller(clock)
 
     _feed(
         controller,
@@ -206,7 +233,7 @@ def test_same_dt_anchors_with_a_large_drive():
 def test_unknown_inlet_is_not_integrated():
     """Between valve positions the inlet is unknown, and so is the heat."""
     clock = Clock()
-    controller = PcmChargeController(clock)
+    controller = _controller(clock)
 
     _discharge(clock, controller, PURGE_SECONDS + DWELL_SECONDS)
     _feed(controller, clock, _single(inlet=None, outlet=60.0), seconds=600)
@@ -216,7 +243,7 @@ def test_unknown_inlet_is_not_integrated():
 
 def test_unknown_inlet_restarts_the_purge():
     clock = Clock()
-    controller = PcmChargeController(clock)
+    controller = _controller(clock)
 
     _discharge(clock, controller, PURGE_SECONDS + DWELL_SECONDS)
     _feed(controller, clock, _single(inlet=None, outlet=60.0), seconds=60)
@@ -227,7 +254,7 @@ def test_unknown_inlet_restarts_the_purge():
 
 def test_a_gap_in_the_data_restarts_the_purge():
     clock = Clock()
-    controller = PcmChargeController(clock)
+    controller = _controller(clock)
 
     _discharge(clock, controller, PURGE_SECONDS + DWELL_SECONDS)
     _feed(controller, clock, _single(inlet=70.0, outlet=60.0), seconds=600, step=600)
@@ -238,7 +265,7 @@ def test_a_gap_in_the_data_restarts_the_purge():
 
 def test_energy_is_integrated_between_anchors():
     clock = Clock()
-    controller = PcmChargeController(clock)
+    controller = _controller(clock)
 
     _discharge(clock, controller, PURGE_SECONDS + DWELL_SECONDS)
     _feed(controller, clock, _single(inlet=70.0, outlet=60.0), seconds=600)
@@ -249,7 +276,7 @@ def test_energy_is_integrated_between_anchors():
 
 def test_standby_loss_applies_while_idle():
     clock = Clock()
-    controller = PcmChargeController(clock)
+    controller = _controller(clock)
 
     _charge(clock, controller, PURGE_SECONDS + DWELL_SECONDS)
     _feed(controller, clock, _single(inlet=20.0, outlet=20.0, flow=0.0), seconds=3600)
@@ -261,7 +288,7 @@ def test_standby_loss_applies_while_idle():
 
 def test_a_gap_in_the_data_is_not_integrated():
     clock = Clock()
-    controller = PcmChargeController(clock)
+    controller = _controller(clock)
 
     _discharge(clock, controller, PURGE_SECONDS + DWELL_SECONDS)
     _feed(controller, clock, _single(inlet=70.0, outlet=60.0), seconds=600, step=600)
@@ -271,7 +298,7 @@ def test_a_gap_in_the_data_is_not_integrated():
 
 def test_energy_is_clamped_to_capacity():
     clock = Clock()
-    controller = PcmChargeController(clock)
+    controller = _controller(clock)
 
     _charge(clock, controller, PURGE_SECONDS + DWELL_SECONDS)
     _feed(controller, clock, _single(inlet=70.0, outlet=60.0), seconds=7200)
@@ -282,7 +309,7 @@ def test_energy_is_clamped_to_capacity():
 def test_freshwater_circuit_discharges_module1():
     """Module 1 can be drawn down over its A-D exchanger with the thrs loop idle."""
     clock = Clock()
-    controller = PcmChargeController(
+    controller = _controller(
         clock, (PCM_MODULE1_PURGE_VOLUME, PCM_MODULE1_FRESHWATER_PURGE_VOLUME)
     )
 
@@ -311,9 +338,7 @@ def test_freshwater_circuit_discharges_module1():
 def test_heating_element_charges_a_module_with_nothing_flowing():
     """Module 1's element heats the cell directly, so no circuit ever sees it."""
     clock = Clock()
-    controller = PcmChargeController(
-        clock, heating_power=PCM_HEATING_ELEMENT_POWER, capacity=PCM_MODULE_CAPACITY
-    )
+    controller = _controller(clock, heating_power=PCM_HEATING_ELEMENT_POWER)
 
     _discharge(clock, controller, PURGE_SECONDS + DWELL_SECONDS)
     _feed(
@@ -331,7 +356,7 @@ def test_heating_element_charges_a_module_with_nothing_flowing():
 
 def test_heating_element_counts_as_charging():
     clock = Clock()
-    controller = PcmChargeController(clock, heating_power=PCM_HEATING_ELEMENT_POWER)
+    controller = _controller(clock, heating_power=PCM_HEATING_ELEMENT_POWER)
 
     _feed(
         controller,
@@ -346,9 +371,7 @@ def test_heating_element_counts_as_charging():
 
 def test_heating_element_adds_to_the_hydronic_balance():
     clock = Clock()
-    controller = PcmChargeController(
-        clock, heating_power=PCM_HEATING_ELEMENT_POWER, capacity=PCM_MODULE_CAPACITY
-    )
+    controller = _controller(clock, heating_power=PCM_HEATING_ELEMENT_POWER)
 
     _discharge(clock, controller, PURGE_SECONDS + DWELL_SECONDS)
     _feed(
@@ -367,7 +390,7 @@ def test_heating_element_adds_to_the_hydronic_balance():
 
 def test_modules_without_an_element_ignore_the_heating_flag():
     clock = Clock()
-    controller = PcmChargeController(clock)  # heating_power defaults to zero
+    controller = _controller(clock)  # heating_power defaults to zero
 
     _discharge(clock, controller, PURGE_SECONDS + DWELL_SECONDS)
     _feed(
@@ -384,7 +407,7 @@ def test_modules_without_an_element_ignore_the_heating_flag():
 def test_circuits_that_disagree_do_not_anchor():
     """One circuit reading full while the other reads empty is not evidence of either."""
     clock = Clock()
-    controller = PcmChargeController(
+    controller = _controller(
         clock, (PCM_MODULE1_PURGE_VOLUME, PCM_MODULE1_FRESHWATER_PURGE_VOLUME)
     )
 
@@ -402,7 +425,7 @@ def test_circuits_that_disagree_do_not_anchor():
 def test_full_status_survives_standby_loss_and_a_small_discharge():
     """Only measured heat moves the status; the modelled standby loss must not."""
     clock = Clock()
-    controller = PcmChargeController(clock)
+    controller = _controller(clock)
 
     _charge(clock, controller, PURGE_SECONDS + DWELL_SECONDS)
     assert controller.values().charge_status.value == PcmChargeStatus.FULL.value
@@ -425,7 +448,7 @@ def test_full_status_survives_standby_loss_and_a_small_discharge():
 
 def test_full_status_becomes_intermediate_after_discharging_past_the_deadband():
     clock = Clock()
-    controller = PcmChargeController(clock)
+    controller = _controller(clock)
 
     _charge(clock, controller, PURGE_SECONDS + DWELL_SECONDS)
     assert controller.values().charge_status.value == PcmChargeStatus.FULL.value
@@ -443,7 +466,7 @@ def test_full_status_becomes_intermediate_after_discharging_past_the_deadband():
 def test_empty_status_becomes_intermediate_after_charging_past_the_deadband():
     """Module 1's heating element can charge a module with nothing flowing."""
     clock = Clock()
-    controller = PcmChargeController(clock, heating_power=PCM_HEATING_ELEMENT_POWER)
+    controller = _controller(clock, heating_power=PCM_HEATING_ELEMENT_POWER)
 
     _discharge(clock, controller, PURGE_SECONDS + DWELL_SECONDS)
     assert controller.values().charge_status.value == PcmChargeStatus.EMPTY.value
@@ -461,7 +484,7 @@ def test_empty_status_becomes_intermediate_after_charging_past_the_deadband():
 def test_integrated_capacity_alone_does_not_anchor_status_full():
     """The estimate can reach capacity without measured evidence of a full anchor."""
     clock = Clock()
-    controller = PcmChargeController(clock)
+    controller = _controller(clock)
 
     _discharge(clock, controller, PURGE_SECONDS + DWELL_SECONDS)
     assert controller.values().charge_status.value == PcmChargeStatus.EMPTY.value
