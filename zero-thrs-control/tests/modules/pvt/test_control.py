@@ -1,4 +1,5 @@
 from datetime import timedelta
+from typing import get_args
 
 import pytest
 
@@ -13,6 +14,8 @@ from thrs.control.modules.pvt.group import (
     RECOVERY_MIX_LOWER_BOUND,
     RECOVERY_MIX_UPPER_BOUND,
     PvtGroupControlMode,
+    PvtGroupControlModeName,
+    _PvtGroupStateMachine,
 )
 from thrs.control.modules.pvt.io import (
     PvtControlValues,
@@ -48,6 +51,12 @@ def _group_mode_transitions(runner: PvtRunner) -> list[list[str]]:
         runner.mode_transitions(lambda mode: mode.fwd.mode),
         runner.mode_transitions(lambda mode: mode.owners.mode),
     ]
+
+
+def test_group_control_mode_names_are_the_state_machine_states():
+    assert set(get_args(PvtGroupControlModeName.__value__)) == {
+        state.value for state in _PvtGroupStateMachine.states
+    }
 
 
 def test_idle(runner: PvtRunner, simulation_inputs: PvtSimulationInputs):

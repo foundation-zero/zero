@@ -1,13 +1,13 @@
 <script setup lang="ts">
 import { StatusPill } from "@/modules/common/components/status-pill";
 import { tScoped } from "@/modules/common/lib/utils";
-import { PvtMode } from "@/modules/thrapp/types/thrs";
+import { ThrsControlPvtGroupControlModeName } from "@/modules/thrapp/lib/mqtt-graphql-enums.generated";
 import { computed, toRef } from "vue";
 import { FieldRenderer, FieldRendererProps } from ".";
 import { PVT_MODE_TONES } from "../components/pvt";
 import { getFieldValue } from "../providers";
 
-const props = defineProps<FieldRendererProps<PvtMode>>();
+const props = defineProps<FieldRendererProps<ThrsControlPvtGroupControlModeName>>();
 
 const value = getFieldValue(toRef(props, "value"));
 // A mode without a tone, such as one THRS adds later, is unknown here too.

@@ -1,4 +1,4 @@
-import { ThrusterMode } from "@/modules/thrapp/types/thrs";
+import { ThrsControlPcsMode } from "@/modules/thrapp/lib/mqtt-graphql-enums.generated";
 import { describe, expect, test } from "vitest";
 import { getPropellerHalfTurn, getThrusterLevel, toThrusterMode } from "./thruster.utils";
 
@@ -23,7 +23,7 @@ describe("getPropellerHalfTurn", () => {
 
 describe("toThrusterMode", () => {
   test("accepts only a thruster's own modes", () => {
-    expect(toThrusterMode(ThrusterMode.Regeneration)).toBe(ThrusterMode.Regeneration);
+    expect(toThrusterMode(ThrsControlPcsMode.Regeneration)).toBe(ThrsControlPcsMode.Regeneration);
     expect(toThrusterMode("toString")).toBeUndefined();
     expect(toThrusterMode(3)).toBeUndefined();
   });

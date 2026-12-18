@@ -701,10 +701,11 @@
             "power": "Power"
           },
           "modes": {
-            "off": "Off",
-            "propulsion": "Propulsion",
-            "maneuvering": "Maneuvering",
-            "regeneration": "Regeneration"
+            "OFF": "Off",
+            "SAILING": "Sailing",
+            "PROPULSION": "Propulsion",
+            "MANEUVERING": "Maneuvering",
+            "REGENERATION": "Regeneration"
           }
         }
       },
@@ -718,9 +719,9 @@
             "temperature": "Temp"
           },
           "modes": {
-            "recovery": "Recovery",
-            "warmup": "Warmup",
-            "idle": "Idle",
+            "RECOVERY": "Recovery",
+            "WARMUP": "Warmup",
+            "IDLE": "Idle",
             "manual": "Manual"
           }
         },
@@ -768,45 +769,49 @@
           "AdvisoryOff": "Advisory off",
           "ManualControl": "Manual control",
           "thrusters": {
-            "idle": "Idle",
-            "warmup": "Warmup",
-            "recovery": "Recovery",
-            "cooldown": "Cooldown",
-            "cooling": "Cooling"
+            "IDLE": "Idle",
+            "WARMUP": "Warmup",
+            "RECOVERY": "Recovery",
+            "COOLDOWN": "Cooldown",
+            "COOLING": "Cooling"
           },
           "pcm": {
-            "idle": "Idle",
-            "supplying": "Supplying",
-            "boosting": "Boosting",
-            "charging": "Charging"
+            "IDLE": "Idle",
+            "SUPPLYING": "Supplying",
+            "BOOSTING": "Boosting",
+            "CHARGING": "Charging"
           },
           "drives": {
-            "idle": "Idle",
-            "standby": "Standby",
-            "recovery": "Recovery",
-            "cooldown": "Cooldown"
+            "IDLE": "Idle",
+            "STANDBY": "Standby",
+            "RECOVERY": "Recovery",
+            "COOLDOWN": "Cooldown"
           },
-          "adsorption": "{mode}",
+          "adsorption": {
+            "IDLE": "Idle",
+            "COOLING": "Cooling",
+            "FREE_COOLING": "Free cooling"
+          },
           "consumers": "{mode}",
           "pvt": {
-            "idle": "Idle",
-            "warmup": "Warmup",
-            "recovery": "Recovery"
+            "IDLE": "Idle",
+            "WARMUP": "Warmup",
+            "RECOVERY": "Recovery"
           },
           "dc": {
-            "idle": "Idle",
-            "recovery": "Recovery"
+            "IDLE": "Idle",
+            "RECOVERY": "Recovery"
           },
           "dhw": {
             "filling": {
-              "idle": "Not Filling",
-              "filling": "Filling"
+              "IDLE": "Not Filling",
+              "FILLING": "Filling"
             },
             "boosting": {
-              "boosting_high_temperature": "Boosting HT",
-              "boosting_low_temperature": "Boosting LT",
-              "boosting_heatpump": "Boosting Heatpump",
-              "idle": "Not Boosting"
+              "BOOSTING_HIGH_TEMPERATURE": "Boosting HT",
+              "BOOSTING_LOW_TEMPERATURE": "Boosting LT",
+              "BOOSTING_HEATPUMP": "Boosting Heatpump",
+              "IDLE": "Not Boosting"
             }
           }
         },

@@ -1,4 +1,5 @@
 from datetime import timedelta
+from typing import get_args
 
 import pytest
 
@@ -9,6 +10,10 @@ from tests.modules.dc.conftest import (
     DcRunner,
 )
 from thrs.control.modules.dc.control import DcControl, DcControllerState, DcParameters
+from thrs.control.modules.dc.converters import (
+    ConvertersControlModeName,
+    _ConvertersStateMachine,
+)
 from thrs.control.modules.dc.io import (
     DcControlValues,
     DcSensorValues,
@@ -21,6 +26,12 @@ from thrs.input_output.definitions.simulation import Boundary
 
 def _other_groups(group: ConverterGroup) -> list[ConverterGroup]:
     return [other for other in CONVERTER_GROUPS if other != group]
+
+
+def test_converters_control_mode_names_are_the_state_machine_states():
+    assert set(get_args(ConvertersControlModeName.__value__)) == {
+        state.value for state in _ConvertersStateMachine.states
+    }
 
 
 def test_every_group_stays_idle_without_running_converters(

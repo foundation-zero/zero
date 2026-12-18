@@ -4,6 +4,10 @@ import { useClientHandle, useQuery } from "@urql/vue";
 import { DocumentNode, print } from "graphql";
 import { setActivePinia } from "pinia";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import {
+  ThrsControlDhwBoostingModeName,
+  ThrsControlDhwFillingModeName,
+} from "../lib/mqtt-graphql-enums.generated";
 import { useAutomationStore } from "./automation";
 
 vi.mock(import("@urql/vue"), async (importOriginal) => ({
@@ -56,10 +60,10 @@ describe("automation store", () => {
         controller: {
           dhw: {
             automationMode: { mode: "AUTOMATIC" },
-            controlMode: { boostingMode: "idle", fillingMode: "filling" },
+            controlMode: { boostingMode: "IDLE", fillingMode: "FILLING" },
           },
           // A control mode left over from before the switch to manual.
-          thrusters: { automationMode: { mode: "MANUAL" }, controlMode: { mode: "warmup" } },
+          thrusters: { automationMode: { mode: "MANUAL" }, controlMode: { mode: "WARMUP" } },
           consumers: { automationMode: { mode: "AUTOMATIC" } },
         },
       },
@@ -69,7 +73,10 @@ describe("automation store", () => {
     expect(automation.control?.modules.dhw).toEqual({
       controlMode: {
         automatic: true,
-        automaticMode: { boostingMode: "idle", fillingMode: "filling" },
+        automaticMode: {
+          boostingMode: ThrsControlDhwBoostingModeName.Idle,
+          fillingMode: ThrsControlDhwFillingModeName.Filling,
+        },
       },
       sensorValues: { mode: { mode: { value: "EXTERNAL" } } },
     });

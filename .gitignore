@@ -273,9 +273,8 @@ $RECYCLE.BIN/
 !.env.local.example
 .gsheet-sa-key.json
 
-# The AsyncAPI specs in /specs/ are committed (`just generate_specs`); the GraphQL schema printed
-# next to them and their HTML docs (`just generate_spec_docs`) are not
-/specs/schema.graphql
+# The AsyncAPI specs in /specs/ and the GraphQL schema printed next to them are committed
+# (`just generate_specs`); their HTML docs (`just generate_spec_docs`) are not
 /specs/docs/
 # Same specs copied into the zero-mqtt-graphql Docker build context by CI
 /zero-mqtt-graphql/specs/

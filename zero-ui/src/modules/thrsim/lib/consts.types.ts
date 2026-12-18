@@ -1,5 +1,6 @@
 import { StringKeyOf } from "@/modules/common/types";
 import { ComponentRecord } from "@/modules/thrapp/lib/consts.types";
+import { ThrsControlSimulationStatus } from "@/modules/thrapp/lib/mqtt-graphql-enums.generated";
 import { ExtractSimulationValues } from "../types";
 import { SIMULATION, SimulationInputsOutputs } from "./consts";
 
@@ -33,7 +34,7 @@ export const SIMULATION_TYPES = [
 export type ThrsSimulationType = (typeof SIMULATION_TYPES)[number];
 
 export type SimulatorStatus = {
-  status: "AVAILABLE" | "RUNNING" | "STEPPING";
+  status: ThrsControlSimulationStatus;
   // The thrs-control mode, a simulation type in snake_case.
   mode: string;
   simulationTime: string;

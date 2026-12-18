@@ -4479,8 +4479,7 @@
       "AdsorptionControlMode": {
         "properties": {
           "Mode": {
-            "title": "Mode",
-            "type": "string"
+            "$ref": "#/components/schemas/AdsorptionControlModeName"
           }
         },
         "required": [
@@ -4488,6 +4487,14 @@
         ],
         "title": "AdsorptionControlMode",
         "type": "object"
+      },
+      "AdsorptionControlModeName": {
+        "enum": [
+          "idle",
+          "cooling",
+          "free_cooling"
+        ],
+        "type": "string"
       },
       "AdsorptionControlValues": {
         "properties": {
@@ -4912,8 +4919,7 @@
       "ConvertersControlMode": {
         "properties": {
           "Mode": {
-            "title": "Mode",
-            "type": "string"
+            "$ref": "#/components/schemas/ConvertersControlModeName"
           }
         },
         "required": [
@@ -4921,6 +4927,13 @@
         ],
         "title": "ConvertersControlMode",
         "type": "object"
+      },
+      "ConvertersControlModeName": {
+        "enum": [
+          "idle",
+          "recovery"
+        ],
+        "type": "string"
       },
       "DcControlMode": {
         "properties": {
@@ -5207,15 +5220,22 @@
         "title": "DcParameters",
         "type": "object"
       },
+      "DhwBoostingModeName": {
+        "enum": [
+          "idle",
+          "boosting_low_temperature",
+          "boosting_high_temperature",
+          "boosting_heatpump"
+        ],
+        "type": "string"
+      },
       "DhwControlMode": {
         "properties": {
           "BoostingMode": {
-            "title": "Boostingmode",
-            "type": "string"
+            "$ref": "#/components/schemas/DhwBoostingModeName"
           },
           "FillingMode": {
-            "title": "Fillingmode",
-            "type": "string"
+            "$ref": "#/components/schemas/DhwFillingModeName"
           }
         },
         "required": [
@@ -5414,6 +5434,13 @@
         ],
         "title": "DhwControlValues",
         "type": "object"
+      },
+      "DhwFillingModeName": {
+        "enum": [
+          "idle",
+          "filling"
+        ],
+        "type": "string"
       },
       "DhwParameters": {
         "properties": {
@@ -6079,8 +6106,7 @@
       "PcmControlMode": {
         "properties": {
           "Mode": {
-            "title": "Mode",
-            "type": "string"
+            "$ref": "#/components/schemas/PcmControlModeName"
           }
         },
         "required": [
@@ -6088,6 +6114,15 @@
         ],
         "title": "PcmControlMode",
         "type": "object"
+      },
+      "PcmControlModeName": {
+        "enum": [
+          "supplying",
+          "charging",
+          "boosting",
+          "idle"
+        ],
+        "type": "string"
       },
       "PcmControlValues": {
         "properties": {
@@ -6411,8 +6446,7 @@
       "PropulsionDrivesControlMode": {
         "properties": {
           "Mode": {
-            "title": "Mode",
-            "type": "string"
+            "$ref": "#/components/schemas/PropulsionDrivesControlModeName"
           }
         },
         "required": [
@@ -6420,6 +6454,15 @@
         ],
         "title": "PropulsionDrivesControlMode",
         "type": "object"
+      },
+      "PropulsionDrivesControlModeName": {
+        "enum": [
+          "idle",
+          "standby",
+          "recovery",
+          "cooldown"
+        ],
+        "type": "string"
       },
       "Pump": {
         "properties": {
@@ -6611,8 +6654,7 @@
       "PvtGroupControlMode": {
         "properties": {
           "Mode": {
-            "title": "Mode",
-            "type": "string"
+            "$ref": "#/components/schemas/PvtGroupControlModeName"
           }
         },
         "required": [
@@ -6620,6 +6662,14 @@
         ],
         "title": "PvtGroupControlMode",
         "type": "object"
+      },
+      "PvtGroupControlModeName": {
+        "enum": [
+          "idle",
+          "warmup",
+          "recovery"
+        ],
+        "type": "string"
       },
       "PvtParameters": {
         "properties": {
@@ -6792,8 +6842,7 @@
       "ShorepowerControlMode": {
         "properties": {
           "Mode": {
-            "title": "Mode",
-            "type": "string"
+            "$ref": "#/components/schemas/ShorepowerControlModeName"
           }
         },
         "required": [
@@ -6801,6 +6850,13 @@
         ],
         "title": "ShorepowerControlMode",
         "type": "object"
+      },
+      "ShorepowerControlModeName": {
+        "enum": [
+          "idle",
+          "recovery"
+        ],
+        "type": "string"
       },
       "SimulationStatus": {
         "enum": [
@@ -8422,8 +8478,7 @@
       "ThrustersControlMode": {
         "properties": {
           "Mode": {
-            "title": "Mode",
-            "type": "string"
+            "$ref": "#/components/schemas/ThrustersControlModeName"
           }
         },
         "required": [
@@ -8431,6 +8486,16 @@
         ],
         "title": "ThrustersControlMode",
         "type": "object"
+      },
+      "ThrustersControlModeName": {
+        "enum": [
+          "idle",
+          "warmup",
+          "recovery",
+          "cooling",
+          "cooldown"
+        ],
+        "type": "string"
       },
       "ThrustersControlValues": {
         "properties": {

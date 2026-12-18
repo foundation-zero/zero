@@ -9,29 +9,43 @@ import { Maybe } from "graphql/jsutils/Maybe";
 import { defineStore } from "pinia";
 import { computed, ref } from "vue";
 import { CONTROLLED_MODULES, ControlledModule, DEFINITIONS } from "../lib/consts";
+import {
+  ThrsControlAdsorptionControlModeName,
+  ThrsControlControlModes,
+  ThrsControlConvertersControlModeName,
+  ThrsControlDhwBoostingModeName,
+  ThrsControlDhwFillingModeName,
+  ThrsControlPcmControlModeName,
+  ThrsControlPropulsionDrivesControlModeName,
+  ThrsControlPvtGroupControlModeName,
+  ThrsControlShorepowerControlModeName,
+  ThrsControlThrustersControlModeName,
+} from "../lib/mqtt-graphql-enums.generated";
 import { automationModeMutation } from "../lib/mqtt-graphql.utils";
-import { AmcsModeSensor, DcMode, DrivesMode, PvtMode, SensorComponentType } from "../types/thrs";
+import { AmcsModeSensor, SensorComponentType } from "../types/thrs";
 
-export type ThrustersAutomaticMode = { mode: string };
-export type PcmAutomaticMode = { mode: string };
+export type ThrustersAutomaticMode = { mode: ThrsControlThrustersControlModeName };
+export type PcmAutomaticMode = { mode: ThrsControlPcmControlModeName };
 export type PvtAutomaticMode = {
-  aft: { mode: PvtMode };
-  fwd: { mode: PvtMode };
-  owners: { mode: PvtMode };
+  aft: { mode: ThrsControlPvtGroupControlModeName };
+  fwd: { mode: ThrsControlPvtGroupControlModeName };
+  owners: { mode: ThrsControlPvtGroupControlModeName };
 };
-export type AdsorptionAutomaticMode = { mode: string };
+export type AdsorptionAutomaticMode = { mode: ThrsControlAdsorptionControlModeName };
 export type ConsumersAutomaticMode = Record<string, never>;
-export type ConvertersAutomaticMode = { mode: DcMode };
+export type ConvertersAutomaticMode = { mode: ThrsControlConvertersControlModeName };
 export type DcAutomaticMode = {
   brightloopsAft: ConvertersAutomaticMode;
   brightloopsFwd: ConvertersAutomaticMode;
   ugrids: ConvertersAutomaticMode;
 };
-export type DhwAutomaticMode = { boostingMode: string; fillingMode: string };
-export type DrivesTargetAutomaticMode = { mode: DrivesMode };
+export type DhwAutomaticMode = {
+  boostingMode: ThrsControlDhwBoostingModeName;
+  fillingMode: ThrsControlDhwFillingModeName;
+};
 export type DrivesAutomaticMode = {
-  shorepower: DrivesTargetAutomaticMode;
-  drives: DrivesTargetAutomaticMode;
+  shorepower: { mode: ThrsControlShorepowerControlModeName };
+  drives: { mode: ThrsControlPropulsionDrivesControlModeName };
 };
 
 export type AutomaticMode =
@@ -92,7 +106,7 @@ const hasAmcsMode = (module: ControlledModule): boolean =>
 
 type ControllerModes = {
   [K in keyof ControlModes]?: {
-    automationMode?: { mode?: "MANUAL" | "AUTOMATIC" | null } | null;
+    automationMode?: { mode?: ThrsControlControlModes | null } | null;
     controlMode?: ControlModes[K] | null;
   } | null;
 };
@@ -139,7 +153,7 @@ const toControlStatus = (response: ControlResponse): ControlStatus => {
     CONTROLLED_MODULES.map((module) => {
       const controller = response.thrs?.controller?.[module];
       const automationMode = controller?.automationMode?.mode;
-      const automatic = automationMode === "AUTOMATIC";
+      const automatic = automationMode === ThrsControlControlModes.Automatic;
       const automaticMode = automatic ? (controller?.controlMode ?? null) : null;
       const sensorValues = hasAmcsMode(module)
         ? { mode: response.marpower?._500000Thrs?.[module]?.mode ?? undefined }
@@ -187,7 +201,9 @@ export const useAutomationStore = defineStore("automation", () => {
       let result: Maybe<OperationResult> = undefined;
 
       try {
-        const input = { mode: automatic ? "AUTOMATIC" : "MANUAL" };
+        const input = {
+          mode: automatic ? ThrsControlControlModes.Automatic : ThrsControlControlModes.Manual,
+        };
         result = await client.mutation(mutation, { input }, mqttGraphqlContext);
         await updateControl();
       } catch (error) {

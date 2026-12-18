@@ -8,7 +8,10 @@ import { useIntervalFn } from "@vueuse/core";
 import { OperationResult } from "graphql-ws";
 import { Maybe } from "graphql/jsutils/Maybe";
 
-import { AmcsMode } from "@/modules/thrapp/types/thrs";
+import {
+  ThrsControlAmcsMode,
+  ThrsControlSimulationStatus,
+} from "@/modules/thrapp/lib/mqtt-graphql-enums.generated";
 import { camelCase } from "lodash";
 import { defineStore } from "pinia";
 import { computed, ref } from "vue";
@@ -77,15 +80,17 @@ export const useSimulationStore = defineStore("simulation", () => {
     immediateCallback: true,
   });
 
-  const isAvailable = computed(() => status.value?.status === "AVAILABLE");
-  const isRunning = computed(() => status.value?.status === "RUNNING");
-  const isStepping = computed(() => status.value?.status === "STEPPING");
+  const isAvailable = computed(
+    () => status.value?.status === ThrsControlSimulationStatus.Available,
+  );
+  const isRunning = computed(() => status.value?.status === ThrsControlSimulationStatus.Running);
+  const isStepping = computed(() => status.value?.status === ThrsControlSimulationStatus.Stepping);
 
   const advisoryError = ref<string | null>(null);
   const isAdvisory = computed(
     () =>
       (simulation.value?.inputs as { mode?: { mode?: { value?: string } } } | undefined)?.mode?.mode
-        ?.value === AmcsMode.External,
+        ?.value === ThrsControlAmcsMode.External,
   );
 
   // Sets some of the simulator's inputs, each field stamped, then reloads the simulator.
@@ -100,7 +105,7 @@ export const useSimulationStore = defineStore("simulation", () => {
     isProcessing.value = true;
     advisoryError.value = null;
     try {
-      const mode = enabled ? AmcsMode.External : AmcsMode.Manual;
+      const mode = enabled ? ThrsControlAmcsMode.External : ThrsControlAmcsMode.Manual;
       const result = await setInputs({ mode: valueInputs({ mode }) });
       if (result.error) {
         advisoryError.value = result.error.message ?? i18n.global.t("thrs.labels.failedToSubmit");
@@ -135,9 +140,12 @@ export const useSimulationStore = defineStore("simulation", () => {
   };
 
   const play = (playbackRate: number) =>
-    send(SET_STATUS, { input: { status: "RUNNING", playbackRate, pauseAt: null } });
+    send(SET_STATUS, {
+      input: { status: ThrsControlSimulationStatus.Running, playbackRate, pauseAt: null },
+    });
 
-  const pause = () => send(SET_STATUS, { input: { status: "AVAILABLE", pauseAt: null } });
+  const pause = () =>
+    send(SET_STATUS, { input: { status: ThrsControlSimulationStatus.Available, pauseAt: null } });
 
   // Steps as fast as possible until `seconds` after the simulation time. Only a paused
   // simulator steps, and its time stands still, so the last polled one is current.
@@ -145,7 +153,7 @@ export const useSimulationStore = defineStore("simulation", () => {
     const simulationTime = status.value?.simulationTime;
     if (!simulationTime) return;
     const pauseAt = new Date(new Date(simulationTime).getTime() + seconds * 1000).toISOString();
-    return send(SET_STATUS, { input: { status: "STEPPING", pauseAt } });
+    return send(SET_STATUS, { input: { status: ThrsControlSimulationStatus.Stepping, pauseAt } });
   };
 
   return {

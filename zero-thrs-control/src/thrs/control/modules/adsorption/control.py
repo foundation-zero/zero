@@ -1,6 +1,6 @@
 from collections.abc import Callable
 from datetime import datetime
-from typing import Annotated, Self
+from typing import Annotated, Literal, Self
 
 from pydantic import model_validator
 from statemachine import State, StateChart
@@ -24,9 +24,11 @@ from thrs.input_output.definitions.units import (
 )
 from thrs.orchestration.module import ModuleDescription
 
+type AdsorptionControlModeName = Literal["idle", "cooling", "free_cooling"]
+
 
 class AdsorptionControlMode(ControlMode):
-    mode: str
+    mode: AdsorptionControlModeName
 
 
 class AdsorptionParameters(ThrsValues):
@@ -143,7 +145,7 @@ class AdsorptionControl(
 
         # Starting with a mode set skips idle's enter actions: the first outputs are
         # the initial control values.
-        self._state: str = _AdsorptionStateMachine.idle.value
+        self._state: AdsorptionControlModeName = _AdsorptionStateMachine.idle.value
         self._state_machine = _AdsorptionStateMachine(model=self, state_field="_state")
         self._build_controllers()
 

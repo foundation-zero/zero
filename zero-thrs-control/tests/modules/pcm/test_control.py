@@ -1,5 +1,6 @@
 from collections.abc import Callable
 from datetime import timedelta
+from typing import get_args
 
 import pytest
 from pydantic import ValidationError
@@ -8,7 +9,9 @@ from tests.modules.pcm.conftest import PcmRunner
 from thrs.control.modules.pcm.control import (
     PcmControl,
     PcmControllerState,
+    PcmControlModeName,
     PcmParameters,
+    _PcmStateMachine,
 )
 from thrs.control.modules.pcm.io import (
     PcmControlValues,
@@ -158,6 +161,12 @@ def _charge(runner: PcmRunner, control: PcmControl) -> None:
     runner.run_until(lambda *_: control.mode.is_charging, within=timedelta(minutes=2))
     runner.run_until(lambda *_: control.mode.is_idle, within=timedelta(minutes=40))
     _request(control, charging_requested=False)
+
+
+def test_control_mode_names_are_the_state_machine_states():
+    assert set(get_args(PcmControlModeName.__value__)) == {
+        state.value for state in _PcmStateMachine.states
+    }
 
 
 def test_idle_when_nothing_requested(runner: PcmRunner):

@@ -27,9 +27,14 @@ run_fresh: generate_specs run
 validate:
     cargo run --locked -- --spec-dir {{ spec_dir }} validate
 
-# Write the GraphQL schema (SDL) to ../specs/schema.graphql, no broker needed
+# Write the GraphQL schema (SDL) to ../specs/schema.graphql, no broker needed. With the
+# Mutations, which zero-ui uses, whatever .env says.
 generate_schema:
-    cargo run --locked -- --spec-dir {{ spec_dir }} generate-schema {{ spec_dir }}/schema.graphql
+    ENABLE_MUTATIONS=true cargo run --locked -- --spec-dir {{ spec_dir }} generate-schema {{ spec_dir }}/schema.graphql
+
+# Fail when the committed schema differs from what the committed specs print (as in CI)
+check_schema: generate_schema
+    git diff --exit-code -- {{ spec_dir }}/schema.graphql || { echo "specs/schema.graphql is out of date: run just zero-mqtt-graphql/generate_schema and commit it" >&2; exit 1; }
 
 check: format lint test
 

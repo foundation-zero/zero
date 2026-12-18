@@ -1,6 +1,6 @@
 from collections.abc import Callable
 from datetime import datetime, timedelta
-from typing import Annotated
+from typing import Annotated, Literal
 
 from pydantic import Field
 from statemachine import State, StateChart
@@ -24,9 +24,11 @@ from thrs.input_output.definitions.units import (
 
 MINIMUM_BRANCH_FLOW: LMin = 1e-2
 
+type ConvertersControlModeName = Literal["idle", "recovery"]
+
 
 class ConvertersControlMode(ControlMode):
-    mode: str
+    mode: ConvertersControlModeName
 
     @property
     def is_idle(self) -> bool:
@@ -172,7 +174,7 @@ class ConvertersControl(
             None for _ in initial_control_values.switches
         ]
 
-        self._state: str = _ConvertersStateMachine.idle.value
+        self._state: ConvertersControlModeName = _ConvertersStateMachine.idle.value
         self._state_machine = _ConvertersStateMachine(model=self, state_field="_state")
         self._build_controllers()
 

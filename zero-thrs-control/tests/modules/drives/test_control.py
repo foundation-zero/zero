@@ -1,5 +1,6 @@
 from collections.abc import Callable
 from datetime import timedelta
+from typing import get_args
 
 import pytest
 
@@ -16,6 +17,10 @@ from thrs.control.modules.drives.control import (
     DrivesControlMode,
     DrivesParameters,
     PropulsionDrivesControlMode,
+    PropulsionDrivesControlModeName,
+    ShorepowerControlModeName,
+    _PropulsionDrivesStateMachine,
+    _ShorepowerStateMachine,
 )
 from thrs.control.modules.drives.io import (
     DrivesControlValues,
@@ -101,6 +106,15 @@ def _fwd_return_above_supply(sensor_values: DrivesSensorValues) -> float:
         sensor_values.drives_temperature_propdrive_fwd2_return.temperature.value
         - supply,
     )
+
+
+def test_control_mode_names_are_the_state_machine_states():
+    assert set(get_args(ShorepowerControlModeName.__value__)) == {
+        state.value for state in _ShorepowerStateMachine.states
+    }
+    assert set(get_args(PropulsionDrivesControlModeName.__value__)) == {
+        state.value for state in _PropulsionDrivesStateMachine.states
+    }
 
 
 def test_without_shorepower_or_a_pod_on_the_pumps_stay_off_and_the_drive_valves_closed(

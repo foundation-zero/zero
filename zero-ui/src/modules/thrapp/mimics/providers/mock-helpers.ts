@@ -1,19 +1,21 @@
 import { stamp, stampWithSource } from "@/modules/common/lib/utils";
 import { PID, Stamped } from "@/modules/common/types";
 import {
-  AmcsMode,
-  BoilerTankState,
+  MarpowerEnumAmcsMode,
+  ThrsControlPcmChargeStatus,
+  ThrsControlPcmChargingState,
+  ThrsControlPcsMode,
+  ThrsControlTankState,
+} from "@/modules/thrapp/lib/mqtt-graphql-enums.generated";
+import {
   ControlComponentType,
   ControlDefinitionMap,
   ControllerStateComponentType,
   ControllerStateDefinitionMap,
   ParameterDefinitionMap,
   ParametersType,
-  PcmChargeStatus,
-  PcmChargingState,
   SensorComponentType,
   SensorDefinitionMap,
-  ThrusterMode,
 } from "@/modules/thrapp/types/thrs";
 import { useIntervalFn } from "@vueuse/core";
 import { computed, MaybeRef, ref, Ref, unref } from "vue";
@@ -114,10 +116,10 @@ export const SENSOR_VALUES_FACTORY: ValueFactory<SensorDefinitionMap> = {
   },
   [SensorComponentType.Pcs]: () => {
     const mode = useRandomizedState([
-      ThrusterMode.Maneuvering,
-      ThrusterMode.Off,
-      ThrusterMode.Propulsion,
-      ThrusterMode.Regeneration,
+      ThrsControlPcsMode.Maneuvering,
+      ThrsControlPcsMode.Off,
+      ThrsControlPcsMode.Propulsion,
+      ThrsControlPcsMode.Regeneration,
     ]);
     return computed(() => ({ mode: stamp(mode) }));
   },
@@ -304,7 +306,7 @@ export const SENSOR_VALUES_FACTORY: ValueFactory<SensorDefinitionMap> = {
     return computed(() => ({ irradiance: stamp(irradiance) }));
   },
   [SensorComponentType.AmcsMode]: () => {
-    return computed(() => ({ mode: stamp(AmcsMode.External) }));
+    return computed(() => ({ mode: stamp(MarpowerEnumAmcsMode.External) }));
   },
 };
 
@@ -345,12 +347,12 @@ export const CONTROL_VALUES_FACTORY: ValueFactory<ControlDefinitionMap> = {
 export const CONTROLLER_VALUE_VALUES_FACTORY: ValueFactory<ControllerStateDefinitionMap> = {
   [ControllerStateComponentType.DhwTanksController]: () => {
     const states = [
-      BoilerTankState.Boosting,
-      BoilerTankState.Disabled,
-      BoilerTankState.InUse,
-      BoilerTankState.NeedsBoost,
-      BoilerTankState.NeedsFill,
-      BoilerTankState.Standby,
+      ThrsControlTankState.Boosting,
+      ThrsControlTankState.Disabled,
+      ThrsControlTankState.InUse,
+      ThrsControlTankState.NeedsBoost,
+      ThrsControlTankState.NeedsFill,
+      ThrsControlTankState.Standby,
     ];
     const tank1State = useRandomizedState(states);
     const tank2State = useRandomizedState(states);
@@ -388,15 +390,15 @@ export const CONTROLLER_VALUE_VALUES_FACTORY: ValueFactory<ControllerStateDefini
 
   [ControllerStateComponentType.PcmChargeController]: () => {
     const chargingState = useRandomizedState([
-      PcmChargingState.Charging,
-      PcmChargingState.Discharging,
-      PcmChargingState.Idle,
+      ThrsControlPcmChargingState.Charging,
+      ThrsControlPcmChargingState.Discharging,
+      ThrsControlPcmChargingState.Idle,
     ]);
     const chargeStatus = useRandomizedState([
-      PcmChargeStatus.Unknown,
-      PcmChargeStatus.Empty,
-      PcmChargeStatus.Intermediate,
-      PcmChargeStatus.Full,
+      ThrsControlPcmChargeStatus.Unknown,
+      ThrsControlPcmChargeStatus.Empty,
+      ThrsControlPcmChargeStatus.Intermediate,
+      ThrsControlPcmChargeStatus.Full,
     ]);
     const charge = useRandomizedRatio();
     const energy = useRandomizedNumber(0, 25_200_000);

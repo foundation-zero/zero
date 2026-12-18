@@ -1,21 +1,24 @@
 import i18n from "@/i18n";
-import { PvtMode, ThrusterMode } from "@/modules/thrapp/types/thrs";
+import {
+  ThrsControlPcsMode,
+  ThrsControlPvtGroupControlModeName,
+} from "@/modules/thrapp/lib/mqtt-graphql-enums.generated";
 import { mount } from "@vue/test-utils";
 import { describe, expect, test } from "vitest";
 import PvtModePillRenderer from "./PvtModePillRenderer.vue";
 import ThrusterModePillRenderer from "./ThrusterModePillRenderer.vue";
 
 const global = { plugins: [i18n] };
-const thrusterPill = (value?: ThrusterMode) =>
+const thrusterPill = (value?: ThrsControlPcsMode) =>
   mount(ThrusterModePillRenderer, { props: { value }, global }).get("span");
-const pvtPill = (value?: PvtMode) =>
+const pvtPill = (value?: ThrsControlPvtGroupControlModeName) =>
   mount(PvtModePillRenderer, { props: { value }, global }).get("span");
 
 describe("ThrusterModePill", () => {
   test.each([
-    [ThrusterMode.Regeneration, "Regeneration", "bg-attention"],
-    [ThrusterMode.Maneuvering, "Maneuvering", "bg-cooling-medium"],
-    [ThrusterMode.Off, "Off", "bg-disabled"],
+    [ThrsControlPcsMode.Regeneration, "Regeneration", "bg-attention"],
+    [ThrsControlPcsMode.Maneuvering, "Maneuvering", "bg-cooling-medium"],
+    [ThrsControlPcsMode.Off, "Off", "bg-disabled"],
   ])("shows %s as %s", (mode, label, tone) => {
     const pill = thrusterPill(mode);
 
@@ -26,7 +29,7 @@ describe("ThrusterModePill", () => {
   test("shows a placeholder while the mode is unknown", () => {
     expect(thrusterPill().find("[aria-label]").exists()).toBe(true);
     expect(
-      thrusterPill("HI_THRUST" as ThrusterMode)
+      thrusterPill("HI_THRUST" as ThrsControlPcsMode)
         .find("[aria-label]")
         .exists(),
     ).toBe(true);
@@ -35,9 +38,9 @@ describe("ThrusterModePill", () => {
 
 describe("PvtModePill", () => {
   test.each([
-    [PvtMode.Recovery, "Recovery", "bg-attention"],
-    [PvtMode.Warmup, "Warmup", "bg-heating-low"],
-    [PvtMode.Idle, "Idle", "bg-disabled"],
+    [ThrsControlPvtGroupControlModeName.Recovery, "Recovery", "bg-attention"],
+    [ThrsControlPvtGroupControlModeName.Warmup, "Warmup", "bg-heating-low"],
+    [ThrsControlPvtGroupControlModeName.Idle, "Idle", "bg-disabled"],
   ])("shows %s as %s", (mode, label, tone) => {
     const pill = pvtPill(mode);
 
@@ -48,7 +51,7 @@ describe("PvtModePill", () => {
   test("shows a placeholder while the mode is unknown", () => {
     expect(pvtPill().find("[aria-label]").exists()).toBe(true);
     expect(
-      pvtPill("cooling" as PvtMode)
+      pvtPill("COOLING" as ThrsControlPvtGroupControlModeName)
         .find("[aria-label]")
         .exists(),
     ).toBe(true);

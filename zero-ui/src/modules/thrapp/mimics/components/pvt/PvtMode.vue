@@ -1,15 +1,16 @@
 <script setup lang="ts">
 import { tScoped } from "@/modules/common/lib/utils";
+import { ThrsControlPvtGroupControlModeName } from "@/modules/thrapp/lib/mqtt-graphql-enums.generated";
 import { useAdvisoryEnabled } from "@/modules/thrapp/state";
-import { PvtMode } from "@/modules/thrapp/types/thrs";
 import { computed } from "vue";
 import { PVT_MODE_COLORS } from ".";
 import { MimicComponentState } from "..";
 import { ModeBadge, ModeBadgeSize } from "../mode-badge";
 
-const props = withDefaults(defineProps<{ mode: PvtMode; state?: MimicComponentState }>(), {
-  state: MimicComponentState.Normal,
-});
+const props = withDefaults(
+  defineProps<{ mode: ThrsControlPvtGroupControlModeName; state?: MimicComponentState }>(),
+  { state: MimicComponentState.Normal },
+);
 
 const badgeMode = computed(() => PVT_MODE_COLORS[props.mode]);
 

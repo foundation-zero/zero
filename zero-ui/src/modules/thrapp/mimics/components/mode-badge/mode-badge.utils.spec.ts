@@ -1,6 +1,17 @@
 import i18n from "@/i18n";
+import {
+  MarpowerEnumAmcsMode,
+  ThrsControlAdsorptionControlModeName,
+  ThrsControlConvertersControlModeName,
+  ThrsControlDhwBoostingModeName,
+  ThrsControlDhwFillingModeName,
+  ThrsControlPcmControlModeName,
+  ThrsControlPropulsionDrivesControlModeName,
+  ThrsControlPvtGroupControlModeName,
+  ThrsControlShorepowerControlModeName,
+  ThrsControlThrustersControlModeName,
+} from "@/modules/thrapp/lib/mqtt-graphql-enums.generated";
 import { ControlStatus } from "@/modules/thrapp/stores/automation";
-import { AmcsMode, DcMode, DrivesMode, PvtMode } from "@/modules/thrapp/types/thrs";
 import { describe, expect, it } from "vitest";
 import { NamedValue } from "vue-i18n";
 import { ModeBadgeMode } from "./mode-badge.consts";
@@ -9,7 +20,7 @@ import { getModuleModes } from "./mode-badge.utils";
 const t = (key: string, values?: NamedValue) =>
   i18n.global.t(`thrapp.mimics.modeBadge.${key}`, values ?? {});
 
-const amcs = (value: AmcsMode) => ({ mode: { mode: { value } } });
+const amcs = (value: MarpowerEnumAmcsMode) => ({ mode: { mode: { value } } });
 
 const withModule = (module: string, status: object) =>
   ({ modules: { [module]: status } }) as unknown as ControlStatus;
@@ -17,7 +28,7 @@ const withModule = (module: string, status: object) =>
 const automatic = (module: string, automaticMode: object | null) =>
   withModule(module, {
     controlMode: { automatic: !!automaticMode, automaticMode },
-    sensorValues: amcs(AmcsMode.External),
+    sensorValues: amcs(MarpowerEnumAmcsMode.External),
   });
 
 const labels = (module: Parameters<typeof getModuleModes>[0], control?: ControlStatus) =>
@@ -26,9 +37,9 @@ const labels = (module: Parameters<typeof getModuleModes>[0], control?: ControlS
 describe("getModuleModes", () => {
   it("prefixes each PVT target, front to back and then the owners", () => {
     const control = automatic("pvt", {
-      fwd: { mode: PvtMode.Recovery },
-      aft: { mode: PvtMode.Recovery },
-      owners: { mode: PvtMode.Idle },
+      fwd: { mode: ThrsControlPvtGroupControlModeName.Recovery },
+      aft: { mode: ThrsControlPvtGroupControlModeName.Recovery },
+      owners: { mode: ThrsControlPvtGroupControlModeName.Idle },
     });
 
     expect(getModuleModes("pvt", control, t)).toEqual([
@@ -40,9 +51,9 @@ describe("getModuleModes", () => {
 
   it("only shows the requested targets, prefixed while there are several", () => {
     const control = automatic("pvt", {
-      fwd: { mode: PvtMode.Recovery },
-      aft: { mode: PvtMode.Warmup },
-      owners: { mode: PvtMode.Idle },
+      fwd: { mode: ThrsControlPvtGroupControlModeName.Recovery },
+      aft: { mode: ThrsControlPvtGroupControlModeName.Warmup },
+      owners: { mode: ThrsControlPvtGroupControlModeName.Idle },
     });
 
     expect(getModuleModes("pvt", control, t, ["fwd", "aft"])).toEqual([
@@ -62,9 +73,9 @@ describe("getModuleModes", () => {
 
   it("prefixes each DC converter group", () => {
     const control = automatic("dc", {
-      brightloopsAft: { mode: DcMode.Idle },
-      brightloopsFwd: { mode: DcMode.Recovery },
-      ugrids: { mode: DcMode.Idle },
+      brightloopsAft: { mode: ThrsControlConvertersControlModeName.Idle },
+      brightloopsFwd: { mode: ThrsControlConvertersControlModeName.Recovery },
+      ugrids: { mode: ThrsControlConvertersControlModeName.Idle },
     });
 
     expect(labels("dc", control)).toEqual(["AFT - Idle", "FWD - Recovery", "µGrids - Idle"]);
@@ -72,8 +83,8 @@ describe("getModuleModes", () => {
 
   it("prefixes the shore power and the propulsion drives", () => {
     const control = automatic("drives", {
-      shorepower: { mode: DrivesMode.Recovery },
-      drives: { mode: DrivesMode.Cooldown },
+      shorepower: { mode: ThrsControlShorepowerControlModeName.Recovery },
+      drives: { mode: ThrsControlPropulsionDrivesControlModeName.Cooldown },
     });
 
     expect(getModuleModes("drives", control, t)).toEqual([
@@ -87,8 +98,8 @@ describe("getModuleModes", () => {
 
   it("shows standby propulsion drives as active", () => {
     const control = automatic("drives", {
-      shorepower: { mode: DrivesMode.Idle },
-      drives: { mode: DrivesMode.Standby },
+      shorepower: { mode: ThrsControlShorepowerControlModeName.Idle },
+      drives: { mode: ThrsControlPropulsionDrivesControlModeName.Standby },
     });
 
     expect(getModuleModes("drives", control, t)).toEqual([
@@ -99,13 +110,33 @@ describe("getModuleModes", () => {
 
   it("shows the modes of a single-target module without a prefix", () => {
     const control = automatic("dhw", {
-      boostingMode: "boosting_high_temperature",
-      fillingMode: "filling",
+      boostingMode: ThrsControlDhwBoostingModeName.BoostingHighTemperature,
+      fillingMode: ThrsControlDhwFillingModeName.Filling,
     });
 
     expect(getModuleModes("dhw", control, t)).toEqual([
       { mode: ModeBadgeMode.Boosting, label: "Boosting HT" },
       { mode: ModeBadgeMode.Filling, label: "Filling" },
+    ]);
+  });
+
+  it.each([
+    [
+      "thrusters",
+      ThrsControlThrustersControlModeName.Cooldown,
+      ModeBadgeMode.CoolingLow,
+      "Cooldown",
+    ],
+    [
+      "adsorption",
+      ThrsControlAdsorptionControlModeName.FreeCooling,
+      ModeBadgeMode.Active,
+      "Free cooling",
+    ],
+    ["pcm", ThrsControlPcmControlModeName.Charging, ModeBadgeMode.Boosting, "Charging"],
+  ] as const)("shows the %s' mode %s", (module, automaticMode, mode, label) => {
+    expect(getModuleModes(module, automatic(module, { mode: automaticMode }), t)).toEqual([
+      { mode, label },
     ]);
   });
 
@@ -121,7 +152,7 @@ describe("getModuleModes", () => {
   it("shows no badges while the control mode is unknown", () => {
     const control = withModule("pvt", {
       controlMode: null,
-      sensorValues: amcs(AmcsMode.External),
+      sensorValues: amcs(MarpowerEnumAmcsMode.External),
     });
 
     expect(getModuleModes("pvt", control, t)).toEqual([]);
@@ -130,11 +161,14 @@ describe("getModuleModes", () => {
   it("follows the automatic flag rather than the presence of an automatic mode", () => {
     const automaticWithoutMode = withModule("pvt", {
       controlMode: { automatic: true, automaticMode: null },
-      sensorValues: amcs(AmcsMode.External),
+      sensorValues: amcs(MarpowerEnumAmcsMode.External),
     });
     const manualWithStaleMode = withModule("thrusters", {
-      controlMode: { automatic: false, automaticMode: { mode: "cooling" } },
-      sensorValues: amcs(AmcsMode.External),
+      controlMode: {
+        automatic: false,
+        automaticMode: { mode: ThrsControlThrustersControlModeName.Cooling },
+      },
+      sensorValues: amcs(MarpowerEnumAmcsMode.External),
     });
 
     expect(getModuleModes("pvt", automaticWithoutMode, t)).toEqual([]);
@@ -142,7 +176,7 @@ describe("getModuleModes", () => {
   });
 
   it("names the AMCS mode when the advisory mode is disabled", () => {
-    const control = withModule("pvt", { sensorValues: amcs(AmcsMode.Manual) });
+    const control = withModule("pvt", { sensorValues: amcs(MarpowerEnumAmcsMode.Manual) });
 
     expect(getModuleModes("pvt", control, t)).toEqual([
       { mode: ModeBadgeMode.AdvisoryOff, label: "AMCS manual" },

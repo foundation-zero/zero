@@ -1,7 +1,20 @@
 import { tScoped } from "@/modules/common/lib/utils";
 import { isControlledModule, ThrsModules } from "@/modules/thrapp/lib/consts";
+import {
+  MarpowerEnumAmcsMode,
+  ThrsControlAdsorptionControlModeName,
+  ThrsControlConvertersControlModeName,
+  ThrsControlDhwBoostingModeName,
+  ThrsControlDhwFillingModeName,
+  ThrsControlPcmControlModeName,
+  ThrsControlPropulsionDrivesControlModeName,
+  ThrsControlPvtGroupControlModeName,
+  ThrsControlShorepowerControlModeName,
+  ThrsControlThrustersControlModeName,
+} from "@/modules/thrapp/lib/mqtt-graphql-enums.generated";
 import { DcConverterGroup, DrivesTarget, PvtGroup } from "@/modules/thrapp/state/state.types";
 import {
+  AdsorptionAutomaticMode,
   ControlStatus,
   DcAutomaticMode,
   DhwAutomaticMode,
@@ -11,7 +24,6 @@ import {
   ThrustersAutomaticMode,
   useAutomationStore,
 } from "@/modules/thrapp/stores/automation";
-import { AmcsMode, DcMode, DrivesMode, PvtMode } from "@/modules/thrapp/types/thrs";
 import { computed, MaybeRef, unref } from "vue";
 import { NamedValue } from "vue-i18n";
 import { ModeBadgeMode } from "./mode-badge.consts";
@@ -30,52 +42,73 @@ const MODULE_TARGETS: Partial<Record<keyof ThrsModules, ModeTarget[]>> = {
   drives: DRIVES_TARGETS,
 };
 
-const PVT_MODES: Record<PvtMode, ModeBadgeMode> = {
-  [PvtMode.Idle]: ModeBadgeMode.Idle,
-  [PvtMode.Warmup]: ModeBadgeMode.BoostingLow,
-  [PvtMode.Recovery]: ModeBadgeMode.Using,
+const PVT_MODES: Record<ThrsControlPvtGroupControlModeName, ModeBadgeMode> = {
+  [ThrsControlPvtGroupControlModeName.Idle]: ModeBadgeMode.Idle,
+  [ThrsControlPvtGroupControlModeName.Warmup]: ModeBadgeMode.BoostingLow,
+  [ThrsControlPvtGroupControlModeName.Recovery]: ModeBadgeMode.Using,
 };
 
-const DC_MODES: Record<DcMode, ModeBadgeMode> = {
-  [DcMode.Idle]: ModeBadgeMode.Idle,
-  [DcMode.Recovery]: ModeBadgeMode.Using,
+const DC_MODES: Record<ThrsControlConvertersControlModeName, ModeBadgeMode> = {
+  [ThrsControlConvertersControlModeName.Idle]: ModeBadgeMode.Idle,
+  [ThrsControlConvertersControlModeName.Recovery]: ModeBadgeMode.Using,
 };
 
-const DRIVES_MODES: Record<DrivesMode, ModeBadgeMode> = {
-  [DrivesMode.Idle]: ModeBadgeMode.Idle,
-  [DrivesMode.Standby]: ModeBadgeMode.Active,
-  [DrivesMode.Recovery]: ModeBadgeMode.Using,
-  [DrivesMode.Cooldown]: ModeBadgeMode.CoolingLow,
+const SHOREPOWER_MODES: Record<ThrsControlShorepowerControlModeName, ModeBadgeMode> = {
+  [ThrsControlShorepowerControlModeName.Idle]: ModeBadgeMode.Idle,
+  [ThrsControlShorepowerControlModeName.Recovery]: ModeBadgeMode.Using,
 };
 
-const PCM_MODES: Record<string, ModeBadgeMode> = {
-  idle: ModeBadgeMode.Idle,
-  supplying: ModeBadgeMode.Using,
-  boosting: ModeBadgeMode.BoostingLow,
-  charging: ModeBadgeMode.Boosting,
+const PROPULSION_DRIVES_MODES: Record<ThrsControlPropulsionDrivesControlModeName, ModeBadgeMode> = {
+  [ThrsControlPropulsionDrivesControlModeName.Idle]: ModeBadgeMode.Idle,
+  [ThrsControlPropulsionDrivesControlModeName.Standby]: ModeBadgeMode.Active,
+  [ThrsControlPropulsionDrivesControlModeName.Recovery]: ModeBadgeMode.Using,
+  [ThrsControlPropulsionDrivesControlModeName.Cooldown]: ModeBadgeMode.CoolingLow,
 };
 
-const DHW_BOOSTING_MODES: Record<string, ModeBadgeMode> = {
-  idle: ModeBadgeMode.Idle,
-  boosting_low_temperature: ModeBadgeMode.BoostingLow,
-  boosting_high_temperature: ModeBadgeMode.Boosting,
-  boosting_heatpump: ModeBadgeMode.BoostingHigh,
+const drivesModeBadge = (drivesMode: DrivesAutomaticMode, target: DrivesTarget): ModeBadgeMode =>
+  target === "shorepower"
+    ? SHOREPOWER_MODES[drivesMode.shorepower.mode]
+    : PROPULSION_DRIVES_MODES[drivesMode.drives.mode];
+
+// Every adsorption mode gets the same badge; only its label tells them apart.
+const ADSORPTION_MODES: Record<ThrsControlAdsorptionControlModeName, ModeBadgeMode> = {
+  [ThrsControlAdsorptionControlModeName.Idle]: ModeBadgeMode.Active,
+  [ThrsControlAdsorptionControlModeName.Cooling]: ModeBadgeMode.Active,
+  [ThrsControlAdsorptionControlModeName.FreeCooling]: ModeBadgeMode.Active,
 };
 
-const DHW_FILLING_MODES: Record<string, ModeBadgeMode> = {
-  idle: ModeBadgeMode.Idle,
-  filling: ModeBadgeMode.Filling,
+const PCM_MODES: Record<ThrsControlPcmControlModeName, ModeBadgeMode> = {
+  [ThrsControlPcmControlModeName.Idle]: ModeBadgeMode.Idle,
+  [ThrsControlPcmControlModeName.Supplying]: ModeBadgeMode.Using,
+  [ThrsControlPcmControlModeName.Boosting]: ModeBadgeMode.BoostingLow,
+  [ThrsControlPcmControlModeName.Charging]: ModeBadgeMode.Boosting,
 };
 
-const THRUSTERS_MODES: Record<string, ModeBadgeMode> = {
-  idle: ModeBadgeMode.Idle,
-  warmup: ModeBadgeMode.BoostingLow,
-  recovery: ModeBadgeMode.Using,
-  cooling: ModeBadgeMode.Cooling,
-  cooldown: ModeBadgeMode.CoolingLow,
+const DHW_BOOSTING_MODES: Record<ThrsControlDhwBoostingModeName, ModeBadgeMode> = {
+  [ThrsControlDhwBoostingModeName.Idle]: ModeBadgeMode.Idle,
+  [ThrsControlDhwBoostingModeName.BoostingLowTemperature]: ModeBadgeMode.BoostingLow,
+  [ThrsControlDhwBoostingModeName.BoostingHighTemperature]: ModeBadgeMode.Boosting,
+  [ThrsControlDhwBoostingModeName.BoostingHeatpump]: ModeBadgeMode.BoostingHigh,
 };
 
-const AMCS_MODES = [AmcsMode.Local, AmcsMode.Manual, AmcsMode.Auto];
+const DHW_FILLING_MODES: Record<ThrsControlDhwFillingModeName, ModeBadgeMode> = {
+  [ThrsControlDhwFillingModeName.Idle]: ModeBadgeMode.Idle,
+  [ThrsControlDhwFillingModeName.Filling]: ModeBadgeMode.Filling,
+};
+
+const THRUSTERS_MODES: Record<ThrsControlThrustersControlModeName, ModeBadgeMode> = {
+  [ThrsControlThrustersControlModeName.Idle]: ModeBadgeMode.Idle,
+  [ThrsControlThrustersControlModeName.Warmup]: ModeBadgeMode.BoostingLow,
+  [ThrsControlThrustersControlModeName.Recovery]: ModeBadgeMode.Using,
+  [ThrsControlThrustersControlModeName.Cooling]: ModeBadgeMode.Cooling,
+  [ThrsControlThrustersControlModeName.Cooldown]: ModeBadgeMode.CoolingLow,
+};
+
+const AMCS_MODES = [
+  MarpowerEnumAmcsMode.Local,
+  MarpowerEnumAmcsMode.Manual,
+  MarpowerEnumAmcsMode.Auto,
+];
 
 /**
  * The mode badges of a module: one per target of its automatic mode, or the reason it is not
@@ -105,7 +138,7 @@ export function getModuleModes(
       ? t("prefixed", { prefix: t(`prefixes.${module}.${target}`), label })
       : label;
 
-  if (amcsMode !== AmcsMode.External) {
+  if (amcsMode !== MarpowerEnumAmcsMode.External) {
     const label = amcsMode && AMCS_MODES.includes(amcsMode) ? t(`amcs.${amcsMode}`) : undefined;
     return [{ mode: ModeBadgeMode.AdvisoryOff, label }];
   }
@@ -148,8 +181,15 @@ export function getModuleModes(
       const drivesMode = automaticMode as DrivesAutomaticMode;
       return DRIVES_TARGETS.filter(isShown).map((target) => {
         const { mode } = drivesMode[target];
-        return { mode: DRIVES_MODES[mode], label: prefixed(target, t(`modes.drives.${mode}`)) };
+        return {
+          mode: drivesModeBadge(drivesMode, target),
+          label: prefixed(target, t(`modes.drives.${mode}`)),
+        };
       });
+    }
+    case "adsorption": {
+      const { mode } = automaticMode as AdsorptionAutomaticMode;
+      return [{ mode: ADSORPTION_MODES[mode], label: t(`modes.adsorption.${mode}`) }];
     }
     case "pcm": {
       const { mode } = automaticMode as PcmAutomaticMode;

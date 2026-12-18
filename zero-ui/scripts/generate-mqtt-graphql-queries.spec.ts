@@ -1,15 +1,79 @@
+import { buildSchema, GraphQLEnumType } from "graphql";
 import { describe, expect, it } from "vitest";
 import {
   bounds,
   controllersByComponent,
+  enumMemberName,
+  enumsUnder,
   fieldBounds,
   linkKey,
   linkPaths,
   parameterKind,
+  renderEnum,
   resolve,
   Schema,
   Spec,
 } from "./generate-mqtt-graphql-queries.ts";
+
+describe("enumsUnder", () => {
+  const schema = buildSchema(`
+    type Query { marpower: Marpower, thrs: Thrs, alerts: Alerts }
+    type Marpower { mode: AmcsMode, pumps: [Pump] }
+    type Pump { controlMode: PumpControlMode }
+    type Thrs { mode: AmcsMode, status: Status! }
+    type Alerts { priority: Priority }
+    enum AmcsMode { LOCAL AUTO }
+    enum PumpControlMode { CONSTANT_SPEED }
+    enum Status { IDLE }
+    enum Priority { ALARM }
+  `);
+
+  it("finds each enum under the roots once, by name", () => {
+    expect(enumsUnder(schema, ["marpower", "thrs"]).map(({ name }) => name)).toEqual([
+      "AmcsMode",
+      "PumpControlMode",
+      "Status",
+    ]);
+  });
+
+  it("fails on a root the API does not have", () => {
+    expect(() => enumsUnder(schema, ["termodinamica"])).toThrow(
+      "The MQTT GraphQL API has no root field termodinamica",
+    );
+  });
+});
+
+describe("enumMemberName", () => {
+  it.each([
+    ["IDLE", "Idle"],
+    ["BOOSTING_HEATPUMP", "BoostingHeatpump"],
+    ["_1_ST", "_1St"],
+  ])("names %s %s", (value, member) => {
+    expect(enumMemberName(value)).toBe(member);
+  });
+});
+
+describe("renderEnum", () => {
+  it("keeps the values the API serves", () => {
+    const type = new GraphQLEnumType({
+      name: "ThrsControlDhwBoostingModeName",
+      values: { IDLE: {}, BOOSTING_HEATPUMP: {} },
+    });
+    expect(renderEnum(type)).toBe(
+      [
+        "export enum ThrsControlDhwBoostingModeName {",
+        '  Idle = "IDLE",',
+        '  BoostingHeatpump = "BOOSTING_HEATPUMP",',
+        "}",
+      ].join("\n"),
+    );
+  });
+
+  it("fails on two values with one member name", () => {
+    const type = new GraphQLEnumType({ name: "Mode", values: { A_B: {}, A__B: {} } });
+    expect(() => renderEnum(type)).toThrow("Mode has two values named AB in TypeScript");
+  });
+});
 
 describe("parameterKind", () => {
   it.each([
