@@ -13,6 +13,7 @@ dependencies = [
     "zmqtt>=0.2.6,<0.3.0",
     "pynmea2>=1.19.0,<2.0.0",
     "uvicorn>=0.56.0,<0.57.0",
+    "zero-logging",
 ]
 dynamic = ["version"]
 
@@ -29,6 +30,9 @@ test = [
 
 [tool.uv]
 default-groups = ["dev", "test"]
+
+[tool.uv.sources]
+zero-logging = { path = "../packages/py/zero-logging", editable = true }
 
 [tool.ruff]
 fix = true

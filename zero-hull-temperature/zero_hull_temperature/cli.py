@@ -2,8 +2,9 @@ import asyncio
 import contextlib
 import json
 import logging
+from pathlib import Path
 from secrets import token_hex
-from typing import Any, Literal
+from typing import Annotated, Any, Literal
 
 from faststream.mqtt import MQTTBroker
 from faststream.specification import AsyncAPI
@@ -12,6 +13,7 @@ from pydantic_settings import (
     BaseSettings,
     CliApp,
     CliMutuallyExclusiveGroup,
+    CliPositionalArg,
     CliSubCommand,
     SettingsConfigDict,
 )
@@ -33,10 +35,6 @@ from zero_hull_temperature.addresses import (
 )
 from zero_hull_temperature.bridge_relay import RelaySwitchingBridge
 from zero_hull_temperature.stub import Stub
-
-logging.basicConfig(
-    level=logging.INFO, format="%(asctime)s | %(levelname)-8s | %(message)s"
-)
 
 
 class MqttSend(CliMutuallyExclusiveGroup):
@@ -132,12 +130,17 @@ class SchemaCmd(BaseModel):
         print(HullTemperature.model_json_schema())
 
 
-class AsyncApiCmd(BaseSettings):
+class AsyncApiCmd(BaseModel):
     title: str = "Hull Temperature"
     version: str = "1.0.0"
+    output_file: Annotated[
+        CliPositionalArg[Path],
+        Field(description="File to store the resulting asyncapi"),
+    ]
 
     def cli_cmd(self) -> None:
-        print(json.dumps(build_asyncapi(self.title, self.version), indent=2))
+        spec = json.dumps(build_asyncapi(self.title, self.version), indent=2)
+        self.output_file.write_text(f"{spec}\n")
 
 
 def build_asyncapi(
@@ -148,7 +151,9 @@ def build_asyncapi(
     Built from the same publisher the runtime bridge registers (see
     ``addresses.create_publisher``), so spec and runtime cannot drift.
     """
-    broker = MQTTBroker("localhost:1883")
+    broker = MQTTBroker(
+        "localhost:1883", logger=logging.getLogger(f"{__name__}.faststream")
+    )
     create_publisher(broker)
     factory = AsyncAPI(broker, title=title, version=version)
     return factory.to_specification().to_jsonable()
@@ -166,7 +171,7 @@ class ZeroHullTemperature(BaseSettings, cli_kebab_case=True):
     tui: CliSubCommand[TuiCmd]
     run: CliSubCommand[RunCmd]
     print_schema: CliSubCommand[SchemaCmd]
-    print_asyncapi: CliSubCommand[AsyncApiCmd]
+    generate_asyncapi: CliSubCommand[AsyncApiCmd]
 
     def cli_cmd(self) -> None:
         with contextlib.suppress(KeyboardInterrupt):

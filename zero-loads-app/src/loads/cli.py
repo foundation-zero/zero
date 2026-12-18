@@ -14,10 +14,8 @@ from pydantic_settings import (
     SettingsConfigDict,
 )
 
-from loads.api.auth import generate_jwt
 from loads.config import Settings
 from loads.control import ConditionsStub, Control
-from loads.logging_config import setup_logging
 from loads.registry import (
     MessagingModule,
     sail_system_sensors,
@@ -30,20 +28,27 @@ lazy from cheat_sheet.build import build_cheat_sheet
 lazy from cheat_sheet.pdf import write_pdf
 lazy from cheat_sheet.ui_dashboards import read_overview_groups
 lazy from cheat_sheet.xlsx import write_xlsx
+
+# Imports the whole API, and strawberry replaces the exception hooks on import;
+# only `generate-jwt` needs it.
+lazy from loads.api.auth import generate_jwt
 lazy from loads.registry.sheets import LoadsSheet, consistency_problems
 lazy from sailpack.export_seed import SeedExport, export_seed_sql
 lazy from sailpack.parse import parse_directory
 
-setup_logging()
-
-logger: logging.Logger = logging.getLogger("cli")
+logger: logging.Logger = logging.getLogger(__name__)
 
 
 class ApiCli(Settings):
-    async def cli_cmd(self) -> None:
+    def cli_cmd(self) -> None:
         logger.info("Running API...")
         uvicorn.run(
-            "loads.api.api:app", host="0.0.0.0", port=5101, reload=self.is_development
+            "loads.api.api:create_app",
+            factory=True,
+            host="0.0.0.0",
+            port=5101,
+            reload=self.is_development,
+            log_config=None,
         )
 
 

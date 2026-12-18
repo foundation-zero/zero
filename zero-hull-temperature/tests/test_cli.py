@@ -1,6 +1,8 @@
 import asyncio
+import json
 import re
 from collections.abc import AsyncIterator, Awaitable, Callable
+from pathlib import Path
 from unittest.mock import AsyncMock, MagicMock, patch
 
 import pytest
@@ -61,6 +63,20 @@ def test_read_mqtt_skip():
 def test_asyncapi_payload_declares_timestamp():
     schemas = build_asyncapi()["components"]["schemas"]
     assert "TimeStamp" in schemas["HullTemperature"]["properties"]
+
+
+def test_generate_asyncapi_writes_the_spec_to_the_file(tmp_path: Path):
+    output_file = tmp_path / "hull-temperature.json"
+
+    CliApp.run(
+        ZeroHullTemperature,
+        ["generate-asyncapi", str(output_file)],
+        cli_exit_on_error=False,
+    )
+
+    text = output_file.read_text()
+    assert text.endswith("}\n")
+    assert json.loads(text)["info"]["title"] == "Hull Temperature"
 
 
 def test_buffer_size_covers_five_minutes():

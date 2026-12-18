@@ -1,5 +1,7 @@
+import json
 import os
 from collections.abc import Awaitable, Callable, Sequence
+from pathlib import Path
 from typing import Any
 from unittest.mock import patch
 
@@ -217,3 +219,17 @@ async def test_run_leaves_ignored_units_alone(
         topic.topic for topic in all_topics if topic.unit_id not in ignored
     ]
     assert [command.topic for command in registered_commands] == commands
+
+
+def test_generate_asyncapi_writes_the_spec_to_the_file(tmp_path: Path):
+    output_file = tmp_path / "termodinamica.json"
+
+    CliApp.run(
+        ZeroTermodinamica,
+        ["generate-asyncapi", str(output_file)],
+        cli_exit_on_error=False,
+    )
+
+    text = output_file.read_text()
+    assert text.endswith("}\n")
+    assert json.loads(text)["info"]["title"] == "Termodinamica"

@@ -3,6 +3,7 @@
 See docs/adr/0001-dependency-outages.md. The reason a pod is not ready is in the logs of zmqtt and the bridge.
 """
 
+import logging
 from collections.abc import Awaitable, Callable
 
 from faststream.asgi import AsgiFastStream, AsgiResponse, HttpHandler, get
@@ -56,14 +57,19 @@ async def run_with_health(
         broker,
         asgi_routes=[("/health", health), ("/live", live)],
         after_startup=[after_startup],
+        # Not under `faststream`, whose own handler would keep it out of the JSON.
+        logger=logging.getLogger(f"{__name__}.faststream"),
     )
     # uvicorn listens on 127.0.0.1 by default, which the kubelet can't reach;
     # an access log would log every probe. FastStream parses access_log as a
-    # CLI string.
+    # CLI string. Without its own log config uvicorn logs through the root
+    # logger, at the root's level instead of FastStream's default INFO.
     await app.run(
+        log_level=logging.getLogger().level,
         run_extra_options={
             "host": "0.0.0.0",
             "port": HEALTH_PORT,
             "access_log": "false",
-        }
+            "log_config": None,
+        },
     )

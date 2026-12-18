@@ -1,3 +1,6 @@
+# Readable log lines from the service's commands, here and in CI; the pods log JSON.
+export LOG_FORMAT := env("LOG_FORMAT", "text")
+
 generate-vector:
     uv run zero-data generate-vector
 

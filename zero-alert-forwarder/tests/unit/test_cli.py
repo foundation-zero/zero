@@ -158,12 +158,18 @@ def test_runs_from_the_environment(monkeypatch: pytest.MonkeyPatch):
     assert settings.ntfy_topic == "crew"
 
 
-def test_print_asyncapi_needs_no_settings(capsys: pytest.CaptureFixture[str]):
+def test_generate_asyncapi_needs_no_settings(tmp_path: Path):
+    output_file = tmp_path / "alert-forwarder.json"
+
     with patch.object(RunCmd, "cli_cmd") as cli_cmd:
-        CliApp.run(ZeroAlertForwarder, ["print-asyncapi"], cli_exit_on_error=False)
+        CliApp.run(
+            ZeroAlertForwarder,
+            ["generate-asyncapi", str(output_file)],
+            cli_exit_on_error=False,
+        )
 
     cli_cmd.assert_not_called()
-    spec = json.loads(capsys.readouterr().out)
+    spec = json.loads(output_file.read_text())
     assert [channel["address"] for channel in spec["channels"].values()] == [
         ALARM_LIST_TOPIC
     ]

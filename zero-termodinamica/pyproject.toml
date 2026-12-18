@@ -6,6 +6,7 @@ requires-python = ">=3.15.1,<4.0"
 readme = "README.md"
 dependencies = [
     "zero-modbus-bridge",
+    "zero-logging",
     "pydantic>=2.11.7,<3.0.0",
     "pydantic-settings>=2.10.1,<3.0.0",
 ]
@@ -31,6 +32,7 @@ default-groups = ["dev", "test"]
 
 [tool.uv.sources]
 zero-modbus-bridge = { path = "../packages/py/zero-modbus-bridge", editable = true }
+zero-logging = { path = "../packages/py/zero-logging", editable = true }
 pymodbus-repl = { git = "https://github.com/pymodbus-dev/repl" }
 
 [tool.ruff]
@@ -64,9 +66,6 @@ convention = "google"
   "S101",    # pytest asserts
   "PLR2004", # Expected values are written out
   "FBT001",  # pytest passes parametrized values by name
-]
-"src/zero_termodinamica/cli.py" = [
-  "T201",    # The CLI prints its output
 ]
 "scripts/*.py" = [
   "T201",    # Scripts print their output

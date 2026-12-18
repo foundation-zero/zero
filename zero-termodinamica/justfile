@@ -1,5 +1,8 @@
 set dotenv-load := true
 
+# Readable log lines from the service's commands, here and in CI; the pods log JSON.
+export LOG_FORMAT := env("LOG_FORMAT", "text")
+
 default: run
 
 run *args:
@@ -31,7 +34,7 @@ format:
     uv run ruff format --check
 
 generate-asyncapi file="../specs/termodinamica.json":
-    uv run python -m zero_termodinamica print-asyncapi > {{ file }}
+    uv run python -m zero_termodinamica generate-asyncapi {{ file }}
 
 # Fail when the committed spec differs from what this service generates (as in CI)
 check_spec: generate-asyncapi

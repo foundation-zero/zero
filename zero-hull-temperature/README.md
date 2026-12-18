@@ -31,6 +31,9 @@ unprefixed, upper-cased variables (`MQTT_HOST`, `MODBUS_HOST`, `ACTIVATE_TOPIC`,
 `CliApp` instantiates each subcommand as its own settings model with an empty `env_prefix`,
 so a subcommand prefix (e.g. `RUN__ACTIVATE_TOPIC`) is *not* recognised.
 
+`LOG_LEVEL` and `LOG_FORMAT` set the log level and format, from the environment only: see
+[zero-logging](../packages/py/zero-logging).
+
 For a full list of options for each subcommand, use `--help`:
 
 ```bash
@@ -105,6 +108,12 @@ uv run python -m zero_hull_temperature stub \
 
 ```bash
 uv run python -m zero_hull_temperature print-schema
+```
+
+#### `generate-asyncapi` — Write the AsyncAPI spec to a file
+
+```bash
+uv run python -m zero_hull_temperature generate-asyncapi ../specs/hull-temperature.json
 ```
 
 ## MQTT Output Format

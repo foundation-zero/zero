@@ -1,6 +1,9 @@
 set dotenv-load := true
 set dotenv-required := true
 
+# Readable log lines from the service's commands, here and in CI; the pods log JSON.
+export LOG_FORMAT := env("LOG_FORMAT", "text")
+
 cov := "--cov --cov-report=term-missing:skip-covered"
 
 fmu_files := (
