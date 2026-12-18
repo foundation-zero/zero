@@ -121,13 +121,6 @@ const showTip = (segment: Segment, side: "in" | "out", event: MouseEvent) => {
   };
 };
 
-// The groups of each side shown, for the legend above the treemap.
-const treemapGroups = computed(() =>
-  treemaps.value.flatMap(({ side }) =>
-    (side === "in" ? heatIn : heatOut).value[0].map((group) => ({ side, group })),
-  ),
-);
-
 const select = (segment: Segment & { key: string }) => {
   const same = selected.value === segment.key;
   selected.value = same ? undefined : segment.key;
@@ -283,19 +276,6 @@ const dim = ({ nodes }: Segment) =>
         ref="treemapBox"
         class="min-w-0 flex-1"
       >
-        <div class="mb-2 flex flex-wrap justify-end gap-x-3 gap-y-1 text-xs text-muted-foreground">
-          <span
-            v-for="{ side, group } in treemapGroups"
-            :key="`${side}-${group.key}`"
-            class="flex items-center gap-1 tabular-nums"
-          >
-            <span
-              class="size-2 rounded-xs"
-              :style="{ background: ROLE_COLOR[group.role] }"
-            />
-            {{ labelOf(group) }} · {{ kW(group.kW) }}
-          </span>
-        </div>
         <div class="flex items-center gap-2">
           <template
             v-for="(map, i) in treemaps"

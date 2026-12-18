@@ -16,16 +16,15 @@ import {
   FlowTimeline,
   JoinedToggle,
   layoutSankey,
-  LEGEND_ROLES,
   ModuleSankey,
   NOW_HOUR,
-  ROLE_COLOR,
   SCENARIO_IDS,
   ScenarioId,
   SCENARIOS,
   summarise,
   TIME_RANGES,
   TimeRange,
+  TotalsBar,
   VIEWS,
 } from "@/modules/thrapp/components/thermal-flows";
 import { RiInformationLine } from "@remixicon/vue";
@@ -88,10 +87,10 @@ const kW = (value: number) => value.toFixed(1);
       aria-hidden="true"
     />
     <div
-      class="sticky top-0 z-30 border-b border-border bg-background px-4 py-3 transition-shadow md:px-6"
+      class="sticky top-0 z-30 border-b border-border bg-background transition-shadow"
       :class="stuck && 'shadow-lg shadow-black/30'"
     >
-      <div class="mx-auto flex max-w-[120rem] flex-wrap items-center justify-between gap-2">
+      <div class="mx-auto flex max-w-[120rem] flex-wrap items-center justify-between gap-2 px-4 py-3 md:px-6">
         <JoinedToggle
           v-model="view"
           :label="t('views.label')"
@@ -124,6 +123,10 @@ const kW = (value: number) => value.toFixed(1);
           </Select>
         </div>
       </div>
+      <TotalsBar
+        :summary="summary"
+        :range="timeRange"
+      />
     </div>
 
     <div class="mx-auto flex w-full max-w-[120rem] flex-col gap-6 px-4 pt-6 pb-6 md:px-6">
@@ -136,26 +139,7 @@ const kW = (value: number) => value.toFixed(1);
       <section class="rounded-xl border border-border-subtle bg-card p-6">
         <header class="flex flex-wrap items-center justify-between gap-x-6 gap-y-2">
           <h2 class="font-headers text-xl">{{ t("sankey.title") }}</h2>
-          <div class="flex flex-wrap items-center gap-x-6 gap-y-2 text-xs">
-            <ul class="flex flex-wrap items-center gap-x-3 gap-y-1 text-muted-foreground">
-              <li
-                v-for="role in LEGEND_ROLES"
-                :key="role"
-                class="flex items-center gap-1"
-              >
-                <span
-                  class="size-2 rounded-xs"
-                  :style="{ background: ROLE_COLOR[role] }"
-                />
-                {{ t(`roles.${role}`) }}
-              </li>
-              <li class="flex items-center gap-1">
-                <span class="relative size-2 overflow-hidden rounded-xs bg-thermalflows-buffer">
-                  <span class="absolute inset-0 bg-white/45" />
-                </span>
-                {{ t("roles.stored") }}
-              </li>
-            </ul>
+          <div class="text-xs">
             <HoverCard :open-delay="100">
               <HoverCardTrigger as-child>
                 <button

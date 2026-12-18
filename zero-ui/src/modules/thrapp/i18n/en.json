@@ -448,8 +448,7 @@
           "conversion": "Conversion",
           "use": "Use",
           "loss": "Loss",
-          "unmeasured": "Unmeasured",
-          "stored": "Into / from storage"
+          "unmeasured": "Unmeasured"
         },
         "nodes": {
           "pvt": "PVT panels",
@@ -569,6 +568,18 @@
           },
           "into": "{value} kW · into {modules}",
           "from": "{value} kW · {modules}"
+        },
+        "totals": {
+          "label": "Totals",
+          "conversion": "{in} → {out} kW",
+          "status": {
+            "live": "Live data",
+            "today": "Today",
+            "day": "Last 24 h",
+            "week": "Last 7 days"
+          },
+          "more": "Show all totals",
+          "less": "Show fewer totals"
         }
       }
     },

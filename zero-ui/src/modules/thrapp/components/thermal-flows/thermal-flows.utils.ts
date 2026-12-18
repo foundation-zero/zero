@@ -91,6 +91,11 @@ export function summarise({ flows, electricity }: Scenario): FlowSummary {
     loss,
     lostViaAssets,
     unmeasured,
+    conversionIn: intoRole("conversion"),
+    conversionOut: sumFlows(
+      flows,
+      (f) => roleOf(f.source) === "conversion" && roleOf(f.target) === "use",
+    ),
     electricity: kWe,
     systemCop: kWe ? heatIn / kWe : 0,
     deliveredCop: kWe ? use / kWe : 0,

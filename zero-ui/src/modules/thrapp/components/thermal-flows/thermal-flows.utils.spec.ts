@@ -243,6 +243,20 @@ describe("timelinePaths", () => {
   });
 });
 
+describe("summarise conversion", () => {
+  it("counts the heat into the chiller and the cooling it delivers", () => {
+    const s = summarise(
+      scenario([
+        { source: "pcm", target: "adsorption", kW: 6 },
+        { source: "adsorption", target: "cooling", kW: 3.6 },
+        { source: "adsorption", target: "loss", kW: 2.4 },
+      ]),
+    );
+
+    expect([s.conversionIn, s.conversionOut]).toEqual([6, 3.6]);
+  });
+});
+
 describe("layoutModuleSankey", () => {
   const cases = SCENARIO_IDS.flatMap((id) => [
     [id, true],

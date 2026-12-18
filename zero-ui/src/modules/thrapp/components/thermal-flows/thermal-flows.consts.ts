@@ -53,16 +53,6 @@ export const ROLE_COLOR: Record<FlowRole, string> = {
   unmeasured: "var(--thermalflows-unmeasured)",
 };
 
-export const LEGEND_ROLES: FlowRole[] = [
-  "capture",
-  "generation",
-  "buffer",
-  "conversion",
-  "use",
-  "loss",
-  "unmeasured",
-];
-
 /** Sources below this share of heat in are folded into one "other" node, so labels don't stack. */
 export const SMALL_SOURCE_SHARE = 0.03;
 

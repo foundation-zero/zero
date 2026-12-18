@@ -80,6 +80,9 @@ export type FlowSummary = {
   loss: number;
   lostViaAssets: number;
   unmeasured: number;
+  /** Heat into the adsorption chiller, and the cooling it delivers. */
+  conversionIn: number;
+  conversionOut: number;
   electricity: number;
   systemCop: number;
   deliveredCop: number;
