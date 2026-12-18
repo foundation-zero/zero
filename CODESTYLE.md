@@ -14,7 +14,7 @@ Package:  snake_case, uv, hatch-vcs
 Types:    pydantic BaseModel/BaseSettings, 3.12+ generics (list[T] not List[T])
 Checker:  pyrefly, [tool.pyrefly] in pyproject.toml, # pyrefly: ignore[<kind>]
 Async:    asyncio.TaskGroup, aiomqtt, @asynccontextmanager
-Log:      zero-logging setup_logging(): JSON lines on stdout, LOG_LEVEL, LOG_FORMAT
+Log:      zero-logging setup_logging(): JSON lines on stdout, structlog, values in fields (5.6), LOG_LEVEL, LOG_FORMAT
 Testing:  pytest + pytest-asyncio, asyncio_mode=auto, function loop scope
 Coverage: pytest-cov, branch=true, [tool.coverage] in pyproject.toml
 CLI:      pydantic-settings (CliApp), not argparse/click
@@ -172,14 +172,27 @@ and `LOG_FORMAT` set the level and format.
 - In docker compose, each service sets `LOG_FORMAT: ${LOG_FORMAT:-text}`, and its justfile
   `export LOG_FORMAT := env("LOG_FORMAT", "text")`, so local containers and the just recipes, also
   in CI, print readable lines.
-- Use structlog's typed logger per module, stored as `logger`, and put context in fields, not in
-  the message. `structlog.get_logger()` is typed `Any`; this one is the `BoundLogger` that
-  `setup_logging()` configures:
+- Use structlog's typed logger per module, stored as `logger`. `structlog.get_logger()` is
+  typed `Any`; this one is the `BoundLogger` that `setup_logging()` configures:
   ```python
   import structlog
   logger = structlog.stdlib.get_logger(__name__)
-  logger.info("Switched mode", module="pvt", mode="automatic")
+  logger.info("Mode switched", module="pvt", mode="automatic")
   ```
+- Values go into fields named as in [5.6](#56-log-fields), the message stays fixed text, without
+  f-strings or `%`-arguments (ruff `G004` is on):
+  `logger.warning("Publish failed, retrying", topic=topic, error=str(e))`.
+  - An exception logged at error level carries its traceback: `logger.exception()` in the
+    `except` block, `exc_info=e` outside it. The traceback lands in the `exception` field.
+  - Below error level, log a traceback only when it helps find the cause, as for an exception
+    caught by a broad `except Exception`: `exc_info=e`. An expected failure (a broker that is
+    down, a timeout, a stored config that no longer validates) gets just its text,
+    `error=str(e)`, or `error=repr(e)` when the text can be empty (`TimeoutError()`).
+  - Values are JSON: numbers, bools, strings, `None`, a `StrEnum`, lists and dicts of those; a
+    path as `str(path)`, a pydantic model as `model.model_dump(mode="json")`.
+  - A duration goes in as seconds: `backoff_s=backoff.total_seconds()`.
+- Tests check a log event with `structlog.testing.capture_logs()`, on its `event`, `log_level`
+  and fields, not with `caplog` on its text. An exception passed as exc_info is in `exc_info`.
   Calls on a stdlib `logging.getLogger(__name__)` logger go through the same handler and format,
   until each service moves to structlog.
 - Pytest `log_format` is `%(asctime)s.%(msecs)03d | %(levelname)-8s | %(message)s`.

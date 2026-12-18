@@ -1,12 +1,12 @@
-import logging
 from typing import Protocol
 
 import httpx
+import structlog
 from pydantic import SecretStr
 
 from zero_alert_forwarder.alert import Alert, AlertPriority
 
-logger = logging.getLogger(__name__)
+logger = structlog.stdlib.get_logger(__name__)
 
 
 class Notifier(Protocol):
@@ -46,7 +46,7 @@ class NtfyNotifier:
 
 class LogNotifier:
     async def notify(self, alert: Alert) -> None:
-        logger.info(f"Would notify: {_title(alert)}: {alert.description}")
+        logger.info("Would notify", title=_title(alert), description=alert.description)
 
 
 def _sequence_id(alert: Alert) -> str:

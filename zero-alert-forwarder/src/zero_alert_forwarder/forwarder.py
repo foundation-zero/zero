@@ -1,13 +1,14 @@
 import asyncio
-import logging
 from datetime import timedelta
+
+import structlog
 
 from zero_alert_forwarder.alarm_list import AlarmList
 from zero_alert_forwarder.alert import Alert, AlertPriority, AlertUpdate
 from zero_alert_forwarder.ntfy import Notifier
 from zero_alert_forwarder.source import AlertSource
 
-logger = logging.getLogger(__name__)
+logger = structlog.stdlib.get_logger(__name__)
 
 
 class Forwarder:
@@ -45,11 +46,18 @@ class Forwarder:
                 await self._notifier.notify(alert)
             except Exception:
                 logger.exception(
-                    f"Forwarding alert {alert.id} failed (attempt {attempt}/{self._attempts})"
+                    "Forwarding alert failed",
+                    alert_id=alert.id,
+                    attempt=attempt,
+                    attempts=self._attempts,
                 )
                 if attempt < self._attempts:
                     await asyncio.sleep(self._retry_delay.total_seconds())
             else:
-                logger.info(f"Forwarded alert {alert.id}: {alert.description}")
+                logger.info(
+                    "Alert forwarded", alert_id=alert.id, description=alert.description
+                )
                 return
-        logger.error(f"Giving up on alert {alert.id}: {alert.description}")
+        logger.error(
+            "Gave up on alert", alert_id=alert.id, description=alert.description
+        )

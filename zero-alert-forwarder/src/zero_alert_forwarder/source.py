@@ -1,14 +1,15 @@
 import asyncio
-import logging
 from collections.abc import AsyncIterator, Callable, Iterable, Sequence
 from datetime import UTC, date, datetime, time, timedelta
 from typing import Protocol
+
+import structlog
 
 from zero_alert_forwarder.alert import Alert
 from zero_alert_forwarder.liveness import Liveness
 from zero_alert_forwarder.readiness import Readiness
 
-logger = logging.getLogger(__name__)
+logger = structlog.stdlib.get_logger(__name__)
 
 # How long a day stays polled after it ended, for mirrors that lag behind on its last alerts.
 ROLLOVER_GRACE = timedelta(minutes=1)
@@ -96,12 +97,12 @@ class PollingAlertSource:
                 new_alerts = await self._poll(tables)
         except Exception:
             logger.exception(
-                f"Polling alerts of {tables.name} failed, retrying next turn"
+                "Polling alerts failed, retrying next turn", database=tables.name
             )
             return []
         if tables.name not in self._connected:
             self._connected.add(tables.name)
-            logger.info(f"Connected to database {tables.name}")
+            logger.info("Connected to database", database=tables.name)
         return new_alerts
 
     def _timeout(self) -> timedelta:
@@ -120,7 +121,9 @@ class PollingAlertSource:
                 else {today: await tables.latest_id(today)}
             )
             logger.info(
-                f"Forwarding alerts after id {self._last_ids[today]} of {today}"
+                "Forwarding alerts after the last one",
+                day=today.isoformat(),
+                after_id=self._last_ids[today],
             )
             self._readiness.signal()
             return []
@@ -163,8 +166,9 @@ class PollingAlertSource:
         reads = [await tables.read_after(day, 0) for day in days]
         history.load(alert for read in reads for alert in read)
         logger.info(
-            f"Read {sum(len(read) for read in reads)} alerts of {', '.join(str(day) for day in days)}"
-            " as history"
+            "History read",
+            alerts=sum(len(read) for read in reads),
+            days=[day.isoformat() for day in days],
         )
         return {
             day: max((alert.id for alert in read), default=0)

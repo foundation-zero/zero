@@ -3,6 +3,7 @@ from contextlib import asynccontextmanager
 from datetime import UTC, datetime, timedelta
 
 import pytest
+from structlog.testing import capture_logs
 
 from zero_alert_forwarder.alarm_list import AlarmList, AlarmListMessage
 from zero_alert_forwarder.alert import AlertPriority
@@ -64,20 +65,25 @@ async def test_keeps_publishing_at_the_interval():
     assert len(publisher.published) > 2
 
 
-async def test_keeps_publishing_after_a_failed_publish(
-    caplog: pytest.LogCaptureFixture,
-):
+async def test_keeps_publishing_after_a_failed_publish():
     publisher = RecordingPublisher(failures=1)
 
-    await run_briefly(
-        AlarmListPublisher(make_alarms(), connected, publisher, timedelta(seconds=0.01))
-    )
+    with capture_logs() as logs:
+        await run_briefly(
+            AlarmListPublisher(
+                make_alarms(), connected, publisher, timedelta(seconds=0.01)
+            )
+        )
 
     assert publisher.published
-    assert "Publishing the alarm list failed" in caplog.text
+    assert {
+        "event": "Publishing the alarm list failed, retrying",
+        "log_level": "error",
+        "exc_info": True,
+    } in logs
 
 
-async def test_retries_a_failed_connection(caplog: pytest.LogCaptureFixture):
+async def test_retries_a_failed_connection():
     publisher = RecordingPublisher()
     attempts = 0
 
@@ -89,13 +95,18 @@ async def test_retries_a_failed_connection(caplog: pytest.LogCaptureFixture):
             raise ConnectionRefusedError("broker is not up yet")
         yield
 
-    await run_briefly(
-        AlarmListPublisher(make_alarms(), flaky, publisher, timedelta(seconds=0.01))
-    )
+    with capture_logs() as logs:
+        await run_briefly(
+            AlarmListPublisher(make_alarms(), flaky, publisher, timedelta(seconds=0.01))
+        )
 
     assert attempts == 2
     assert publisher.published
-    assert "Connecting to the MQTT broker failed" in caplog.text
+    assert {
+        "event": "Connecting to the MQTT broker failed, retrying",
+        "log_level": "error",
+        "exc_info": True,
+    } in logs
 
 
 async def test_waits_for_the_history_before_publishing():
