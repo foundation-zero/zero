@@ -30,3 +30,4 @@ public/env.json
 /playwright/.cache/
 /screenshots
 /coverage
+/.copy-review

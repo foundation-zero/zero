@@ -1,7 +1,7 @@
 # Product: Zero UI
 
 > **Draft v1.** Enough context for agents building UI today. To be specified properly in a later
-> session. Visual rules are in [DESIGN.md](DESIGN.md); copywriting rules will get their own guide.
+> session. Visual rules are in [DESIGN.md](DESIGN.md); copywriting rules are in [COPY.md](COPY.md).
 
 This file holds what every app in Zero UI shares. An app with its own product description links
 to it below; read that file too when you work on that app.
@@ -11,7 +11,7 @@ to it below; read that file too when you work on that app.
 Zero UI (`zero-ui/`) is the web front end for S/Y Zero's technical systems. It is one Vue app with
 several apps inside it, chosen per deployment with `VITE_INCLUDE_APPS` (`zero-ui/src/apps.ts`):
 
-- **Heat** (`thrapp`, route `/thrs`; formerly THRS): the thermal system.
+- **Heat system** (`thrapp`, route `/thrs`; formerly THRS): the thermal system.
   See [its product description](zero-ui/src/modules/thrapp/PRODUCT.md).
 - **Loads**: sail and rig loads.
 - **Domestic**: rooms and comfort.

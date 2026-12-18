@@ -76,7 +76,7 @@ a rowspan cell. -->
     </tr>
     <tr>
       <td><code>pcm_charge_flow</code></td>
-      <td>5 l/min</td>
+      <td>5 L/min</td>
       <td><!-- One clause: what fixes this value. --></td>
     </tr>
   </tbody>
@@ -119,7 +119,7 @@ words. --></p>
 
 Notes:
 
-- **Defaults carry their unit** (`60 °C`, `5 l/min`, `0.3` for a ratio), exactly
+- **Defaults carry their unit** (`60 °C`, `5 L/min`, `0.3` for a ratio), exactly
   as the step-1 output prints them.
 - **Parameter names always go in `<code>`**, in the prose as well as the tuning
   table: that is how the reader spots a label they can find on the panel.

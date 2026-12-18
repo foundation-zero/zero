@@ -51,7 +51,7 @@ the Vue component and their variant properties after its props.
 Each entry: what Figma says, what the code does, what agents do meanwhile.
 
 ### G-01 Two dark modes in Figma, one in code
-- **Figma:** Semantic has *Dark* (warm `neutral/*` greys) and *Truedark* (cool `neutral-grey/*`).
+- **Figma:** Semantic has *Dark* (warm `neutral/*` grays) and *Truedark* (cool `neutral-grey/*`).
 - **Code:** `.dark` matches *Truedark* exactly. *Dark* has no code equivalent.
 - **Decided (2026-12-03):** Truedark is the dark mode; ignore Figma's *Dark* mode. Open until *Dark*
   is removed from Foundations.
@@ -64,7 +64,7 @@ Each entry: what Figma says, what the code does, what agents do meanwhile.
   syntax to the code name.
 - Logged: 2026-12-03, baseline.
 
-### G-03 Energy colours: code light uses Figma's dark values
+### G-03 Energy colors: code light uses Figma's dark values
 - **Figma:** Light and Dark differ, e.g. `energy-netto-medium` #006a60 (light) / #007a6e (dark),
   `energy-consumption-low` #3a1a3a / #5a2e5a.
 - **Code:** `:root` has the Dark values; `.dark` has no energy overrides.
@@ -79,7 +79,7 @@ Each entry: what Figma says, what the code does, what agents do meanwhile.
 - Logged: 2026-12-03, baseline.
 
 ### G-05 Tokens only in Figma
-- `--strings/--string-1…6` (PV string colours), `--foreground-5%`, `--background-50%`,
+- `--strings/--string-1…6` (PV string colors), `--foreground-5%`, `--background-50%`,
   `--transparent`, and paint styles (Cooling–Heating gradient, Heat/Cool only scale, Warning and
   Error overlay, Electric generation/consumption/netto fill, Brand gradient).
 - **Meanwhile:** ask before using one; it needs a code token first.
@@ -107,7 +107,7 @@ Each entry: what Figma says, what the code does, what agents do meanwhile.
 - **Secondary / ghost hover:** Figma `--background-dull`; code `border-subtle` (same in light,
   different in dark).
 - **Focus:** Figma a `--background-disabled` stroke; code a `ring` (shadcn `oklch`) ring.
-- **Missing in code:** *tertiary* (text-only; code's `link` variant is brand-coloured and
+- **Missing in code:** *tertiary* (text-only; code's `link` variant is brand-colored and
   underlined, which is not the same) and primary *Destructive=True*.
 - **Missing in Figma:** code's `outline` and `link` variants, and sizes `sm`, `lg`.
 - **Meanwhile:** use `default`, `secondary`, `ghost`; ask before a destructive or tertiary button.
@@ -125,7 +125,7 @@ Each entry: what Figma says, what the code does, what agents do meanwhile.
 - **Meanwhile:** ask before building one.
 - Logged: 2026-12-03, baseline.
 
-### G-11 Cooling 800 and 900 are the same colour
+### G-11 Cooling 800 and 900 are the same color
 - `Thermal/Cooling/800` and `/900` are both #111a28 in Figma, and so in code (`accent-f-800/900`).
   Probably a Figma typo.
 - Logged: 2026-12-03, baseline.
