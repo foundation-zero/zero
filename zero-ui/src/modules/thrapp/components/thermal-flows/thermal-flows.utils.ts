@@ -1,6 +1,13 @@
-import { groupBy, sum, sumBy } from "lodash";
+import { groupBy, sortBy, sum, sumBy } from "lodash";
 import {
+  END_OF,
+  END_ROLE,
   FLOW_NODES,
+  MODULE_ENDS,
+  MODULE_KEYS,
+  MODULE_OF,
+  MODULE_ROLE,
+  MODULE_SANKEY,
   NODE_BY_ID,
   OUTPUT_ROLES,
   ROLE_COLUMN,
@@ -15,6 +22,10 @@ import {
   FlowNodeId,
   FlowRole,
   FlowSummary,
+  ModuleKey,
+  ModuleSankeyLayout,
+  ModuleSankeyLink,
+  ModuleSankeyNode,
   SankeyLayout,
   SankeyLink,
   SankeyNode,
@@ -466,4 +477,265 @@ export function spreadLabels(centres: number[], gap: number, min: number, max: n
     placed.unshift(i === down.length - 1 ? Math.min(y, max) : Math.min(y, below - gap));
     return placed;
   }, []);
+}
+
+type ModuleNodeSpec = Omit<ModuleSankeyNode, "x" | "y" | "height" | "value" | "inflow" | "outflow">;
+
+const CAPTURE_MODULES = MODULE_KEYS.filter((key) => MODULE_ROLE[key] === "capture");
+
+/** How each column stacks its nodes: spread over the height, or held to the top or bottom. */
+type ColumnAlign = "spread" | "top" | "bottom";
+
+/**
+ * Lays out the module view: every module once, in the order heat passes through them. The
+ * capture modules feed the PCM and the DHW, the PCM feeds the chiller and the DHW, and the chiller's
+ * waste heat goes back into the DHW. Generators sit just before the module they heat. A charging
+ * buffer ends in Storage and a discharging one starts from From storage, so the chart balances.
+ * With `sources`, a first column shows the assets that feed each capture module.
+ */
+export function layoutModuleSankey(
+  { flows }: Scenario,
+  sources: boolean,
+  width = MODULE_SANKEY.minWidth[sources ? "sources" : "modules"],
+): ModuleSankeyLayout {
+  const { nodeWidth } = SANKEY_SIZE;
+  const { height, top, bottom, gap, generatorOffset } = MODULE_SANKEY;
+
+  const edges = new Map<string, number>();
+  const add = (source: string, target: string, kW: number) => {
+    const key = `${source}>${target}`;
+    edges.set(key, (edges.get(key) ?? 0) + kW);
+  };
+
+  const generatorId = (asset: FlowNodeId) =>
+    sources ? `generator:${asset}` : `generator:${MODULE_OF[asset]}`;
+  const endpointOf = (asset: FlowNodeId) => {
+    const module = MODULE_OF[asset];
+    return module ? `module:${module}` : `end:${END_OF[asset]}`;
+  };
+
+  // Heat from an asset enters its module first, so each generator and source has one band.
+  for (const flow of flows) {
+    const role = roleOf(flow.source);
+    const module = `module:${MODULE_OF[flow.source]}`;
+    const target = endpointOf(flow.target);
+    if (target !== module) {
+      add(module, target, flow.kW);
+    }
+    if (role === "generation") {
+      add(generatorId(flow.source), module, flow.kW);
+    } else if (sources && role === "capture") {
+      add(`source:${flow.source}`, module, flow.kW);
+    }
+  }
+  const nets = bufferNet(flows);
+  for (const buffer of BUFFERS) {
+    if (nets[buffer] > 0) {
+      add(`module:${buffer}`, "end:storage", nets[buffer]);
+    } else if (nets[buffer] < 0) {
+      add("source:fromStorage", `module:${buffer}`, -nets[buffer]);
+    }
+  }
+  const used = new Set([...edges.keys()].flatMap((key) => key.split(">")));
+
+  const moduleSpec = (key: ModuleKey, column: number): ModuleNodeSpec => ({
+    id: `module:${key}`,
+    kind: "module",
+    role: MODULE_ROLE[key],
+    label: `moduleView.nodes.${key}`,
+    module: key,
+    assets: FLOW_NODES.filter((n) => MODULE_OF[n.id] === key).map((n) => n.id),
+    column,
+  });
+  const fromStorage: ModuleNodeSpec[] = used.has("source:fromStorage")
+    ? [
+        {
+          id: "source:fromStorage",
+          kind: "source",
+          role: "buffer",
+          label: "moduleView.nodes.fromStorage",
+          assets: [...BUFFERS],
+          column: 0,
+        },
+      ]
+    : [];
+  const assetSources: ModuleNodeSpec[] = sources
+    ? sortBy(
+        FLOW_NODES.filter((n) => n.role === "capture"),
+        (n) => MODULE_KEYS.indexOf(MODULE_OF[n.id]!),
+      ).map((n) => ({
+        id: `source:${n.id}`,
+        kind: "source",
+        role: "capture",
+        label: `nodes.${n.id}`,
+        assets: [n.id],
+        column: 0,
+      }))
+    : [];
+  const first = sources ? 1 : 0;
+  const ends: ModuleNodeSpec[] = MODULE_ENDS.filter(
+    (end) => end === "cooling" || end === "hotWater" || used.has(`end:${end}`),
+  ).map((end) => ({
+    id: `end:${end}`,
+    kind: "end",
+    role: END_ROLE[end],
+    label: `moduleView.nodes.${end}`,
+    assets: FLOW_NODES.filter((n) => END_OF[n.id] === end).map((n) => n.id),
+    column: first + 4,
+  }));
+  const generators: ModuleNodeSpec[] = FLOW_NODES.filter((n) => n.role === "generation")
+    .map((n) => generatorId(n.id))
+    .filter((id, i, ids) => used.has(id) && ids.indexOf(id) === i)
+    .map((id) => {
+      const key = id.slice("generator:".length);
+      const grouped = MODULE_KEYS.includes(key as ModuleKey);
+      return {
+        id,
+        kind: "generator",
+        role: "generation",
+        label: grouped ? `moduleView.generators.${key}` : `moduleView.nodes.${key}`,
+        assets: grouped
+          ? FLOW_NODES.filter((n) => n.role === "generation" && MODULE_OF[n.id] === key).map(
+              (n) => n.id,
+            )
+          : [key as FlowNodeId],
+        column: -1,
+      };
+    });
+
+  const column = (specs: ModuleNodeSpec[], align: ColumnAlign, columnGap = 0) => ({
+    specs,
+    align,
+    gap: columnGap,
+  });
+  const columns = [
+    ...(sources ? [column([...assetSources, ...fromStorage], "spread", gap.side)] : []),
+    column(
+      [...CAPTURE_MODULES.map((key) => moduleSpec(key, first)), ...(sources ? [] : fromStorage)],
+      "spread",
+      sources ? gap.above : gap.side,
+    ),
+    column([moduleSpec("pcm", first + 1)], "top"),
+    column([moduleSpec("adsorption", first + 2)], "top"),
+    column([moduleSpec("dhw", first + 3)], "bottom"),
+    column(ends, "spread", gap.side),
+  ];
+
+  const links = [...edges].map(([key, kW]) => {
+    const [source, target] = key.split(">");
+    return { source, target, kW };
+  });
+  const sumWhere = (keep: (l: (typeof links)[number]) => boolean) =>
+    sumBy(links.filter(keep), "kW");
+  const valueOf = (spec: ModuleNodeSpec) => {
+    const inflow = sumWhere((l) => l.target === spec.id);
+    const outflow = sumWhere((l) => l.source === spec.id);
+    return { inflow, outflow, value: Math.max(inflow, outflow) };
+  };
+
+  const usable = height - top - bottom;
+  const scale = Math.min(
+    ...columns.map(({ specs, gap: columnGap }) => {
+      const total = sumBy(specs, (spec) => valueOf(spec).value);
+      return total ? (usable - columnGap * (specs.length - 1)) / total : Infinity;
+    }),
+  );
+  const step =
+    (width - SANKEY_MARGIN.left - SANKEY_MARGIN.right - nodeWidth) / (columns.length - 1);
+  const columnX = columns.map((_, i) => SANKEY_MARGIN.left + i * step);
+
+  const nodes: ModuleSankeyNode[] = columns.flatMap(({ specs, align, gap: columnGap }, i) => {
+    const sized = specs.map((spec) => {
+      const flow = valueOf(spec);
+      return { ...spec, ...flow, height: Math.max(flow.value * scale, MIN_NODE_HEIGHT) };
+    });
+    const total = sumBy(sized, "height");
+    const spread =
+      sized.length > 1 ? Math.min((usable - total) / (sized.length - 1), columnGap * 3) : 0;
+    let y =
+      align === "top"
+        ? top
+        : align === "bottom"
+          ? height - bottom - total
+          : top + (usable - total - spread * (sized.length - 1)) / 2;
+    return sized.map((node) => {
+      const placed = { ...node, x: columnX[i], y };
+      y += node.height + spread;
+      return placed;
+    });
+  });
+
+  // Bands stack at each end in the order of the node at their other end, so they cross least.
+  const placing = links.map((link) => ({ ...link, y0: 0, y1: 0 }));
+  const byId = new Map<string, ModuleSankeyNode>(nodes.map((n) => [n.id, n]));
+  const centre = (id: string) => {
+    const node = byId.get(id);
+    return node ? node.y + node.height / 2 : 0;
+  };
+  const isGenerator = (id: string) => id.startsWith("generator:");
+
+  // Inflows stack top to bottom; generators enter at the bottom and sit level with their band.
+  for (const node of nodes) {
+    let offset = node.y;
+    const inflows = placing
+      .filter((l) => l.target === node.id)
+      .sort(
+        (a, b) =>
+          (isGenerator(a.source) ? Infinity : centre(a.source)) -
+          (isGenerator(b.source) ? Infinity : centre(b.source)),
+      );
+    for (const link of inflows) {
+      link.y1 = offset;
+      const generator = generators.find((spec) => spec.id === link.source);
+      if (generator) {
+        const flow = valueOf(generator);
+        byId.set(generator.id, {
+          ...generator,
+          ...flow,
+          x: node.x - step * generatorOffset,
+          y: offset,
+          height: Math.max(flow.value * scale, MIN_NODE_HEIGHT),
+        });
+      }
+      offset += link.kW * scale;
+    }
+  }
+  const allNodes = [...byId.values()];
+
+  for (const node of allNodes) {
+    let offset = node.y;
+    const outflows = placing
+      .filter((l) => l.source === node.id)
+      .sort((a, b) => centre(a.target) - centre(b.target));
+    for (const link of outflows) {
+      link.y0 = offset;
+      offset += link.kW * scale;
+    }
+  }
+
+  const moduleLinks = placing.map(({ source, target, kW, y0, y1 }): ModuleSankeyLink => {
+    const from = byId.get(source)!;
+    const to = byId.get(target)!;
+    const linkWidth = kW * scale;
+    return {
+      source,
+      target,
+      kW,
+      width: linkWidth,
+      path: bandPath(from.x + nodeWidth, y0, to.x, y1, linkWidth),
+      sourceRole: from.role,
+      targetRole: to.role,
+    };
+  });
+
+  return {
+    nodes: allNodes,
+    links: moduleLinks,
+    columnX,
+    headers: [
+      { key: "sources", x: 0 },
+      { key: "distribution", x: columnX[first] },
+      { key: "consumption", x: columnX[columnX.length - 1] },
+    ],
+  };
 }

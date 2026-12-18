@@ -3,6 +3,8 @@ import {
   FlowNodeDefinition,
   FlowNodeId,
   FlowRole,
+  ModuleEnd,
+  ModuleKey,
   Scenario,
   ScenarioId,
   TimeRange,
@@ -223,3 +225,77 @@ export const OTHER_NODES: FlowNodeDefinition[] = [
 export const NODE_BY_ID = Object.fromEntries(
   [...FLOW_NODES, ...OTHER_NODES].map((node) => [node.id, node]),
 ) as Record<FlowNodeId, FlowNodeDefinition>;
+
+/** The modules in flow order: capture modules first, then the PCM, the chiller and the DHW. */
+export const MODULE_KEYS: ModuleKey[] = [
+  "pvt",
+  "thrusters",
+  "dc",
+  "drives",
+  "pcm",
+  "adsorption",
+  "dhw",
+];
+
+/** The module each asset belongs to; generators belong to the circuit they heat. */
+export const MODULE_OF: Partial<Record<FlowNodeId, ModuleKey>> = {
+  pvt: "pvt",
+  thrusters: "thrusters",
+  dc: "dc",
+  drives: "drives",
+  shorePower: "drives",
+  pcmElements: "pcm",
+  pcm: "pcm",
+  adsorption: "adsorption",
+  hvac: "dhw",
+  heatPump: "dhw",
+  dhw: "dhw",
+};
+
+export const MODULE_ROLE: Record<ModuleKey, FlowRole> = {
+  pvt: "capture",
+  thrusters: "capture",
+  dc: "capture",
+  drives: "capture",
+  pcm: "buffer",
+  adsorption: "conversion",
+  dhw: "buffer",
+};
+
+/** The end point each use or loss node folds into; both hot water uses are one consumption. */
+export const END_OF: Partial<Record<FlowNodeId, ModuleEnd>> = {
+  cooling: "cooling",
+  freshWater: "hotWater",
+  hotWater: "hotWater",
+  loss: "seawater",
+  unmeasured: "unmeasured",
+};
+
+export const MODULE_ENDS: ModuleEnd[] = [
+  "cooling",
+  "storage",
+  "hotWater",
+  "seawater",
+  "unmeasured",
+];
+
+export const END_ROLE: Record<ModuleEnd, FlowRole> = {
+  cooling: "use",
+  storage: "buffer",
+  hotWater: "use",
+  seawater: "loss",
+  unmeasured: "unmeasured",
+};
+
+export const MODULE_SANKEY = {
+  /** Smallest chart widths, with and without the sources column. */
+  minWidth: { sources: 1320, modules: 1100 },
+  height: 520,
+  /** Room above the top nodes for their labels. */
+  top: 40,
+  bottom: 12,
+  /** Gaps between nodes labelled beside them, and above them. */
+  gap: { side: 26, above: 44 },
+  /** Where a generator sits before its module, as a share of the column spacing. */
+  generatorOffset: 0.42,
+};

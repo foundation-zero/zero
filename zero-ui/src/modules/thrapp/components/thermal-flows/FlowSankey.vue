@@ -2,7 +2,6 @@
 import { tScoped } from "@/modules/common/lib/utils";
 import { onKeyStroke, useElementSize } from "@vueuse/core";
 import { computed, ref, useId, useTemplateRef, watch } from "vue";
-import { useRouter } from "vue-router";
 import ChartTooltip from "./ChartTooltip.vue";
 import NodeDetails from "./NodeDetails.vue";
 import { NODE_BY_ID, ROLE_COLOR, SANKEY_SIZE } from "./thermal-flows.consts";
@@ -18,13 +17,11 @@ import { layoutSankey, spreadLabels } from "./thermal-flows.utils";
 
 const props = defineProps<{
   scenario: Scenario;
-  view: "asset" | "module";
   /** Nodes picked in the explore section; their bands stay bright. */
   highlight: FlowNodeId[];
 }>();
 
 const t = tScoped("thrapp.views.thermalFlows");
-const router = useRouter();
 const uid = useId();
 
 const { height, nodeWidth } = SANKEY_SIZE;
@@ -50,19 +47,14 @@ const isLit = (...ids: FlowNodeId[]) =>
 const nodeLit = (id: FlowNodeId) => !focus.value.length || focus.value.includes(id);
 
 watch(
-  () => [props.scenario, props.view],
+  () => props.scenario,
   () => (selected.value = undefined),
 );
 onKeyStroke("Escape", () => (selected.value = undefined));
 
 const kW = (value: number) => value.toFixed(1);
 
-const moduleOf = (id: FlowNodeId) => (props.view === "module" ? NODE_BY_ID[id].module : undefined);
-
-const nameOf = (node: SankeyNode) => {
-  const module = moduleOf(node.id);
-  return module ? t(`modules.${module}`) : t(`nodes.${node.id}`);
-};
+const nameOf = (node: SankeyNode) => t(`nodes.${node.id}`);
 
 const copOf = (node: SankeyNode) => {
   if (node.role === "conversion") {
@@ -83,7 +75,7 @@ const detailOf = (node: SankeyNode) => {
   if (node.members.length) {
     return `${value} · ${t("sankey.assets", { count: String(node.members.length) })}`;
   }
-  const cop = props.view === "asset" ? copOf(node) : undefined;
+  const cop = copOf(node);
   return cop ? `${value} · ${t("sankey.cop", { value: cop.toFixed(1) })}` : value;
 };
 
@@ -120,11 +112,6 @@ const bandTip = (link: SankeyLink, event: MouseEvent): ChartTip => ({
 });
 
 const select = (node: SankeyNode) => {
-  const module = moduleOf(node.id);
-  if (module) {
-    router.push({ name: "thrs/mimics", params: { module } });
-    return;
-  }
   selected.value = selected.value?.id === node.id ? undefined : node;
 };
 </script>
@@ -186,7 +173,7 @@ const select = (node: SankeyNode) => {
           tabindex="0"
           role="button"
           :aria-label="nameOf(node)"
-          :aria-expanded="moduleOf(node.id) ? undefined : selected?.id === node.id"
+          :aria-expanded="selected?.id === node.id"
           @mouseenter="hovered = [node.id]"
           @click="select(node)"
           @keydown.enter.space.prevent="select(node)"

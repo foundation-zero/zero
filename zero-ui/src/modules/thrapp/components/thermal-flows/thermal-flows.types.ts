@@ -164,3 +164,46 @@ export type TimelineWindow = {
 
 /** What a chart tooltip says, and where on screen the pointer entered the mark. */
 export type ChartTip = { key: string; title: string; detail?: string; x: number; y: number };
+
+/** A module of the module overview; the drives and the shore power converter are one module. */
+export type ModuleKey = "pvt" | "thrusters" | "dc" | "drives" | "pcm" | "adsorption" | "dhw";
+
+/** Where heat leaves the module view. */
+export type ModuleEnd = "cooling" | "storage" | "hotWater" | "seawater" | "unmeasured";
+
+export type ModuleSankeyNode = {
+  id: string;
+  kind: "source" | "generator" | "module" | "end";
+  role: FlowRole;
+  /** Translation key under the thermal flows scope. */
+  label: string;
+  /** The module's mimic, opened on click. */
+  module?: ModuleKey;
+  /** The assets in the node, so the explore section can light it up. */
+  assets: FlowNodeId[];
+  /** Column index; generators sit beside their module, outside the columns. */
+  column: number;
+  x: number;
+  y: number;
+  height: number;
+  value: number;
+  inflow: number;
+  outflow: number;
+};
+
+export type ModuleSankeyLink = {
+  source: string;
+  target: string;
+  kW: number;
+  path: string;
+  width: number;
+  sourceRole: FlowRole;
+  targetRole: FlowRole;
+};
+
+export type ModuleSankeyLayout = {
+  nodes: ModuleSankeyNode[];
+  links: ModuleSankeyLink[];
+  columnX: number[];
+  headers: { key: "sources" | "distribution" | "consumption"; x: number }[];
+};

@@ -1,12 +1,13 @@
 import { sumBy } from "lodash";
 import { describe, expect, it } from "vitest";
-import { SANKEY_SIZE, SCENARIO_IDS, SCENARIOS } from "./thermal-flows.consts";
+import { MODULE_KEYS, SANKEY_SIZE, SCENARIO_IDS, SCENARIOS } from "./thermal-flows.consts";
 import { Scenario } from "./thermal-flows.types";
 import {
   arcPath,
   foldSmallSources,
   heatInSegments,
   heatOutSegments,
+  layoutModuleSankey,
   layoutSankey,
   ringArcs,
   sliceTreemap,
@@ -239,5 +240,101 @@ describe("timelinePaths", () => {
 
     expect(line).toBe("M0.0 20.0L50.0 0.0");
     expect(area).toBe("M0.0 20.0L50.0 0.0L50.0 20L0.0 20Z");
+  });
+});
+
+describe("layoutModuleSankey", () => {
+  const cases = SCENARIO_IDS.flatMap((id) => [
+    [id, true],
+    [id, false],
+  ]) as [(typeof SCENARIO_IDS)[number], boolean][];
+
+  it.each(cases)("shows every module once for %s (sources %s)", (id, sources) => {
+    const { nodes } = layoutModuleSankey(SCENARIOS[id], sources);
+
+    expect(nodes.filter((n) => n.kind === "module").map((n) => n.module)).toEqual(
+      expect.arrayContaining(MODULE_KEYS),
+    );
+    expect(nodes.filter((n) => n.kind === "module")).toHaveLength(MODULE_KEYS.length);
+  });
+
+  it.each(cases)("balances every module for %s (sources %s)", (id, sources) => {
+    const { nodes } = layoutModuleSankey(SCENARIOS[id], sources);
+    const modules = nodes.filter(
+      (n) => n.kind === "module" && (sources || n.role !== "capture") && n.value,
+    );
+
+    for (const node of modules) {
+      expect({ [node.id]: node.inflow }).toEqual({ [node.id]: expect.closeTo(node.outflow, 6) });
+    }
+  });
+
+  it.each(cases)("puts all heat in at the ends for %s (sources %s)", (id, sources) => {
+    const { links } = layoutModuleSankey(SCENARIOS[id], sources);
+    const starts = new Set(links.map((l) => l.source));
+    const ins = links.filter((l) => !links.some((other) => other.target === l.source));
+    const outs = links.filter((l) => l.target.startsWith("end:"));
+
+    expect(starts.size).toBeGreaterThan(0);
+    expect(sumBy(ins, "kW")).toBeCloseTo(sumBy(outs, "kW"), 6);
+  });
+
+  it("folds the shore power converter into the drives module", () => {
+    const { links } = layoutModuleSankey(SCENARIOS.coldShore, true);
+
+    expect(
+      links.some((l) => l.source === "source:shorePower" && l.target === "module:drives"),
+    ).toBe(true);
+  });
+
+  it("ends charging buffers in storage and starts discharging ones from storage", () => {
+    const flows: Scenario["flows"] = [
+      { source: "pvt", target: "pcm", kW: 10 },
+      { source: "pcm", target: "adsorption", kW: 6 },
+      { source: "adsorption", target: "cooling", kW: 6 },
+      { source: "dhw", target: "hotWater", kW: 3 },
+    ];
+    const { links } = layoutModuleSankey(scenario(flows), false);
+
+    expect(links).toContainEqual(
+      expect.objectContaining({ source: "module:pcm", target: "end:storage", kW: 4 }),
+    );
+    expect(links).toContainEqual(
+      expect.objectContaining({ source: "source:fromStorage", target: "module:dhw", kW: 3 }),
+    );
+  });
+
+  it("joins fresh water heating and domestic hot water into one hot water end", () => {
+    const { nodes } = layoutModuleSankey(SCENARIOS.sunnyAnchor, false);
+
+    expect(nodes.filter((n) => n.kind === "end").map((n) => n.id)).toContain("end:hotWater");
+    expect(nodes.find((n) => n.id === "end:hotWater")?.assets).toEqual(["freshWater", "hotWater"]);
+  });
+
+  it("sits generators just before their module, level with their band", () => {
+    const { nodes, links } = layoutModuleSankey(SCENARIOS.coldShore, true);
+    const generators = nodes.filter((n) => n.kind === "generator");
+
+    expect(generators.length).toBeGreaterThan(0);
+    for (const generator of generators) {
+      const outflows = links.filter((l) => l.source === generator.id);
+      expect(outflows).toHaveLength(1);
+      const [link] = outflows;
+      const module = nodes.find((n) => n.id === link.target)!;
+      expect(generator.x).toBeLessThan(module.x);
+      expect(generator.x).toBeGreaterThan(module.x - 200);
+      expect(link.path).toMatch(new RegExp(`^M[\\d.]+ ${generator.y}C`));
+    }
+  });
+
+  it("groups the generators of one module when the sources are off", () => {
+    const { nodes } = layoutModuleSankey(SCENARIOS.coldShore, false);
+
+    expect(nodes.filter((n) => n.kind === "generator").map((n) => n.id)).toEqual(
+      expect.arrayContaining(["generator:dhw"]),
+    );
+    expect(nodes.some((n) => n.id.startsWith("source:") && n.id !== "source:fromStorage")).toBe(
+      false,
+    );
   });
 });

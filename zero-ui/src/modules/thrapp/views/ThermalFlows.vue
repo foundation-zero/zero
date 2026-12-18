@@ -17,6 +17,7 @@ import {
   JoinedToggle,
   layoutSankey,
   LEGEND_ROLES,
+  ModuleSankey,
   NOW_HOUR,
   ROLE_COLOR,
   SCENARIO_IDS,
@@ -35,6 +36,7 @@ const t = tScoped("thrapp.views.thermalFlows");
 
 const scenarioId = ref<ScenarioId>("sunnyAnchor");
 const view = ref<(typeof VIEWS)[number]>("asset");
+const sources = ref(true);
 const timeRange = ref<TimeRange>("live");
 const highlight = ref<FlowNodeId[]>([]);
 const cursorHour = ref(NOW_HOUR);
@@ -145,13 +147,19 @@ const kW = (value: number) => value.toFixed(1);
                   class="size-2 rounded-xs"
                   :style="{ background: ROLE_COLOR[role] }"
                 />
-                {{ t(`roles.${role}`) }}
+                {{
+                  t(
+                    view === "module" && role === "loss"
+                      ? "moduleView.legend.loss"
+                      : `roles.${role}`,
+                  )
+                }}
               </li>
               <li class="flex items-center gap-1">
                 <span class="relative size-2 overflow-hidden rounded-xs bg-thermalflows-buffer">
                   <span class="absolute inset-0 bg-white/45" />
                 </span>
-                {{ t("roles.stored") }}
+                {{ t(view === "module" ? "moduleView.legend.stored" : "roles.stored") }}
               </li>
             </ul>
             <HoverCard :open-delay="100">
@@ -181,10 +189,17 @@ const kW = (value: number) => value.toFixed(1);
             </HoverCard>
           </div>
         </header>
-        <FlowSankey
+        <ModuleSankey
+          v-if="view === 'module'"
+          v-model:sources="sources"
           class="mt-4"
           :scenario="scenario"
-          :view="view"
+          :highlight="highlight"
+        />
+        <FlowSankey
+          v-else
+          class="mt-4"
+          :scenario="scenario"
           :highlight="highlight"
         />
       </section>

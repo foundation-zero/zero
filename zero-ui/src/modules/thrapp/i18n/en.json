@@ -535,6 +535,44 @@
           "from": "From",
           "to": "To",
           "openMimic": "Open {module} mimic"
+        },
+        "moduleView": {
+          "label": "Heat flows between the modules, from where heat is captured to where it is used",
+          "sources": "Sources",
+          "sourcesToggle": "Show the assets that feed each module",
+          "headers": {
+            "sources": "Sources",
+            "distribution": "Distribution",
+            "consumption": "Consumption"
+          },
+          "nodes": {
+            "pvt": "PVT",
+            "thrusters": "Thrusters",
+            "dc": "DC",
+            "drives": "Drives & shore power",
+            "pcm": "PCM",
+            "adsorption": "Adsorption",
+            "dhw": "DHW",
+            "cooling": "Cooling delivered",
+            "storage": "Storage",
+            "hotWater": "Hot water consumption",
+            "seawater": "Cooling via seawater",
+            "unmeasured": "Unmeasured",
+            "fromStorage": "From storage",
+            "pcmElements": "PCM heaters",
+            "heatPump": "Heat pump",
+            "hvac": "HVAC"
+          },
+          "generators": {
+            "pcm": "PCM heaters",
+            "dhw": "Heat pump & HVAC"
+          },
+          "into": "{value} kW · into {modules}",
+          "from": "{value} kW · {modules}",
+          "legend": {
+            "loss": "Cooling via seawater",
+            "stored": "Into / from storage"
+          }
         }
       }
     },
