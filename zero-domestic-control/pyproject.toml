@@ -19,6 +19,7 @@ dependencies = [
     "pydantic-settings>=2.7.1,<3.0.0",
     "sqlmodel>=0.0.22,<1.0.0",
     "strawberry-graphql[debug-server,fastapi]>=0.256.1,<1.0.0",
+    "structlog>=26.1.0,<27",
     "greenlet>=3.4.0,<4.0.0",
     "aiomysql>=0.3.2,<0.4.0",
     "zero-aiomqtt",
@@ -115,7 +116,6 @@ ignore = [
   "CPY",     # No copyright headers
   "E501",    # The formatter owns line length
   "COM812",  # Conflicts with the formatter
-  "G004",    # CODESTYLE: f-strings, in log calls too
   "TD002",   # A plain `# TODO:` is the convention: no author
   "TD003",   # A plain `# TODO:` is the convention: no issue link
   "FIX002",  # TODO is the marker for deferred work (CODESTYLE)

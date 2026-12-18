@@ -4,6 +4,7 @@ from unittest.mock import Mock, call
 
 import pytest
 from pytest_mock import MockerFixture
+from structlog.testing import capture_logs
 
 from domestic_control.messages import Blind, LightingGroup
 from domestic_control.services.hass import (
@@ -231,7 +232,7 @@ def test_message_for_publishes_only_a_changed_value_of_our_entities(
 
 
 async def test_control_sends_on_the_loop_and_logs_a_failed_send(
-    mocker: MockerFixture, caplog: pytest.LogCaptureFixture
+    mocker: MockerFixture,
 ):
     events = [
         mocker.Mock(data=_change(_HELPER, None, _state(_HELPER, "40.0"))),
@@ -245,13 +246,19 @@ async def test_control_sends_on_the_loop_and_logs_a_failed_send(
     hass_ws.get_states.return_value = no_states
     hass_ws.listen_events.return_value.__enter__.return_value = events
     sink = mocker.Mock()
-    sink.send = mocker.AsyncMock(side_effect=[None, RuntimeError("broker down")])
+    failure = RuntimeError("broker down")
+    sink.send = mocker.AsyncMock(side_effect=[None, failure])
 
-    await HassControl(hass_ws, sink).run()
-    await asyncio.sleep(0.05)
+    with capture_logs() as logs:
+        await HassControl(hass_ws, sink).run()
+        await asyncio.sleep(0.05)
 
     assert sink.send.call_args_list == [call(_GROUP), call(_BLIND)]
-    assert "publishing a Home Assistant change failed" in caplog.text
+    assert {
+        "event": "Publishing a Home Assistant change failed",
+        "log_level": "error",
+        "exc_info": failure,
+    } in logs
 
 
 async def test_control_publishes_the_current_states_then_the_changes(
@@ -289,7 +296,7 @@ async def test_control_publishes_the_current_states_then_the_changes(
 
 
 async def test_control_keeps_listening_when_reading_the_states_fails(
-    mocker: MockerFixture, caplog: pytest.LogCaptureFixture
+    mocker: MockerFixture,
 ):
     hass_ws = mocker.MagicMock()
     hass_ws.get_states.side_effect = RuntimeError("message too big")
@@ -301,8 +308,13 @@ async def test_control_keeps_listening_when_reading_the_states_fails(
     sink = mocker.Mock()
     sink.send = mocker.AsyncMock()
 
-    await HassControl(hass_ws, sink).run()
-    await asyncio.sleep(0.05)
+    with capture_logs() as logs:
+        await HassControl(hass_ws, sink).run()
+        await asyncio.sleep(0.05)
 
     assert sink.send.call_args_list == [call(_GROUP)]
-    assert "reading Home Assistant's current states failed" in caplog.text
+    assert {
+        "event": "Reading Home Assistant's current states failed",
+        "log_level": "error",
+        "exc_info": True,
+    } in logs

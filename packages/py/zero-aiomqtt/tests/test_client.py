@@ -1,5 +1,4 @@
 import asyncio
-import logging
 import os
 from typing import TYPE_CHECKING, Any, NoReturn, Self, cast
 
@@ -9,6 +8,7 @@ from aiomqtt.exceptions import MqttConnectError
 from paho.mqtt.packettypes import PacketTypes
 from paho.mqtt.reasoncodes import ReasonCode
 from paho.mqtt.subscribeoptions import SubscribeOptions
+from structlog.testing import capture_logs
 
 from zero_aiomqtt import KEEPALIVE_SECONDS, Client, exit_with_reason
 
@@ -483,49 +483,58 @@ async def test_passes_its_arguments_to_aiomqtt_with_a_15_s_keepalive():
     ]
 
 
-async def test_logs_loss_and_reconnect_with_downtime(caplog: pytest.LogCaptureFixture):
+async def test_logs_loss_and_reconnect_with_downtime():
     connection = FakeConnection()
     broker = FakeBroker(connection, UNREACHABLE, UNREACHABLE, FakeConnection())
     harness = Harness(broker)
 
-    with caplog.at_level(logging.INFO, logger="zero_aiomqtt"):
+    with capture_logs() as logs:
         async with harness.client as client:
             await until(lambda: client.connected)
             connection.drop()
             await until(lambda: not broker.outcomes and client.connected)
 
-    assert [(record.levelno, record.message) for record in caplog.records] == [
-        (logging.INFO, "MQTT connected"),
-        (
-            logging.WARNING,
-            "MQTT connection lost: Disconnected during message iteration; reconnecting in 1 s",
-        ),
-        (
-            logging.WARNING,
-            "MQTT broker unavailable: [Errno 111] Connection refused; retrying in 2 s",
-        ),
-        (
-            logging.WARNING,
-            "MQTT broker unavailable: [Errno 111] Connection refused; retrying in 4 s",
-        ),
-        (logging.INFO, "MQTT connected again after 7 s"),
+    assert [entry for entry in logs if entry["log_level"] != "debug"] == [
+        {"event": "MQTT connected", "log_level": "info"},
+        {
+            "event": "MQTT connection lost, reconnecting",
+            "log_level": "warning",
+            "backoff_s": 1.0,
+            "error": str(LOST),
+        },
+        {
+            "event": "MQTT broker unavailable, retrying",
+            "log_level": "warning",
+            "backoff_s": 2.0,
+            "error": str(UNREACHABLE),
+        },
+        {
+            "event": "MQTT broker unavailable, retrying",
+            "log_level": "warning",
+            "backoff_s": 4.0,
+            "error": str(UNREACHABLE),
+        },
+        {"event": "MQTT connected again", "log_level": "info", "down_s": 7.0},
     ]
 
 
-async def test_exits_when_refusals_persist(caplog: pytest.LogCaptureFixture):
+async def test_exits_when_refusals_persist():
     harness = Harness(FakeBroker(*[NOT_AUTHORIZED] * 20))
     reason = (
         "MQTT broker still refuses the connection after 90 s: [code:135] Not authorized"
     )
 
-    with pytest.raises(ProcessExitError, match="still refuses"):
+    with capture_logs() as logs, pytest.raises(ProcessExitError, match="still refuses"):
         async with harness.client as client:
             await anext(client.messages)
 
     assert harness.exit_reasons == [reason]
-    assert (logging.ERROR, reason) in [
-        (record.levelno, record.message) for record in caplog.records
-    ]
+    assert {
+        "event": "MQTT broker still refuses the connection",
+        "log_level": "error",
+        "refusal_limit_s": 90,
+        "exc_info": NOT_AUTHORIZED,
+    } in logs
     assert harness.now >= 90
 
 

@@ -1,4 +1,3 @@
-import logging
 from asyncio import (
     Task,
     create_task,
@@ -6,13 +5,14 @@ from asyncio import (
 )
 from typing import override
 
+import structlog
 from pyModbusTCP.server import DataBank, ModbusServer
 
 from domestic_control.services.ventilation.constants import (
     CO2_SETPOINT_START_ADDRESS,
 )
 
-logger = logging.getLogger(__name__)
+logger = structlog.stdlib.get_logger(__name__)
 
 
 class VentilationDataBank(DataBank):
@@ -24,7 +24,12 @@ class VentilationDataBank(DataBank):
         to_value: int,
         srv_info: ModbusServer.ServerInfo,
     ) -> None:
-        logger.debug(f"Stub: address: {address}, from: {from_value}, to: {to_value}")
+        logger.debug(
+            "Stub register changed",
+            register=address,
+            from_value=from_value,
+            to_value=to_value,
+        )
         if address >= CO2_SETPOINT_START_ADDRESS.start and address < (
             CO2_SETPOINT_START_ADDRESS.start + 100
         ):
@@ -53,5 +58,5 @@ class VentilationStub:
         return server_run
 
     async def run(self) -> None:
-        logger.info(f"Starting Ventilation stub on {self._host}:{self._port}")
+        logger.info("Starting Ventilation stub", address=f"{self._host}:{self._port}")
         await self._start_server()

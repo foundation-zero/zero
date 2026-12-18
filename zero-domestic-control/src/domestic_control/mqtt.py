@@ -1,7 +1,7 @@
-import logging
 from collections.abc import AsyncIterable
 
 import aiomqtt
+import structlog
 import zero_aiomqtt
 from aiomqtt import Message as MqttMessage
 from aiomqtt import MqttError
@@ -17,7 +17,7 @@ from domestic_control.messages import (
     RoomTemperatureSetpoint,
 )
 
-logger = logging.getLogger(__name__)
+logger = structlog.stdlib.get_logger(__name__)
 
 # Seconds a publish waits for the broker's ack: a half-open broker would
 # otherwise hold each publish for aiomqtt's 10 s default.
@@ -40,7 +40,7 @@ async def publish(mqtt: Client, topic: str, payload: str, qos: int) -> None:
             raise
         # The client logs the outage and the reconnect itself
         log = logger.warning if mqtt.connected else logger.debug
-        log(f"Dropping MQTT message on {topic}: {error}")
+        log("Dropping MQTT message", topic=topic, error=str(error))
 
 
 async def send_message(mqtt: Client, message: OutgoingMessage) -> None:
@@ -105,7 +105,7 @@ class ControlReceive:
 
     async def listen(self) -> None:
         for topic in _CONTROL_LISTEN_MESSAGE:
-            logger.debug(f"listening to {topic.wildcard().value}")
+            logger.debug("Listening to topic", topic=topic.wildcard().value)
             await self._mqtt.subscribe(topic.wildcard().value, qos=1)
 
     def _parse_message(self, message: MqttMessage) -> ControlMessages | None:

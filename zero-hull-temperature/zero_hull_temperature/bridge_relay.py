@@ -1,10 +1,10 @@
 """Relay-switching Modbus-to-MQTT bridge for hull temperature."""
 
 import json
-import logging
 from collections.abc import Sequence
 from typing import override
 
+import structlog
 from faststream.mqtt import MQTTBroker, QoS
 from jsonpath_ng.parser import parse
 from pydantic import BaseModel
@@ -23,7 +23,7 @@ from zero_hull_temperature.addresses import (
 )
 from zero_hull_temperature.mqtt import MqttValue
 
-logger = logging.getLogger(__name__)
+logger = structlog.stdlib.get_logger(__name__)
 
 BUFFER_SECONDS = 300
 
@@ -92,5 +92,5 @@ class RelaySwitchingBridge(ModbusBridge):
             )
         except TRANSIENT_PUBLISH_ERRORS as exc:
             logger.warning(
-                "Relay activation not published (broker unavailable?): %r", exc
+                "Relay activation not published (broker unavailable?)", error=repr(exc)
             )

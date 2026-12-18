@@ -1,17 +1,17 @@
-import logging
 import re
 import time
 from asyncio import TaskGroup, sleep
 from collections.abc import Coroutine
 from typing import Literal, Self, cast
 
+import structlog
 from aiomqtt import Message
 
 from domestic_control.mqtt import Client as MqttClient
 from domestic_control.mqtt import publish
 from domestic_control.services.av import AFT_PDU, FWD_PDU, PortState, Telemetry
 
-logger = logging.getLogger(__name__)
+logger = structlog.stdlib.get_logger(__name__)
 
 MQTT_CMD_REGEX = re.compile(r"de/gudesystems/epc/([^/]+)/cmdres/port/(\d+)")
 AV_STUB_TELEMETRY_INTERVAL = 0.5
@@ -66,7 +66,7 @@ class AvPduStub:
 
     async def send_telemetry(self) -> None:
         telemetry = self._create_telemetry(self._ports)
-        logger.debug(f"Sent telemetry for {self._pdu}")
+        logger.debug("Sent telemetry", pdu=self._pdu)
         await publish(
             self._mqtt_client,
             f"de/gudesystems/epc/{self._pdu}/device/telemetry",

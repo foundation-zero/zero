@@ -50,7 +50,6 @@ ignore = [
   "CPY",     # No copyright headers
   "E501",    # The formatter owns line length
   "COM812",  # Conflicts with the formatter
-  "G004",    # CODESTYLE: f-strings, in log calls too
   "TD002",   # A plain `# TODO:` is the convention: no author
   "TD003",   # A plain `# TODO:` is the convention: no issue link
   "FIX002",  # TODO is the marker for deferred work (CODESTYLE)

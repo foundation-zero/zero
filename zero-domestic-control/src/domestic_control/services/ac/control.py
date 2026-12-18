@@ -1,9 +1,10 @@
 import asyncio
-import logging
 from asyncio import TaskGroup, sleep
 from collections.abc import Callable, Coroutine, Generator
 from functools import partial
 from typing import assert_never
+
+import structlog
 
 from domestic_control.messages import (
     AirConditioning,
@@ -32,7 +33,7 @@ AC_CONTROL_BUS_INTERVAL = 0.1  # 100 ms
 
 type CommOp = Callable[[], None]
 
-logger = logging.getLogger(__name__)
+logger = structlog.stdlib.get_logger(__name__)
 
 
 class AcControl:
@@ -113,7 +114,13 @@ class AcControl:
                 room_id, prop = read()
                 old_value = prop.get(self._rooms[room_id])
                 if old_value != prop.value:
-                    logger.debug(f"Update for {room_id} {prop}. Old value: {old_value}")
+                    logger.debug(
+                        "Update for room",
+                        room=room_id,
+                        property=type(prop).__name__,
+                        value=prop.value,
+                        old_value=old_value,
+                    )
                     await self._control_messages.put(AcUpdate(room=room_id, value=prop))
                     prop.set(self._rooms[room_id])
 
@@ -129,7 +136,9 @@ class AcControl:
                 self._rooms[message.id].temperature_setpoint = message.temperature
                 # storing message to ensure type in lambda
                 logger.info(
-                    f"Temperature setpoint changed: {message.id}: {message.temperature}"
+                    "Temperature setpoint changed",
+                    room=message.id,
+                    temperature=message.temperature,
                 )
                 msg_temp: RoomTemperatureSetpoint = message
                 await self._write_ops.put(
@@ -147,7 +156,9 @@ class AcControl:
                 self._rooms[message.id].humidity_setpoint = message.humidity
                 msg_hum: RoomHumiditySetpoint = message
                 logger.info(
-                    f"Humidity setpoint changed: {message.id}: {message.humidity}"
+                    "Humidity setpoint changed",
+                    room=message.id,
+                    humidity=message.humidity,
                 )
                 await self._write_ops.put(
                     partial(
@@ -161,7 +172,12 @@ class AcControl:
                 )
                 await self._data_collection.send(self._rooms[message.id])
             elif isinstance(message, AcUpdate):
-                logger.info(f"Ac update received: {message.room}: {message.value}")
+                logger.info(
+                    "Ac update received",
+                    room=message.room,
+                    property=type(message.value).__name__,
+                    value=message.value.value,
+                )
                 if isinstance(message.value, TemperatureSetpoint):
                     await self._thrs.set_room_temperature_setpoint(
                         message.room, message.value.value

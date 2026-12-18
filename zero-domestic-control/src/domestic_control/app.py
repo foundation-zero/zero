@@ -1,4 +1,3 @@
-import logging
 from asyncio import TaskGroup
 from collections.abc import AsyncGenerator, AsyncIterator, Awaitable, Callable
 from contextlib import asynccontextmanager
@@ -13,6 +12,7 @@ from typing import (
 )
 
 import strawberry
+import structlog
 from aiomqtt import Client as MqttClient
 from aiomqtt import MqttError
 from fastapi import Depends, FastAPI, Request, Response, status
@@ -51,7 +51,7 @@ from domestic_control.services.ventilation import Ventilation
 from domestic_control.sink import CompositeSink, PostgresSink, Sink
 
 settings = Settings()
-logger = logging.getLogger(__name__)
+logger = structlog.stdlib.get_logger(__name__)
 
 
 class LogDataLoader:
@@ -442,7 +442,7 @@ async def lifespan(app: FastAPI) -> AsyncGenerator[None]:
     app.state.greptime_engine = create_async_engine(settings.greptime_url_with_driver)
 
     logger.info("PostgreSQL engine initialized")
-    logger.info(f"GreptimeDB engine initialized with URL: {settings.greptime_url}")
+    logger.info("GreptimeDB engine initialized", url=settings.greptime_url)
 
     yield
 
@@ -466,7 +466,7 @@ async def health() -> None:
 
 @app.exception_handler(MqttError)
 async def mqtt_unavailable(request: Request, error: MqttError) -> Response:  # noqa: ARG001 - FastAPI passes the request
-    logger.warning(f"MQTT is unavailable: {error}")
+    logger.warning("MQTT is unavailable", error=str(error))
     return Response(status_code=status.HTTP_503_SERVICE_UNAVAILABLE)
 
 
@@ -478,7 +478,7 @@ async def log_request(
         return await call_next(request)
     body = (await request.body()).decode("utf-8")
     clean_body = body.replace("\n", "").replace("\r", "").strip()
-    logger.info(f"Request: {clean_body}")
+    logger.info("Request", body=clean_body)
     return await call_next(request)
 
 

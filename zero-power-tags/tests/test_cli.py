@@ -1,4 +1,3 @@
-import logging
 import os
 import re
 from collections.abc import Awaitable, Callable
@@ -7,6 +6,7 @@ from unittest.mock import AsyncMock, MagicMock
 import pytest
 from faststream.asgi import HttpHandler
 from faststream.mqtt import MQTTBroker
+from structlog.testing import capture_logs
 from zero_modbus_bridge.bridge import ModbusBridge
 from zero_modbus_bridge.mqtt import RecoveringBroker
 
@@ -76,14 +76,20 @@ class TestResolveBridgeEndpoints:
         )
         assert endpoints[0].port == 1502
 
-    def test_unconfigured_panels_are_skipped(self, caplog: pytest.LogCaptureFixture):
+    def test_unconfigured_panels_are_skipped(self):
         settings = _settings(host_10p0_1="192.168.0.10")
-        with caplog.at_level(logging.WARNING):
+        with capture_logs() as logs:
             endpoints = resolve_bridge_endpoints(
                 settings, [_spec("10P0-1"), _spec("10P1")], default_port=502
             )
         assert [e.spec.panel for e in endpoints] == ["10P0-1"]
-        assert "10P1" in caplog.text
+        assert logs == [
+            {
+                "event": "Skipping panels with no configured gateway host",
+                "log_level": "warning",
+                "panels": ["10P1"],
+            }
+        ]
 
     def test_no_configured_panels_raises(self):
         with pytest.raises(ValueError, match="No Modbus gateway hosts"):

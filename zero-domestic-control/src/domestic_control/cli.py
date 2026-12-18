@@ -1,6 +1,5 @@
-import logging
-
 import jwt
+import structlog
 import uvicorn
 from pydantic import Field
 from pydantic_settings import (
@@ -16,14 +15,14 @@ from domestic_control.config import Settings, settings
 lazy from domestic_control.control import Control
 lazy from domestic_control.services.stubs import Stub
 
-logger = logging.getLogger(__name__)
+logger = structlog.stdlib.get_logger(__name__)
 
 
 class ApiCli(Settings):
     reload: bool = False
 
     def cli_cmd(self) -> None:
-        logger.info("Running API...")
+        logger.info("Running API")
         uvicorn.run(
             "domestic_control.app:create_app",
             factory=True,
@@ -68,14 +67,14 @@ class GenerateJWT(Settings):
 
 class ControlCli(Settings):
     async def cli_cmd(self) -> None:
-        logger.info("Running control...")
+        logger.info("Running control")
         async with Control.init_from_settings(settings) as control:
             await control.run()
 
 
 class StubCli(Settings):
     async def cli_cmd(self) -> None:
-        logger.info("Running stub...")
+        logger.info("Running stub")
         async with Stub.from_settings(settings) as stub:
             await stub.run()
 
