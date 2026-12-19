@@ -7,7 +7,7 @@ zizmor_version := "1.33.1"
 # renovate: datasource=pypi depName=hadolint-py
 hadolint_version := "2.16.1.0"
 # renovate: datasource=pypi depName=shellcheck-py
-shellcheck_version := "0.11.0.1"
+shellcheck_version := "0.12.0.1"
 # renovate: datasource=github-releases depName=helm/helm
 helm_version := "v4.3.3"
 # The Kubernetes version kubeconform validates the charts against, bumped by hand. The
