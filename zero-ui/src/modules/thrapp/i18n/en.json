@@ -316,7 +316,7 @@
           "minimumFlow": "Minimum flow",
           "coolingFlow": "Cooling flow",
           "maximumFlow": "Maximum flow",
-          "flowcontrolMinimumOpening": "Flow-control valve minimum opening"
+          "flowcontrolMinimumOpening": "Flow control valve minimum opening"
         },
         "temperatureSettings": {
           "title": "Temperature settings",

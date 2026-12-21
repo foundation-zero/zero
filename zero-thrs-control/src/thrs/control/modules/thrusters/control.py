@@ -68,7 +68,7 @@ class ThrustersParameters(ThrsValues):
     flowcontrol_minimum_opening: Annotated[
         ValvePosition,
         Field(
-            description="Lowest opening of each thruster's flow-control valve. The valve sits at it while the pods sail, and the flow balancing never closes it further, so the thrusters get flow within seconds when a pod starts. 0.2 is where flow started on the Drives valves on board.",
+            description="Lowest opening of each thruster's flow control valve. The valve sits at it while the pods sail, and the flow balancing never closes it further, so the thrusters get flow within seconds when a pod starts. 0.2 is where flow started on the Drives valves on board.",
         ),
     ] = 0.2
     pump_tuning: Tuning = (0.01, 0.001, 0)

@@ -3988,7 +3988,7 @@ export const THRUSTERS_PARAMETERS_DEFINITION = {
   flowcontrolMinimumOpening: {
     componentType: ParametersType.FlowControl,
     description:
-      "Lowest opening of each thruster's flow-control valve. The valve sits at it while the pods sail, and the flow balancing never closes it further, so the thrusters get flow within seconds when a pod starts. 0.2 is where flow started on the Drives valves on board.",
+      "Lowest opening of each thruster's flow control valve. The valve sits at it while the pods sail, and the flow balancing never closes it further, so the thrusters get flow within seconds when a pod starts. 0.2 is where flow started on the Drives valves on board.",
     default: 0.2,
     bounds: { minimum: 0, maximum: 1 },
     path: ["thrs", "controller", "thrusters", "parameters", "flowcontrolMinimumOpening"],

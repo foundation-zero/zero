@@ -825,7 +825,7 @@ def test_flow_cooling(
         )
     )
     cooling_flow = 20
-    # The FMU's flow-control valves pass much of the flow at the default minimum
+    # The FMU's flow control valves pass much of the flow at the default minimum
     # opening, so closing them fully lets the flows reach their targets.
     control.update_parameters(
         control.parameters.model_copy(
