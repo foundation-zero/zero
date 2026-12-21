@@ -2645,10 +2645,10 @@ fragment PcmParameters on Query {
           chargingRequested
           gracePeriod
           minimumChargingTemperature
-          module1FlowBalanceTuning
-          module2FlowBalanceTuning
-          module3FlowBalanceTuning
-          module4FlowBalanceTuning
+          module1FlowTuning
+          module2FlowTuning
+          module3FlowTuning
+          module4FlowTuning
           pcmChargeFlow
           pcmDischargeFlow
           pumpTuning
