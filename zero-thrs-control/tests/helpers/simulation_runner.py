@@ -177,6 +177,15 @@ class SimulationTestRunner[
         self._modes: list[M] = [cast(M, self._control.mode)]
         self._simulation_outputs: O | None = None
 
+    def engage(self, control: Control[S, C, P, M, CS]) -> None:
+        """Hands the plant to `control`, as switching to automatic does.
+
+        The plant keeps the values it has until the first tick of `control`, and
+        `mode_transitions` starts again from its mode.
+        """
+        self._control = control
+        self._modes = [cast(M, control.mode)]
+
     @property
     def simulation_outputs(self) -> O | None:
         return self._simulation_outputs

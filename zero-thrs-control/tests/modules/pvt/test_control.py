@@ -2,11 +2,13 @@ from datetime import timedelta
 
 import pytest
 
-from tests.modules.pvt.conftest import PvtRunner
+from tests.helpers.controllers import integral, integral_after_one_second
+from tests.modules.pvt.conftest import PvtRunner, PvtSimulation
 from thrs.control.modules.pvt.control import (
     PvtControl,
     PvtControllerState,
     PvtControlMode,
+    PvtParameters,
 )
 from thrs.control.modules.pvt.group import (
     IDLE_MIX_POSITION,
@@ -20,7 +22,6 @@ from thrs.control.modules.pvt.io import (
     PvtSimulationInputs,
 )
 from thrs.input_output.base import Stamped
-from thrs.input_output.definitions.controllers import PidControllerValues
 from thrs.input_output.definitions.simulation import Boundary, HeatSource
 
 
@@ -267,11 +268,6 @@ def test_heat_dump(
     )
 
 
-def _integral(controller_values: PidControllerValues) -> float:
-    _, integral, _ = controller_values.components.value
-    return integral
-
-
 def test_warmup_starts_the_mix_from_its_idle_position(
     runner: PvtRunner, control: PvtControl, simulation_inputs: PvtSimulationInputs
 ):
@@ -285,7 +281,66 @@ def test_warmup_starts_the_mix_from_its_idle_position(
     )
 
     assert warmup_state.pvt_main_fwd_warmup_mix_controller.enabled.value
-    assert _integral(warmup_state.pvt_main_fwd_warmup_mix_controller) == (
+    assert integral(warmup_state.pvt_main_fwd_warmup_mix_controller) == (
         pytest.approx(IDLE_MIX_POSITION)
     )
     assert runner.mode_transitions(lambda mode: mode.fwd.mode) == ["idle", "warmup"]
+
+
+def test_engaging_while_idle_stops_the_pumps_at_their_minimum_and_sets_the_idle_mix(
+    runner: PvtRunner, simulation: PvtSimulation, simulation_inputs: PvtSimulationInputs
+):
+    runner.update_simulation_inputs(_with_heat_flows(simulation_inputs, 0, 0, 0))
+    applied = PvtControlValues.initial()
+    applied.pvt_pump_main_fwd.on = Stamped.stamp(True)
+    applied.pvt_pump_main_fwd.dutypoint = Stamped.stamp(0.6)
+    applied.pvt_mix_main_fwd.setpoint = Stamped.stamp(0.6)
+    applied.pvt_pump_owners.on = Stamped.stamp(True)
+    applied.pvt_pump_owners.dutypoint = Stamped.stamp(0.6)
+    parameters = PvtParameters()
+
+    runner.engage(PvtControl(parameters, simulation.time, applied))
+    _, control_values, _ = runner.tick()
+
+    assert not control_values.pvt_pump_main_fwd.on.value
+    assert not control_values.pvt_pump_owners.on.value
+    assert (
+        control_values.pvt_pump_main_fwd.dutypoint.value
+        == parameters.main_fwd_minimum_pump_dutypoint
+    )
+    assert (
+        control_values.pvt_pump_owners.dutypoint.value
+        == parameters.owners_minimum_pump_dutypoint
+    )
+    assert control_values.pvt_mix_main_fwd.setpoint.value == IDLE_MIX_POSITION
+    assert _group_mode_transitions(runner) == [["idle"]] * 3
+
+
+def test_engaging_during_recovery_continues_from_the_applied_values(
+    runner: PvtRunner, control: PvtControl, simulation: PvtSimulation
+):
+    runner.run_until(
+        lambda *_: _all_groups(control.mode, "recovery"),
+        within=timedelta(minutes=10),
+    )
+    _, applied, _ = runner.run(60)
+    assert applied.pvt_mix_main_fwd.setpoint.value > RECOVERY_MIX_LOWER_BOUND
+    applied.pvt_mix_exchanger.setpoint = Stamped.stamp(0.5)
+
+    runner.engage(PvtControl(PvtParameters(), simulation.time, applied))
+    _, control_values, controller_state = runner.tick()
+
+    assert control_values.pvt_pump_main_fwd.on.value
+    assert integral(controller_state.pvt_main_fwd_pump_controller) == pytest.approx(
+        applied.pvt_pump_main_fwd.dutypoint.value
+    )
+    assert integral(
+        controller_state.pvt_main_fwd_warmup_mix_controller
+    ) == pytest.approx(applied.pvt_mix_main_fwd.setpoint.value)
+    assert integral(controller_state.pvt_heat_dump_controller) == pytest.approx(
+        integral_after_one_second(
+            applied.pvt_mix_exchanger.setpoint.value,
+            controller_state.pvt_heat_dump_controller,
+        )
+    )
+    assert _group_mode_transitions(runner) == [["idle", "recovery"]] * 3

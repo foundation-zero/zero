@@ -91,6 +91,7 @@ class SimpleControl(
         self,
         parameters: SimpleParameters,
         time_fn: Callable[[], datetime],
+        starting_values: SimpleInOut | None = None,
     ):
         self._parameters = parameters
         self._time = time_fn

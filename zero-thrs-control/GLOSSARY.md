@@ -113,7 +113,7 @@ The Control values a Control module sends while its Automation mode is manual. T
 _Avoid_: Defaults
 
 **Initial values**:
-Control values or Controller state at their starting point: each unit's zero, except where a field's `initial_value` or a class's `initial()` override sets otherwise. They are what control starts from, not what it sends after a restart.
+Control values or Controller state at their starting point: each unit's zero, except where a field's `initial_value` or a class's `initial()` override sets otherwise. They are what a control starts from when built without Actuated values, not what it sends after a restart: automatic control starts from the Actuated values.
 In code, `ThrsValues.initial()`.
 _Avoid_: Zero values, defaults
 

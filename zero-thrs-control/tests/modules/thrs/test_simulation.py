@@ -151,19 +151,21 @@ def modules() -> dict[str, ModuleDescription[Any, Any, Any, Any, Any]]:
 def control() -> Callable[[CombinedValues], tuple[CombinedValues, CombinedValues]]:
     modules = {
         "thrusters": THRUSTERS_MODULE_DESCRIPTION.control(
-            ThrustersParameters(), datetime.now
+            ThrustersParameters(), datetime.now, None
         ),
-        "pvt": PVT_MODULE_DESCRIPTION.control(PvtParameters(), datetime.now),
-        "pcm": PCM_MODULE_DESCRIPTION.control(PcmParameters(), datetime.now),
+        "pvt": PVT_MODULE_DESCRIPTION.control(PvtParameters(), datetime.now, None),
+        "pcm": PCM_MODULE_DESCRIPTION.control(PcmParameters(), datetime.now, None),
         "consumers": CONSUMERS_MODULE_DESCRIPTION.control(
-            ConsumersParameters(), datetime.now
+            ConsumersParameters(), datetime.now, None
         ),
         "adsorption": ADSORPTION_MODULE_DESCRIPTION.control(
-            AdsorptionParameters(), datetime.now
+            AdsorptionParameters(), datetime.now, None
         ),
-        "dhw": DHW_MODULE_DESCRIPTION.control(DhwParameters(), datetime.now),
-        "dc": DC_MODULE_DESCRIPTION.control(DcParameters(), datetime.now),
-        "drives": DRIVES_MODULE_DESCRIPTION.control(DrivesParameters(), datetime.now),
+        "dhw": DHW_MODULE_DESCRIPTION.control(DhwParameters(), datetime.now, None),
+        "dc": DC_MODULE_DESCRIPTION.control(DcParameters(), datetime.now, None),
+        "drives": DRIVES_MODULE_DESCRIPTION.control(
+            DrivesParameters(), datetime.now, None
+        ),
     }
 
     def control(sensor_values: CombinedValues) -> tuple[CombinedValues, CombinedValues]:

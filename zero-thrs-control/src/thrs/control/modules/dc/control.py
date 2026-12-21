@@ -343,10 +343,17 @@ class DcControl(
         self,
         parameters: DcParameters,
         time_fn: Callable[[], datetime],
+        starting_values: DcControlValues | None = None,
     ) -> None:
+        """Starts from `starting_values`, the values the plant has, or else the initial ones."""
         self._parameters = parameters
         self._time = time_fn
-        self._current_values = DcControlValues.initial(self._time())
+        self._current_values = (
+            starting_values.model_copy(deep=True)
+            if starting_values is not None
+            else DcControlValues.initial(self._time())
+        )
+        applying_idle = starting_values is not None
 
         self._build_controllers()
         self.dc_heat_dump_controller.enable()  # always enabled
@@ -365,6 +372,7 @@ class DcControl(
                 ],
             ),
             time_fn=self._time,
+            applying_idle=applying_idle,
         )
 
         self._brightloops_fwd_control = ConvertersControl(
@@ -378,6 +386,7 @@ class DcControl(
                 ],
             ),
             time_fn=self._time,
+            applying_idle=applying_idle,
         )
 
         self._ugrids_control = ConvertersControl(
@@ -391,6 +400,7 @@ class DcControl(
                 ],
             ),
             time_fn=self._time,
+            applying_idle=applying_idle,
         )
 
     @property

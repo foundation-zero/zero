@@ -86,10 +86,16 @@ class ConsumersControl(
         self,
         parameters: ConsumersParameters,
         time_fn: Callable[[], datetime],
+        starting_values: ConsumersControlValues | None = None,
     ) -> None:
+        """Starts from `starting_values`, the values the plant has, or else the initial ones."""
         self._parameters = parameters
         self._time = time_fn
-        self._current_values = ConsumersControlValues.initial(self._time())
+        self._current_values = (
+            starting_values.model_copy(deep=True)
+            if starting_values is not None
+            else ConsumersControlValues.initial(self._time())
+        )
 
         self._build_controllers()
 
