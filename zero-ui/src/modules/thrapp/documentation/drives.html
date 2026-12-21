@@ -23,8 +23,9 @@
 <p>
   Shore power is cooled while any converter reports itself online. With only shore power on, the
   pump holds the total converter flow at <code>shorepower_flow_setpoint</code>; the converters
-  regulate their own flow, so below <code>shorepower_minimum_flow</code> the pump runs at its
-  minimum duty point.
+  regulate their own flow, so below <code>shorepower_minimum_flow</code> the pump runs at
+  <code>shorepower_minimum_pump_dutypoint</code>. The pump never runs slower than that while shore
+  power is cooled, also while a pod gets flow: below it, no water passes through the converters.
 </p>
 <p>
   Propulsion follows each pod's propeller mode on the PCS. A pod in Sailing gets its switch valves
@@ -222,10 +223,29 @@ stateDiagram-v2
     </tr>
     <tr>
       <td><code>shorepower_minimum_flow</code></td>
-      <td>1 L/min</td>
+      <td>0.5 L/min</td>
       <td>
-        Shore power flow below which the pump runs at its minimum duty point, since the converters
-        have closed their valves. Set it below the flow the converters draw at low load.
+        Shore power flow below which the pump runs at
+        <code>shorepower_minimum_pump_dutypoint</code>, since the converters have closed their
+        valves. Keep it below the flow the pump gives at that duty point, or the pump stays there.
+      </td>
+    </tr>
+    <tr>
+      <td><code>shorepower_minimum_pump_dutypoint</code></td>
+      <td>0.4</td>
+      <td>
+        Lowest pump duty point while shore power is cooled, also while a pod gets flow. On board,
+        with the drive valves closed, 0.4 gave about 1 l/min through the converters and 0.35 almost
+        none. Keep <code>shorepower_minimum_flow</code> below the flow the pump gives at this duty
+        point.
+      </td>
+    </tr>
+    <tr>
+      <td><code>drives_minimum_pump_dutypoint</code></td>
+      <td>0.1</td>
+      <td>
+        Lowest pump duty point while only the drives get flow. At most
+        <code>shorepower_minimum_pump_dutypoint</code>, which applies while shore power is cooled.
       </td>
     </tr>
     <tr>
@@ -291,7 +311,7 @@ stateDiagram-v2
 <p
   class="version"
   data-module="drives"
-  data-facts="a1669f6"
+  data-facts="998db9b"
 >
-  Control version a1669f6 · 2026-12-18
+  Control version 998db9b · 2026-12-21
 </p>

@@ -18,6 +18,7 @@ from thrs.input_output.definitions.units import (
     MINIMUM_PUMP_DUTYPOINT,
     Celsius,
     DeltaT,
+    Dutypoint,
     LMin,
     PcsMode,
     Tuning,
@@ -110,11 +111,23 @@ class DrivesParameters(ThrsValues):
     shorepower_minimum_flow: Annotated[
         LMin,
         Field(
-            description="Flow below which the pump will run at minimum speed, since the converters will have closed their valves. Set it below the flow the converters draw at low load.",
+            description="Flow below which the converters have closed their valves and the pump runs at the shore power minimum pump duty point. Must stay below the flow the pump gives at that duty point, or the pump stays at it.",
             ge=0,
             le=100,
         ),
-    ] = 1
+    ] = 0.5
+    shorepower_minimum_pump_dutypoint: Annotated[
+        Dutypoint,
+        Field(
+            description="Lowest pump duty point while shore power is on, also while a pod gets flow. Below it the pump does not push water through the shore power converters: on board 0.4 gave about 1 l/min with the drive valves closed. The shore power minimum flow must stay below the flow the pump gives at this duty point. At least the drives minimum pump duty point.",
+        ),
+    ] = 0.4
+    drives_minimum_pump_dutypoint: Annotated[
+        Dutypoint,
+        Field(
+            description="Lowest pump duty point while only the drives get flow. At most the shore power minimum pump duty point."
+        ),
+    ] = MINIMUM_PUMP_DUTYPOINT
     propulsion_drives_flow_setpoint: Annotated[
         LMin,
         Field(description="Flow through the two drives of each pod.", ge=0, le=100),
@@ -153,6 +166,15 @@ class DrivesParameters(ThrsValues):
             )
         return self
 
+    @model_validator(mode="after")
+    def _shorepower_minimum_pump_dutypoint_at_least_drives(self) -> Self:
+        if self.shorepower_minimum_pump_dutypoint < self.drives_minimum_pump_dutypoint:
+            raise ValueError(
+                "The shore power minimum pump duty point must not be below the drives "
+                "minimum pump duty point"
+            )
+        return self
+
 
 class DrivesControllers(
     ControllerSet[
@@ -160,6 +182,14 @@ class DrivesControllers(
     ]
 ):
     """The drives controllers, declared with the fields they link to."""
+
+
+def _minimum_pump_dutypoint(
+    parameters: DrivesParameters, mode: DrivesControlMode
+) -> Dutypoint:
+    if mode.is_shorepower_recovery:
+        return parameters.shorepower_minimum_pump_dutypoint
+    return parameters.drives_minimum_pump_dutypoint
 
 
 # Sailing keeps the switch valves open without cooling; if the pod turns out not to
@@ -270,7 +300,7 @@ class DrivesControl(
         actuator=drives_pumps,
         target=lambda parameters: parameters.shorepower_flow_setpoint,
         tuning=lambda parameters: parameters.pump_tuning,
-        output_limits=(MINIMUM_PUMP_DUTYPOINT, 1),
+        output_limits=(_minimum_pump_dutypoint, 1),
     )
 
     drives_aft_flow_controller = DrivesControllers.flow_branch(
@@ -300,7 +330,7 @@ class DrivesControl(
     drives_pump_controller_propulsion = DrivesControllers.flow_pump(
         actuator=drives_pumps,
         tuning=lambda parameters: parameters.pump_tuning,
-        output_limits=(MINIMUM_PUMP_DUTYPOINT, 1),
+        output_limits=(_minimum_pump_dutypoint, 1),
     )
 
     drives_flow_balance = DrivesControllers.flow_balance(
@@ -458,14 +488,14 @@ class DrivesControl(
 
         controller = self.drives_pump_controller_shorepower
         # The shore power converters regulate their own flow: below the minimum they
-        # have closed, so the pump idles instead of pushing against them.
+        # have closed their valves.
         if (
             sensor_values.drives_flow_shorepower.flow.value
             < self._parameters.shorepower_minimum_flow
         ):
             if controller.enabled():
                 controller.disable()
-            controller.write(MINIMUM_PUMP_DUTYPOINT)
+            controller.write(_minimum_pump_dutypoint(self._parameters, self.mode))
         else:
             if not controller.enabled():
                 controller.enable()

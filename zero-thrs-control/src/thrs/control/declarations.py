@@ -67,8 +67,19 @@ class ModeTarget[Parameters: ThrsValues, Mode: ControlMode](BaseModel):
     pick: Callable[[Parameters, Mode], float]
 
 
+type OutputLimit[Parameters: ThrsValues, Mode: ControlMode] = (
+    ParameterLink[Parameters, float] | ModeTarget[Parameters, Mode] | float
+)
+
+
 def _link_or_number(item: object) -> JsonValue:
-    """A Link as its path, a fixed number, such as an output limit, as itself."""
+    """A Link as its path, a fixed number, such as an output limit, as itself.
+
+    A limit picked by the Control mode publishes as the paths it picks from.
+    """
+    if isinstance(item, ModeTarget):
+        candidates: list[JsonValue] = [*link_candidates(item.pick)]
+        return candidates
     if callable(item):
         return link_path(item)
     if isinstance(item, int | float):
@@ -126,7 +137,9 @@ class Declaration[Running](BaseModel):
                 case PumpsLinks(dutypoints=dutypoints):
                     pumps: list[JsonValue] = [link_path(pump) for pump in dutypoints]
                     links[name] = pumps
-                case list() | tuple() if any(callable(item) for item in value):
+                case list() | tuple() if any(
+                    callable(item) or isinstance(item, ModeTarget) for item in value
+                ):
                     items: list[object] = [*value]
                     links[name] = [_link_or_number(item) for item in items]
                 case _ if callable(value):
@@ -162,8 +175,8 @@ class PidLinks[
     a single target Parameter nor take a share of a distribution, either of
     which would overwrite that Target on every tick. Its Target follows a
     Parameter, is picked from the Parameters by the Control mode, or is
-    computed by the control. Each output limit is fixed or follows a
-    Parameter.
+    computed by the control. Each output limit is fixed, follows a Parameter
+    or is picked from the Parameters by the Control mode.
     """
 
     _component_type: ClassVar[str] = "pid_controller"
@@ -176,10 +189,7 @@ class PidLinks[
     )
     target: Computed | ModeTarget[Parameters, Mode] | ParameterLink[Parameters, float]
     tuning: ParameterLink[Parameters, Tuning]
-    output_limits: tuple[
-        ParameterLink[Parameters, float] | float,
-        ParameterLink[Parameters, float] | float,
-    ]
+    output_limits: tuple[OutputLimit[Parameters, Mode], OutputLimit[Parameters, Mode]]
 
     @model_validator(mode="after")
     def _check_branch_takes_its_target(self) -> Self:
@@ -255,7 +265,7 @@ class FlowPumpLinks[
 
     actuator: PumpsLinks[ControlValues]
     tuning: ParameterLink[Parameters, Tuning]
-    output_limits: tuple[float, float]
+    output_limits: tuple[OutputLimit[Parameters, Any], OutputLimit[Parameters, Any]]
     measurement: Computed = Computed(description="the sum of its branches' flows")
     target: Computed = Computed(description="the sum of its branches' Targets")
 

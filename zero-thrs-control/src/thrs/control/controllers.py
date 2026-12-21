@@ -9,6 +9,7 @@ from thrs.control.declarations import (
     Computed,
     FlowPumpLinks,
     ModeTarget,
+    OutputLimit,
     PcmChargeLinks,
     PidLinks,
     PumpsLinks,
@@ -157,25 +158,23 @@ def _parameter[Parameters, T](
     return read
 
 
-def _output_limits[Parameters](
-    limits: tuple[
-        ParameterLink[Parameters, float] | float,
-        ParameterLink[Parameters, float] | float,
-    ],
-    host: ControllerHost[Any, Parameters],
+def _output_limits[Parameters: ThrsValues, Mode: ControlMode](
+    limits: tuple[OutputLimit[Parameters, Mode], OutputLimit[Parameters, Mode]],
+    host: ControllerHost[Any, Parameters, Mode],
 ) -> tuple[float, float] | Callable[[], tuple[float, float]]:
     """Fixed limits as they are, or a getter where one follows a Parameter."""
     lowest, highest = limits
-    if not callable(lowest) and not callable(highest):
+    if isinstance(lowest, float | int) and isinstance(highest, float | int):
         return lowest, highest
 
-    def read() -> tuple[float, float]:
-        return (
-            lowest(host._parameters) if callable(lowest) else lowest,
-            highest(host._parameters) if callable(highest) else highest,
-        )
+    def read(limit: OutputLimit[Parameters, Mode]) -> float:
+        if isinstance(limit, ModeTarget):
+            return limit.pick(host._parameters, host.mode)
+        if callable(limit):
+            return limit(host._parameters)
+        return limit
 
-    return read
+    return lambda: (read(lowest), read(highest))
 
 
 def _component(values: object, path: str) -> Any:
@@ -360,7 +359,7 @@ class FlowPumpController[
             host,
             initial=links.actuator.dutypoints[0](host._current_values).value,
             target=None,
-            output_limits=links.output_limits,
+            output_limits=_output_limits(links.output_limits, host),
         )
         self._pumps = pumps
 

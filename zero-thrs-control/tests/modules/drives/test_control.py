@@ -26,6 +26,11 @@ from thrs.input_output.base import Stamped
 from thrs.input_output.definitions.control import Valve
 from thrs.input_output.definitions.units import MINIMUM_PUMP_DUTYPOINT, PcsMode
 
+# The FMU's converters pass 20 l/min below the duty point that pushes flow through
+# them on board, so tests of the flow setpoint lower that minimum.
+FMU_FLOW_PARAMETERS = DrivesParameters(
+    shorepower_minimum_pump_dutypoint=MINIMUM_PUMP_DUTYPOINT
+)
 RUNNING_PCS_MODES = [PcsMode.PROPULSION, PcsMode.MANEUVERING, PcsMode.REGENERATION]
 
 
@@ -117,8 +122,9 @@ def test_without_shorepower_or_a_pod_on_the_pumps_stay_off_and_the_drive_valves_
 
 
 def test_shorepower_is_cooled_at_its_flow_setpoint_with_the_drive_valves_closed(
-    runner: DrivesRunner,
+    runner: DrivesRunner, control: DrivesControl
 ):
+    control.update_parameters(FMU_FLOW_PARAMETERS)
     runner.update_simulation_inputs(drives_inputs(shorepower=SHOREPOWER_HEAT))
 
     sensor_values, control_values, _ = runner.run_until_stable(
@@ -149,8 +155,9 @@ def test_shorepower_going_offline_stops_the_pump_and_closes_its_valves(
 
 
 def test_the_pumps_take_turns_and_only_the_running_pump_follows_the_flow_controller(
-    runner: DrivesRunner,
+    runner: DrivesRunner, control: DrivesControl
 ):
+    control.update_parameters(FMU_FLOW_PARAMETERS)
     runner.update_simulation_inputs(drives_inputs(shorepower=SHOREPOWER_HEAT))
     runner.run(60)
     runner.update_simulation_inputs(drives_inputs())
@@ -170,6 +177,7 @@ def test_the_pumps_take_turns_and_only_the_running_pump_follows_the_flow_control
 def test_shorepower_pump_idles_while_the_converters_draw_less_than_the_minimum_flow(
     runner: DrivesRunner, control: DrivesControl
 ):
+    control.update_parameters(FMU_FLOW_PARAMETERS)
     runner.update_simulation_inputs(drives_inputs(shorepower=SHOREPOWER_HEAT))
     sensor_values, control_values, _ = runner.run_until_stable(
         lambda s, *_: s.drives_flow_shorepower.flow.value == pytest.approx(20, abs=0.5),
@@ -180,13 +188,18 @@ def test_shorepower_pump_idles_while_the_converters_draw_less_than_the_minimum_f
 
     # The FMU's converters don't throttle their own flow, so their closing is set
     # on the sensor values.
+    parameters = DrivesParameters(shorepower_minimum_pump_dutypoint=0.4)
+    control.update_parameters(parameters)
     closed = sensor_values.model_copy(deep=True)
     closed.drives_flow_shorepower.flow = Stamped.stamp(
-        DrivesParameters().shorepower_minimum_flow - 0.1
+        parameters.shorepower_minimum_flow - 0.1
     )
     idling_values, idling_state = control.control(closed)
 
-    assert idling_values.drives_pump1.dutypoint.value == MINIMUM_PUMP_DUTYPOINT
+    assert (
+        idling_values.drives_pump1.dutypoint.value
+        == parameters.shorepower_minimum_pump_dutypoint
+    )
     assert idling_values.drives_pump1.on.value
     assert not idling_state.drives_pump_controller_shorepower.enabled.value
 
@@ -195,6 +208,71 @@ def test_shorepower_pump_idles_while_the_converters_draw_less_than_the_minimum_f
     _, controlling_state = control.control(opened)
 
     assert controlling_state.drives_pump_controller_shorepower.enabled.value
+
+
+def test_shorepower_pump_keeps_at_least_its_minimum_dutypoint_above_the_minimum_flow(
+    runner: DrivesRunner, control: DrivesControl
+):
+    control.update_parameters(
+        DrivesParameters(
+            shorepower_flow_setpoint=0,
+            shorepower_minimum_flow=0,
+            shorepower_minimum_pump_dutypoint=0.6,
+        )
+    )
+    runner.update_simulation_inputs(drives_inputs(shorepower=SHOREPOWER_HEAT))
+
+    _, control_values, controller_state = runner.run_until_stable(
+        lambda _, c, *__: c.drives_pump1.dutypoint.value == pytest.approx(0.6),
+        stable_for=timedelta(minutes=1),
+        within=timedelta(minutes=5),
+    )
+
+    assert controller_state.drives_pump_controller_shorepower.enabled.value
+    assert control_values.drives_pump1.on.value
+
+
+def test_running_pods_keep_the_pump_at_the_shorepower_minimum_only_while_shorepower_is_on(
+    runner: DrivesRunner, control: DrivesControl
+):
+    control.update_parameters(
+        DrivesParameters(
+            propulsion_drives_flow_setpoint=0, shorepower_minimum_pump_dutypoint=0.6
+        )
+    )
+    runner.update_simulation_inputs(
+        drives_inputs(
+            shorepower=SHOREPOWER_HEAT,
+            pcs_aft=PcsMode.PROPULSION,
+            pcs_fwd=PcsMode.PROPULSION,
+            aft_drive_heat=AFT_DRIVE_HEAT,
+            fwd_drive_heat=FWD_DRIVE_HEAT,
+        )
+    )
+    runner.run_until_stable(
+        lambda _, c, *__: c.drives_pump1.dutypoint.value == pytest.approx(0.6),
+        stable_for=timedelta(minutes=1),
+        within=timedelta(minutes=5),
+    )
+
+    runner.update_simulation_inputs(
+        drives_inputs(
+            pcs_aft=PcsMode.PROPULSION,
+            pcs_fwd=PcsMode.PROPULSION,
+            aft_drive_heat=AFT_DRIVE_HEAT,
+            fwd_drive_heat=FWD_DRIVE_HEAT,
+        )
+    )
+    _, control_values, _ = runner.run_until_stable(
+        lambda _, c, *__: (
+            c.drives_pump1.dutypoint.value == pytest.approx(MINIMUM_PUMP_DUTYPOINT)
+        ),
+        stable_for=timedelta(minutes=1),
+        within=timedelta(minutes=5),
+    )
+
+    assert control_values.drives_pump1.on.value
+    assert runner.mode_transitions(_shorepower) == ["idle", "recovery", "idle"]
 
 
 def test_drives_reading_warm_without_their_pod_on_get_no_flow(
