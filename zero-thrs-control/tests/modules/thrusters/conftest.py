@@ -56,7 +56,8 @@ def simulation_inputs() -> ThrustersSimulationInputs:
             temperature=Stamped.stamp(32), flow=Stamped.stamp(64)
         ),
         thrusters_pcm_supply=TemperatureBoundary(temperature=Stamped.stamp(50)),
-        thrusters_pcs=Pcs(mode=Stamped.stamp(PcsMode.PROPULSION)),
+        thrusters_pcs_aft=Pcs(mode=Stamped.stamp(PcsMode.PROPULSION)),
+        thrusters_pcs_fwd=Pcs(mode=Stamped.stamp(PcsMode.PROPULSION)),
         mode=AmcsModeStatus(mode=Stamped.stamp(AmcsMode.EXTERNAL)),
     )
 

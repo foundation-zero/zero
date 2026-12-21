@@ -15,7 +15,7 @@ export const THRUSTERS_ASSET_DATA = toFieldsMap({
       parameters: {},
       source: getField(SensorComponentType.Thruster, "thrusters", "placeholder"),
       sensors: {
-        pcs: getField(SensorComponentType.Pcs, "thrusters", "placeholder"),
+        pcs: getField(SensorComponentType.Pcs, "propulsionPcs", "pcsFwd"),
         heatTransfer: getField(
           SensorComponentType.HeatTransferDevice,
           "thrusters",
@@ -39,7 +39,7 @@ export const THRUSTERS_ASSET_DATA = toFieldsMap({
       source: getField(SensorComponentType.Thruster, "thrusters", "placeholder"),
 
       sensors: {
-        pcs: getField(SensorComponentType.Pcs, "thrusters", "placeholder"),
+        pcs: getField(SensorComponentType.Pcs, "propulsionPcs", "pcsAft"),
         heatTransfer: getField(
           SensorComponentType.HeatTransferDevice,
           "thrusters",

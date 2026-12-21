@@ -79,7 +79,8 @@ THRUSTERS_SIMULATION_INPUTS = ThrustersSimulationInputs(
         temperature=Stamped.stamp(SEAWATER_TEMPERATURE), flow=Stamped.stamp(64.0)
     ),
     thrusters_pcm_supply=TemperatureBoundary(temperature=Stamped.stamp(40.0)),
-    thrusters_pcs=Pcs(mode=Stamped.stamp(PcsMode.PROPULSION)),
+    thrusters_pcs_aft=Pcs(mode=Stamped.stamp(PcsMode.PROPULSION)),
+    thrusters_pcs_fwd=Pcs(mode=Stamped.stamp(PcsMode.PROPULSION)),
     mode=AmcsModeStatus(mode=Stamped.stamp(AmcsMode.EXTERNAL)),
 )
 
@@ -152,7 +153,8 @@ HIGH_TEMPERATURE_SIMULATION_INPUTS = HighTemperatureSimulationInputs(
         temperature=Stamped.stamp(SEAWATER_TEMPERATURE),
         flow=Stamped.stamp(64.0),
     ),
-    thrusters_pcs=Pcs(mode=Stamped.stamp(PcsMode.PROPULSION)),
+    thrusters_pcs_aft=Pcs(mode=Stamped.stamp(PcsMode.PROPULSION)),
+    thrusters_pcs_fwd=Pcs(mode=Stamped.stamp(PcsMode.PROPULSION)),
     pvt_main_fwd=HeatSource(heat_flow=Stamped.stamp(0)),
     pvt_main_aft=HeatSource(heat_flow=Stamped.stamp(0)),
     pvt_owners=HeatSource(heat_flow=Stamped.stamp(0)),
@@ -250,7 +252,8 @@ THRS_SIMULATION_INPUTS = ThrsSimulationInputs(
     thrusters_seawater_supply=Boundary(
         temperature=Stamped.stamp(SEAWATER_TEMPERATURE), flow=Stamped.stamp(64)
     ),
-    thrusters_pcs=Pcs(mode=Stamped.stamp(PcsMode.PROPULSION)),
+    thrusters_pcs_aft=Pcs(mode=Stamped.stamp(PcsMode.PROPULSION)),
+    thrusters_pcs_fwd=Pcs(mode=Stamped.stamp(PcsMode.PROPULSION)),
     pvt_main_fwd=HeatSource(heat_flow=Stamped.stamp(16000)),
     pvt_main_aft=HeatSource(heat_flow=Stamped.stamp(16000)),
     pvt_owners=HeatSource(heat_flow=Stamped.stamp(8000)),

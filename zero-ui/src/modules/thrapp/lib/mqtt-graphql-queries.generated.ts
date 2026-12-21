@@ -2871,6 +2871,21 @@ fragment PropulsionDriveSensorValues on Query {
 }
 `;
 
+export const PROPULSION_PCS_SENSOR_VALUES_FRAGMENT = `
+fragment PropulsionPcsSensorValues on Query {
+  marpower {
+    _150000Propulsion {
+      pcsAft {
+        mode: propellorSailingMode { value timestamp: timeStamp }
+      }
+      pcsFwd {
+        mode: propellorSailingMode { value timestamp: timeStamp }
+      }
+    }
+  }
+}
+`;
+
 export const PVT_CONTROLLER_STATE_FRAGMENT = `
 fragment PvtControllerState on Query {
   thrs {
@@ -3881,10 +3896,12 @@ fragment ThrustersParameters on Query {
           aftTemperatureTuning
           coolingFlow
           coolingTemperature
+          flowcontrolMinimumOpening
           fwdFlowBalanceTuning
           fwdTemperatureTuning
           heatDumpTuning
           maximumSupplyTemperature
+          overheatSupplyTemperature
           pumpTuning
           recoveryTemperature
           thrustersMaximumFlow

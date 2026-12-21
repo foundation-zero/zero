@@ -1,8 +1,8 @@
 from collections.abc import Callable
 from datetime import datetime
-from typing import Annotated, Self
+from typing import Annotated, Self, cast
 
-from pydantic import model_validator
+from pydantic import Field, model_validator
 from statemachine import State, StateChart
 
 from thrs.classes.control import Control
@@ -23,8 +23,11 @@ from thrs.input_output.definitions.units import (
     PcsMode,
     Ratio,
     Tuning,
+    ValvePosition,
 )
 from thrs.orchestration.module import ModuleDescription
+
+SUPPLY_TEMPERATURE_ALARM: Celsius = 95
 
 
 class ThrustersControlMode(ControlMode):
@@ -33,6 +36,10 @@ class ThrustersControlMode(ControlMode):
     @property
     def is_idle(self) -> bool:
         return self.mode == "idle"
+
+    @property
+    def is_standby(self) -> bool:
+        return self.mode == "standby"
 
     @property
     def is_warmup(self) -> bool:
@@ -46,11 +53,24 @@ class ThrustersControlMode(ControlMode):
 class ThrustersParameters(ThrsValues):
     maximum_supply_temperature: Celsius = 75
     cooling_temperature: Celsius = 38
+    overheat_supply_temperature: Annotated[
+        Celsius,
+        Field(
+            description=f"Supply temperature above which the thrusters are cooled with seawater, whatever the pods' modes, for as long as the supply stays above it. At most the {SUPPLY_TEMPERATURE_ALARM} °C supply temperature alarm, and above the maximum supply temperature.",
+            le=SUPPLY_TEMPERATURE_ALARM,
+        ),
+    ] = 80
     cooling_flow: LMin = 25
     recovery_temperature: Celsius = 65
     warmup_temperature: Celsius = 60
     thrusters_minimum_flow: LMin = 5
     thrusters_maximum_flow: LMin = 30
+    flowcontrol_minimum_opening: Annotated[
+        ValvePosition,
+        Field(
+            description="Lowest opening of each thruster's flow-control valve. The valve sits at it while the pods sail, and the flow balancing never closes it further, so the thrusters get flow within seconds when a pod starts. 0.2 is where flow started on the Drives valves on board.",
+        ),
+    ] = 0.2
     pump_tuning: Tuning = (0.01, 0.001, 0)
     warmup_mix_tuning: Tuning = (-0.05, -0.001, 0)
     heat_dump_tuning: Tuning = (0.05, 0.01, 0)
@@ -61,6 +81,10 @@ class ThrustersParameters(ThrsValues):
 
     @model_validator(mode="after")
     def check_temperature_setpoints(self) -> Self:
+        if self.overheat_supply_temperature <= self.maximum_supply_temperature:
+            raise ValueError(
+                "Overheat supply temperature must be greater than maximum supply temperature"
+            )
         if self.maximum_supply_temperature < self.recovery_temperature:
             raise ValueError(
                 "Maximum recovery temperature must be greater than recovery temperature"
@@ -89,9 +113,15 @@ class ThrustersControllers(
 
 RECOVERY_MIX_UPPER_BOUND: Ratio = 0.2
 RECOVERY_MIX_LOWER_BOUND: Ratio = 0.05
-_OVERHEAT_SUPPLY_TEMPERATURE: Celsius = 90
-_SUPPLY_TEMPERATURE_ALARM: Celsius = 95
 _MIN_FLOWING_RATE: LMin = 1e-2
+# The thrusters follow the most demanding of the two pods' modes.
+_PCS_MODE_PRIORITY = {
+    PcsMode.OFF.value: 0,
+    PcsMode.SAILING.value: 1,
+    PcsMode.PROPULSION.value: 2,
+    PcsMode.REGENERATION.value: 2,
+    PcsMode.MANEUVERING.value: 3,
+}
 
 
 class _ThrustersStateMachine(StateChart["ThrustersControl"]):
@@ -103,18 +133,26 @@ class _ThrustersStateMachine(StateChart["ThrustersControl"]):
     idle = State(
         initial=True,
         enter=[
-            "_deactivate_pump",
-            "_disable_flow_balancing",
+            "_stop_circulation",
             "_set_valves_to_recovery",
-            "_disable_heat_dump",
             "_open_flowcontrol_valves",
             "_stop_warmup_mix",
         ],
-        exit=["_activate_pump", "_enable_flow_balancing", "_enable_heat_dump"],
     )
-    warmup = State(enter=["_set_valves_to_recovery", "_enable_warmup_mix"])
+    standby = State(
+        enter=[
+            "_stop_circulation",
+            "_set_valves_to_recovery",
+            "_set_flowcontrol_valves_to_minimum_opening",
+            "_stop_warmup_mix",
+        ],
+    )
+    warmup = State(
+        enter=["_start_circulation", "_set_valves_to_recovery", "_enable_warmup_mix"]
+    )
     recovery = State(
         enter=[
+            "_start_circulation",
             "_set_valves_to_recovery",
             "_enable_warmup_mix",
             "_enable_recovery_temperature_controllers",
@@ -123,21 +161,53 @@ class _ThrustersStateMachine(StateChart["ThrustersControl"]):
     )
     cooling = State(
         enter=[
+            "_start_circulation",
             "_stop_warmup_mix",
             "_set_valves_to_cooling",
             "_set_cooling_flow_setpoints",
         ]
     )
-    cooldown = State(enter=["_stop_warmup_mix", "_set_cooldown_flow_setpoints"])
+    cooldown = State(
+        enter=[
+            "_start_circulation",
+            "_stop_warmup_mix",
+            "_set_cooldown_flow_setpoints",
+        ]
+    )
 
     check_overheat = cooling.from_(
-        idle, warmup, recovery, cooldown, cooling, cond="_is_overheating"
+        idle,
+        standby,
+        warmup,
+        recovery,
+        cooldown,
+        cond="_is_overheating and _a_pod_runs",
+    ) | cooldown.from_(
+        idle,
+        standby,
+        warmup,
+        recovery,
+        cooling,
+        cond="_is_overheating and not _a_pod_runs",
     )
     check_pcs_mode = (
-        warmup.from_(idle, cooldown, cond="_pcs_propulsion_hydrogeneration")
-        | cooling.from_(idle, warmup, recovery, cooldown, cond="_pcs_maneuvering")
-        | cooldown.from_(warmup, recovery, cooling, cond="_pcs_off")
-        | idle.from_(cooldown, cond="_cooled_down and _pcs_off")
+        warmup.from_(
+            idle,
+            standby,
+            cooldown,
+            cooling,
+            cond="_pcs_propulsion_hydrogeneration and not _is_overheating",
+        )
+        | cooling.from_(
+            idle, standby, warmup, recovery, cooldown, cond="_pcs_maneuvering"
+        )
+        | cooldown.from_(warmup, recovery, cooling, cond="_pcs_sailing or _pcs_off")
+        | standby.from_(idle, cond="_pcs_sailing")
+        | standby.from_(
+            cooldown, cond="_cooled_down and _pcs_sailing and not _is_overheating"
+        )
+        | idle.from_(standby, cond="_pcs_off")
+        | idle.from_(cooldown, cond="_cooled_down and _pcs_off and not _is_overheating")
     )
     check_warmup_mix = recovery.from_(warmup, cond="_warmup_mix_open") | warmup.from_(
         recovery, cond="_warmup_mix_closed"
@@ -187,6 +257,7 @@ class ThrustersControl(
             lambda parameters: parameters.cooling_flow,
         ],
         tuning=lambda parameters: parameters.aft_flow_balance_tuning,
+        output_limits=(lambda parameters: parameters.flowcontrol_minimum_opening, 1),
     )
 
     thrusters_fwd_flow_controller = ThrustersControllers.flow_branch(
@@ -199,6 +270,7 @@ class ThrustersControl(
             lambda parameters: parameters.cooling_flow,
         ],
         tuning=lambda parameters: parameters.fwd_flow_balance_tuning,
+        output_limits=(lambda parameters: parameters.flowcontrol_minimum_opening, 1),
     )
 
     thrusters_pumps = ThrustersControllers.pumps(
@@ -243,6 +315,7 @@ class ThrustersControl(
     thrusters_flow_balance = ThrustersControllers.flow_balance(
         branches=[thrusters_aft_flow_controller, thrusters_fwd_flow_controller],
         pump=thrusters_pump_controller,
+        inactive_opening=lambda parameters: parameters.flowcontrol_minimum_opening,
     )
 
     _parameters: ThrustersParameters
@@ -264,7 +337,7 @@ class ThrustersControl(
         self._applying_idle = starting_values is not None
 
         # Starting with a mode set skips idle's enter actions: the first outputs are
-        # the starting values, and _deactivate_pump needs an active pump.
+        # the starting values.
         self._state: str = _ThrustersStateMachine.idle.value
         self._state_machine = _ThrustersStateMachine(model=self, state_field="_state")
         self._build_controllers()
@@ -305,6 +378,12 @@ class ThrustersControl(
             self._set_warmup_flow_setpoints(sensor_values)
         if self.mode.is_recovery:
             self._set_recovery_flow_setpoints(sensor_values)
+        if self.mode.mode == "cooling":
+            self._set_active_branches(sensor_values)
+        if self.mode.mode == "cooldown" and self._is_overheating(sensor_values):
+            self._set_valves_to_cooling(sensor_values)
+            self.thrusters_aft_flow_controller.set_active(True)
+            self.thrusters_fwd_flow_controller.set_active(True)
 
         # Basic controls
         self._control_flow_balance(sensor_values)
@@ -321,7 +400,7 @@ class ThrustersControl(
         return (
             sensor_values.thrusters_temperature_supply.temperature.value is not None
             and sensor_values.thrusters_temperature_supply.temperature.value
-            > _OVERHEAT_SUPPLY_TEMPERATURE
+            > self._parameters.overheat_supply_temperature
         )
 
     def _cooled_down(self, sensor_values: ThrustersSensorValues) -> bool:
@@ -359,18 +438,47 @@ class ThrustersControl(
             value=Valve.OPEN, timestamp=self._time()
         )
 
-    def _enable_flow_balancing(self, sensor_values: ThrustersSensorValues) -> None:
+    def _a_pod_runs(self, sensor_values: ThrustersSensorValues) -> bool:
+        return any(self._pods_running(sensor_values))
+
+    def _pods_running(self, sensor_values: ThrustersSensorValues) -> list[bool]:
+        return [
+            sensor_values.thrusters_pcs_aft.running,
+            sensor_values.thrusters_pcs_fwd.running,
+        ]
+
+    def _start_circulation(self, sensor_values: ThrustersSensorValues) -> None:
+        if self.thrusters_pumps.active_pump is not None:
+            return
+        self._activate_pump(sensor_values)
         self._set_active_branches(sensor_values)
         self.thrusters_flow_balance.enable()
+        self.thrusters_heat_dump_controller.enable()
+
+    def _stop_circulation(self, sensor_values: ThrustersSensorValues) -> None:
+        self.thrusters_pumps.stop()
+        if self.thrusters_flow_balance.enabled:
+            self.thrusters_flow_balance.disable()
+        if self.thrusters_heat_dump_controller.enabled():
+            self.thrusters_heat_dump_controller.disable()
 
     def _set_active_branches(self, sensor_values: ThrustersSensorValues) -> None:
-        """Enables the flow branch of each active thruster, disables the others."""
-        self.thrusters_aft_flow_controller.set_active(
-            sensor_values.thrusters_thruster_aft.active.value
-        )
-        self.thrusters_fwd_flow_controller.set_active(
-            sensor_values.thrusters_thruster_fwd.active.value
-        )
+        """Enables the flow branch of each running pod, disables the others."""
+        aft_running, fwd_running = self._pods_running(sensor_values)
+        self.thrusters_aft_flow_controller.set_active(aft_running)
+        self.thrusters_fwd_flow_controller.set_active(fwd_running)
+
+    def _set_flowcontrol_valves_to_minimum_opening(
+        self, sensor_values: ThrustersSensorValues
+    ) -> None:
+        for valve in (
+            self._current_values.thrusters_flowcontrol_aft,
+            self._current_values.thrusters_flowcontrol_fwd,
+        ):
+            valve.setpoint = Stamped(
+                value=self._parameters.flowcontrol_minimum_opening,
+                timestamp=self._time(),
+            )
 
     def _open_flowcontrol_valves(self, sensor_values: ThrustersSensorValues) -> None:
         self._current_values.thrusters_flowcontrol_aft.setpoint = Stamped(
@@ -379,9 +487,6 @@ class ThrustersControl(
         self._current_values.thrusters_flowcontrol_fwd.setpoint = Stamped(
             value=Valve.OPEN, timestamp=self._time()
         )
-
-    def _disable_flow_balancing(self, sensor_values: ThrustersSensorValues) -> None:
-        self.thrusters_flow_balance.disable()
 
     def _enable_recovery_temperature_controllers(
         self, sensor_values: ThrustersSensorValues
@@ -424,12 +529,6 @@ class ThrustersControl(
     def _set_cooling_flow(self, sensor_values: ThrustersSensorValues) -> None:
         self.thrusters_flow_balance.set_setpoint(self._parameters.cooling_flow)
 
-    def _enable_heat_dump(self, sensor_values: ThrustersSensorValues) -> None:
-        self.thrusters_heat_dump_controller.enable()
-
-    def _disable_heat_dump(self, sensor_values: ThrustersSensorValues) -> None:
-        self.thrusters_heat_dump_controller.disable()
-
     def _control_warmup_mix(self, sensor_values: ThrustersSensorValues) -> None:
         self.thrusters_warmup_mix_controller.step(sensor_values)
 
@@ -440,20 +539,20 @@ class ThrustersControl(
         self, sensor_values: ThrustersSensorValues
     ) -> None:
         self._set_active_branches(sensor_values)
+        aft_running, fwd_running = self._pods_running(sensor_values)
 
-        if sensor_values.thrusters_thruster_aft.active.value:
+        if aft_running:
             self.thrusters_aft_recovery_temperature_controller.step(sensor_values)
         else:
             self.thrusters_aft_flow_controller.setpoint = 0
-        if sensor_values.thrusters_thruster_fwd.active.value:
+        if fwd_running:
             self.thrusters_fwd_recovery_temperature_controller.step(sensor_values)
         else:
             self.thrusters_fwd_flow_controller.setpoint = 0
 
     def _set_warmup_flow_setpoints(self, sensor_values: ThrustersSensorValues) -> None:
         self._set_active_branches(sensor_values)
-        aft_active = sensor_values.thrusters_thruster_aft.active.value
-        fwd_active = sensor_values.thrusters_thruster_fwd.active.value
+        aft_active, fwd_active = self._pods_running(sensor_values)
         minimum_flow = self._parameters.thrusters_minimum_flow
         self.thrusters_aft_flow_controller.setpoint = minimum_flow if aft_active else 0
         self.thrusters_fwd_flow_controller.setpoint = minimum_flow if fwd_active else 0
@@ -465,31 +564,42 @@ class ThrustersControl(
     def _set_cooldown_flow_setpoints(
         self, sensor_values: ThrustersSensorValues
     ) -> None:
-        # cool only the last used thrusters by not updating active valves
+        # The pods that last had flow keep it.
         self.thrusters_flow_balance.set_setpoint(self._parameters.cooling_flow)
 
     def _control_flow_balance(self, sensor_values: ThrustersSensorValues) -> None:
         self.thrusters_flow_balance.step(sensor_values)
 
+    def _pcs_mode(self, sensor_values: ThrustersSensorValues) -> int:
+        # `use_enum_values` stores each pod's mode as its PcsMode number.
+        pod_modes = cast(
+            tuple[int, int],
+            (
+                sensor_values.thrusters_pcs_aft.mode.value,
+                sensor_values.thrusters_pcs_fwd.mode.value,
+            ),
+        )
+        return max(pod_modes, key=_PCS_MODE_PRIORITY.__getitem__)
+
     def _pcs_off(self, sensor_values: ThrustersSensorValues) -> bool:
-        return sensor_values.thrusters_pcs.mode.value == PcsMode.OFF.value
+        return self._pcs_mode(sensor_values) == PcsMode.OFF.value
+
+    def _pcs_sailing(self, sensor_values: ThrustersSensorValues) -> bool:
+        return self._pcs_mode(sensor_values) == PcsMode.SAILING.value
 
     def _pcs_maneuvering(self, sensor_values: ThrustersSensorValues) -> bool:
-        return sensor_values.thrusters_pcs.mode.value == PcsMode.MANEUVERING.value
+        return self._pcs_mode(sensor_values) == PcsMode.MANEUVERING.value
 
     def _pcs_propulsion_hydrogeneration(
         self, sensor_values: ThrustersSensorValues
     ) -> bool:
-        return sensor_values.thrusters_pcs.mode.value in {
+        return self._pcs_mode(sensor_values) in {
             PcsMode.PROPULSION.value,
             PcsMode.REGENERATION.value,
         }
 
     def _activate_pump(self, sensor_values: ThrustersSensorValues) -> None:
         self.thrusters_pumps.activate()
-
-    def _deactivate_pump(self, sensor_values: ThrustersSensorValues) -> None:
-        self.thrusters_pumps.deactivate()
 
 
 class ThrustersControllerState(
@@ -537,9 +647,9 @@ class ThrustersAlarms(
     ) -> str | None:
         if (
             sensor_values.thrusters_temperature_supply.temperature.value
-            > _SUPPLY_TEMPERATURE_ALARM
+            > SUPPLY_TEMPERATURE_ALARM
         ):
-            return f"Thrusters supply temperature above {_SUPPLY_TEMPERATURE_ALARM} °C"
+            return f"Thrusters supply temperature above {SUPPLY_TEMPERATURE_ALARM} °C"
         return None
 
 

@@ -95,6 +95,7 @@ def test_thrusters_publishes_its_controllers_links() -> None:
         "thrusters_aft_flow_controller": {
             "actuator": "thrusters_flowcontrol_aft.setpoint",
             "measurement": "thrusters_flow_aft.flow",
+            "output_limits": ["flowcontrol_minimum_opening", 1.0],
             "target": ["thrusters_minimum_flow", "cooling_flow"],
             "tuning": "aft_flow_balance_tuning",
         },
@@ -108,6 +109,7 @@ def test_thrusters_publishes_its_controllers_links() -> None:
         "thrusters_fwd_flow_controller": {
             "actuator": "thrusters_flowcontrol_fwd.setpoint",
             "measurement": "thrusters_flow_fwd.flow",
+            "output_limits": ["flowcontrol_minimum_opening", 1.0],
             "target": ["thrusters_minimum_flow", "cooling_flow"],
             "tuning": "fwd_flow_balance_tuning",
         },

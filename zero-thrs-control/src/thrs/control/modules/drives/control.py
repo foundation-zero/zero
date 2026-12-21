@@ -201,20 +201,8 @@ def _minimum_pump_dutypoint(
 
 # Sailing keeps the switch valves open without cooling; if the pod turns out not to
 # need that, treat it as off.
-_STANDBY_PCS_MODES = {PcsMode.SAILING.value}
-_RUNNING_PCS_MODES = {
-    PcsMode.PROPULSION.value,
-    PcsMode.MANEUVERING.value,
-    PcsMode.REGENERATION.value,
-}
-
-
-def _pod_running(pcs: sensor.Pcs) -> bool:
-    return pcs.mode.value in _RUNNING_PCS_MODES
-
-
 def _pod_on(pcs: sensor.Pcs) -> bool:
-    return _pod_running(pcs) or pcs.mode.value in _STANDBY_PCS_MODES
+    return pcs.running or pcs.mode.value == PcsMode.SAILING.value
 
 
 class _ShorepowerStateMachine(StateChart["DrivesControl"]):
@@ -415,7 +403,7 @@ class DrivesControl(
     ) -> tuple[DrivesControlValues, DrivesControllerState]:
         self._shorepower_state_machine.check_shorepower(sensor_values)
 
-        self._aft_drives_need_flow = _pod_running(sensor_values.drives_pcs_aft) or (
+        self._aft_drives_need_flow = sensor_values.drives_pcs_aft.running or (
             self._aft_drives_need_flow
             and self._drives_warm(
                 sensor_values.drives_temperature_propdrives_aft_supply,
@@ -425,7 +413,7 @@ class DrivesControl(
                 ),
             )
         )
-        self._fwd_drives_need_flow = _pod_running(sensor_values.drives_pcs_fwd) or (
+        self._fwd_drives_need_flow = sensor_values.drives_pcs_fwd.running or (
             self._fwd_drives_need_flow
             and self._drives_warm(
                 sensor_values.drives_temperature_propdrives_fwd_supply,
@@ -545,8 +533,8 @@ class DrivesControl(
         return sensor_values.drives_shorepower.any_active.value
 
     def _any_pod_running(self, sensor_values: DrivesSensorValues) -> bool:
-        return _pod_running(sensor_values.drives_pcs_aft) or _pod_running(
-            sensor_values.drives_pcs_fwd
+        return (
+            sensor_values.drives_pcs_aft.running or sensor_values.drives_pcs_fwd.running
         )
 
     def _any_pod_on(self, sensor_values: DrivesSensorValues) -> bool:

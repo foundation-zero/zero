@@ -392,10 +392,6 @@ class PressureSensor(ThrsValues):
     pressure: Stamped[Bar]
 
 
-class Thruster(ThrsValues):
-    active: Stamped[OnOff]
-
-
 # The power stage reports 198 °C when it has no reading, running or not.
 NO_READING_POWER_STAGE_TEMPERATURE: Celsius = 150
 
@@ -611,8 +607,18 @@ class Pvt(ThrsValues):
     power: Stamped[Watt]
 
 
+_RUNNING_PCS_MODES = frozenset(
+    {PcsMode.PROPULSION.value, PcsMode.MANEUVERING.value, PcsMode.REGENERATION.value}
+)
+
+
 class Pcs(ThrsValues):
     mode: Annotated[Stamped[PcsMode], Field(alias="PropellorSailingMode")]
+
+    @property
+    def running(self) -> bool:
+        """Whether the pod propels, maneuvers or regenerates."""
+        return self.mode.value in _RUNNING_PCS_MODES
 
 
 class LevelSwitch(ThrsValues):
@@ -698,7 +704,6 @@ __all__ = [
     "ShorePowerGroup",
     "TemperatureDelta",
     "TemperatureSensor",
-    "Thruster",
     "Ugrid",
     "UgridGroup",
     "Valve",

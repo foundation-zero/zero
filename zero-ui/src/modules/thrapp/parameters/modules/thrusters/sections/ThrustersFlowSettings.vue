@@ -27,6 +27,11 @@ const t = tScoped("thrapp.parameters.thrusters");
       >
         {{ t("items.maximumFlow") }}
       </ParameterItems.Flow>
+      <ParameterItems.FlowControl
+        :source="getField(ParametersType.FlowControl, 'thrusters', 'flowcontrolMinimumOpening')"
+      >
+        {{ t("items.flowcontrolMinimumOpening") }}
+      </ParameterItems.FlowControl>
     </Parameters.List>
   </Parameters.Card>
 </template>

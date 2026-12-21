@@ -44,14 +44,14 @@ const THRS_SYSTEM = "thrs";
 
 /**
  * The devices thrapp shows, by zero-data's system and module (`true`: every module). THRS's own,
- * the fresh water and seawater sensors its circuits connect to, and the drives and converters it
- * cools (a battery pack is a Brightloop's converter).
+ * the fresh water and seawater sensors its circuits connect to, the drives and converters it
+ * cools (a battery pack is a Brightloop's converter), and the pods' PCS modes it follows.
  */
 const SHOWN: Record<string, true | string[]> = {
   [THRS_SYSTEM]: true,
   fresh_water: ["hot"],
   sea_water: ["cold"],
-  propulsion: ["drive"],
+  propulsion: ["drive", "pcs"],
   dc_700v: ["shore-converter"],
   dc_ac: ["inverter"],
   battery: ["pack"],
@@ -89,6 +89,7 @@ const SENSOR_TYPES: Record<string, keyof typeof Thrs.SensorComponentType> = {
   shore_converter: "ShorePowerConverter",
   converter: "Ugrid",
   pcm: "HeatTransferDevice",
+  pcs: "Pcs",
 };
 
 const CONTROLLER_STATE_TYPES: Record<string, keyof typeof Thrs.ControllerStateComponentType> = {
@@ -180,6 +181,7 @@ const SENSOR_FIELDS: Record<string, string[]> = {
   Ugrid: ["active", "tempPowerStage", "power"],
   Pyranometer: ["irradiance"],
   AmcsMode: ["mode"],
+  Pcs: ["mode"],
   HeatPump: [
     "temperature",
     "compressorPower",
@@ -209,6 +211,7 @@ const WITH_SOURCE: Record<string, string[]> = {
 /** The payload keys of the sensor leaves a device names differently from thrapp, per type. */
 const SENSOR_KEYS: Record<string, Record<string, string>> = {
   PropulsionDrive: { active: "VpEnable" },
+  Pcs: { mode: "PropellorSailingMode" },
   ShorePowerConverter: { active: "Online", power: "EsiAcBusActivePower3Phase" },
   Ugrid: { active: "Running", power: "PvPower" },
   BrightloopConverter: { active: "Running", power: "PvPower" },

@@ -65,7 +65,8 @@ def test_inactive_valves(thrusters_control: ThrustersControl):
     thrusters_control.thrusters_flow_balance.step(_flows(0, 29.0))
 
     assert (
-        thrusters_control._current_values.thrusters_flowcontrol_aft.setpoint.value == 0
+        thrusters_control._current_values.thrusters_flowcontrol_aft.setpoint.value
+        == thrusters_control.parameters.flowcontrol_minimum_opening
     )
     assert (
         thrusters_control._current_values.thrusters_flowcontrol_fwd.setpoint.value > 0
@@ -78,10 +79,12 @@ def test_inactive_valves(thrusters_control: ThrustersControl):
     thrusters_control.thrusters_flow_balance.step(_flows(0, 29.0))
 
     assert (
-        thrusters_control._current_values.thrusters_flowcontrol_aft.setpoint.value == 0
+        thrusters_control._current_values.thrusters_flowcontrol_aft.setpoint.value
+        == thrusters_control.parameters.flowcontrol_minimum_opening
     )
     assert (
-        thrusters_control._current_values.thrusters_flowcontrol_fwd.setpoint.value == 0
+        thrusters_control._current_values.thrusters_flowcontrol_fwd.setpoint.value
+        == thrusters_control.parameters.flowcontrol_minimum_opening
     )
     assert thrusters_control.thrusters_pump_controller.setpoint == 0.0
     assert thrusters_control._current_values.thrusters_pump1.dutypoint.value == 0.1
@@ -118,10 +121,13 @@ def test_the_flow_balance_opens_the_only_active_valve_fully_over_a_stale_control
     control.thrusters_flow_balance.step(_flows(12.0, 0.0))
 
     assert valves.thrusters_flowcontrol_aft.setpoint.value == pytest.approx(Valve.OPEN)
-    assert valves.thrusters_flowcontrol_fwd.setpoint.value == Valve.CLOSED
+    assert (
+        valves.thrusters_flowcontrol_fwd.setpoint.value
+        == control.parameters.flowcontrol_minimum_opening
+    )
 
 
-def test_the_flow_balance_closes_every_valve_and_still_runs_the_pump_without_an_active_valve():
+def test_the_flow_balance_holds_every_valve_at_the_inactive_opening_and_still_runs_the_pump_without_an_active_valve():
     clock = Clock()
     control = ThrustersControl(ThrustersParameters(), clock)
     control._activate_pump(ThrustersSensorValues.initial())
@@ -131,8 +137,9 @@ def test_the_flow_balance_closes_every_valve_and_still_runs_the_pump_without_an_
     control.thrusters_flow_balance.step(_flows(3.0, 4.0))
 
     values = control._current_values
-    assert values.thrusters_flowcontrol_aft.setpoint.value == Valve.CLOSED
-    assert values.thrusters_flowcontrol_fwd.setpoint.value == Valve.CLOSED
+    minimum_opening = control.parameters.flowcontrol_minimum_opening
+    assert values.thrusters_flowcontrol_aft.setpoint.value == minimum_opening
+    assert values.thrusters_flowcontrol_fwd.setpoint.value == minimum_opening
     assert values.thrusters_pump1.dutypoint == Stamped(
         value=control.thrusters_pump_controller.values().output.value,
         timestamp=clock.now,

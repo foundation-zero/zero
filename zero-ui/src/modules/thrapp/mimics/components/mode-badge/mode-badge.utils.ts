@@ -69,6 +69,7 @@ const DHW_FILLING_MODES: Record<string, ModeBadgeMode> = {
 
 const THRUSTERS_MODES: Record<string, ModeBadgeMode> = {
   idle: ModeBadgeMode.Idle,
+  standby: ModeBadgeMode.Active,
   warmup: ModeBadgeMode.BoostingLow,
   recovery: ModeBadgeMode.Using,
   cooling: ModeBadgeMode.Cooling,
