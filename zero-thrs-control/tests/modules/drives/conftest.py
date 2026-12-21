@@ -100,8 +100,15 @@ def simulation(
 
 
 @pytest.fixture
-def control(simulation: DrivesSimulation) -> DrivesControl:
-    return DrivesControl(DrivesParameters(), simulation.time)
+def parameters() -> DrivesParameters:
+    return DrivesParameters()
+
+
+@pytest.fixture
+def control(
+    simulation: DrivesSimulation, parameters: DrivesParameters
+) -> DrivesControl:
+    return DrivesControl(parameters, simulation.time)
 
 
 @pytest.fixture

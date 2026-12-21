@@ -26,6 +26,7 @@ from pydantic.fields import FieldInfo
 from thrs.control.modules.pcm.io import PcmControlValues, PcmSensorValues
 from thrs.control.state import ControlMode
 from thrs.input_output.base import ThrsValues
+from thrs.input_output.definitions.control import Valve
 from thrs.input_output.definitions.sensor import HeatTransferDevice
 from thrs.input_output.definitions.units import Liter, Tuning, Watt
 from thrs.input_output.links import (
@@ -231,7 +232,8 @@ class BranchLinks[
 
     It measures a flow or the sum of several. In a flow balance it follows its one
     target Parameter, or with several the control sets its Target; in a
-    distribution it works towards its share of the total flow.
+    distribution it works towards its share of the total flow. Its output
+    limits are given as a PID controller's are.
     """
 
     _component_type: ClassVar[str] = "pid_controller"
@@ -240,6 +242,10 @@ class BranchLinks[
     measurement: Link[SensorValues, float] | Sum[SensorValues]
     tuning: ParameterLink[Parameters, Tuning]
     target: list[ParameterLink[Parameters, float]] | Share[Parameters]
+    output_limits: tuple[OutputLimit[Parameters, Any], OutputLimit[Parameters, Any]] = (
+        0,
+        1,
+    )
 
 
 class PumpsLinks[ControlValues: ThrsValues](Declaration["PumpSelector[ControlValues]"]):
@@ -293,12 +299,16 @@ class FlowBalanceLinks[
     ControlValues: ThrsValues,
     Parameters: ThrsValues,
 ](Declaration["FlowBalanceController[SensorValues, ControlValues, Parameters]"]):
-    """A flow balance over its branches, driving its pump where it has one."""
+    """A flow balance over its branches, driving its pump where it has one.
+
+    An inactive branch's valve sits at `inactive_opening`.
+    """
 
     model_config = ConfigDict(frozen=True)
 
     branches: list[BranchLinks[SensorValues, ControlValues, Parameters]]
     pump: FlowPumpLinks[SensorValues, ControlValues, Parameters] | None
+    inactive_opening: ParameterLink[Parameters, float] | float = Valve.CLOSED
 
     @model_validator(mode="after")
     def _check_no_branch_takes_a_share(self) -> Self:

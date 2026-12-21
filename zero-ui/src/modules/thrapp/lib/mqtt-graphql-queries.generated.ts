@@ -2133,6 +2133,7 @@ fragment DrivesParameters on Query {
           aftFlowBalanceTuning
           cooldownTemperatureDifference
           drivesMinimumPumpDutypoint
+          flowcontrolMinimumOpening
           fwdFlowBalanceTuning
           heatDumpTuning
           propulsionDrivesFlowSetpoint

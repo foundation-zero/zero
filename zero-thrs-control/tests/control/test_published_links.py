@@ -33,6 +33,7 @@ def test_drives_publishes_its_controllers_links() -> None:
                     "drives_flow_propdrive_aft2.flow",
                 ]
             },
+            "output_limits": ["flowcontrol_minimum_opening", 1.0],
             "target": ["propulsion_drives_flow_setpoint"],
             "tuning": "aft_flow_balance_tuning",
         },
@@ -44,6 +45,7 @@ def test_drives_publishes_its_controllers_links() -> None:
                     "drives_flow_propdrive_fwd2.flow",
                 ]
             },
+            "output_limits": ["flowcontrol_minimum_opening", 1.0],
             "target": ["propulsion_drives_flow_setpoint"],
             "tuning": "fwd_flow_balance_tuning",
         },

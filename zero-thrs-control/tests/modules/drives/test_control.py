@@ -34,6 +34,11 @@ FMU_FLOW_PARAMETERS = DrivesParameters(
     shorepower_minimum_pump_dutypoint=MINIMUM_PUMP_DUTYPOINT
 )
 RUNNING_PCS_MODES = [PcsMode.PROPULSION, PcsMode.MANEUVERING, PcsMode.REGENERATION]
+WIDER_MINIMUM_OPENING = pytest.mark.parametrize(
+    "parameters",
+    [DrivesParameters(flowcontrol_minimum_opening=0.35)],
+    ids=["minimum_opening_0.35"],
+)
 
 
 def _shorepower(mode: DrivesControlMode) -> str:
@@ -84,6 +89,26 @@ def _shorepower_switches(control_values: DrivesControlValues) -> list[float]:
         control_values.drives_switch_shorepower_supply.setpoint.value,
         control_values.drives_switch_shorepower_return.setpoint.value,
     ]
+
+
+def _flowcontrol_valves(control_values: DrivesControlValues) -> list[float]:
+    return [
+        control_values.drives_flowcontrol_propdrive_aft.setpoint.value,
+        control_values.drives_flowcontrol_propdrive_fwd.setpoint.value,
+    ]
+
+
+def _flowcontrol_valves_at_least(
+    minimum_opening: float,
+) -> Callable[[DrivesSensorValues, DrivesControlValues, DrivesControllerState], None]:
+    def check(
+        _: DrivesSensorValues,
+        control_values: DrivesControlValues,
+        __: DrivesControllerState,
+    ) -> None:
+        assert min(_flowcontrol_valves(control_values)) >= minimum_opening
+
+    return check
 
 
 def _pumps_on(control_values: DrivesControlValues) -> list[bool]:
@@ -296,15 +321,19 @@ def test_drives_reading_warm_without_their_pod_on_get_no_flow(
     assert _drives_mode(controller_state).is_idle
 
 
-def test_a_sailing_pod_opens_its_drive_valves_without_running_the_pump(
-    runner: DrivesRunner,
+@WIDER_MINIMUM_OPENING
+def test_a_sailing_pod_opens_its_switches_without_running_the_pump(
+    runner: DrivesRunner, control: DrivesControl
 ):
     runner.update_simulation_inputs(drives_inputs(pcs_aft=PcsMode.SAILING))
 
     _, control_values, _ = runner.run(30)
 
     assert _aft_switches(control_values) == [Valve.OPEN, Valve.OPEN]
-    assert control_values.drives_flowcontrol_propdrive_aft.setpoint.value == Valve.OPEN
+    assert (
+        _flowcontrol_valves(control_values)
+        == [control.parameters.flowcontrol_minimum_opening] * 2
+    )
     assert _fwd_switches(control_values) == [Valve.CLOSED, Valve.CLOSED]
     assert _pumps_on(control_values) == [False, False]
     assert runner.mode_transitions(_drives) == ["idle", "standby"]
@@ -312,7 +341,7 @@ def test_a_sailing_pod_opens_its_drive_valves_without_running_the_pump(
 
 @pytest.mark.parametrize("pcs_mode", RUNNING_PCS_MODES)
 def test_a_running_aft_pod_is_cooled_at_its_flow_setpoint_with_the_fwd_side_closed(
-    runner: DrivesRunner, pcs_mode: PcsMode
+    runner: DrivesRunner, control: DrivesControl, pcs_mode: PcsMode
 ):
     runner.update_simulation_inputs(
         drives_inputs(pcs_aft=pcs_mode, aft_drive_heat=AFT_DRIVE_HEAT)
@@ -327,7 +356,8 @@ def test_a_running_aft_pod_is_cooled_at_its_flow_setpoint_with_the_fwd_side_clos
     assert _fwd_flow(sensor_values) == pytest.approx(0, abs=0.01)
     assert _aft_switches(control_values) == [Valve.OPEN, Valve.OPEN]
     assert (
-        control_values.drives_flowcontrol_propdrive_fwd.setpoint.value == Valve.CLOSED
+        control_values.drives_flowcontrol_propdrive_fwd.setpoint.value
+        == control.parameters.flowcontrol_minimum_opening
     )
     assert _pumps_on(control_values) == [True, False]
     assert runner.mode_transitions(_drives) == ["idle", "recovery"]
@@ -358,7 +388,7 @@ def test_two_running_pods_are_each_cooled_at_their_flow_setpoint(
 
 
 def test_shorepower_and_a_running_pod_are_cooled_at_the_same_time(
-    runner: DrivesRunner,
+    runner: DrivesRunner, control: DrivesControl
 ):
     runner.update_simulation_inputs(
         drives_inputs(
@@ -381,7 +411,8 @@ def test_shorepower_and_a_running_pod_are_cooled_at_the_same_time(
     assert controller_state.drives_pump_controller_propulsion.enabled.value
     assert not controller_state.drives_pump_controller_shorepower.enabled.value
     assert (
-        control_values.drives_flowcontrol_propdrive_fwd.setpoint.value == Valve.CLOSED
+        control_values.drives_flowcontrol_propdrive_fwd.setpoint.value
+        == control.parameters.flowcontrol_minimum_opening
     )
     assert _shorepower_switches(control_values) == [Valve.OPEN, Valve.OPEN]
     assert _aft_switches(control_values) == [Valve.OPEN, Valve.OPEN]
@@ -446,7 +477,7 @@ def test_a_stopped_pod_is_cooled_down_until_its_returns_are_near_its_supply(
 
 
 def test_a_pod_stopped_while_the_other_runs_keeps_its_flow_until_its_drives_cooled(
-    runner: DrivesRunner,
+    runner: DrivesRunner, control: DrivesControl
 ):
     runner.update_simulation_inputs(
         drives_inputs(
@@ -479,14 +510,16 @@ def test_a_pod_stopped_while_the_other_runs_keeps_its_flow_until_its_drives_cool
     )
 
     assert (
-        control_values.drives_flowcontrol_propdrive_aft.setpoint.value == Valve.CLOSED
+        control_values.drives_flowcontrol_propdrive_aft.setpoint.value
+        == control.parameters.flowcontrol_minimum_opening
     )
     assert _fwd_switches(control_values) == [Valve.OPEN, Valve.OPEN]
     assert runner.mode_transitions(_drives) == ["idle", "recovery"]
 
 
-def test_a_sailing_pod_keeps_its_valves_open_while_the_other_pod_runs(
-    runner: DrivesRunner,
+@WIDER_MINIMUM_OPENING
+def test_a_sailing_pod_keeps_its_switches_open_while_the_other_pod_runs(
+    runner: DrivesRunner, control: DrivesControl
 ):
     runner.update_simulation_inputs(
         drives_inputs(
@@ -496,20 +529,34 @@ def test_a_sailing_pod_keeps_its_valves_open_while_the_other_pod_runs(
         )
     )
 
-    _, control_values, _ = runner.run(30)
+    flow_setpoint = control.parameters.propulsion_drives_flow_setpoint
+    sensor_values, control_values, _ = runner.run_until_stable(
+        lambda s, *_: _aft_flow(s) == pytest.approx(flow_setpoint, abs=1),
+        stable_for=timedelta(minutes=1),
+        within=timedelta(minutes=5),
+    )
 
+    assert _fwd_flow(sensor_values) > 1
     assert _aft_switches(control_values) == [Valve.OPEN, Valve.OPEN]
     assert _fwd_switches(control_values) == [Valve.OPEN, Valve.OPEN]
+    assert (
+        control_values.drives_flowcontrol_propdrive_fwd.setpoint.value
+        == control.parameters.flowcontrol_minimum_opening
+    )
     assert runner.mode_transitions(_drives) == ["idle", "recovery"]
 
 
-def test_a_pod_cooled_down_to_sailing_keeps_its_valves_open(runner: DrivesRunner):
+def test_a_pod_cooled_down_to_sailing_keeps_its_switches_open_and_its_flow_control_valve_at_the_minimum_opening(
+    runner: DrivesRunner, control: DrivesControl
+):
+    minimum_opening = control.parameters.flowcontrol_minimum_opening
     runner.update_simulation_inputs(
         drives_inputs(pcs_aft=PcsMode.PROPULSION, aft_drive_heat=AFT_DRIVE_HEAT)
     )
     runner.run_until(
         lambda s, *_: _aft_return_above_supply(s) > 1.5,
         within=timedelta(minutes=10),
+        check=_flowcontrol_valves_at_least(minimum_opening),
     )
     runner.update_simulation_inputs(drives_inputs(pcs_aft=PcsMode.SAILING))
 
@@ -518,9 +565,11 @@ def test_a_pod_cooled_down_to_sailing_keeps_its_valves_open(runner: DrivesRunner
             not _drives_mode(cs).is_cooldown and not _drives_mode(cs).is_recovery
         ),
         within=timedelta(minutes=10),
+        check=_flowcontrol_valves_at_least(minimum_opening),
     )
 
     assert _aft_switches(control_values) == [Valve.OPEN, Valve.OPEN]
+    assert _flowcontrol_valves(control_values) == [minimum_opening] * 2
     assert _pumps_on(control_values) == [False, False]
     assert runner.mode_transitions(_drives) == [
         "idle",
@@ -528,6 +577,103 @@ def test_a_pod_cooled_down_to_sailing_keeps_its_valves_open(runner: DrivesRunner
         "cooldown",
         "standby",
     ]
+
+
+def test_a_sailing_pod_starting_opens_its_flow_control_valve_from_the_minimum_opening(
+    runner: DrivesRunner, control: DrivesControl
+):
+    minimum_opening = control.parameters.flowcontrol_minimum_opening
+    runner.update_simulation_inputs(drives_inputs(pcs_aft=PcsMode.SAILING))
+    _, standby_values, _ = runner.run(30)
+    assert _flowcontrol_valves(standby_values) == [minimum_opening] * 2
+
+    runner.update_simulation_inputs(
+        drives_inputs(pcs_aft=PcsMode.PROPULSION, aft_drive_heat=AFT_DRIVE_HEAT)
+    )
+    runner.run_until(
+        lambda s, *_: _aft_flow(s) == pytest.approx(30, abs=1),
+        within=timedelta(minutes=5),
+        check=_flowcontrol_valves_at_least(minimum_opening),
+    )
+
+    assert runner.mode_transitions(_drives) == ["idle", "standby", "recovery"]
+
+
+@WIDER_MINIMUM_OPENING
+def test_flow_balancing_never_closes_a_flow_control_valve_below_the_minimum_opening(
+    runner: DrivesRunner, control: DrivesControl
+):
+    runner.update_simulation_inputs(
+        drives_inputs(
+            pcs_aft=PcsMode.PROPULSION,
+            pcs_fwd=PcsMode.PROPULSION,
+            aft_drive_heat=AFT_DRIVE_HEAT,
+            fwd_drive_heat=FWD_DRIVE_HEAT,
+        )
+    )
+    sensor_values, *_ = runner.run_until_stable(
+        lambda s, *_: _aft_flow(s) == pytest.approx(30, abs=1),
+        stable_for=timedelta(minutes=1),
+        within=timedelta(minutes=5),
+    )
+    # The FMU's pods are alike, so it never makes the balancing close one valve far:
+    # the aft pod reads far more flow than its setpoint instead.
+    aft_overflowing = sensor_values.model_copy(
+        update={
+            "drives_flow_propdrive_aft1": sensor_values.drives_flow_propdrive_aft1.model_copy(
+                update={"flow": Stamped.stamp(100)}
+            ),
+            "drives_flow_propdrive_aft2": sensor_values.drives_flow_propdrive_aft2.model_copy(
+                update={"flow": Stamped.stamp(100)}
+            ),
+        }
+    )
+
+    control_values, controller_state = control.control(aft_overflowing)
+
+    minimum_opening = control.parameters.flowcontrol_minimum_opening
+    assert controller_state.drives_aft_flow_controller.output.value == minimum_opening
+    assert control_values.drives_flowcontrol_propdrive_aft.setpoint.value == (
+        pytest.approx(minimum_opening, abs=0.05)
+    )
+
+
+def test_a_minimum_opening_raised_while_the_pods_run_holds_the_flow_balancing_above_it(
+    runner: DrivesRunner, control: DrivesControl
+):
+    runner.update_simulation_inputs(
+        drives_inputs(
+            pcs_aft=PcsMode.PROPULSION,
+            pcs_fwd=PcsMode.PROPULSION,
+            aft_drive_heat=AFT_DRIVE_HEAT,
+            fwd_drive_heat=FWD_DRIVE_HEAT,
+        )
+    )
+    sensor_values, *_ = runner.run_until_stable(
+        lambda s, *_: _fwd_flow(s) == pytest.approx(30, abs=1),
+        stable_for=timedelta(minutes=1),
+        within=timedelta(minutes=5),
+    )
+    control.update_parameters(
+        control.parameters.model_copy(update={"flowcontrol_minimum_opening": 0.35})
+    )
+    fwd_overflowing = sensor_values.model_copy(
+        update={
+            "drives_flow_propdrive_fwd1": sensor_values.drives_flow_propdrive_fwd1.model_copy(
+                update={"flow": Stamped.stamp(100)}
+            ),
+            "drives_flow_propdrive_fwd2": sensor_values.drives_flow_propdrive_fwd2.model_copy(
+                update={"flow": Stamped.stamp(100)}
+            ),
+        }
+    )
+
+    control_values, controller_state = control.control(fwd_overflowing)
+
+    assert controller_state.drives_fwd_flow_controller.output.value == 0.35
+    assert control_values.drives_flowcontrol_propdrive_fwd.setpoint.value == (
+        pytest.approx(0.35, abs=0.05)
+    )
 
 
 def test_a_pod_restarted_during_cooldown_goes_back_to_recovery(runner: DrivesRunner):
@@ -680,15 +826,15 @@ def test_restarted_circulation_starts_the_recovery_mix_where_it_was_left(
     )
 
 
-def test_a_pod_starting_from_standby_starts_its_flow_balance_from_the_open_valves(
-    runner: DrivesRunner,
+def test_a_pod_starting_from_standby_starts_its_flow_balance_from_the_minimum_opening(
+    runner: DrivesRunner, control: DrivesControl
 ):
+    minimum_opening = control.parameters.flowcontrol_minimum_opening
     runner.update_simulation_inputs(
         drives_inputs(pcs_aft=PcsMode.SAILING, pcs_fwd=PcsMode.SAILING)
     )
     _, standby_values, _ = runner.run(60)
-    assert standby_values.drives_flowcontrol_propdrive_aft.setpoint.value == Valve.OPEN
-    assert standby_values.drives_flowcontrol_propdrive_fwd.setpoint.value == Valve.OPEN
+    assert _flowcontrol_valves(standby_values) == [minimum_opening] * 2
 
     runner.update_simulation_inputs(
         drives_inputs(
@@ -702,10 +848,10 @@ def test_a_pod_starting_from_standby_starts_its_flow_balance_from_the_open_valve
 
     assert recovery_state.drives_aft_flow_controller.enabled.value
     assert integral(recovery_state.drives_aft_flow_controller) == pytest.approx(
-        Valve.OPEN
+        minimum_opening
     )
     assert integral(recovery_state.drives_fwd_flow_controller) == pytest.approx(
-        Valve.OPEN
+        minimum_opening
     )
     assert runner.mode_transitions(_drives) == ["idle", "standby", "recovery"]
 
