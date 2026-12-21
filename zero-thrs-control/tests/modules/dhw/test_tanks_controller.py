@@ -16,7 +16,7 @@ def run_tick_boosting(
     boosting_source: BoostingSource | None = "boosting_high_temperature",
     running_source: BoostingSource | None = None,
 ):
-    tanks_controller(sensor_values, parameters, running_source)
+    tanks_controller.step(sensor_values, parameters, running_source)
     tanks_controller.apply_boosting(boosting_source)
 
 
@@ -413,7 +413,7 @@ def test_missing_temperature_never_boosts_or_stands_by(
 ):
     set_levels(sensor_values, 250, 250, 250)
     set_temps(sensor_values, 60, 60, 60)
-    tanks_controller(sensor_values, parameters, None)
+    tanks_controller.step(sensor_values, parameters, None)
     tanks_controller._tanks[0].temperature = None
 
     assert tanks_controller._tanks[0].standby(parameters) is False
@@ -645,7 +645,7 @@ def test_fallback_excludes_disabled_and_unknown_temperature(
 ):
     set_temps(sensor_values, 40, 40, 40)
     set_levels(sensor_values, 250, 250, 250)
-    tanks_controller(sensor_values, parameters, None)
+    tanks_controller.step(sensor_values, parameters, None)
 
     # tank1 disabled and tank3 temperature unknown, so only tank2 is eligible.
     tanks_controller._tanks[0].enabled = False

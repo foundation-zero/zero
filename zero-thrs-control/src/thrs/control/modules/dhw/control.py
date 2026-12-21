@@ -80,7 +80,7 @@ class DhwParameters(ThrsValues):
     heatpump_on_demand_enabled: Annotated[
         bool,
         Field(
-            description="Heatpump on demand: every enabled tank supplies the taps and the heatpump keeps them warm continuously. It replaces sequential filling and boosting, so heatpump boosting and high temperature boosting are not used while it is enabled",
+            description="Heatpump on demand: every enabled tank is in use in parallel, and the heatpump warms them continuously. This replaces the sequential filling and boosting logic, so heatpump_boosting_enabled and ht_boosting_enabled are ignored",
         ),
     ] = False
     heatpump_boosting_enabled: bool = False
@@ -233,7 +233,7 @@ class DhwParameters(ThrsValues):
     on_demand_fill_pause_temperature: Annotated[
         Celsius,
         Field(
-            description="With heatpump on demand, topping up the tanks pauses while the water leaving the tanks is colder than this, so cold fresh water does not reach the taps",
+            description="With heatpump on demand, filling the tanks pauses when the water leaving the tanks is colder than this, so a minimum tank temperature is maintained",
             ge=0,
             le=100,
         ),
@@ -241,7 +241,7 @@ class DhwParameters(ThrsValues):
     on_demand_fill_resume_temperature: Annotated[
         Celsius,
         Field(
-            description="With heatpump on demand, a paused top-up resumes once the water leaving the tanks is this warm again. The heatpump holds about 45.6 °C, so a higher value is never reached",
+            description="With heatpump on demand, filling the tanks resumes when the water leaving the tanks is at least this warm",
             ge=0,
             le=100,
         ),
@@ -881,7 +881,7 @@ class TanksController:
         energy = level * SPECIFIC_HEAT_WATER * (target - temperature)
         return max(0.0, energy / heat)
 
-    def __call__(
+    def step(
         self,
         sensor_values: DhwSensorValues,
         parameters: DhwParameters,
@@ -1011,7 +1011,7 @@ class OnDemandTanksController:
         elif temperature >= parameters.on_demand_fill_resume_temperature:
             self._water_warm = True
 
-    def __call__(
+    def step(
         self,
         sensor_values: DhwSensorValues,
         parameters: DhwParameters,
@@ -1314,7 +1314,7 @@ class DhwControl(
             self._heatpump_stop_unconfirmed = False
         if self._on_demand:
             self._tanks_controller.release()
-            self._on_demand_tanks_controller(
+            self._on_demand_tanks_controller.step(
                 sensor_values,
                 self._parameters,
                 keep_circulating=self.mode.is_boosting_heatpump
@@ -1323,7 +1323,7 @@ class DhwControl(
             self._state_machine.try_boosting(sensor_values)
         else:
             self._lock_out_stalled_boosting_tank(sensor_values)
-            self._tanks_controller(
+            self._tanks_controller.step(
                 sensor_values,
                 self._parameters,
                 "boosting_heatpump" if self.mode.is_boosting_heatpump else None,
