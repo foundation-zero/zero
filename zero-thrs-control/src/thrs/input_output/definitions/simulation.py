@@ -12,6 +12,7 @@ from thrs.input_output.definitions.units import (
     OnOff,
     Overpressure,
     PcsMode,
+    Ratio,
     Watt,
 )
 
@@ -22,6 +23,10 @@ def unset[T](value: T) -> Stamped[T]:
 
 class HeatSource(ThrsValues):
     heat_flow: Stamped[Watt]
+
+
+class HeatpumpCompressor(ThrsValues):
+    compressor_speed: Stamped[Ratio]
 
 
 class HvacExchanger(ThrsValues):

@@ -335,7 +335,7 @@
           "tank2": "Tank 2",
           "tank3": "Tank 3",
           "htBoostingMinimumDelta": "HT boosting minimum delta",
-          "boostingStartupGrace": "Boosting startup grace",
+          "boostingStartupGrace": "HT boosting startup grace",
           "boostingStallWindow": "Boosting stall window",
           "boostingStallLockout": "Boosting stall lockout",
           "boostingMinimumHeat": "Boosting minimum heat",
@@ -345,6 +345,13 @@
           "highTemperatureBoosting": "High temperature boosting",
           "heatpumpTemperature": "Heatpump temperature",
           "heatpumpFlow": "Heatpump flow",
+          "heatpumpMinimumFlow": "Heatpump minimum flow",
+          "htBoostingStart": "HT boosting start",
+          "htBoostingTarget": "HT boosting target",
+          "heatpumpBoostingStart": "Heatpump boosting start",
+          "heatpumpBoostingTarget": "Heatpump boosting target",
+          "heatpumpStartupGrace": "Heatpump startup grace",
+          "heatpumpStoppingTimeout": "Heatpump stopping timeout",
           "minimumPumpDutypoint": "Minimum pump dutypoint",
           "boostingFlow": "Boosting flow"
         },
@@ -805,7 +812,9 @@
             "boosting": {
               "boosting_high_temperature": "Boosting HT",
               "boosting_low_temperature": "Boosting LT",
+              "starting_heatpump": "Starting Heatpump",
               "boosting_heatpump": "Boosting Heatpump",
+              "stopping_heatpump": "Stopping Heatpump",
               "idle": "Not Boosting"
             }
           }

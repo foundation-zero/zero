@@ -44,6 +44,7 @@ from thrs.input_output.definitions.simulation import (
     AdsorptionChiller,
     Boundary,
     FlowBoundary,
+    HeatpumpCompressor,
     HeatSource,
     HvacExchanger,
     OverpressureTemperatureBoundary,
@@ -202,6 +203,7 @@ DHW_SIMULATION_INPUTS = DhwSimulationInputs(
         temperature=Stamped.stamp(SEAWATER_TEMPERATURE)
     ),
     dhw_hotwater_demand=FlowBoundary(flow=Stamped.stamp(30)),
+    dhw_heatpump=HeatpumpCompressor(compressor_speed=Stamped.stamp(0)),
     mode=AmcsModeStatus(mode=Stamped.stamp(AmcsMode.EXTERNAL)),
 )
 
@@ -284,6 +286,7 @@ THRS_SIMULATION_INPUTS = ThrsSimulationInputs(
         temperature=Stamped.stamp(SEAWATER_TEMPERATURE)
     ),
     dhw_hotwater_demand=FlowBoundary(flow=Stamped.stamp(20)),
+    dhw_heatpump=HeatpumpCompressor(compressor_speed=Stamped.stamp(0)),
     dc_brightloop_fwd1=ActiveHeatSource(heat_flow=Stamped.stamp(0)),
     dc_brightloop_fwd2=ActiveHeatSource(heat_flow=Stamped.stamp(0)),
     dc_brightloop_aft1=ActiveHeatSource(heat_flow=Stamped.stamp(0)),

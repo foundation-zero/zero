@@ -22,6 +22,7 @@ from thrs.input_output.base import Stamped
 from thrs.input_output.definitions.simulation import (
     Boundary,
     FlowBoundary,
+    HeatpumpCompressor,
     HvacExchanger,
     OverpressureTemperatureBoundary,
     TemperatureBoundary,
@@ -76,6 +77,7 @@ def simulation_inputs() -> DhwSimulationInputs:
         ),
         dhw_seawater_supply=TemperatureBoundary(temperature=Stamped.stamp(32)),
         dhw_hotwater_demand=FlowBoundary(flow=Stamped.stamp(20)),
+        dhw_heatpump=HeatpumpCompressor(compressor_speed=Stamped.stamp(0)),
         mode=AmcsModeStatus(mode=Stamped.stamp(AmcsMode.EXTERNAL)),
     )
 
@@ -112,8 +114,12 @@ def parameters() -> DhwParameters:
         heatpump_flow_setpoint=25,
         heatpump_temperature_setpoint=65,
         ht_boosting_flow_setpoint=10,
-        minimum_tank_temperature=55,
+        minimum_tank_temperature=42,
         maximum_tank_temperature=60,
+        ht_boosting_start=55,
+        ht_boosting_target=60,
+        heatpump_boosting_start=42,
+        heatpump_boosting_target=45,
         ht_boosting_minimum_delta=2,
         drives_flowcontrol_minimum_setpoint=0.1,
         dc_flowcontrol_minimum_setpoint=0.1,

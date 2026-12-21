@@ -108,16 +108,21 @@ class CombinedIoMapping[I: ThrsValues, O: ThrsValues](
             time,
         )
 
-        non_fmu_values = {
-            key: value
-            for module_name, sensor_values_cls in self._sensor_values_clss.items()
+        # A component may take some fields from one source and the rest from
+        # another, as the heat pump takes its on from the control values.
+        non_fmu_values: dict[str, dict[str, Any]] = {}
+        for module_name, sensor_values_cls in self._sensor_values_clss.items():
             for source in (
                 simulation_inputs,
                 simulation_outputs,
                 control_values.values[module_name],
-            )
-            for key, value in extract_non_fmu_values(source, sensor_values_cls).items()
-        }
+            ):
+                for component, fields in extract_non_fmu_values(
+                    source, sensor_values_cls
+                ).items():
+                    non_fmu_values[component] = (
+                        non_fmu_values.get(component, {}) | fields
+                    )
 
         sensor_values = build_outputs_from_fmu(
             tuple(self._sensor_values_clss.values()),

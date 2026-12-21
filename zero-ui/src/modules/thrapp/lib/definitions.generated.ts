@@ -1595,7 +1595,7 @@ export const DHW_PARAMETERS_DEFINITION = {
   boostingStartupGrace: {
     componentType: ParametersType.Duration,
     description:
-      "Grace period after boosting starts on a source or tank before the stall guard checks heat transfer, covering valve travel, pump ramp and heatpump spin-up",
+      "Grace period after high temperature boosting starts on a tank before the stall guard checks heat transfer, covering valve travel and pump ramp",
     default: 180,
     bounds: { minimum: 0, maximum: 3600 },
     path: ["thrs", "controller", "dhw", "parameters", "boostingStartupGrace"],
@@ -1644,11 +1644,51 @@ export const DHW_PARAMETERS_DEFINITION = {
     default: false,
     path: ["thrs", "controller", "dhw", "parameters", "heatpumpBoostingEnabled"],
   },
+  heatpumpBoostingStart: {
+    componentType: ParametersType.Temperature,
+    description:
+      "The heat pump starts boosting a full tank that is colder than this. Once running, it boosts every full tank below heatpump_boosting_target before it stops",
+    default: 42,
+    bounds: { minimum: 0, maximum: 70 },
+    path: ["thrs", "controller", "dhw", "parameters", "heatpumpBoostingStart"],
+  },
+  heatpumpBoostingTarget: {
+    componentType: ParametersType.Temperature,
+    description:
+      "The heat pump boosts a tank up to this temperature. The heat pump itself stops at about 46 °C, so a higher target is never reached",
+    default: 45,
+    bounds: { minimum: 0, maximum: 70 },
+    path: ["thrs", "controller", "dhw", "parameters", "heatpumpBoostingTarget"],
+  },
   heatpumpFlowSetpoint: {
     componentType: ParametersType.Flow,
     default: 25,
     bounds: { minimum: 0, maximum: 100 },
     path: ["thrs", "controller", "dhw", "parameters", "heatpumpFlowSetpoint"],
+  },
+  heatpumpMinimumFlow: {
+    componentType: ParametersType.Flow,
+    description:
+      "Water flow through the heat pump that must be measured before the heat pump is switched on",
+    default: 20,
+    bounds: { maximum: 100, exclusiveMinimum: 0 },
+    path: ["thrs", "controller", "dhw", "parameters", "heatpumpMinimumFlow"],
+  },
+  heatpumpStartupGrace: {
+    componentType: ParametersType.Duration,
+    description:
+      "Time after the heat pump is switched on before the stall guard checks that it heats the tank. The heat pump takes 5 to 10 minutes to deliver heat",
+    default: 600,
+    bounds: { minimum: 0, maximum: 3600 },
+    path: ["thrs", "controller", "dhw", "parameters", "heatpumpStartupGrace"],
+  },
+  heatpumpStoppingTimeout: {
+    componentType: ParametersType.Duration,
+    description:
+      "After the heat pump is switched off, water keeps flowing through it until its compressor reads stopped, for at most this long",
+    default: 600,
+    bounds: { minimum: 0, maximum: 3600 },
+    path: ["thrs", "controller", "dhw", "parameters", "heatpumpStoppingTimeout"],
   },
   heatpumpTemperatureSetpoint: {
     componentType: ParametersType.Temperature,
@@ -1675,6 +1715,20 @@ export const DHW_PARAMETERS_DEFINITION = {
     bounds: { maximum: 20, exclusiveMinimum: 0 },
     path: ["thrs", "controller", "dhw", "parameters", "htBoostingMinimumDelta"],
   },
+  htBoostingStart: {
+    componentType: ParametersType.Temperature,
+    description: "High temperature boosting boosts a full tank that is colder than this",
+    default: 45,
+    bounds: { minimum: 0, maximum: 100 },
+    path: ["thrs", "controller", "dhw", "parameters", "htBoostingStart"],
+  },
+  htBoostingTarget: {
+    componentType: ParametersType.Temperature,
+    description: "High temperature boosting boosts a tank up to this temperature",
+    default: 60,
+    bounds: { minimum: 0, maximum: 100 },
+    path: ["thrs", "controller", "dhw", "parameters", "htBoostingTarget"],
+  },
   maximumTankLevel: {
     componentType: ParametersType.Level,
     default: 230,
@@ -1683,6 +1737,8 @@ export const DHW_PARAMETERS_DEFINITION = {
   },
   maximumTankTemperature: {
     componentType: ParametersType.Temperature,
+    description:
+      "Highest tank temperature: no boosting target may exceed it, and the tank temperature warning and alarm are raised above it",
     default: 60,
     bounds: { minimum: 0, maximum: 100 },
     path: ["thrs", "controller", "dhw", "parameters", "maximumTankTemperature"],
@@ -1702,7 +1758,8 @@ export const DHW_PARAMETERS_DEFINITION = {
   },
   minimumTankTemperature: {
     componentType: ParametersType.Temperature,
-    default: 45,
+    description: "Temperature from which a tank can supply the taps",
+    default: 42,
     bounds: { minimum: 0, maximum: 100 },
     path: ["thrs", "controller", "dhw", "parameters", "minimumTankTemperature"],
   },

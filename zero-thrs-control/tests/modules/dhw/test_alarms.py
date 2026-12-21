@@ -14,6 +14,7 @@ from thrs.input_output.definitions.units import TankState
 
 WARNING_CODE = "Tank in use below minimum temperature"
 STALE_CODE = "Heatpump reading stale"
+NO_FLOW_CODE = "Heatpump running without flow"
 STARTED = datetime(2026, 1, 1, tzinfo=UTC)
 
 
@@ -115,7 +116,8 @@ def _stale_alarms(
 
 def _read_heatpump(sensor_values: DhwSensorValues) -> None:
     sensor_values.dhw_heatpump = sensor.Heatpump(
-        on=Stamped(value=False, timestamp=STARTED)
+        on=Stamped(value=False, timestamp=STARTED),
+        compressor_speed=Stamped(value=0, timestamp=STARTED),
     )
 
 
@@ -176,3 +178,59 @@ def test_heatpump_reading_stale_raises_no_warning_with_heatpump_boosting_disable
     clock.now = STARTED + timedelta(minutes=5)
 
     assert _stale_alarms(alarms, sensor_values, disabled) == []
+
+
+def _no_flow_alarms(
+    alarms: DhwAlarms,
+    clock: _Clock,
+    sensor_values: DhwSensorValues,
+    parameters: DhwParameters,
+    compressor_speed: float,
+) -> list[str]:
+    sensor_values.dhw_heatpump = sensor.Heatpump(
+        on=Stamped(value=False, timestamp=clock.now),
+        compressor_speed=Stamped(value=compressor_speed, timestamp=clock.now),
+    )
+    raised = alarms.check(
+        sensor_values,
+        DhwControlValues.initial(),
+        controller_state(TankState.STANDBY, parameters),
+    )
+    return [alarm.message for alarm in raised if alarm.code == NO_FLOW_CODE]
+
+
+def test_compressor_running_without_flow_raises_alarm_after_2_minutes(
+    alarms: DhwAlarms,
+    clock: _Clock,
+    sensor_values: DhwSensorValues,
+    parameters: DhwParameters,
+):
+    # The heat pump's valve reads closed: no water flows through it
+    assert _no_flow_alarms(alarms, clock, sensor_values, parameters, 0.5) == []
+    clock.now += timedelta(seconds=119)
+    assert _no_flow_alarms(alarms, clock, sensor_values, parameters, 0.5) == []
+    clock.now += timedelta(seconds=1)
+
+    assert _no_flow_alarms(alarms, clock, sensor_values, parameters, 0.5) == [
+        "Heatpump compressor at 50% with 0.0 L/min through the heatpump for 120 s"
+    ]
+
+
+@pytest.mark.parametrize(("compressor_speed", "flow"), [(0, 0), (0.5, 20)])
+def test_compressor_stopped_or_with_flow_raises_no_alarm(
+    alarms: DhwAlarms,
+    clock: _Clock,
+    sensor_values: DhwSensorValues,
+    parameters: DhwParameters,
+    compressor_speed: float,
+    flow: float,
+):
+    sensor_values.dhw_switch_heatpump.position_rel.value = 1.0
+    sensor_values.dhw_flow_boosting.flow.value = flow
+
+    for _ in range(5):
+        assert (
+            _no_flow_alarms(alarms, clock, sensor_values, parameters, compressor_speed)
+            == []
+        )
+        clock.now += timedelta(minutes=1)

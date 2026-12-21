@@ -19,14 +19,37 @@ const t = tScoped("thrapp.parameters.dhw");
       >
         {{ t("items.heatpumpBoosting") }}
       </ParameterItems.Enabled>
+      <ParameterItems.Temperature
+        :source="getField(ParametersType.Temperature, 'dhw', 'heatpumpBoostingStart')"
+      >
+        {{ t("items.heatpumpBoostingStart") }}
+      </ParameterItems.Temperature>
+      <ParameterItems.Temperature
+        :source="getField(ParametersType.Temperature, 'dhw', 'heatpumpBoostingTarget')"
+      >
+        {{ t("items.heatpumpBoostingTarget") }}
+      </ParameterItems.Temperature>
       <ParameterItems.Flow :source="getField(ParametersType.Flow, 'dhw', 'heatpumpFlowSetpoint')">
         {{ t("items.heatpumpFlow") }}
+      </ParameterItems.Flow>
+      <ParameterItems.Flow :source="getField(ParametersType.Flow, 'dhw', 'heatpumpMinimumFlow')">
+        {{ t("items.heatpumpMinimumFlow") }}
       </ParameterItems.Flow>
       <ParameterItems.Temperature
         :source="getField(ParametersType.Temperature, 'dhw', 'heatpumpTemperatureSetpoint')"
       >
         {{ t("items.heatpumpTemperature") }}
       </ParameterItems.Temperature>
+      <ParameterItems.Duration
+        :source="getField(ParametersType.Duration, 'dhw', 'heatpumpStartupGrace')"
+      >
+        {{ t("items.heatpumpStartupGrace") }}
+      </ParameterItems.Duration>
+      <ParameterItems.Duration
+        :source="getField(ParametersType.Duration, 'dhw', 'heatpumpStoppingTimeout')"
+      >
+        {{ t("items.heatpumpStoppingTimeout") }}
+      </ParameterItems.Duration>
     </Parameters.List>
   </Parameters.Card>
 </template>

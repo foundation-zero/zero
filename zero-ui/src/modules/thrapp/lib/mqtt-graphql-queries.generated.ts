@@ -1705,11 +1705,18 @@ fragment DhwParameters on Query {
           fillingTemperatureSetpoint
           fullLevelLowerBand
           heatpumpBoostingEnabled
+          heatpumpBoostingStart
+          heatpumpBoostingTarget
           heatpumpFlowSetpoint
+          heatpumpMinimumFlow
+          heatpumpStartupGrace
+          heatpumpStoppingTimeout
           heatpumpTemperatureSetpoint
           htBoostingEnabled
           htBoostingFlowSetpoint
           htBoostingMinimumDelta
+          htBoostingStart
+          htBoostingTarget
           maximumTankLevel
           maximumTankTemperature
           minimumPumpDutypoint

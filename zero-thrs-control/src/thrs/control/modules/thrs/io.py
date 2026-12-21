@@ -101,6 +101,9 @@ class ThrsSimulationInputs(ThrsValues):
     dhw_hvac_exchanger: simulation.HvacExchanger
     dhw_seawater_supply: simulation.TemperatureBoundary
     dhw_hotwater_demand: simulation.FlowBoundary
+    dhw_heatpump: Annotated[
+        simulation.HeatpumpCompressor, component_meta(included_in_fmu=False)
+    ]
     # dc
     dc_brightloop_fwd1: simulation.ActiveHeatSource
     dc_brightloop_fwd2: simulation.ActiveHeatSource

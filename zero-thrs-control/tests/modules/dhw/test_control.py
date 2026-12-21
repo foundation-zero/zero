@@ -1,15 +1,25 @@
+import itertools
 from datetime import UTC, datetime, timedelta
 
 import pytest
 
 from tests.modules.dhw.conftest import DhwRunner, DhwSimulation
-from thrs.control.modules.dhw.control import DhwControl, DhwParameters, TanksController
+from thrs.control.modules.dhw.control import (
+    DhwAlarms,
+    DhwControl,
+    DhwControllerState,
+    DhwParameters,
+    TanksController,
+)
 from thrs.control.modules.dhw.io import (
+    DhwControlValues,
     DhwSensorValues,
     DhwSimulationInputs,
 )
 from thrs.input_output.base import Stamped
 from thrs.input_output.definitions import sensor
+from thrs.input_output.definitions.control import Valve
+from thrs.input_output.definitions.simulation import FlowBoundary, HeatpumpCompressor
 from thrs.input_output.definitions.units import TankState
 
 
@@ -169,7 +179,13 @@ def test_boosting_transitions(
     # all tanks at temperature
     control.update_parameters(
         control.parameters.model_copy(
-            update={"minimum_tank_temperature": 10, "maximum_tank_temperature": 10}
+            update={
+                "minimum_tank_temperature": 10,
+                "ht_boosting_start": 10,
+                "ht_boosting_target": 11,
+                "heatpump_boosting_start": 10,
+                "heatpump_boosting_target": 11,
+            }
         )
     )
     sensor_values, *_ = runner.run(120)
@@ -178,6 +194,14 @@ def test_boosting_transitions(
     assert control.mode.is_boosting_idle
     assert isinstance(sensor_values, DhwSensorValues)
     assert sensor_values.dhw_flow_boosting.flow.value == pytest.approx(0.0, abs=0.1)
+    assert runner.mode_transitions(lambda mode: mode.boosting_mode) == [
+        "idle",
+        "boosting_high_temperature",
+        "starting_heatpump",
+        "boosting_heatpump",
+        "stopping_heatpump",
+        "idle",
+    ]
 
 
 def test_boosting_falls_back_to_heatpump_when_ht_disabled(
@@ -381,10 +405,13 @@ class _Clock:
         self._now += timedelta(seconds=seconds)
 
 
-def _read_heatpump(sensor_values: DhwSensorValues, clock: _Clock) -> None:
+def _read_heatpump(
+    sensor_values: DhwSensorValues, clock: _Clock, compressor_speed: float = 0
+) -> None:
     """zero-termodinamica's bridge reads the heat pump, off, now."""
     sensor_values.dhw_heatpump = sensor.Heatpump(
-        on=Stamped(value=False, timestamp=clock())
+        on=Stamped(value=False, timestamp=clock()),
+        compressor_speed=Stamped(value=compressor_speed, timestamp=clock()),
     )
 
 
@@ -408,9 +435,10 @@ def test_boosting_stall_grace_suppresses_check(parameters: DhwParameters):
     sensor_values = DhwSensorValues.initial()  # heatpump heat reads zero (valves shut)
     control._state = "boosting_heatpump"
     control._boosting_entered_at = clock()
+    control._boosting_startup_grace = parameters.heatpump_startup_grace
 
     # No heat transfer, but still inside the startup grace -> not stalled.
-    clock.advance(parameters.boosting_startup_grace - 1)
+    clock.advance(parameters.heatpump_startup_grace - 1)
     assert not control._boosting_stalled(sensor_values, "boosting_heatpump")
     assert control._boosting_shortfall_since is None
 
@@ -424,7 +452,7 @@ def test_boosting_stall_trips_after_window(
     control._state = "boosting_heatpump"
     control._boosting_entered_at = clock()
 
-    clock.advance(parameters.boosting_startup_grace + 1)
+    clock.advance(parameters.heatpump_startup_grace + 1)
     # First shortfall observation after grace starts the debounce timer.
     assert not control._boosting_stalled(sensor_values, "boosting_heatpump")
     assert control._boosting_shortfall_since is not None
@@ -443,7 +471,7 @@ def test_boosting_stall_debounce_resets_on_recovery(parameters: DhwParameters):
     sensor_values = DhwSensorValues.initial()
     control._state = "boosting_heatpump"
     control._boosting_entered_at = clock()
-    clock.advance(parameters.boosting_startup_grace + 1)
+    clock.advance(parameters.heatpump_startup_grace + 1)
 
     # Shortfall builds partway through the window...
     assert not control._boosting_stalled(sensor_values, "boosting_heatpump")
@@ -495,15 +523,16 @@ def test_control_loop_aborts_stalled_heatpump_boost(parameters: DhwParameters):
         update={
             "ht_boosting_enabled": False,
             "heatpump_boosting_enabled": True,
-            "boosting_startup_grace": 3,
+            "heatpump_startup_grace": 3,
             "boosting_stall_window": 3,
             "boosting_stall_lockout": 100,
         }
     )
     control = DhwControl(fast, clock)
     sensor_values = DhwSensorValues.initial()
-    # tank1 hot+full (kept in use), tank2 full+cold (boosts), tank3 empty. The
-    # boosting loop sensor valves stay shut, so heat transfer reads zero.
+    # tank1 hot+full (kept in use), tank2 full+cold (boosts), tank3 empty. Water
+    # flows through the heatpump, but it heats nothing.
+    _drive_heatpump_boosting_heat(sensor_values, flow=25, delta=0)
     sensor_values.dhw_temperature_tank1.temperature.value = 60
     sensor_values.dhw_temperature_tank2.temperature.value = 20
     sensor_values.dhw_temperature_tank3.temperature.value = 0
@@ -518,8 +547,12 @@ def test_control_loop_aborts_stalled_heatpump_boost(parameters: DhwParameters):
         modes.append(control.mode.boosting_mode)
         clock.advance(1)
 
-    assert "boosting_heatpump" in modes  # it did start boosting the cold tank
-    assert control.mode.is_boosting_idle  # and gave up once it stalled
+    assert [mode for mode, _ in itertools.groupby(modes)] == [
+        "starting_heatpump",
+        "boosting_heatpump",
+        "stopping_heatpump",
+        "idle",
+    ]
     assert control._tanks_controller._in_boost_lockout(
         control._tanks_controller._tanks[1], "boosting_heatpump"
     )
@@ -539,6 +572,7 @@ def _stalling_ht_control(
             "ht_boosting_enabled": True,
             "heatpump_boosting_enabled": heatpump_boosting_enabled,
             "boosting_startup_grace": 3,
+            "heatpump_startup_grace": 3,
             "boosting_stall_window": 3,
             "boosting_stall_lockout": 100,
         }
@@ -623,7 +657,7 @@ def test_ht_stall_falls_back_to_heatpump_on_the_same_tank(parameters: DhwParamet
     history = _run_ticks(control, sensor_values, clock, 10)
 
     assert history[0] == ("boosting_high_temperature", 2)
-    assert history[_first_stall_tick(history)] == ("boosting_heatpump", 2)
+    assert history[_first_stall_tick(history)] == ("starting_heatpump", 2)
 
     # HT is preferred again as soon as another tank can take it.
     sensor_values.dhw_temperature_tank2.temperature.value = 20
@@ -673,21 +707,28 @@ def test_heatpump_gets_a_full_grace_after_taking_over_a_stalled_ht_tank(
 ):
     clock = _Clock(datetime(2026, 1, 1, tzinfo=UTC))
     control = _stalling_ht_control(parameters, clock, heatpump_boosting_enabled=True)
-    # Only tank3 needs boosting.
+    # Only tank3 needs boosting. Water flows through the heatpump, which heats
+    # nothing.
     sensor_values = _ht_stall_sensor_values(tank2_temperature=60)
+    _drive_heatpump_boosting_heat(sensor_values, flow=25, delta=0)
 
     history = _run_ticks(control, sensor_values, clock, 20)
 
     takeover = _first_stall_tick(history)
+    switched_on = takeover + 1
     grace_and_window = int(
-        control.parameters.boosting_startup_grace
+        control.parameters.heatpump_startup_grace
         + control.parameters.boosting_stall_window
     )
+    assert history[takeover] == ("starting_heatpump", 2)
     assert (
-        history[takeover : takeover + grace_and_window]
+        history[switched_on : switched_on + grace_and_window]
         == [("boosting_heatpump", 2)] * grace_and_window
     )
-    assert history[takeover + grace_and_window] == ("idle", None)
+    assert history[switched_on + grace_and_window :][:2] == [
+        ("stopping_heatpump", 2),
+        ("idle", None),
+    ]
 
 
 def test_ht_stall_idles_until_lockout_expires(parameters: DhwParameters):
@@ -712,3 +753,419 @@ def test_ht_stall_idles_until_lockout_expires(parameters: DhwParameters):
     assert _run_ticks(control, sensor_values, clock, 1) == [
         ("boosting_high_temperature", 2)
     ]
+
+
+def _boost_with_heatpump(control: DhwControl, runner: DhwRunner) -> None:
+    control.update_parameters(
+        control.parameters.model_copy(
+            update={
+                "minimum_tank_level": 2,
+                "maximum_tank_level": 10,
+                "full_level_lower_band": 5,
+                "ht_boosting_enabled": False,
+            }
+        )
+    )
+    runner.run_until(
+        lambda sensor_values, control_values, controller_state: (
+            control.mode.is_boosting_heatpump
+        ),
+        within=timedelta(minutes=5),
+    )
+
+
+def _run_compressor(
+    runner: DhwRunner, simulation_inputs: DhwSimulationInputs, speed: float
+) -> None:
+    runner.update_simulation_inputs(
+        simulation_inputs.model_copy(
+            update={
+                "dhw_heatpump": HeatpumpCompressor(
+                    compressor_speed=Stamped.stamp(speed)
+                )
+            }
+        )
+    )
+
+
+def _flow_through_heatpump(sensor_values: DhwSensorValues) -> float:
+    flow = sensor_values.dhw_heatpump_heat.flow.value
+    assert flow is not None
+    return flow
+
+
+def _boosting_modes(runner: DhwRunner) -> list[str]:
+    return runner.mode_transitions(lambda mode: mode.boosting_mode)
+
+
+def test_heatpump_is_switched_on_once_water_flows_through_it(
+    control: DhwControl, runner: DhwRunner
+):
+    minimum_flow = control.parameters.heatpump_minimum_flow
+    starting_ticks = 0
+
+    def check(
+        sensor_values: DhwSensorValues,
+        control_values: DhwControlValues,
+        controller_state: DhwControllerState,
+    ) -> None:
+        nonlocal starting_ticks
+        starting_ticks += control.mode.is_starting_heatpump
+        if control_values.dhw_heatpump.on.value:
+            assert _flow_through_heatpump(sensor_values) >= minimum_flow
+
+    control.update_parameters(
+        control.parameters.model_copy(
+            update={
+                "minimum_tank_level": 2,
+                "maximum_tank_level": 10,
+                "full_level_lower_band": 5,
+                "ht_boosting_enabled": False,
+            }
+        )
+    )
+    _, control_values, _ = runner.run_until(
+        lambda sensor_values, control_values, controller_state: (
+            control.mode.is_boosting_heatpump
+        ),
+        within=timedelta(minutes=5),
+        check=check,
+    )
+
+    assert control_values.dhw_heatpump.on.value is True
+    # The boosting valves take about 90 s to open
+    assert starting_ticks > 60
+    assert _boosting_modes(runner) == [
+        "idle",
+        "starting_heatpump",
+        "boosting_heatpump",
+    ]
+
+
+def test_heatpump_keeps_its_flow_until_its_compressor_stops(
+    control: DhwControl, runner: DhwRunner, simulation_inputs: DhwSimulationInputs
+):
+    _boost_with_heatpump(control, runner)
+    _run_compressor(runner, simulation_inputs, 0.5)
+
+    control.update_parameters(
+        control.parameters.model_copy(update={"heatpump_boosting_enabled": False})
+    )
+    for sensor_values, control_values, _ in runner.ticks_for(timedelta(minutes=2)):
+        assert control.mode.is_stopping_heatpump
+        assert control_values.dhw_heatpump.on.value is False
+        assert control_values.dhw_pump.on.value is True
+        assert (
+            _flow_through_heatpump(sensor_values)
+            >= control.parameters.heatpump_minimum_flow
+        )
+
+    _run_compressor(runner, simulation_inputs, 0)
+    runner.run_until(
+        lambda sensor_values, control_values, controller_state: (
+            control.mode.is_boosting_idle
+        ),
+        within=timedelta(seconds=5),
+    )
+    # The flow dies out as the valves close
+    sensor_values, *_ = runner.run(120)
+
+    assert sensor_values is not None
+    assert sensor_values.dhw_flow_boosting.flow.value == pytest.approx(0.0, abs=0.1)
+    assert _boosting_modes(runner) == [
+        "idle",
+        "starting_heatpump",
+        "boosting_heatpump",
+        "stopping_heatpump",
+        "idle",
+    ]
+
+
+def test_high_temperature_boosting_waits_for_the_compressor_to_stop(
+    control: DhwControl, runner: DhwRunner, simulation_inputs: DhwSimulationInputs
+):
+    _boost_with_heatpump(control, runner)
+    _run_compressor(runner, simulation_inputs, 0.5)
+
+    control.update_parameters(
+        control.parameters.model_copy(update={"ht_boosting_enabled": True})
+    )
+    for sensor_values, control_values, _ in runner.ticks_for(timedelta(minutes=2)):
+        assert control.mode.is_stopping_heatpump
+        assert control_values.dhw_switch_heatpump.setpoint.value == Valve.OPEN
+        assert control_values.dhw_switch_high_temperature.setpoint.value == (
+            Valve.CLOSED
+        )
+        assert (
+            _flow_through_heatpump(sensor_values)
+            >= control.parameters.heatpump_minimum_flow
+        )
+
+    _run_compressor(runner, simulation_inputs, 0)
+    runner.run_until(
+        lambda sensor_values, control_values, controller_state: (
+            control.mode.is_boosting_high_temperature
+        ),
+        within=timedelta(seconds=5),
+    )
+
+    assert _boosting_modes(runner) == [
+        "idle",
+        "starting_heatpump",
+        "boosting_heatpump",
+        "stopping_heatpump",
+        "boosting_high_temperature",
+    ]
+
+
+def _restarted_sensor_values(clock: _Clock, compressor_speed: float) -> DhwSensorValues:
+    # tank1 hot and in use; the heat pump was boosting tank3 when thrs stopped,
+    # and has just brought it to its target.
+    sensor_values = DhwSensorValues.initial()
+    sensor_values.dhw_temperature_tank1.temperature.value = 60
+    sensor_values.dhw_temperature_tank2.temperature.value = 60
+    sensor_values.dhw_temperature_tank3.temperature.value = 45
+    sensor_values.dhw_level_tank1.level.value = 250
+    sensor_values.dhw_level_tank2.level.value = 250
+    sensor_values.dhw_level_tank3.level.value = 250
+    sensor_values.dhw_switch_tank3_boosting_supply.position_rel.value = 1.0
+    sensor_values.dhw_switch_tank3_boosting_return.position_rel.value = 1.0
+    _drive_heatpump_boosting_heat(sensor_values, flow=25, delta=3)
+    _read_heatpump(sensor_values, clock, compressor_speed)
+    return sensor_values
+
+
+def test_restart_with_the_compressor_running_keeps_the_flow_until_it_stops(
+    parameters: DhwParameters,
+):
+    clock = _Clock(datetime(2026, 1, 1, tzinfo=UTC))
+    control = DhwControl(parameters, clock)
+    sensor_values = _restarted_sensor_values(clock, compressor_speed=0.5)
+
+    for _ in range(30):
+        _read_heatpump(sensor_values, clock, compressor_speed=0.5)
+        control_values, _ = control.control(sensor_values)
+        assert control.mode.is_stopping_heatpump
+        assert control_values.dhw_heatpump.on.value is False
+        assert control_values.dhw_pump.on.value is True
+        assert control_values.dhw_switch_heatpump.setpoint.value == Valve.OPEN
+        assert control_values.dhw_switch_tank3_boosting_supply.setpoint.value == (
+            Valve.OPEN
+        )
+        assert control_values.dhw_switch_tank3_boosting_return.setpoint.value == (
+            Valve.OPEN
+        )
+        clock.advance(1)
+
+    _read_heatpump(sensor_values, clock, compressor_speed=0)
+    control_values, _ = control.control(sensor_values)
+
+    assert control.mode.is_boosting_idle
+    assert control_values.dhw_pump.on.value is False
+    assert control_values.dhw_switch_tank3_boosting_supply.setpoint.value == (
+        Valve.CLOSED
+    )
+
+
+def test_restart_with_the_compressor_stopped_stays_idle(parameters: DhwParameters):
+    clock = _Clock(datetime(2026, 1, 1, tzinfo=UTC))
+    control = DhwControl(parameters, clock)
+
+    control_values, _ = control.control(
+        _restarted_sensor_values(clock, compressor_speed=0)
+    )
+
+    assert control.mode.is_boosting_idle
+    assert control_values.dhw_pump.on.value is False
+
+
+@pytest.mark.parametrize("reading", ["running", "stale"])
+def test_stopping_stops_the_flow_after_its_timeout(
+    parameters: DhwParameters, reading: str
+):
+    clock = _Clock(datetime(2026, 1, 1, tzinfo=UTC))
+    timeout = 30
+    control = DhwControl(
+        parameters.model_copy(update={"heatpump_stopping_timeout": timeout}), clock
+    )
+    sensor_values = _restarted_sensor_values(clock, compressor_speed=0.5)
+
+    modes = []
+    for _ in range(timeout + 60):
+        if reading == "running":
+            _read_heatpump(sensor_values, clock, compressor_speed=0.5)
+        control.control(sensor_values)
+        modes.append(control.mode.boosting_mode)
+        clock.advance(1)
+
+    assert modes == ["stopping_heatpump"] * timeout + ["idle"] * 60
+    assert control._current_values.dhw_pump.on.value is False
+
+
+def test_stopping_after_a_timeout_again_once_the_compressor_read_stopped(
+    parameters: DhwParameters,
+):
+    clock = _Clock(datetime(2026, 1, 1, tzinfo=UTC))
+    control = DhwControl(
+        parameters.model_copy(update={"heatpump_stopping_timeout": 30}), clock
+    )
+    sensor_values = _restarted_sensor_values(clock, compressor_speed=0.5)
+    _run_ticks(control, sensor_values, clock, 31, read_heatpump=False)
+    assert control.mode.is_boosting_idle
+
+    _read_heatpump(sensor_values, clock, compressor_speed=0)
+    control.control(sensor_values)
+    clock.advance(1)
+    _read_heatpump(sensor_values, clock, compressor_speed=0.5)
+    control.control(sensor_values)
+
+    assert control.mode.is_stopping_heatpump
+
+
+def test_heatpump_minimum_flow_must_not_exceed_its_setpoint(
+    parameters: DhwParameters,
+):
+    with pytest.raises(ValueError, match="Heatpump minimum flow"):
+        DhwParameters.model_validate(
+            {**parameters.model_dump(), "heatpump_minimum_flow": 30}
+        )
+
+
+def test_heatpump_only_boosting_keeps_a_usable_tank_in_use(
+    control: DhwControl,
+    runner: DhwRunner,
+    simulation_inputs: DhwSimulationInputs,
+    alarms: DhwAlarms,
+):
+    control.update_parameters(
+        control.parameters.model_copy(
+            update={
+                "ht_boosting_enabled": False,
+                "minimum_tank_level": 20,
+                "maximum_tank_level": 140,
+                "full_level_lower_band": 100,
+            }
+        )
+    )
+    runner.update_simulation_inputs(
+        simulation_inputs.model_copy(
+            update={"dhw_hotwater_demand": FlowBoundary(flow=Stamped.stamp(5))}
+        )
+    )
+    cold_tank_in_use_after_a_tank_was_usable = []
+    a_tank_was_usable = False
+
+    def check(
+        sensor_values: DhwSensorValues,
+        control_values: DhwControlValues,
+        controller_state: DhwControllerState,
+    ) -> None:
+        nonlocal a_tank_was_usable
+        cold_tank_in_use = alarms.check_tank_in_use_below_minimum_temperature(
+            sensor_values, control_values, controller_state
+        )
+        if a_tank_was_usable and cold_tank_in_use is not None:
+            cold_tank_in_use_after_a_tank_was_usable.append(cold_tank_in_use)
+        a_tank_was_usable = a_tank_was_usable or TankState.STANDBY.value in [
+            controller_state.dhw_tanks_controller.tank1_state.value,
+            controller_state.dhw_tanks_controller.tank2_state.value,
+            controller_state.dhw_tanks_controller.tank3_state.value,
+        ]
+
+    sensor_values, _, controller_state = runner.run_until(
+        lambda sensor_values, control_values, controller_state: (
+            control.mode.is_boosting_idle
+            and "stopping_heatpump" in _boosting_modes(runner)
+        ),
+        within=timedelta(minutes=30),
+        check=check,
+    )
+
+    # One heat pump start boosts every tank
+    assert _boosting_modes(runner) == [
+        "idle",
+        "starting_heatpump",
+        "boosting_heatpump",
+        "stopping_heatpump",
+        "idle",
+    ]
+    assert cold_tank_in_use_after_a_tank_was_usable == []
+    assert [
+        sensor_values.dhw_temperature_tank1.temperature.value,
+        sensor_values.dhw_temperature_tank2.temperature.value,
+        sensor_values.dhw_temperature_tank3.temperature.value,
+    ] == [pytest.approx(45, abs=1.5)] * 3
+    assert TankState.NEEDS_BOOST.value not in [
+        controller_state.dhw_tanks_controller.tank1_state.value,
+        controller_state.dhw_tanks_controller.tank2_state.value,
+        controller_state.dhw_tanks_controller.tank3_state.value,
+    ]
+
+
+def test_heatpump_stall_guard_ends_a_boost_short_of_its_target(
+    parameters: DhwParameters,
+):
+    # Tank 3's sensor reads low, so the heat pump runs out of heat before the
+    # tank reads its target.
+    clock = _Clock(datetime(2026, 1, 1, tzinfo=UTC))
+    control = DhwControl(parameters, clock)
+    sensor_values = DhwSensorValues.initial()  # heatpump heat reads zero
+    boosting_tank = control._tanks_controller._tanks[2]
+    boosting_tank.temperature = parameters.heatpump_boosting_target - 1
+    control._tanks_controller._boosting_tank = boosting_tank
+    control._state = "boosting_heatpump"
+    control._track_boosting_stall()
+
+    clock.advance(parameters.heatpump_startup_grace + 1)
+    control._lock_out_stalled_boosting_tank(sensor_values)
+    clock.advance(parameters.boosting_stall_window + 1)
+    control._lock_out_stalled_boosting_tank(sensor_values)
+
+    assert (boosting_tank, "boosting_heatpump") in (
+        control._tanks_controller._boost_lockout_until
+    )
+
+
+def test_running_heatpump_waits_only_for_the_valves_on_its_next_tank(
+    parameters: DhwParameters,
+):
+    clock = _Clock(datetime(2026, 1, 1, tzinfo=UTC))
+    control = DhwControl(parameters, clock)
+    first_tank, next_tank = control._tanks_controller._tanks[1:]
+    control._state = "boosting_heatpump"
+
+    control._tanks_controller._boosting_tank = first_tank
+    control._track_boosting_stall()
+    assert control._boosting_startup_grace == parameters.heatpump_startup_grace
+
+    control._tanks_controller._boosting_tank = next_tank
+    control._track_boosting_stall()
+    assert control._boosting_startup_grace == parameters.boosting_startup_grace
+
+
+@pytest.mark.parametrize(
+    ("update", "message"),
+    [
+        ({"ht_boosting_start": 41}, "HT boosting start must not be below minimum"),
+        (
+            {"heatpump_boosting_start": 41},
+            "Heatpump boosting start must not be below minimum",
+        ),
+        ({"ht_boosting_start": 60}, "HT boosting start must be below"),
+        ({"heatpump_boosting_target": 42}, "Heatpump boosting start must be below"),
+        ({"ht_boosting_target": 61}, "HT boosting target must not be above maximum"),
+        (
+            {"heatpump_boosting_target": 61},
+            "Heatpump boosting target must not be above maximum",
+        ),
+    ],
+)
+def test_boosting_bands_stay_between_the_tank_limits(
+    parameters: DhwParameters, update: dict[str, float], message: str
+):
+    with pytest.raises(ValueError, match=message):
+        DhwParameters.model_validate({**parameters.model_dump(), **update})
+
+
+def test_default_parameters_are_valid():
+    DhwParameters()

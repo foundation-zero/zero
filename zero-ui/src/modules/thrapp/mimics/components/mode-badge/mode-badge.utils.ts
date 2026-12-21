@@ -59,7 +59,9 @@ const DHW_BOOSTING_MODES: Record<string, ModeBadgeMode> = {
   idle: ModeBadgeMode.Idle,
   boosting_low_temperature: ModeBadgeMode.BoostingLow,
   boosting_high_temperature: ModeBadgeMode.Boosting,
+  starting_heatpump: ModeBadgeMode.Active,
   boosting_heatpump: ModeBadgeMode.BoostingHigh,
+  stopping_heatpump: ModeBadgeMode.Active,
 };
 
 const DHW_FILLING_MODES: Record<string, ModeBadgeMode> = {
