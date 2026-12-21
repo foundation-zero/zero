@@ -6,20 +6,18 @@ from pydantic import Field, model_validator
 from statemachine import State, StateChart
 
 from thrs.classes.control import Control
-from thrs.control.controllers import (
-    FlowBalanceController,
-    PcmChargeController,
-    PidController,
-)
+from thrs.control.controller_set import ControllerSet
+from thrs.control.controllers import PcmChargeController
 from thrs.control.modules.pcm.io import PcmControlValues, PcmSensorValues
 from thrs.control.state import ControlMode, ControlState
 from thrs.input_output.alarms import BaseAlarms
-from thrs.input_output.base import Stamped, ThrsValues, component_meta
+from thrs.input_output.base import Stamped, ThrsValues
 from thrs.input_output.definitions.control import Valve
 from thrs.input_output.definitions.controllers import (
     PCM_HEATING_ELEMENT_POWER,
     PCM_MODULE1_FRESHWATER_PURGE_VOLUME,
     PCM_MODULE1_PURGE_VOLUME,
+    PCM_MODULE_PURGE_VOLUME,
     PcmChargeControllerValues,
     PcmChargeStatus,
     PcmChargingState,
@@ -119,38 +117,8 @@ class PcmParameters(ThrsValues):
         return self
 
 
-class PcmControllerState(ControlState[PcmControlValues, PcmParameters, PcmControlMode]):
-    pcm_pump_flow_controller: Annotated[
-        PidControllerValues, component_meta(component_type="pid_controller")
-    ]
-    pcm_module1_charge_controller: Annotated[
-        PcmChargeControllerValues,
-        component_meta(component_type="pcm_charge_controller"),
-    ]
-    pcm_module2_charge_controller: Annotated[
-        PcmChargeControllerValues,
-        component_meta(component_type="pcm_charge_controller"),
-    ]
-    pcm_module3_charge_controller: Annotated[
-        PcmChargeControllerValues,
-        component_meta(component_type="pcm_charge_controller"),
-    ]
-    pcm_module4_charge_controller: Annotated[
-        PcmChargeControllerValues,
-        component_meta(component_type="pcm_charge_controller"),
-    ]
-    pcm_module1_flow_controller: Annotated[
-        PidControllerValues, component_meta(component_type="pid_controller")
-    ]
-    pcm_module2_flow_controller: Annotated[
-        PidControllerValues, component_meta(component_type="pid_controller")
-    ]
-    pcm_module3_flow_controller: Annotated[
-        PidControllerValues, component_meta(component_type="pid_controller")
-    ]
-    pcm_module4_flow_controller: Annotated[
-        PidControllerValues, component_meta(component_type="pid_controller")
-    ]
+class PcmControllers(ControllerSet[PcmSensorValues, PcmControlValues, PcmParameters]):
+    """The pcm controllers, declared with the fields they link to."""
 
 
 class _PcmStateMachine(StateChart["PcmControl"]):
@@ -191,9 +159,116 @@ class PcmControl(
         PcmControlValues,
         PcmParameters,
         PcmControlMode,
-        PcmControllerState,
-    ]
+        "PcmControllerState",
+    ],
+    PcmControllers,
 ):
+    pcm_module1_flow_controller = PcmControllers.flow_branch(
+        actuator=lambda control_values: control_values.pcm_flowcontrol_module1.setpoint,
+        measurement=lambda sensor_values: sensor_values.pcm_flow_module1.flow,
+        target=[
+            lambda parameters: parameters.pcm_discharge_flow,
+            lambda parameters: parameters.pcm_charge_flow,
+        ],
+        tuning=lambda parameters: parameters.module1_flow_balance_tuning,
+    )
+
+    pcm_module2_flow_controller = PcmControllers.flow_branch(
+        actuator=lambda control_values: control_values.pcm_flowcontrol_module2.setpoint,
+        measurement=lambda sensor_values: sensor_values.pcm_flow_module2.flow,
+        target=[
+            lambda parameters: parameters.pcm_discharge_flow,
+            lambda parameters: parameters.pcm_charge_flow,
+        ],
+        tuning=lambda parameters: parameters.module2_flow_balance_tuning,
+    )
+
+    pcm_module3_flow_controller = PcmControllers.flow_branch(
+        actuator=lambda control_values: control_values.pcm_flowcontrol_module3.setpoint,
+        measurement=lambda sensor_values: sensor_values.pcm_flow_module3.flow,
+        target=[
+            lambda parameters: parameters.pcm_discharge_flow,
+            lambda parameters: parameters.pcm_charge_flow,
+        ],
+        tuning=lambda parameters: parameters.module3_flow_balance_tuning,
+    )
+
+    pcm_module4_flow_controller = PcmControllers.flow_branch(
+        actuator=lambda control_values: control_values.pcm_flowcontrol_module4.setpoint,
+        measurement=lambda sensor_values: sensor_values.pcm_flow_module4.flow,
+        target=[
+            lambda parameters: parameters.pcm_discharge_flow,
+            lambda parameters: parameters.pcm_charge_flow,
+        ],
+        tuning=lambda parameters: parameters.module4_flow_balance_tuning,
+    )
+
+    pcm_pumps = PcmControllers.pumps(
+        dutypoints=[lambda control_values: control_values.pcm_pump.dutypoint]
+    )
+
+    pcm_pump_flow_controller = PcmControllers.flow_pump(
+        actuator=pcm_pumps,
+        tuning=lambda parameters: parameters.pump_tuning,
+        output_limits=(MINIMUM_PUMP_DUTYPOINT, 1),
+    )
+
+    pcm_flow_balance = PcmControllers.flow_balance(
+        branches=[
+            pcm_module1_flow_controller,
+            pcm_module2_flow_controller,
+            pcm_module3_flow_controller,
+            pcm_module4_flow_controller,
+        ],
+        pump=pcm_pump_flow_controller,
+    )
+
+    pcm_module1_charge_controller = PcmControllers.pcm_charge(
+        circuits=[
+            (
+                lambda sensor_values: sensor_values.pcm_heat_module1,
+                PCM_MODULE1_PURGE_VOLUME,
+            ),
+            (
+                lambda sensor_values: sensor_values.pcm_heat_module1_freshwater,
+                PCM_MODULE1_FRESHWATER_PURGE_VOLUME,
+            ),
+        ],
+        heating=lambda control_values: control_values.pcm_module1.on,
+        heating_power=PCM_HEATING_ELEMENT_POWER,
+        branch=pcm_module1_flow_controller,
+    )
+
+    pcm_module2_charge_controller = PcmControllers.pcm_charge(
+        circuits=[
+            (
+                lambda sensor_values: sensor_values.pcm_heat_module2,
+                PCM_MODULE_PURGE_VOLUME,
+            )
+        ],
+        branch=pcm_module2_flow_controller,
+    )
+
+    pcm_module3_charge_controller = PcmControllers.pcm_charge(
+        circuits=[
+            (
+                lambda sensor_values: sensor_values.pcm_heat_module3,
+                PCM_MODULE_PURGE_VOLUME,
+            )
+        ],
+        branch=pcm_module3_flow_controller,
+    )
+
+    pcm_module4_charge_controller = PcmControllers.pcm_charge(
+        circuits=[
+            (
+                lambda sensor_values: sensor_values.pcm_heat_module4,
+                PCM_MODULE_PURGE_VOLUME,
+            )
+        ],
+        branch=pcm_module4_flow_controller,
+    )
+
     def __init__(
         self,
         parameters: PcmParameters,
@@ -212,68 +287,7 @@ class PcmControl(
         # the initial control values.
         self._state: str = _PcmStateMachine.idle.value
         self._state_machine = _PcmStateMachine(model=self, state_field="_state")
-        self._pump_flow_controller = PidController[Ratio, LMin](
-            self._current_values.pcm_pump.dutypoint.value,
-            0,
-            lambda: self._parameters.pump_tuning,
-            self._time,
-            output_limits=(MINIMUM_PUMP_DUTYPOINT, 1),
-        )
-
-        self._module1_flow_controller = PidController[Ratio, LMin](
-            self._current_values.pcm_flowcontrol_module1.setpoint.value,
-            0,
-            lambda: self._parameters.module1_flow_balance_tuning,
-            self._time,
-        )
-
-        self._module2_flow_controller = PidController[Ratio, LMin](
-            self._current_values.pcm_flowcontrol_module2.setpoint.value,
-            0,
-            lambda: self._parameters.module2_flow_balance_tuning,
-            self._time,
-        )
-
-        self._module3_flow_controller = PidController[Ratio, LMin](
-            self._current_values.pcm_flowcontrol_module3.setpoint.value,
-            0,
-            lambda: self._parameters.module3_flow_balance_tuning,
-            self._time,
-        )
-
-        self._module4_flow_controller = PidController[Ratio, LMin](
-            self._current_values.pcm_flowcontrol_module4.setpoint.value,
-            0,
-            lambda: self._parameters.module4_flow_balance_tuning,
-            self._time,
-        )
-
-        self._flow_balance_controller = FlowBalanceController(
-            [
-                self._current_values.pcm_flowcontrol_module1,
-                self._current_values.pcm_flowcontrol_module2,
-                self._current_values.pcm_flowcontrol_module3,
-                self._current_values.pcm_flowcontrol_module4,
-            ],
-            [
-                self._module1_flow_controller,
-                self._module2_flow_controller,
-                self._module3_flow_controller,
-                self._module4_flow_controller,
-            ],
-            self._time,
-            self._current_values.pcm_pump,
-            self._pump_flow_controller,
-        )
-
-        self._module1_charge_controller = PcmChargeController(
-            self._time,
-            (PCM_MODULE1_PURGE_VOLUME, PCM_MODULE1_FRESHWATER_PURGE_VOLUME),
-            heating_power=PCM_HEATING_ELEMENT_POWER,
-        )
-        self._module2_charge_controller = PcmChargeController(self._time)
-        self._module3_charge_controller = PcmChargeController(self._time)
-        self._module4_charge_controller = PcmChargeController(self._time)
+        self._build_controllers()
 
     @property
     def parameters(self) -> PcmParameters:
@@ -319,35 +333,25 @@ class PcmControl(
     def _update_controllers(self, sensor_values: PcmSensorValues) -> PcmControllerState:
         self._control_flow_balance(sensor_values)
 
-        self._module1_charge_controller(
-            sensor_values.pcm_heat_module1,
-            sensor_values.pcm_heat_module1_freshwater,
-            heating=self._current_values.pcm_module1.on.value,
-        )
-        self._module2_charge_controller(sensor_values.pcm_heat_module2)
-        self._module3_charge_controller(sensor_values.pcm_heat_module3)
-        self._module4_charge_controller(sensor_values.pcm_heat_module4)
+        self.pcm_module1_charge_controller.step(sensor_values)
+        self.pcm_module2_charge_controller.step(sensor_values)
+        self.pcm_module3_charge_controller.step(sensor_values)
+        self.pcm_module4_charge_controller.step(sensor_values)
 
-        return PcmControllerState(
-            pcm_pump_flow_controller=self._pump_flow_controller.values(),
-            pcm_module1_charge_controller=self._module1_charge_controller.values(),
-            pcm_module2_charge_controller=self._module2_charge_controller.values(),
-            pcm_module3_charge_controller=self._module3_charge_controller.values(),
-            pcm_module4_charge_controller=self._module4_charge_controller.values(),
-            pcm_module1_flow_controller=self._module1_flow_controller.values(),
-            pcm_module2_flow_controller=self._module2_flow_controller.values(),
-            pcm_module3_flow_controller=self._module3_flow_controller.values(),
-            pcm_module4_flow_controller=self._module4_flow_controller.values(),
+        return PcmControllerState.from_controllers(
+            self,
             parameters=self._parameters,
             control_mode=self.mode,
         )
 
-    def _modules(self) -> list[PcmChargeController]:
+    def _modules(
+        self,
+    ) -> list[PcmChargeController]:
         return [
-            self._module1_charge_controller,
-            self._module2_charge_controller,
-            self._module3_charge_controller,
-            self._module4_charge_controller,
+            self.pcm_module1_charge_controller,
+            self.pcm_module2_charge_controller,
+            self.pcm_module3_charge_controller,
+            self.pcm_module4_charge_controller,
         ]
 
     def _eligible(
@@ -465,48 +469,31 @@ class PcmControl(
                 self._dropped_modules.add(module)
 
     def _set_supplying_flow_setpoints(self, sensor_values: PcmSensorValues) -> None:
-        self._flow_balance_controller.set_pump(self._current_values.pcm_pump)
-        actives = [
-            self._active(module, PcmChargeStatus.EMPTY) for module in self._modules()
-        ]
-
-        self._flow_balance_controller.set_active_valves(actives)
-        self._flow_balance_controller.set_setpoints(
-            [
+        for module in self._modules():
+            is_active = self._active(module, PcmChargeStatus.EMPTY)
+            module.branch.set_active(is_active)
+            module.branch.setpoint = (
                 self.parameters.pcm_discharge_flow if is_active else 0.0
-                for is_active in actives
-            ]
-        )
+            )
 
     def _set_charging_flow_setpoints(self, sensor_values: PcmSensorValues) -> None:
-        self._flow_balance_controller.set_pump(None)
-        actives = [
-            self._active(module, PcmChargeStatus.FULL) for module in self._modules()
-        ]
-
-        self._flow_balance_controller.set_active_valves(actives)
-        self._flow_balance_controller.set_setpoints(
-            [
+        for module in self._modules():
+            is_active = self._active(module, PcmChargeStatus.FULL)
+            module.branch.set_active(is_active)
+            module.branch.setpoint = (
                 self.parameters.pcm_charge_flow if is_active else 0.0
-                for is_active in actives
-            ]
-        )
+            )
 
     def _disable_flow_balancing(self, sensor_values: PcmSensorValues) -> None:
-        self._flow_balance_controller.disable()
+        self.pcm_flow_balance.disable()
 
     def _enable_flow_balancing(self, sensor_values: PcmSensorValues) -> None:
-        self._flow_balance_controller.enable([True, True, True, True])
+        for module in self._modules():
+            module.branch.set_active(True)
+        self.pcm_flow_balance.enable()
 
     def _control_flow_balance(self, sensor_values: PcmSensorValues) -> None:
-        self._flow_balance_controller(
-            [
-                sensor_values.pcm_flow_module1.flow.value,
-                sensor_values.pcm_flow_module2.flow.value,
-                sensor_values.pcm_flow_module3.flow.value,
-                sensor_values.pcm_flow_module4.flow.value,
-            ]
-        )
+        self.pcm_flow_balance.step(sensor_values)
 
     def _set_valves_to_idle(self, sensor_values: PcmSensorValues) -> None:
         self._current_values.pcm_switch_charging_return.setpoint = Stamped(
@@ -565,10 +552,44 @@ class PcmControl(
         )
 
     def _activate_pump(self, sensor_values: PcmSensorValues) -> None:
-        self._current_values.pcm_pump.on = Stamped(value=True, timestamp=self._time())
+        self.pcm_pumps.activate()
 
     def _deactivate_pump(self, sensor_values: PcmSensorValues) -> None:
-        self._current_values.pcm_pump.on = Stamped(value=False, timestamp=self._time())
+        self.pcm_pumps.deactivate()
+
+
+class PcmControllerState(ControlState[PcmControlValues, PcmParameters, PcmControlMode]):
+    pcm_pump_flow_controller: Annotated[
+        PidControllerValues, PcmControl.pcm_pump_flow_controller.values_field
+    ]
+    pcm_module1_charge_controller: Annotated[
+        PcmChargeControllerValues,
+        PcmControl.pcm_module1_charge_controller.values_field,
+    ]
+    pcm_module2_charge_controller: Annotated[
+        PcmChargeControllerValues,
+        PcmControl.pcm_module2_charge_controller.values_field,
+    ]
+    pcm_module3_charge_controller: Annotated[
+        PcmChargeControllerValues,
+        PcmControl.pcm_module3_charge_controller.values_field,
+    ]
+    pcm_module4_charge_controller: Annotated[
+        PcmChargeControllerValues,
+        PcmControl.pcm_module4_charge_controller.values_field,
+    ]
+    pcm_module1_flow_controller: Annotated[
+        PidControllerValues, PcmControl.pcm_module1_flow_controller.values_field
+    ]
+    pcm_module2_flow_controller: Annotated[
+        PidControllerValues, PcmControl.pcm_module2_flow_controller.values_field
+    ]
+    pcm_module3_flow_controller: Annotated[
+        PidControllerValues, PcmControl.pcm_module3_flow_controller.values_field
+    ]
+    pcm_module4_flow_controller: Annotated[
+        PidControllerValues, PcmControl.pcm_module4_flow_controller.values_field
+    ]
 
 
 class PcmAlarms(BaseAlarms[PcmSensorValues, PcmControlValues, PcmControllerState]):

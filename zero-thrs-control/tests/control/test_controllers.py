@@ -3,6 +3,7 @@ from datetime import datetime
 import pytest
 
 from thrs.control.controllers import PcmChargeController
+from thrs.control.modules.pcm.control import PcmControl, PcmParameters
 from thrs.input_output.base import Stamped, ThrsValues
 from thrs.input_output.definitions import sensor
 from thrs.input_output.definitions.controllers import (
@@ -26,10 +27,15 @@ def _heat_exchanger(
     )
 
 
+def _charge_controller() -> PcmChargeController:
+    """A module's charge estimate over one circuit, without a heating element."""
+    return PcmControl(PcmParameters(), datetime.now).pcm_module2_charge_controller
+
+
 def test_charging_when_heat_below_negative_deadband():
     heat_device = _heat_exchanger(supply=70.0, module=50.0)
 
-    controller = PcmChargeController(datetime.now)
+    controller = _charge_controller()
     controller(heat_device)
 
     controller_values = controller.values()
@@ -40,7 +46,7 @@ def test_charging_when_heat_below_negative_deadband():
 def test_discharging_when_heat_above_deadband():
     heat_device = _heat_exchanger(supply=50.0, module=70.0)
 
-    controller = PcmChargeController(datetime.now)
+    controller = _charge_controller()
     controller(heat_device)
 
     controller_values = controller.values()
@@ -53,7 +59,7 @@ def test_discharging_when_heat_above_deadband():
 def test_idle_within_deadband(module: float):
     heat_device = _heat_exchanger(supply=70.0, module=module)
 
-    controller = PcmChargeController(datetime.now)
+    controller = _charge_controller()
     controller(heat_device)
 
     controller_values = controller.values()
@@ -64,7 +70,7 @@ def test_idle_within_deadband(module: float):
 def test_idle_at_zero_flow_despite_temperature_difference():
     heat_device = _heat_exchanger(supply=70.0, module=50.0, flow=0.0)
 
-    controller = PcmChargeController(datetime.now)
+    controller = _charge_controller()
     controller(heat_device)
 
     controller_values = controller.values()

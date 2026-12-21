@@ -3,20 +3,17 @@ from datetime import datetime
 from typing import Annotated
 
 from thrs.classes.control import Control
-from thrs.control.controllers import (
-    FlowDistributionController,
-    PidController,
-)
+from thrs.control.controller_set import ControllerSet
 from thrs.control.modules.consumers.io import (
     ConsumersControlValues,
     ConsumersSensorValues,
 )
 from thrs.control.state import ControlMode, ControlState
 from thrs.input_output.alarms import BaseAlarms
-from thrs.input_output.base import Stamped, ThrsValues, component_meta
+from thrs.input_output.base import Stamped, ThrsValues
 from thrs.input_output.definitions.control import Valve
 from thrs.input_output.definitions.controllers import PidControllerValues
-from thrs.input_output.definitions.units import FlowRatio, LMin, Ratio, Tuning
+from thrs.input_output.definitions.units import FlowRatio, Tuning
 from thrs.orchestration.module import ModuleDescription
 
 
@@ -34,18 +31,10 @@ class ConsumersParameters(ThrsValues):
     adsorption_flow_balance_tuning: Tuning = (0.01, 0.001, 0)
 
 
-class ConsumersControllerState(
-    ControlState[ConsumersControlValues, ConsumersParameters, ConsumersControlMode]
+class ConsumersControllers(
+    ControllerSet[ConsumersSensorValues, ConsumersControlValues, ConsumersParameters]
 ):
-    consumers_dhw_flow_controller: Annotated[
-        PidControllerValues, component_meta(component_type="pid_controller")
-    ]
-    consumers_bypass_flow_controller: Annotated[
-        PidControllerValues, component_meta(component_type="pid_controller")
-    ]
-    consumers_adsorption_flow_controller: Annotated[
-        PidControllerValues, component_meta(component_type="pid_controller")
-    ]
+    """The consumers controllers, declared with the fields they link to."""
 
 
 class ConsumersControl(
@@ -54,9 +43,45 @@ class ConsumersControl(
         ConsumersControlValues,
         ConsumersParameters,
         ConsumersControlMode,
-        ConsumersControllerState,
-    ]
+        "ConsumersControllerState",
+    ],
+    ConsumersControllers,
 ):
+    consumers_dhw_flow_controller = ConsumersControllers.distribution_branch(
+        actuator=lambda control_values: (
+            control_values.consumers_flowcontrol_dhw.setpoint
+        ),
+        measurement=lambda sensor_values: sensor_values.consumers_flow_dhw.flow,
+        ratio=lambda parameters: parameters.dhw_flow_ratio_setpoint,
+        tuning=lambda parameters: parameters.dhw_flow_balance_tuning,
+    )
+
+    consumers_adsorption_flow_controller = ConsumersControllers.distribution_branch(
+        actuator=lambda control_values: (
+            control_values.consumers_flowcontrol_adsorption.setpoint
+        ),
+        measurement=lambda sensor_values: sensor_values.consumers_flow_adsorption.flow,
+        ratio=lambda parameters: parameters.adsorption_flow_ratio_setpoint,
+        tuning=lambda parameters: parameters.adsorption_flow_balance_tuning,
+    )
+
+    consumers_bypass_flow_controller = ConsumersControllers.distribution_branch(
+        actuator=lambda control_values: (
+            control_values.consumers_flowcontrol_bypass.setpoint
+        ),
+        measurement=lambda sensor_values: sensor_values.consumers_flow_bypass.flow,
+        ratio=None,
+        tuning=lambda parameters: parameters.bypass_flow_balance_tuning,
+    )
+
+    consumers_flow_distribution = ConsumersControllers.flow_distribution(
+        branches=[
+            consumers_dhw_flow_controller,
+            consumers_adsorption_flow_controller,
+            consumers_bypass_flow_controller,
+        ],
+    )
+
     def __init__(
         self,
         parameters: ConsumersParameters,
@@ -66,40 +91,7 @@ class ConsumersControl(
         self._time = time_fn
         self._current_values = ConsumersControlValues.initial(self._time())
 
-        self._dhw_flow_controller = PidController[Ratio, LMin](
-            self._current_values.consumers_flowcontrol_dhw.setpoint.value,
-            0.0,
-            lambda: self._parameters.dhw_flow_balance_tuning,
-            self._time,
-        )
-
-        self._bypass_flow_controller = PidController[Ratio, LMin](
-            self._current_values.consumers_flowcontrol_bypass.setpoint.value,
-            0.0,
-            lambda: self._parameters.bypass_flow_balance_tuning,
-            self._time,
-        )
-
-        self._adsorption_flow_controller = PidController[Ratio, LMin](
-            self._current_values.consumers_flowcontrol_adsorption.setpoint.value,
-            0.0,
-            lambda: self._parameters.adsorption_flow_balance_tuning,
-            self._time,
-        )
-
-        self._flow_distribution_controller = FlowDistributionController(
-            [
-                self._current_values.consumers_flowcontrol_dhw,
-                self._current_values.consumers_flowcontrol_adsorption,
-                self._current_values.consumers_flowcontrol_bypass,
-            ],
-            [
-                self._dhw_flow_controller,
-                self._adsorption_flow_controller,
-                self._bypass_flow_controller,
-            ],
-            self._time,
-        )
+        self._build_controllers()
 
     def initial(self) -> tuple[ConsumersControlValues, ConsumersControllerState]:
         timestamp = self._time()
@@ -109,38 +101,14 @@ class ConsumersControl(
         )
 
     def _control_flow_distribution(self, sensor_values: ConsumersSensorValues) -> None:
-        actives = [
-            self._parameters.dhw_enabled,
-            self._parameters.adsorption_enabled,
-            True,  # Bypass is always active
-        ]
-
-        self._flow_distribution_controller.set_active_valves(actives)
-
-        ratios = [
-            ratio if active else None
-            for ratio, active in zip(
-                [
-                    self._parameters.dhw_flow_ratio_setpoint,
-                    self._parameters.adsorption_flow_ratio_setpoint,
-                ],
-                actives,
-                strict=False,
-            )
-        ]
-        self._flow_distribution_controller.set_ratios(
-            [
-                *ratios,
-                1 - sum(ratio for ratio in ratios if ratio is not None),
-            ]
+        self.consumers_dhw_flow_controller.set_active(self._parameters.dhw_enabled)
+        self.consumers_adsorption_flow_controller.set_active(
+            self._parameters.adsorption_enabled
         )
-        self._flow_distribution_controller(
-            [
-                sensor_values.consumers_flow_dhw.flow.value,
-                sensor_values.consumers_flow_adsorption.flow.value,
-                sensor_values.consumers_flow_bypass.flow.value,
-            ],
-        )
+        # Bypass is always active
+        self.consumers_bypass_flow_controller.set_active(True)
+
+        self.consumers_flow_distribution.step(sensor_values)
 
     def _control_switch_valve(
         self,
@@ -169,10 +137,8 @@ class ConsumersControl(
             self._parameters.adsorption_enabled,
         )
 
-        controller_state = ConsumersControllerState(
-            consumers_dhw_flow_controller=self._dhw_flow_controller.values(),
-            consumers_bypass_flow_controller=self._bypass_flow_controller.values(),
-            consumers_adsorption_flow_controller=self._adsorption_flow_controller.values(),
+        controller_state = ConsumersControllerState.from_controllers(
+            self,
             parameters=self._parameters,
             control_mode=self.mode,
         )
@@ -189,6 +155,23 @@ class ConsumersControl(
 
     def update_parameters(self, parameters: ConsumersParameters) -> None:
         self._parameters = parameters
+
+
+class ConsumersControllerState(
+    ControlState[ConsumersControlValues, ConsumersParameters, ConsumersControlMode]
+):
+    consumers_dhw_flow_controller: Annotated[
+        PidControllerValues,
+        ConsumersControl.consumers_dhw_flow_controller.values_field,
+    ]
+    consumers_bypass_flow_controller: Annotated[
+        PidControllerValues,
+        ConsumersControl.consumers_bypass_flow_controller.values_field,
+    ]
+    consumers_adsorption_flow_controller: Annotated[
+        PidControllerValues,
+        ConsumersControl.consumers_adsorption_flow_controller.values_field,
+    ]
 
 
 class ConsumersAlarms(

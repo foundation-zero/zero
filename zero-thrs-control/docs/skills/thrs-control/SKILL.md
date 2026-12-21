@@ -34,7 +34,11 @@ Use the vocabulary of [`GLOSSARY.md`](../../../GLOSSARY.md). Commands run from
 
 A module with repeated hardware delegates to a helper control per group
 (`dc/converters.py`, `pvt/group.py`). The helper has its own Parameters, which
-the parent maps from its own; a new helper Parameter needs both.
+the parent maps from its own; a new helper Parameter needs both. The parent
+publishes the helper's controllers on its own fields through one
+`SubControlLinks` per group, declared on its control, which pairs each helper
+field those controllers read with the parent's field; a controller that reads
+a new helper field needs a pair for it in each group.
 
 `control(sensor_values)` runs once per tick and returns the Control values and
 the Controller state. The control keeps its Control values between ticks and
@@ -89,19 +93,38 @@ just set overwrites it in the same tick.
 
 ## Controllers
 
-`PidController` (`control/controllers.py`) takes its setpoint, tuning and output
-limits as values or as getters; pass getters reading `self._parameters` so a
-Parameter change applies on the next tick.
+A controller is declared once, as a class attribute of the module's control,
+named as its Controller state field. It is declared through the module's
+subclass of `ControllerSet` (`control/controller_set.py`), such as
+`DrivesControllers`, which the control also subclasses, with the fields it
+measures, drives, works towards and is tuned by. The control builds all its controllers in one
+call, `self._build_controllers()`, which connects them as declared: a PID
+controller to the flow balance branch it feeds, a flow balance to its branches
+and pump. A declaration may only refer to one declared before it in the same
+control. Each controller reads its Target and tuning from the Parameters on
+every tick, so a Parameter change applies on the next tick. A Target picked by
+the Control mode is also read when the controllers are built, so build them
+after whatever `mode` reads.
 
 - A controller that runs in some modes only is enabled and disabled by their
   enter and exit actions; one that always runs is enabled in `__init__`.
   `enable()` on an enabled controller raises, as does `disable()` on a disabled
   one, so every path into a mode must leave it in the state the mode expects.
-- A disabled controller, or one called with `None` as measurement, returns its
-  last result or its initial output. Decide what the actuator should do in that
-  case and write it; the fallback is rarely the answer.
-- Each controller is published as a field of the Controller state, so the
-  mimic can show its setpoint, measurement and output.
+- `step()` on a disabled controller does nothing: its actuator keeps the value
+  it last had, from the controller or from the control. An enabled one with a
+  missing measurement writes its initial output, the actuator's value when the
+  control was built. Decide what the actuator should do in those cases and
+  write it; the fallback is rarely the answer.
+- Each controller is published as a field of the Controller state, named as
+  its attribute and annotated with its declaration's `values_field`, so the
+  mimic can show its Target, measurement and output, and the fields it links
+  to. The control fills those fields with
+  `XControllerState.from_controllers(self, parameters=...,
+  control_mode=...)`, passing any other component by name;
+  `tests/control/test_controller_sets.py` checks every declared controller has
+  its field. The Controller state follows the control in `control.py`, as its
+  fields read the declarations, so the control's `Control[...]` base names it
+  as a string.
 
 ## Valves and pumps take time
 

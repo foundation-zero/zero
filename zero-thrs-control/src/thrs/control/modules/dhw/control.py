@@ -7,7 +7,7 @@ from pydantic import Field, model_validator
 from statemachine import State, StateChart
 
 from thrs.classes.control import Control
-from thrs.control.controllers import PidController
+from thrs.control.controller_set import ControllerSet
 from thrs.control.modules.dhw.io import DhwControlValues, DhwSensorValues
 from thrs.control.state import ControlMode, ControlState
 from thrs.input_output.alarms import BaseAlarms, Severity, alarm
@@ -164,20 +164,10 @@ class DhwParameters(ThrsValues):
         return self
 
 
-class DhwControllerState(ControlState[DhwControlValues, DhwParameters, DhwControlMode]):
-    dhw_tanks_controller: Annotated[
-        TanksControllerValues,
-        component_meta(component_type="tank_controller"),
-    ]
-    dhw_pump_flow_controller: Annotated[
-        PidControllerValues, component_meta(component_type="pid_controller")
-    ]
-    dhw_drives_flow_controller: Annotated[
-        PidControllerValues, component_meta(component_type="pid_controller")
-    ]
-    dhw_dc_flow_controller: Annotated[
-        PidControllerValues, component_meta(component_type="pid_controller")
-    ]
+class DhwControllers(
+    ControllerSet[DhwSensorValues, DhwControlValues, DhwParameters, DhwControlMode]
+):
+    """The dhw controllers, declared with the fields they link to."""
 
 
 logger = structlog.stdlib.get_logger(__name__)
@@ -730,9 +720,48 @@ class DhwControl(
         DhwControlValues,
         DhwParameters,
         DhwControlMode,
-        DhwControllerState,
-    ]
+        "DhwControllerState",
+    ],
+    DhwControllers,
 ):
+    dhw_pump_flow_controller = DhwControllers.pid(
+        measurement=lambda sensor_values: sensor_values.dhw_flow_boosting.flow,
+        actuator=lambda control_values: control_values.dhw_pump.dutypoint,
+        target=lambda parameters, mode: (
+            parameters.ht_boosting_flow_setpoint
+            if mode.is_boosting_high_temperature
+            else parameters.heatpump_flow_setpoint
+        ),
+        tuning=lambda parameters: parameters.pump_flow_tuning,
+        output_limits=(lambda parameters: parameters.minimum_pump_dutypoint, 1.0),
+    )
+
+    dhw_drives_flow_controller = DhwControllers.pid(
+        measurement=lambda sensor_values: (
+            sensor_values.dhw_temperature_drives_return.temperature
+        ),
+        actuator=lambda control_values: control_values.dhw_flowcontrol_drives.setpoint,
+        target=lambda parameters: parameters.filling_temperature_setpoint,
+        tuning=lambda parameters: parameters.drives_flow_tuning,
+        output_limits=(
+            lambda parameters: parameters.drives_flowcontrol_minimum_setpoint,
+            1.0,
+        ),
+    )
+
+    dhw_dc_flow_controller = DhwControllers.pid(
+        measurement=lambda sensor_values: (
+            sensor_values.dhw_temperature_dc_return.temperature
+        ),
+        actuator=lambda control_values: control_values.dhw_flowcontrol_dc.setpoint,
+        target=lambda parameters: parameters.filling_temperature_setpoint,
+        tuning=lambda parameters: parameters.dc_flow_tuning,
+        output_limits=(
+            lambda parameters: parameters.dc_flowcontrol_minimum_setpoint,
+            1.0,
+        ),
+    )
+
     def __init__(
         self,
         parameters: DhwParameters,
@@ -749,30 +778,6 @@ class DhwControl(
         # the initial control values.
         self._state: str = _DhwStateMachine.idle.value
         self._state_machine = _DhwStateMachine(model=self, state_field="_state")
-        self._pump_flow_controller = PidController[Ratio, LMin](
-            self._current_values.dhw_pump.dutypoint.value,
-            self._boosting_flow_setpoint,
-            lambda: self._parameters.pump_flow_tuning,
-            self._time,
-            lambda: (self._parameters.minimum_pump_dutypoint, 1.0),
-        )
-
-        self._drives_flow_controller = PidController[Ratio, Celsius](
-            self._current_values.dhw_flowcontrol_drives.setpoint.value,
-            lambda: self._parameters.filling_temperature_setpoint,
-            lambda: self._parameters.drives_flow_tuning,
-            self._time,
-            lambda: (self._parameters.drives_flowcontrol_minimum_setpoint, 1.0),
-        )
-
-        self._dc_flow_controller = PidController[Ratio, Celsius](
-            self._current_values.dhw_flowcontrol_dc.setpoint.value,
-            lambda: self._parameters.filling_temperature_setpoint,
-            lambda: self._parameters.dc_flow_tuning,
-            self._time,
-            lambda: (self._parameters.dc_flowcontrol_minimum_setpoint, 1.0),
-        )
-
         self._tanks_controller = TanksController(
             tank1=Tank(
                 inlet=self._current_values.dhw_switch_tank1_inlet,
@@ -797,26 +802,20 @@ class DhwControl(
             ),
             time_fn=self._time,
         )
+        # After the tanks controller: the pump flow's Target reads the mode.
+        self._build_controllers()
 
     def _update_controller_state(self, sensor_values: DhwSensorValues) -> None:
-        self._current_controller_state.dhw_tanks_controller = (
-            self._tanks_controller.values(
+        self._current_controller_state = DhwControllerState.from_controllers(
+            self,
+            dhw_tanks_controller=self._tanks_controller.values(
                 sensor_values=sensor_values,
                 parameters=self._parameters,
                 control_mode=self.mode,
-            )
+            ),
+            parameters=self._parameters,
+            control_mode=self.mode,
         )
-        self._current_controller_state.dhw_drives_flow_controller = (
-            self._drives_flow_controller.values()
-        )
-        self._current_controller_state.dhw_dc_flow_controller = (
-            self._dc_flow_controller.values()
-        )
-        self._current_controller_state.dhw_pump_flow_controller = (
-            self._pump_flow_controller.values()
-        )
-        self._current_controller_state.parameters = self._parameters
-        self._current_controller_state.control_mode = self.mode
 
     @property
     def parameters(self) -> DhwParameters:
@@ -980,25 +979,25 @@ class DhwControl(
         )
         if filling_flow:
             for controller in [
-                self._drives_flow_controller,
-                self._dc_flow_controller,
+                self.dhw_drives_flow_controller,
+                self.dhw_dc_flow_controller,
             ]:
                 if not controller.enabled():
                     controller.enable()
 
         if (
             not self._drives_heat_available(sensor_values)
-            and self._drives_flow_controller.enabled()
+            and self.dhw_drives_flow_controller.enabled()
         ):
-            self._drives_flow_controller.disable()
+            self.dhw_drives_flow_controller.disable()
             self._current_values.dhw_flowcontrol_drives.setpoint = Stamped(
                 value=Valve.CLOSED, timestamp=self._time()
             )
 
         if not filling_flow:
             for controller in [
-                self._drives_flow_controller,
-                self._dc_flow_controller,
+                self.dhw_drives_flow_controller,
+                self.dhw_dc_flow_controller,
             ]:
                 if controller.enabled():
                     controller.disable()
@@ -1010,20 +1009,8 @@ class DhwControl(
                 )
 
     def _control_filling_flow(self, sensor_values: DhwSensorValues) -> None:
-        if self._drives_flow_controller.enabled():
-            self._current_values.dhw_flowcontrol_drives.setpoint = Stamped(
-                value=self._drives_flow_controller(
-                    sensor_values.dhw_temperature_drives_return.temperature.value
-                ),
-                timestamp=self._time(),
-            )
-        if self._dc_flow_controller.enabled():
-            self._current_values.dhw_flowcontrol_dc.setpoint = Stamped(
-                value=self._dc_flow_controller(
-                    sensor_values.dhw_temperature_dc_return.temperature.value
-                ),
-                timestamp=self._time(),
-            )
+        self.dhw_drives_flow_controller.step(sensor_values)
+        self.dhw_dc_flow_controller.step(sensor_values)
 
     def _boosting_loop_open(
         self, sensor_values: DhwSensorValues, tolerance: Ratio = 0.3
@@ -1067,18 +1054,13 @@ class DhwControl(
                 )
             return
 
-        if not self._pump_flow_controller.enabled():
-            self._pump_flow_controller.enable()
+        if not self.dhw_pump_flow_controller.enabled():
+            self.dhw_pump_flow_controller.enable()
         if self._current_values.dhw_pump.on.value is not True:
             self._current_values.dhw_pump.on = Stamped(
                 value=True, timestamp=self._time()
             )
-        self._current_values.dhw_pump.dutypoint = Stamped(
-            value=self._pump_flow_controller(
-                sensor_values.dhw_flow_boosting.flow.value
-            ),
-            timestamp=self._time(),
-        )
+        self.dhw_pump_flow_controller.step(sensor_values)
 
     def _drives_heat_available(self, sensor_values: DhwSensorValues) -> bool:
         return sensor_values.drives_flow_recovery.flow.value > _MIN_FLOWING_RATE
@@ -1181,14 +1163,25 @@ class DhwControl(
             value=False, timestamp=self._time()
         )
 
-    def _boosting_flow_setpoint(self) -> LMin:
-        if self._state == "boosting_high_temperature":
-            return self._parameters.ht_boosting_flow_setpoint
-        return self._parameters.heatpump_flow_setpoint
-
     def _clear_pump_control(self, sensor_values: DhwSensorValues) -> None:
-        if self._pump_flow_controller.enabled():
-            self._pump_flow_controller.disable()
+        if self.dhw_pump_flow_controller.enabled():
+            self.dhw_pump_flow_controller.disable()
+
+
+class DhwControllerState(ControlState[DhwControlValues, DhwParameters, DhwControlMode]):
+    dhw_tanks_controller: Annotated[
+        TanksControllerValues,
+        component_meta(component_type="tank_controller"),
+    ]
+    dhw_pump_flow_controller: Annotated[
+        PidControllerValues, DhwControl.dhw_pump_flow_controller.values_field
+    ]
+    dhw_drives_flow_controller: Annotated[
+        PidControllerValues, DhwControl.dhw_drives_flow_controller.values_field
+    ]
+    dhw_dc_flow_controller: Annotated[
+        PidControllerValues, DhwControl.dhw_dc_flow_controller.values_field
+    ]
 
 
 class DhwAlarms(BaseAlarms[DhwSensorValues, DhwControlValues, DhwControllerState]):
