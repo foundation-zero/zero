@@ -91,12 +91,16 @@ class _PvtGroupStateMachine(StateChart["PvtGroupControl"]):
     warmup = State(enter="_set_pump_to_minimum_dutypoint")
     recovery = State(enter="_enable_pump_control", exit="_disable_pump_control")
 
-    check_temperatures = warmup.from_(idle, cond="_string_warm") | idle.from_(
-        warmup, recovery, cond="_low_return_temperature"
+    # Idle has stopped the pump, so only engaging on a group in recovery skips warmup.
+    check_temperatures = (
+        recovery.from_(idle, cond="_string_warm and _pump_running and not _mix_closed")
+        | warmup.from_(idle, cond="_string_warm")
+        | idle.from_(warmup, recovery, cond="_low_return_temperature")
     )
     check_mix = recovery.from_(warmup, cond="_mix_open") | warmup.from_(
         recovery, cond="_mix_closed"
     )
+    apply_idle = idle.to.itself()
 
 
 class PvtGroupControl(
@@ -129,13 +133,16 @@ class PvtGroupControl(
         parameters: PvtGroupParameters,
         time_fn: Callable[[], datetime],
         initial_control_values: PvtGroupControlValues,
+        applying_idle: bool,
     ) -> None:
+        """`applying_idle` applies idle's outputs on a first tick that stays idle."""
         self._parameters = parameters
         self._time = time_fn
         self._current_values = initial_control_values
+        self._applying_idle = applying_idle
 
         # Starting with a mode set skips idle's enter actions: the first outputs are
-        # the initial control values.
+        # the starting values.
         self._state: str = _PvtGroupStateMachine.idle.value
         self._state_machine = _PvtGroupStateMachine(model=self, state_field="_state")
         self._build_controllers()
@@ -170,6 +177,9 @@ class PvtGroupControl(
             < self._parameters.minimum_return_temperature
         )
 
+    def _pump_running(self) -> bool:
+        return self._current_values.pump.on.value is True
+
     def _mix_open(self, sensor_values: PvtGroupSensorValues) -> bool:
         return self._current_values.mix.setpoint.value > RECOVERY_MIX_UPPER_BOUND
 
@@ -201,15 +211,22 @@ class PvtGroupControl(
         self.pvt_group_pump_controller.disable()
 
     def _activate_pump(self, sensor_values: PvtGroupSensorValues) -> None:
-        self._current_values.pump.on = Stamped(value=True, timestamp=self._time())
+        self._current_values.pump.start(
+            self._time(), self._parameters.minimum_pump_dutypoint
+        )
 
     def _deactivate_pump(self, sensor_values: PvtGroupSensorValues) -> None:
-        self._current_values.pump.on = Stamped(value=False, timestamp=self._time())
+        self._current_values.pump.stop(
+            self._time(), self._parameters.minimum_pump_dutypoint
+        )
 
     def control(
         self, sensor_values: PvtGroupSensorValues
     ) -> tuple[PvtGroupControlValues, PvtGroupControllerState]:
         self._state_machine.check_temperatures(sensor_values)
+        if self._applying_idle:
+            self._state_machine.apply_idle(sensor_values)
+            self._applying_idle = False
         self._control_warmup_mix(sensor_values)
         self._state_machine.check_mix(sensor_values)
         self._control_pump(sensor_values)

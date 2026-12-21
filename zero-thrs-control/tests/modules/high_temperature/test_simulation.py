@@ -63,7 +63,7 @@ def test_high_temperature_simulation_inputs(
                 CombinedValues(
                     {
                         module_name: module.control(
-                            module.parameters_cls(), simulation.time
+                            module.parameters_cls(), simulation.time, None
                         ).initial()[0]
                         for module_name, module in modules.items()
                     }
@@ -79,7 +79,7 @@ def test_high_temperature_simulation_ticks(
         CombinedValues(
             {
                 module_name: module.control(
-                    module.parameters_cls(), simulation.time
+                    module.parameters_cls(), simulation.time, None
                 ).initial()[0]
                 for module_name, module in modules.items()
             }

@@ -2,16 +2,17 @@ from datetime import UTC, datetime, timedelta
 
 import pytest
 
+from tests.helpers.controllers import integral
 from tests.modules.dhw.conftest import DhwRunner, DhwSimulation
 from thrs.control.modules.dhw.control import DhwControl, DhwParameters, TanksController
 from thrs.control.modules.dhw.io import (
+    DhwControlValues,
     DhwSensorValues,
     DhwSimulationInputs,
 )
 from thrs.input_output.base import Stamped
 from thrs.input_output.definitions import sensor
-from thrs.input_output.definitions.controllers import PidControllerValues
-from thrs.input_output.definitions.units import MINIMUM_PUMP_DUTYPOINT, TankState
+from thrs.input_output.definitions.units import TankState
 
 
 async def test_filling_flow(
@@ -327,7 +328,10 @@ def test_boosting_pump_held_until_boosting_loop_open(
 
     # while the boosting valves travel the pump must not be driven
     while not control._boosting_loop_open(runner.tick()[0]):
-        assert control._current_values.dhw_pump.dutypoint.value == 0.1
+        assert (
+            control._current_values.dhw_pump.dutypoint.value
+            == control.parameters.minimum_pump_dutypoint
+        )
         assert not control.dhw_pump_flow_controller.enabled()
 
     sensor_values, *_ = runner.run(120)
@@ -715,11 +719,6 @@ def test_ht_stall_idles_until_lockout_expires(parameters: DhwParameters):
     ]
 
 
-def _integral(controller_values: PidControllerValues) -> float:
-    _, integral, _ = controller_values.components.value
-    return integral
-
-
 def test_switching_boosting_source_continues_the_pump_from_its_dutypoint(
     control: DhwControl,
     runner: DhwRunner,
@@ -752,13 +751,126 @@ def test_switching_boosting_source_continues_the_pump_from_its_dutypoint(
 
     assert control.mode.is_boosting_heatpump
     assert heatpump_state.dhw_pump_flow_controller.enabled.value
-    assert _integral(heatpump_state.dhw_pump_flow_controller) == pytest.approx(
+    assert integral(heatpump_state.dhw_pump_flow_controller) == pytest.approx(
         high_temperature_dutypoint
     )
     assert runner.mode_transitions(lambda mode: mode.boosting_mode) == [
         "idle",
         "boosting_high_temperature",
         "boosting_heatpump",
+    ]
+
+
+def test_engaging_while_idle_stops_the_heatpump(
+    control: DhwControl, runner: DhwRunner, simulation: DhwSimulation
+):
+    at_temperature = control.parameters.model_copy(
+        update={"minimum_tank_temperature": 10, "maximum_tank_temperature": 10}
+    )
+    applied = DhwControlValues.initial()
+    applied.dhw_heatpump.on = Stamped.stamp(True)
+
+    runner.engage(DhwControl(at_temperature, simulation.time, applied))
+    _, control_values, _ = runner.tick()
+
+    assert not control_values.dhw_heatpump.on.value
+    assert runner.mode_transitions(lambda mode: mode.boosting_mode) == ["idle"]
+
+
+def test_engaging_while_filling_continues_from_the_applied_values(
+    control: DhwControl,
+    runner: DhwRunner,
+    simulation: DhwSimulation,
+    simulation_inputs: DhwSimulationInputs,
+):
+    runner.update_simulation_inputs(
+        simulation_inputs.model_copy(
+            update={
+                "dhw_hotwater_demand": simulation_inputs.dhw_hotwater_demand.model_copy(
+                    update={"flow": Stamped.stamp(0)}
+                )
+            }
+        )
+    )
+    _, applied, _ = runner.run(30)
+
+    runner.engage(DhwControl(control.parameters, simulation.time, applied))
+    _, _, controller_state = runner.tick()
+
+    assert controller_state.dhw_drives_flow_controller.enabled.value
+    assert integral(controller_state.dhw_drives_flow_controller) == pytest.approx(
+        applied.dhw_flowcontrol_drives.setpoint.value
+    )
+    assert controller_state.dhw_dc_flow_controller.enabled.value
+    assert integral(controller_state.dhw_dc_flow_controller) == pytest.approx(
+        applied.dhw_flowcontrol_dc.setpoint.value
+    )
+
+
+def test_engaging_while_boosting_continues_from_the_applied_pump_dutypoint(
+    control: DhwControl, runner: DhwRunner, simulation: DhwSimulation
+):
+    control.update_parameters(
+        control.parameters.model_copy(
+            update={
+                "minimum_tank_level": 2,
+                "maximum_tank_level": 10,
+                "full_level_lower_band": 5,
+            }
+        )
+    )
+    runner.run_until(
+        lambda *_: control.mode.is_boosting_high_temperature,
+        within=timedelta(minutes=5),
+    )
+    _, applied, _ = runner.run(120)
+    assert applied.dhw_pump.on.value
+
+    runner.engage(DhwControl(control.parameters, simulation.time, applied))
+    _, control_values, controller_state = runner.tick()
+
+    assert control_values.dhw_pump.on.value
+    assert controller_state.dhw_pump_flow_controller.enabled.value
+    assert integral(controller_state.dhw_pump_flow_controller) == pytest.approx(
+        applied.dhw_pump.dutypoint.value
+    )
+    assert runner.mode_transitions(lambda mode: mode.boosting_mode) == [
+        "idle",
+        "boosting_high_temperature",
+    ]
+
+
+def test_engaging_while_boosting_starts_a_stopped_pump_from_its_minimum_dutypoint(
+    control: DhwControl, runner: DhwRunner, simulation: DhwSimulation
+):
+    control.update_parameters(
+        control.parameters.model_copy(
+            update={
+                "minimum_tank_level": 2,
+                "maximum_tank_level": 10,
+                "full_level_lower_band": 5,
+            }
+        )
+    )
+    runner.run_until(
+        lambda *_: control.mode.is_boosting_high_temperature,
+        within=timedelta(minutes=5),
+    )
+    _, applied, _ = runner.run(120)
+    applied.dhw_pump.on = Stamped.stamp(False)
+    applied.dhw_pump.dutypoint = Stamped.stamp(0.6)
+
+    runner.engage(DhwControl(control.parameters, simulation.time, applied))
+    _, control_values, controller_state = runner.tick()
+
+    assert control_values.dhw_pump.on.value
+    assert controller_state.dhw_pump_flow_controller.enabled.value
+    assert integral(controller_state.dhw_pump_flow_controller) == pytest.approx(
+        control.parameters.minimum_pump_dutypoint
+    )
+    assert runner.mode_transitions(lambda mode: mode.boosting_mode) == [
+        "idle",
+        "boosting_high_temperature",
     ]
 
 
@@ -790,12 +902,15 @@ def test_pump_stopped_by_a_closed_boosting_loop_restarts_from_its_minimum_dutypo
     )
     stopped_values, _ = control.control(closed_loop_sensor_values)
     assert stopped_values.dhw_pump.on.value is False
-    assert stopped_values.dhw_pump.dutypoint.value == MINIMUM_PUMP_DUTYPOINT
+    assert (
+        stopped_values.dhw_pump.dutypoint.value
+        == control.parameters.minimum_pump_dutypoint
+    )
 
     _, restarted_values, restarted_state = runner.tick()
 
     assert restarted_values.dhw_pump.on.value is True
-    assert _integral(restarted_state.dhw_pump_flow_controller) == pytest.approx(
+    assert integral(restarted_state.dhw_pump_flow_controller) == pytest.approx(
         control.parameters.minimum_pump_dutypoint
     )
     assert runner.mode_transitions(lambda mode: mode.boosting_mode) == [

@@ -40,7 +40,7 @@ def test_switching_control(switching: MakeSwitching):
 
     switching_control.switch_mode(AutomationMode(mode="automatic"))
     control_values, controller_state = switching_control.control(
-        simple_advisory_values(flow=30.0)
+        simple_advisory_values(flow=30.0), simple_control_values(flow=42.0)
     )
 
     assert controller_state.automation_mode == AutomationMode(mode="automatic")
@@ -121,15 +121,17 @@ def test_manual_to_automatic_rebuilds_and_returns_first_control_tick():
     switching_control.control(simple_advisory_values(flow=9.0))
     assert create_automatic.call_count == 1
 
+    actuated = simple_control_values(flow=7.0)
+
     switching_control.switch_mode(AutomationMode(mode="automatic"))
     control_values, controller_state = switching_control.control(
-        simple_advisory_values(flow=9.0)
+        simple_advisory_values(flow=9.0), actuated
     )
 
     # Switching to automatic builds a fresh control from the current parameters
     assert create_automatic.call_args_list == [
-        mock.call(SimpleParameters()),
-        mock.call(SimpleParameters()),
+        mock.call(SimpleParameters(), None),
+        mock.call(SimpleParameters(), actuated),
     ]
     assert automatic.control.call_count == 1
     assert control_values.go_with_the.flow.value == 4.0
@@ -139,6 +141,23 @@ def test_manual_to_automatic_rebuilds_and_returns_first_control_tick():
     switching_control.control(simple_advisory_values(flow=9.0))
     assert create_automatic.call_count == 2
     assert automatic.control.call_count == 2
+
+
+def test_manual_to_automatic_starts_the_fresh_control_from_the_actuated_values():
+    automatic = mock.Mock()
+    automatic.control.return_value = (
+        simple_control_values(flow=4.0),
+        SimpleControllerState(parameters=SimpleParameters()),
+    )
+    switching_control, create_automatic = _mock_switching(automatic)
+    actuated = simple_control_values(flow=7.0)
+
+    switching_control.switch_mode(AutomationMode(mode="automatic"))
+    switching_control.control(simple_advisory_values(flow=9.0), actuated)
+
+    assert create_automatic.call_args_list[-1] == mock.call(
+        SimpleParameters(), actuated
+    )
 
 
 def test_manual_to_automatic_ignores_manual(switching: MakeSwitching):
@@ -156,7 +175,9 @@ def test_manual_to_automatic_ignores_manual(switching: MakeSwitching):
 def test_automatic_to_manual_snaps_to_actuated(switching: MakeSwitching):
     switching_control = switching(manual_flow=1.0)
     switching_control.switch_mode(AutomationMode(mode="automatic"))
-    switching_control.control(simple_advisory_values(flow=8.0))
+    switching_control.control(
+        simple_advisory_values(flow=8.0), simple_control_values(flow=1.0)
+    )
 
     switching_control.switch_mode(AutomationMode(mode="manual"))
     control_values, controller_state = switching_control.control(
@@ -205,7 +226,9 @@ def test_advisory_disable_logs_warning_on_falling_edge_only(
     switching_control.control(simple_advisory_values(flow=1.0))
     if start_automatic:
         switching_control.switch_mode(AutomationMode(mode="automatic"))
-        switching_control.control(simple_advisory_values(flow=8.0))
+        switching_control.control(
+            simple_advisory_values(flow=8.0), simple_control_values(flow=1.0)
+        )
 
     with capture_logs() as logs:
         control_values, controller_state = switching_control.control(
@@ -242,6 +265,38 @@ def test_idle_state_has_the_mode_once_the_automatic_control_runs(
     # Not run yet: no mode, as while manual.
     assert switching_control.idle_state().control_mode is None
 
-    switching_control.control(simple_advisory_values(flow=8.0))
+    switching_control.control(
+        simple_advisory_values(flow=8.0), simple_control_values(flow=1.0)
+    )
 
     assert switching_control.idle_state().control_mode == SimpleMode()
+
+
+def test_automatic_waits_for_the_actuated_values_before_building_the_control():
+    automatic = mock.Mock()
+    automatic.control.return_value = (
+        simple_control_values(flow=4.0),
+        SimpleControllerState(parameters=SimpleParameters()),
+    )
+    switching_control, create_automatic = _mock_switching(automatic)
+    switching_control.switch_mode(AutomationMode(mode="automatic"))
+
+    control_values, controller_state = switching_control.control(
+        simple_advisory_values(flow=9.0)
+    )
+
+    assert control_values == switching_control.manual_controls
+    assert controller_state.control_mode is None
+    assert create_automatic.call_count == 1
+    assert automatic.control.call_count == 0
+
+    actuated = simple_control_values(flow=7.0)
+    control_values, _ = switching_control.control(
+        simple_advisory_values(flow=9.0), actuated
+    )
+
+    assert create_automatic.call_args_list[-1] == mock.call(
+        SimpleParameters(), actuated
+    )
+    assert automatic.control.call_count == 1
+    assert control_values.go_with_the.flow.value == 4.0

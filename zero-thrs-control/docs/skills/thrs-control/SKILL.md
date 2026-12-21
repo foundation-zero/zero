@@ -82,8 +82,12 @@ class _ConvertersStateMachine(StateChart["ConvertersControl"]):
 - **`catch_errors_as_events = False`** on every machine, so an error in a
   condition or action raises. The library default swallows it.
 - **The machine starts in its initial mode without running that mode's enter
-  actions**: the first outputs are the Initial values. A self-transition does
-  run exit and enter again.
+  actions**: the first outputs are the starting values, the Actuated values
+  automatic control engages on (`Switching` waits until they are complete), or
+  the Initial values for a control built without them. A module that must
+  apply its idle outputs from the first tick does so with an `apply_idle`
+  self-transition on a first tick that stays idle. A self-transition does run
+  exit and enter again.
 - The mode is stored in the control's `_state` and published through its `mode`
   property; a parent with helper controls builds its `mode` from theirs.
 

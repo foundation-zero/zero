@@ -71,6 +71,9 @@ async def test_module_returns_control_when_automatic(
     )
 
     mock_channels.get_manual_controls.return_value = None
+    mock_channels.get_actuated_control_values.return_value = simple_control_values(
+        flow=1.0
+    )
 
     module = module_factory()
     module.set_automation_mode(AutomationMode(mode="automatic"))
@@ -367,6 +370,8 @@ async def test_automatic_control_rebuilds_and_returns_first_control_tick(
 
     assert manual_control_values == actuated
     assert mock_description.control.call_count == 2  # rebuilt on engage
+    _, _, starting_values = mock_description.control.call_args.args
+    assert starting_values == actuated
     assert mock_control.control.call_args_list == [mock.call(advisory_sensor_values)]
     assert automatic_control_values == fresh_values
     assert automatic_control_values != initial
@@ -407,6 +412,9 @@ async def test_automatic_to_manual_snaps_to_actuated_while_advisory(
     auto_values = simple_control_values(flow=8.0)
     actuated = simple_control_values(flow=6.0)
     mock_control.control.return_value = (auto_values, simple_controller_state())
+    mock_channels.get_actuated_control_values.return_value = simple_control_values(
+        flow=1.0
+    )
 
     module = module_factory()
     module.set_automation_mode(AutomationMode(mode="automatic"))
@@ -556,3 +564,38 @@ def test_module_gives_its_alarms_its_clock(
     Module("test", description=mock_description, channels=mock_channels, time_fn=clock)
 
     assert mock_description.alarms.call_args_list == [mock.call(clock)]
+
+
+async def test_restart_in_automatic_starts_the_control_once_the_actuated_values_arrive(
+    advisory_sensor_values: mock.Mock,
+    mock_channels: mock.Mock,
+    mock_control: mock.Mock,
+    mock_description: mock.Mock,
+):
+    initial = simple_control_values(flow=1.0)
+    actuated = simple_control_values(flow=6.0)
+    mock_control.initial.return_value = (initial, simple_controller_state())
+    mock_control.control.return_value = (
+        simple_control_values(flow=9.0),
+        simple_controller_state(),
+    )
+    mock_channels.get_actuated_control_values.return_value = None
+    module = Module(
+        "test",
+        description=mock_description,
+        channels=mock_channels,
+        time_fn=datetime.now,
+        automation_mode="automatic",
+    )
+
+    waiting_values, _ = await module.tick(advisory_sensor_values)
+
+    assert waiting_values == initial
+    assert mock_control.control.call_count == 0
+
+    mock_channels.get_actuated_control_values.return_value = actuated
+    await module.tick(advisory_sensor_values)
+
+    _, _, starting_values = mock_description.control.call_args.args
+    assert starting_values == actuated
+    assert mock_control.control.call_args_list == [mock.call(advisory_sensor_values)]

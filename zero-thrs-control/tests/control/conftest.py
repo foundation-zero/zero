@@ -64,7 +64,7 @@ def thrusters_control(
 def switching() -> MakeSwitching:
     def _make(manual_flow: float = 1.0) -> SimpleSwitching:
         switching = Switching(
-            lambda parameters: SimpleControl(parameters, datetime.now),
+            lambda parameters, _: SimpleControl(parameters, datetime.now),
             SimpleParameters.initial(),
             name="simple",
         )

@@ -3,11 +3,13 @@ from datetime import timedelta
 
 import pytest
 
+from tests.helpers.controllers import integral
 from tests.modules.drives.conftest import (
     AFT_DRIVE_HEAT,
     FWD_DRIVE_HEAT,
     SHOREPOWER_HEAT,
     DrivesRunner,
+    DrivesSimulation,
     drives_inputs,
 )
 from thrs.control.modules.drives.control import (
@@ -24,7 +26,6 @@ from thrs.control.modules.drives.io import (
 )
 from thrs.input_output.base import Stamped
 from thrs.input_output.definitions.control import Valve
-from thrs.input_output.definitions.controllers import PidControllerValues
 from thrs.input_output.definitions.units import MINIMUM_PUMP_DUTYPOINT, PcsMode
 
 # The FMU's converters pass 20 l/min below the duty point that pushes flow through
@@ -550,11 +551,6 @@ def test_a_pod_restarted_during_cooldown_goes_back_to_recovery(runner: DrivesRun
     ]
 
 
-def _integral(controller_values: PidControllerValues) -> float:
-    _, integral, _ = controller_values.components.value
-    return integral
-
-
 def test_a_pod_starting_takes_over_the_pump_at_the_shorepower_dutypoint(
     runner: DrivesRunner, control: DrivesControl
 ):
@@ -583,7 +579,7 @@ def test_a_pod_starting_takes_over_the_pump_at_the_shorepower_dutypoint(
     _, _, recovery_state = runner.tick()
 
     assert recovery_state.drives_pump_controller_propulsion.enabled.value
-    assert _integral(recovery_state.drives_pump_controller_propulsion) == pytest.approx(
+    assert integral(recovery_state.drives_pump_controller_propulsion) == pytest.approx(
         shorepower_dutypoint
     )
     assert runner.mode_transitions(_drives) == ["idle", "standby", "recovery"]
@@ -620,7 +616,7 @@ def test_a_pod_cooled_down_to_sailing_hands_the_pump_back_at_its_dutypoint(
     cooldown_dutypoint = dutypoints[-2]
     assert MINIMUM_PUMP_DUTYPOINT < cooldown_dutypoint < 0.9
     assert standby_state.drives_pump_controller_shorepower.enabled.value
-    assert _integral(standby_state.drives_pump_controller_shorepower) == pytest.approx(
+    assert integral(standby_state.drives_pump_controller_shorepower) == pytest.approx(
         cooldown_dutypoint
     )
     assert runner.mode_transitions(_drives) == [
@@ -666,7 +662,7 @@ def test_restarted_circulation_starts_the_heat_dump_where_it_was_left(
     heat_dump_position = left_values.drives_mix_exchanger.setpoint.value
     assert 0.1 < heat_dump_position < 0.9
     assert restarted_state.drives_heat_dump_controller.enabled.value
-    assert _integral(restarted_state.drives_heat_dump_controller) == pytest.approx(
+    assert integral(restarted_state.drives_heat_dump_controller) == pytest.approx(
         heat_dump_position
     )
 
@@ -679,7 +675,7 @@ def test_restarted_circulation_starts_the_recovery_mix_where_it_was_left(
     recovery_mix_position = left_values.drives_mix_recovery.setpoint.value
     assert 0 < recovery_mix_position < 0.99
     assert restarted_state.drives_recovery_mix_controller.enabled.value
-    assert _integral(restarted_state.drives_recovery_mix_controller) == pytest.approx(
+    assert integral(restarted_state.drives_recovery_mix_controller) == pytest.approx(
         recovery_mix_position
     )
 
@@ -705,10 +701,10 @@ def test_a_pod_starting_from_standby_starts_its_flow_balance_from_the_open_valve
     _, _, recovery_state = runner.tick()
 
     assert recovery_state.drives_aft_flow_controller.enabled.value
-    assert _integral(recovery_state.drives_aft_flow_controller) == pytest.approx(
+    assert integral(recovery_state.drives_aft_flow_controller) == pytest.approx(
         Valve.OPEN
     )
-    assert _integral(recovery_state.drives_fwd_flow_controller) == pytest.approx(
+    assert integral(recovery_state.drives_fwd_flow_controller) == pytest.approx(
         Valve.OPEN
     )
     assert runner.mode_transitions(_drives) == ["idle", "standby", "recovery"]
@@ -754,7 +750,7 @@ def test_a_pump_started_again_starts_from_its_minimum_dutypoint(
     _, restarted_values, restarted_state = runner.tick()
 
     assert _pumps_on(restarted_values) == [True, False]
-    assert _integral(restarted_state.drives_pump_controller_propulsion) == (
+    assert integral(restarted_state.drives_pump_controller_propulsion) == (
         pytest.approx(MINIMUM_PUMP_DUTYPOINT)
     )
     assert runner.mode_transitions(_drives) == [
@@ -767,6 +763,110 @@ def test_a_pump_started_again_starts_from_its_minimum_dutypoint(
         "idle",
         "recovery",
     ]
+
+
+def _engage(
+    runner: DrivesRunner,
+    simulation: DrivesSimulation,
+    applied: DrivesControlValues,
+    parameters: DrivesParameters,
+) -> DrivesControl:
+    engaged = DrivesControl(parameters, simulation.time, applied)
+    runner.engage(engaged)
+    return engaged
+
+
+def test_engaging_during_shorepower_cooling_continues_from_the_applied_values(
+    runner: DrivesRunner, control: DrivesControl, simulation: DrivesSimulation
+):
+    control.update_parameters(FMU_FLOW_PARAMETERS)
+    runner.update_simulation_inputs(drives_inputs(shorepower=SHOREPOWER_HEAT))
+    _, applied, _ = runner.run_until_stable(
+        lambda s, *_: s.drives_flow_shorepower.flow.value == pytest.approx(20, abs=0.5),
+        stable_for=timedelta(minutes=1),
+        within=timedelta(minutes=10),
+    )
+    assert applied.drives_pump1.dutypoint.value > 0.2
+    applied.drives_mix_exchanger.setpoint = Stamped.stamp(0.5)
+
+    _engage(runner, simulation, applied, FMU_FLOW_PARAMETERS)
+    _, control_values, controller_state = runner.tick()
+
+    assert control_values.drives_pump1.on.value
+    assert not control_values.drives_pump2.on.value
+    assert integral(
+        controller_state.drives_pump_controller_shorepower
+    ) == pytest.approx(applied.drives_pump1.dutypoint.value)
+    assert integral(controller_state.drives_heat_dump_controller) == pytest.approx(
+        applied.drives_mix_exchanger.setpoint.value
+    )
+    assert integral(controller_state.drives_recovery_mix_controller) == pytest.approx(
+        applied.drives_mix_recovery.setpoint.value
+    )
+    assert runner.mode_transitions(_shorepower) == ["idle", "recovery"]
+
+
+def test_engaging_keeps_the_running_pump_and_stops_the_other_at_its_minimum(
+    runner: DrivesRunner, simulation: DrivesSimulation
+):
+    applied = DrivesControlValues.initial()
+    applied.drives_pump1.on = Stamped.stamp(True)
+    applied.drives_pump1.dutypoint = Stamped.stamp(0.6)
+    applied.drives_pump2.on = Stamped.stamp(True)
+    applied.drives_pump2.dutypoint = Stamped.stamp(0.7)
+    runner.update_simulation_inputs(drives_inputs(shorepower=SHOREPOWER_HEAT))
+    runner.tick()
+
+    _engage(runner, simulation, applied, FMU_FLOW_PARAMETERS)
+    _, control_values, controller_state = runner.tick()
+
+    assert control_values.drives_pump2.on.value
+    assert not control_values.drives_pump1.on.value
+    assert control_values.drives_pump1.dutypoint.value == MINIMUM_PUMP_DUTYPOINT
+    assert integral(
+        controller_state.drives_pump_controller_shorepower
+    ) == pytest.approx(0.7)
+
+
+def test_engaging_starts_a_stopped_pump_from_its_minimum_dutypoint(
+    runner: DrivesRunner, simulation: DrivesSimulation
+):
+    applied = DrivesControlValues.initial()
+    applied.drives_pump1.dutypoint = Stamped.stamp(0.6)
+    runner.update_simulation_inputs(drives_inputs(shorepower=SHOREPOWER_HEAT))
+    runner.tick()
+
+    _engage(runner, simulation, applied, FMU_FLOW_PARAMETERS)
+    _, control_values, controller_state = runner.tick()
+
+    assert _pumps_on(control_values) == [True, False]
+    assert integral(
+        controller_state.drives_pump_controller_shorepower
+    ) == pytest.approx(MINIMUM_PUMP_DUTYPOINT)
+    assert runner.mode_transitions(_shorepower) == ["idle", "recovery"]
+
+
+def test_engaging_without_anything_to_cool_stops_the_pumps_at_minimum_and_closes_the_switches(
+    runner: DrivesRunner, simulation: DrivesSimulation
+):
+    applied = DrivesControlValues.initial()
+    applied.drives_pump1.on = Stamped.stamp(True)
+    applied.drives_pump1.dutypoint = Stamped.stamp(0.8)
+    for switch in (
+        applied.drives_switch_shorepower_supply,
+        applied.drives_switch_shorepower_return,
+    ):
+        switch.setpoint = Stamped.stamp(Valve.OPEN)
+
+    _engage(runner, simulation, applied, DrivesParameters())
+    _, control_values, _ = runner.tick()
+
+    assert not control_values.drives_pump1.on.value
+    assert not control_values.drives_pump2.on.value
+    assert control_values.drives_pump1.dutypoint.value == MINIMUM_PUMP_DUTYPOINT
+    assert _shorepower_switches(control_values) == [Valve.CLOSED, Valve.CLOSED]
+    assert runner.mode_transitions(_shorepower) == ["idle"]
+    assert runner.mode_transitions(_drives) == ["idle"]
 
 
 def test_shorepower_holds_the_supply_at_its_maximum_while_a_pod_runs(

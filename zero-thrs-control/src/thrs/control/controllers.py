@@ -38,7 +38,6 @@ from thrs.input_output.definitions.controllers import (
 from thrs.input_output.definitions.sensor import HeatTransferDevice
 from thrs.input_output.definitions.units import (
     GLYCOL_20_HEAT_TRANSFER_CONVERSION,
-    MINIMUM_PUMP_DUTYPOINT,
     Celsius,
     DeltaT,
     Joule,
@@ -194,7 +193,7 @@ class PumpSelector[ControlValues: ThrsValues]:
     """Picks which of its pumps runs, each in turn.
 
     `activate` switches on the pump after the one used last, the first at the start,
-    and `deactivate` switches it off.
+    and stops the others; `deactivate` switches it off.
     """
 
     def __init__(
@@ -202,13 +201,19 @@ class PumpSelector[ControlValues: ThrsValues]:
         links: PumpsLinks[ControlValues],
         host: ControllerHost[ControlValues, Any],
     ) -> None:
-        """The selector over the pumps `links` names, none running yet."""
+        """The selector over the pumps `links` names, none active yet.
+
+        The last pump the starting values have running is the next to be activated.
+        """
         self._pumps: list[Pump] = [
             _component(host._current_values, link_path(dutypoint))
             for dutypoint in links.dutypoints
         ]
         self._time = host._time
-        self._last_index: int | None = None
+        running = [index for index, pump in enumerate(self._pumps) if pump.on.value]
+        self._last_index: int | None = (
+            (running[-1] - 1) % len(self._pumps) if running else None
+        )
         self._active: Pump | None = None
 
     @property
@@ -225,17 +230,22 @@ class PumpSelector[ControlValues: ThrsValues]:
             raise Warning("A pump was already active upon selecting")
         self._last_index = self._next_index()
         self._active = self._pumps[self._last_index]
-        self._active.on = Stamped(value=True, timestamp=self._time())
+        self.stop(keeping=self._active)
+        self._active.start(self._time())
 
     def deactivate(self) -> None:
-        """Switches the running pump off at the minimum duty point, its next start."""
         if self._active is None:
             raise Warning("No pump active when deactivating")
-        self._active.on = Stamped(value=False, timestamp=self._time())
-        self._active.dutypoint = Stamped(
-            value=MINIMUM_PUMP_DUTYPOINT, timestamp=self._time()
-        )
+        self._active.stop(self._time())
         self._active = None
+
+    def stop(self, keeping: Pump | None = None) -> None:
+        """Stops every pump but `keeping`, which stays active if it was."""
+        for pump in self._pumps:
+            if pump is not keeping:
+                pump.stop(self._time())
+        if self._active is not keeping:
+            self._active = None
 
     def dutypoint(self) -> float:
         """The duty point of the running pump, or of the pump that runs next.

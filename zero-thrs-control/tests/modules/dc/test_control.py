@@ -2,11 +2,13 @@ from datetime import timedelta
 
 import pytest
 
+from tests.helpers.controllers import integral, integral_after_one_second
 from tests.modules.dc.conftest import (
     CONVERTER_GROUPS,
     UGRIDS,
     ConverterGroup,
     DcRunner,
+    DcSimulation,
 )
 from thrs.control.modules.dc.control import DcControl, DcControllerState, DcParameters
 from thrs.control.modules.dc.io import (
@@ -16,7 +18,6 @@ from thrs.control.modules.dc.io import (
 )
 from thrs.input_output.base import Stamped
 from thrs.input_output.definitions.control import Valve
-from thrs.input_output.definitions.controllers import PidControllerValues
 from thrs.input_output.definitions.simulation import Boundary
 from thrs.input_output.definitions.units import MINIMUM_PUMP_DUTYPOINT
 
@@ -299,11 +300,6 @@ def test_a_restart_within_the_run_on_keeps_the_converter_cooled(
     assert runner.mode_transitions(group.mode) == ["idle", "recovery"]
 
 
-def _integral(controller_values: PidControllerValues) -> float:
-    _, integral, _ = controller_values.components.value
-    return integral
-
-
 def test_a_starting_group_starts_its_warmup_mix_from_the_idle_position(
     control: DcControl,
     runner: DcRunner,
@@ -319,7 +315,7 @@ def test_a_starting_group_starts_its_warmup_mix_from_the_idle_position(
     _, _, recovery_state = runner.tick()
 
     assert group.warmup_mix_controller(recovery_state).enabled.value
-    assert _integral(group.warmup_mix_controller(recovery_state)) == pytest.approx(0.3)
+    assert integral(group.warmup_mix_controller(recovery_state)) == pytest.approx(0.3)
     assert runner.mode_transitions(group.mode) == ["idle", "recovery"]
 
 
@@ -344,7 +340,7 @@ def test_a_restarted_group_starts_its_pump_from_the_minimum_dutypoint(
     _, restarted_values, restarted_state = runner.tick()
 
     assert group.pump(restarted_values).on.value
-    assert _integral(group.pump_controller(restarted_state)) == pytest.approx(
+    assert integral(group.pump_controller(restarted_state)) == pytest.approx(
         MINIMUM_PUMP_DUTYPOINT
     )
     assert runner.mode_transitions(group.mode) == [
@@ -353,3 +349,86 @@ def test_a_restarted_group_starts_its_pump_from_the_minimum_dutypoint(
         "idle",
         "recovery",
     ]
+
+
+def test_engaging_without_running_converters_stops_the_pumps(
+    runner: DcRunner,
+    simulation: DcSimulation,
+    simulation_inputs_inactive: DcSimulationInputs,
+):
+    runner.update_simulation_inputs(simulation_inputs_inactive)
+    applied = DcControlValues.initial()
+    UGRIDS.pump(applied).on = Stamped.stamp(True)
+    UGRIDS.pump(applied).dutypoint = Stamped.stamp(0.7)
+
+    runner.engage(DcControl(DcParameters(), simulation.time, applied))
+    _, control_values, _ = runner.tick()
+
+    assert not UGRIDS.pump(control_values).on.value
+    assert runner.mode_transitions(UGRIDS.mode) == ["idle"]
+
+
+def test_engaging_while_converters_run_starts_a_stopped_pump_from_its_minimum_dutypoint(
+    runner: DcRunner,
+    simulation: DcSimulation,
+    simulation_inputs_inactive: DcSimulationInputs,
+    group: ConverterGroup,
+):
+    runner.update_simulation_inputs(
+        group.with_running(simulation_inputs_inactive, *group.branches)
+    )
+    applied = DcControlValues.initial()
+    group.pump(applied).dutypoint = Stamped.stamp(0.7)
+
+    runner.engage(DcControl(DcParameters(), simulation.time, applied))
+    _, control_values, controller_state = runner.tick()
+
+    assert group.pump(control_values).on.value
+    assert integral(group.pump_controller(controller_state)) == pytest.approx(
+        MINIMUM_PUMP_DUTYPOINT
+    )
+    assert runner.mode_transitions(group.mode) == ["idle", "recovery"]
+
+
+def test_engaging_while_converters_run_continues_from_the_applied_values(
+    runner: DcRunner,
+    simulation: DcSimulation,
+    simulation_inputs_inactive: DcSimulationInputs,
+):
+    runner.update_simulation_inputs(
+        UGRIDS.with_running(simulation_inputs_inactive, *UGRIDS.branches)
+    )
+    runner.run_until(
+        lambda s, *_: all(
+            UGRIDS.flow(s, branch) == pytest.approx(UGRIDS.flow_setpoint, abs=0.2)
+            for branch in UGRIDS.branches
+        ),
+        within=timedelta(minutes=8),
+    )
+    _, applied, _ = runner.run(1)
+    applied.dc_mix_exchanger.setpoint = Stamped.stamp(0.5)
+    applied.dc_mix_recovery.setpoint = Stamped.stamp(0.5)
+
+    runner.engage(DcControl(DcParameters(), simulation.time, applied))
+    _, control_values, controller_state = runner.tick()
+
+    assert UGRIDS.pump(control_values).on.value
+    assert integral(controller_state.dc_ugrids_pump_controller) == pytest.approx(
+        UGRIDS.pump(applied).dutypoint.value
+    )
+    assert integral(controller_state.dc_ugrids_warmup_mix_controller) == pytest.approx(
+        UGRIDS.mix(applied).setpoint.value
+    )
+    assert integral(controller_state.dc_heat_dump_controller) == pytest.approx(
+        integral_after_one_second(
+            applied.dc_mix_exchanger.setpoint.value,
+            controller_state.dc_heat_dump_controller,
+        )
+    )
+    assert integral(controller_state.dc_recovery_mix_controller) == pytest.approx(
+        integral_after_one_second(
+            applied.dc_mix_recovery.setpoint.value,
+            controller_state.dc_recovery_mix_controller,
+        )
+    )
+    assert runner.mode_transitions(UGRIDS.mode) == ["idle", "recovery"]

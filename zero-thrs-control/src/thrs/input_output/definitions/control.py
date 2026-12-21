@@ -82,6 +82,25 @@ class Pump(ThrsValues):
         Stamped[PumpControlMode | None], field_meta(included_in_fmu=False)
     ] = Stamped(value=None, timestamp=datetime.fromtimestamp(0, UTC))
 
+    def start(
+        self,
+        timestamp: datetime,
+        minimum_dutypoint: Dutypoint = MINIMUM_PUMP_DUTYPOINT,
+    ) -> None:
+        """Turns the pump on, from the minimum duty point unless it is already running."""
+        if not self.on.value:
+            self.dutypoint = Stamped(value=minimum_dutypoint, timestamp=timestamp)
+        self.on = Stamped(value=True, timestamp=timestamp)
+
+    def stop(
+        self,
+        timestamp: datetime,
+        minimum_dutypoint: Dutypoint = MINIMUM_PUMP_DUTYPOINT,
+    ) -> None:
+        """Turns the pump off at the minimum duty point, which it restarts from."""
+        self.on = Stamped(value=False, timestamp=timestamp)
+        self.dutypoint = Stamped(value=minimum_dutypoint, timestamp=timestamp)
+
 
 class Valve(ThrsValues):
     CLOSED: ClassVar = 0.0

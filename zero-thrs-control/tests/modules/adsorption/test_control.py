@@ -2,6 +2,7 @@ from datetime import datetime, timedelta
 
 import pytest
 
+from tests.helpers.controllers import integral
 from tests.modules.adsorption.conftest import AdsorptionSimulation
 from thrs.control.modules.adsorption.control import (
     AdsorptionControl,
@@ -14,7 +15,6 @@ from thrs.control.modules.adsorption.io import (
     AdsorptionSimulationOutputs,
 )
 from thrs.input_output.base import Stamped
-from thrs.input_output.definitions.controllers import PidControllerValues
 from thrs.input_output.definitions.simulation import (
     AdsorptionChiller,
     Boundary,
@@ -268,11 +268,6 @@ def test_waste_cooling(adsorption_fmu: Fmu):
         )
 
 
-def _integral(controller_values: PidControllerValues) -> float:
-    _, integral, _ = controller_values.components.value
-    return integral
-
-
 def test_cooling_again_starts_the_controllers_from_the_valve_positions_left(
     control: AdsorptionControl,
     simulation: AdsorptionSimulation,
@@ -311,7 +306,31 @@ def test_cooling_again_starts_the_controllers_from_the_valve_positions_left(
 
     assert control.mode == AdsorptionControlMode(mode="cooling")
     assert [
-        _integral(controller_state.adsorption_hot_mix_controller),
-        _integral(controller_state.adsorption_recovery_controller),
-        _integral(controller_state.adsorption_waste_cooling_controller),
+        integral(controller_state.adsorption_hot_mix_controller),
+        integral(controller_state.adsorption_recovery_controller),
+        integral(controller_state.adsorption_waste_cooling_controller),
     ] == pytest.approx(left_positions)
+
+
+def test_engaging_while_cooling_continues_from_the_applied_values(
+    control: AdsorptionControl, simulation: AdsorptionSimulation
+):
+    result = simulation.tick(control.initial()[0])
+    for _i in range(60):
+        applied, _ = control.control(result.sensor_values)
+        result = simulation.tick(applied)
+    assert control.mode == AdsorptionControlMode(mode="cooling")
+
+    engaged = AdsorptionControl(AdsorptionParameters(), simulation.time, applied)
+    _, controller_state = engaged.control(result.sensor_values)
+
+    assert engaged.mode == AdsorptionControlMode(mode="cooling")
+    assert integral(controller_state.adsorption_hot_mix_controller) == pytest.approx(
+        applied.adsorption_mix_hot.setpoint.value
+    )
+    assert integral(controller_state.adsorption_recovery_controller) == pytest.approx(
+        applied.adsorption_flowcontrol_waste.setpoint.value
+    )
+    assert integral(
+        controller_state.adsorption_waste_cooling_controller
+    ) == pytest.approx(applied.adsorption_mix_waste.setpoint.value)

@@ -49,6 +49,8 @@ stateDiagram-v2
 
   state "Idle" as idle
   idle : • hold the mix valve at idle_mix_position
+  idle : <b>On entry</b>
+  idle : • stop the pump
 
   state "Recovery" as recovery
   recovery : <b>On entry</b>
@@ -230,7 +232,7 @@ stateDiagram-v2
 <p
   class="version"
   data-module="dc"
-  data-facts="0ca5052"
+  data-facts="9888bb9"
 >
-  Control version 0ca5052 · 2026-12-21
+  Control version 9888bb9 · 2026-12-21
 </p>
