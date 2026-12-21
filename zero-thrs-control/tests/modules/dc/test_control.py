@@ -16,7 +16,9 @@ from thrs.control.modules.dc.io import (
 )
 from thrs.input_output.base import Stamped
 from thrs.input_output.definitions.control import Valve
+from thrs.input_output.definitions.controllers import PidControllerValues
 from thrs.input_output.definitions.simulation import Boundary
+from thrs.input_output.definitions.units import MINIMUM_PUMP_DUTYPOINT
 
 
 def _other_groups(group: ConverterGroup) -> list[ConverterGroup]:
@@ -295,3 +297,59 @@ def test_a_restart_within_the_run_on_keeps_the_converter_cooled(
         assert group.switch(control_values, 1).setpoint.value == Valve.OPEN
 
     assert runner.mode_transitions(group.mode) == ["idle", "recovery"]
+
+
+def _integral(controller_values: PidControllerValues) -> float:
+    _, integral, _ = controller_values.components.value
+    return integral
+
+
+def test_a_starting_group_starts_its_warmup_mix_from_the_idle_position(
+    control: DcControl,
+    runner: DcRunner,
+    simulation_inputs_inactive: DcSimulationInputs,
+    group: ConverterGroup,
+):
+    control.update_parameters(DcParameters(idle_mix_position=0.3))
+    runner.update_simulation_inputs(simulation_inputs_inactive)
+    _, idle_values, _ = runner.run(10)
+    assert group.mix(idle_values).setpoint.value == 0.3
+
+    runner.update_simulation_inputs(group.with_running(simulation_inputs_inactive, 1))
+    _, _, recovery_state = runner.tick()
+
+    assert group.warmup_mix_controller(recovery_state).enabled.value
+    assert _integral(group.warmup_mix_controller(recovery_state)) == pytest.approx(0.3)
+    assert runner.mode_transitions(group.mode) == ["idle", "recovery"]
+
+
+def test_a_restarted_group_starts_its_pump_from_the_minimum_dutypoint(
+    control: DcControl,
+    runner: DcRunner,
+    simulation_inputs_inactive: DcSimulationInputs,
+    group: ConverterGroup,
+):
+    control.update_parameters(DcParameters(converter_run_on=10))
+    running = group.with_running(simulation_inputs_inactive, *group.branches)
+    runner.update_simulation_inputs(running)
+    _, running_values, _ = runner.run(300)
+    assert group.pump(running_values).dutypoint.value > 0.3
+    runner.update_simulation_inputs(simulation_inputs_inactive)
+    runner.run_until(
+        lambda *_: group.mode(control.mode) == "idle",
+        within=timedelta(seconds=20),
+    )
+
+    runner.update_simulation_inputs(running)
+    _, restarted_values, restarted_state = runner.tick()
+
+    assert group.pump(restarted_values).on.value
+    assert _integral(group.pump_controller(restarted_state)) == pytest.approx(
+        MINIMUM_PUMP_DUTYPOINT
+    )
+    assert runner.mode_transitions(group.mode) == [
+        "idle",
+        "recovery",
+        "idle",
+        "recovery",
+    ]

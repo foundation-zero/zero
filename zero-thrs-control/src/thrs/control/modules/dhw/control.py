@@ -1049,9 +1049,7 @@ class DhwControl(
         if not self.mode.is_boosting or not self._boosting_loop_open(sensor_values):
             self._clear_pump_control(sensor_values)
             if self._current_values.dhw_pump.on.value is not False:
-                self._current_values.dhw_pump.on = Stamped(
-                    value=False, timestamp=self._time()
-                )
+                self._deactivate_pump(sensor_values)
             return
 
         if not self.dhw_pump_flow_controller.enabled():

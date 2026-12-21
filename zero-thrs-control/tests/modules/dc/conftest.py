@@ -21,6 +21,7 @@ from thrs.control.modules.dc.io import (
 )
 from thrs.input_output.base import Stamped
 from thrs.input_output.definitions.control import Pump, Valve
+from thrs.input_output.definitions.controllers import PidControllerValues
 from thrs.input_output.definitions.simulation import (
     ActiveHeatSource,
     Boundary,
@@ -104,6 +105,16 @@ class ConverterGroup:
 
     def mix(self, control_values: DcControlValues) -> Valve:
         return getattr(control_values, f"dc_mix_{self.component_infix}")
+
+    def pump_controller(
+        self, controller_state: DcControllerState
+    ) -> PidControllerValues:
+        return getattr(controller_state, f"dc_{self.mode_field}_pump_controller")
+
+    def warmup_mix_controller(
+        self, controller_state: DcControllerState
+    ) -> PidControllerValues:
+        return getattr(controller_state, f"dc_{self.mode_field}_warmup_mix_controller")
 
 
 BRIGHTLOOPS_AFT = ConverterGroup(

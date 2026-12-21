@@ -20,6 +20,7 @@ from thrs.control.modules.pvt.io import (
     PvtSimulationInputs,
 )
 from thrs.input_output.base import Stamped
+from thrs.input_output.definitions.controllers import PidControllerValues
 from thrs.input_output.definitions.simulation import Boundary, HeatSource
 
 
@@ -264,3 +265,27 @@ def test_heat_dump(
         stable_for=timedelta(minutes=2),
         within=timedelta(minutes=10),
     )
+
+
+def _integral(controller_values: PidControllerValues) -> float:
+    _, integral, _ = controller_values.components.value
+    return integral
+
+
+def test_warmup_starts_the_mix_from_its_idle_position(
+    runner: PvtRunner, control: PvtControl, simulation_inputs: PvtSimulationInputs
+):
+    runner.update_simulation_inputs(_with_heat_flows(simulation_inputs, 0, 0, 0))
+    _, idle_values, _ = runner.run(10)
+    assert idle_values.pvt_mix_main_fwd.setpoint.value == IDLE_MIX_POSITION
+
+    runner.update_simulation_inputs(_with_heat_flows(simulation_inputs, 0, 16000, 0))
+    _, _, warmup_state = runner.run_until(
+        lambda *_: control.mode.fwd.mode == "warmup", within=timedelta(minutes=5)
+    )
+
+    assert warmup_state.pvt_main_fwd_warmup_mix_controller.enabled.value
+    assert _integral(warmup_state.pvt_main_fwd_warmup_mix_controller) == (
+        pytest.approx(IDLE_MIX_POSITION)
+    )
+    assert runner.mode_transitions(lambda mode: mode.fwd.mode) == ["idle", "warmup"]

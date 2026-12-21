@@ -38,6 +38,7 @@ from thrs.input_output.definitions.controllers import (
 from thrs.input_output.definitions.sensor import HeatTransferDevice
 from thrs.input_output.definitions.units import (
     GLYCOL_20_HEAT_TRANSFER_CONVERSION,
+    MINIMUM_PUMP_DUTYPOINT,
     Celsius,
     DeltaT,
     Joule,
@@ -62,15 +63,18 @@ class _BasePidController[Parameters]:
         host: ControllerHost[Any, Parameters],
         *,
         initial: float,
+        start_from: Callable[[], float],
         target: Callable[[], float] | None,
         output_limits: tuple[float, float] | Callable[[], tuple[float, float]] = (0, 1),
     ) -> None:
         """A disabled controller, its output `initial` until it has one.
 
+        Enabling starts it from `start_from`, the value its actuator has then.
         Its Target follows `target`, or without it starts at 0 and the control
         sets it. Its tuning, and its output limits where they are a getter, are
         read on every tick.
         """
+        self._start_from = start_from
         self._tuning = _parameter(tuning, host)
         self._target = target
         self._output_limits = output_limits if callable(output_limits) else None
@@ -104,7 +108,8 @@ class _BasePidController[Parameters]:
     def enable(self) -> None:
         if self._pid.auto_mode:
             raise RuntimeError("PID is already enabled")
-        self._pid.auto_mode = True
+        self._sync_parameters()
+        self._pid.set_auto_mode(True, last_output=self._start_from())
 
     def disable(self) -> None:
         if not self._pid.auto_mode:
@@ -210,19 +215,35 @@ class PumpSelector[ControlValues: ThrsValues]:
     def active_pump(self) -> Pump | None:
         return self._active
 
+    def _next_index(self) -> int:
+        return (
+            0 if self._last_index is None else (self._last_index + 1) % len(self._pumps)
+        )
+
     def activate(self) -> None:
         if self._active is not None:
             raise Warning("A pump was already active upon selecting")
-        index = 0 if self._last_index is None else self._last_index + 1
-        self._last_index = index % len(self._pumps)
+        self._last_index = self._next_index()
         self._active = self._pumps[self._last_index]
         self._active.on = Stamped(value=True, timestamp=self._time())
 
     def deactivate(self) -> None:
+        """Switches the running pump off at the minimum duty point, its next start."""
         if self._active is None:
             raise Warning("No pump active when deactivating")
         self._active.on = Stamped(value=False, timestamp=self._time())
+        self._active.dutypoint = Stamped(
+            value=MINIMUM_PUMP_DUTYPOINT, timestamp=self._time()
+        )
         self._active = None
+
+    def dutypoint(self) -> float:
+        """The duty point of the running pump, or of the pump that runs next.
+
+        A controller driving the pumps starts from it.
+        """
+        pump = self._pumps[self._next_index()] if self._active is None else self._active
+        return pump.dutypoint.value
 
 
 class PidController[
@@ -287,6 +308,9 @@ class PidController[
             def write(output: float) -> None:
                 branch.setpoint = output
 
+            def start_from() -> float:
+                return branch.setpoint
+
         elif isinstance(actuator, PumpsLinks):
             if pumps is None:
                 raise ValueError("A controller on pumps is built by its set")
@@ -298,6 +322,7 @@ class PidController[
                     raise Warning("No pump active to drive")
                 pump.dutypoint = Stamped(value=output, timestamp=host._time())
 
+            start_from = selector.dutypoint
             initial = actuator.dutypoints[0](host._current_values).value
         else:
             path = link_path(actuator)
@@ -307,11 +332,15 @@ class PidController[
             def write(output: float) -> None:
                 setattr(component, field, Stamped(value=output, timestamp=host._time()))
 
+            def start_from() -> float:
+                return actuator(host._current_values).value
+
             initial = actuator(host._current_values).value
         super().__init__(
             links.tuning,
             host,
             initial=initial,
+            start_from=start_from,
             target=target,
             output_limits=output_limits,
         )
@@ -358,6 +387,7 @@ class FlowPumpController[
             links.tuning,
             host,
             initial=links.actuator.dutypoints[0](host._current_values).value,
+            start_from=pumps.dutypoint,
             target=None,
             output_limits=_output_limits(links.output_limits, host),
         )
