@@ -294,6 +294,8 @@ interface Channel {
   "x-zero-component-type"?: string;
   "x-zero-yard-tag"?: string;
   "x-zero-valve-type"?: string;
+  /** A controller's Links: paths into its module's values and parameters, by role. */
+  "x-zero-links"?: Record<string, unknown>;
 }
 
 interface Message {
@@ -384,6 +386,7 @@ interface Component {
   componentType: string;
   yardTag?: string;
   valveType?: string;
+  links?: Record<string, unknown>;
 }
 
 /** One entry of a generated definition. */
@@ -404,6 +407,10 @@ interface DefinitionEntry {
   fieldBounds?: Record<string, Thrs.Bounds>;
   /** Its values are plain, stamped once by the message's `timestamp`. */
   stampedOnce?: true;
+  /** A PID controller's Links, resolved to keys of its module's definitions. */
+  links?: Thrs.ControllerLinks;
+  /** A PID controller's Links as the Spec gives them, until they are resolved. */
+  specLinks?: Record<string, unknown>;
 }
 
 interface ModuleOutput {
@@ -444,6 +451,7 @@ const components = (
         componentType,
         yardTag: channel["x-zero-yard-tag"],
         valveType: channel["x-zero-valve-type"],
+        links: channel["x-zero-links"],
       },
     ];
   });
@@ -666,6 +674,7 @@ const addSensorsAndControllerState = (context: ModuleContext): void => {
       const entry = {
         key: component.key,
         componentType: `ControllerStateComponentType.${controller}`,
+        specLinks: controller === "PIDController" ? component.links : undefined,
       };
       addComponent(context, "controllerState", component, entry, controller);
     } else {
@@ -801,6 +810,62 @@ const addParameters = (context: ModuleContext): void => {
   }
 };
 
+/** The paths in a Link value: a path, a list of them, or an object such as `{"sum": [...]}`. */
+export const linkPaths = (value: unknown): string[] => {
+  if (typeof value === "string") return [value];
+  if (Array.isArray(value)) return value.flatMap(linkPaths);
+  if (value && typeof value === "object") {
+    // A computed value names no field.
+    return Object.entries(value).flatMap(([key, item]) =>
+      key === "computed" ? [] : linkPaths(item),
+    );
+  }
+  // A fixed number, such as an output limit.
+  return [];
+};
+
+/** The definition key of the component or parameter a path reads, such as `drivesPump1`. */
+export const linkKey = (path: string): string => graphqlName(path.split(".")[0]);
+
+/**
+ * Resolves each PID controller's Links to keys of its module's definitions: its actuators to
+ * control values, its measurements to sensor values, or to the control values of a component
+ * thrapp has no sensor values for (the adsorption chiller), its Target and output limits to
+ * parameters.
+ * Fails on a Link to a key the definitions lack, so a renamed field breaks the generation instead
+ * of a tooltip.
+ */
+const resolveControllerLinks = (context: ModuleContext, unresolved: string[]): void => {
+  const { definitions } = context.output;
+  const keys = (part: Part) => new Set(definitions[part].map(({ key }) => key));
+  const known = {
+    controlValues: keys("controlValues"),
+    sensorValues: keys("sensorValues"),
+    parameters: keys("parameters"),
+  };
+  for (const entry of definitions.controllerState) {
+    const { specLinks } = entry;
+    delete entry.specLinks;
+    if (!specLinks) continue;
+    const resolved = (role: string, ...parts: (keyof typeof known)[]): string[] =>
+      [...new Set(linkPaths(specLinks[role]).map(linkKey))].filter((key) => {
+        if (parts.some((part) => known[part].has(key))) return true;
+        unresolved.push(
+          `${context.module}.${entry.key}: its ${role} ${key} is no ${parts.join(" or ")}`,
+        );
+        return false;
+      });
+    const [lowest] = Array.isArray(specLinks.output_limits) ? specLinks.output_limits : [];
+    entry.links = {
+      actuators: resolved("actuator", "controlValues"),
+      measurements: resolved("measurement", "sensorValues", "controlValues"),
+      targets: resolved("target", "parameters"),
+      outputMinimum:
+        typeof lowest === "string" ? resolved("output_limits", "parameters")[0] : undefined,
+    };
+  }
+};
+
 /**
  * Fails when two selections of the same component, such as a pump's sensor and control values,
  * give one response name to different fields: a query spreading both fragments merges them.
@@ -841,6 +906,7 @@ const generate = (
   ];
   const sources: Sources = { thrsControl, components: all };
   const leftOut: string[] = [];
+  const unresolved: string[] = [];
   // zero-data's modules and thrs-control's: a module may have devices and no controller.
   const moduleNames = [...new Set(all.map(({ module }) => module))].toSorted();
   const modules = Object.fromEntries(
@@ -850,12 +916,16 @@ const generate = (
       addSensorsAndControllerState(context);
       addControlValues(context);
       addParameters(context);
+      resolveControllerLinks(context, unresolved);
       return [module, output];
     }),
   );
   const atpxWaterTemperature = addAtpxWaterTemperature(atpx, modules);
   const termodinamicaHeatPump = addTermodinamicaHeatPump(termodinamica, sources, modules, leftOut);
   checkMergeable(modules);
+  if (unresolved.length > 0) {
+    throw new Error(`Controller Links to unknown keys:\n${unresolved.join("\n")}`);
+  }
   return {
     modules,
     topics: Object.fromEntries([
@@ -923,6 +993,7 @@ const renderEntry = ({
   bounds: valueBounds,
   fieldBounds: valueFieldBounds,
   stampedOnce,
+  links,
 }: DefinitionEntry): string =>
   [
     `  ${key}: {`,
@@ -934,6 +1005,7 @@ const renderEntry = ({
     valueBounds ? `    bounds: ${JSON.stringify(valueBounds)},` : undefined,
     valueFieldBounds ? `    fieldBounds: ${JSON.stringify(valueFieldBounds)},` : undefined,
     stampedOnce ? "    stampedOnce: true," : undefined,
+    links ? `    links: ${JSON.stringify(links)},` : undefined,
     `    path: ${JSON.stringify(path)},`,
     "  },",
   ]
@@ -946,6 +1018,26 @@ const DEFINITION_TYPES: Record<Part, string> = {
   controlValues: "ControlDefinitions",
   parameters: "ParameterDefinitions",
   controllerState: "ControllerStateDefinitions",
+};
+
+/** The keys of the PID controllers that drive or measure each component, by `<module>:<key>`. */
+export const controllersByComponent = (
+  modules: Record<string, ModuleOutput>,
+): Record<string, string[]> => {
+  const byComponent: Record<string, string[]> = {};
+  for (const [module, { definitions }] of Object.entries(modules)) {
+    for (const { key, links } of definitions.controllerState) {
+      if (!links) continue;
+      for (const component of new Set([...links.actuators, ...links.measurements])) {
+        (byComponent[`${module}:${component}`] ??= []).push(key);
+      }
+    }
+  }
+  return Object.fromEntries(
+    Object.entries(byComponent)
+      .toSorted(([a], [b]) => a.localeCompare(b))
+      .map(([component, keys]) => [component, keys.toSorted()]),
+  );
 };
 
 const write = ({ modules, topics, leftOut }: Generated): void => {
@@ -995,6 +1087,13 @@ const write = ({ modules, topics, leftOut }: Generated): void => {
       ...definitions.toSorted().flatMap((definition) => [definition, ""]),
       "/** The definitions of every module, by module and part. */",
       `export const MQTT_GRAPHQL_DEFINITIONS = {\n${moduleMap}\n} as const satisfies Record<string, ModuleDefinition>;`,
+      "",
+      "/** The PID controllers that drive or measure each component, by `<module>:<key>`. */",
+      `export const CONTROLLERS_BY_COMPONENT: Record<string, readonly string[]> = ${JSON.stringify(
+        controllersByComponent(modules),
+        null,
+        2,
+      )};`,
       "",
       "/** The MQTT topic of each component, by technical name. */",
       `export const MQTT_TOPICS = ${JSON.stringify(topics, null, 2)} as const satisfies Record<string, string>;`,

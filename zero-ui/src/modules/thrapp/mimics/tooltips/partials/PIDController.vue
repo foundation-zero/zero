@@ -1,35 +1,22 @@
-<script
-  setup
-  lang="ts"
-  generic="
-    Type extends SensorComponentType.Temperature | SensorComponentType.Flow,
-    Parameter extends ParametersType = Type extends SensorComponentType.Temperature
-      ? ParametersType.Temperature
-      : ParametersType.Flow | ParametersType.FlowControl
-  "
->
+<script setup lang="ts">
 import { SimpleInfoTooltip } from "@/modules/common/components/info-tooltip";
-import {
-  ControllerStateComponentType,
-  ParametersType,
-  SensorComponentType,
-} from "@/modules/thrapp/types/thrs";
+import { SensorComponentType } from "@/modules/thrapp/types/thrs";
 import { computed } from "vue";
 import { useI18n } from "vue-i18n";
 import * as Partials from ".";
 import { useTranslations } from "..";
-import { ControllerStateValue, ModuleField, ParameterValue } from "../../providers";
+import { ControllerStateValue, ParameterValue } from "../../providers";
 import { FieldRenderer } from "../../renderers";
+import { PIDControllerSources } from "../controllers.utils";
 const { items, sources } = useTranslations();
 
-const props = defineProps<{
-  type: Type;
-  controller: ModuleField<ControllerStateComponentType.PIDController>;
-  actuator?: ModuleField;
-  measurement?: ModuleField<Type>;
-  target?: ModuleField<Parameter>;
-  outputMinimum?: ModuleField<Parameter>;
-}>();
+const props = withDefaults(
+  defineProps<
+    Omit<PIDControllerSources, "actuators" | "measurements" | "targets"> &
+      Partial<Pick<PIDControllerSources, "actuators" | "measurements" | "targets">>
+  >(),
+  { actuators: () => [], measurements: () => [], targets: () => [] },
+);
 
 const fieldRenderer = computed(() => {
   if (props.type === SensorComponentType.Temperature) {
@@ -71,14 +58,19 @@ const tController = (fieldName: string) => t(`thrapp.parameters.pid.${fieldName}
     <Partials.ListItem
       size="sm"
       :renderer="FieldRenderer.Percentage"
+      :no-source="actuators.length === 0"
     >
       {{ items("actuator") }}
       <template #source>
         <slot name="actuator">
-          <FieldRenderer.Source
-            :source="actuator"
-            api-only
-          />
+          <span class="flex min-w-0 flex-wrap gap-x-2.5">
+            <FieldRenderer.Source
+              v-for="actuator in actuators"
+              :key="actuator.join()"
+              :source="actuator"
+              api-only
+            />
+          </span>
         </slot>
       </template>
     </Partials.ListItem>
@@ -91,15 +83,18 @@ const tController = (fieldName: string) => t(`thrapp.parameters.pid.${fieldName}
     <Partials.ListItem
       size="sm"
       :renderer="fieldRenderer"
-      :no-source="!target"
+      :no-source="targets.length === 0"
     >
       {{ items("target") }}
       <template #source>
         <slot name="target">
-          <FieldRenderer.Source
-            v-if="target"
-            :source="target"
-          />
+          <span class="flex min-w-0 flex-wrap gap-x-2.5">
+            <FieldRenderer.Source
+              v-for="target in targets"
+              :key="target.join()"
+              :source="target"
+            />
+          </span>
         </slot>
       </template>
     </Partials.ListItem>
@@ -112,14 +107,19 @@ const tController = (fieldName: string) => t(`thrapp.parameters.pid.${fieldName}
     <Partials.ListItem
       size="sm"
       :renderer="fieldRenderer"
+      :no-source="measurements.length === 0"
     >
       {{ items("measurement") }}
       <template #source>
         <slot name="measurement">
-          <FieldRenderer.Source
-            :source="measurement"
-            api-only
-          />
+          <span class="flex min-w-0 flex-wrap gap-x-2.5">
+            <FieldRenderer.Source
+              v-for="measurement in measurements"
+              :key="measurement.join()"
+              :source="measurement"
+              api-only
+            />
+          </span>
         </slot>
       </template>
     </Partials.ListItem>

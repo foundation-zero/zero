@@ -202,9 +202,7 @@ export type ControllerStateFieldDefinitions = ControllerStateFields<{
   [MimicComponentType.BoilerTank]: {
     controller: ControllerStateComponentType.DhwTanksController;
   };
-  [MimicComponentType.Pump]: {
-    controller?: ControllerStateComponentType.PIDController;
-  };
+  [MimicComponentType.Pump]: EmptyObject;
   [MimicComponentType.ManualPump]: EmptyObject;
   [MimicComponentType.HeatExchanger]: EmptyObject;
   [MimicComponentType.PressureSensor]: EmptyObject;
@@ -214,9 +212,7 @@ export type ControllerStateFieldDefinitions = ControllerStateFields<{
   [MimicComponentType.LevelSensor]: EmptyObject;
   [MimicComponentType.LevelSwitch]: EmptyObject;
   [MimicComponentType.ManualValve]: EmptyObject;
-  [MimicComponentType.MixValve]: {
-    controller?: ControllerStateComponentType.PIDController;
-  };
+  [MimicComponentType.MixValve]: EmptyObject;
   [MimicComponentType.CheckValve]: EmptyObject;
   [MimicComponentType.ExpansionValve]: EmptyObject;
   [MimicComponentType.ExpansionTank]: EmptyObject;
@@ -289,22 +285,6 @@ export type ParameterFieldDefinitions = ParameterFields<{
   [MimicComponentType.AdsorptionChiller]: EmptyObject;
 }>;
 
-export type PIDController<
-  Type extends SensorComponentType.Temperature | SensorComponentType.Flow =
-    | SensorComponentType.Temperature
-    | SensorComponentType.Flow,
-  Parameter extends ParametersType = Type extends SensorComponentType.Temperature
-    ? ParametersType.Temperature
-    : ParametersType.Flow | ParametersType.FlowControl,
-> = {
-  type: Type;
-  controller: ModuleField<ControllerStateComponentType.PIDController>;
-  measurement?: ModuleField<Type>;
-  actuator?: ModuleField;
-  target?: ModuleField<Parameter>;
-  outputMinimum?: ModuleField<ParametersType>;
-};
-
 export type BoilerTankController = TooltipComponentContext<MimicComponentType.BoilerTank>;
 
 export type CustomFieldDefinitions = CustomFields<{
@@ -312,9 +292,7 @@ export type CustomFieldDefinitions = CustomFields<{
   [MimicComponentType.BoilerTank]: {
     tankStateField: BoilerTankStateField;
   };
-  [MimicComponentType.Pump]: {
-    controllers?: PIDController[];
-  };
+  [MimicComponentType.Pump]: EmptyObject;
   [MimicComponentType.ManualPump]: EmptyObject;
   [MimicComponentType.HeatExchanger]: {
     sideA: HeatExchangerPortOrientation;
@@ -365,38 +343,26 @@ export type CustomFieldDefinitions = CustomFields<{
     circuitName: string;
     modeModule?: keyof ControlStatus["modules"];
   };
-  [MimicComponentType.PressureSensor]: {
-    controller?: PIDController;
-  };
+  [MimicComponentType.PressureSensor]: EmptyObject;
   [MimicComponentType.PressureGauge]: EmptyObject;
-  [MimicComponentType.TemperatureSensor]: {
-    controller?: PIDController;
-  };
-  [MimicComponentType.FlowSensor]: {
-    controller?: PIDController;
-  };
+  [MimicComponentType.TemperatureSensor]: EmptyObject;
+  [MimicComponentType.FlowSensor]: EmptyObject;
   [MimicComponentType.LevelSensor]: EmptyObject;
   [MimicComponentType.LevelSwitch]: EmptyObject;
   [MimicComponentType.ManualValve]: EmptyObject;
-  [MimicComponentType.MixValve]: {
-    controller?: PIDController<SensorComponentType.Temperature>;
-  };
+  [MimicComponentType.MixValve]: EmptyObject;
   [MimicComponentType.CheckValve]: EmptyObject;
   [MimicComponentType.ExpansionValve]: EmptyObject;
   [MimicComponentType.ExpansionTank]: EmptyObject;
   [MimicComponentType.Pyranometer]: EmptyObject;
   [MimicComponentType.AirTrapVessel]: EmptyObject;
   [MimicComponentType.ThreeWaySwitchValve]: EmptyObject;
-  [MimicComponentType.HeatPump]: {
-    controller?: PIDController;
-  };
+  [MimicComponentType.HeatPump]: EmptyObject;
   [MimicComponentType.HVAC]: EmptyObject;
   [MimicComponentType.SwitchValve]: {
     tankController?: BoilerTankController;
   };
-  [MimicComponentType.FlowControlValve]: {
-    controller?: PIDController;
-  };
+  [MimicComponentType.FlowControlValve]: EmptyObject;
   [MimicComponentType.Pvt]: {
     group: PvtGroup;
     mimic?: MimicKey;

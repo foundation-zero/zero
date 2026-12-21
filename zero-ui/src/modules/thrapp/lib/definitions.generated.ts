@@ -15,14 +15,29 @@ import {
 export const ADSORPTION_CONTROLLER_STATE_DEFINITION = {
   adsorptionHotMixController: {
     componentType: ControllerStateComponentType.PIDController,
+    links: {
+      actuators: ["adsorptionMixHot"],
+      measurements: ["adsorptionTemperatureHotSupply"],
+      targets: ["hotSupplyTemperatureSetpoint"],
+    },
     path: ["thrs", "controller", "adsorption", "adsorptionHotMixController"],
   },
   adsorptionRecoveryController: {
     componentType: ControllerStateComponentType.PIDController,
+    links: {
+      actuators: ["adsorptionFlowcontrolWaste"],
+      measurements: ["adsorptionChiller"],
+      targets: ["wasteRecoveryTemperatureSetpoint"],
+    },
     path: ["thrs", "controller", "adsorption", "adsorptionRecoveryController"],
   },
   adsorptionWasteCoolingController: {
     componentType: ControllerStateComponentType.PIDController,
+    links: {
+      actuators: ["adsorptionMixWaste"],
+      measurements: ["adsorptionChiller"],
+      targets: ["wasteCoolingTemperatureSetpoint"],
+    },
     path: ["thrs", "controller", "adsorption", "adsorptionWasteCoolingController"],
   },
 } as const satisfies ControllerStateDefinitions;
@@ -361,14 +376,29 @@ export const BATTERY_PACK_SENSOR_VALUES_DEFINITION = {
 export const CONSUMERS_CONTROLLER_STATE_DEFINITION = {
   consumersAdsorptionFlowController: {
     componentType: ControllerStateComponentType.PIDController,
+    links: {
+      actuators: ["consumersFlowcontrolAdsorption"],
+      measurements: ["consumersFlowAdsorption"],
+      targets: ["adsorptionFlowRatioSetpoint"],
+    },
     path: ["thrs", "controller", "consumers", "consumersAdsorptionFlowController"],
   },
   consumersBypassFlowController: {
     componentType: ControllerStateComponentType.PIDController,
+    links: {
+      actuators: ["consumersFlowcontrolBypass"],
+      measurements: ["consumersFlowBypass"],
+      targets: [],
+    },
     path: ["thrs", "controller", "consumers", "consumersBypassFlowController"],
   },
   consumersDhwFlowController: {
     componentType: ControllerStateComponentType.PIDController,
+    links: {
+      actuators: ["consumersFlowcontrolDhw"],
+      measurements: ["consumersFlowDhw"],
+      targets: ["dhwFlowRatioSetpoint"],
+    },
     path: ["thrs", "controller", "consumers", "consumersDhwFlowController"],
   },
 } as const satisfies ControllerStateDefinitions;
@@ -794,34 +824,75 @@ export const DC_AC_INVERTER_SENSOR_VALUES_DEFINITION = {
 export const DC_CONTROLLER_STATE_DEFINITION = {
   dcBrightloopsAftPumpController: {
     componentType: ControllerStateComponentType.PIDController,
+    links: {
+      actuators: ["dcPumpAft"],
+      measurements: ["dcFlowAft1", "dcFlowAft2", "dcFlowAft3", "dcFlowAft4"],
+      targets: [],
+    },
     path: ["thrs", "controller", "dc", "dcBrightloopsAftPumpController"],
   },
   dcBrightloopsAftWarmupMixController: {
     componentType: ControllerStateComponentType.PIDController,
+    links: {
+      actuators: ["dcMixAft"],
+      measurements: [
+        "dcTemperatureAft1Return",
+        "dcTemperatureAft2Return",
+        "dcTemperatureAft3Return",
+        "dcTemperatureAft4Return",
+      ],
+      targets: ["warmupTemperature"],
+    },
     path: ["thrs", "controller", "dc", "dcBrightloopsAftWarmupMixController"],
   },
   dcBrightloopsFwdPumpController: {
     componentType: ControllerStateComponentType.PIDController,
+    links: { actuators: ["dcPumpFwd"], measurements: ["dcFlowFwd1", "dcFlowFwd2"], targets: [] },
     path: ["thrs", "controller", "dc", "dcBrightloopsFwdPumpController"],
   },
   dcBrightloopsFwdWarmupMixController: {
     componentType: ControllerStateComponentType.PIDController,
+    links: {
+      actuators: ["dcMixFwd"],
+      measurements: ["dcTemperatureFwd1Return", "dcTemperatureFwd2Return"],
+      targets: ["warmupTemperature"],
+    },
     path: ["thrs", "controller", "dc", "dcBrightloopsFwdWarmupMixController"],
   },
   dcHeatDumpController: {
     componentType: ControllerStateComponentType.PIDController,
+    links: {
+      actuators: ["dcMixExchanger"],
+      measurements: ["dcTemperatureSupply"],
+      targets: ["maximumSupplyTemperature"],
+    },
     path: ["thrs", "controller", "dc", "dcHeatDumpController"],
   },
   dcRecoveryMixController: {
     componentType: ControllerStateComponentType.PIDController,
+    links: {
+      actuators: ["dcMixRecovery"],
+      measurements: ["dcTemperatureRecovery"],
+      targets: ["recoveryTemperature"],
+    },
     path: ["thrs", "controller", "dc", "dcRecoveryMixController"],
   },
   dcUgridsPumpController: {
     componentType: ControllerStateComponentType.PIDController,
+    links: {
+      actuators: ["dcPumpUgrid"],
+      measurements: ["dcFlowUgrid1", "dcFlowUgrid2"],
+      targets: [],
+    },
     path: ["thrs", "controller", "dc", "dcUgridsPumpController"],
   },
   dcUgridsWarmupMixController: {
     componentType: ControllerStateComponentType.PIDController,
+    links: {
+      actuators: ["dcMixUgrid"],
+      measurements: ["dcTemperatureUgrid1Return", "dcTemperatureUgrid2Return"],
+      targets: ["warmupTemperature"],
+    },
     path: ["thrs", "controller", "dc", "dcUgridsWarmupMixController"],
   },
 } as const satisfies ControllerStateDefinitions;
@@ -1417,14 +1488,32 @@ export const DC_SENSOR_VALUES_DEFINITION = {
 export const DHW_CONTROLLER_STATE_DEFINITION = {
   dhwDcFlowController: {
     componentType: ControllerStateComponentType.PIDController,
+    links: {
+      actuators: ["dhwFlowcontrolDc"],
+      measurements: ["dhwTemperatureDcReturn"],
+      targets: ["fillingTemperatureSetpoint"],
+      outputMinimum: "dcFlowcontrolMinimumSetpoint",
+    },
     path: ["thrs", "controller", "dhw", "dhwDcFlowController"],
   },
   dhwDrivesFlowController: {
     componentType: ControllerStateComponentType.PIDController,
+    links: {
+      actuators: ["dhwFlowcontrolDrives"],
+      measurements: ["dhwTemperatureDrivesReturn"],
+      targets: ["fillingTemperatureSetpoint"],
+      outputMinimum: "drivesFlowcontrolMinimumSetpoint",
+    },
     path: ["thrs", "controller", "dhw", "dhwDrivesFlowController"],
   },
   dhwPumpFlowController: {
     componentType: ControllerStateComponentType.PIDController,
+    links: {
+      actuators: ["dhwPump"],
+      measurements: ["dhwFlowBoosting"],
+      targets: ["htBoostingFlowSetpoint", "heatpumpFlowSetpoint"],
+      outputMinimum: "minimumPumpDutypoint",
+    },
     path: ["thrs", "controller", "dhw", "dhwPumpFlowController"],
   },
   dhwTanksController: {
@@ -1985,26 +2074,52 @@ export const DHW_SENSOR_VALUES_DEFINITION = {
 export const DRIVES_CONTROLLER_STATE_DEFINITION = {
   drivesAftFlowController: {
     componentType: ControllerStateComponentType.PIDController,
+    links: {
+      actuators: ["drivesFlowcontrolPropdriveAft"],
+      measurements: ["drivesFlowPropdriveAft1", "drivesFlowPropdriveAft2"],
+      targets: ["propulsionDrivesFlowSetpoint"],
+    },
     path: ["thrs", "controller", "drives", "drivesAftFlowController"],
   },
   drivesFwdFlowController: {
     componentType: ControllerStateComponentType.PIDController,
+    links: {
+      actuators: ["drivesFlowcontrolPropdriveFwd"],
+      measurements: ["drivesFlowPropdriveFwd1", "drivesFlowPropdriveFwd2"],
+      targets: ["propulsionDrivesFlowSetpoint"],
+    },
     path: ["thrs", "controller", "drives", "drivesFwdFlowController"],
   },
   drivesHeatDumpController: {
     componentType: ControllerStateComponentType.PIDController,
+    links: {
+      actuators: ["drivesMixExchanger"],
+      measurements: ["drivesTemperatureSupply"],
+      targets: ["shorepowerMaximumSupplyTemperature", "propulsionMaximumSupplyTemperature"],
+    },
     path: ["thrs", "controller", "drives", "drivesHeatDumpController"],
   },
   drivesPumpControllerPropulsion: {
     componentType: ControllerStateComponentType.PIDController,
+    links: { actuators: ["drivesPump1", "drivesPump2"], measurements: [], targets: [] },
     path: ["thrs", "controller", "drives", "drivesPumpControllerPropulsion"],
   },
   drivesPumpControllerShorepower: {
     componentType: ControllerStateComponentType.PIDController,
+    links: {
+      actuators: ["drivesPump1", "drivesPump2"],
+      measurements: ["drivesFlowShorepower"],
+      targets: ["shorepowerFlowSetpoint"],
+    },
     path: ["thrs", "controller", "drives", "drivesPumpControllerShorepower"],
   },
   drivesRecoveryMixController: {
     componentType: ControllerStateComponentType.PIDController,
+    links: {
+      actuators: ["drivesMixRecovery"],
+      measurements: ["drivesTemperatureRecovery"],
+      targets: ["shorepowerRecoveryTemperature", "propulsionRecoveryTemperature"],
+    },
     path: ["thrs", "controller", "drives", "drivesRecoveryMixController"],
   },
 } as const satisfies ControllerStateDefinitions;
@@ -2547,6 +2662,11 @@ export const PCM_CONTROLLER_STATE_DEFINITION = {
   },
   pcmModule1FlowController: {
     componentType: ControllerStateComponentType.PIDController,
+    links: {
+      actuators: ["pcmFlowcontrolModule1"],
+      measurements: ["pcmFlowModule1"],
+      targets: ["pcmDischargeFlow", "pcmChargeFlow"],
+    },
     path: ["thrs", "controller", "pcm", "pcmModule1FlowController"],
   },
   pcmModule2ChargeController: {
@@ -2555,6 +2675,11 @@ export const PCM_CONTROLLER_STATE_DEFINITION = {
   },
   pcmModule2FlowController: {
     componentType: ControllerStateComponentType.PIDController,
+    links: {
+      actuators: ["pcmFlowcontrolModule2"],
+      measurements: ["pcmFlowModule2"],
+      targets: ["pcmDischargeFlow", "pcmChargeFlow"],
+    },
     path: ["thrs", "controller", "pcm", "pcmModule2FlowController"],
   },
   pcmModule3ChargeController: {
@@ -2563,6 +2688,11 @@ export const PCM_CONTROLLER_STATE_DEFINITION = {
   },
   pcmModule3FlowController: {
     componentType: ControllerStateComponentType.PIDController,
+    links: {
+      actuators: ["pcmFlowcontrolModule3"],
+      measurements: ["pcmFlowModule3"],
+      targets: ["pcmDischargeFlow", "pcmChargeFlow"],
+    },
     path: ["thrs", "controller", "pcm", "pcmModule3FlowController"],
   },
   pcmModule4ChargeController: {
@@ -2571,10 +2701,16 @@ export const PCM_CONTROLLER_STATE_DEFINITION = {
   },
   pcmModule4FlowController: {
     componentType: ControllerStateComponentType.PIDController,
+    links: {
+      actuators: ["pcmFlowcontrolModule4"],
+      measurements: ["pcmFlowModule4"],
+      targets: ["pcmDischargeFlow", "pcmChargeFlow"],
+    },
     path: ["thrs", "controller", "pcm", "pcmModule4FlowController"],
   },
   pcmPumpFlowController: {
     componentType: ControllerStateComponentType.PIDController,
+    links: { actuators: ["pcmPump"], measurements: [], targets: [] },
     path: ["thrs", "controller", "pcm", "pcmPumpFlowController"],
   },
 } as const satisfies ControllerStateDefinitions;
@@ -2898,30 +3034,68 @@ export const PROPULSION_DRIVE_SENSOR_VALUES_DEFINITION = {
 export const PVT_CONTROLLER_STATE_DEFINITION = {
   pvtHeatDumpController: {
     componentType: ControllerStateComponentType.PIDController,
+    links: {
+      actuators: ["pvtMixExchanger"],
+      measurements: ["pvtTemperatureSupply"],
+      targets: ["maximumSupplyTemperature"],
+    },
     path: ["thrs", "controller", "pvt", "pvtHeatDumpController"],
   },
   pvtMainAftPumpController: {
     componentType: ControllerStateComponentType.PIDController,
+    links: {
+      actuators: ["pvtPumpMainAft"],
+      measurements: ["pvtTemperatureMainAftReturn"],
+      targets: ["recoveryTemperature"],
+      outputMinimum: "mainAftMinimumPumpDutypoint",
+    },
     path: ["thrs", "controller", "pvt", "pvtMainAftPumpController"],
   },
   pvtMainAftWarmupMixController: {
     componentType: ControllerStateComponentType.PIDController,
+    links: {
+      actuators: ["pvtMixMainAft"],
+      measurements: ["pvtTemperatureMainAftReturn"],
+      targets: ["warmupTemperature"],
+    },
     path: ["thrs", "controller", "pvt", "pvtMainAftWarmupMixController"],
   },
   pvtMainFwdPumpController: {
     componentType: ControllerStateComponentType.PIDController,
+    links: {
+      actuators: ["pvtPumpMainFwd"],
+      measurements: ["pvtTemperatureMainFwdReturn"],
+      targets: ["recoveryTemperature"],
+      outputMinimum: "mainFwdMinimumPumpDutypoint",
+    },
     path: ["thrs", "controller", "pvt", "pvtMainFwdPumpController"],
   },
   pvtMainFwdWarmupMixController: {
     componentType: ControllerStateComponentType.PIDController,
+    links: {
+      actuators: ["pvtMixMainFwd"],
+      measurements: ["pvtTemperatureMainFwdReturn"],
+      targets: ["warmupTemperature"],
+    },
     path: ["thrs", "controller", "pvt", "pvtMainFwdWarmupMixController"],
   },
   pvtOwnersPumpController: {
     componentType: ControllerStateComponentType.PIDController,
+    links: {
+      actuators: ["pvtPumpOwners"],
+      measurements: ["pvtTemperatureOwnersReturn"],
+      targets: ["recoveryTemperature"],
+      outputMinimum: "ownersMinimumPumpDutypoint",
+    },
     path: ["thrs", "controller", "pvt", "pvtOwnersPumpController"],
   },
   pvtOwnersWarmupMixController: {
     componentType: ControllerStateComponentType.PIDController,
+    links: {
+      actuators: ["pvtMixOwners"],
+      measurements: ["pvtTemperatureOwnersReturn"],
+      targets: ["warmupTemperature"],
+    },
     path: ["thrs", "controller", "pvt", "pvtOwnersWarmupMixController"],
   },
 } as const satisfies ControllerStateDefinitions;
@@ -3834,30 +4008,63 @@ export const SEA_WATER_COLD_SENSOR_VALUES_DEFINITION = {
 export const THRUSTERS_CONTROLLER_STATE_DEFINITION = {
   thrustersAftFlowController: {
     componentType: ControllerStateComponentType.PIDController,
+    links: {
+      actuators: ["thrustersFlowcontrolAft"],
+      measurements: ["thrustersFlowAft"],
+      targets: ["thrustersMinimumFlow", "coolingFlow"],
+    },
     path: ["thrs", "controller", "thrusters", "thrustersAftFlowController"],
   },
   thrustersAftRecoveryTemperatureController: {
     componentType: ControllerStateComponentType.PIDController,
+    links: {
+      actuators: ["thrustersFlowcontrolAft"],
+      measurements: ["thrustersTemperatureAft"],
+      targets: ["recoveryTemperature"],
+      outputMinimum: "thrustersMinimumFlow",
+    },
     path: ["thrs", "controller", "thrusters", "thrustersAftRecoveryTemperatureController"],
   },
   thrustersFwdFlowController: {
     componentType: ControllerStateComponentType.PIDController,
+    links: {
+      actuators: ["thrustersFlowcontrolFwd"],
+      measurements: ["thrustersFlowFwd"],
+      targets: ["thrustersMinimumFlow", "coolingFlow"],
+    },
     path: ["thrs", "controller", "thrusters", "thrustersFwdFlowController"],
   },
   thrustersFwdRecoveryTemperatureController: {
     componentType: ControllerStateComponentType.PIDController,
+    links: {
+      actuators: ["thrustersFlowcontrolFwd"],
+      measurements: ["thrustersTemperatureFwd"],
+      targets: ["recoveryTemperature"],
+      outputMinimum: "thrustersMinimumFlow",
+    },
     path: ["thrs", "controller", "thrusters", "thrustersFwdRecoveryTemperatureController"],
   },
   thrustersHeatDumpController: {
     componentType: ControllerStateComponentType.PIDController,
+    links: {
+      actuators: ["thrustersMixExchanger"],
+      measurements: ["thrustersTemperatureSupply"],
+      targets: ["maximumSupplyTemperature", "coolingTemperature"],
+    },
     path: ["thrs", "controller", "thrusters", "thrustersHeatDumpController"],
   },
   thrustersPumpController: {
     componentType: ControllerStateComponentType.PIDController,
+    links: { actuators: ["thrustersPump1", "thrustersPump2"], measurements: [], targets: [] },
     path: ["thrs", "controller", "thrusters", "thrustersPumpController"],
   },
   thrustersWarmupMixController: {
     componentType: ControllerStateComponentType.PIDController,
+    links: {
+      actuators: ["thrustersMixRecovery"],
+      measurements: ["thrustersTemperatureRecovery"],
+      targets: ["warmupTemperature"],
+    },
     path: ["thrs", "controller", "thrusters", "thrustersWarmupMixController"],
   },
 } as const satisfies ControllerStateDefinitions;
@@ -4231,6 +4438,107 @@ export const MQTT_GRAPHQL_DEFINITIONS = {
     controllerState: THRUSTERS_CONTROLLER_STATE_DEFINITION,
   },
 } as const satisfies Record<string, ModuleDefinition>;
+
+/** The PID controllers that drive or measure each component, by `<module>:<key>`. */
+export const CONTROLLERS_BY_COMPONENT: Record<string, readonly string[]> = {
+  "adsorption:adsorptionChiller": [
+    "adsorptionRecoveryController",
+    "adsorptionWasteCoolingController",
+  ],
+  "adsorption:adsorptionFlowcontrolWaste": ["adsorptionRecoveryController"],
+  "adsorption:adsorptionMixHot": ["adsorptionHotMixController"],
+  "adsorption:adsorptionMixWaste": ["adsorptionWasteCoolingController"],
+  "adsorption:adsorptionTemperatureHotSupply": ["adsorptionHotMixController"],
+  "consumers:consumersFlowAdsorption": ["consumersAdsorptionFlowController"],
+  "consumers:consumersFlowBypass": ["consumersBypassFlowController"],
+  "consumers:consumersFlowcontrolAdsorption": ["consumersAdsorptionFlowController"],
+  "consumers:consumersFlowcontrolBypass": ["consumersBypassFlowController"],
+  "consumers:consumersFlowcontrolDhw": ["consumersDhwFlowController"],
+  "consumers:consumersFlowDhw": ["consumersDhwFlowController"],
+  "dc:dcFlowAft1": ["dcBrightloopsAftPumpController"],
+  "dc:dcFlowAft2": ["dcBrightloopsAftPumpController"],
+  "dc:dcFlowAft3": ["dcBrightloopsAftPumpController"],
+  "dc:dcFlowAft4": ["dcBrightloopsAftPumpController"],
+  "dc:dcFlowFwd1": ["dcBrightloopsFwdPumpController"],
+  "dc:dcFlowFwd2": ["dcBrightloopsFwdPumpController"],
+  "dc:dcFlowUgrid1": ["dcUgridsPumpController"],
+  "dc:dcFlowUgrid2": ["dcUgridsPumpController"],
+  "dc:dcMixAft": ["dcBrightloopsAftWarmupMixController"],
+  "dc:dcMixExchanger": ["dcHeatDumpController"],
+  "dc:dcMixFwd": ["dcBrightloopsFwdWarmupMixController"],
+  "dc:dcMixRecovery": ["dcRecoveryMixController"],
+  "dc:dcMixUgrid": ["dcUgridsWarmupMixController"],
+  "dc:dcPumpAft": ["dcBrightloopsAftPumpController"],
+  "dc:dcPumpFwd": ["dcBrightloopsFwdPumpController"],
+  "dc:dcPumpUgrid": ["dcUgridsPumpController"],
+  "dc:dcTemperatureAft1Return": ["dcBrightloopsAftWarmupMixController"],
+  "dc:dcTemperatureAft2Return": ["dcBrightloopsAftWarmupMixController"],
+  "dc:dcTemperatureAft3Return": ["dcBrightloopsAftWarmupMixController"],
+  "dc:dcTemperatureAft4Return": ["dcBrightloopsAftWarmupMixController"],
+  "dc:dcTemperatureFwd1Return": ["dcBrightloopsFwdWarmupMixController"],
+  "dc:dcTemperatureFwd2Return": ["dcBrightloopsFwdWarmupMixController"],
+  "dc:dcTemperatureRecovery": ["dcRecoveryMixController"],
+  "dc:dcTemperatureSupply": ["dcHeatDumpController"],
+  "dc:dcTemperatureUgrid1Return": ["dcUgridsWarmupMixController"],
+  "dc:dcTemperatureUgrid2Return": ["dcUgridsWarmupMixController"],
+  "dhw:dhwFlowBoosting": ["dhwPumpFlowController"],
+  "dhw:dhwFlowcontrolDc": ["dhwDcFlowController"],
+  "dhw:dhwFlowcontrolDrives": ["dhwDrivesFlowController"],
+  "dhw:dhwPump": ["dhwPumpFlowController"],
+  "dhw:dhwTemperatureDcReturn": ["dhwDcFlowController"],
+  "dhw:dhwTemperatureDrivesReturn": ["dhwDrivesFlowController"],
+  "drives:drivesFlowcontrolPropdriveAft": ["drivesAftFlowController"],
+  "drives:drivesFlowcontrolPropdriveFwd": ["drivesFwdFlowController"],
+  "drives:drivesFlowPropdriveAft1": ["drivesAftFlowController"],
+  "drives:drivesFlowPropdriveAft2": ["drivesAftFlowController"],
+  "drives:drivesFlowPropdriveFwd1": ["drivesFwdFlowController"],
+  "drives:drivesFlowPropdriveFwd2": ["drivesFwdFlowController"],
+  "drives:drivesFlowShorepower": ["drivesPumpControllerShorepower"],
+  "drives:drivesMixExchanger": ["drivesHeatDumpController"],
+  "drives:drivesMixRecovery": ["drivesRecoveryMixController"],
+  "drives:drivesPump1": ["drivesPumpControllerPropulsion", "drivesPumpControllerShorepower"],
+  "drives:drivesPump2": ["drivesPumpControllerPropulsion", "drivesPumpControllerShorepower"],
+  "drives:drivesTemperatureRecovery": ["drivesRecoveryMixController"],
+  "drives:drivesTemperatureSupply": ["drivesHeatDumpController"],
+  "pcm:pcmFlowcontrolModule1": ["pcmModule1FlowController"],
+  "pcm:pcmFlowcontrolModule2": ["pcmModule2FlowController"],
+  "pcm:pcmFlowcontrolModule3": ["pcmModule3FlowController"],
+  "pcm:pcmFlowcontrolModule4": ["pcmModule4FlowController"],
+  "pcm:pcmFlowModule1": ["pcmModule1FlowController"],
+  "pcm:pcmFlowModule2": ["pcmModule2FlowController"],
+  "pcm:pcmFlowModule3": ["pcmModule3FlowController"],
+  "pcm:pcmFlowModule4": ["pcmModule4FlowController"],
+  "pcm:pcmPump": ["pcmPumpFlowController"],
+  "pvt:pvtMixExchanger": ["pvtHeatDumpController"],
+  "pvt:pvtMixMainAft": ["pvtMainAftWarmupMixController"],
+  "pvt:pvtMixMainFwd": ["pvtMainFwdWarmupMixController"],
+  "pvt:pvtMixOwners": ["pvtOwnersWarmupMixController"],
+  "pvt:pvtPumpMainAft": ["pvtMainAftPumpController"],
+  "pvt:pvtPumpMainFwd": ["pvtMainFwdPumpController"],
+  "pvt:pvtPumpOwners": ["pvtOwnersPumpController"],
+  "pvt:pvtTemperatureMainAftReturn": ["pvtMainAftPumpController", "pvtMainAftWarmupMixController"],
+  "pvt:pvtTemperatureMainFwdReturn": ["pvtMainFwdPumpController", "pvtMainFwdWarmupMixController"],
+  "pvt:pvtTemperatureOwnersReturn": ["pvtOwnersPumpController", "pvtOwnersWarmupMixController"],
+  "pvt:pvtTemperatureSupply": ["pvtHeatDumpController"],
+  "thrusters:thrustersFlowAft": ["thrustersAftFlowController"],
+  "thrusters:thrustersFlowcontrolAft": [
+    "thrustersAftFlowController",
+    "thrustersAftRecoveryTemperatureController",
+  ],
+  "thrusters:thrustersFlowcontrolFwd": [
+    "thrustersFwdFlowController",
+    "thrustersFwdRecoveryTemperatureController",
+  ],
+  "thrusters:thrustersFlowFwd": ["thrustersFwdFlowController"],
+  "thrusters:thrustersMixExchanger": ["thrustersHeatDumpController"],
+  "thrusters:thrustersMixRecovery": ["thrustersWarmupMixController"],
+  "thrusters:thrustersPump1": ["thrustersPumpController"],
+  "thrusters:thrustersPump2": ["thrustersPumpController"],
+  "thrusters:thrustersTemperatureAft": ["thrustersAftRecoveryTemperatureController"],
+  "thrusters:thrustersTemperatureFwd": ["thrustersFwdRecoveryTemperatureController"],
+  "thrusters:thrustersTemperatureRecovery": ["thrustersWarmupMixController"],
+  "thrusters:thrustersTemperatureSupply": ["thrustersHeatDumpController"],
+};
 
 /** The MQTT topic of each component, by technical name. */
 export const MQTT_TOPICS = {
