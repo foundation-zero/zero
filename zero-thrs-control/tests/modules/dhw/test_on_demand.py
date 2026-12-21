@@ -488,6 +488,37 @@ def test_switching_back_to_sequential_stops_the_heat_pump_with_flow(
     ]
 
 
+def test_switching_back_to_sequential_keeps_flow_through_a_single_tank(
+    control: DhwControl, runner: DhwRunner, on_demand: DhwSimulationInputs
+):
+    _update_parameters(
+        control,
+        tank2_enabled=False,
+        tank3_enabled=False,
+        heatpump_boosting_enabled=False,
+        ht_boosting_enabled=False,
+    )
+    _run_until_heatpump_boosts(control, runner)
+    _run_compressor(runner, on_demand, 0.5)
+
+    _update_parameters(control, heatpump_on_demand_enabled=False)
+    for sensor_values, _, _ in runner.ticks_for(timedelta(minutes=3)):
+        assert control.mode.is_stopping_heatpump
+        assert (
+            _flow_through_heatpump(sensor_values)
+            >= control.parameters.heatpump_minimum_flow
+        )
+
+    _run_compressor(runner, on_demand, 0)
+    _, control_values, controller_state = _run(runner, 5)
+
+    assert _tank_valves(control_values, 1) == _OPEN_TANK | {
+        "boosting_supply": 0.0,
+        "boosting_return": 0.0,
+    }
+    assert _tank_states(controller_state)[0] == TankState.IN_USE.value
+
+
 def test_switching_back_to_sequential_fills_a_tank_again(
     control: DhwControl, runner: DhwRunner
 ):
