@@ -1,8 +1,9 @@
 from collections.abc import Callable, Sequence
-from datetime import UTC, datetime, timedelta
+from datetime import datetime
 
 import pytest
 
+from tests.helpers.clock import Clock
 from thrs.control.controllers import PcmChargeController
 from thrs.control.modules.pcm.control import (
     PcmControl,
@@ -38,17 +39,6 @@ STEP = 10.0  # seconds; well inside the sample gap limit
 # the clock.
 PURGE_SECONDS = 60 * PCM_MODULE_PURGE_VOLUME / FLOW + 2 * STEP
 DWELL_SECONDS = PCM_ANCHOR_DWELL + 2 * STEP
-
-
-class Clock:
-    def __init__(self) -> None:
-        self.now = datetime(2026, 1, 1, tzinfo=UTC)
-
-    def __call__(self) -> datetime:
-        return self.now
-
-    def advance(self, seconds: float) -> None:
-        self.now += timedelta(seconds=seconds)
 
 
 def _controller(
