@@ -27,6 +27,7 @@ from thrs.control.declarations import (
     FlowDistributionLinks,
     FlowPumpLinks,
     ModeTarget,
+    OutputLimit,
     PcmChargeLinks,
     PidLinks,
     PumpsLinks,
@@ -94,6 +95,16 @@ def _picks_by_mode[Parameters, Mode](
     return len(signature(target).parameters) > 1
 
 
+def _limit[Parameters: ThrsValues, Mode: ControlMode](
+    limit: ParameterLink[Parameters, float]
+    | Callable[[Parameters, Mode], float]
+    | float,
+) -> OutputLimit[Parameters, Mode]:
+    if callable(limit) and _picks_by_mode(limit):
+        return ModeTarget(pick=limit)
+    return limit
+
+
 class ControllerSet[
     SensorValues: ThrsValues,
     ControlValues: ThrsValues,
@@ -130,8 +141,12 @@ class ControllerSet[
         | Computed,
         tuning: ParameterLink[Parameters, Tuning],
         output_limits: tuple[
-            ParameterLink[Parameters, float] | float,
-            ParameterLink[Parameters, float] | float,
+            ParameterLink[Parameters, float]
+            | Callable[[Parameters, Mode], float]
+            | float,
+            ParameterLink[Parameters, float]
+            | Callable[[Parameters, Mode], float]
+            | float,
         ] = (0, 1),
     ) -> PidLinks[SensorValues, ControlValues, Parameters, Mode]:
         """A PID controller.
@@ -140,8 +155,10 @@ class ControllerSet[
         flow balance branch whose Target it sets. Its target is a Parameter, or
         a function of the Parameters and the Control mode that picks one, such
         as `lambda parameters, mode: parameters.a if mode.is_warmup else
-        parameters.b`.
+        parameters.b`. Each output limit is a number, a Parameter or such a
+        function.
         """
+        lowest, highest = output_limits
         return PidLinks(
             measurement=measurement,
             actuator=actuator,
@@ -151,7 +168,7 @@ class ControllerSet[
                 else target
             ),
             tuning=tuning,
-            output_limits=output_limits,
+            output_limits=(_limit(lowest), _limit(highest)),
         )
 
     @classmethod
@@ -208,11 +225,24 @@ class ControllerSet[
         *,
         actuator: PumpsLinks[ControlValues],
         tuning: ParameterLink[Parameters, Tuning],
-        output_limits: tuple[float, float],
+        output_limits: tuple[
+            ParameterLink[Parameters, float]
+            | Callable[[Parameters, Mode], float]
+            | float,
+            ParameterLink[Parameters, float]
+            | Callable[[Parameters, Mode], float]
+            | float,
+        ],
     ) -> FlowPumpLinks[SensorValues, ControlValues, Parameters]:
-        """A flow balance's pump controller, driving whichever `actuator` pump runs."""
+        """A flow balance's pump controller, driving whichever `actuator` pump runs.
+
+        Its output limits are given as a PID controller's are.
+        """
+        lowest, highest = output_limits
         return FlowPumpLinks(
-            actuator=actuator, tuning=tuning, output_limits=output_limits
+            actuator=actuator,
+            tuning=tuning,
+            output_limits=(_limit(lowest), _limit(highest)),
         )
 
     @classmethod

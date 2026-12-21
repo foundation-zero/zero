@@ -2117,6 +2117,13 @@ export const DRIVES_PARAMETERS_DEFINITION = {
     default: [0.05, 0.01, 0],
     path: ["thrs", "controller", "drives", "parameters", "heatDumpTuning"],
   },
+  minimumPumpDutypoint: {
+    componentType: ParametersType.Dutypoint,
+    description: "Lowest pump duty point while shore power is off.",
+    default: 0.1,
+    bounds: { minimum: 0.1, maximum: 1 },
+    path: ["thrs", "controller", "drives", "parameters", "minimumPumpDutypoint"],
+  },
   propulsionDrivesFlowSetpoint: {
     componentType: ParametersType.Flow,
     description: "Flow through the two drives of each pod.",
@@ -2169,10 +2176,18 @@ export const DRIVES_PARAMETERS_DEFINITION = {
   shorepowerMinimumFlow: {
     componentType: ParametersType.Flow,
     description:
-      "Flow below which the pump will run at minimum speed, since the converters will have closed their valves. Set it below the flow the converters draw at low load.",
-    default: 1,
+      "Flow below which the converters have closed their valves and the pump runs at the shore power minimum pump duty point. Must stay below the flow the pump gives at that duty point, or the pump stays at it.",
+    default: 0.5,
     bounds: { minimum: 0, maximum: 100 },
     path: ["thrs", "controller", "drives", "parameters", "shorepowerMinimumFlow"],
+  },
+  shorepowerMinimumPumpDutypoint: {
+    componentType: ParametersType.Dutypoint,
+    description:
+      "Lowest pump duty point while shore power is on, also while a pod gets flow. Below it the pump does not push water through the shore power converters: on board 0.4 gave about 1 l/min with the drive valves closed. The shore power minimum flow must stay below the flow the pump gives at this duty point.",
+    default: 0.4,
+    bounds: { minimum: 0.1, maximum: 1 },
+    path: ["thrs", "controller", "drives", "parameters", "shorepowerMinimumPumpDutypoint"],
   },
   shorepowerRecoveryTemperature: {
     componentType: ParametersType.Temperature,

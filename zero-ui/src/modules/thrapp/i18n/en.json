@@ -199,6 +199,8 @@
           "cooldownTemperatureDifference": "Cooldown temperature difference",
           "shorepowerFlowSetpoint": "Shore power flow",
           "shorepowerMinimumFlow": "Shore power minimum flow",
+          "shorepowerMinimumPumpDutypoint": "Shore power minimum pump duty point",
+          "minimumPumpDutypoint": "Minimum pump duty point",
           "propulsionDrivesFlowSetpoint": "Propulsion drives flow"
         },
         "temperatureSettings": {

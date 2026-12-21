@@ -2134,6 +2134,7 @@ fragment DrivesParameters on Query {
           cooldownTemperatureDifference
           fwdFlowBalanceTuning
           heatDumpTuning
+          minimumPumpDutypoint
           propulsionDrivesFlowSetpoint
           propulsionMaximumSupplyTemperature
           propulsionRecoveryTemperature
@@ -2142,6 +2143,7 @@ fragment DrivesParameters on Query {
           shorepowerFlowSetpoint
           shorepowerMaximumSupplyTemperature
           shorepowerMinimumFlow
+          shorepowerMinimumPumpDutypoint
           shorepowerRecoveryTemperature
         }
       }

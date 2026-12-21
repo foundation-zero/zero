@@ -24,6 +24,16 @@ const t = tScoped("thrapp.parameters.drives");
       >
         {{ t("items.shorepowerMinimumFlow") }}
       </ParameterItems.Flow>
+      <ParameterItems.Dutypoint
+        :source="getField(ParametersType.Dutypoint, 'drives', 'shorepowerMinimumPumpDutypoint')"
+      >
+        {{ t("items.shorepowerMinimumPumpDutypoint") }}
+      </ParameterItems.Dutypoint>
+      <ParameterItems.Dutypoint
+        :source="getField(ParametersType.Dutypoint, 'drives', 'minimumPumpDutypoint')"
+      >
+        {{ t("items.minimumPumpDutypoint") }}
+      </ParameterItems.Dutypoint>
       <ParameterItems.Flow
         :source="getField(ParametersType.Flow, 'drives', 'propulsionDrivesFlowSetpoint')"
       >
