@@ -732,3 +732,24 @@ def test_engaging_while_charging_continues_from_the_applied_values(
         ]
     )
     assert not controller_state.pcm_pump_flow_controller.enabled.value
+
+
+def test_engaging_into_charging_stops_a_running_pump(
+    runner: PcmRunner, control: PcmControl, simulation: PcmSimulation
+):
+    _request(control, charging_requested=True)
+    runner.run_until(lambda *_: control.mode.is_charging, within=timedelta(minutes=2))
+    sensor_values, charging_values, _ = runner.run(150)
+    assert sensor_values is not None
+    settled = sensor_values.model_copy(deep=True)
+    settled.pcm_switch_consumers.position_rel = Stamped.stamp(
+        charging_values.pcm_switch_consumers.setpoint.value
+    )
+    applied = charging_values.model_copy(deep=True)
+    applied.pcm_pump.on = Stamped.stamp(True)
+
+    engaged = PcmControl(control.parameters, simulation.time, applied)
+    control_values, _ = engaged.control(settled)
+
+    assert engaged.mode.is_charging
+    assert not control_values.pcm_pump.on.value

@@ -141,7 +141,7 @@ class _PcmStateMachine(StateChart["PcmControl"]):
         exit=["_deactivate_pump", "_disable_flow_balancing"],
     )
     charging = State(
-        enter=["_set_valves_to_charging", "_start_mode_tracking"],
+        enter=["_set_valves_to_charging", "_deactivate_pump", "_start_mode_tracking"],
         exit="_disable_charging_flow_control",
     )
     boosting = State(enter="_set_valves_to_boosting")
