@@ -44,7 +44,8 @@ def simulation_inputs() -> HighTemperatureSimulationInputs:
         thrusters_seawater_supply=Boundary(
             temperature=Stamped.stamp(32), flow=Stamped.stamp(64)
         ),
-        thrusters_pcs=Pcs(mode=Stamped.stamp(PcsMode.PROPULSION)),
+        thrusters_pcs_aft=Pcs(mode=Stamped.stamp(PcsMode.PROPULSION)),
+        thrusters_pcs_fwd=Pcs(mode=Stamped.stamp(PcsMode.PROPULSION)),
         pvt_main_fwd=HeatSource(heat_flow=Stamped.stamp(16000)),
         pvt_main_aft=HeatSource(heat_flow=Stamped.stamp(16000)),
         pvt_owners=HeatSource(heat_flow=Stamped.stamp(8000)),

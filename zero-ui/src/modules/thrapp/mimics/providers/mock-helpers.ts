@@ -13,7 +13,7 @@ import {
   PcmChargingState,
   SensorComponentType,
   SensorDefinitionMap,
-  ThrusterMode,
+  PcsMode,
 } from "@/modules/thrapp/types/thrs";
 import { useIntervalFn } from "@vueuse/core";
 import { computed, MaybeRef, ref, Ref, unref } from "vue";
@@ -114,10 +114,11 @@ export const SENSOR_VALUES_FACTORY: ValueFactory<SensorDefinitionMap> = {
   },
   [SensorComponentType.Pcs]: () => {
     const mode = useRandomizedState([
-      ThrusterMode.Maneuvering,
-      ThrusterMode.Off,
-      ThrusterMode.Propulsion,
-      ThrusterMode.Regeneration,
+      PcsMode.Off,
+      PcsMode.Sailing,
+      PcsMode.Propulsion,
+      PcsMode.Maneuvering,
+      PcsMode.Regeneration,
     ]);
     return computed(() => ({ mode: stamp(mode) }));
   },

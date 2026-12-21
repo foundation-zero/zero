@@ -5,15 +5,16 @@ import SelectContent from "@/components/ui/select/SelectContent.vue";
 import SelectItem from "@/components/ui/select/SelectItem.vue";
 import SelectTrigger from "@/components/ui/select/SelectTrigger.vue";
 import SelectValue from "@/components/ui/select/SelectValue.vue";
-import { THRUSTER_MODES } from "@/modules/thrsim/lib/consts";
+import { PCS_MODE_KEYS, PCS_MODES } from "@/modules/thrapp/mimics/components/pcs";
 import { simulationInputsForm } from "@/modules/thrsim/stores/thrs";
 import { PcsSimulation, SimulationComponentType } from "@/modules/thrsim/types";
-import { toUpperCamelCase } from "@common/lib/utils";
+import { tScoped, toUpperCamelCase } from "@common/lib/utils";
 import { RiLoader2Line, RiSendPlaneLine } from "@remixicon/vue";
 import { toRef } from "vue";
 import { useI18n } from "vue-i18n";
 
 const { t } = useI18n();
+const tMode = tScoped("thrapp.mimics.pcs.modes");
 
 const props = defineProps<{
   values: PcsSimulation;
@@ -40,20 +41,17 @@ const { submit, isSubmitting, error, mode } = simulationInputsForm(props.compone
       </header>
       <div class="grid gap-6">
         <Select v-model="mode.value.value">
-          <SelectTrigger class="w-full border-border capitalize">
-            <SelectValue
-              class="capitalize"
-              :placeholder="t('thrs.labels.selectMode')"
-            >
-              <span class="capitalize">{{ mode.value.value.toLocaleLowerCase() }}</span>
+          <SelectTrigger class="w-full border-border">
+            <SelectValue :placeholder="t('thrs.labels.selectMode')">
+              {{ tMode(PCS_MODE_KEYS[mode.value.value]) }}
             </SelectValue>
           </SelectTrigger>
-          <SelectContent class="capitalize">
+          <SelectContent>
             <SelectItem
-              v-for="propMode in THRUSTER_MODES"
-              :key="propMode"
-              :value="propMode"
-              >{{ propMode.toLocaleLowerCase() }}</SelectItem
+              v-for="pcsMode in PCS_MODES"
+              :key="pcsMode"
+              :value="pcsMode"
+              >{{ tMode(PCS_MODE_KEYS[pcsMode]) }}</SelectItem
             >
           </SelectContent>
         </Select>

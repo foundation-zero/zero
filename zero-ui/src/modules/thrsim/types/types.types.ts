@@ -7,10 +7,10 @@ import {
   ExtractValues,
   ModeSelector,
   ParameterDefinitions,
+  PcsMode,
   SchemaDefinition,
   SchemaDefinitions,
   SensorDefinitions,
-  ThrusterMode,
 } from "@/modules/thrapp/types/thrs";
 import { Stamped } from "@common/types";
 import { SimulationComponentType } from "./types.consts";
@@ -74,7 +74,7 @@ export type AdsorptionChillerSimulation = {
   freeCooling: Stamped<boolean>;
 };
 
-export type PcsSimulation = ModeSelector<ThrusterMode>;
+export type PcsSimulation = ModeSelector<PcsMode>;
 
 export type SimulationDefinition<T extends SimulationComponentType = SimulationComponentType> =
   SchemaDefinition<T>;

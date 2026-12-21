@@ -312,9 +312,11 @@
           "warmupTemperature": "Warmup temperature",
           "recoveryTemperature": "Recovery temperature (AFT & FWD)",
           "maximumSupplyTemperature": "Maximum supply temperature",
+          "overheatSupplyTemperature": "Overheat supply temperature",
           "minimumFlow": "Minimum flow",
           "coolingFlow": "Cooling flow",
-          "maximumFlow": "Maximum flow"
+          "maximumFlow": "Maximum flow",
+          "flowcontrolMinimumOpening": "Flow control valve minimum opening"
         },
         "temperatureSettings": {
           "title": "Temperature settings",
@@ -531,6 +533,7 @@
       },
       "items": {
         "mode": "Mode",
+        "driveEnable": "Drive enable",
         "outputMinimum": "Output minimum",
         "tankState": "Tank state",
         "incomingFlow": "Incoming flow",
@@ -694,6 +697,15 @@
           "domesticHotWaterTitle": "Fresh water system"
         }
       },
+      "pcs": {
+        "modes": {
+          "off": "Off",
+          "sailing": "Sailing",
+          "propulsion": "Propulsion",
+          "maneuvering": "Maneuvering",
+          "regeneration": "Regeneration"
+        }
+      },
       "thrusters": {
         "assets": {
           "aftTitle": "Thruster AFT",
@@ -772,6 +784,7 @@
           "ManualControl": "Manual control",
           "thrusters": {
             "idle": "Idle",
+            "standby": "Standby",
             "warmup": "Warmup",
             "recovery": "Recovery",
             "cooldown": "Cooldown",

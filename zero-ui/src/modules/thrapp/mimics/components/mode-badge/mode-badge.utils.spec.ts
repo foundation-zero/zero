@@ -97,6 +97,12 @@ describe("getModuleModes", () => {
     ]);
   });
 
+  it("shows standby thrusters as active", () => {
+    expect(getModuleModes("thrusters", automatic("thrusters", { mode: "standby" }), t)).toEqual([
+      { mode: ModeBadgeMode.Active, label: "Standby" },
+    ]);
+  });
+
   it("shows the modes of a single-target module without a prefix", () => {
     const control = automatic("dhw", {
       boostingMode: "boosting_high_temperature",

@@ -34,6 +34,11 @@ const t = tScoped("thrapp.parameters.thrusters");
       >
         {{ t("items.maximumSupplyTemperature") }}
       </ParameterItems.Temperature>
+      <ParameterItems.Temperature
+        :source="getField(ParametersType.Temperature, 'thrusters', 'overheatSupplyTemperature')"
+      >
+        {{ t("items.overheatSupplyTemperature") }}
+      </ParameterItems.Temperature>
     </Parameters.List>
   </Parameters.Card>
 </template>

@@ -17,7 +17,6 @@ from thrs.input_output.definitions.system import AmcsModeStatus
 from thrs.input_output.definitions.units import (
     GLYCOL_20_HEAT_TRANSFER_CONVERSION,
     OptionalCelsius,
-    PcsMode,
 )
 from thrs.input_output.root_types import (
     AmcsHeartbeatControlValues,
@@ -106,17 +105,15 @@ class ThrustersSensorValues(AmcsModeSensorValues):
         sensor.PressureSensor,
         component_meta(yard_tag="50001097-02", component_type="pressure_sensor"),
     ]
-    thrusters_thruster_aft: Annotated[
-        sensor.Thruster,
+    thrusters_pcs_aft: Annotated[
+        sensor.Pcs,
         component_meta(
             yard_tag="15001001",
-            component_type="thruster",
+            component_type="pcs",
             included_in_fmu=False,
-            topic_override=TopicOverride(path="dummy-pcs/thruster-aft-active"),
+            topic_override=TopicOverride(path="150000-propulsion/pcs-aft"),
         ),
-    ] = sensor.Thruster(  # TODO: Remove default
-        active=Stamped(value=False, timestamp=datetime.fromtimestamp(0, UTC))
-    )
+    ]
 
     @computed_field(
         json_schema_extra=computed_meta(
@@ -139,17 +136,15 @@ class ThrustersSensorValues(AmcsModeSensorValues):
             heat_transfer_conversion=GLYCOL_20_HEAT_TRANSFER_CONVERSION,
         )
 
-    thrusters_thruster_fwd: Annotated[
-        sensor.Thruster,
+    thrusters_pcs_fwd: Annotated[
+        sensor.Pcs,
         component_meta(
             yard_tag="15001002",
-            component_type="thruster",
+            component_type="pcs",
             included_in_fmu=False,
-            topic_override=TopicOverride(path="dummy-pcs/thruster-fwd-active"),
+            topic_override=TopicOverride(path="150000-propulsion/pcs-fwd"),
         ),
-    ] = sensor.Thruster(  # TODO: Remove default
-        active=Stamped(value=False, timestamp=datetime.fromtimestamp(0, UTC))
-    )
+    ]
 
     @computed_field(
         json_schema_extra=computed_meta(
@@ -171,18 +166,6 @@ class ThrustersSensorValues(AmcsModeSensorValues):
             flow=lambda values: values.thrusters_flow_fwd.flow,
             heat_transfer_conversion=GLYCOL_20_HEAT_TRANSFER_CONVERSION,
         )
-
-    thrusters_pcs: Annotated[
-        sensor.Pcs,
-        component_meta(
-            yard_tag="1500",
-            component_type="pcs",
-            included_in_fmu=False,
-            topic_override=TopicOverride(path="dummy-pcs/pcs-mode"),
-        ),
-    ] = sensor.Pcs(  # TODO: Remove default
-        mode=Stamped(value=PcsMode.OFF, timestamp=datetime.fromtimestamp(0, UTC))
-    )
 
     @computed_field(
         json_schema_extra=computed_meta(
@@ -367,7 +350,8 @@ class ThrustersSimulationInputs(ThrsValues):
     thrusters_thruster_fwd: simulation.Thruster
     thrusters_seawater_supply: simulation.Boundary
     thrusters_pcm_supply: simulation.TemperatureBoundary
-    thrusters_pcs: simulation.Pcs
+    thrusters_pcs_aft: simulation.Pcs
+    thrusters_pcs_fwd: simulation.Pcs
     mode: Annotated[AmcsModeStatus, component_meta(included_in_fmu=False)]
 
     @computed_field(json_schema_extra=computed_meta(included_in_fmu=False))
