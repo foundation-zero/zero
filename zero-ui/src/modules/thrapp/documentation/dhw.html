@@ -368,7 +368,8 @@ stateDiagram-v2
       <td>
         The longest the flow through the heatpump is kept after it is switched off while its
         compressor does not read 0, for example when zero-termodinamica does not read it. The pump
-        then stops; if the compressor still runs, the Heatpump running without flow alarm follows.
+        then stops; if the compressor still runs, the Heatpump compressor not stopping warning and
+        the Heatpump running without flow alarm follow.
       </td>
     </tr>
     <tr>
@@ -478,6 +479,14 @@ stateDiagram-v2
       </td>
     </tr>
     <tr>
+      <td>Heatpump compressor not stopping</td>
+      <td><span data-severity="warning">warning</span></td>
+      <td>
+        The heatpump is switched off, but its compressor has still read running for
+        <code>heatpump_stopping_timeout</code>. Check the heatpump on its own panel.
+      </td>
+    </tr>
+    <tr>
       <td>Heatpump running without flow</td>
       <td><span data-severity="alarm">alarm</span></td>
       <td>
@@ -492,7 +501,7 @@ stateDiagram-v2
 <p
   class="version"
   data-module="dhw"
-  data-facts="3779de8"
+  data-facts="ffcfbae"
 >
-  Control version 3779de8 · 2026-12-21
+  Control version ffcfbae · 2026-12-21
 </p>

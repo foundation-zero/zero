@@ -15,6 +15,7 @@ from thrs.input_output.definitions.units import TankState
 WARNING_CODE = "Tank in use below minimum temperature"
 STALE_CODE = "Heatpump reading stale"
 NO_FLOW_CODE = "Heatpump running without flow"
+NOT_STOPPING_CODE = "Heatpump compressor not stopping"
 STARTED = datetime(2026, 1, 1, tzinfo=UTC)
 
 
@@ -139,6 +140,25 @@ def test_heatpump_reading_older_than_30_s_raises_warning(
     assert _stale_alarms(alarms, sensor_values, parameters) == messages
 
 
+def test_heatpump_reading_age_follows_the_compressor_speed(
+    alarms: DhwAlarms,
+    clock: _Clock,
+    sensor_values: DhwSensorValues,
+    parameters: DhwParameters,
+):
+    # In the simulation the heat pump's on comes from the control values, stamped
+    # every tick, and its compressor speed from the simulation input
+    clock.now = STARTED + timedelta(seconds=31)
+    sensor_values.dhw_heatpump = sensor.Heatpump(
+        on=Stamped(value=False, timestamp=clock.now),
+        compressor_speed=Stamped(value=0, timestamp=STARTED),
+    )
+
+    assert _stale_alarms(alarms, sensor_values, parameters) == [
+        "Heatpump last read 31 s ago"
+    ]
+
+
 @pytest.mark.parametrize(
     ("running", "messages"),
     [(30, []), (31, ["Heatpump not read since DHW started 31 s ago"])],
@@ -231,6 +251,68 @@ def test_compressor_stopped_or_with_flow_raises_no_alarm(
     for _ in range(5):
         assert (
             _no_flow_alarms(alarms, clock, sensor_values, parameters, compressor_speed)
+            == []
+        )
+        clock.now += timedelta(minutes=1)
+
+
+def _not_stopping_alarms(
+    alarms: DhwAlarms,
+    clock: _Clock,
+    sensor_values: DhwSensorValues,
+    parameters: DhwParameters,
+    switched_on: bool,
+    compressor_speed: float,
+) -> list[str]:
+    sensor_values.dhw_heatpump = sensor.Heatpump(
+        on=Stamped(value=switched_on, timestamp=clock.now),
+        compressor_speed=Stamped(value=compressor_speed, timestamp=clock.now),
+    )
+    control_values = DhwControlValues.initial()
+    control_values.dhw_heatpump.on = Stamped(value=switched_on, timestamp=clock.now)
+    raised = alarms.check(
+        sensor_values,
+        control_values,
+        controller_state(TankState.STANDBY, parameters),
+    )
+    return [alarm.message for alarm in raised if alarm.code == NOT_STOPPING_CODE]
+
+
+def test_compressor_running_after_switch_off_raises_warning_after_stopping_timeout(
+    alarms: DhwAlarms,
+    clock: _Clock,
+    sensor_values: DhwSensorValues,
+    parameters: DhwParameters,
+):
+    timeout = timedelta(seconds=parameters.heatpump_stopping_timeout)
+    assert (
+        _not_stopping_alarms(alarms, clock, sensor_values, parameters, False, 0.5) == []
+    )
+    clock.now += timeout - timedelta(seconds=1)
+    assert (
+        _not_stopping_alarms(alarms, clock, sensor_values, parameters, False, 0.5) == []
+    )
+    clock.now += timedelta(seconds=1)
+
+    assert _not_stopping_alarms(
+        alarms, clock, sensor_values, parameters, False, 0.5
+    ) == ["Heatpump switched off, but its compressor still at 50% after 600 s"]
+
+
+@pytest.mark.parametrize(("switched_on", "compressor_speed"), [(True, 0.5), (False, 0)])
+def test_compressor_switched_on_or_stopped_raises_no_not_stopping_warning(
+    alarms: DhwAlarms,
+    clock: _Clock,
+    sensor_values: DhwSensorValues,
+    parameters: DhwParameters,
+    switched_on: bool,
+    compressor_speed: float,
+):
+    for _ in range(15):
+        assert (
+            _not_stopping_alarms(
+                alarms, clock, sensor_values, parameters, switched_on, compressor_speed
+            )
             == []
         )
         clock.now += timedelta(minutes=1)

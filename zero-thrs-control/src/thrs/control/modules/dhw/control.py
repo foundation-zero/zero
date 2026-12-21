@@ -298,7 +298,7 @@ def _heatpump_reading_age(
 ) -> timedelta | None:
     """How old the heat pump's reading is, or None before the first one."""
     heatpump = sensor_values.dhw_heatpump
-    return None if heatpump is None else now - heatpump.on.timestamp
+    return None if heatpump is None else now - heatpump.compressor_speed.timestamp
 
 
 def _heatpump_read_recently(sensor_values: DhwSensorValues, now: datetime) -> bool:
@@ -1498,6 +1498,7 @@ class DhwAlarms(BaseAlarms[DhwSensorValues, DhwControlValues, DhwControllerState
         super().__init__(time_fn)
         self._first_checked: datetime | None = None
         self._heatpump_without_flow_since: datetime | None = None
+        self._compressor_running_while_off_since: datetime | None = None
 
     @staticmethod
     def _check_tank_temperature(
@@ -1569,6 +1570,28 @@ class DhwAlarms(BaseAlarms[DhwSensorValues, DhwControlValues, DhwControllerState
         if duration < _HEATPUMP_WITHOUT_FLOW_ALARM_DELAY:
             return None
         return f"Heatpump compressor at {speed:.0%} with {flow:.1f} L/min through the heatpump for {duration.total_seconds():.0f} s"
+
+    @alarm("Heatpump compressor not stopping", severity=Severity.WARNING)
+    def check_heatpump_compressor_not_stopping(
+        self,
+        sensor_values: DhwSensorValues,
+        control_values: DhwControlValues,
+        controller_state: DhwControllerState,
+    ) -> str | None:
+        now = self._time()
+        speed = _compressor_speed(sensor_values, now)
+        if control_values.dhw_heatpump.on.value or speed is None or speed == 0:
+            self._compressor_running_while_off_since = None
+            return None
+        if self._compressor_running_while_off_since is None:
+            self._compressor_running_while_off_since = now
+        duration = now - self._compressor_running_while_off_since
+        if (
+            duration.total_seconds()
+            < controller_state.parameters.heatpump_stopping_timeout
+        ):
+            return None
+        return f"Heatpump switched off, but its compressor still at {speed:.0%} after {duration.total_seconds():.0f} s"
 
     @alarm("Tank in use below minimum temperature", severity=Severity.WARNING)
     def check_tank_in_use_below_minimum_temperature(
