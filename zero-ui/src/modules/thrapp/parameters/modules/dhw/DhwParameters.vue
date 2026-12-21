@@ -6,6 +6,7 @@ import DhwBoostingHeatpump from "./sections/DhwBoostingHeatpump.vue";
 import DhwBoostingHighTemperature from "./sections/DhwBoostingHighTemperature.vue";
 import DhwBoostingModeSelection from "./sections/DhwBoostingModeSelection.vue";
 import DhwFillingParameters from "./sections/DhwFillingParameters.vue";
+import DhwHeatpumpOnDemand from "./sections/DhwHeatpumpOnDemand.vue";
 import DhwPidTuning from "./sections/DhwPidTuning.vue";
 import DhwTankSelection from "./sections/DhwTankSelection.vue";
 
@@ -21,6 +22,7 @@ provideHideEditorIfNotEditable(false);
       <Parameters.ResetButton module="dhw" />
     </Parameters.Header>
     <DhwTankSelection />
+    <DhwHeatpumpOnDemand />
     <DhwFillingParameters />
     <DhwBoostingModeSelection />
     <DhwBoostingHeatpump />

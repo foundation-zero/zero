@@ -1674,6 +1674,13 @@ export const DHW_PARAMETERS_DEFINITION = {
     bounds: { maximum: 100, exclusiveMinimum: 0 },
     path: ["thrs", "controller", "dhw", "parameters", "heatpumpMinimumFlow"],
   },
+  heatpumpOnDemandEnabled: {
+    componentType: ParametersType.Enabled,
+    description:
+      "Heatpump on demand: every enabled tank supplies the taps and the heatpump keeps them warm continuously. It replaces sequential filling and boosting, so heatpump boosting and high temperature boosting are not used while it is enabled",
+    default: false,
+    path: ["thrs", "controller", "dhw", "parameters", "heatpumpOnDemandEnabled"],
+  },
   heatpumpStartupGrace: {
     componentType: ParametersType.Duration,
     description:
@@ -1762,6 +1769,22 @@ export const DHW_PARAMETERS_DEFINITION = {
     default: 42,
     bounds: { minimum: 0, maximum: 100 },
     path: ["thrs", "controller", "dhw", "parameters", "minimumTankTemperature"],
+  },
+  onDemandFillPauseTemperature: {
+    componentType: ParametersType.Temperature,
+    description:
+      "With heatpump on demand, topping up the tanks pauses while the water leaving the tanks is colder than this, so cold fresh water does not reach the taps",
+    default: 43,
+    bounds: { minimum: 0, maximum: 100 },
+    path: ["thrs", "controller", "dhw", "parameters", "onDemandFillPauseTemperature"],
+  },
+  onDemandFillResumeTemperature: {
+    componentType: ParametersType.Temperature,
+    description:
+      "With heatpump on demand, a paused top-up resumes once the water leaving the tanks is this warm again. The heatpump holds about 45.6 °C, so a higher value is never reached",
+    default: 44.5,
+    bounds: { minimum: 0, maximum: 100 },
+    path: ["thrs", "controller", "dhw", "parameters", "onDemandFillResumeTemperature"],
   },
   pumpFlowTuning: {
     componentType: ParametersType.Tuning,

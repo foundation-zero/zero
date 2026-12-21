@@ -4988,6 +4988,12 @@
       },
       "DhwParameters": {
         "properties": {
+          "HeatpumpOnDemandEnabled": {
+            "default": false,
+            "description": "Heatpump on demand: every enabled tank supplies the taps and the heatpump keeps them warm continuously. It replaces sequential filling and boosting, so heatpump boosting and high temperature boosting are not used while it is enabled",
+            "title": "Heatpumpondemandenabled",
+            "type": "boolean"
+          },
           "HeatpumpBoostingEnabled": {
             "default": false,
             "title": "Heatpumpboostingenabled",
@@ -5111,6 +5117,16 @@
             "$ref": "#/components/schemas/thrs__input_output__definitions__units__Liter__1",
             "default": 200,
             "description": "Level above which a non-filling tank counts as full"
+          },
+          "OnDemandFillPauseTemperature": {
+            "$ref": "#/components/schemas/thrs__input_output__definitions__units__Celsius__8",
+            "default": 43,
+            "description": "With heatpump on demand, topping up the tanks pauses while the water leaving the tanks is colder than this, so cold fresh water does not reach the taps"
+          },
+          "OnDemandFillResumeTemperature": {
+            "$ref": "#/components/schemas/thrs__input_output__definitions__units__Celsius__8",
+            "default": 44.5,
+            "description": "With heatpump on demand, a paused top-up resumes once the water leaving the tanks is this warm again. The heatpump holds about 45.6 °C, so a higher value is never reached"
           },
           "Tank1Enabled": {
             "default": true,

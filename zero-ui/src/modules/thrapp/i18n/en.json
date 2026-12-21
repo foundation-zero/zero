@@ -353,7 +353,14 @@
           "heatpumpStartupGrace": "Heatpump startup grace",
           "heatpumpStoppingTimeout": "Heatpump stopping timeout",
           "minimumPumpDutypoint": "Minimum pump dutypoint",
-          "boostingFlow": "Boosting flow"
+          "boostingFlow": "Boosting flow",
+          "heatpumpOnDemand": "Heatpump on demand",
+          "onDemandFillPauseTemperature": "Top-up pause temperature",
+          "onDemandFillResumeTemperature": "Top-up resume temperature"
+        },
+        "heatpumpOnDemand": {
+          "title": "Heatpump on demand",
+          "description": "All enabled tanks supply the taps together and the heatpump keeps them warm continuously. The tanks are topped up while in use. When enabled, it replaces sequential filling and boosting."
         },
         "tankSelection": {
           "title": "Tank selection",
@@ -369,11 +376,11 @@
         },
         "boostingHeatpump": {
           "title": "Boosting heatpump",
-          "description": "Heatpump boosting settings"
+          "description": "Heatpump boosting settings. With heatpump on demand enabled, boosting start, target and startup grace are not used. Flow, temperature and stopping timeout still apply."
         },
         "boostingHighTemperature": {
           "title": "Boosting high temperature",
-          "description": "Input for high temperature boosting"
+          "description": "Input for high temperature boosting. Not used while heatpump on demand is enabled."
         }
       }
     },
