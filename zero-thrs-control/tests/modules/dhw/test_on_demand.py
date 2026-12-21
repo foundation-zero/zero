@@ -181,7 +181,7 @@ def test_enabled_tanks_supply_the_taps_and_are_heated_together(
         )
 
 
-def test_top_up_waits_until_the_water_is_warm(
+def test_filling_waits_until_the_water_is_warm(
     control: DhwControl, runner: DhwRunner, on_demand: DhwSimulationInputs
 ):
     sensor_values, control_values, _ = runner.tick()
@@ -206,7 +206,7 @@ def test_top_up_waits_until_the_water_is_warm(
     assert _filling_modes(runner) == ["idle", "filling"]
 
 
-def test_top_up_pauses_while_the_water_is_too_cold(
+def test_filling_pauses_while_the_water_is_too_cold(
     control: DhwControl, runner: DhwRunner, on_demand: DhwSimulationInputs
 ):
     runner.update_simulation_inputs(_without_recovered_heat(on_demand))
@@ -229,7 +229,7 @@ def test_top_up_pauses_while_the_water_is_too_cold(
         control.parameters.on_demand_fill_pause_temperature, abs=0.1
     )
     assert _inlets_commanded(control_values) == [Valve.CLOSED] * 3
-    # The tanks stay in use while the top-up waits
+    # The tanks stay in use while filling waits
     assert _tank_valves(control_values, 1)["outlet"] == Valve.OPEN
 
     _update_parameters(control, heatpump_temperature_setpoint=46)
@@ -251,7 +251,7 @@ def test_top_up_pauses_while_the_water_is_too_cold(
     ]
 
 
-def test_top_up_stops_at_the_maximum_tank_level(
+def test_filling_stops_at_the_maximum_tank_level(
     control: DhwControl,
     runner: DhwRunner,
     on_demand: DhwSimulationInputs,
@@ -288,7 +288,7 @@ def test_low_tanks_fill_with_cold_water(
     alarms: DhwAlarms,
 ):
     minimum_tank_level = 100
-    # A heat pump too weak to warm the water up to where topping up resumes
+    # A heat pump too weak to warm the water up to where filling resumes
     _update_parameters(
         control,
         heatpump_temperature_setpoint=35,
@@ -500,7 +500,7 @@ def test_switching_back_to_sequential_fills_a_tank_again(
 
     runner.run_until(tank_fills, within=timedelta(minutes=3))
 
-    # The water is still cold, so heat pump on demand does not top up
+    # The water is still cold, so heat pump on demand does not fill
     _update_parameters(control, heatpump_on_demand_enabled=True)
     sensor_values, _, _ = _run(runner, 180)
     assert sensor_values.dhw_freshwater_flow_supply.flow.value == pytest.approx(
@@ -513,7 +513,7 @@ def test_switching_back_to_sequential_fills_a_tank_again(
     assert _tank_states(controller_state).count(TankState.FILLING.value) == 1
 
 
-def test_top_up_waits_for_water_to_circulate_past_the_temperature_sensor(
+def test_filling_waits_for_water_to_circulate_past_the_temperature_sensor(
     parameters: DhwParameters, sensor_values: DhwSensorValues
 ):
     control = DhwControl(
@@ -557,5 +557,19 @@ def test_top_up_waits_for_water_to_circulate_past_the_temperature_sensor(
 def test_fill_temperatures_stay_between_the_tank_limits(
     parameters: DhwParameters, update: dict[str, float], message: str
 ):
+    on_demand = parameters.model_dump() | update | {"heatpump_on_demand_enabled": True}
+
     with pytest.raises(ValueError, match=message):
-        DhwParameters.model_validate(parameters.model_dump() | update)
+        DhwParameters.model_validate(on_demand)
+
+
+def test_fill_temperatures_are_only_checked_with_heat_pump_on_demand(
+    parameters: DhwParameters,
+):
+    sequential = parameters.model_dump() | {
+        "minimum_tank_temperature": 44,
+        "ht_boosting_start": 55,
+        "heatpump_boosting_start": 44,
+    }
+
+    assert not DhwParameters.model_validate(sequential).heatpump_on_demand_enabled

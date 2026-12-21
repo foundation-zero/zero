@@ -141,7 +141,7 @@ _Source_: zero-thrs-control glossary (manual skill vocabulary)
 
 **Heatpump on demand**:
 A way to run Domestic hot water: all enabled tanks supply the taps together, the heatpump keeps
-them warm continuously and they are topped up while in use. It replaces Sequential operation.
+them warm continuously and they fill while in use. It replaces Sequential operation.
 _Source_: product owner, 2026-12-21
 
 **Sequential**:
@@ -149,10 +149,6 @@ The way Domestic hot water runs without Heatpump on demand: the tanks take turns
 and supplying the taps.
 _Source_: product owner, 2026-12-21
 _Avoid_: Batch
-
-**Top-up**:
-Filling the tanks while they supply the taps, with Heatpump on demand.
-_Source_: this glossary
 
 **High temperature boosting**:
 Heating a tank further from the High temperature loop. HT boosting on labels where space is short.

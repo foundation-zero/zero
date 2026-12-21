@@ -355,12 +355,12 @@
           "minimumPumpDutypoint": "Minimum pump dutypoint",
           "boostingFlow": "Boosting flow",
           "heatpumpOnDemand": "Heatpump on demand",
-          "onDemandFillPauseTemperature": "Top-up pause temperature",
-          "onDemandFillResumeTemperature": "Top-up resume temperature"
+          "onDemandFillPauseTemperature": "Filling pause temperature",
+          "onDemandFillResumeTemperature": "Filling resume temperature"
         },
         "heatpumpOnDemand": {
           "title": "Heatpump on demand",
-          "description": "All enabled tanks supply the taps together and the heatpump keeps them warm continuously. The tanks are topped up while in use. When enabled, it replaces sequential filling and boosting."
+          "description": "All enabled tanks supply the taps together and the heatpump keeps them warm continuously. The tanks fill while in use. When enabled, it replaces sequential filling and boosting."
         },
         "tankSelection": {
           "title": "Tank selection",

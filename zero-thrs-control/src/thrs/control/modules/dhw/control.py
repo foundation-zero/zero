@@ -285,21 +285,22 @@ class DhwParameters(ThrsValues):
                 raise ValueError(
                     f"{source} boosting target must not be above maximum tank temperature"
                 )
-        if self.on_demand_fill_pause_temperature < self.minimum_tank_temperature:
-            raise ValueError(
-                "On demand fill pause temperature must not be below minimum tank temperature"
-            )
-        if (
-            self.on_demand_fill_pause_temperature
-            >= self.on_demand_fill_resume_temperature
-        ):
-            raise ValueError(
-                "On demand fill pause temperature must be below on demand fill resume temperature"
-            )
-        if self.on_demand_fill_resume_temperature > self.maximum_tank_temperature:
-            raise ValueError(
-                "On demand fill resume temperature must not be above maximum tank temperature"
-            )
+        if self.heatpump_on_demand_enabled:
+            if self.on_demand_fill_pause_temperature < self.minimum_tank_temperature:
+                raise ValueError(
+                    "On demand fill pause temperature must not be below minimum tank temperature"
+                )
+            if (
+                self.on_demand_fill_pause_temperature
+                >= self.on_demand_fill_resume_temperature
+            ):
+                raise ValueError(
+                    "On demand fill pause temperature must be below on demand fill resume temperature"
+                )
+            if self.on_demand_fill_resume_temperature > self.maximum_tank_temperature:
+                raise ValueError(
+                    "On demand fill resume temperature must not be above maximum tank temperature"
+                )
         if self.heatpump_minimum_flow > self.heatpump_flow_setpoint:
             raise ValueError(
                 "Heatpump minimum flow must not be above heatpump flow setpoint"
@@ -956,13 +957,13 @@ class OnDemandTanksController:
     """Heat pump on demand: the enabled tanks supply the taps and are heated together.
 
     Every enabled tank keeps its outlet and boosting valves open, and the tanks
-    are topped up together while they stay in use.
+    fill together while they stay in use.
     """
 
     def __init__(self, tanks: list[Tank], time_fn: Callable[[], datetime]) -> None:
         self._time = time_fn
         self._tanks = tanks
-        self._topping_up = False
+        self._filling_wanted = False
         self._low_level = False
         self._water_warm = False
         self._inlets_commanded_open = False
@@ -984,20 +985,20 @@ class OnDemandTanksController:
         elif min(levels) >= parameters.minimum_tank_level + _LOW_LEVEL_RECOVERY_BAND:
             self._low_level = False
 
-    def _track_topping_up(
+    def _track_filling_wanted(
         self, sensor_values: DhwSensorValues, parameters: DhwParameters
     ) -> None:
         levels = self._levels
         if not levels:
-            self._topping_up = False
+            self._filling_wanted = False
             return
         time_to_fill = self.time_to_fill(sensor_values, parameters)
         if max(levels) >= parameters.maximum_tank_level or (
             time_to_fill is not None and time_to_fill < _VALVE_CLOSING_TIME
         ):
-            self._topping_up = False
+            self._filling_wanted = False
         elif min(levels) <= parameters.full_level_lower_band:
-            self._topping_up = True
+            self._filling_wanted = True
 
     def _track_water_temperature(
         self, sensor_values: DhwSensorValues, parameters: DhwParameters
@@ -1026,9 +1027,9 @@ class OnDemandTanksController:
         _read_tanks(self._tanks, sensor_values, parameters)
         hold_boosting_valves = keep_circulating and not self._enabled_tanks
         self._track_low_level(parameters)
-        self._track_topping_up(sensor_values, parameters)
+        self._track_filling_wanted(sensor_values, parameters)
         self._track_water_temperature(sensor_values, parameters)
-        self._inlets_commanded_open = self._topping_up and (
+        self._inlets_commanded_open = self._filling_wanted and (
             self._water_warm or self._low_level
         )
         for tank in self._tanks:

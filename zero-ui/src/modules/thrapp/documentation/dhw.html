@@ -31,8 +31,8 @@
 <p>
   With <code>heatpump_on_demand_enabled</code>, heatpump on demand replaces this: every enabled tank
   is in use, with its outlet and boosting valves open, and the heatpump boosts them together
-  continuously; high-temperature boosting is not used. The tanks are topped up together from
-  <code>full_level_lower_band</code> to <code>maximum_tank_level</code>. The top-up pauses while the
+  continuously; high-temperature boosting is not used. The tanks fill together from
+  <code>full_level_lower_band</code> to <code>maximum_tank_level</code>. Filling pauses while the
   water leaving the tanks (50001038-66) is below <code>on_demand_fill_pause_temperature</code> or
   the boosting loop does not circulate, and resumes at
   <code>on_demand_fill_resume_temperature</code>. Below <code>minimum_tank_level</code> the tanks
@@ -269,12 +269,11 @@ stateDiagram-v2
       <td><code>on_demand_fill_pause_temperature</code></td>
       <td>43 °C</td>
       <td rowspan="2">
-        The top-up pauses while the water leaving the tanks is below the pause temperature and
-        resumes at the resume temperature, so cold fresh water does not reach the taps. Keep the
-        resume temperature below what the heatpump holds, 45.6 °C in the test of 28–29 November
-        2026, or a paused top-up never resumes. Lower the pause temperature to top up through
-        heavier use; raise it to keep the taps warmer. Both are first estimates, not yet tried on
-        board.
+        Filling pauses while the water leaving the tanks is below the pause temperature and resumes
+        at the resume temperature, so cold fresh water does not reach the taps. Keep the resume
+        temperature below what the heatpump holds, 45.6 °C in the test of 28–29 November 2026, or
+        paused filling never resumes. Lower the pause temperature to fill through heavier use; raise
+        it to keep the taps warmer. Both are first estimates, not yet tried on board.
       </td>
     </tr>
     <tr>
@@ -322,8 +321,7 @@ stateDiagram-v2
       <td><code>maximum_tank_level</code></td>
       <td>230 L</td>
       <td>
-        Where filling and the top-up stop; the accepted maximum is 275 L and the high-level warning
-        is at 265 L.
+        Where filling stops; the accepted maximum is 275 L and the high-level warning is at 265 L.
       </td>
     </tr>
     <tr>
@@ -331,7 +329,7 @@ stateDiagram-v2
       <td>200 L</td>
       <td>
         The level above which a tank counts as full, and so the level at which filling restarts.
-        With heatpump on demand, the top-up starts when the lowest enabled tank is at or below it.
+        With heatpump on demand, filling starts when the lowest enabled tank is at or below it.
         Widen the gap to <code>maximum_tank_level</code> to refill less often; narrow it to keep
         tanks nearer full.
       </td>
@@ -490,10 +488,11 @@ stateDiagram-v2
   <code>full_level_lower_band</code> falls outside the level band, if a source's boosting start is
   below <code>minimum_tank_temperature</code> or not below its target, if a source's target is above
   <code>maximum_tank_temperature</code>, if <code>heatpump_minimum_flow</code> is above
-  <code>heatpump_flow_setpoint</code>, if <code>on_demand_fill_pause_temperature</code> is below
-  <code>minimum_tank_temperature</code> or not below <code>on_demand_fill_resume_temperature</code>,
-  or if the resume temperature is above <code>maximum_tank_temperature</code>. If a change does not
-  take effect on the panel, check these first.
+  <code>heatpump_flow_setpoint</code>, or, with heatpump on demand enabled, if
+  <code>on_demand_fill_pause_temperature</code> is below <code>minimum_tank_temperature</code> or
+  not below <code>on_demand_fill_resume_temperature</code>, or if the resume temperature is above
+  <code>maximum_tank_temperature</code>. If a change does not take effect on the panel, check these
+  first.
 </p>
 
 <h2>Alarms</h2>
@@ -572,7 +571,7 @@ stateDiagram-v2
 <p
   class="version"
   data-module="dhw"
-  data-facts="e2491bb"
+  data-facts="a42aa8f"
 >
-  Control version e2491bb · 2026-12-21
+  Control version a42aa8f · 2026-12-21
 </p>
