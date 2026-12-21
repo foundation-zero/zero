@@ -60,7 +60,7 @@ def test_drives_publishes_its_controllers_links() -> None:
             "actuator": ["drives_pump1.dutypoint", "drives_pump2.dutypoint"],
             "measurement": {"computed": "the sum of its branches' flows"},
             "output_limits": [
-                ["shorepower_minimum_pump_dutypoint", "minimum_pump_dutypoint"],
+                ["shorepower_minimum_pump_dutypoint", "drives_minimum_pump_dutypoint"],
                 1.0,
             ],
             "target": {"computed": "the sum of its branches' Targets"},
@@ -70,7 +70,7 @@ def test_drives_publishes_its_controllers_links() -> None:
             "actuator": ["drives_pump1.dutypoint", "drives_pump2.dutypoint"],
             "measurement": "drives_flow_shorepower.flow",
             "output_limits": [
-                ["shorepower_minimum_pump_dutypoint", "minimum_pump_dutypoint"],
+                ["shorepower_minimum_pump_dutypoint", "drives_minimum_pump_dutypoint"],
                 1.0,
             ],
             "target": "shorepower_flow_setpoint",

@@ -2107,6 +2107,14 @@ export const DRIVES_PARAMETERS_DEFINITION = {
     bounds: { maximum: 20, exclusiveMinimum: 0 },
     path: ["thrs", "controller", "drives", "parameters", "cooldownTemperatureDifference"],
   },
+  drivesMinimumPumpDutypoint: {
+    componentType: ParametersType.Dutypoint,
+    description:
+      "Lowest pump duty point while only the drives get flow. At most the shore power minimum pump duty point.",
+    default: 0.1,
+    bounds: { minimum: 0.1, maximum: 1 },
+    path: ["thrs", "controller", "drives", "parameters", "drivesMinimumPumpDutypoint"],
+  },
   fwdFlowBalanceTuning: {
     componentType: ParametersType.Tuning,
     default: [0.01, 0.001, 0],
@@ -2116,13 +2124,6 @@ export const DRIVES_PARAMETERS_DEFINITION = {
     componentType: ParametersType.Tuning,
     default: [0.05, 0.01, 0],
     path: ["thrs", "controller", "drives", "parameters", "heatDumpTuning"],
-  },
-  minimumPumpDutypoint: {
-    componentType: ParametersType.Dutypoint,
-    description: "Lowest pump duty point while shore power is off.",
-    default: 0.1,
-    bounds: { minimum: 0.1, maximum: 1 },
-    path: ["thrs", "controller", "drives", "parameters", "minimumPumpDutypoint"],
   },
   propulsionDrivesFlowSetpoint: {
     componentType: ParametersType.Flow,
@@ -2184,7 +2185,7 @@ export const DRIVES_PARAMETERS_DEFINITION = {
   shorepowerMinimumPumpDutypoint: {
     componentType: ParametersType.Dutypoint,
     description:
-      "Lowest pump duty point while shore power is on, also while a pod gets flow. Below it the pump does not push water through the shore power converters: on board 0.4 gave about 1 l/min with the drive valves closed. The shore power minimum flow must stay below the flow the pump gives at this duty point.",
+      "Lowest pump duty point while shore power is on, also while a pod gets flow. Below it the pump does not push water through the shore power converters: on board 0.4 gave about 1 l/min with the drive valves closed. The shore power minimum flow must stay below the flow the pump gives at this duty point. At least the drives minimum pump duty point.",
     default: 0.4,
     bounds: { minimum: 0.1, maximum: 1 },
     path: ["thrs", "controller", "drives", "parameters", "shorepowerMinimumPumpDutypoint"],

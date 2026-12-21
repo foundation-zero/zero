@@ -5293,12 +5293,12 @@
           "ShorepowerMinimumPumpDutypoint": {
             "$ref": "#/components/schemas/Dutypoint",
             "default": 0.4,
-            "description": "Lowest pump duty point while shore power is on, also while a pod gets flow. Below it the pump does not push water through the shore power converters: on board 0.4 gave about 1 l/min with the drive valves closed. The shore power minimum flow must stay below the flow the pump gives at this duty point."
+            "description": "Lowest pump duty point while shore power is on, also while a pod gets flow. Below it the pump does not push water through the shore power converters: on board 0.4 gave about 1 l/min with the drive valves closed. The shore power minimum flow must stay below the flow the pump gives at this duty point. At least the drives minimum pump duty point."
           },
-          "MinimumPumpDutypoint": {
+          "DrivesMinimumPumpDutypoint": {
             "$ref": "#/components/schemas/Dutypoint",
             "default": 0.1,
-            "description": "Lowest pump duty point while shore power is off."
+            "description": "Lowest pump duty point while only the drives get flow. At most the shore power minimum pump duty point."
           },
           "PropulsionDrivesFlowSetpoint": {
             "$ref": "#/components/schemas/thrs__input_output__definitions__units__LMin__2",

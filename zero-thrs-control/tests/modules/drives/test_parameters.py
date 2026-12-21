@@ -30,6 +30,24 @@ def test_the_propulsion_recovery_temperature_must_be_below_its_maximum_supply(
         )
 
 
+@pytest.mark.parametrize("drives_minimum", [0.3, 0.29])
+def test_the_shorepower_minimum_pump_dutypoint_may_equal_or_exceed_the_drives_one(
+    drives_minimum: float,
+):
+    DrivesParameters(
+        shorepower_minimum_pump_dutypoint=0.3,
+        drives_minimum_pump_dutypoint=drives_minimum,
+    )
+
+
+def test_the_shorepower_minimum_pump_dutypoint_must_not_be_below_the_drives_one():
+    with pytest.raises(ValidationError, match="shore power minimum pump duty point"):
+        DrivesParameters(
+            shorepower_minimum_pump_dutypoint=0.3,
+            drives_minimum_pump_dutypoint=0.31,
+        )
+
+
 @pytest.mark.parametrize(
     ("parameter", "value"),
     [

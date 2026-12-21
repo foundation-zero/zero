@@ -119,12 +119,14 @@ class DrivesParameters(ThrsValues):
     shorepower_minimum_pump_dutypoint: Annotated[
         Dutypoint,
         Field(
-            description="Lowest pump duty point while shore power is on, also while a pod gets flow. Below it the pump does not push water through the shore power converters: on board 0.4 gave about 1 l/min with the drive valves closed. The shore power minimum flow must stay below the flow the pump gives at this duty point.",
+            description="Lowest pump duty point while shore power is on, also while a pod gets flow. Below it the pump does not push water through the shore power converters: on board 0.4 gave about 1 l/min with the drive valves closed. The shore power minimum flow must stay below the flow the pump gives at this duty point. At least the drives minimum pump duty point.",
         ),
     ] = 0.4
-    minimum_pump_dutypoint: Annotated[
+    drives_minimum_pump_dutypoint: Annotated[
         Dutypoint,
-        Field(description="Lowest pump duty point while shore power is off."),
+        Field(
+            description="Lowest pump duty point while only the drives get flow. At most the shore power minimum pump duty point."
+        ),
     ] = MINIMUM_PUMP_DUTYPOINT
     propulsion_drives_flow_setpoint: Annotated[
         LMin,
@@ -164,6 +166,15 @@ class DrivesParameters(ThrsValues):
             )
         return self
 
+    @model_validator(mode="after")
+    def _shorepower_minimum_pump_dutypoint_at_least_drives(self) -> Self:
+        if self.shorepower_minimum_pump_dutypoint < self.drives_minimum_pump_dutypoint:
+            raise ValueError(
+                "The shore power minimum pump duty point must not be below the drives "
+                "minimum pump duty point"
+            )
+        return self
+
 
 class DrivesControllers(
     ControllerSet[
@@ -178,7 +189,7 @@ def _minimum_pump_dutypoint(
 ) -> Dutypoint:
     if mode.is_shorepower_recovery:
         return parameters.shorepower_minimum_pump_dutypoint
-    return parameters.minimum_pump_dutypoint
+    return parameters.drives_minimum_pump_dutypoint
 
 
 # Sailing keeps the switch valves open without cooling; if the pod turns out not to
