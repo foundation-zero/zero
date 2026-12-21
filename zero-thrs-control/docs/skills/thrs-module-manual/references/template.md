@@ -96,7 +96,7 @@ a rowspan cell. -->
       controllers, tuned during commissioning.</td>
     </tr>
     <tr>
-      <td><code>module1_flow_balance_tuning</code></td>
+      <td><code>module1_flow_tuning</code></td>
       <td>−0.005, −0.001, 0</td>
     </tr>
   </tbody>

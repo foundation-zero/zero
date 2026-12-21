@@ -60,6 +60,21 @@ def _with_consumers_return(
     )
 
 
+def _with_producers_flow(
+    simulation_inputs: PcmSimulationInputs, pvt: float, thrusters: float
+) -> PcmSimulationInputs:
+    return simulation_inputs.model_copy(
+        update={
+            "pcm_pvt_supply": simulation_inputs.pcm_pvt_supply.model_copy(
+                update={"flow": Stamped.stamp(pvt)}
+            ),
+            "pcm_thrusters_supply": simulation_inputs.pcm_thrusters_supply.model_copy(
+                update={"flow": Stamped.stamp(thrusters)}
+            ),
+        }
+    )
+
+
 def _with_producers_temperature(
     simulation_inputs: PcmSimulationInputs, temperature: float
 ) -> PcmSimulationInputs:
@@ -217,6 +232,45 @@ def test_charging_until_all_modules_are_full(runner: PcmRunner, control: PcmCont
         "charging",
         "idle",
     ]
+
+
+def test_every_charging_module_throttles_to_the_charge_flow(
+    runner: PcmRunner, control: PcmControl, simulation_inputs: PcmSimulationInputs
+):
+    # Enough producer flow that every module has to throttle to the charge flow.
+    runner.update_simulation_inputs(
+        _with_producers_flow(simulation_inputs, pvt=60, thrusters=30)
+    )
+    _request(control, charging_requested=True)
+    charge_flow = control.parameters.pcm_charge_flow
+
+    _, control_values, controller_state = runner.run_until_stable(
+        lambda s, *_: _module_flows(s) == pytest.approx([charge_flow] * 4, abs=0.5),
+        stable_for=timedelta(seconds=30),
+        within=timedelta(minutes=5),
+    )
+
+    assert control.mode.is_charging
+    assert not control_values.pcm_pump.on.value
+    assert not controller_state.pcm_pump_flow_controller.enabled.value
+
+
+def test_withdrawing_the_charge_request_stops_the_module_flow_control(
+    runner: PcmRunner, control: PcmControl
+):
+    _request(control, charging_requested=True)
+    runner.run_until(lambda *_: control.mode.is_charging, within=timedelta(minutes=2))
+    runner.run(60)
+
+    _request(control, charging_requested=False)
+    _, _, controller_state = runner.run_until(
+        lambda *_: control.mode.is_idle, within=timedelta(seconds=10)
+    )
+
+    assert [
+        flow_controller.enabled.value
+        for flow_controller in _flow_controllers(controller_state)
+    ] == [False] * 4
 
 
 def test_no_charging_below_minimum_charging_temperature(
@@ -677,6 +731,25 @@ def test_engaging_while_charging_continues_from_the_applied_values(
             applied.pcm_flowcontrol_module4.setpoint.value,
         ]
     )
-    assert integral(controller_state.pcm_pump_flow_controller) == pytest.approx(
-        applied.pcm_pump.dutypoint.value
+    assert not controller_state.pcm_pump_flow_controller.enabled.value
+
+
+def test_engaging_into_charging_stops_a_running_pump(
+    runner: PcmRunner, control: PcmControl, simulation: PcmSimulation
+):
+    _request(control, charging_requested=True)
+    runner.run_until(lambda *_: control.mode.is_charging, within=timedelta(minutes=2))
+    sensor_values, charging_values, _ = runner.run(150)
+    assert sensor_values is not None
+    settled = sensor_values.model_copy(deep=True)
+    settled.pcm_switch_consumers.position_rel = Stamped.stamp(
+        charging_values.pcm_switch_consumers.setpoint.value
     )
+    applied = charging_values.model_copy(deep=True)
+    applied.pcm_pump.on = Stamped.stamp(True)
+
+    engaged = PcmControl(control.parameters, simulation.time, applied)
+    control_values, _ = engaged.control(settled)
+
+    assert engaged.mode.is_charging
+    assert not control_values.pcm_pump.on.value

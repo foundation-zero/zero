@@ -93,10 +93,10 @@ class PcmParameters(ThrsValues):
             ge=0,
         ),
     ] = 600
-    module1_flow_balance_tuning: Tuning = (0.05, 0.01, 0)
-    module2_flow_balance_tuning: Tuning = (0.05, 0.01, 0)
-    module3_flow_balance_tuning: Tuning = (0.05, 0.01, 0)
-    module4_flow_balance_tuning: Tuning = (0.05, 0.01, 0)
+    module1_flow_tuning: Tuning = (0.05, 0.01, 0)
+    module2_flow_tuning: Tuning = (0.05, 0.01, 0)
+    module3_flow_tuning: Tuning = (0.05, 0.01, 0)
+    module4_flow_tuning: Tuning = (0.05, 0.01, 0)
 
     @model_validator(mode="after")
     def check_not_both_requested(self) -> Self:
@@ -141,12 +141,8 @@ class _PcmStateMachine(StateChart["PcmControl"]):
         exit=["_deactivate_pump", "_disable_flow_balancing"],
     )
     charging = State(
-        enter=[
-            "_set_valves_to_charging",
-            "_enable_flow_balancing",
-            "_start_mode_tracking",
-        ],
-        exit="_disable_flow_balancing",
+        enter=["_set_valves_to_charging", "_deactivate_pump", "_start_mode_tracking"],
+        exit="_disable_charging_flow_control",
     )
     boosting = State(enter="_set_valves_to_boosting")
     idle = State(
@@ -178,7 +174,7 @@ class PcmControl(
             lambda parameters: parameters.pcm_discharge_flow,
             lambda parameters: parameters.pcm_charge_flow,
         ],
-        tuning=lambda parameters: parameters.module1_flow_balance_tuning,
+        tuning=lambda parameters: parameters.module1_flow_tuning,
     )
 
     pcm_module2_flow_controller = PcmControllers.flow_branch(
@@ -188,7 +184,7 @@ class PcmControl(
             lambda parameters: parameters.pcm_discharge_flow,
             lambda parameters: parameters.pcm_charge_flow,
         ],
-        tuning=lambda parameters: parameters.module2_flow_balance_tuning,
+        tuning=lambda parameters: parameters.module2_flow_tuning,
     )
 
     pcm_module3_flow_controller = PcmControllers.flow_branch(
@@ -198,7 +194,7 @@ class PcmControl(
             lambda parameters: parameters.pcm_discharge_flow,
             lambda parameters: parameters.pcm_charge_flow,
         ],
-        tuning=lambda parameters: parameters.module3_flow_balance_tuning,
+        tuning=lambda parameters: parameters.module3_flow_tuning,
     )
 
     pcm_module4_flow_controller = PcmControllers.flow_branch(
@@ -208,7 +204,7 @@ class PcmControl(
             lambda parameters: parameters.pcm_discharge_flow,
             lambda parameters: parameters.pcm_charge_flow,
         ],
-        tuning=lambda parameters: parameters.module4_flow_balance_tuning,
+        tuning=lambda parameters: parameters.module4_flow_tuning,
     )
 
     pcm_pumps = PcmControllers.pumps(
@@ -335,7 +331,6 @@ class PcmControl(
             self._update_dropped_modules(
                 PcmChargingState.CHARGING, PcmChargeStatus.FULL
             )
-            self._set_charging_flow_setpoints(sensor_values)
             self._state_machine.check_charging_conditions(sensor_values)
         elif self.mode.is_supplying:
             self._update_dropped_modules(
@@ -349,7 +344,10 @@ class PcmControl(
         return (self._current_values, controller_state)
 
     def _update_controllers(self, sensor_values: PcmSensorValues) -> PcmControllerState:
-        self._control_flow_balance(sensor_values)
+        if self.mode.is_charging:
+            self._control_charging_flows(sensor_values)
+        elif self.mode.is_supplying:
+            self._control_flow_balance(sensor_values)
 
         self.pcm_module1_charge_controller.step(sensor_values)
         self.pcm_module2_charge_controller.step(sensor_values)
@@ -494,13 +492,21 @@ class PcmControl(
                 self.parameters.pcm_discharge_flow if is_active else 0.0
             )
 
-    def _set_charging_flow_setpoints(self, sensor_values: PcmSensorValues) -> None:
+    def _control_charging_flows(self, sensor_values: PcmSensorValues) -> None:
         for module in self._modules():
             is_active = self._active(module, PcmChargeStatus.FULL)
-            module.branch.set_active(is_active)
             module.branch.setpoint = (
-                self.parameters.pcm_charge_flow if is_active else 0.0
+                self._parameters.pcm_charge_flow if is_active else 0.0
             )
+            module.branch.set_active(is_active)
+            if is_active:
+                module.branch.step(sensor_values)
+            else:
+                module.branch.write(Valve.CLOSED)
+
+    def _disable_charging_flow_control(self, sensor_values: PcmSensorValues) -> None:
+        for module in self._modules():
+            module.branch.set_active(False)
 
     def _disable_flow_balancing(self, sensor_values: PcmSensorValues) -> None:
         self.pcm_flow_balance.disable()

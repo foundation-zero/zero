@@ -2687,25 +2687,25 @@ export const PCM_PARAMETERS_DEFINITION = {
     bounds: { minimum: 65, maximum: 80 },
     path: ["thrs", "controller", "pcm", "parameters", "minimumChargingTemperature"],
   },
-  module1FlowBalanceTuning: {
+  module1FlowTuning: {
     componentType: ParametersType.Tuning,
     default: [0.05, 0.01, 0],
-    path: ["thrs", "controller", "pcm", "parameters", "module1FlowBalanceTuning"],
+    path: ["thrs", "controller", "pcm", "parameters", "module1FlowTuning"],
   },
-  module2FlowBalanceTuning: {
+  module2FlowTuning: {
     componentType: ParametersType.Tuning,
     default: [0.05, 0.01, 0],
-    path: ["thrs", "controller", "pcm", "parameters", "module2FlowBalanceTuning"],
+    path: ["thrs", "controller", "pcm", "parameters", "module2FlowTuning"],
   },
-  module3FlowBalanceTuning: {
+  module3FlowTuning: {
     componentType: ParametersType.Tuning,
     default: [0.05, 0.01, 0],
-    path: ["thrs", "controller", "pcm", "parameters", "module3FlowBalanceTuning"],
+    path: ["thrs", "controller", "pcm", "parameters", "module3FlowTuning"],
   },
-  module4FlowBalanceTuning: {
+  module4FlowTuning: {
     componentType: ParametersType.Tuning,
     default: [0.05, 0.01, 0],
-    path: ["thrs", "controller", "pcm", "parameters", "module4FlowBalanceTuning"],
+    path: ["thrs", "controller", "pcm", "parameters", "module4FlowTuning"],
   },
   pcmChargeFlow: {
     componentType: ParametersType.Flow,

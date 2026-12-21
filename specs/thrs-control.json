@@ -5831,7 +5831,7 @@
             "default": 600,
             "description": "Lockout before retrying a mode after all its modules stalled and were dropped"
           },
-          "Module1FlowBalanceTuning": {
+          "Module1FlowTuning": {
             "$ref": "#/components/schemas/Tuning",
             "default": [
               0.05,
@@ -5839,7 +5839,7 @@
               0
             ]
           },
-          "Module2FlowBalanceTuning": {
+          "Module2FlowTuning": {
             "$ref": "#/components/schemas/Tuning",
             "default": [
               0.05,
@@ -5847,7 +5847,7 @@
               0
             ]
           },
-          "Module3FlowBalanceTuning": {
+          "Module3FlowTuning": {
             "$ref": "#/components/schemas/Tuning",
             "default": [
               0.05,
@@ -5855,7 +5855,7 @@
               0
             ]
           },
-          "Module4FlowBalanceTuning": {
+          "Module4FlowTuning": {
             "$ref": "#/components/schemas/Tuning",
             "default": [
               0.05,
