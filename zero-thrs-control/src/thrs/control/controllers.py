@@ -475,7 +475,15 @@ class FlowBalanceController[
         outputs = [
             branch(flow) for branch, flow in zip(self._branches, flows, strict=True)
         ]
-        offset = 1 - max(outputs)
+        # A disabled branch holds a stale output.
+        offset = 1 - max(
+            (
+                output
+                for output, branch in zip(outputs, self._branches, strict=True)
+                if branch.enabled()
+            ),
+            default=1,
+        )
         for output, branch in zip(outputs, self._branches, strict=True):
             branch.write(output + offset if branch.enabled() else Valve.CLOSED)
         pump = self._pump_controller
