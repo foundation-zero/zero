@@ -332,6 +332,24 @@ def test_both_pods_sailing_keep_the_pumps_off_with_the_flow_control_valves_at_th
     assert _modes(runner) == ["idle", "standby"]
 
 
+def test_standby_follows_a_changed_flow_control_valve_minimum_opening(
+    runner: ThrustersRunner,
+    control: ThrustersControl,
+    simulation_inputs: ThrustersSimulationInputs,
+):
+    runner.update_simulation_inputs(
+        _with_thrusters(simulation_inputs, PcsMode.SAILING, aft=OFF, fwd=OFF)
+    )
+    runner.run_until(lambda *_: control.mode.is_standby, within=timedelta(minutes=1))
+
+    control.update_parameters(
+        control.parameters.model_copy(update={"flowcontrol_minimum_opening": 0.3})
+    )
+    _, control_values, _ = runner.tick()
+
+    assert _flowcontrol_valves(control_values) == [0.3] * 2
+
+
 def test_pods_going_from_propulsion_to_sailing_cool_down_into_standby(
     runner: ThrustersRunner,
     control: ThrustersControl,

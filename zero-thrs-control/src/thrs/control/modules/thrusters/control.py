@@ -143,7 +143,6 @@ class _ThrustersStateMachine(StateChart["ThrustersControl"]):
         enter=[
             "_stop_circulation",
             "_set_valves_to_recovery",
-            "_set_flowcontrol_valves_to_minimum_opening",
             "_stop_warmup_mix",
         ],
     )
@@ -378,6 +377,8 @@ class ThrustersControl(
             self._set_warmup_flow_setpoints(sensor_values)
         if self.mode.is_recovery:
             self._set_recovery_flow_setpoints(sensor_values)
+        if self.mode.is_standby:
+            self._set_flowcontrol_valves_to_minimum_opening(sensor_values)
         if self.mode.mode == "cooling":
             self._set_active_branches(sensor_values)
         if self.mode.mode == "cooldown" and self._is_overheating(sensor_values):
