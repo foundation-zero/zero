@@ -24,6 +24,7 @@ from thrs.control.modules.drives.io import (
 )
 from thrs.input_output.base import Stamped
 from thrs.input_output.definitions.control import Valve
+from thrs.input_output.definitions.controllers import PidControllerValues
 from thrs.input_output.definitions.units import MINIMUM_PUMP_DUTYPOINT, PcsMode
 
 # The FMU's converters pass 20 l/min below the duty point that pushes flow through
@@ -545,6 +546,225 @@ def test_a_pod_restarted_during_cooldown_goes_back_to_recovery(runner: DrivesRun
         "idle",
         "recovery",
         "cooldown",
+        "recovery",
+    ]
+
+
+def _integral(controller_values: PidControllerValues) -> float:
+    _, integral, _ = controller_values.components.value
+    return integral
+
+
+def test_a_pod_starting_takes_over_the_pump_at_the_shorepower_dutypoint(
+    runner: DrivesRunner, control: DrivesControl
+):
+    control.update_parameters(FMU_FLOW_PARAMETERS)
+    runner.update_simulation_inputs(
+        drives_inputs(
+            shorepower=SHOREPOWER_HEAT, pcs_aft=PcsMode.SAILING, pcs_fwd=PcsMode.SAILING
+        )
+    )
+    _, standby_values, _ = runner.run_until_stable(
+        lambda s, *_: s.drives_flow_shorepower.flow.value == pytest.approx(20, abs=0.5),
+        stable_for=timedelta(minutes=1),
+        within=timedelta(minutes=10),
+    )
+    shorepower_dutypoint = standby_values.drives_pump1.dutypoint.value
+    assert 0.2 < shorepower_dutypoint < 0.9
+
+    runner.update_simulation_inputs(
+        drives_inputs(
+            shorepower=SHOREPOWER_HEAT,
+            pcs_aft=PcsMode.PROPULSION,
+            pcs_fwd=PcsMode.SAILING,
+            aft_drive_heat=AFT_DRIVE_HEAT,
+        )
+    )
+    _, _, recovery_state = runner.tick()
+
+    assert recovery_state.drives_pump_controller_propulsion.enabled.value
+    assert _integral(recovery_state.drives_pump_controller_propulsion) == pytest.approx(
+        shorepower_dutypoint
+    )
+    assert runner.mode_transitions(_drives) == ["idle", "standby", "recovery"]
+
+
+def test_a_pod_cooled_down_to_sailing_hands_the_pump_back_at_its_dutypoint(
+    runner: DrivesRunner, control: DrivesControl
+):
+    control.update_parameters(
+        FMU_FLOW_PARAMETERS.model_copy(update={"propulsion_drives_flow_setpoint": 10})
+    )
+    runner.update_simulation_inputs(
+        drives_inputs(
+            shorepower=SHOREPOWER_HEAT,
+            pcs_aft=PcsMode.PROPULSION,
+            aft_drive_heat=AFT_DRIVE_HEAT,
+        )
+    )
+    runner.run_until(
+        lambda s, *_: _aft_return_above_supply(s) > 1.5,
+        within=timedelta(minutes=10),
+    )
+    runner.update_simulation_inputs(
+        drives_inputs(shorepower=SHOREPOWER_HEAT, pcs_aft=PcsMode.SAILING)
+    )
+
+    dutypoints: list[float] = []
+    _, _, standby_state = runner.run_until(
+        lambda *_: control.mode.drives.is_standby,
+        within=timedelta(minutes=30),
+        check=lambda _, c, *__: dutypoints.append(c.drives_pump1.dutypoint.value),
+    )
+
+    cooldown_dutypoint = dutypoints[-2]
+    assert MINIMUM_PUMP_DUTYPOINT < cooldown_dutypoint < 0.9
+    assert standby_state.drives_pump_controller_shorepower.enabled.value
+    assert _integral(standby_state.drives_pump_controller_shorepower) == pytest.approx(
+        cooldown_dutypoint
+    )
+    assert runner.mode_transitions(_drives) == [
+        "idle",
+        "recovery",
+        "cooldown",
+        "standby",
+    ]
+
+
+def _cool_shorepower_then_restart(
+    runner: DrivesRunner,
+) -> tuple[DrivesControlValues, DrivesControllerState]:
+    runner.update_simulation_inputs(drives_inputs(shorepower=SHOREPOWER_HEAT))
+    runner.run(600)
+    runner.update_simulation_inputs(drives_inputs())
+    _, left_values, _ = runner.tick()
+    runner.run(60)
+    runner.update_simulation_inputs(drives_inputs(shorepower=SHOREPOWER_HEAT))
+    _, _, restarted_state = runner.tick()
+
+    assert runner.mode_transitions(_shorepower) == [
+        "idle",
+        "recovery",
+        "idle",
+        "recovery",
+    ]
+    return left_values, restarted_state
+
+
+def test_restarted_circulation_starts_the_heat_dump_where_it_was_left(
+    runner: DrivesRunner, control: DrivesControl
+):
+    control.update_parameters(
+        DrivesParameters(
+            shorepower_maximum_supply_temperature=25,
+            shorepower_recovery_temperature=24,
+        )
+    )
+
+    left_values, restarted_state = _cool_shorepower_then_restart(runner)
+
+    heat_dump_position = left_values.drives_mix_exchanger.setpoint.value
+    assert 0.1 < heat_dump_position < 0.9
+    assert restarted_state.drives_heat_dump_controller.enabled.value
+    assert _integral(restarted_state.drives_heat_dump_controller) == pytest.approx(
+        heat_dump_position
+    )
+
+
+def test_restarted_circulation_starts_the_recovery_mix_where_it_was_left(
+    runner: DrivesRunner,
+):
+    left_values, restarted_state = _cool_shorepower_then_restart(runner)
+
+    recovery_mix_position = left_values.drives_mix_recovery.setpoint.value
+    assert 0 < recovery_mix_position < 0.99
+    assert restarted_state.drives_recovery_mix_controller.enabled.value
+    assert _integral(restarted_state.drives_recovery_mix_controller) == pytest.approx(
+        recovery_mix_position
+    )
+
+
+def test_a_pod_starting_from_standby_starts_its_flow_balance_from_the_open_valves(
+    runner: DrivesRunner,
+):
+    runner.update_simulation_inputs(
+        drives_inputs(pcs_aft=PcsMode.SAILING, pcs_fwd=PcsMode.SAILING)
+    )
+    _, standby_values, _ = runner.run(60)
+    assert standby_values.drives_flowcontrol_propdrive_aft.setpoint.value == Valve.OPEN
+    assert standby_values.drives_flowcontrol_propdrive_fwd.setpoint.value == Valve.OPEN
+
+    runner.update_simulation_inputs(
+        drives_inputs(
+            pcs_aft=PcsMode.PROPULSION,
+            pcs_fwd=PcsMode.PROPULSION,
+            aft_drive_heat=AFT_DRIVE_HEAT,
+            fwd_drive_heat=FWD_DRIVE_HEAT,
+        )
+    )
+    _, _, recovery_state = runner.tick()
+
+    assert recovery_state.drives_aft_flow_controller.enabled.value
+    assert _integral(recovery_state.drives_aft_flow_controller) == pytest.approx(
+        Valve.OPEN
+    )
+    assert _integral(recovery_state.drives_fwd_flow_controller) == pytest.approx(
+        Valve.OPEN
+    )
+    assert runner.mode_transitions(_drives) == ["idle", "standby", "recovery"]
+
+
+def _run_pods_until_idle(
+    runner: DrivesRunner, control: DrivesControl
+) -> DrivesControlValues:
+    runner.update_simulation_inputs(
+        drives_inputs(
+            pcs_aft=PcsMode.PROPULSION,
+            pcs_fwd=PcsMode.PROPULSION,
+            aft_drive_heat=AFT_DRIVE_HEAT,
+            fwd_drive_heat=FWD_DRIVE_HEAT,
+        )
+    )
+    _, running_values, _ = runner.run(300)
+    runner.update_simulation_inputs(drives_inputs())
+    runner.run_until(
+        lambda *_: control.mode.drives.is_idle, within=timedelta(minutes=30)
+    )
+    return running_values
+
+
+def test_a_pump_started_again_starts_from_its_minimum_dutypoint(
+    runner: DrivesRunner, control: DrivesControl
+):
+    control.update_parameters(FMU_FLOW_PARAMETERS)
+    first_run_values = _run_pods_until_idle(runner, control)
+    assert _pumps_on(first_run_values) == [True, False]
+    assert first_run_values.drives_pump1.dutypoint.value > 0.5
+    second_run_values = _run_pods_until_idle(runner, control)
+    assert _pumps_on(second_run_values) == [False, True]
+
+    runner.update_simulation_inputs(
+        drives_inputs(
+            pcs_aft=PcsMode.PROPULSION,
+            pcs_fwd=PcsMode.PROPULSION,
+            aft_drive_heat=AFT_DRIVE_HEAT,
+            fwd_drive_heat=FWD_DRIVE_HEAT,
+        )
+    )
+    _, restarted_values, restarted_state = runner.tick()
+
+    assert _pumps_on(restarted_values) == [True, False]
+    assert _integral(restarted_state.drives_pump_controller_propulsion) == (
+        pytest.approx(MINIMUM_PUMP_DUTYPOINT)
+    )
+    assert runner.mode_transitions(_drives) == [
+        "idle",
+        "recovery",
+        "cooldown",
+        "idle",
+        "recovery",
+        "cooldown",
+        "idle",
         "recovery",
     ]
 

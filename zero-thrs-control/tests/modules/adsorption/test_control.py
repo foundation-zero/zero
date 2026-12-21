@@ -14,6 +14,7 @@ from thrs.control.modules.adsorption.io import (
     AdsorptionSimulationOutputs,
 )
 from thrs.input_output.base import Stamped
+from thrs.input_output.definitions.controllers import PidControllerValues
 from thrs.input_output.definitions.simulation import (
     AdsorptionChiller,
     Boundary,
@@ -265,3 +266,52 @@ def test_waste_cooling(adsorption_fmu: Fmu):
                 abs=12,  # Very high margin due to fluctuating temperatures
             )
         )
+
+
+def _integral(controller_values: PidControllerValues) -> float:
+    _, integral, _ = controller_values.components.value
+    return integral
+
+
+def test_cooling_again_starts_the_controllers_from_the_valve_positions_left(
+    control: AdsorptionControl,
+    simulation: AdsorptionSimulation,
+    simulation_inputs: AdsorptionSimulationInputs,
+):
+    control.update_parameters(AdsorptionParameters(hot_supply_temperature_setpoint=50))
+    result = simulation.tick(control.initial()[0])
+    for _i in range(60):
+        control_values, _ = control.control(result.sensor_values)
+        result = simulation.tick(control_values)
+    assert control.mode == AdsorptionControlMode(mode="cooling")
+
+    simulation_inputs.adsorption_available_hot_temperature.temperature.value = (
+        control.parameters.adsorption_hot_minimum - 1
+    )
+    for _i in range(60):
+        control_values, _ = control.control(result.sensor_values)
+        result = simulation.tick(control_values)
+    assert control.mode == AdsorptionControlMode(mode="idle")
+    left_values = control_values.model_copy(deep=True)
+    left_positions = [
+        left_values.adsorption_mix_hot.setpoint.value,
+        left_values.adsorption_flowcontrol_waste.setpoint.value,
+        left_values.adsorption_mix_waste.setpoint.value,
+    ]
+    assert all(0 < position < 1 for position in left_positions)
+
+    simulation_inputs.adsorption_available_hot_temperature.temperature.value = (
+        control.parameters.adsorption_hot_trigger + 1
+    )
+    for _i in range(60):
+        _, controller_state = control.control(result.sensor_values)
+        if control.mode == AdsorptionControlMode(mode="cooling"):
+            break
+        result = simulation.tick(control_values)
+
+    assert control.mode == AdsorptionControlMode(mode="cooling")
+    assert [
+        _integral(controller_state.adsorption_hot_mix_controller),
+        _integral(controller_state.adsorption_recovery_controller),
+        _integral(controller_state.adsorption_waste_cooling_controller),
+    ] == pytest.approx(left_positions)

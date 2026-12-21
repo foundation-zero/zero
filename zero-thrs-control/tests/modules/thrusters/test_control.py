@@ -16,8 +16,9 @@ from thrs.control.modules.thrusters.io import (
 )
 from thrs.input_output.base import Stamped
 from thrs.input_output.definitions.control import Valve
+from thrs.input_output.definitions.controllers import PidControllerValues
 from thrs.input_output.definitions.simulation import Pcs, Thruster
-from thrs.input_output.definitions.units import PcsMode
+from thrs.input_output.definitions.units import MINIMUM_PUMP_DUTYPOINT, PcsMode
 
 OFF = Thruster(heat_flow=Stamped.stamp(0))
 
@@ -460,3 +461,107 @@ def test_cooldown(
         assert not control_values.thrusters_pump2.on.value
 
     assert _modes(runner) == ["idle", "warmup", "recovery", "cooldown", "idle"]
+
+
+def _integral(controller_values: PidControllerValues) -> float:
+    _, integral, _ = controller_values.components.value
+    return integral
+
+
+def _with_cold_sea(
+    simulation_inputs: ThrustersSimulationInputs,
+) -> ThrustersSimulationInputs:
+    return simulation_inputs.model_copy(
+        update={
+            "thrusters_seawater_supply": simulation_inputs.thrusters_seawater_supply.model_copy(
+                update={"temperature": Stamped.stamp(10)}
+            )
+        }
+    )
+
+
+def _cool_until_idle(
+    runner: ThrustersRunner,
+    control: ThrustersControl,
+    simulation_inputs: ThrustersSimulationInputs,
+) -> tuple[ThrustersControlValues, ThrustersControlValues]:
+    runner.update_simulation_inputs(
+        _with_thrusters(simulation_inputs, PcsMode.MANEUVERING)
+    )
+    _, cooling_values, _ = runner.run(600)
+    runner.update_simulation_inputs(
+        _with_thrusters(simulation_inputs, PcsMode.OFF, aft=OFF, fwd=OFF)
+    )
+    _, idle_values, _ = runner.run_until(
+        lambda *_: control.mode.is_idle, within=timedelta(minutes=30)
+    )
+    return cooling_values, idle_values
+
+
+def test_a_restart_starts_the_heat_dump_and_flow_balance_from_the_valve_positions_left(
+    runner: ThrustersRunner,
+    control: ThrustersControl,
+    simulation_inputs: ThrustersSimulationInputs,
+):
+    control.update_parameters(
+        control.parameters.model_copy(
+            update={"cooling_flow": 20, "heat_dump_tuning": (0.01, 0.001, 0)}
+        )
+    )
+    cold_sea_inputs = _with_cold_sea(simulation_inputs)
+    _, idle_values = _cool_until_idle(runner, control, cold_sea_inputs)
+    heat_dump_position = idle_values.thrusters_mix_exchanger.setpoint.value
+    assert 0.1 < heat_dump_position < 0.95
+    assert idle_values.thrusters_flowcontrol_aft.setpoint.value == Valve.OPEN
+    assert idle_values.thrusters_flowcontrol_fwd.setpoint.value == Valve.OPEN
+
+    runner.update_simulation_inputs(
+        _with_thrusters(cold_sea_inputs, PcsMode.PROPULSION)
+    )
+    _, _, warmup_state = runner.tick()
+
+    assert _integral(warmup_state.thrusters_heat_dump_controller) == pytest.approx(
+        heat_dump_position
+    )
+    assert _integral(warmup_state.thrusters_aft_flow_controller) == pytest.approx(
+        Valve.OPEN
+    )
+    assert _integral(warmup_state.thrusters_fwd_flow_controller) == pytest.approx(
+        Valve.OPEN
+    )
+    assert _modes(runner) == ["idle", "cooling", "cooldown", "idle", "warmup"]
+
+
+def test_a_pump_started_again_starts_from_its_minimum_dutypoint(
+    runner: ThrustersRunner,
+    control: ThrustersControl,
+    simulation_inputs: ThrustersSimulationInputs,
+):
+    control.update_parameters(
+        control.parameters.model_copy(update={"cooling_flow": 20})
+    )
+    first_cooling_values, _ = _cool_until_idle(runner, control, simulation_inputs)
+    assert first_cooling_values.thrusters_pump1.on.value
+    assert first_cooling_values.thrusters_pump1.dutypoint.value > 0.3
+    second_cooling_values, _ = _cool_until_idle(runner, control, simulation_inputs)
+    assert second_cooling_values.thrusters_pump2.on.value
+
+    runner.update_simulation_inputs(
+        _with_thrusters(simulation_inputs, PcsMode.MANEUVERING)
+    )
+    _, restarted_values, restarted_state = runner.tick()
+
+    assert restarted_values.thrusters_pump1.on.value
+    assert _integral(restarted_state.thrusters_pump_controller) == pytest.approx(
+        MINIMUM_PUMP_DUTYPOINT
+    )
+    assert _modes(runner) == [
+        "idle",
+        "cooling",
+        "cooldown",
+        "idle",
+        "cooling",
+        "cooldown",
+        "idle",
+        "cooling",
+    ]

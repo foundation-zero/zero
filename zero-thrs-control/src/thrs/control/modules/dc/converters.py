@@ -206,6 +206,9 @@ class ConvertersControl(
 
     def _deactivate_pump(self) -> None:
         self._current_values.pump.on = Stamped(value=False, timestamp=self._time())
+        self._current_values.pump.dutypoint = Stamped(
+            value=MINIMUM_PUMP_DUTYPOINT, timestamp=self._time()
+        )
 
     def _converter_cooled(self, last_running: datetime | None) -> bool:
         """A converter is cooled while it runs and for the run-on after it stops."""

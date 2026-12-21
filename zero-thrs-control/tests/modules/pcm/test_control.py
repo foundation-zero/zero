@@ -24,6 +24,7 @@ from thrs.input_output.definitions.controllers import (
     PidControllerValues,
 )
 from thrs.input_output.definitions.simulation import Boundary, TemperatureBoundary
+from thrs.input_output.definitions.units import MINIMUM_PUMP_DUTYPOINT
 
 type Check = Callable[[PcmSensorValues, PcmControlValues, PcmControllerState], None]
 
@@ -532,3 +533,73 @@ def test_minimum_charging_temperature_must_allow_anchoring_full():
 
     with pytest.raises(ValidationError):
         PcmParameters(pcm_charge_flow=1, minimum_charging_temperature=65)
+
+
+def _integral(controller_values: PidControllerValues) -> float:
+    _, integral, _ = controller_values.components.value
+    return integral
+
+
+def _flowcontrol_setpoints(control_values: PcmControlValues) -> list[float]:
+    return [
+        control_values.pcm_flowcontrol_module1.setpoint.value,
+        control_values.pcm_flowcontrol_module2.setpoint.value,
+        control_values.pcm_flowcontrol_module3.setpoint.value,
+        control_values.pcm_flowcontrol_module4.setpoint.value,
+    ]
+
+
+def test_supplying_after_charging_starts_the_flow_balance_from_the_valves_left(
+    runner: PcmRunner, control: PcmControl, simulation_inputs: PcmSimulationInputs
+):
+    runner.update_simulation_inputs(_with_consumers_return(simulation_inputs, 45))
+    _request(control, charging_requested=True)
+    runner.run_until(lambda *_: control.mode.is_charging, within=timedelta(minutes=2))
+    runner.run(300)
+    _request(control, charging_requested=False, supplying_requested=True)
+    _, left_values, _ = runner.tick()
+    left_positions = _flowcontrol_setpoints(left_values)
+    assert any(0.1 < position < 0.9 for position in left_positions)
+
+    _, _, supplying_state = runner.run_until(
+        lambda *_: control.mode.is_supplying, within=timedelta(minutes=5)
+    )
+
+    assert [
+        _integral(flow_controller)
+        for flow_controller in _flow_controllers(supplying_state)
+    ] == pytest.approx(left_positions)
+    assert runner.mode_transitions(lambda mode: mode.mode) == [
+        "idle",
+        "charging",
+        "idle",
+        "supplying",
+    ]
+
+
+def test_supplying_again_starts_the_pump_from_its_minimum_dutypoint(
+    runner: PcmRunner, control: PcmControl, simulation_inputs: PcmSimulationInputs
+):
+    runner.update_simulation_inputs(_with_consumers_return(simulation_inputs, 45))
+    _request(control, supplying_requested=True)
+    runner.run_until(lambda *_: control.mode.is_supplying, within=timedelta(minutes=2))
+    _, supplying_values, _ = runner.run(300)
+    assert supplying_values.pcm_pump.dutypoint.value > 0.3
+    _request(control, supplying_requested=False)
+    runner.run_until(lambda *_: control.mode.is_idle, within=timedelta(seconds=5))
+
+    _request(control, supplying_requested=True)
+    _, restarted_values, restarted_state = runner.run_until(
+        lambda *_: control.mode.is_supplying, within=timedelta(minutes=5)
+    )
+
+    assert restarted_values.pcm_pump.on.value
+    assert _integral(restarted_state.pcm_pump_flow_controller) == pytest.approx(
+        MINIMUM_PUMP_DUTYPOINT
+    )
+    assert runner.mode_transitions(lambda mode: mode.mode) == [
+        "idle",
+        "supplying",
+        "idle",
+        "supplying",
+    ]

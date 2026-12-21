@@ -9,6 +9,7 @@ from thrs.control.modules.consumers.io import (
     ConsumersSensorValues,
 )
 from thrs.input_output.definitions.control import Valve
+from thrs.input_output.definitions.controllers import PidControllerValues
 
 
 def _update(control: ConsumersControl, **updates: object) -> None:
@@ -138,3 +139,28 @@ def test_disabling_dhw_while_running_redistributes_the_flow(
     )
 
     assert _switch_setpoints(control_values) == [Valve.CLOSED, Valve.OPEN]
+
+
+def _integral(controller_values: PidControllerValues) -> float:
+    _, integral, _ = controller_values.components.value
+    return integral
+
+
+def test_flow_distribution_starts_from_the_applied_valve_positions(
+    runner: ConsumersRunner, control: ConsumersControl
+):
+    applied_values, _ = control.initial()
+
+    _, _, controller_state = runner.tick()
+
+    assert [
+        _integral(controller_state.consumers_dhw_flow_controller),
+        _integral(controller_state.consumers_adsorption_flow_controller),
+        _integral(controller_state.consumers_bypass_flow_controller),
+    ] == pytest.approx(
+        [
+            applied_values.consumers_flowcontrol_dhw.setpoint.value,
+            applied_values.consumers_flowcontrol_adsorption.setpoint.value,
+            applied_values.consumers_flowcontrol_bypass.setpoint.value,
+        ]
+    )
