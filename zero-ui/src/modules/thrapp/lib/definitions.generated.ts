@@ -2115,6 +2115,14 @@ export const DRIVES_PARAMETERS_DEFINITION = {
     bounds: { minimum: 0.1, maximum: 1 },
     path: ["thrs", "controller", "drives", "parameters", "drivesMinimumPumpDutypoint"],
   },
+  flowcontrolMinimumOpening: {
+    componentType: ParametersType.FlowControl,
+    description:
+      "Lowest opening of each pod's flow control valve. The valve sits at it while the pod's drives need no flow, and the flow balancing never closes it further. On board, flow started just above 0.2; with about 90 s full travel, a valve at this opening gives flow within seconds.",
+    default: 0.2,
+    bounds: { minimum: 0, maximum: 1 },
+    path: ["thrs", "controller", "drives", "parameters", "flowcontrolMinimumOpening"],
+  },
   fwdFlowBalanceTuning: {
     componentType: ParametersType.Tuning,
     default: [0.01, 0.001, 0],

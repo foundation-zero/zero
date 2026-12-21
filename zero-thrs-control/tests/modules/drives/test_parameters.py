@@ -58,6 +58,8 @@ def test_the_shorepower_minimum_pump_dutypoint_must_not_be_below_the_drives_one(
         ("shorepower_minimum_pump_dutypoint", 0.05),
         ("shorepower_minimum_pump_dutypoint", 1.1),
         ("propulsion_drives_flow_setpoint", -1),
+        ("flowcontrol_minimum_opening", -0.1),
+        ("flowcontrol_minimum_opening", 1.1),
         ("cooldown_temperature_difference", 0),
     ],
 )

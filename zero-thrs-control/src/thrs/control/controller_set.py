@@ -37,6 +37,7 @@ from thrs.control.declarations import (
 from thrs.control.modules.pcm.io import PcmControlValues, PcmSensorValues
 from thrs.control.state import ControlMode
 from thrs.input_output.base import ThrsValues
+from thrs.input_output.definitions.control import Valve
 from thrs.input_output.definitions.sensor import HeatTransferDevice
 from thrs.input_output.definitions.units import Liter, Tuning, Watt
 from thrs.input_output.links import Link, MeasurementLink, ParameterLink
@@ -103,6 +104,15 @@ def _limit[Parameters: ThrsValues, Mode: ControlMode](
     if callable(limit) and _picks_by_mode(limit):
         return ModeTarget(pick=limit)
     return limit
+
+
+def _opening[Parameters](
+    opening: ParameterLink[Parameters, float] | float,
+    host: ControllerHost[Any, Parameters],
+) -> Callable[[], float]:
+    if callable(opening):
+        return lambda: opening(host._parameters)
+    return lambda: opening
 
 
 class ControllerSet[
@@ -179,8 +189,20 @@ class ControllerSet[
         measurement: Link[SensorValues, float] | list[Link[SensorValues, float]],
         target: list[ParameterLink[Parameters, float]],
         tuning: ParameterLink[Parameters, Tuning],
+        output_limits: tuple[
+            ParameterLink[Parameters, float]
+            | Callable[[Parameters, Mode], float]
+            | float,
+            ParameterLink[Parameters, float]
+            | Callable[[Parameters, Mode], float]
+            | float,
+        ] = (0, 1),
     ) -> BranchLinks[SensorValues, ControlValues, Parameters]:
-        """A flow balance branch, measuring a flow or the sum of a list of flows."""
+        """A flow balance branch, measuring a flow or the sum of a list of flows.
+
+        Its output limits are given as a PID controller's are.
+        """
+        lowest, highest = output_limits
         return BranchLinks(
             actuator=actuator,
             measurement=Sum(flows=measurement)
@@ -188,6 +210,7 @@ class ControllerSet[
             else measurement,
             target=target,
             tuning=tuning,
+            output_limits=(_limit(lowest), _limit(highest)),
         )
 
     @classmethod
@@ -269,9 +292,15 @@ class ControllerSet[
         *,
         branches: list[BranchLinks[SensorValues, ControlValues, Parameters]],
         pump: FlowPumpLinks[SensorValues, ControlValues, Parameters] | None = None,
+        inactive_opening: ParameterLink[Parameters, float] | float = Valve.CLOSED,
     ) -> FlowBalanceLinks[SensorValues, ControlValues, Parameters]:
-        """A flow balance over `branches`, driving `pump` where it has one."""
-        return FlowBalanceLinks(branches=branches, pump=pump)
+        """A flow balance over `branches`, driving `pump` where it has one.
+
+        An inactive branch's valve sits at `inactive_opening`.
+        """
+        return FlowBalanceLinks(
+            branches=branches, pump=pump, inactive_opening=inactive_opening
+        )
 
     @classmethod
     def flow_distribution(
@@ -375,6 +404,7 @@ class ControllerSet[
                     ],
                     self._time,
                     pump=None if pump is None else running(pump, FlowPumpController),
+                    inactive_opening=_opening(declaration.inactive_opening, self),
                 )
             elif isinstance(declaration, FlowDistributionLinks):
                 controller = FlowDistributionController(

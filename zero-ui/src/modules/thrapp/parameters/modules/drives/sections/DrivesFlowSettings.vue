@@ -39,6 +39,11 @@ const t = tScoped("thrapp.parameters.drives");
       >
         {{ t("items.propulsionDrivesFlowSetpoint") }}
       </ParameterItems.Flow>
+      <ParameterItems.FlowControl
+        :source="getField(ParametersType.FlowControl, 'drives', 'flowcontrolMinimumOpening')"
+      >
+        {{ t("items.flowcontrolMinimumOpening") }}
+      </ParameterItems.FlowControl>
     </Parameters.List>
   </Parameters.Card>
 </template>

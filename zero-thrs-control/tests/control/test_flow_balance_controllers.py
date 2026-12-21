@@ -1,6 +1,8 @@
 import pytest
 
 from tests.helpers.clock import Clock
+from thrs.control.modules.drives.control import DrivesControl, DrivesParameters
+from thrs.control.modules.drives.io import DrivesSensorValues
 from thrs.control.modules.thrusters.control import ThrustersControl, ThrustersParameters
 from thrs.control.modules.thrusters.io import ThrustersSensorValues
 from thrs.input_output.base import Stamped
@@ -134,4 +136,29 @@ def test_the_flow_balance_closes_every_valve_and_still_runs_the_pump_without_an_
     assert values.thrusters_pump1.dutypoint == Stamped(
         value=control.thrusters_pump_controller.values().output.value,
         timestamp=clock.now,
+    )
+
+
+def test_the_flow_balance_pump_counts_only_the_active_branches_and_holds_the_others_at_the_inactive_opening():
+    clock = Clock()
+    control = DrivesControl(DrivesParameters(flowcontrol_minimum_opening=0.35), clock)
+    control.drives_pumps.activate()
+    control.drives_aft_flow_controller.set_active(True)
+    control.drives_flow_balance.enable()
+    sensor_values = DrivesSensorValues.initial()
+    sensor_values.drives_flow_propdrive_aft1.flow = Stamped.stamp(5.0)
+    sensor_values.drives_flow_propdrive_aft2.flow = Stamped.stamp(3.0)
+    sensor_values.drives_flow_propdrive_fwd1.flow = Stamped.stamp(2.0)
+    sensor_values.drives_flow_propdrive_fwd2.flow = Stamped.stamp(2.0)
+    clock.advance(1)
+
+    control.drives_flow_balance.step(sensor_values)
+
+    pump_values = control.drives_pump_controller_propulsion.values()
+    assert (
+        pump_values.target.value == DrivesParameters().propulsion_drives_flow_setpoint
+    )
+    assert pump_values.measurement.value == 8.0
+    assert (
+        control._current_values.drives_flowcontrol_propdrive_fwd.setpoint.value == 0.35
     )

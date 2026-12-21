@@ -307,7 +307,7 @@ class PidController[
                 if not isinstance(targets, Share) and len(targets) == 1
                 else None
             )
-            output_limits = (0, 1)
+            output_limits = _output_limits(links.output_limits, host)
         actuator = links.actuator
         if isinstance(actuator, BranchLinks):
             if feeds is None:
@@ -425,11 +425,16 @@ class FlowBalanceController[
         ],
         time_fn: Callable[[], datetime],
         pump: FlowPumpController[SensorValues, ControlValues, Parameters] | None = None,
+        inactive_opening: Callable[[], float] = lambda: Valve.CLOSED,
     ) -> None:
-        """A balance over `branches`, each declaration with the controller built for it."""
+        """A balance over `branches`, each declaration with the controller built for it.
+
+        An inactive branch's valve sits at `inactive_opening`.
+        """
         self._measurements = [links.measurement for links, _ in branches]
         self._branches = [branch for _, branch in branches]
         self._pump_controller = pump
+        self._inactive_opening = inactive_opening
         self._time = time_fn
 
     def disable(self) -> None:
@@ -485,14 +490,21 @@ class FlowBalanceController[
             default=1,
         )
         for output, branch in zip(outputs, self._branches, strict=True):
-            branch.write(output + offset if branch.enabled() else Valve.CLOSED)
+            branch.write(
+                output + offset if branch.enabled() else self._inactive_opening()
+            )
         pump = self._pump_controller
         if pump is not None and pump.active_pump is not None:
             pump.setpoint = sum(
                 branch.setpoint for branch in self._branches if branch.enabled()
             )
+            active_flow = sum(
+                flow
+                for flow, branch in zip(flows, self._branches, strict=True)
+                if branch.enabled()
+            )
             pump.active_pump.dutypoint = Stamped(
-                value=pump(sum(flows)), timestamp=self._time()
+                value=pump(active_flow), timestamp=self._time()
             )
 
 

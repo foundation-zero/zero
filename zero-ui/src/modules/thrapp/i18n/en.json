@@ -201,7 +201,8 @@
           "shorepowerMinimumFlow": "Shore power minimum flow",
           "shorepowerMinimumPumpDutypoint": "Shore power minimum pump duty point",
           "drivesMinimumPumpDutypoint": "Drives minimum pump duty point",
-          "propulsionDrivesFlowSetpoint": "Propulsion drives flow"
+          "propulsionDrivesFlowSetpoint": "Propulsion drives flow",
+          "flowcontrolMinimumOpening": "Flow control valve minimum opening"
         },
         "temperatureSettings": {
           "title": "Temperature settings",

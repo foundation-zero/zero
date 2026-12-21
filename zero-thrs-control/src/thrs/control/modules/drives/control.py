@@ -22,6 +22,7 @@ from thrs.input_output.definitions.units import (
     LMin,
     PcsMode,
     Tuning,
+    ValvePosition,
 )
 from thrs.orchestration.module import ModuleDescription
 
@@ -132,6 +133,12 @@ class DrivesParameters(ThrsValues):
         LMin,
         Field(description="Flow through the two drives of each pod.", ge=0, le=100),
     ] = 30
+    flowcontrol_minimum_opening: Annotated[
+        ValvePosition,
+        Field(
+            description="Lowest opening of each pod's flow control valve. The valve sits at it while the pod's drives need no flow, and the flow balancing never closes it further. On board, flow started just above 0.2; with about 90 s full travel, a valve at this opening gives flow within seconds.",
+        ),
+    ] = 0.2
     cooldown_temperature_difference: Annotated[
         DeltaT,
         Field(
@@ -314,6 +321,7 @@ class DrivesControl(
         ],
         target=[lambda parameters: parameters.propulsion_drives_flow_setpoint],
         tuning=lambda parameters: parameters.aft_flow_balance_tuning,
+        output_limits=(lambda parameters: parameters.flowcontrol_minimum_opening, 1),
     )
 
     drives_fwd_flow_controller = DrivesControllers.flow_branch(
@@ -326,6 +334,7 @@ class DrivesControl(
         ],
         target=[lambda parameters: parameters.propulsion_drives_flow_setpoint],
         tuning=lambda parameters: parameters.fwd_flow_balance_tuning,
+        output_limits=(lambda parameters: parameters.flowcontrol_minimum_opening, 1),
     )
 
     drives_pump_controller_propulsion = DrivesControllers.flow_pump(
@@ -337,6 +346,7 @@ class DrivesControl(
     drives_flow_balance = DrivesControllers.flow_balance(
         branches=[drives_aft_flow_controller, drives_fwd_flow_controller],
         pump=drives_pump_controller_propulsion,
+        inactive_opening=lambda parameters: parameters.flowcontrol_minimum_opening,
     )
 
     def __init__(
@@ -476,7 +486,7 @@ class DrivesControl(
             self._control_pump_propulsion(sensor_values)
         else:
             self._stop_flow_balancing()
-            self._open_flowcontrol_valves()
+            self._set_flowcontrol_valves_to_minimum_opening()
             if self._shorepower_mode.is_recovery:
                 self._control_pump_shorepower(sensor_values)
             elif self.drives_pump_controller_shorepower.enabled():
@@ -515,12 +525,15 @@ class DrivesControl(
         if self.drives_flow_balance.enabled:
             self.drives_flow_balance.disable()
 
-    def _open_flowcontrol_valves(self) -> None:
+    def _set_flowcontrol_valves_to_minimum_opening(self) -> None:
         for valve in (
             self._current_values.drives_flowcontrol_propdrive_aft,
             self._current_values.drives_flowcontrol_propdrive_fwd,
         ):
-            valve.setpoint = Stamped(value=Valve.OPEN, timestamp=self._time())
+            valve.setpoint = Stamped(
+                value=self._parameters.flowcontrol_minimum_opening,
+                timestamp=self._time(),
+            )
 
     def _control_heat_dump(self, sensor_values: DrivesSensorValues) -> None:
         self.drives_heat_dump_controller.step(sensor_values)
