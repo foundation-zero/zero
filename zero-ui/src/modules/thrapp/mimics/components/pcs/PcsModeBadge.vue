@@ -13,16 +13,18 @@ const { getSensorValue } = getMimicDataProvider();
 
 const pcs = getSensorValue(props.source);
 
-const badge = computed(() => {
+const label = computed(() => {
   const mode = pcs?.value?.mode?.value;
   const key = mode === undefined ? undefined : PCS_MODE_KEYS[mode];
-  return { mode: ModeBadgeMode.Active, label: key ? t(key) : undefined };
+  return key ? t(key) : undefined;
 });
 </script>
 
 <template>
   <ModeBadge
-    v-bind="badge"
+    v-if="label"
+    :mode="ModeBadgeMode.Active"
+    :label="label"
     :size="ModeBadgeSize.Asset"
   />
 </template>
