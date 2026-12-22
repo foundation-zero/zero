@@ -767,8 +767,8 @@ class TanksController:
 
         Without a boosting tank, as when it became the tank in use, it takes the
         tank whose boosting valves read open, else the heat pump's candidate. The
-        tank in use is the last resort: after heat pump on demand it can be the
-        only tank with a path for the flow.
+        tank in use is the last resort, when it is the only tank with a path for
+        the flow.
         """
         if self._boosting_tank is None:
             self._boosting_tank = (

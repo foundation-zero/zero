@@ -999,6 +999,34 @@ def test_restart_keeps_the_boosted_tank_out_of_use_while_the_heatpump_stops(
         clock.advance(1)
 
 
+def test_boosted_tank_keeps_its_flow_when_it_is_taken_into_use_while_the_heatpump_stops(
+    parameters: DhwParameters,
+):
+    # tank2 is disabled, so tank3, which the heat pump was boosting, is the only
+    # tank left to use once tank1 runs empty.
+    clock = _Clock(datetime(2026, 1, 1, tzinfo=UTC))
+    control = DhwControl(parameters.model_copy(update={"tank2_enabled": False}), clock)
+    sensor_values = _restarted_sensor_values(clock, compressor_speed=0.5)
+    control.control(sensor_values)
+    assert control.mode.is_stopping_heatpump
+    clock.advance(1)
+
+    sensor_values.dhw_level_tank1.level.value = parameters.minimum_tank_level - 1
+    for _ in range(30):
+        _read_heatpump(sensor_values, clock, compressor_speed=0.5)
+        control_values, _ = control.control(sensor_values)
+        assert control.mode.is_stopping_heatpump
+        assert control_values.dhw_pump.on.value is True
+        assert control_values.dhw_switch_tank3_outlet.setpoint.value == Valve.OPEN
+        assert control_values.dhw_switch_tank3_boosting_supply.setpoint.value == (
+            Valve.OPEN
+        )
+        assert control_values.dhw_switch_tank3_boosting_return.setpoint.value == (
+            Valve.OPEN
+        )
+        clock.advance(1)
+
+
 def test_restart_with_the_compressor_stopped_stays_idle(parameters: DhwParameters):
     clock = _Clock(datetime(2026, 1, 1, tzinfo=UTC))
     control = DhwControl(parameters, clock)
