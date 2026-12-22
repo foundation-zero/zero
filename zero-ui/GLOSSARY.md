@@ -139,6 +139,17 @@ _Avoid_: AMCS mode, Automation mode
 A Domestic hot water tank's Control modes. Paired states are written alike.
 _Source_: zero-thrs-control glossary (manual skill vocabulary)
 
+**Heatpump on demand**:
+A way to run Domestic hot water: all enabled tanks supply the taps together, the heatpump keeps
+them warm continuously and they fill while in use. It replaces Sequential operation.
+_Source_: product owner, 2026-12-21
+
+**Sequential**:
+The way Domestic hot water runs without Heatpump on demand: the tanks take turns filling, boosting
+and supplying the taps.
+_Source_: product owner, 2026-12-21
+_Avoid_: Batch
+
 **High temperature boosting**:
 Heating a tank further from the High temperature loop. HT boosting on labels where space is short.
 _Source_: zero-thrs-control glossary

@@ -4988,6 +4988,12 @@
       },
       "DhwParameters": {
         "properties": {
+          "HeatpumpOnDemandEnabled": {
+            "default": false,
+            "description": "Heatpump on demand: every enabled tank is in use in parallel, and the heatpump warms them continuously. This replaces the sequential filling and boosting logic, so heatpump_boosting_enabled and ht_boosting_enabled are ignored",
+            "title": "Heatpumpondemandenabled",
+            "type": "boolean"
+          },
           "HeatpumpBoostingEnabled": {
             "default": false,
             "title": "Heatpumpboostingenabled",
@@ -5015,7 +5021,7 @@
           "HeatpumpBoostingTarget": {
             "$ref": "#/components/schemas/thrs__input_output__definitions__units__Celsius__7",
             "default": 45,
-            "description": "The heat pump boosts a tank up to this temperature. The heat pump itself stops at about 46 °C, so a higher target is never reached"
+            "description": "The heat pump boosts a tank up to this temperature"
           },
           "HeatpumpStartupGrace": {
             "$ref": "#/components/schemas/thrs__input_output__definitions__units__Seconds__3",
@@ -5078,7 +5084,7 @@
           "BoostingMinimumHeat": {
             "$ref": "#/components/schemas/thrs__input_output__definitions__units__Watt__2",
             "default": 1000,
-            "description": "Minimum heat transfer to the tank in Watt (~1 kW) below which boosting is considered stalled"
+            "description": "Minimum heat transfer to the tank in Watt below which boosting is considered stalled"
           },
           "DrivesFlowcontrolMinimumSetpoint": {
             "$ref": "#/components/schemas/ValvePosition",
@@ -5111,6 +5117,16 @@
             "$ref": "#/components/schemas/thrs__input_output__definitions__units__Liter__1",
             "default": 200,
             "description": "Level above which a non-filling tank counts as full"
+          },
+          "OnDemandFillPauseTemperature": {
+            "$ref": "#/components/schemas/thrs__input_output__definitions__units__Celsius__8",
+            "default": 43,
+            "description": "With heatpump on demand, filling the tanks pauses when the water leaving the tanks is colder than this, so a minimum tank temperature is maintained"
+          },
+          "OnDemandFillResumeTemperature": {
+            "$ref": "#/components/schemas/thrs__input_output__definitions__units__Celsius__8",
+            "default": 44.5,
+            "description": "With heatpump on demand, filling the tanks resumes when the water leaving the tanks is at least this warm"
           },
           "Tank1Enabled": {
             "default": true,

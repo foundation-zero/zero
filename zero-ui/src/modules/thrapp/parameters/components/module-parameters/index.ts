@@ -2,6 +2,7 @@ export { default as Root } from "./ModuleParameters.vue";
 export { default as Card } from "./ModuleParametersCard.vue";
 export { default as CardTitle } from "./ModuleParametersCardTitle.vue";
 export { default as Description } from "./ModuleParametersDescription.vue";
+export { default as Group } from "./ModuleParametersGroup.vue";
 export { default as Header } from "./ModuleParametersHeader.vue";
 export { default as List } from "./ModuleParametersList.vue";
 export { default as ListItem } from "./ModuleParametersListItem.vue";

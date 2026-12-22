@@ -1709,6 +1709,7 @@ fragment DhwParameters on Query {
           heatpumpBoostingTarget
           heatpumpFlowSetpoint
           heatpumpMinimumFlow
+          heatpumpOnDemandEnabled
           heatpumpStartupGrace
           heatpumpStoppingTimeout
           heatpumpTemperatureSetpoint
@@ -1722,6 +1723,8 @@ fragment DhwParameters on Query {
           minimumPumpDutypoint
           minimumTankLevel
           minimumTankTemperature
+          onDemandFillPauseTemperature
+          onDemandFillResumeTemperature
           pumpFlowTuning
           tank1Enabled
           tank2Enabled

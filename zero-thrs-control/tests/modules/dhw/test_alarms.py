@@ -315,3 +315,75 @@ def test_compressor_switched_on_or_stopped_raises_no_not_stopping_warning(
             == []
         )
         clock.now += timedelta(minutes=1)
+
+
+def test_heatpump_reading_stale_raises_warning_with_heat_pump_on_demand(
+    alarms: DhwAlarms,
+    clock: _Clock,
+    sensor_values: DhwSensorValues,
+    parameters: DhwParameters,
+):
+    _read_heatpump(sensor_values)
+    on_demand = parameters.model_copy(
+        update={"heatpump_boosting_enabled": False, "heatpump_on_demand_enabled": True}
+    )
+    clock.now = STARTED + timedelta(seconds=31)
+
+    assert _stale_alarms(alarms, sensor_values, on_demand) == [
+        "Heatpump last read 31 s ago"
+    ]
+
+
+def test_cold_tank_in_use_with_heat_pump_on_demand_names_no_other_tank(
+    alarms: DhwAlarms,
+    sensor_values: DhwSensorValues,
+    parameters: DhwParameters,
+):
+    sensor_values.dhw_temperature_tank1.temperature.value = 37
+    on_demand = parameters.model_copy(update={"heatpump_on_demand_enabled": True})
+
+    raised = alarms.check(
+        sensor_values,
+        DhwControlValues.initial(),
+        controller_state(TankState.IN_USE, on_demand),
+    )
+
+    warning = next(alarm for alarm in raised if alarm.code == WARNING_CODE)
+    assert warning.message == "Tank 1 in use at 37.0°C, below minimum 42.0°C"
+
+
+@pytest.mark.parametrize(
+    ("heatpump_on_demand_enabled", "tank1_state", "messages"),
+    [
+        (True, TankState.IN_USE, ["Tank 1 in use at 20 L, below minimum 30.0 L"]),
+        (True, TankState.DISABLED, []),
+        # A tank in use drains to its minimum level in sequential operation
+        (False, TankState.IN_USE, []),
+    ],
+)
+def test_low_tank_in_use_raises_warning_with_heat_pump_on_demand(
+    alarms: DhwAlarms,
+    sensor_values: DhwSensorValues,
+    parameters: DhwParameters,
+    heatpump_on_demand_enabled: bool,
+    tank1_state: TankState,
+    messages: list[str],
+):
+    sensor_values.dhw_level_tank1.level.value = 20
+    sensor_values.dhw_level_tank2.level.value = 200
+    sensor_values.dhw_level_tank3.level.value = 200
+
+    raised = alarms.check(
+        sensor_values,
+        DhwControlValues.initial(),
+        controller_state(
+            tank1_state,
+            parameters.model_copy(
+                update={"heatpump_on_demand_enabled": heatpump_on_demand_enabled}
+            ),
+        ),
+    )
+
+    assert [
+        alarm.message for alarm in raised if alarm.code == "Tanks in use at low level"
+    ] == messages

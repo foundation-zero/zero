@@ -4,8 +4,10 @@ import { getField } from "@/modules/thrapp/mimics/providers";
 import { ParametersType } from "@/modules/thrapp/types/thrs";
 import * as Parameters from "../../../components/module-parameters";
 import * as ParameterItems from "../../../components/module-parameters/items";
+import { useDhwModeNotes } from "../dhw-mode";
 
 const t = tScoped("thrapp.parameters.dhw");
+const { onDemandOnly } = useDhwModeNotes();
 </script>
 
 <template>
@@ -39,5 +41,20 @@ const t = tScoped("thrapp.parameters.dhw");
         {{ t("items.minimumFlowDC") }}
       </ParameterItems.FlowControl>
     </Parameters.List>
+    <Parameters.Group
+      :title="t('modes.heatpumpOnDemand')"
+      :unused-note="onDemandOnly"
+    >
+      <ParameterItems.Temperature
+        :source="getField(ParametersType.Temperature, 'dhw', 'onDemandFillPauseTemperature')"
+      >
+        {{ t("items.onDemandFillPauseTemperature") }}
+      </ParameterItems.Temperature>
+      <ParameterItems.Temperature
+        :source="getField(ParametersType.Temperature, 'dhw', 'onDemandFillResumeTemperature')"
+      >
+        {{ t("items.onDemandFillResumeTemperature") }}
+      </ParameterItems.Temperature>
+    </Parameters.Group>
   </Parameters.Card>
 </template>
