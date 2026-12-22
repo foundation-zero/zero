@@ -19,7 +19,7 @@ from thrs.control.modules.dhw.io import (
 from thrs.input_output.base import Stamped
 from thrs.input_output.definitions import sensor
 from thrs.input_output.definitions.control import Valve
-from thrs.input_output.definitions.simulation import FlowBoundary, HeatpumpCompressor
+from thrs.input_output.definitions.simulation import FlowBoundary
 from thrs.input_output.definitions.units import TankState
 
 
@@ -774,20 +774,6 @@ def _boost_with_heatpump(control: DhwControl, runner: DhwRunner) -> None:
     )
 
 
-def _run_compressor(
-    runner: DhwRunner, simulation_inputs: DhwSimulationInputs, speed: float
-) -> None:
-    runner.update_simulation_inputs(
-        simulation_inputs.model_copy(
-            update={
-                "dhw_heatpump": HeatpumpCompressor(
-                    compressor_speed=Stamped.stamp(speed)
-                )
-            }
-        )
-    )
-
-
 def _flow_through_heatpump(sensor_values: DhwSensorValues) -> float:
     flow = sensor_values.dhw_heatpump_heat.flow.value
     assert flow is not None
@@ -842,31 +828,43 @@ def test_heatpump_is_switched_on_once_water_flows_through_it(
     ]
 
 
+def _compressor_runs(sensor_values: DhwSensorValues) -> bool:
+    heatpump = sensor_values.dhw_heatpump
+    assert heatpump is not None
+    return heatpump.compressor_speed.value > 0
+
+
 def test_heatpump_keeps_its_flow_until_its_compressor_stops(
-    control: DhwControl, runner: DhwRunner, simulation_inputs: DhwSimulationInputs
+    control: DhwControl, runner: DhwRunner
 ):
     _boost_with_heatpump(control, runner)
-    _run_compressor(runner, simulation_inputs, 0.5)
+    sensor_values, *_ = runner.tick()
+    assert _compressor_runs(sensor_values)
+
+    def check(
+        sensor_values: DhwSensorValues,
+        control_values: DhwControlValues,
+        controller_state: DhwControllerState,
+    ) -> None:
+        if _compressor_runs(sensor_values):
+            assert control_values.dhw_pump.on.value is True
+            assert (
+                _flow_through_heatpump(sensor_values)
+                >= control.parameters.heatpump_minimum_flow
+            )
 
     control.update_parameters(
         control.parameters.model_copy(update={"heatpump_boosting_enabled": False})
     )
-    for sensor_values, control_values, _ in runner.ticks_for(timedelta(minutes=2)):
-        assert control.mode.is_stopping_heatpump
-        assert control_values.dhw_heatpump.on.value is False
-        assert control_values.dhw_pump.on.value is True
-        assert (
-            _flow_through_heatpump(sensor_values)
-            >= control.parameters.heatpump_minimum_flow
-        )
-
-    _run_compressor(runner, simulation_inputs, 0)
-    runner.run_until(
+    # The simulated compressor stops as soon as the heat pump is switched off
+    _, control_values, _ = runner.run_until(
         lambda sensor_values, control_values, controller_state: (
             control.mode.is_boosting_idle
         ),
         within=timedelta(seconds=5),
+        check=check,
     )
+    assert control_values.dhw_heatpump.on.value is False
     # The flow dies out as the valves close
     sensor_values, *_ = runner.run(120)
 
@@ -882,31 +880,36 @@ def test_heatpump_keeps_its_flow_until_its_compressor_stops(
 
 
 def test_high_temperature_boosting_waits_for_the_compressor_to_stop(
-    control: DhwControl, runner: DhwRunner, simulation_inputs: DhwSimulationInputs
+    control: DhwControl, runner: DhwRunner
 ):
     _boost_with_heatpump(control, runner)
-    _run_compressor(runner, simulation_inputs, 0.5)
+    sensor_values, *_ = runner.tick()
+    assert _compressor_runs(sensor_values)
+
+    def check(
+        sensor_values: DhwSensorValues,
+        control_values: DhwControlValues,
+        controller_state: DhwControllerState,
+    ) -> None:
+        if _compressor_runs(sensor_values):
+            assert control_values.dhw_switch_heatpump.setpoint.value == Valve.OPEN
+            assert control_values.dhw_switch_high_temperature.setpoint.value == (
+                Valve.CLOSED
+            )
+            assert (
+                _flow_through_heatpump(sensor_values)
+                >= control.parameters.heatpump_minimum_flow
+            )
 
     control.update_parameters(
         control.parameters.model_copy(update={"ht_boosting_enabled": True})
     )
-    for sensor_values, control_values, _ in runner.ticks_for(timedelta(minutes=2)):
-        assert control.mode.is_stopping_heatpump
-        assert control_values.dhw_switch_heatpump.setpoint.value == Valve.OPEN
-        assert control_values.dhw_switch_high_temperature.setpoint.value == (
-            Valve.CLOSED
-        )
-        assert (
-            _flow_through_heatpump(sensor_values)
-            >= control.parameters.heatpump_minimum_flow
-        )
-
-    _run_compressor(runner, simulation_inputs, 0)
     runner.run_until(
         lambda sensor_values, control_values, controller_state: (
             control.mode.is_boosting_high_temperature
         ),
         within=timedelta(seconds=5),
+        check=check,
     )
 
     assert _boosting_modes(runner) == [

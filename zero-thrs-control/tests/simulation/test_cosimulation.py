@@ -1,5 +1,5 @@
 from datetime import datetime, timedelta
-from typing import Annotated, Any, Self, override
+from typing import Any, Self, override
 
 from pydantic import computed_field
 
@@ -21,7 +21,6 @@ from thrs.input_output.base import (
     CombinedValues,
     Stamped,
     ThrsValues,
-    component_meta,
     computed_meta,
 )
 from thrs.input_output.definitions import sensor, simulation
@@ -75,9 +74,6 @@ class DrivesDhwSimulationInputs(ThrsValues):
     dhw_hvac_exchanger: simulation.HvacExchanger
     dhw_seawater_supply: simulation.TemperatureBoundary
     dhw_hotwater_demand: simulation.FlowBoundary
-    dhw_heatpump: Annotated[
-        simulation.HeatpumpCompressor, component_meta(included_in_fmu=False)
-    ]
 
     @computed_field(json_schema_extra=computed_meta(included_in_fmu=False))
     @property
@@ -202,7 +198,6 @@ def test_cosimulation_input_routing():
             temperature=Stamped.stamp(20), overpressure=Stamped.stamp(0.3)
         ),
         dhw_hotwater_demand=simulation.FlowBoundary(flow=Stamped.stamp(40)),
-        dhw_heatpump=simulation.HeatpumpCompressor(compressor_speed=Stamped.stamp(0)),
         dhw_hvac_exchanger=simulation.HvacExchanger(
             heat_flow=Stamped.stamp(1000), maximum_temperature=Stamped.stamp(50)
         ),

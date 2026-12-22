@@ -182,6 +182,11 @@ class HeatPump(ThrsValues):
     on: Stamped[OnOff]
     temperature_setpoint: Annotated[Stamped[Celsius], field_meta(initial_value=50.0)]
 
+    @property
+    def compressor_speed(self) -> Stamped[Ratio]:
+        """What the simulated heat pump reads back: its compressor follows on at once."""
+        return Stamped(value=1.0 if self.on.value else 0.0, timestamp=self.on.timestamp)
+
     @model_validator(mode="wrap")
     @classmethod
     def _read_termodinamica(
