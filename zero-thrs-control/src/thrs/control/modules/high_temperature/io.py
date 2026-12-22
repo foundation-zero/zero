@@ -14,7 +14,11 @@ from thrs.control.modules.pvt.io import (
 from thrs.control.modules.thrusters.io import (
     ThrustersSimulationOutputs,
 )
-from thrs.input_output.base import Stamped, ThrsValues, component_meta, computed_meta
+from thrs.input_output.base import (
+    ThrsValues,
+    component_meta,
+    computed_meta,
+)
 from thrs.input_output.definitions import sensor, simulation
 from thrs.input_output.definitions.system import AmcsModeStatus
 
@@ -40,24 +44,6 @@ class HighTemperatureSimulationInputs(ThrsValues):
         return sensor.TemperatureSensor(
             temperature=self.pcm_freshwater_supply.temperature
         )
-
-    @computed_field(
-        json_schema_extra=computed_meta(
-            included_in_fmu=False, component_type="pyranometer"
-        )
-    )
-    @property
-    def pvt_pyranometer_ps(self) -> sensor.Pyranometer:
-        return sensor.Pyranometer(irradiance=Stamped.stamp(0))
-
-    @computed_field(
-        json_schema_extra=computed_meta(
-            included_in_fmu=False, component_type="pyranometer"
-        )
-    )
-    @property
-    def pvt_pyranometer_sb(self) -> sensor.Pyranometer:
-        return sensor.Pyranometer(irradiance=Stamped.stamp(0))
 
 
 class HighTemperatureSimulationOutputs(

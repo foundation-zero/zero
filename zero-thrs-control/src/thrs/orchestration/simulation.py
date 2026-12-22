@@ -135,10 +135,15 @@ class SimulationUnit[
     async def send_simulation_updates(
         self, sim_result: SimulationResult[S, CombinedValues, I, O]
     ) -> None:
-        """Send sensor values, simulation inputs, and simulation outputs to the appropriate channels."""
+        """Send device values, simulation inputs, and simulation outputs to the appropriate channels."""
         await self._channels.send_device_values(
             sim_result.sensor_values,  # pyrefly: ignore[bad-argument-type]
             sim_result.control_values,
+        )
+        await self._channels.send_derived_device_values(
+            sim_result.simulation_inputs,
+            sim_result.simulation_outputs,
+            sim_result.timestamp,
         )
         await self._channels.send_simulation_inputs(sim_result.simulation_inputs)
         await self._channels.send_simulation_outputs(sim_result.simulation_outputs)

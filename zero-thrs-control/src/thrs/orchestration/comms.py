@@ -1,7 +1,8 @@
 import json
 from asyncio import TaskGroup
-from collections import defaultdict
+from collections import Counter, defaultdict
 from collections.abc import Awaitable, Callable, Coroutine, Iterable, Mapping
+from datetime import datetime
 from functools import partial
 from typing import (
     Any,
@@ -17,7 +18,12 @@ from pydantic import TypeAdapter
 from pydantic.fields import ComputedFieldInfo, FieldInfo
 
 from thrs.control.state import AutomationMode
-from thrs.input_output.base import CombinedValues, ThrsValues, get_topic_override
+from thrs.input_output.base import (
+    CombinedValues,
+    Stamped,
+    ThrsValues,
+    get_topic_override,
+)
 from thrs.input_output.definitions.wire_context import (
     AMCS_RECEIVE_CONTEXT,
     AMCS_WRITE_CONTEXT,
@@ -356,6 +362,12 @@ class MergedModuleMqttMapping(MqttSendMapping[tuple[CombinedValues, CombinedValu
             topic_prefix,
         )
 
+    def topics(self) -> set[str]:
+        return (
+            self._sensor_values_mapping.receive_topics()
+            | self._control_values_mapping.receive_topics()
+        )
+
     def split_to_topics(
         self, model: tuple[CombinedValues, CombinedValues]
     ) -> dict[str, str]:
@@ -375,6 +387,52 @@ class MergedModuleMqttMapping(MqttSendMapping[tuple[CombinedValues, CombinedValu
             # A `None` component, such as a device not read yet, has nothing to merge
             if payload:
                 merged[topic].update(json.loads(payload))
+
+
+class DerivedDeviceMqttMapping[M: ThrsValues](MqttSendMapping[tuple[M, datetime]]):
+    """Publish-only mapping of a model's derived values that name a device topic.
+
+    They are the devices the simulator publishes without a control module reading them,
+    stamped with the time of the tick like the devices a module does read.
+    """
+
+    def __init__(self, message_type: type[M], topic_prefix: str) -> None:
+        self._topics = {
+            name: f"{topic_prefix}/{path}"
+            for name, field in message_type.model_computed_fields.items()
+            if (path := get_topic_override(field).path) is not None
+        }
+        shared = sorted(
+            topic
+            for topic, count in Counter(self._topics.values()).items()
+            if count > 1
+        )
+        if shared:
+            raise ValueError(
+                f"{message_type.__name__} has several derived values on one topic: {shared}"
+            )
+
+    def topics(self) -> set[str]:
+        return set(self._topics.values())
+
+    def split_to_topics(self, model: tuple[M, datetime]) -> dict[str, str]:
+        values, timestamp = model
+        return {
+            topic: _stamped_at(getattr(values, name), timestamp).model_dump_json(
+                by_alias=True
+            )
+            for name, topic in self._topics.items()
+        }
+
+
+def _stamped_at[D: ThrsValues](device: D, timestamp: datetime) -> D:
+    return device.model_copy(
+        update={
+            name: value.model_copy(update={"timestamp": timestamp})
+            for name, value in device
+            if isinstance(value, Stamped)
+        }
+    )
 
 
 class ControlChannels[
@@ -541,6 +599,26 @@ class SimulationChannels[
             config.mqtt_devices_topic_prefix,
         )
         self._publish_merged = connector._create_publisher(self._merged_mapping)
+        derived_inputs_mapping = DerivedDeviceMqttMapping(
+            simulation_inputs_cls, config.mqtt_devices_topic_prefix
+        )
+        derived_outputs_mapping = DerivedDeviceMqttMapping(
+            simulation_outputs_cls, config.mqtt_devices_topic_prefix
+        )
+        doubly_published = (
+            (derived_inputs_mapping.topics() | derived_outputs_mapping.topics())
+            & self._merged_mapping.topics()
+        ) | (derived_inputs_mapping.topics() & derived_outputs_mapping.topics())
+        if doubly_published:
+            raise ValueError(
+                f"Derived simulation values publish on topics that already have a publisher: {sorted(doubly_published)}"
+            )
+        self._publish_derived_inputs = connector._create_publisher(
+            derived_inputs_mapping
+        )
+        self._publish_derived_outputs = connector._create_publisher(
+            derived_outputs_mapping
+        )
         self.send_simulation_inputs = connector._create_publisher(
             DirectMqttMapping(simulation_inputs_cls, simulation_inputs_topic)
         )
@@ -555,6 +633,12 @@ class SimulationChannels[
         self, sensor_values: CombinedValues, control_values: CombinedValues
     ) -> None:
         await self._publish_merged((sensor_values, control_values))
+
+    async def send_derived_device_values(
+        self, simulation_inputs: I, simulation_outputs: O, timestamp: datetime
+    ) -> None:
+        await self._publish_derived_inputs((simulation_inputs, timestamp))
+        await self._publish_derived_outputs((simulation_outputs, timestamp))
 
 
 class DirectivesChannels:

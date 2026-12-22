@@ -6301,18 +6301,6 @@
         "title": "PvtParameters",
         "type": "object"
       },
-      "Pyranometer": {
-        "properties": {
-          "Irradiance": {
-            "$ref": "#/components/schemas/Stamped_WattMeter2_"
-          }
-        },
-        "required": [
-          "Irradiance"
-        ],
-        "title": "Pyranometer",
-        "type": "object"
-      },
       "Ratio": {
         "maximum": 1,
         "minimum": 0,
@@ -7018,23 +7006,6 @@
         "title": "Stamped[Union[float, NoneType]]",
         "type": "object"
       },
-      "Stamped_WattMeter2_": {
-        "properties": {
-          "Value": {
-            "$ref": "#/components/schemas/WattMeter2"
-          },
-          "TimeStamp": {
-            "format": "date-time",
-            "title": "Timestamp",
-            "type": "string"
-          }
-        },
-        "required": [
-          "Value"
-        ],
-        "title": "Stamped[WattMeter2]",
-        "type": "object"
-      },
       "Stamped_Watt_": {
         "properties": {
           "Value": {
@@ -7540,9 +7511,6 @@
         "type": "number",
         "x-quantity": "valve_position"
       },
-      "WattMeter2": {
-        "type": "number"
-      },
       "thrs__input_output__definitions__control__AdsorptionChiller": {
         "properties": {
           "Enable": {
@@ -7800,24 +7768,6 @@
           },
           "PvtSeawaterSupply": {
             "$ref": "#/components/schemas/Boundary"
-          },
-          "PvtPyranometerPs": {
-            "$ref": "#/components/schemas/Pyranometer",
-            "component_type": "pyranometer",
-            "included_in_fmu": false,
-            "readOnly": true,
-            "topic_override": null,
-            "valve_type": null,
-            "yard_tag": ""
-          },
-          "PvtPyranometerSb": {
-            "$ref": "#/components/schemas/Pyranometer",
-            "component_type": "pyranometer",
-            "included_in_fmu": false,
-            "readOnly": true,
-            "topic_override": null,
-            "valve_type": null,
-            "yard_tag": ""
           },
           "PcmPvtSupply": {
             "$ref": "#/components/schemas/Boundary"
@@ -8255,7 +8205,11 @@
             "component_type": null,
             "included_in_fmu": false,
             "readOnly": true,
-            "topic_override": null,
+            "topic_override": {
+              "command_suffix": null,
+              "path": "500000-thrs/drives/drives-temperature-recovery",
+              "prefix": null
+            },
             "valve_type": null,
             "yard_tag": ""
           },
@@ -8264,7 +8218,11 @@
             "component_type": null,
             "included_in_fmu": false,
             "readOnly": true,
-            "topic_override": null,
+            "topic_override": {
+              "command_suffix": null,
+              "path": "500000-thrs/dc/dc-flow-recovery",
+              "prefix": null
+            },
             "valve_type": null,
             "yard_tag": ""
           },
@@ -8273,7 +8231,11 @@
             "component_type": null,
             "included_in_fmu": false,
             "readOnly": true,
-            "topic_override": null,
+            "topic_override": {
+              "command_suffix": null,
+              "path": "500000-thrs/dc/dc-temperature-recovery",
+              "prefix": null
+            },
             "valve_type": null,
             "yard_tag": ""
           },
@@ -8300,7 +8262,11 @@
             "component_type": "flow_sensor",
             "included_in_fmu": false,
             "readOnly": true,
-            "topic_override": null,
+            "topic_override": {
+              "command_suffix": null,
+              "path": "500000-thrs/adsorption/adsorption-flow-dhw",
+              "prefix": null
+            },
             "valve_type": null,
             "yard_tag": ""
           },
@@ -8309,7 +8275,11 @@
             "component_type": "temperature_sensor",
             "included_in_fmu": false,
             "readOnly": true,
-            "topic_override": null,
+            "topic_override": {
+              "command_suffix": null,
+              "path": "500000-thrs/adsorption/adsorption-temperature-waste-return",
+              "prefix": null
+            },
             "valve_type": null,
             "yard_tag": ""
           }
@@ -8510,7 +8480,11 @@
             "component_type": "flow_sensor",
             "included_in_fmu": false,
             "readOnly": true,
-            "topic_override": null,
+            "topic_override": {
+              "command_suffix": null,
+              "path": "250000-fresh-water/hot/hot-flow-from-tank",
+              "prefix": null
+            },
             "valve_type": null,
             "yard_tag": ""
           },
@@ -8519,7 +8493,11 @@
             "component_type": null,
             "included_in_fmu": false,
             "readOnly": true,
-            "topic_override": null,
+            "topic_override": {
+              "command_suffix": null,
+              "path": "250000-fresh-water/hot/hot-temperature-from-tank",
+              "prefix": null
+            },
             "valve_type": null,
             "yard_tag": ""
           }
