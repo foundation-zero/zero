@@ -7,7 +7,6 @@ from tests.modules.dhw.test_control import (
     _boost_with_heatpump,
     _boosting_modes,
     _flow_through_heatpump,
-    _run_compressor,
 )
 from thrs.control.modules.dhw.control import (
     DhwAlarms,
@@ -141,6 +140,46 @@ def _run_until_heatpump_boosts(control: DhwControl, runner: DhwRunner):
         ),
         within=timedelta(minutes=5),
     )
+
+
+def _boosting_path_commanded_open(control_values: DhwControlValues) -> bool:
+    return any(
+        _tank_valves(control_values, tank)["boosting_supply"] == Valve.OPEN
+        and _tank_valves(control_values, tank)["boosting_return"] == Valve.OPEN
+        for tank in _TANKS
+    )
+
+
+def _run_until_heatpump_stopped(
+    control: DhwControl, runner: DhwRunner
+) -> list[DhwControlValues]:
+    """Run until boosting is idle; returns the control values of every tick spent stopping.
+
+    The simulated compressor stops as soon as the heat pump is switched off, so
+    stopping takes a few ticks, in which the valves have not travelled yet.
+    """
+    while_stopping: list[DhwControlValues] = []
+
+    def check(
+        sensor_values: DhwSensorValues,
+        control_values: DhwControlValues,
+        controller_state: DhwControllerState,
+    ) -> None:
+        if control.mode.is_stopping_heatpump:
+            assert control_values.dhw_heatpump.on.value is False
+            assert control_values.dhw_pump.on.value is True
+            assert _boosting_path_commanded_open(control_values)
+            while_stopping.append(control_values.model_copy(deep=True))
+
+    runner.run_until(
+        lambda sensor_values, control_values, controller_state: (
+            control.mode.is_boosting_idle
+        ),
+        within=timedelta(seconds=10),
+        check=check,
+    )
+    assert while_stopping
+    return while_stopping
 
 
 def test_enabled_tanks_supply_the_taps_and_are_heated_together(
@@ -381,21 +420,13 @@ def test_heat_pump_keeps_its_flow_when_the_last_tank_is_disabled(
     control: DhwControl, runner: DhwRunner, on_demand: DhwSimulationInputs
 ):
     _run_until_heatpump_boosts(control, runner)
-    _run_compressor(runner, on_demand, 0.5)
 
     _update_parameters(
         control, tank1_enabled=False, tank2_enabled=False, tank3_enabled=False
     )
-    for sensor_values, control_values, _ in runner.ticks_for(timedelta(minutes=3)):
-        assert control.mode.is_stopping_heatpump
-        assert control_values.dhw_heatpump.on.value is False
-        assert (
-            _flow_through_heatpump(sensor_values)
-            >= control.parameters.heatpump_minimum_flow
-        )
+    for control_values in _run_until_heatpump_stopped(control, runner):
         assert _tank_valves(control_values, 1)["outlet"] == Valve.CLOSED
 
-    _run_compressor(runner, on_demand, 0)
     _, control_values, _ = _run(runner, 5)
 
     assert [_tank_valves(control_values, tank) for tank in _TANKS] == [_CLOSED_TANK] * 3
@@ -409,10 +440,9 @@ def test_heat_pump_keeps_its_flow_when_the_last_tank_is_disabled(
 
 
 def test_switching_to_on_demand_keeps_a_running_heat_pump_on(
-    control: DhwControl, runner: DhwRunner, simulation_inputs: DhwSimulationInputs
+    control: DhwControl, runner: DhwRunner
 ):
     _boost_with_heatpump(control, runner)
-    _run_compressor(runner, simulation_inputs, 0.5)
 
     _update_parameters(control, heatpump_on_demand_enabled=True)
     for _, control_values, _ in runner.ticks_for(timedelta(minutes=3)):
@@ -460,18 +490,10 @@ def test_switching_back_to_sequential_stops_the_heat_pump_with_flow(
         control, heatpump_boosting_enabled=False, ht_boosting_enabled=False
     )
     _run_until_heatpump_boosts(control, runner)
-    _run_compressor(runner, on_demand, 0.5)
 
     _update_parameters(control, heatpump_on_demand_enabled=False)
-    for sensor_values, control_values, _ in runner.ticks_for(timedelta(minutes=3)):
-        assert control.mode.is_stopping_heatpump
-        assert control_values.dhw_heatpump.on.value is False
-        assert (
-            _flow_through_heatpump(sensor_values)
-            >= control.parameters.heatpump_minimum_flow
-        )
+    _run_until_heatpump_stopped(control, runner)
 
-    _run_compressor(runner, on_demand, 0)
     _, control_values, controller_state = _run(runner, 5)
 
     # Sequential control gives the tanks their roles again: one supplies the taps
@@ -499,17 +521,12 @@ def test_switching_back_to_sequential_keeps_flow_through_a_single_tank(
         ht_boosting_enabled=False,
     )
     _run_until_heatpump_boosts(control, runner)
-    _run_compressor(runner, on_demand, 0.5)
 
     _update_parameters(control, heatpump_on_demand_enabled=False)
-    for sensor_values, _, _ in runner.ticks_for(timedelta(minutes=3)):
-        assert control.mode.is_stopping_heatpump
-        assert (
-            _flow_through_heatpump(sensor_values)
-            >= control.parameters.heatpump_minimum_flow
-        )
+    for control_values in _run_until_heatpump_stopped(control, runner):
+        assert _tank_valves(control_values, 1)["boosting_supply"] == Valve.OPEN
+        assert _tank_valves(control_values, 1)["boosting_return"] == Valve.OPEN
 
-    _run_compressor(runner, on_demand, 0)
     _, control_values, controller_state = _run(runner, 5)
 
     assert _tank_valves(control_values, 1) == _OPEN_TANK | {
