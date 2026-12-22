@@ -12,7 +12,6 @@ import { SimulationComponentType } from "./types.consts";
 export type SimulationFields = {
   [SimulationComponentType.Temperature]: (keyof TemperatureSimulation)[];
   [SimulationComponentType.OverpressureTemperature]: (keyof OverpressureTemperatureSimulation)[];
-  [SimulationComponentType.Thruster]: (keyof ThrusterSimulation)[];
   [SimulationComponentType.Pcs]: (keyof PcsSimulation)[];
   [SimulationComponentType.Boundary]: (keyof BoundarySimulation)[];
   [SimulationComponentType.HeatSource]: (keyof HeatSourceSimulation)[];
@@ -23,10 +22,6 @@ export type SimulationFields = {
   [SimulationComponentType.HvacExchanger]: (keyof HvacExchangerSimulation)[];
   [SimulationComponentType.AdsorptionChiller]: (keyof AdsorptionChillerSimulation)[];
   [SimulationComponentType.AmcsMode]: (keyof AmcsModeSimulation)[];
-};
-
-export type ThrusterSimulation = {
-  heatFlow: Stamped<number>;
 };
 
 export type BoundarySimulation = {
@@ -71,7 +66,6 @@ export type SimulationDefinition<T extends SimulationComponentType = SimulationC
 
 export type SimulationDefinitions = SchemaDefinitions<SimulationDefinition>;
 export type SimulationDefinitionMap = {
-  [SimulationComponentType.Thruster]: ThrusterSimulation;
   [SimulationComponentType.Boundary]: BoundarySimulation;
   [SimulationComponentType.Temperature]: TemperatureSimulation;
   [SimulationComponentType.OverpressureTemperature]: OverpressureTemperatureSimulation;

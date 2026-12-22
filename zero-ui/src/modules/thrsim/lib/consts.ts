@@ -8,7 +8,6 @@ export const SIMULATION_FIELDS: SimulationFields = {
   [SimulationComponentType.Pcs]: ["mode"],
   [SimulationComponentType.Temperature]: ["temperature"],
   [SimulationComponentType.OverpressureTemperature]: ["temperature", "overpressure"],
-  [SimulationComponentType.Thruster]: ["heatFlow"],
   [SimulationComponentType.Boundary]: ["temperature", "flow"],
   [SimulationComponentType.HeatSource]: ["heatFlow"],
   [SimulationComponentType.ActiveHeatSource]: ["heatFlow"],

@@ -1,5 +1,4 @@
 export const enum SimulationComponentType {
-  Thruster = "thruster",
   Boundary = "boundary",
   Temperature = "temperature",
   OverpressureTemperature = "overpressureTemperature",

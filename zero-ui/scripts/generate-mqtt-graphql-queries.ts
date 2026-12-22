@@ -897,7 +897,6 @@ const SIMULATION_INPUT_TYPES: Record<string, keyof typeof SimulationComponentTyp
   Pcs: "Pcs",
   PropulsionDrive: "PropulsionDrive",
   TemperatureBoundary: "Temperature",
-  Thruster: "Thruster",
   Ugrid: "Ugrid",
 };
 

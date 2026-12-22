@@ -346,8 +346,8 @@ class ThrustersControlValues(AmcsHeartbeatControlValues):
 
 
 class ThrustersSimulationInputs(ThrsValues):
-    thrusters_thruster_aft: simulation.Thruster
-    thrusters_thruster_fwd: simulation.Thruster
+    thrusters_thruster_aft: simulation.HeatSource
+    thrusters_thruster_fwd: simulation.HeatSource
     thrusters_seawater_supply: simulation.Boundary
     thrusters_pcm_supply: simulation.TemperatureBoundary
     thrusters_pcs_aft: simulation.Pcs

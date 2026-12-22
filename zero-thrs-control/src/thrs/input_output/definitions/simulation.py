@@ -64,11 +64,6 @@ class ActiveHeatSource(HeatSource):
         return Stamped.combine(self.heat_flow, value=self.heat_flow.value > 0)
 
 
-class Thruster(ActiveHeatSource):
-    # TODO: add the pcs mode field
-    pass
-
-
 class PropulsionDrive(ActiveHeatSource):
     @computed_field(json_schema_extra=computed_meta(included_in_fmu=False))
     @property
@@ -139,6 +134,5 @@ __all__ = [
     "Pcs",
     "PropulsionDrive",
     "TemperatureBoundary",
-    "Thruster",
     "Ugrid",
 ]

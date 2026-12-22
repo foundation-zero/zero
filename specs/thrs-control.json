@@ -7234,28 +7234,6 @@
         "title": "TemperatureSensor",
         "type": "object"
       },
-      "Thruster": {
-        "properties": {
-          "HeatFlow": {
-            "$ref": "#/components/schemas/Stamped_Watt_"
-          },
-          "Active": {
-            "$ref": "#/components/schemas/Stamped_OnOff_",
-            "component_type": null,
-            "included_in_fmu": false,
-            "readOnly": true,
-            "topic_override": null,
-            "valve_type": null,
-            "yard_tag": ""
-          }
-        },
-        "required": [
-          "HeatFlow",
-          "Active"
-        ],
-        "title": "Thruster",
-        "type": "object"
-      },
       "ThrustersControlMode": {
         "properties": {
           "Mode": {
@@ -7774,10 +7752,10 @@
         "type": "object",
         "properties": {
           "ThrustersThrusterAft": {
-            "$ref": "#/components/schemas/Thruster"
+            "$ref": "#/components/schemas/HeatSource"
           },
           "ThrustersThrusterFwd": {
-            "$ref": "#/components/schemas/Thruster"
+            "$ref": "#/components/schemas/HeatSource"
           },
           "ThrustersSeawaterSupply": {
             "$ref": "#/components/schemas/Boundary"

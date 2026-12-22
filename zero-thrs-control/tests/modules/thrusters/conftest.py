@@ -20,9 +20,9 @@ from thrs.control.modules.thrusters.io import (
 from thrs.input_output.base import Stamped
 from thrs.input_output.definitions.simulation import (
     Boundary,
+    HeatSource,
     Pcs,
     TemperatureBoundary,
-    Thruster,
 )
 from thrs.input_output.definitions.system import AmcsMode, AmcsModeStatus
 from thrs.input_output.definitions.units import PcsMode
@@ -50,8 +50,8 @@ type ThrustersRunner = SimulationTestRunner[
 @pytest.fixture
 def simulation_inputs() -> ThrustersSimulationInputs:
     return ThrustersSimulationInputs(
-        thrusters_thruster_aft=Thruster(heat_flow=Stamped.stamp(9000)),
-        thrusters_thruster_fwd=Thruster(heat_flow=Stamped.stamp(4300)),
+        thrusters_thruster_aft=HeatSource(heat_flow=Stamped.stamp(9000)),
+        thrusters_thruster_fwd=HeatSource(heat_flow=Stamped.stamp(4300)),
         thrusters_seawater_supply=Boundary(
             temperature=Stamped.stamp(32), flow=Stamped.stamp(64)
         ),

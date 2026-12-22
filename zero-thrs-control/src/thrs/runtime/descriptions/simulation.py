@@ -50,7 +50,6 @@ from thrs.input_output.definitions.simulation import (
     Pcs,
     PropulsionDrive,
     TemperatureBoundary,
-    Thruster,
     Ugrid,
 )
 from thrs.input_output.definitions.system import AmcsMode, AmcsModeStatus
@@ -73,8 +72,8 @@ from thrs.simulation.models.fmu_paths import (
 SEAWATER_TEMPERATURE = 20.0
 
 THRUSTERS_SIMULATION_INPUTS = ThrustersSimulationInputs(
-    thrusters_thruster_aft=Thruster(heat_flow=Stamped.stamp(9000.0)),
-    thrusters_thruster_fwd=Thruster(heat_flow=Stamped.stamp(4300.0)),
+    thrusters_thruster_aft=HeatSource(heat_flow=Stamped.stamp(9000.0)),
+    thrusters_thruster_fwd=HeatSource(heat_flow=Stamped.stamp(4300.0)),
     thrusters_seawater_supply=Boundary(
         temperature=Stamped.stamp(SEAWATER_TEMPERATURE), flow=Stamped.stamp(64.0)
     ),
@@ -147,8 +146,8 @@ ADSORPTION_SIMULATION_INPUTS = AdsorptionSimulationInputs(
 )
 
 HIGH_TEMPERATURE_SIMULATION_INPUTS = HighTemperatureSimulationInputs(
-    thrusters_thruster_aft=Thruster(heat_flow=Stamped.stamp(9000.0)),
-    thrusters_thruster_fwd=Thruster(heat_flow=Stamped.stamp(0.0)),
+    thrusters_thruster_aft=HeatSource(heat_flow=Stamped.stamp(9000.0)),
+    thrusters_thruster_fwd=HeatSource(heat_flow=Stamped.stamp(0.0)),
     thrusters_seawater_supply=Boundary(
         temperature=Stamped.stamp(SEAWATER_TEMPERATURE),
         flow=Stamped.stamp(64.0),
@@ -247,8 +246,8 @@ DC_SIMULATION_INPUTS = DcSimulationInputs(
 )
 
 THRS_SIMULATION_INPUTS = ThrsSimulationInputs(
-    thrusters_thruster_aft=Thruster(heat_flow=Stamped.stamp(9000)),
-    thrusters_thruster_fwd=Thruster(heat_flow=Stamped.stamp(4300)),
+    thrusters_thruster_aft=HeatSource(heat_flow=Stamped.stamp(9000)),
+    thrusters_thruster_fwd=HeatSource(heat_flow=Stamped.stamp(4300)),
     thrusters_seawater_supply=Boundary(
         temperature=Stamped.stamp(SEAWATER_TEMPERATURE), flow=Stamped.stamp(64)
     ),

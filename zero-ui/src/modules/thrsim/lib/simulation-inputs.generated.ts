@@ -57,6 +57,6 @@ export const SIMULATION_INPUTS_DEFINITION = {
   thrustersPcsAft: { componentType: SimulationComponentType.Pcs },
   thrustersPcsFwd: { componentType: SimulationComponentType.Pcs },
   thrustersSeawaterSupply: { componentType: SimulationComponentType.Boundary },
-  thrustersThrusterAft: { componentType: SimulationComponentType.Thruster },
-  thrustersThrusterFwd: { componentType: SimulationComponentType.Thruster },
+  thrustersThrusterAft: { componentType: SimulationComponentType.HeatSource },
+  thrustersThrusterFwd: { componentType: SimulationComponentType.HeatSource },
 } as const satisfies SimulationDefinitions;

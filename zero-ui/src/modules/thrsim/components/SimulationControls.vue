@@ -11,11 +11,9 @@ import HvacControl from "./controls/HvacControl.vue";
 import OverpressureTemperatureControl from "./controls/OverpressureTemperatureControl.vue";
 import PcsControl from "./controls/PcsControl.vue";
 import TemperatureControl from "./controls/TemperatureControl.vue";
-import ThrustersControl from "./controls/ThrustersControl.vue";
 
 // The AMCS mode is set with the advisory switch.
 const COMPONENTS: Record<SimulationComponentType, Component | null> = {
-  [SimulationComponentType.Thruster]: ThrustersControl,
   [SimulationComponentType.Boundary]: BoundaryControl,
   [SimulationComponentType.Flow]: FlowControl,
   [SimulationComponentType.Temperature]: TemperatureControl,

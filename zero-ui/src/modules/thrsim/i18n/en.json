@@ -48,9 +48,6 @@
       "maximumTemperature": {
         "label": "Maximum Temperature"
       },
-      "thruster": {
-        "label": "Thruster"
-      },
       "mode": {
         "label": "Mode"
       }
