@@ -5021,7 +5021,7 @@
           "HeatpumpBoostingTarget": {
             "$ref": "#/components/schemas/thrs__input_output__definitions__units__Celsius__7",
             "default": 45,
-            "description": "The heat pump boosts a tank up to this temperature. The heat pump itself stops at about 46 °C, so a higher target is never reached"
+            "description": "The heat pump boosts a tank up to this temperature"
           },
           "HeatpumpStartupGrace": {
             "$ref": "#/components/schemas/thrs__input_output__definitions__units__Seconds__3",
@@ -5084,7 +5084,7 @@
           "BoostingMinimumHeat": {
             "$ref": "#/components/schemas/thrs__input_output__definitions__units__Watt__2",
             "default": 1000,
-            "description": "Minimum heat transfer to the tank in Watt (~1 kW) below which boosting is considered stalled"
+            "description": "Minimum heat transfer to the tank in Watt below which boosting is considered stalled"
           },
           "DrivesFlowcontrolMinimumSetpoint": {
             "$ref": "#/components/schemas/ValvePosition",

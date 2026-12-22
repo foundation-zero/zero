@@ -354,13 +354,17 @@
           "heatpumpStoppingTimeout": "Heatpump stopping timeout",
           "minimumPumpDutypoint": "Minimum pump dutypoint",
           "boostingFlow": "Boosting flow",
-          "heatpumpOnDemand": "Heatpump on demand",
           "onDemandFillPauseTemperature": "Filling pause temperature",
-          "onDemandFillResumeTemperature": "Filling resume temperature"
+          "onDemandFillResumeTemperature": "Filling resume temperature",
+          "mode": "Mode"
         },
-        "heatpumpOnDemand": {
-          "title": "Heatpump on demand",
-          "description": "All enabled tanks supply the taps together and the heatpump keeps them warm continuously. The tanks fill while in use. When enabled, it replaces sequential filling and boosting."
+        "modes": {
+          "sequential": "Sequential",
+          "heatpumpOnDemand": "Heatpump on demand"
+        },
+        "notes": {
+          "sequentialOnly": "Not used with heatpump on demand.",
+          "onDemandOnly": "Not used in sequential mode."
         },
         "tankSelection": {
           "title": "Tank selection",
@@ -370,17 +374,17 @@
           "title": "Filling",
           "description": "Settings that determine filling initiation, filling temperature and minimum flows."
         },
-        "boostingModeSelection": {
-          "title": "Boosting mode selection",
-          "description": "Determine boosting initiation, source & temperatures."
+        "modeSelection": {
+          "title": "Mode selection",
+          "description": "Choose between sequential filling and boosting, and heatpump on demand, where all enabled tanks supply the taps together and the heatpump keeps them warm."
         },
-        "boostingHeatpump": {
-          "title": "Boosting heatpump",
-          "description": "Heatpump boosting settings. With heatpump on demand enabled, boosting start, target and startup grace are not used. Flow, temperature and stopping timeout still apply."
+        "heatpump": {
+          "title": "Heatpump",
+          "description": "Settings of the heatpump itself, and of sequential heatpump boosting."
         },
         "boostingHighTemperature": {
           "title": "Boosting high temperature",
-          "description": "Input for high temperature boosting. Not used while heatpump on demand is enabled."
+          "description": "Input for high temperature boosting."
         }
       }
     },

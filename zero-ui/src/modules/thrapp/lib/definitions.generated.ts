@@ -1571,7 +1571,7 @@ export const DHW_PARAMETERS_DEFINITION = {
   boostingMinimumHeat: {
     componentType: ParametersType.Power,
     description:
-      "Minimum heat transfer to the tank in Watt (~1 kW) below which boosting is considered stalled",
+      "Minimum heat transfer to the tank in Watt below which boosting is considered stalled",
     default: 1000,
     bounds: { minimum: 0, maximum: 10000 },
     path: ["thrs", "controller", "dhw", "parameters", "boostingMinimumHeat"],
@@ -1654,8 +1654,7 @@ export const DHW_PARAMETERS_DEFINITION = {
   },
   heatpumpBoostingTarget: {
     componentType: ParametersType.Temperature,
-    description:
-      "The heat pump boosts a tank up to this temperature. The heat pump itself stops at about 46 °C, so a higher target is never reached",
+    description: "The heat pump boosts a tank up to this temperature",
     default: 45,
     bounds: { minimum: 0, maximum: 70 },
     path: ["thrs", "controller", "dhw", "parameters", "heatpumpBoostingTarget"],

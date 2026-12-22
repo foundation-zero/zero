@@ -4,8 +4,10 @@ import { getField } from "@/modules/thrapp/mimics/providers";
 import { ParametersType } from "@/modules/thrapp/types/thrs";
 import * as Parameters from "../../../components/module-parameters";
 import * as ParameterItems from "../../../components/module-parameters/items";
+import { useDhwModeNotes } from "../dhw-mode";
 
 const t = tScoped("thrapp.parameters.dhw");
+const { sequentialOnly } = useDhwModeNotes();
 </script>
 
 <template>
@@ -15,12 +17,7 @@ const t = tScoped("thrapp.parameters.dhw");
       {{ t("boostingHighTemperature.description") }}
     </Parameters.Description>
     <Parameters.Separator />
-    <Parameters.List>
-      <ParameterItems.Enabled
-        :source="getField(ParametersType.Enabled, 'dhw', 'htBoostingEnabled')"
-      >
-        {{ t("items.highTemperatureBoosting") }}
-      </ParameterItems.Enabled>
+    <Parameters.Group :unused-note="sequentialOnly">
       <ParameterItems.Temperature
         :source="getField(ParametersType.Temperature, 'dhw', 'htBoostingStart')"
       >
@@ -39,6 +36,11 @@ const t = tScoped("thrapp.parameters.dhw");
       >
         {{ t("items.htBoostingMinimumDelta") }}
       </ParameterItems.TemperatureDifference>
-    </Parameters.List>
+      <ParameterItems.Duration
+        :source="getField(ParametersType.Duration, 'dhw', 'boostingStartupGrace')"
+      >
+        {{ t("items.boostingStartupGrace") }}
+      </ParameterItems.Duration>
+    </Parameters.Group>
   </Parameters.Card>
 </template>

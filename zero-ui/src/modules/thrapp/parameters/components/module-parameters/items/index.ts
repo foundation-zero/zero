@@ -1,3 +1,4 @@
+export { default as Choice } from "./ModuleParametersChoiceItem.vue";
 export { default as Duration } from "./ModuleParametersDurationItem.vue";
 export { default as Dutypoint } from "./ModuleParametersDutypointItem.vue";
 export { default as Enabled } from "./ModuleParametersEnabledItem.vue";
