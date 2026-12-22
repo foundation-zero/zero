@@ -5553,18 +5553,6 @@
         "title": "HeatTransferDevice",
         "type": "object"
       },
-      "HeatpumpCompressor": {
-        "properties": {
-          "CompressorSpeed": {
-            "$ref": "#/components/schemas/Stamped_Ratio_"
-          }
-        },
-        "required": [
-          "CompressorSpeed"
-        ],
-        "title": "HeatpumpCompressor",
-        "type": "object"
-      },
       "HvacExchanger": {
         "properties": {
           "HeatFlow": {
@@ -7363,14 +7351,6 @@
           "DhwHotwaterDemand": {
             "$ref": "#/components/schemas/FlowBoundary"
           },
-          "DhwHeatpump": {
-            "$ref": "#/components/schemas/HeatpumpCompressor",
-            "component_type": null,
-            "included_in_fmu": false,
-            "topic_override": null,
-            "valve_type": null,
-            "yard_tag": ""
-          },
           "DcBrightloopFwd1": {
             "$ref": "#/components/schemas/ActiveHeatSource"
           },
@@ -7727,7 +7707,6 @@
           "DhwHvacExchanger",
           "DhwSeawaterSupply",
           "DhwHotwaterDemand",
-          "DhwHeatpump",
           "DcBrightloopFwd1",
           "DcBrightloopFwd2",
           "DcBrightloopAft1",

@@ -146,8 +146,7 @@ def test_heatpump_reading_age_follows_the_compressor_speed(
     sensor_values: DhwSensorValues,
     parameters: DhwParameters,
 ):
-    # In the simulation the heat pump's on comes from the control values, stamped
-    # every tick, and its compressor speed from the simulation input
+    # A reading whose on is fresh but whose compressor speed is old counts as old
     clock.now = STARTED + timedelta(seconds=31)
     sensor_values.dhw_heatpump = sensor.Heatpump(
         on=Stamped(value=False, timestamp=clock.now),

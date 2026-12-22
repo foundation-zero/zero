@@ -552,10 +552,6 @@ class DhwSimulationInputs(ThrsValues):
     dhw_hvac_exchanger: simulation.HvacExchanger
     dhw_seawater_supply: simulation.TemperatureBoundary
     dhw_hotwater_demand: simulation.FlowBoundary
-    # The heat pump is not in the FMU: its on follows the control values
-    dhw_heatpump: Annotated[
-        simulation.HeatpumpCompressor, component_meta(included_in_fmu=False)
-    ]
     mode: Annotated[AmcsModeStatus, component_meta(included_in_fmu=False)]
 
     @computed_field(json_schema_extra=computed_meta(included_in_fmu=False))
