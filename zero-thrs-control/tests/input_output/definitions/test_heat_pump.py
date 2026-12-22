@@ -37,6 +37,7 @@ def test_sensor_reads_the_reading():
     heat_pump = sensor.Heatpump.model_validate_json(json.dumps(READING))
 
     assert heat_pump.on == Stamped(value=True, timestamp=TIMESTAMP)
+    assert heat_pump.compressor_speed == Stamped(value=0.42, timestamp=TIMESTAMP)
 
 
 def test_actuated_values_are_read_from_the_reading():
@@ -47,9 +48,10 @@ def test_actuated_values_are_read_from_the_reading():
     assert heat_pump == _heat_pump(True, 65.0)
 
 
-def test_sensor_fails_on_a_null_reading():
+@pytest.mark.parametrize("key", ["power", "compressor_speed"])
+def test_sensor_fails_on_a_null_reading(key: str):
     with pytest.raises(ValidationError):
-        sensor.Heatpump.model_validate_json(json.dumps({**READING, "power": None}))
+        sensor.Heatpump.model_validate_json(json.dumps({**READING, key: None}))
 
 
 @pytest.mark.parametrize("key", ["power", "setpoint_temperature"])
@@ -83,15 +85,20 @@ def test_command_is_stamped_when_it_arrives():
 def test_simulated_reading_is_read_back():
     """The simulation publishes the sensor and actuated values merged on one topic."""
     heat_pump = _heat_pump(False, 60.0)
+    sensor_heat_pump = sensor.Heatpump(
+        on=heat_pump.on,
+        compressor_speed=Stamped(value=0.25, timestamp=TIMESTAMP),
+    )
     reading = {
-        **json.loads(sensor.Heatpump(on=heat_pump.on).model_dump_json(by_alias=True)),
+        **json.loads(sensor_heat_pump.model_dump_json(by_alias=True)),
         **json.loads(
             heat_pump.model_dump_json(by_alias=True, context=AMCS_RECEIVE_CONTEXT)
         ),
     }
 
     assert reading["power"] == 0
-    assert sensor.Heatpump.model_validate(reading).on == heat_pump.on
+    assert reading["compressor_speed"] == 25
+    assert sensor.Heatpump.model_validate(reading) == sensor_heat_pump
     assert (
         control.HeatPump.model_validate(reading, context=AMCS_RECEIVE_CONTEXT)
         == heat_pump

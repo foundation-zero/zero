@@ -24,15 +24,14 @@ const props = defineProps<
       forceHeight?: boolean;
     }
 >();
-const { getComponentState, getControlValue } = getMimicDataProvider();
+const { getComponentState, getSensorValue } = getMimicDataProvider();
 
-const heatpump = getControlValue(props.controls.heatpump);
+const heatPump = getSensorValue(props.source);
 const state = getComponentState();
 
-const mode = computed(() => {
-  if (heatpump.value?.on.value) return HeatPumpModes.Active;
-  else return HeatPumpModes.Inactive;
-});
+const mode = computed(() =>
+  (heatPump.value?.compressorSpeed.value ?? 0) > 0 ? HeatPumpModes.Active : HeatPumpModes.Inactive,
+);
 const forwardedProps = reactiveOmit(props, ["registerField", "type"]);
 </script>
 

@@ -21,6 +21,16 @@ const t = tScoped("thrapp.parameters.dhw");
       >
         {{ t("items.highTemperatureBoosting") }}
       </ParameterItems.Enabled>
+      <ParameterItems.Temperature
+        :source="getField(ParametersType.Temperature, 'dhw', 'htBoostingStart')"
+      >
+        {{ t("items.htBoostingStart") }}
+      </ParameterItems.Temperature>
+      <ParameterItems.Temperature
+        :source="getField(ParametersType.Temperature, 'dhw', 'htBoostingTarget')"
+      >
+        {{ t("items.htBoostingTarget") }}
+      </ParameterItems.Temperature>
       <ParameterItems.Flow :source="getField(ParametersType.Flow, 'dhw', 'htBoostingFlowSetpoint')">
         {{ t("items.boostingFlow") }}
       </ParameterItems.Flow>

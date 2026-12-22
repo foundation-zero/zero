@@ -20,18 +20,18 @@
   recoverable heat.
 </p>
 <p>
-  Boosting circulates a full tank that has dropped below <code>minimum_tank_temperature</code>
-  through a loop fed by one of two heat sources, at fixed flow, until it reaches
-  <code>maximum_tank_temperature</code>. The pump starts only once the source valve and a tank
-  supply-and-return pair read open — they take about 90 seconds to travel — so it never runs against
-  a closed circuit. A source that stops delivering heat to a tank is locked out of that tank for a
-  while (see Operating states).
+  Boosting circulates a full tank through a loop fed by one of two heat sources, at fixed flow. The
+  high-temperature loop boosts a tank below <code>ht_boosting_start</code> up to
+  <code>ht_boosting_target</code>; the heatpump, the fallback, boosts a tank below
+  <code>heatpump_boosting_start</code> up to <code>heatpump_boosting_target</code>, and once running
+  takes every full tank below its target before it stops. The pump starts only once the source valve
+  and a tank supply-and-return pair read open, about 90 seconds of valve travel, so it never runs
+  against a closed circuit.
 </p>
 <p>
-  When no tank is full and at or above <code>minimum_tank_temperature</code>, supply continues at
-  reduced temperature: the tank in use stays in service while below temperature, and once it runs
-  empty the warmest tank still holding water takes over. A warning is raised while the tank in use
-  is below temperature. When neither heat source is available, the tanks cool until one returns.
+  When no tank is full and at or above <code>minimum_tank_temperature</code>, the tank in use stays
+  in service below temperature, and once it runs empty the warmest tank still holding water takes
+  over. A warning is raised while the tank in use is below temperature.
 </p>
 
 <h2>Modes</h2>
@@ -43,7 +43,9 @@
   <dd>
     <span data-mode="Idle">Not Boosting</span>
     <span data-mode="Boosting">Boosting HT</span>
+    <span data-mode="Active">Starting Heatpump</span>
     <span data-mode="BoostingHigh">Boosting Heatpump</span>
+    <span data-mode="Active">Stopping Heatpump</span>
   </dd>
 </dl>
 
@@ -68,45 +70,70 @@ stateDiagram-v2
   ht : <b>On exit</b>
   ht : • disable pump flow control
 
+  state "Starting Heatpump" as starting
+  starting : <b>On entry</b>
+  starting : • open the heatpump source valve
+  starting : • hold pump flow at heatpump_flow_setpoint
+  starting : • keep the heatpump off
+
   state "Boosting Heatpump" as hp
   hp : <b>On entry</b>
-  hp : • open the heatpump source valve
   hp : • start the heatpump at heatpump_temperature_setpoint
-  hp : • hold pump flow at heatpump_flow_setpoint
   hp : <b>On exit</b>
   hp : • stop the heatpump
-  hp : • disable pump flow control
+
+  state "Stopping Heatpump" as stopping
+  stopping : <b>On entry</b>
+  stopping : • keep the heatpump source valve open
+  stopping : • keep the boosted tank's valves open
+  stopping : • hold pump flow at heatpump_flow_setpoint
+  stopping : <b>On exit</b>
+  stopping : • disable pump flow control
 
   [*] --> idle
   idle --> ht : HT boosting is enabled,<br/>a tank needs boosting outside its HT stall lockout,<br/>DHW is flowing to the consumers, and their supply<br/>exceeds that tank by more than ht_boosting_minimum_delta
   ht --> idle : no tank left that HT may boost,<br/>the supply margin is lost, or DHW flow stops
-  ht --> hp : high-temperature boosting becomes unavailable,<br/>heatpump boosting is enabled, the heatpump<br/>is available, and a tank needs boosting<br/>outside its heatpump stall lockout
-  hp --> ht : high-temperature boosting<br/>becomes available
-  idle --> hp : heatpump boosting is enabled,<br/>high-temperature boosting is unavailable,<br/>the heatpump is available, and a tank needs<br/>boosting outside its heatpump stall lockout
-  hp --> idle : no tank left that the heatpump may boost,<br/>or heatpump boosting is disabled
+  idle --> starting : the heatpump conditions hold
+  ht --> starting : high-temperature boosting becomes unavailable<br/>and the heatpump conditions hold
+  starting --> ht : high-temperature boosting<br/>becomes available
+  starting --> idle : the heatpump conditions no longer hold
+  starting --> hp : flow through the heatpump reaches<br/>heatpump_minimum_flow, and its reading is recent
+  hp --> stopping : no tank left that the heatpump may boost,<br/>heatpump boosting is disabled,<br/>or high-temperature boosting becomes available
+  idle --> stopping : the compressor reads running,<br/>as after a restart or a switch to automatic
+  stopping --> ht : the heatpump has stopped,<br/>and high-temperature boosting is available
+  stopping --> starting : the heatpump has stopped,<br/>and the heatpump conditions hold
+  stopping --> idle : the heatpump has stopped
 
   class idle Idle
   class ht Boosting
+  class starting Active
   class hp BoostingHigh
+  class stopping Active
 </pre>
-  <figcaption>Boosting mode. Transitions are evaluated once a second.</figcaption>
+  <figcaption>
+    Boosting mode, evaluated once a second. The heatpump conditions: heatpump boosting is enabled,
+    high-temperature boosting is unavailable, the heatpump was read within 30 s, and a full tank is
+    below <code>heatpump_boosting_start</code>, or below <code>heatpump_boosting_target</code> while
+    the heatpump boosts, outside its heatpump stall lockout. The heatpump has stopped when its
+    compressor reads 0, or <code>heatpump_stopping_timeout</code> after it was switched off.
+  </figcaption>
 </figure>
 <p>
-  The high-temperature loop is the preferred source and the heatpump the fallback: heatpump boosting
-  runs only while high-temperature boosting is not, and starts only when the heatpump is available.
-  The module moves directly between the two. High-temperature boosting takes over from the heatpump
-  once its conditions hold for the tank the heatpump is boosting; other tanks count only once that
-  tank is done or locked out.
+  Water flows through the heatpump whenever it runs: it is switched on only once the flow through it
+  reaches <code>heatpump_minimum_flow</code>, and after it is switched off the boosted tank's valves
+  stay open and the pump keeps running until the compressor reads 0, also when high-temperature
+  boosting takes over. A stale heatpump reading does not end heatpump boosting. If the compressor
+  does not read 0 within <code>heatpump_stopping_timeout</code>, the flow stops anyway, and the
+  module does not stop the compressor again until it has read 0.
 </p>
 <p>
   While boosting, the module compares heat transfer into the tank against
-  <code>boosting_minimum_heat</code>. When it stays below that threshold for longer than
-  <code>boosting_stall_window</code>, after an initial <code>boosting_startup_grace</code>, the
-  source in use is locked out of that tank for <code>boosting_stall_lockout</code>; the other source
-  may still boost it. In the same second the module boosts another tank from the same source,
-  switches to the other source, or goes idle. The locked-out tank still shows
-  <span data-mode="BoostingLow">needs boost</span>. The startup grace restarts whenever the source
-  or the tank changes.
+  <code>boosting_minimum_heat</code>. When it stays below for longer than
+  <code>boosting_stall_window</code>, after a startup grace, the source is locked out of that tank
+  for <code>boosting_stall_lockout</code>; the other source may still boost it. The grace is
+  <code>heatpump_startup_grace</code> from switching the heatpump on, and otherwise
+  <code>boosting_startup_grace</code> from the start on a source or tank. A tank the heatpump cannot
+  bring to its target ends this way.
 </p>
 
 <h2 id="tuning">Tuning</h2>
@@ -155,9 +182,46 @@ stateDiagram-v2
       </td>
     </tr>
     <tr>
+      <td><code>ht_boosting_start</code></td>
+      <td>45 °C</td>
+      <td rowspan="2">
+        High-temperature boosting boosts a full tank below <code>ht_boosting_start</code> up to
+        <code>ht_boosting_target</code>. Raise the start to top tanks up sooner, lower it to boost
+        less often. For a legionella run, raise both, within <code>maximum_tank_temperature</code>.
+      </td>
+    </tr>
+    <tr>
+      <td><code>ht_boosting_target</code></td>
+      <td>60 °C</td>
+    </tr>
+    <tr>
+      <td><code>heatpump_boosting_start</code></td>
+      <td>42 °C</td>
+      <td rowspan="2">
+        The heatpump starts on a full tank below <code>heatpump_boosting_start</code> and, once
+        running, boosts every full tank below <code>heatpump_boosting_target</code> before it stops,
+        so it starts as seldom as possible. The heatpump stops by itself at about 46 °C (test of
+        28–29 November 2026), so keep the target below that; a tank that does not reach it ends
+        through the stall guard.
+      </td>
+    </tr>
+    <tr>
+      <td><code>heatpump_boosting_target</code></td>
+      <td>45 °C</td>
+    </tr>
+    <tr>
       <td><code>heatpump_flow_setpoint</code></td>
       <td>25 L/min</td>
       <td>Boosting loop flow from the heatpump, set by the heatpump's rated flow.</td>
+    </tr>
+    <tr>
+      <td><code>heatpump_minimum_flow</code></td>
+      <td>20 L/min</td>
+      <td>
+        Flow through the heatpump that must be measured before it is switched on. Must not exceed
+        <code>heatpump_flow_setpoint</code>. Lower it if Starting Heatpump waits on a flow the loop
+        does not reach.
+      </td>
     </tr>
     <tr>
       <td><code>heatpump_temperature_setpoint</code></td>
@@ -184,20 +248,20 @@ stateDiagram-v2
   <tbody>
     <tr>
       <td><code>minimum_tank_temperature</code></td>
-      <td>45 °C</td>
+      <td>42 °C</td>
       <td>
-        Serves two purposes: a full tank below it is boosted, and a tank below it is too cold to be
-        selected for use. Raise it for hotter water at the taps and more frequent boosting; lower it
-        to boost less often.
+        The temperature from which a tank can supply the taps; a colder tank is used only when no
+        other is available. Each source's boosting start must be at or above it, so a tank a source
+        has heated stays usable until that source boosts it again.
       </td>
     </tr>
     <tr>
       <td><code>maximum_tank_temperature</code></td>
       <td>60 °C</td>
       <td>
-        Where boosting stops. Raise it to store more heat per tank and boost less often; lower it to
-        reduce standing losses and scalding risk. Must stay above
-        <code>minimum_tank_temperature</code>.
+        The highest tank temperature: no boosting target may exceed it, and the tank high
+        temperature warning and alarm are raised 2 K and 5 K above it. Lower it to limit scalding
+        risk.
       </td>
     </tr>
     <tr>
@@ -271,12 +335,15 @@ stateDiagram-v2
     <tr>
       <td><code>boosting_minimum_heat</code></td>
       <td>1000 W</td>
-      <td rowspan="4">
+      <td rowspan="5">
         Stall guard, in the order listed: the heat transfer threshold below which a tank counts as
-        stalled, how long it must stay below, the delay after boosting starts on a source or tank
-        before checking starts, and how long the source is then locked out of that tank. Lengthen
-        the grace and window if boosting stalls during normal warm-up. Shorten the lockout to retry
-        a stalled tank sooner; lengthen it if a tank keeps stalling on the same source.
+        stalled, how long it must stay below, the delay before checking starts for high-temperature
+        boosting (from the start on a source or tank) and for the heatpump (from switching it on),
+        and how long the source is then locked out of that tank. The heatpump grace covers its
+        start-up: in the November 2026 test first heat came 5–7 minutes after the heatpump was
+        asked, and full power after about 10 minutes. Lengthen a grace or the window if boosting
+        stalls during normal warm-up. Shorten the lockout to retry a stalled tank sooner; lengthen
+        it if a tank keeps stalling on the same source.
       </td>
     </tr>
     <tr>
@@ -288,8 +355,22 @@ stateDiagram-v2
       <td>180 s</td>
     </tr>
     <tr>
+      <td><code>heatpump_startup_grace</code></td>
+      <td>600 s</td>
+    </tr>
+    <tr>
       <td><code>boosting_stall_lockout</code></td>
       <td>900 s</td>
+    </tr>
+    <tr>
+      <td><code>heatpump_stopping_timeout</code></td>
+      <td>600 s</td>
+      <td>
+        The longest the flow through the heatpump is kept after it is switched off while its
+        compressor does not read 0, for example when zero-termodinamica does not read it. The pump
+        then stops; if the compressor still runs, the Heatpump compressor not stopping warning and
+        the Heatpump running without flow alarm follow.
+      </td>
     </tr>
     <tr>
       <td><code>minimum_pump_dutypoint</code></td>
@@ -346,9 +427,12 @@ stateDiagram-v2
 
 <p class="constraints">
   The module rejects a parameter set outright, with nothing applied, if the maximum tank temperature
-  is below the minimum, if the maximum level is below the minimum, or if
-  <code>full_level_lower_band</code> falls outside the level band. If a change does not take effect
-  on the panel, check these first.
+  is below the minimum, if the maximum level is below the minimum, if
+  <code>full_level_lower_band</code> falls outside the level band, if a source's boosting start is
+  below <code>minimum_tank_temperature</code> or not below its target, if a source's target is above
+  <code>maximum_tank_temperature</code>, or if <code>heatpump_minimum_flow</code> is above
+  <code>heatpump_flow_setpoint</code>. If a change does not take effect on the panel, check these
+  first.
 </p>
 
 <h2>Alarms</h2>
@@ -382,8 +466,8 @@ stateDiagram-v2
       <td>Tank in use below minimum temperature</td>
       <td><span data-severity="warning">warning</span></td>
       <td>
-        The tank in use is below <code>minimum_tank_temperature</code>, because no full tank at
-        temperature was available to take over. Supply continues at reduced temperature.
+        The tank in use is below <code>minimum_tank_temperature</code>. Supply continues at reduced
+        temperature.
       </td>
     </tr>
     <tr>
@@ -394,13 +478,30 @@ stateDiagram-v2
         started. Heatpump boosting does not start; check zero-termodinamica and its Modbus gateway.
       </td>
     </tr>
+    <tr>
+      <td>Heatpump compressor not stopping</td>
+      <td><span data-severity="warning">warning</span></td>
+      <td>
+        The heatpump is switched off, but its compressor has still read running for
+        <code>heatpump_stopping_timeout</code>. Check the heatpump on its own panel.
+      </td>
+    </tr>
+    <tr>
+      <td>Heatpump running without flow</td>
+      <td><span data-severity="alarm">alarm</span></td>
+      <td>
+        The heatpump was read within 30 s with its compressor running, and the flow through it has
+        been below <code>heatpump_minimum_flow</code> for 2 minutes. Flow through the heatpump
+        counts only while its source valve reads open and the other source valves read closed.
+      </td>
+    </tr>
   </tbody>
 </table>
 
 <p
   class="version"
   data-module="dhw"
-  data-facts="a484c80"
+  data-facts="15ff619"
 >
-  Control version a484c80 · 2026-12-21
+  Control version 15ff619 · 2026-12-22
 </p>

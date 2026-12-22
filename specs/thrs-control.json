@@ -5002,21 +5002,58 @@
             "$ref": "#/components/schemas/thrs__input_output__definitions__units__LMin__2",
             "default": 25
           },
+          "HeatpumpMinimumFlow": {
+            "$ref": "#/components/schemas/thrs__input_output__definitions__units__LMin__3",
+            "default": 20,
+            "description": "Water flow through the heat pump that must be measured before the heat pump is switched on"
+          },
+          "HeatpumpBoostingStart": {
+            "$ref": "#/components/schemas/thrs__input_output__definitions__units__Celsius__7",
+            "default": 42,
+            "description": "The heat pump starts boosting a full tank that is colder than this. Once running, it boosts every full tank below heatpump_boosting_target before it stops"
+          },
+          "HeatpumpBoostingTarget": {
+            "$ref": "#/components/schemas/thrs__input_output__definitions__units__Celsius__7",
+            "default": 45,
+            "description": "The heat pump boosts a tank up to this temperature. The heat pump itself stops at about 46 °C, so a higher target is never reached"
+          },
+          "HeatpumpStartupGrace": {
+            "$ref": "#/components/schemas/thrs__input_output__definitions__units__Seconds__3",
+            "default": 600,
+            "description": "Time after the heat pump is switched on before the stall guard checks that it heats the tank. The heat pump takes 5 to 10 minutes to deliver heat"
+          },
+          "HeatpumpStoppingTimeout": {
+            "$ref": "#/components/schemas/thrs__input_output__definitions__units__Seconds__3",
+            "default": 600,
+            "description": "After the heat pump is switched off, water keeps flowing through it until its compressor reads stopped, for at most this long"
+          },
           "HeatpumpTemperatureSetpoint": {
-            "$ref": "#/components/schemas/thrs__input_output__definitions__units__Celsius__8",
+            "$ref": "#/components/schemas/thrs__input_output__definitions__units__Celsius__9",
             "default": 65
           },
           "HtBoostingFlowSetpoint": {
             "$ref": "#/components/schemas/thrs__input_output__definitions__units__LMin__2",
             "default": 10
           },
+          "HtBoostingStart": {
+            "$ref": "#/components/schemas/thrs__input_output__definitions__units__Celsius__8",
+            "default": 45,
+            "description": "High temperature boosting boosts a full tank that is colder than this"
+          },
+          "HtBoostingTarget": {
+            "$ref": "#/components/schemas/thrs__input_output__definitions__units__Celsius__8",
+            "default": 60,
+            "description": "High temperature boosting boosts a tank up to this temperature"
+          },
           "MinimumTankTemperature": {
-            "$ref": "#/components/schemas/thrs__input_output__definitions__units__Celsius__7",
-            "default": 45
+            "$ref": "#/components/schemas/thrs__input_output__definitions__units__Celsius__8",
+            "default": 42,
+            "description": "Temperature from which a tank can supply the taps"
           },
           "MaximumTankTemperature": {
-            "$ref": "#/components/schemas/thrs__input_output__definitions__units__Celsius__7",
-            "default": 60
+            "$ref": "#/components/schemas/thrs__input_output__definitions__units__Celsius__8",
+            "default": 60,
+            "description": "Highest tank temperature: no boosting target may exceed it, and the tank temperature warning and alarm are raised above it"
           },
           "HtBoostingMinimumDelta": {
             "$ref": "#/components/schemas/thrs__input_output__definitions__units__DeltaT__2",
@@ -5026,7 +5063,7 @@
           "BoostingStartupGrace": {
             "$ref": "#/components/schemas/thrs__input_output__definitions__units__Seconds__3",
             "default": 180,
-            "description": "Grace period after boosting starts on a source or tank before the stall guard checks heat transfer, covering valve travel, pump ramp and heatpump spin-up"
+            "description": "Grace period after high temperature boosting starts on a tank before the stall guard checks heat transfer, covering valve travel and pump ramp"
           },
           "BoostingStallWindow": {
             "$ref": "#/components/schemas/thrs__input_output__definitions__units__Seconds__3",
@@ -5059,7 +5096,7 @@
             "description": "Minimum output of the boosting pump controllers"
           },
           "FillingTemperatureSetpoint": {
-            "$ref": "#/components/schemas/thrs__input_output__definitions__units__Celsius__7",
+            "$ref": "#/components/schemas/thrs__input_output__definitions__units__Celsius__8",
             "default": 40
           },
           "MinimumTankLevel": {
@@ -8414,12 +8451,18 @@
         "x-quantity": "temperature"
       },
       "thrs__input_output__definitions__units__Celsius__7": {
-        "maximum": 100,
+        "maximum": 70,
         "minimum": 0,
         "type": "number",
         "x-quantity": "temperature"
       },
       "thrs__input_output__definitions__units__Celsius__8": {
+        "maximum": 100,
+        "minimum": 0,
+        "type": "number",
+        "x-quantity": "temperature"
+      },
+      "thrs__input_output__definitions__units__Celsius__9": {
         "maximum": 70,
         "minimum": 6,
         "type": "number",
@@ -8442,6 +8485,12 @@
       "thrs__input_output__definitions__units__LMin__2": {
         "maximum": 100,
         "minimum": 0,
+        "type": "number",
+        "x-quantity": "flow"
+      },
+      "thrs__input_output__definitions__units__LMin__3": {
+        "exclusiveMinimum": 0,
+        "maximum": 100,
         "type": "number",
         "x-quantity": "flow"
       },

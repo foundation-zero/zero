@@ -582,6 +582,7 @@ class UgridGroup(ThrsValues):
 
 class Heatpump(ThrsValues):
     on: Stamped[OnOff]
+    compressor_speed: Stamped[Ratio]
 
     @model_validator(mode="wrap")
     @classmethod
@@ -596,15 +597,30 @@ class Heatpump(ThrsValues):
         if not isinstance(values, dict) or "TimeStamp" not in values:
             return handler(values)
 
+        timestamp = values["TimeStamp"]
+        # The bridge reads the compressor speed in percent
+        compressor_percent = values.get("compressor_speed")
         return handler(
-            {"on": {"Value": values.get("power"), "TimeStamp": values["TimeStamp"]}}
+            {
+                "on": {"Value": values.get("power"), "TimeStamp": timestamp},
+                "compressor_speed": {
+                    "Value": None
+                    if compressor_percent is None
+                    else compressor_percent / 100,
+                    "TimeStamp": timestamp,
+                },
+            }
         )
 
     # pydantic takes a serializer's return annotation as the schema of its output: without
     # one, the spec keeps the model's own schema.
     @model_serializer(mode="plain")
     def _write_termodinamica(self):  # pyrefly: ignore[unannotated-return]
-        return {"power": int(self.on.value), "TimeStamp": self.on.timestamp}
+        return {
+            "power": int(self.on.value),
+            "compressor_speed": self.compressor_speed.value * 100,
+            "TimeStamp": self.on.timestamp,
+        }
 
 
 class Pvt(ThrsValues):

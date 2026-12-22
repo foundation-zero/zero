@@ -14,8 +14,9 @@ def run_tick_boosting(
     sensor_values: DhwSensorValues,
     parameters: DhwParameters,
     boosting_source: BoostingSource | None = "boosting_high_temperature",
+    running_source: BoostingSource | None = None,
 ):
-    tanks_controller(sensor_values, parameters)
+    tanks_controller(sensor_values, parameters, running_source)
     tanks_controller.apply_boosting(boosting_source)
 
 
@@ -412,7 +413,7 @@ def test_missing_temperature_never_boosts_or_stands_by(
 ):
     set_levels(sensor_values, 250, 250, 250)
     set_temps(sensor_values, 60, 60, 60)
-    tanks_controller(sensor_values, parameters)
+    tanks_controller(sensor_values, parameters, None)
     tanks_controller._tanks[0].temperature = None
 
     assert tanks_controller._tanks[0].standby(parameters) is False
@@ -506,7 +507,14 @@ def test_lowering_minimum_temperature_keeps_tank_in_use(
 
     # No tank clears the raised minimum, so there is nothing to hand over to.
     increased_temperature_minimum = parameters.model_copy(
-        update={"minimum_tank_temperature": 70, "maximum_tank_temperature": 75}
+        update={
+            "minimum_tank_temperature": 70,
+            "maximum_tank_temperature": 75,
+            "ht_boosting_start": 70,
+            "ht_boosting_target": 75,
+            "heatpump_boosting_start": 70,
+            "heatpump_boosting_target": 75,
+        }
     )
     run_tick_boosting(tanks_controller, sensor_values, increased_temperature_minimum)
 
@@ -536,7 +544,7 @@ def test_raising_minimum_temperature_hands_over_in_use_tank(
     assert tanks_controller._tank_in_use is tanks_controller._tanks[0]
 
     increased_temperature_minimum = parameters.model_copy(
-        update={"minimum_tank_temperature": 58}
+        update={"minimum_tank_temperature": 58, "ht_boosting_start": 58}
     )
     run_tick_boosting(tanks_controller, sensor_values, increased_temperature_minimum)
 
@@ -637,7 +645,7 @@ def test_fallback_excludes_disabled_and_unknown_temperature(
 ):
     set_temps(sensor_values, 40, 40, 40)
     set_levels(sensor_values, 250, 250, 250)
-    tanks_controller(sensor_values, parameters)
+    tanks_controller(sensor_values, parameters, None)
 
     # tank1 disabled and tank3 temperature unknown, so only tank2 is eligible.
     tanks_controller._tanks[0].enabled = False
@@ -730,3 +738,93 @@ def test_boost_lockout_expires(
         is tanks_controller._tanks[2]
     )
     assert tanks_controller.boosting_tank is tanks_controller._tanks[2]
+
+
+def test_heatpump_starts_only_on_a_tank_below_its_start_temperature(
+    tanks_controller: TanksController,
+    sensor_values: DhwSensorValues,
+    parameters: DhwParameters,
+):
+    set_levels(sensor_values, 250, 250, 250)
+    set_temps(sensor_values, 60, 60, parameters.heatpump_boosting_start + 2)
+    run_tick_boosting(tanks_controller, sensor_values, parameters, None)
+
+    assert tanks_controller.boost_candidate("boosting_heatpump") is None
+    assert (
+        tanks_controller.boost_candidate("boosting_high_temperature")
+        is tanks_controller._tanks[2]
+    )
+
+    set_temps(sensor_values, 60, 60, parameters.heatpump_boosting_start - 2)
+    run_tick_boosting(tanks_controller, sensor_values, parameters, None)
+
+    assert (
+        tanks_controller.boost_candidate("boosting_heatpump")
+        is tanks_controller._tanks[2]
+    )
+
+
+def test_heatpump_boosts_a_tank_up_to_its_target(
+    tanks_controller: TanksController,
+    sensor_values: DhwSensorValues,
+    parameters: DhwParameters,
+):
+    set_levels(sensor_values, 250, 250, 250)
+    set_temps(sensor_values, 60, 60, parameters.heatpump_boosting_start - 2)
+    run_tick_boosting(tanks_controller, sensor_values, parameters, "boosting_heatpump")
+    assert tanks_controller.boosting_tank is tanks_controller._tanks[2]
+
+    set_temps(sensor_values, 60, 60, parameters.heatpump_boosting_target - 0.5)
+    run_tick_boosting(tanks_controller, sensor_values, parameters, "boosting_heatpump")
+    assert tanks_controller.boosting_tank is tanks_controller._tanks[2]
+
+    set_temps(sensor_values, 60, 60, parameters.heatpump_boosting_target)
+    run_tick_boosting(tanks_controller, sensor_values, parameters, "boosting_heatpump")
+    assert tanks_controller.boosting_tank is None
+
+
+def test_running_heatpump_continues_on_a_tank_below_its_target(
+    tanks_controller: TanksController,
+    sensor_values: DhwSensorValues,
+    parameters: DhwParameters,
+):
+    between_start_and_target = parameters.heatpump_boosting_start + 1
+    set_levels(sensor_values, 250, 250, 250)
+    set_temps(sensor_values, 60, 60, between_start_and_target)
+
+    run_tick_boosting(tanks_controller, sensor_values, parameters, None, None)
+    assert tanks_controller.boost_candidate("boosting_heatpump") is None
+
+    run_tick_boosting(
+        tanks_controller, sensor_values, parameters, None, "boosting_heatpump"
+    )
+    assert (
+        tanks_controller.boost_candidate("boosting_heatpump")
+        is tanks_controller._tanks[2]
+    )
+
+
+def test_a_usable_tank_does_not_need_a_boost_from_a_disabled_source(
+    tanks_controller: TanksController,
+    sensor_values: DhwSensorValues,
+    parameters: DhwParameters,
+):
+    usable_below_ht_start = parameters.ht_boosting_start - 5
+    set_levels(sensor_values, 250, 250, 250)
+    set_temps(sensor_values, 60, 60, usable_below_ht_start)
+    heatpump_only = parameters.model_copy(update={"ht_boosting_enabled": False})
+
+    run_tick_boosting(tanks_controller, sensor_values, heatpump_only, None)
+
+    assert (
+        tanks_controller.boost_candidate("boosting_high_temperature")
+        is tanks_controller._tanks[2]
+    )
+    assert (
+        tanks_controller.tank_state(tanks_controller._tanks[2], heatpump_only)
+        is TankState.STANDBY
+    )
+    assert (
+        tanks_controller.tank_state(tanks_controller._tanks[2], parameters)
+        is TankState.NEEDS_BOOST
+    )
