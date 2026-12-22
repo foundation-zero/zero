@@ -694,22 +694,31 @@ class TanksController:
         if self._boosting_tank_recovered:
             return
         self._boosting_tank_recovered = True
-        self._boosting_tank = self._tank_boosting_open(sensor_values)
+        self._boosting_tank = self._tank_boosting_open(
+            sensor_values, self.available_tanks
+        )
 
     def hold_boosting(self, sensor_values: DhwSensorValues) -> None:
         """Keep the boosting tank's valves open, whatever its temperature or lockout.
 
         Without a boosting tank, as when it became the tank in use, it takes the
-        tank whose boosting valves read open, else the heat pump's candidate.
+        tank whose boosting valves read open, else the heat pump's candidate. The
+        tank in use is the last resort, when it is the only tank with a path for
+        the flow.
         """
         if self._boosting_tank is None:
             self._boosting_tank = (
-                self._tank_boosting_open(sensor_values)
+                self._tank_boosting_open(sensor_values, self.available_tanks)
                 or self._boost_candidates["boosting_heatpump"]
+                or self._tank_boosting_open(
+                    sensor_values, [self._tank_in_use] if self._tank_in_use else []
+                )
             )
         self._apply_boosting_valves()
 
-    def _tank_boosting_open(self, sensor_values: DhwSensorValues) -> Tank | None:
+    def _tank_boosting_open(
+        self, sensor_values: DhwSensorValues, candidates: list[Tank]
+    ) -> Tank | None:
         boosting_valves = [
             (
                 sensor_values.dhw_switch_tank1_boosting_supply,
@@ -730,7 +739,7 @@ class TanksController:
                 for tank, (supply, returns) in zip(
                     self._tanks, boosting_valves, strict=True
                 )
-                if tank in self.available_tanks
+                if tank in candidates
                 and supply.position_rel.value > _BOOSTING_VALVE_OPEN
                 and returns.position_rel.value > _BOOSTING_VALVE_OPEN
             ),
