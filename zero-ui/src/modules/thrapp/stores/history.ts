@@ -1,12 +1,9 @@
 import { defineStore } from "pinia";
 
-import { entriesOf } from "@/modules/common/lib/utils";
-import { ChartDataType, TimeSeriesData } from "@/modules/common/types";
 import { DocumentInput, TypedDocumentNode } from "@urql/vue";
 import { useIntervalFn, useLocalStorage } from "@vueuse/core";
 import { ref, shallowRef, watch } from "vue";
 import { mqttGraphqlClient, mqttGraphqlContext } from "../graphql/client";
-import { ComponentRecord } from "../lib/consts";
 import { MqttGraphqlModules } from "../lib/consts.types";
 import { toThrsModules } from "../lib/mqtt-graphql.utils";
 
@@ -56,23 +53,6 @@ export const useThrsHistory = defineStore("thrsHistory", () => {
     return mqttGraphqlClient.mutation(query, variables, mqttGraphqlContext).toPromise();
   };
 
-  const getHistory = <Type extends ChartDataType = ChartDataType>(
-    data: Record<string, ComponentRecord> | undefined,
-    field: string,
-  ) => {
-    if (!data) return [];
-    else {
-      return entriesOf(data)
-        .filter(([_, componentData]) => componentData[field] !== undefined)
-        .map(([componentName, componentData]) => ({
-          name: componentName,
-          data: [
-            [componentData[field].timestamp, componentData[field].value],
-          ] as TimeSeriesData<Type>[],
-        }));
-    }
-  };
-
   return {
     data,
     lastUpdate,
@@ -81,6 +61,5 @@ export const useThrsHistory = defineStore("thrsHistory", () => {
     pause,
     resume,
     mutate,
-    getHistory,
   };
 });

@@ -3,7 +3,7 @@ import { RouteRecordRaw } from "vue-router";
 
 export const thrsimRoutes: RouteRecordRaw = {
   path: "/thrsim",
-  redirect: () => ({ name: "thrsim/mimic", query: {}, params: { module: "dhw" } }),
+  redirect: () => ({ name: "thrsim/simulation" }),
   meta: {
     layout: defineAsyncComponent(() => import("@/modules/thrsim/layouts/DefaultLayout.vue")),
     requiresAuth: false,
@@ -13,31 +13,6 @@ export const thrsimRoutes: RouteRecordRaw = {
       path: "simulation",
       name: "thrsim/simulation",
       component: () => import("@/modules/thrsim/views/Simulation.vue"),
-    },
-    {
-      path: ":module",
-      children: [
-        {
-          path: "controls",
-          name: "thrsim/controls",
-          component: () => import("@/modules/thrsim/views/Controls.vue"),
-        },
-        {
-          path: "monitoring",
-          name: "thrsim/monitoring",
-          component: () => import("@/modules/thrsim/views/Monitoring.vue"),
-        },
-        {
-          path: "parameters",
-          name: "thrsim/parameters",
-          component: () => import("@/modules/thrapp/views/Control.vue"),
-        },
-        {
-          path: "mimic",
-          name: "thrsim/mimic",
-          component: () => import("@/modules/thrapp/views/Mimic.vue"),
-        },
-      ],
     },
   ],
 };

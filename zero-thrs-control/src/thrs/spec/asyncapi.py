@@ -32,7 +32,7 @@ from pydantic_core import core_schema
 
 from thrs.input_output.base import ThrsValues
 from thrs.orchestration.config import Config
-from thrs.runtime.descriptions.simulation import Mode
+from thrs.runtime.descriptions.simulation import MODES, Mode
 from thrs.spec.recording_connector import TopicMapping, collect_topics
 
 logger = structlog.stdlib.get_logger(__name__)
@@ -71,12 +71,57 @@ def _message_key(payload_type: type[ThrsValues]) -> str:
     return payload_type.__name__.replace("[", "").replace("]", "")
 
 
+type PayloadUnions = dict[str, list[type[ThrsValues]]]
+
+
+def _simulation_unions(modes: list[Mode]) -> PayloadUnions:
+    """The simulator's messages: each Mode publishes its own part of them."""
+    descriptions = [
+        mode.simulation_description
+        for mode in modes
+        if mode.simulation_description is not None
+    ]
+    return {
+        "SimulationInputs": [
+            type(description.simulation_inputs) for description in descriptions
+        ],
+        "SimulationOutputs": [
+            description.simulation_outputs_cls for description in descriptions
+        ],
+    }
+
+
+def _union_schema(name: str, member_schemas: list[dict[str, Any]]) -> dict[str, Any]:
+    """One object schema with every member's properties, none of them required."""
+    properties: dict[str, Any] = {}
+    for member_schema in member_schemas:
+        for key, property_schema in member_schema["properties"].items():
+            if properties.setdefault(key, property_schema) != property_schema:
+                raise ValueError(f"{name}.{key} differs between its members")
+    return {"title": name, "type": "object", "properties": properties}
+
+
+def _schema_name(ref_schema: JsonSchemaValue) -> str:
+    return ref_schema["$ref"].rsplit("/", 1)[-1]
+
+
 def _build_asyncapi(
-    title: str, version: str, mode: Mode, topics: list[TopicMapping]
+    title: str,
+    version: str,
+    mode: Mode,
+    topics: list[TopicMapping],
+    unions: PayloadUnions,
 ) -> AsyncAPI3:
-    """The document for the registered (template, direction) groups."""
+    """The document for the registered (template, direction) groups.
+
+    A topic whose payload is a member of a union gets the union as its message.
+    """
+    union_members = [member for members in unions.values() for member in members]
     payloads: list[tuple[type[ThrsValues], JsonSchemaMode]] = [
-        (topic_data.payload_type, "serialization") for topic_data in topics
+        (payload_type, "serialization")
+        for payload_type in dict.fromkeys(
+            [topic_data.payload_type for topic_data in topics] + union_members
+        )
     ]
     schema_map, defs = models_json_schema(
         payloads,
@@ -84,7 +129,26 @@ def _build_asyncapi(
         ref_template="#/components/schemas/{model}",
         schema_generator=_NamedEnumsJsonSchema,
     )
-    schemas = defs.get("$defs", {})
+    member_schema_names = {
+        member: _schema_name(schema_map[(member, "serialization")])
+        for member in union_members
+    }
+    all_schemas = defs.get("$defs", {})
+    schemas = {
+        name: schema
+        for name, schema in all_schemas.items()
+        if name not in member_schema_names.values()
+    } | {
+        union_name: _union_schema(
+            union_name, [all_schemas[member_schema_names[member]] for member in members]
+        )
+        for union_name, members in unions.items()
+    }
+    union_names = {
+        member: union_name
+        for union_name, members in unions.items()
+        for member in members
+    }
 
     channels: dict[str, Channel | Reference] = {}
     channels.update(
@@ -110,14 +174,19 @@ def _build_asyncapi(
 
     messages: dict[str, Message | Reference] = {}
     for topic_data in sorted(topics, key=lambda topic: topic.topic):
-        message_key = _message_key(topic_data.payload_type)
+        union_name = union_names.get(topic_data.payload_type)
+        message_key = union_name or _message_key(topic_data.payload_type)
         operation_key = _operation_key(topic_data)
         channel_key = _channel_key(topic_data.topic)
         channel_ref = f"#/channels/{channel_key}"
         message_ref = f"#/components/messages/{message_key}"
 
         if message_key not in messages:
-            json_schema = schema_map[(topic_data.payload_type, "serialization")]
+            json_schema: JsonSchemaValue = (
+                {"$ref": f"#/components/schemas/{union_name}"}
+                if union_name is not None
+                else schema_map[(topic_data.payload_type, "serialization")]
+            )
             messages[message_key] = Message(
                 payload=Schema(**json_schema),
                 **{
@@ -186,4 +255,4 @@ def generate_asyncapi(
 ) -> AsyncAPI3:
     topics = collect_topics(config, mode)
 
-    return _build_asyncapi(title, version, mode, topics)
+    return _build_asyncapi(title, version, mode, topics, _simulation_unions(MODES))

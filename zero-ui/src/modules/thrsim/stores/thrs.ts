@@ -1,8 +1,6 @@
 import i18n from "@/i18n";
 import { PID, Stamped } from "@/modules/common/types";
-import { ControlledModule } from "@/modules/thrapp/lib/consts";
-import { controllerMutation, valueInputs } from "@/modules/thrapp/lib/mqtt-graphql.utils";
-import { useThrsHistory } from "@/modules/thrapp/stores/history";
+import { valueInputs } from "@/modules/thrapp/lib/mqtt-graphql.utils";
 import { unstamp } from "@common/lib/utils";
 import { computed, ref, Ref, WritableComputedRef } from "vue";
 import { useSimulationStore } from "./simulation";
@@ -105,27 +103,6 @@ const editedValuesForm = <
 
   return { submit, isSubmitting, error, ...refs } as ValuesForm<Form>;
 };
-
-// A control's form on thrsim's Controls page: the edits go to the module controller's control
-// values on the MQTT GraphQL API, which returns once the AMCS has actuated them.
-export const controlForm = <
-  A extends Ref<FieldObject>,
-  K extends ExtractRefKeys<A>,
-  Form extends FormValues<A>,
->(
-  module: ControlledModule,
-  componentName: string,
-  values: A,
-  fields: K[],
-): ValuesForm<Form> =>
-  editedValuesForm<A, K, Form>(values, fields, async (stamped) => {
-    const history = useThrsHistory();
-    const result = await history.mutate(controllerMutation(module, "controlValues"), {
-      input: { [componentName]: stamped },
-    });
-    if (!result.error) await history.refresh();
-    return result;
-  });
 
 // A simulation input's form on thrsim's Simulation page: the edits go to the simulator's inputs
 // on the MQTT GraphQL API.

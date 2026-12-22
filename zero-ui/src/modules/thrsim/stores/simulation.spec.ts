@@ -1,4 +1,3 @@
-import { useThrsHistory } from "@/modules/thrapp/stores/history";
 import { AmcsMode } from "@/modules/thrapp/types/thrs";
 import { createTestingPinia } from "@pinia/testing";
 import { createUseQueryFake } from "@tests/lib/urql";
@@ -16,12 +15,7 @@ vi.mock(import("@urql/vue"), async (importOriginal) => ({
   useClientHandle: vi.fn(),
 }));
 
-// used by the THRS history store, which the simulation store refreshes
-vi.mock("@/modules/thrapp/graphql/client", () => ({
-  context: {},
-  mqttGraphqlClient: { query: vi.fn(), mutation: vi.fn() },
-  mqttGraphqlContext: {},
-}));
+vi.mock("@/modules/thrapp/graphql/client", () => ({ mqttGraphqlContext: {} }));
 
 const queries = createUseQueryFake();
 const simulatorQuery = () => queries.resultOf<Simulator>(SIMULATOR_QUERY);
@@ -34,7 +28,7 @@ const withSimulator = (
   simulationInputs: Record<string, unknown> = {},
 ) => {
   simulatorQuery().data.value = {
-    thrs: { simulator: { status, simulationInputs, simulationOutputs: {} } },
+    thrs: { simulator: { status, simulationInputs } },
   } as Simulator;
 };
 
@@ -86,14 +80,24 @@ describe("simulation store", () => {
     withSimulator({ ...running, mode: "high_temperature" });
 
     expect(simulation.activeSimulationType).toBe("highTemperature");
+    expect(simulation.activeSimulationName).toBe("High temperature");
   });
 
-  it("has no simulation without a status, as from a simulator apart from the controller", () => {
+  it("names a simulation type without a label by its mode", () => {
+    const simulation = useSimulationStore();
+
+    withSimulator({ ...running, mode: "new_module" });
+
+    expect(simulation.activeSimulationType).toBe("newModule");
+    expect(simulation.activeSimulationName).toBe("new_module");
+  });
+
+  it("has no simulation inputs without a status, as from a simulator apart from the controller", () => {
     const simulation = useSimulationStore();
 
     withSimulator(null, { thrustersThrusterAft: {} });
 
-    expect(simulation.simulation).toBeUndefined();
+    expect(simulation.simulationInputs).toBeUndefined();
     expect(simulation.activeSimulationType).toBeUndefined();
   });
 
@@ -149,7 +153,6 @@ describe("simulation store", () => {
       { enabled: false, mode: AmcsMode.Manual },
     ])("sets the AMCS mode to $mode when enabled=$enabled", async ({ enabled, mode }) => {
       const simulation = useSimulationStore();
-      const refreshHistory = vi.spyOn(useThrsHistory(), "refresh");
       withSimulator(running);
 
       await simulation.setAdvisory(enabled);
@@ -159,7 +162,6 @@ describe("simulation store", () => {
       expect(variables).toEqual({
         input: { mode: { mode: { value: mode } } },
       });
-      expect(refreshHistory).toHaveBeenCalled();
       expect(simulatorQuery().executeQuery).toHaveBeenCalled();
       expect(simulation.advisoryError).toBeNull();
     });

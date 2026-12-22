@@ -5,6 +5,7 @@ import {
   parameterKind,
   resolve,
   Schema,
+  simulationInputs,
   Spec,
 } from "./generate-mqtt-graphql-queries.ts";
 
@@ -108,5 +109,52 @@ describe("bounds", () => {
     };
 
     expect(fieldBounds(spec, pump)).toEqual({ dutypoint: { minimum: 0.1, maximum: 1 } });
+  });
+});
+
+describe("simulationInputs", () => {
+  const spec = (properties: Record<string, Schema>): Spec => ({
+    channels: {
+      inputs: {
+        address: "thrs/simulator/simulation-inputs",
+        messages: { message: { payload: { $ref: "#/components/schemas/SimulationInputs" } } },
+      },
+    },
+    components: {
+      schemas: {
+        SimulationInputs: { type: "object", properties },
+        Boundary: { title: "Boundary", type: "object" },
+        Pcs: { title: "Pcs", type: "object" },
+        FlowSensor: { title: "FlowSensor", type: "object" },
+      },
+    },
+  });
+
+  it("gives each input its API name and thrsim type, sorted by name", () => {
+    expect(
+      simulationInputs(
+        spec({
+          ThrustersPcs: { $ref: "#/components/schemas/Pcs" },
+          DhwDcSupply: { $ref: "#/components/schemas/Boundary" },
+        }),
+      ),
+    ).toEqual([
+      ["dhwDcSupply", "Boundary"],
+      ["thrustersPcs", "Pcs"],
+    ]);
+  });
+
+  it("leaves out the inputs the simulator derives", () => {
+    expect(
+      simulationInputs(
+        spec({ DcFlowRecovery: { $ref: "#/components/schemas/FlowSensor", readOnly: true } }),
+      ),
+    ).toEqual([]);
+  });
+
+  it("fails on an input thrsim has no type for", () => {
+    expect(() =>
+      simulationInputs(spec({ DhwNewInput: { $ref: "#/components/schemas/FlowSensor" } })),
+    ).toThrow("Simulation input DhwNewInput has no thrsim type: its schema is FlowSensor");
   });
 });

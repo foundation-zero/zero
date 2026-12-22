@@ -26,8 +26,10 @@ Generates thrapp's definitions (`src/modules/thrapp/lib/definitions.generated.ts
 MQTT GraphQL fragments (`mqtt-graphql-queries.generated.ts`) from the AsyncAPI Specs, the
 marpower Spec from zero-data and the thrs-control Spec, plus the A+T processor's water
 temperature from the A+T Spec as the seawater temperature (until ZERO-2922) and the DHW heat
-pump's own readings from the Termodinamica Spec. It regenerates the Specs first
-(`just generate_specs`), unless `--skip-specs` is given.
+pump's own readings from the Termodinamica Spec. It also generates thrsim's simulation inputs
+(`src/modules/thrsim/lib/simulation-inputs.generated.ts`) from the simulator's inputs in the
+thrs-control Spec, and fails on an input whose schema thrsim has no type for. It regenerates the
+Specs first (`just generate_specs`), unless `--skip-specs` is given.
 
 ```bash
 just generate_mqtt_graphql_queries

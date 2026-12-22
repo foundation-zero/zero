@@ -1,36 +1,12 @@
-import { StringKeyOf } from "@/modules/common/types";
-import { ComponentRecord } from "@/modules/thrapp/lib/consts.types";
 import { ExtractSimulationValues } from "../types";
-import { SIMULATION, SimulationInputsOutputs } from "./consts";
+import { SIMULATION_INPUTS_DEFINITION } from "./simulation-inputs.generated";
 
-// This creates a union type from the values of the inputs/outputs
-// https://www.totaltypescript.com/tips/derive-a-union-type-from-an-object
-export type ThrsSimulation<TDefinitions extends SimulationInputsOutputs = typeof SIMULATION> = {
-  inputs: {
-    [K in StringKeyOf<TDefinitions["inputs"]>]: ComponentRecord<
-      ExtractSimulationValues<TDefinitions["inputs"][K]>
-    >;
-  }[StringKeyOf<TDefinitions["inputs"]>];
-  outputs: {
-    [K in StringKeyOf<TDefinitions["outputs"]>]: ComponentRecord<
-      ExtractSimulationValues<TDefinitions["outputs"][K]>
-    >;
-  }[StringKeyOf<TDefinitions["outputs"]>];
+type AllSimulationInputs = ExtractSimulationValues<typeof SIMULATION_INPUTS_DEFINITION>;
+
+// The inputs of the simulation type that runs; those of the other types are null.
+export type SimulationInputs = {
+  [Component in keyof AllSimulationInputs]: AllSimulationInputs[Component] | null;
 };
-
-export const SIMULATION_TYPES = [
-  "highTemperature",
-  "thrusters",
-  "pcm",
-  "pvt",
-  "adsorption",
-  "consumers",
-  "dhw",
-  "dc",
-  "drives",
-  "thrs",
-] as const;
-export type ThrsSimulationType = (typeof SIMULATION_TYPES)[number];
 
 export type SimulatorStatus = {
   status: "AVAILABLE" | "RUNNING" | "STEPPING";
@@ -44,8 +20,7 @@ export type Simulator = {
   thrs: {
     simulator: {
       status: SimulatorStatus | null;
-      simulationInputs: ThrsSimulation["inputs"] | null;
-      simulationOutputs: ThrsSimulation["outputs"] | null;
+      simulationInputs: SimulationInputs | null;
     } | null;
   } | null;
 };

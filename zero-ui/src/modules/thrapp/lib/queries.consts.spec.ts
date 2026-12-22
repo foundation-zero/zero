@@ -2,13 +2,7 @@ import { DocumentNode, FragmentDefinitionNode, Kind, visit } from "graphql";
 import { describe, expect, it } from "vitest";
 import * as Queries from "./queries.consts";
 
-const views = Object.entries(Queries).flatMap(([name, query]) =>
-  name.endsWith("_QUERIES")
-    ? Object.entries(query as Record<string, DocumentNode>).map(
-        ([module, document]) => [`${name}.${module}`, document] as const,
-      )
-    : [[name, query as DocumentNode] as const],
-);
+const views = Object.entries<DocumentNode>(Queries);
 
 /** The names of the fragments a query defines and the ones it spreads. */
 const fragments = (document: DocumentNode) => {
