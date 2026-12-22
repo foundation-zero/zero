@@ -12,7 +12,7 @@ import { pumpFlowController } from "../controllers";
 
 export default toInstance<MimicComponentType.HeatPump>({
   controls: {
-    heatpump: getField(ControlComponentType.Heatpump, "dhw", "placeholder"),
+    heatpump: getField(ControlComponentType.Heatpump, "dhw", "dhwHeatpump"),
   },
   controllerState: { controller: pumpFlowController },
   source: getField(SensorComponentType.HeatPump, "dhw", "heatPump"),

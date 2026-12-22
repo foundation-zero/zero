@@ -105,7 +105,7 @@ class DhwParameters(ThrsValues):
     heatpump_boosting_target: Annotated[
         Celsius,
         Field(
-            description="The heat pump boosts a tank up to this temperature. The heat pump itself stops at about 46 °C, so a higher target is never reached",
+            description="The heat pump boosts a tank up to this temperature",
             ge=0,
             le=70,
         ),
@@ -196,7 +196,7 @@ class DhwParameters(ThrsValues):
     boosting_minimum_heat: Annotated[
         Watt,
         Field(
-            description="Minimum heat transfer to the tank in Watt (~1 kW) below which boosting is considered stalled",
+            description="Minimum heat transfer to the tank in Watt below which boosting is considered stalled",
             ge=0,
             le=10_000,
         ),
@@ -564,6 +564,7 @@ class TanksController:
         )
         self._tank_in_use: Tank | None = None
         self._boost_lockout_until: dict[tuple[Tank, BoostingSource], datetime] = {}
+        self._boosting_tank_recovered = False
 
     @property
     def available_tanks(self) -> list[Tank]:
@@ -749,13 +750,25 @@ class TanksController:
 
         self._apply_boosting_valves()
 
+    def _recover_boosting_tank(self, sensor_values: DhwSensorValues) -> None:
+        """Take the tank whose boosting valves read open, before a tank in use is chosen.
+
+        Only on the first tick, as after a restart or a switch from manual.
+        """
+        if self._boosting_tank_recovered:
+            return
+        self._boosting_tank_recovered = True
+        self._boosting_tank = self._tank_boosting_open(
+            sensor_values, self.available_tanks
+        )
+
     def hold_boosting(self, sensor_values: DhwSensorValues) -> None:
         """Keep the boosting tank's valves open, whatever its temperature or lockout.
 
-        Without a boosting tank, as after a restart, it takes the tank whose
-        boosting valves read open, else the heat pump's candidate. The tank in
-        use is the last resort: after heat pump on demand it can be the only
-        tank with a path for the flow.
+        Without a boosting tank, as when it became the tank in use, it takes the
+        tank whose boosting valves read open, else the heat pump's candidate. The
+        tank in use is the last resort: after heat pump on demand it can be the
+        only tank with a path for the flow.
         """
         if self._boosting_tank is None:
             self._boosting_tank = (
@@ -897,6 +910,7 @@ class TanksController:
     ) -> None:
         """Select the tanks; running_source may continue on any tank below its target."""
         self._update_tank_states(sensor_values, parameters)
+        self._recover_boosting_tank(sensor_values)
         self._select_tank_in_use(parameters)
         self._select_filling_tank(parameters, sensor_values)
         self._apply_filling_valves()
