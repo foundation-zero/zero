@@ -3,6 +3,7 @@ import logging
 from asyncio import create_task, sleep
 from contextlib import suppress
 from datetime import datetime, timedelta
+from typing import Any
 
 import pytest
 from aiomqtt import Client
@@ -47,14 +48,16 @@ test_client = pytest.fixture(_mqtt_client)
 status_client = pytest.fixture(_mqtt_client)
 
 
-async def wait_for_status(status_client: Client, status: SimulationStatus) -> None:
-    """Skip the running status that is republished every tick until the expected status arrives."""
+async def wait_for_status(
+    status_client: Client, status: SimulationStatus
+) -> SimulationStatusMessage:
+    """Skip the status that is republished while the simulation ticks until the expected status arrives."""
     async for message in status_client.messages:
         if not isinstance(message.payload, str | bytes) or not message.payload:
             continue
         status_message = SimulationStatusMessage.model_validate_json(message.payload)
         if status_message.status == status:
-            return
+            return status_message
     raise RuntimeError(f"Status messages ended before status '{status}'")
 
 
@@ -85,7 +88,8 @@ async def setup_lockstep(
     mode: Mode,
     settings: Config,
     mqtt_client: Client,
-) -> tuple[Runtime, ControllableLoop]:
+    publish_interval: timedelta = timedelta(milliseconds=100),
+) -> tuple[Runtime[LockstepRunner[Any, Any, Any]], ControllableLoop]:
     """Test helper mirroring LockstepCmd.setup() from the CLI.
 
     It returns its loop too, to clear the previous status.
@@ -100,6 +104,7 @@ async def setup_lockstep(
         settings,
         mode.control_modules,
         mode.simulation_description,
+        subscribe_device_values=False,
     )
 
     persistence = PersistManager(NoopPersistentEngine())
@@ -109,6 +114,7 @@ async def setup_lockstep(
         mode.control_modules,
         time_fn=simulation_module.time,
         persistence=persistence,
+        subscribe_device_values=False,
     )
 
     runner = LockstepRunner(control_modules, simulation_module, persistence)
@@ -120,7 +126,10 @@ async def setup_lockstep(
         simulation_module.time,
     )
     loop = ControllableLoop(
-        simulation_module.tick_duration, simulation_module.time, directive_handling
+        simulation_module.tick_duration,
+        simulation_module.time,
+        directive_handling,
+        publish_interval,
     )
     return Runtime(loop, runner, connector), loop
 
@@ -190,7 +199,7 @@ async def test_simulation_status_goes_available_running_available(
 
 @pytest.mark.timeout(30)
 @pytest.mark.slow
-async def test_higher_playback_rate_publishes_more_outputs(
+async def test_playback_rate_sets_the_simulation_speed_and_not_the_publish_rate(
     controls_client: Client,
     runtime_client: Client,
     test_client: Client,
@@ -199,65 +208,45 @@ async def test_higher_playback_rate_publishes_more_outputs(
 ):
     status_topic = f"{settings.mqtt_simulator_topic_prefix}/status"
     outputs_topic = f"{settings.mqtt_simulator_topic_prefix}/simulation-outputs"
+    publish_interval = timedelta(milliseconds=500)
+    wall_seconds = 2.6
 
     runtime, loop = await setup_lockstep(
-        lookup_mode("thrusters"),
-        settings,
-        runtime_client,
+        lookup_mode("thrusters"), settings, runtime_client, publish_interval
     )
 
     await loop.clear_previous()
     await status_client.subscribe(status_topic)
     await test_client.subscribe(outputs_topic)
 
+    async def run_at(playback_rate: float) -> tuple[timedelta, int]:
+        """The simulation time passed and the outputs published in `wall_seconds` at a rate."""
+        await request_status(
+            controls_client, settings, "running", playback_rate=playback_rate
+        )
+        running = await wait_for_status(status_client, "running")
+        await sleep(wall_seconds)
+        await request_status(controls_client, settings, "available")
+        available = await wait_for_status(status_client, "available")
+
+        outputs = len(test_client.messages)
+        for _ in range(outputs):
+            await anext(test_client.messages)
+        return available.simulation_time - running.simulation_time, outputs
+
     run_task = create_task(runtime.start())
     try:
-        logger.info("Waiting on message")
-        available = await anext(status_client.messages)
-        assert isinstance(available.payload, str | bytes)
-        assert (
-            SimulationStatusMessage.model_validate_json(available.payload).status
-            == "available"
-        )
-
-        await request_status(controls_client, settings, "running", playback_rate=1)
-        logger.info("Waiting on message")
-        running = await anext(status_client.messages)
-        assert isinstance(running.payload, str | bytes)
-        assert (
-            SimulationStatusMessage.model_validate_json(running.payload).status
-            == "running"
-        )
-
-        await sleep(2.6)
-        await request_status(controls_client, settings, "available")
-        logger.info("Waiting on message")
         await wait_for_status(status_client, "available")
 
-        rate_1_count = 0
-        while len(test_client.messages) != 0:
-            logger.info("Waiting on message")
-            msg = await anext(test_client.messages)
-            if msg.topic.value == outputs_topic:
-                rate_1_count += 1
+        slow_time, slow_outputs = await run_at(2)
+        fast_time, fast_outputs = await run_at(20)
 
-        await request_status(controls_client, settings, "running", playback_rate=2)
-        logger.info("Waiting on message")
-        await wait_for_status(status_client, "running")
-        await sleep(2.6)
-        await request_status(controls_client, settings, "available")
-        logger.info("Waiting on message")
-        await wait_for_status(status_client, "available")
-
-        rate_2_count = 0
-        while len(test_client.messages) != 0:
-            logger.info("Waiting on message")
-            msg = await anext(test_client.messages)
-            if msg.topic.value == outputs_topic:
-                rate_2_count += 1
-
-        assert rate_1_count > 0
-        assert rate_2_count > rate_1_count
+        assert timedelta(seconds=4) <= slow_time <= timedelta(seconds=8)
+        assert timedelta(seconds=40) <= fast_time <= timedelta(seconds=80)
+        # One per publish interval, and the last tick when it pauses.
+        most_outputs = wall_seconds / publish_interval.total_seconds() + 2
+        assert 1 <= slow_outputs <= most_outputs
+        assert 1 <= fast_outputs <= most_outputs
     finally:
         run_task.cancel()
         with suppress(asyncio.CancelledError):

@@ -11,7 +11,7 @@ from typing import TYPE_CHECKING, Protocol
 import structlog
 
 from thrs.runtime.messages import SimulationStatus
-from thrs.runtime.runners.base import Runner
+from thrs.runtime.runners.base import Runner, SnapshotRunner
 
 if TYPE_CHECKING:
     from thrs.runtime.directives import DirectiveHandling
@@ -27,11 +27,11 @@ class Request:
     pause_at: datetime | None
 
 
-class Loop(Protocol):
-    async def loop(self, runner: Runner) -> None: ...
+class Loop[R: Runner](Protocol):
+    async def loop(self, runner: R) -> None: ...
 
 
-class RealtimeLoop(Loop):
+class RealtimeLoop(Loop[Runner]):
     """Ticks a runner at realtime speed."""
 
     async def loop(self, runner: Runner) -> None:
@@ -44,11 +44,12 @@ class RealtimeLoop(Loop):
                 tg.create_task(runner.tick())
 
 
-class ControllableLoop(Loop):
+class ControllableLoop(Loop[SnapshotRunner]):
     """Ticks a runner as requested.
 
     It is paused (available), running at a playback rate, or stepping as fast
-    as possible.
+    as possible. While it ticks, the runner's latest tick and the status go out
+    every publish interval of wall-clock time, and once more when it stops.
 
     Running and stepping stop at the first tick at or after pause_at, if that is later
     than the time when requested. An earlier pause_at sets no target, so a stale one is
@@ -60,15 +61,17 @@ class ControllableLoop(Loop):
         tick_duration: timedelta,
         time_fn: Callable[[], datetime],
         directive_handling: DirectiveHandling,
+        publish_interval: timedelta,
     ) -> None:
         self._requests = Queue[Request]()
         self._tick_duration = tick_duration
+        self._publish_interval = publish_interval
         self._time_fn = time_fn
         self.requested = Request(status="available", playback_rate=1.0, pause_at=None)
         self._directive_handling = directive_handling
         directive_handling.register(self)
 
-    async def loop(self, runner: Runner) -> None:
+    async def loop(self, runner: SnapshotRunner) -> None:
         logger.debug("Loop started")
 
         while True:
@@ -83,28 +86,46 @@ class ControllableLoop(Loop):
 
             match self.requested.status:
                 case "running":
-                    sleep_duration = (
+                    tick_interval = (
                         self._tick_duration.total_seconds()
                         / self.requested.playback_rate
                     )
-                    await self._send_status("running")
-                    while self._requests.empty() and not self._reached(target):
-                        async with TaskGroup() as tg:
-                            tg.create_task(sleep(sleep_duration))
-                            tg.create_task(self._tick_running(runner))
+                    await self._tick_until(runner, target, "running", tick_interval)
                 case "stepping" if target is not None:
-                    await self._send_status("stepping")
-                    while self._requests.empty() and not self._reached(target):
-                        await runner.tick()
+                    await self._tick_until(runner, target, "stepping", 0)
                 case "stepping" | "available":
                     pass
 
+    async def _tick_until(
+        self,
+        runner: SnapshotRunner,
+        target: datetime | None,
+        status: SimulationStatus,
+        tick_interval: float,
+    ) -> None:
+        """Tick every `tick_interval` seconds until a request arrives or `target` is reached."""
+        await self._send_status(status)
+        async with TaskGroup() as publishing:
+            publisher = publishing.create_task(
+                self._publish_periodically(runner, status)
+            )
+            while self._requests.empty() and not self._reached(target):
+                async with TaskGroup() as tg:
+                    tg.create_task(sleep(tick_interval))
+                    tg.create_task(runner.tick())
+            publisher.cancel()
+        await runner.publish()
+
+    async def _publish_periodically(
+        self, runner: SnapshotRunner, status: SimulationStatus
+    ) -> None:
+        while True:
+            await sleep(self._publish_interval.total_seconds())
+            await runner.publish()
+            await self._send_status(status)
+
     def _reached(self, target: datetime | None) -> bool:
         return target is not None and self._time_fn() >= target
-
-    async def _tick_running(self, runner: Runner) -> None:
-        await runner.tick()
-        await self._send_status("running")
 
     async def _send_status(self, status: SimulationStatus) -> None:
         await self._directive_handling.send_status(self, status)

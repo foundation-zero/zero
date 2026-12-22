@@ -390,14 +390,16 @@ class ControlChannels[
         config: Config,
         module_name: str,
         control_module: ModuleDescription[S, C, P, M, CS],
+        subscribe_device_values: bool = True,
     ) -> None:
-
+        """`subscribe_device_values` subscribes to the sensor and actuated control values."""
         sensor_values_mapping = PartialMqttMapping[S](
             control_module.sensor_values_cls,
             config.mqtt_devices_topic_prefix,
             device_module_prefix(module_name),
         )
-        connector._register_listener(sensor_values_mapping)
+        if subscribe_device_values:
+            connector._register_listener(sensor_values_mapping)
 
         parameters_mapping = DirectMqttMapping[P].for_module(
             control_module.parameters_cls,
@@ -458,7 +460,8 @@ class ControlChannels[
             device_module_prefix(module_name),
             context=AMCS_RECEIVE_CONTEXT,
         )
-        connector._register_listener(actuated_control_values_mapping)
+        if subscribe_device_values:
+            connector._register_listener(actuated_control_values_mapping)
         self.send_computed_values = connector._create_publisher(
             PartialMqttMapping[S](
                 control_module.sensor_values_cls,
@@ -507,10 +510,12 @@ class SimulationChannels[
         simulation_inputs_cls: type[I],
         simulation_outputs_cls: type[O],
         initial_control_values: CombinedValues,
+        subscribe_device_values: bool = True,
     ) -> None:
         """Until control sends them, the control values are the initial ones.
 
         So the simulation need not wait for control, like the plant.
+        `subscribe_device_values` subscribes to what control sends.
         """
         simulation_inputs_topic = (
             f"{config.mqtt_simulator_topic_prefix}/{SIMULATION_INPUTS_TOPIC}"
@@ -526,7 +531,8 @@ class SimulationChannels[
             config.mqtt_control_topic_suffix,
             initial=initial_control_values,
         )
-        connector._register_listener(control_values_mapping)
+        if subscribe_device_values:
+            connector._register_listener(control_values_mapping)
         simulation_inputs_mapping = DirectMqttMapping(
             simulation_inputs_cls,
             simulation_inputs_topic,
@@ -579,7 +585,7 @@ class MqttConnector:
     """Routes MQTT messages to the registered listeners and publishes through the client.
 
     Publishes go out at QoS 0 and a failed one, as while the broker is away, is
-    dropped: every tick sends the full state again, so the next one replaces it.
+    dropped: the full state is sent again and again, so the next one replaces it.
     """
 
     def __init__(self, mqtt_client: aiomqtt.Client | zero_aiomqtt.Client) -> None:

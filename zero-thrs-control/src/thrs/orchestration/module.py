@@ -1,6 +1,6 @@
 from collections.abc import Callable, Mapping
 from datetime import datetime
-from typing import TYPE_CHECKING, Any
+from typing import TYPE_CHECKING, Any, NamedTuple
 
 import structlog
 
@@ -48,6 +48,15 @@ class ModuleDescription[
         self.controller_state_cls = controller_state_cls
         self.control = control
         self.alarms = alarms
+
+
+class ModuleTick[S, C, CS](NamedTuple):
+    """What a module's control tick read and computed."""
+
+    sensor_values: S | None
+    actuated_control_values: C | None
+    control_values: C
+    controller_state: CS
 
 
 class Module[
@@ -102,10 +111,12 @@ class Module[
 
         return self._channels.get_sensor_values()
 
-    def execute_control(self, sensor_values: S) -> tuple[C, CS]:
-        """Execute a control tick, send control values and evaluate alarms."""
+    def execute_control(
+        self, sensor_values: S, actuated_control_values: C | None
+    ) -> tuple[C, CS]:
+        """Execute a control tick and evaluate alarms."""
         control_values, controller_state = self._control.control(
-            sensor_values, self._channels.get_actuated_control_values()
+            sensor_values, actuated_control_values
         )
 
         self._check_alarms(sensor_values, control_values, controller_state)
@@ -139,32 +150,44 @@ class Module[
 
         return alarms
 
-    async def send_control_updates(
-        self, sensor_values: S | None, control_values: C, controller_state: CS
-    ) -> None:
-        actuated_control_values = self._channels.get_actuated_control_values()
-        if sensor_values is not None:
-            await self._channels.send_computed_values(sensor_values)
+    async def send_control_updates(self, tick: ModuleTick[S, C, CS]) -> None:
+        if tick.sensor_values is not None:
+            await self._channels.send_computed_values(tick.sensor_values)
         # Until control knows what the plant should do it sends no Commands at all,
         # `external_available` included: a restart does not override the plant, and
         # the AMCS never sees it available without control behind it.
-        if actuated_control_values is not None:
-            await self._channels.send_control_values(control_values)
-        await self._channels.send_controller_state(controller_state)
-        if actuated_control_values is not None:
-            await self._channels.send_actuated_control_values(actuated_control_values)
+        if tick.actuated_control_values is not None:
+            await self._channels.send_control_values(tick.control_values)
+        await self._channels.send_controller_state(tick.controller_state)
+        if tick.actuated_control_values is not None:
+            await self._channels.send_actuated_control_values(
+                tick.actuated_control_values
+            )
 
-    async def tick(self, sensor_values: S | None) -> tuple[C, CS]:
+    def compute(
+        self, sensor_values: S | None, actuated_control_values: C | None
+    ) -> ModuleTick[S, C, CS]:
+        """Run control for a tick on the given values."""
         if sensor_values is None:
             logger.info("Module has no sensor values yet", module=self._name)
             control_values = self._control.manual_controls
             controller_state = self._control.idle_state()
         else:
-            control_values, controller_state = self.execute_control(sensor_values)
+            control_values, controller_state = self.execute_control(
+                sensor_values, actuated_control_values
+            )
 
         # Update amcs heartbeat timestamp
         control_values.external_available = AmcsExternalAvailable()
 
-        await self.send_control_updates(sensor_values, control_values, controller_state)
+        return ModuleTick(
+            sensor_values, actuated_control_values, control_values, controller_state
+        )
 
-        return control_values, controller_state
+    async def tick(self, sensor_values: S | None) -> tuple[C, CS]:
+        """Run control on the actuated control values from the channels and send the result."""
+        tick = self.compute(sensor_values, self._channels.get_actuated_control_values())
+
+        await self.send_control_updates(tick)
+
+        return tick.control_values, tick.controller_state

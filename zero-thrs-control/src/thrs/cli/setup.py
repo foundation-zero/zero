@@ -51,6 +51,7 @@ def setup_simulation_module(
     config: Config,
     control_modules: dict[str, ModuleDescription[Any, Any, Any, Any, Any]],
     simulation_description: SimulationDescription,
+    subscribe_device_values: bool = True,
 ) -> SimulationUnit[CombinedValues, ThrsValues, ThrsValues]:
     sensor_values_cls = {
         module: desc.sensor_values_cls for module, desc in control_modules.items()
@@ -79,6 +80,7 @@ def setup_simulation_module(
             type(simulation_description.simulation_inputs),
             simulation_description.simulation_outputs_cls,
             initial_control_values(control_modules, start_time),
+            subscribe_device_values,
         ),
     )
 
@@ -166,6 +168,7 @@ async def setup_control_modules(
     control_modules: dict[str, ModuleDescription[Any, Any, Any, Any, Any]],
     time_fn: Callable[[], datetime],
     persistence: PersistManager,
+    subscribe_device_values: bool = True,
 ) -> list[Module[Any, Any, Any, Any, Any]]:
     """Build the control modules.
 
@@ -184,7 +187,13 @@ async def setup_control_modules(
             Module(
                 module_name,
                 description=description,
-                channels=ControlChannels(connector, config, module_name, description),
+                channels=ControlChannels(
+                    connector,
+                    config,
+                    module_name,
+                    description,
+                    subscribe_device_values,
+                ),
                 time_fn=time_fn,
                 parameters=parameters,
                 automation_mode=automation_mode,

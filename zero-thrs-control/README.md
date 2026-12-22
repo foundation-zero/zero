@@ -35,6 +35,8 @@ just run_lockstep
 ```
 It runs the mode `thrs` by default. To run another, run `just run_lockstep <mode>`, where `<mode>` is one of: `thrusters`, `pvt`, `pcm`, `consumers`, `adsorption`, `drives`, `dc`, `high_temperature`, `dhw` or `thrs`. `high_temperature` and `thrs` run several modules together.
 
+Simulation and control tick in memory. While the simulation runs or steps, its latest tick and its status go out over MQTT once per second of wall-clock time, whatever the playback rate, and once more when it pauses. Set another interval with `--publish-interval-seconds` or `PUBLISH_INTERVAL_SECONDS`.
+
 ## Control
 
 Run the control with:

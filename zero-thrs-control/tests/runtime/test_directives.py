@@ -36,7 +36,9 @@ def test_status_set_is_requested_from_the_loop():
 async def test_a_status_set_before_the_loop_runs_is_kept():
     channels = Mock(send_simulation_status=AsyncMock())
     handling = DirectiveHandling(channels, Mode("thrs", {}, None), lambda: START)
-    loop = ControllableLoop(timedelta(seconds=1), lambda: START, handling)
+    loop = ControllableLoop(
+        timedelta(seconds=1), lambda: START, handling, timedelta(seconds=1)
+    )
     on_status_set = channels.on_status_set.call_args.args[0]
     ticked = asyncio.Event()
     runner = Mock(tick=AsyncMock(side_effect=ticked.set))
@@ -71,7 +73,9 @@ async def test_clear_previous_clears_the_status():
 async def test_status_reports_the_request():
     channels = Mock(send_simulation_status=AsyncMock())
     handling = DirectiveHandling(channels, Mode("thrs", {}, None), lambda: START)
-    loop = ControllableLoop(timedelta(seconds=1), lambda: START, handling)
+    loop = ControllableLoop(
+        timedelta(seconds=1), lambda: START, handling, timedelta(seconds=1)
+    )
     loop.requested = Request("running", 2.0, START + timedelta(hours=1))
 
     await handling.send_status(loop, "running")
@@ -86,3 +90,12 @@ async def test_status_reports_the_request():
             pause_at=START + timedelta(hours=1),
         )
     )
+
+
+def test_status_set_takes_a_playback_rate_up_to_100():
+    assert (
+        SimulationStatusSetMessage(status="running", playback_rate=100).playback_rate
+        == 100
+    )
+    with pytest.raises(ValidationError, match="less than or equal to 100"):
+        SimulationStatusSetMessage(status="running", playback_rate=100.25)
