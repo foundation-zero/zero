@@ -203,10 +203,11 @@ async def test_lockstep_runner_ticks_in_memory():
 
     assert [send.await_count for send in _sends(mocks)] == [0] * 7
 
-    assert (
-        mocks.simulation.tick.call_args_list
-        == [call(mocks.combined_control_values)] * 3
-    )
+    simulated = [
+        control_values.values["module"].go_with_the
+        for [control_values], _ in mocks.simulation.tick.call_args_list
+    ]
+    assert simulated == [mocks.control_values.go_with_the] * 3
     assert mocks.control.control.call_args_list == [call(mocks.sensor_values)] * 3
     assert (
         mocks.control.update_parameters.call_args_list == [call(mocks.parameters)] * 3
@@ -234,6 +235,23 @@ async def test_lockstep_runner_gives_control_the_values_the_simulation_actuated(
 
     assert mocks.simulation.tick.call_args == call(combined_actuated)
     assert not mocks.control_channels.get_actuated_control_values.called
+
+
+async def test_lockstep_runner_simulates_on_the_control_values_of_the_previous_tick():
+    runner, mocks = _lockstep_runner()
+    flows = iter([1.0, 2.0])
+
+    def control_in_place(*_: object) -> tuple[Any, Any]:
+        mocks.control_values.go_with_the.flow = Stamped.stamp(next(flows))
+        return mocks.control_values, mocks.controller_state
+
+    mocks.control.control.side_effect = control_in_place
+
+    await runner.tick()
+    await runner.tick()
+
+    [simulated], _ = mocks.simulation.tick.call_args
+    assert simulated.values["module"].go_with_the.flow.value == 1.0
 
 
 async def test_lockstep_runner_publishes_the_latest_tick_once():

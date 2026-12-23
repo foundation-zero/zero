@@ -67,9 +67,10 @@ class LockstepRunner[
         for module, module_tick in module_ticks:
             await self._persistence.persist(module.name, module_tick.controller_state)
 
+        # Automatic controls update their control values in place on every tick.
         self._control_values = CombinedValues(
             values={
-                module.name: module_tick.control_values
+                module.name: module_tick.control_values.model_copy(deep=True)
                 for module, module_tick in module_ticks
             }
         )
