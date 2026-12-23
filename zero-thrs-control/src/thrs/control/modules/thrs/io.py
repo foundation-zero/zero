@@ -70,8 +70,8 @@ from thrs.simulation.models.fmu_paths import (
 
 class ThrsSimulationInputs(ThrsValues):
     # thrusters
-    thrusters_thruster_aft: simulation.Thruster
-    thrusters_thruster_fwd: simulation.Thruster
+    thrusters_thruster_aft: simulation.HeatSource
+    thrusters_thruster_fwd: simulation.HeatSource
     thrusters_seawater_supply: simulation.Boundary
     thrusters_pcs_aft: simulation.Pcs
     thrusters_pcs_fwd: simulation.Pcs

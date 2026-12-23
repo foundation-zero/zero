@@ -19,10 +19,10 @@ from thrs.control.modules.thrusters.io import (
 )
 from thrs.input_output.base import Stamped
 from thrs.input_output.definitions.control import Valve
-from thrs.input_output.definitions.simulation import Pcs, Thruster
+from thrs.input_output.definitions.simulation import HeatSource, Pcs
 from thrs.input_output.definitions.units import MINIMUM_PUMP_DUTYPOINT, PcsMode
 
-OFF = Thruster(heat_flow=Stamped.stamp(0))
+OFF = HeatSource(heat_flow=Stamped.stamp(0))
 # The FMU's supply starts at 30 °C and stays above it in these scenarios.
 _OVERHEATING_BELOW_FMU_SUPPLY = {
     "overheat_supply_temperature": 25,
@@ -40,8 +40,8 @@ def _pcs(mode: PcsMode | None, current: Pcs) -> Pcs:
 def _with_thrusters(
     simulation_inputs: ThrustersSimulationInputs,
     pcs_mode: PcsMode | None = None,
-    aft: Thruster | None = None,
-    fwd: Thruster | None = None,
+    aft: HeatSource | None = None,
+    fwd: HeatSource | None = None,
     *,
     pcs_aft: PcsMode | None = None,
     pcs_fwd: PcsMode | None = None,
@@ -284,8 +284,8 @@ def test_recovery_falls_back_to_warmup(
     runner.update_simulation_inputs(
         _with_thrusters(
             simulation_inputs,
-            aft=Thruster(heat_flow=Stamped.stamp(1)),
-            fwd=Thruster(heat_flow=Stamped.stamp(1)),
+            aft=HeatSource(heat_flow=Stamped.stamp(1)),
+            fwd=HeatSource(heat_flow=Stamped.stamp(1)),
         )
     )
     _, control_values, controller_state = runner.run_until(

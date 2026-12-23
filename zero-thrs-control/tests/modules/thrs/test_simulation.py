@@ -55,7 +55,6 @@ from thrs.input_output.definitions.simulation import (
     Pcs,
     PropulsionDrive,
     TemperatureBoundary,
-    Thruster,
     Ugrid,
 )
 from thrs.input_output.definitions.system import AmcsMode, AmcsModeStatus
@@ -69,8 +68,8 @@ from thrs.simulation.io_mapping import CombinedIoMapping
 @pytest.fixture
 def simulation_inputs() -> ThrsSimulationInputs:
     return ThrsSimulationInputs(
-        thrusters_thruster_aft=Thruster(heat_flow=Stamped.stamp(9000)),
-        thrusters_thruster_fwd=Thruster(heat_flow=Stamped.stamp(4300)),
+        thrusters_thruster_aft=HeatSource(heat_flow=Stamped.stamp(9000)),
+        thrusters_thruster_fwd=HeatSource(heat_flow=Stamped.stamp(4300)),
         thrusters_seawater_supply=Boundary(
             temperature=Stamped.stamp(32), flow=Stamped.stamp(64)
         ),

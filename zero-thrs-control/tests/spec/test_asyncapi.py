@@ -8,7 +8,7 @@ from asyncapi3.models import Channel, Operation, Server
 from thrs.input_output.base import Stamped, ThrsValues
 from thrs.input_output.definitions.units import QUANTITY_KEYWORD
 from thrs.orchestration.config import Config
-from thrs.runtime.descriptions.simulation import Mode, lookup_mode
+from thrs.runtime.descriptions.simulation import MODES, Mode, ModeName, lookup_mode
 from thrs.spec.asyncapi import (
     CHANNEL_TTL,
     _build_asyncapi,
@@ -106,7 +106,7 @@ def test_message_key_removes_brackets():
 
 
 def test_build_asyncapi_top_level_metadata():
-    doc = _build_asyncapi("Custom Title", "2.0.0", Mode("thrs", {}, None), [])
+    doc = _build_asyncapi("Custom Title", "2.0.0", Mode("thrs", {}, None), [], {})
 
     assert doc.asyncapi == "3.0.0"
     assert doc.info.title == "Custom Title"
@@ -124,7 +124,7 @@ def test_build_asyncapi_channel_and_operation_mapping(
     sample_topics: list[TopicMapping],
 ):
     doc = _build_asyncapi(
-        "THRS Control", "1.0.0", Mode("thrs", {}, None), sample_topics
+        "THRS Control", "1.0.0", Mode("thrs", {}, None), sample_topics, {}
     )
 
     for topic_data in sample_topics:
@@ -160,7 +160,7 @@ def test_build_asyncapi_yard_tag_on_channel():
         TopicMapping("a/tagged", SimplePayload, "send", "pump", yard_tag="50001018"),
         TopicMapping("a/untagged", SimplePayload, "send", "pump"),
     ]
-    doc = _build_asyncapi("THRS", "1.0", Mode("", {}, None), topics)  # pyrefly: ignore[bad-argument-type]
+    doc = _build_asyncapi("THRS", "1.0", Mode("", {}, None), topics, {})  # pyrefly: ignore[bad-argument-type]
 
     assert doc.channels
     channels = {
@@ -172,7 +172,9 @@ def test_build_asyncapi_yard_tag_on_channel():
 
 
 def test_build_asyncapi_message_deduplication(sample_topics: list[TopicMapping]):
-    doc = _build_asyncapi("THRS Control", "1.0.0", Mode("", {}, None), sample_topics)  # pyrefly: ignore[bad-argument-type]
+    doc = _build_asyncapi(
+        "THRS Control", "1.0.0", Mode("thrs", {}, None), sample_topics, {}
+    )
 
     assert doc.components
     assert doc.components.messages
@@ -200,7 +202,7 @@ class LevelPayload(ThrsValues):
 
 def test_build_asyncapi_names_enum_values():
     topics = [TopicMapping("pump/level", LevelPayload, "send", "pump")]
-    doc = _build_asyncapi("THRS", "1.0", Mode("", {}, None), topics)  # pyrefly: ignore[bad-argument-type]
+    doc = _build_asyncapi("THRS", "1.0", Mode("", {}, None), topics, {})  # pyrefly: ignore[bad-argument-type]
 
     assert doc.components
     assert doc.components.schemas
@@ -221,7 +223,7 @@ class StampedPayload(ThrsValues):
 
 def test_build_asyncapi_stamped_values_may_leave_out_their_timestamp():
     topics = [TopicMapping("valve/set", StampedPayload, "receive", "valve")]
-    doc = _build_asyncapi("THRS", "1.0", Mode("", {}, None), topics)  # pyrefly: ignore[bad-argument-type]
+    doc = _build_asyncapi("THRS", "1.0", Mode("", {}, None), topics, {})  # pyrefly: ignore[bad-argument-type]
 
     assert doc.components
     assert doc.components.schemas
@@ -241,7 +243,7 @@ class Float32Payload(ThrsValues):
 
 def test_build_asyncapi_stamped_numbers_are_float32():
     topics = [TopicMapping("valve/set", Float32Payload, "receive", "valve")]
-    doc = _build_asyncapi("THRS", "1.0", Mode("", {}, None), topics)  # pyrefly: ignore[bad-argument-type]
+    doc = _build_asyncapi("THRS", "1.0", Mode("", {}, None), topics, {})  # pyrefly: ignore[bad-argument-type]
 
     assert doc.components
     assert doc.components.schemas
@@ -268,7 +270,7 @@ def test_build_asyncapi_topics_are_sorted():
         TopicMapping("a/topic", SimplePayload, "receive", "valve"),
         TopicMapping("m/topic", SimplePayload, "receive", "valve"),
     ]
-    doc = _build_asyncapi("THRS", "1.0", Mode("", {}, None), topics)  # pyrefly: ignore[bad-argument-type]
+    doc = _build_asyncapi("THRS", "1.0", Mode("", {}, None), topics, {})  # pyrefly: ignore[bad-argument-type]
 
     assert doc.channels
     channel_keys = list(doc.channels.root.keys())
@@ -282,6 +284,78 @@ def _resolved(
     if reference is None:
         return schema
     return _resolved(schemas, schemas[reference.split("/")[-1]])
+
+
+def test_build_asyncapi_union_message_has_every_members_fields_as_optional():
+    topics = [
+        TopicMapping(
+            topic="simulator/outputs",
+            direction="send",
+            payload_type=SimplePayload,
+            component_type=None,
+        ),
+    ]
+
+    doc = _build_asyncapi(
+        "THRS",
+        "1.0",
+        Mode("thrs", {}, None),
+        topics,
+        {"Outputs": [SimplePayload, ComplexPayload]},
+    )
+
+    assert doc.components
+    assert doc.components.messages
+    assert doc.components.schemas
+    assert list(doc.components.messages.root) == ["Outputs"]
+    schemas = doc.components.schemas.root
+    assert "SimplePayload" not in schemas
+    assert "ComplexPayload" not in schemas
+    outputs = schemas["Outputs"].model_dump(by_alias=True, exclude_none=True)
+    assert list(outputs["properties"]) == ["Status", "Reading", "Detail"]
+    assert "required" not in outputs
+
+
+def test_build_asyncapi_union_members_must_agree_on_a_shared_field():
+    class OtherStatusPayload(ThrsValues):
+        status: int
+
+    with pytest.raises(
+        ValueError, match=r"^Outputs\.Status differs between its members$"
+    ):
+        _build_asyncapi(
+            "THRS",
+            "1.0",
+            Mode("thrs", {}, None),
+            [],
+            {"Outputs": [SimplePayload, OtherStatusPayload]},
+        )
+
+
+@pytest.mark.parametrize(
+    "mode_name",
+    [mode.name for mode in MODES if mode.simulation_description is not None],
+)
+def test_simulator_messages_cover_every_mode(settings: Config, mode_name: ModeName):
+    description = lookup_mode(mode_name).simulation_description
+    assert description is not None
+    doc = generate_asyncapi(settings, lookup_mode("thrs"))
+
+    assert doc.components
+    assert doc.components.schemas
+    schemas = doc.components.schemas.root
+    inputs = description.simulation_inputs.model_dump(by_alias=True)
+    outputs_cls = description.simulation_outputs_cls
+    output_aliases = [field.alias for field in outputs_cls.model_fields.values()] + [
+        field.alias for field in outputs_cls.model_computed_fields.values()
+    ]
+
+    assert set(inputs) <= set(
+        schemas["SimulationInputs"].model_dump(by_alias=True)["properties"]
+    )
+    assert set(output_aliases) <= set(
+        schemas["SimulationOutputs"].model_dump(by_alias=True)["properties"]
+    )
 
 
 def test_every_numeric_parameter_states_its_quantity(settings: Config):

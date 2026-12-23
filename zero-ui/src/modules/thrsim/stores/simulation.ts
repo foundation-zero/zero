@@ -1,7 +1,6 @@
 import i18n from "@/i18n";
 import { mqttGraphqlContext } from "@/modules/thrapp/graphql/client";
 import { valueInputs } from "@/modules/thrapp/lib/mqtt-graphql.utils";
-import { useThrsHistory } from "@/modules/thrapp/stores/history";
 
 import { gql, TypedDocumentNode, useClientHandle, useQuery } from "@urql/vue";
 import { useIntervalFn } from "@vueuse/core";
@@ -13,7 +12,7 @@ import { camelCase } from "lodash";
 import { defineStore } from "pinia";
 import { computed, ref } from "vue";
 import { SIMULATOR_QUERY } from "../lib/consts";
-import { SIMULATION_TYPES, Simulator } from "../lib/consts.types";
+import { Simulator } from "../lib/consts.types";
 
 // Requests a simulator status on the MQTT GraphQL API, which returns once the simulator has
 // taken it; only a simulator in lockstep does.
@@ -31,7 +30,7 @@ export const SET_STATUS = gql`
 
 // The simulator's inputs, as one input object; the response is not used.
 const SIMULATION_INPUTS = gql`
-  mutation ($input: ThrsControlThrsSimulationInputsInput!) {
+  mutation ($input: ThrsControlSimulationInputsInput!) {
     thrs {
       simulator {
         simulationInputs(input: $input) {
@@ -46,7 +45,6 @@ export const useSimulationStore = defineStore("simulation", () => {
   // For some reason the injected client does not come from the component in the outer scope.
   // This means we need to manually provide the context to each query and mutation.
   const { client } = useClientHandle();
-  // TODO: make set automated control module dependent
   const isProcessing = ref(false);
   const simulatorQuery = useQuery<Simulator>({
     query: SIMULATOR_QUERY,
@@ -59,17 +57,16 @@ export const useSimulationStore = defineStore("simulation", () => {
   const status = computed(() => simulator.value?.status ?? undefined);
   // Without a status, as from a simulator that runs apart from the controller, there is no
   // simulation to show.
-  const simulation = computed(() =>
-    status.value
-      ? {
-          inputs: simulator.value?.simulationInputs ?? undefined,
-          outputs: simulator.value?.simulationOutputs ?? undefined,
-        }
-      : undefined,
+  const simulationInputs = computed(() =>
+    status.value ? (simulator.value?.simulationInputs ?? undefined) : undefined,
   );
   const activeSimulationType = computed(() =>
-    SIMULATION_TYPES.find((type) => type === camelCase(status.value?.mode)),
+    status.value ? camelCase(status.value.mode) : undefined,
   );
+  const activeSimulationName = computed(() => {
+    const nameKey = `thrs.simulationTypes.${activeSimulationType.value}`;
+    return i18n.global.te(nameKey) ? i18n.global.t(nameKey) : status.value?.mode;
+  });
 
   // Poll only while a simulation view is open; the store outlives the views.
   const { resume: startPolling, pause: stopPolling } = useIntervalFn(refreshSimulation, 5000, {
@@ -82,11 +79,7 @@ export const useSimulationStore = defineStore("simulation", () => {
   const isStepping = computed(() => status.value?.status === "STEPPING");
 
   const advisoryError = ref<string | null>(null);
-  const isAdvisory = computed(
-    () =>
-      (simulation.value?.inputs as { mode?: { mode?: { value?: string } } } | undefined)?.mode?.mode
-        ?.value === AmcsMode.External,
-  );
+  const isAdvisory = computed(() => simulationInputs.value?.mode?.mode.value === AmcsMode.External);
 
   // Sets some of the simulator's inputs, each field stamped, then reloads the simulator.
   const setInputs = async (input: Record<string, unknown>) => {
@@ -104,9 +97,7 @@ export const useSimulationStore = defineStore("simulation", () => {
       const result = await setInputs({ mode: valueInputs({ mode }) });
       if (result.error) {
         advisoryError.value = result.error.message ?? i18n.global.t("thrs.labels.failedToSubmit");
-        return;
       }
-      await useThrsHistory().refresh();
     } catch (err) {
       advisoryError.value =
         err instanceof Error ? err.message : i18n.global.t("thrs.labels.failedToSubmit");
@@ -149,7 +140,7 @@ export const useSimulationStore = defineStore("simulation", () => {
   };
 
   return {
-    simulation,
+    simulationInputs,
     refreshSimulation,
     startPolling,
     stopPolling,
@@ -166,5 +157,6 @@ export const useSimulationStore = defineStore("simulation", () => {
     isProcessing,
     isStepping,
     activeSimulationType,
+    activeSimulationName,
   };
 });

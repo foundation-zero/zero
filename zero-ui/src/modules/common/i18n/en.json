@@ -62,7 +62,7 @@
     "loads": "Loads",
     "fiberOptics": "Fiber optics",
     "thrs": "Heat",
-    "thrsim": "THRSIM",
+    "thrsim": "Heat simulator",
     "domestic": "Domestic Control",
     "powerTags": "Power Tags",
     "alarms": "Alarms",
@@ -167,7 +167,7 @@
           "title": "Heat system"
         },
         "thrsim": {
-          "title": "THRSim"
+          "title": "Heat simulator"
         },
         "energyMonitoring": {
           "title": "Energy monitoring"

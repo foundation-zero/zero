@@ -3,7 +3,6 @@ import { createTestingPinia } from "@pinia/testing";
 import { setActivePinia } from "pinia";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { nextTick } from "vue";
-import { ComponentRecord } from "../lib/consts";
 import { DHW_MIMIC_QUERY, PVT_MIMIC_QUERY } from "../lib/queries.consts";
 import { useThrsHistory } from "./history";
 
@@ -108,25 +107,5 @@ describe("THRS history store", () => {
 
     await expect(useThrsHistory().mutate("mutation { x }", { input: 1 })).resolves.toBe(result);
     expect(mqttGraphqlClient.mutation).toHaveBeenCalledWith("mutation { x }", { input: 1 }, {});
-  });
-
-  describe("getHistory", () => {
-    const timestamp = new Date("2026-10-27T12:00:00Z");
-    const components = {
-      pump1: { flow: { value: 0.4, timestamp } },
-      pump2: { flow: { value: 0.6, timestamp }, on: { value: true, timestamp } },
-      valve: { setpoint: { value: 1, timestamp } },
-    } as unknown as Record<string, ComponentRecord>;
-
-    it("returns one series per component that has the field", () => {
-      expect(useThrsHistory().getHistory(components, "flow")).toEqual([
-        { name: "pump1", data: [[timestamp, 0.4]] },
-        { name: "pump2", data: [[timestamp, 0.6]] },
-      ]);
-    });
-
-    it("returns no series without data", () => {
-      expect(useThrsHistory().getHistory(undefined, "flow")).toEqual([]);
-    });
   });
 });

@@ -1,22 +1,12 @@
 <script setup lang="ts">
-import NavTabs from "@/modules/thrsim/components/NavTabs.vue";
-import { useI18n } from "vue-i18n";
-
-import SimulationActions from "@/modules/thrsim/components/SimulationActions.vue";
-
 import TopNav from "@/modules/common/components/navigation/TopNav.vue";
 import TopNavAppLogo from "@/modules/common/components/navigation/TopNavAppLogo.vue";
 import TopNavToolbar from "@/modules/common/components/navigation/TopNavToolbar.vue";
-import ControlActions from "@/modules/thrapp/components/control-actions/ControlActions.vue";
-import { getControlModule } from "@/modules/thrapp/components/sub-navigation";
 import { mqttGraphqlClient } from "@/modules/thrapp/graphql/client";
-import { ControlledModule } from "@/modules/thrapp/lib/consts";
-import { MimicKey } from "@/modules/thrapp/router/mimics";
+import SimulationActions from "@/modules/thrsim/components/SimulationActions.vue";
 import { provideClient } from "@urql/vue";
-import { computed, onMounted, onUnmounted, provide } from "vue";
-import { useRoute } from "vue-router";
-import SimulationTabs from "../components/SimulationTabs.vue";
-import SubNavTabs from "../components/SubNavTabs.vue";
+import { onMounted, onUnmounted, toRefs } from "vue";
+import { useI18n } from "vue-i18n";
 import { useSimulationStore } from "../stores/simulation";
 
 // Provide the URL client to inner scope. Pinia stores have their own scope, so they need to manually provide the correct context.
@@ -24,31 +14,9 @@ provideClient(mqttGraphqlClient);
 
 const { t } = useI18n();
 
-const currentRoute = useRoute();
-const modules: Array<MimicKey> = [
-  "dhw",
-  "thrusters",
-  "pvt",
-  "pvt-main",
-  "pvt-owners",
-  "pcm",
-  "dc",
-  "dc-aft",
-  "dc-ugrid",
-  "dc-fwd",
-  "drives",
-  "drives-shorepower",
-  "adsorption",
-];
-const currentModuleKey = computed(() => (currentRoute.params.module as string) ?? "simulation");
-
-// The controls, monitoring and parameters views show a sub-mimic's parent module (e.g. dc for
-// dc-aft); only the mimic view reads the sub-mimic from the route.
-const currentControlModule = computed(() => getControlModule(currentModuleKey.value as MimicKey));
-
-provide("currentModule", currentControlModule);
-
-const { startPolling, stopPolling } = useSimulationStore();
+const simulationStore = useSimulationStore();
+const { startPolling, stopPolling } = simulationStore;
+const { activeSimulationName } = toRefs(simulationStore);
 
 onMounted(startPolling);
 onUnmounted(stopPolling);
@@ -66,44 +34,23 @@ onUnmounted(stopPolling);
     <TopNavToolbar>
       <template #left-content>
         <TopNavAppLogo>
-          {{ t("apps.thrs") }}
+          {{ t("apps.thrsim") }}
         </TopNavAppLogo>
-
-        <NavTabs
-          :active-module="currentModuleKey"
-          class="md:ml-4"
-          :modules="modules"
-        />
       </template>
 
       <template #right-content>
-        <RouterLink
-          :to="{ name: 'thrsim/simulation' }"
-          class="flex items-center"
-        >
-          <span
-            class="cursor-pointer rounded-none px-3 py-2 font-headers text-sm font-medium text-disabled-foreground uppercase hover:text-foreground"
-            :class="{
-              'border-b border-attention text-foreground':
-                currentRoute.name === 'thrsim/simulation',
-            }"
-          >
-            {{ t("thrs.views.simulation.title") }}
-          </span>
-        </RouterLink>
-        <SimulationActions class="max-md:hidden" />
+        <SimulationActions />
       </template>
     </TopNavToolbar>
-    <TopNavToolbar class="py-1 transition-all duration-300 md:py-2">
+    <TopNavToolbar
+      v-if="activeSimulationName"
+      class="py-1 md:py-2"
+    >
       <template #left>
-        <SubNavTabs v-if="currentRoute.params.module" />
-        <SimulationTabs v-else />
-      </template>
-      <template
-        v-if="currentRoute.params.module"
-        #right
-      >
-        <ControlActions :active-module="currentControlModule as ControlledModule" />
+        <span class="flex items-center gap-2 text-base leading-none font-medium">
+          <span class="text-muted-foreground">{{ t("thrs.views.simulation.title") }}</span>
+          {{ activeSimulationName }}
+        </span>
       </template>
     </TopNavToolbar>
   </TopNav>

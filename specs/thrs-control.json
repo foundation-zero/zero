@@ -2464,7 +2464,7 @@
       "address": "thrs/simulator/simulation-inputs",
       "messages": {
         "message": {
-          "$ref": "#/components/messages/ThrsSimulationInputs"
+          "$ref": "#/components/messages/SimulationInputs"
         }
       },
       "x-ttl": "1h",
@@ -2474,7 +2474,7 @@
       "address": "thrs/simulator/simulation-inputs/set",
       "messages": {
         "message": {
-          "$ref": "#/components/messages/ThrsSimulationInputs"
+          "$ref": "#/components/messages/SimulationInputs"
         }
       },
       "x-ttl": "1h",
@@ -2484,7 +2484,7 @@
       "address": "thrs/simulator/simulation-outputs",
       "messages": {
         "message": {
-          "$ref": "#/components/messages/ThrsSimulationOutputs"
+          "$ref": "#/components/messages/SimulationOutputs"
         }
       },
       "x-ttl": "1h",
@@ -7234,781 +7234,6 @@
         "title": "TemperatureSensor",
         "type": "object"
       },
-      "ThrsSimulationInputs": {
-        "properties": {
-          "ThrustersThrusterAft": {
-            "$ref": "#/components/schemas/Thruster"
-          },
-          "ThrustersThrusterFwd": {
-            "$ref": "#/components/schemas/Thruster"
-          },
-          "ThrustersSeawaterSupply": {
-            "$ref": "#/components/schemas/Boundary"
-          },
-          "ThrustersPcsAft": {
-            "$ref": "#/components/schemas/Pcs"
-          },
-          "ThrustersPcsFwd": {
-            "$ref": "#/components/schemas/Pcs"
-          },
-          "PvtMainFwd": {
-            "$ref": "#/components/schemas/HeatSource"
-          },
-          "PvtMainAft": {
-            "$ref": "#/components/schemas/HeatSource"
-          },
-          "PvtOwners": {
-            "$ref": "#/components/schemas/HeatSource"
-          },
-          "PvtSeawaterSupply": {
-            "$ref": "#/components/schemas/Boundary"
-          },
-          "PcmFreshwaterSupply": {
-            "$ref": "#/components/schemas/Boundary"
-          },
-          "AdsorptionCoolingSupply": {
-            "$ref": "#/components/schemas/TemperatureBoundary"
-          },
-          "AdsorptionSeawaterSupply": {
-            "$ref": "#/components/schemas/Boundary"
-          },
-          "AdsorptionAvailableHotTemperature": {
-            "$ref": "#/components/schemas/TemperatureBoundary",
-            "component_type": null,
-            "included_in_fmu": false,
-            "topic_override": null,
-            "valve_type": null,
-            "yard_tag": ""
-          },
-          "AdsorptionAvailableColdTemperature": {
-            "$ref": "#/components/schemas/TemperatureBoundary",
-            "component_type": null,
-            "included_in_fmu": false,
-            "topic_override": null,
-            "valve_type": null,
-            "yard_tag": ""
-          },
-          "AdsorptionAvailableSeawaterTemperature": {
-            "$ref": "#/components/schemas/TemperatureBoundary",
-            "component_type": null,
-            "included_in_fmu": false,
-            "topic_override": null,
-            "valve_type": null,
-            "yard_tag": ""
-          },
-          "AdsorptionChiller": {
-            "$ref": "#/components/schemas/thrs__input_output__definitions__simulation__AdsorptionChiller",
-            "component_type": null,
-            "included_in_fmu": false,
-            "topic_override": null,
-            "valve_type": null,
-            "yard_tag": ""
-          },
-          "DhwFreshwaterSupply": {
-            "$ref": "#/components/schemas/OverpressureTemperatureBoundary"
-          },
-          "DhwHvacExchanger": {
-            "$ref": "#/components/schemas/HvacExchanger"
-          },
-          "DhwSeawaterSupply": {
-            "$ref": "#/components/schemas/TemperatureBoundary"
-          },
-          "DhwHotwaterDemand": {
-            "$ref": "#/components/schemas/FlowBoundary"
-          },
-          "DcBrightloopFwd1": {
-            "$ref": "#/components/schemas/ActiveHeatSource"
-          },
-          "DcBrightloopFwd2": {
-            "$ref": "#/components/schemas/ActiveHeatSource"
-          },
-          "DcBrightloopAft1": {
-            "$ref": "#/components/schemas/ActiveHeatSource"
-          },
-          "DcBrightloopAft2": {
-            "$ref": "#/components/schemas/ActiveHeatSource"
-          },
-          "DcBrightloopAft3": {
-            "$ref": "#/components/schemas/ActiveHeatSource"
-          },
-          "DcBrightloopAft4": {
-            "$ref": "#/components/schemas/ActiveHeatSource"
-          },
-          "DcUgrid1": {
-            "$ref": "#/components/schemas/Ugrid"
-          },
-          "DcUgrid2": {
-            "$ref": "#/components/schemas/Ugrid"
-          },
-          "DcSeawaterSupply": {
-            "$ref": "#/components/schemas/Boundary"
-          },
-          "DrivesOilCoolerAft": {
-            "$ref": "#/components/schemas/HeatSource"
-          },
-          "DrivesOilCoolerFwd": {
-            "$ref": "#/components/schemas/HeatSource"
-          },
-          "DrivesPropdriveAft1": {
-            "$ref": "#/components/schemas/PropulsionDrive"
-          },
-          "DrivesPropdriveAft2": {
-            "$ref": "#/components/schemas/PropulsionDrive"
-          },
-          "DrivesPropdriveFwd1": {
-            "$ref": "#/components/schemas/PropulsionDrive"
-          },
-          "DrivesPropdriveFwd2": {
-            "$ref": "#/components/schemas/PropulsionDrive"
-          },
-          "DrivesShorepower": {
-            "$ref": "#/components/schemas/ActiveHeatSource"
-          },
-          "DrivesSeawaterSupply": {
-            "$ref": "#/components/schemas/Boundary"
-          },
-          "DrivesPcsAft": {
-            "$ref": "#/components/schemas/Pcs"
-          },
-          "DrivesPcsFwd": {
-            "$ref": "#/components/schemas/Pcs"
-          },
-          "Mode": {
-            "$ref": "#/components/schemas/AmcsModeStatus",
-            "component_type": null,
-            "included_in_fmu": false,
-            "topic_override": null,
-            "valve_type": null,
-            "yard_tag": ""
-          },
-          "FreshwaterTemperaturePcmSupply": {
-            "$ref": "#/components/schemas/TemperatureSensor",
-            "component_type": null,
-            "included_in_fmu": false,
-            "readOnly": true,
-            "topic_override": null,
-            "valve_type": null,
-            "yard_tag": ""
-          },
-          "PvtPyranometerPs": {
-            "$ref": "#/components/schemas/Pyranometer",
-            "component_type": "pyranometer",
-            "included_in_fmu": false,
-            "readOnly": true,
-            "topic_override": null,
-            "valve_type": null,
-            "yard_tag": ""
-          },
-          "PvtPyranometerSb": {
-            "$ref": "#/components/schemas/Pyranometer",
-            "component_type": "pyranometer",
-            "included_in_fmu": false,
-            "readOnly": true,
-            "topic_override": null,
-            "valve_type": null,
-            "yard_tag": ""
-          },
-          "CoolingTemperatureAdsorptionSupply": {
-            "$ref": "#/components/schemas/TemperatureSensor",
-            "component_type": null,
-            "included_in_fmu": false,
-            "readOnly": true,
-            "topic_override": null,
-            "valve_type": null,
-            "yard_tag": ""
-          },
-          "DcBrightloopFwd1Converter1": {
-            "$ref": "#/components/schemas/BrightloopConverter",
-            "component_type": null,
-            "included_in_fmu": false,
-            "readOnly": true,
-            "topic_override": null,
-            "valve_type": null,
-            "yard_tag": ""
-          },
-          "DcBrightloopFwd1Converter2": {
-            "$ref": "#/components/schemas/BrightloopConverter",
-            "component_type": null,
-            "included_in_fmu": false,
-            "readOnly": true,
-            "topic_override": null,
-            "valve_type": null,
-            "yard_tag": ""
-          },
-          "DcBrightloopFwd1Converter3": {
-            "$ref": "#/components/schemas/BrightloopConverter",
-            "component_type": null,
-            "included_in_fmu": false,
-            "readOnly": true,
-            "topic_override": null,
-            "valve_type": null,
-            "yard_tag": ""
-          },
-          "DcBrightloopFwd1Converter4": {
-            "$ref": "#/components/schemas/BrightloopConverter",
-            "component_type": null,
-            "included_in_fmu": false,
-            "readOnly": true,
-            "topic_override": null,
-            "valve_type": null,
-            "yard_tag": ""
-          },
-          "DcBrightloopFwd2Converter1": {
-            "$ref": "#/components/schemas/BrightloopConverter",
-            "component_type": null,
-            "included_in_fmu": false,
-            "readOnly": true,
-            "topic_override": null,
-            "valve_type": null,
-            "yard_tag": ""
-          },
-          "DcBrightloopFwd2Converter2": {
-            "$ref": "#/components/schemas/BrightloopConverter",
-            "component_type": null,
-            "included_in_fmu": false,
-            "readOnly": true,
-            "topic_override": null,
-            "valve_type": null,
-            "yard_tag": ""
-          },
-          "DcBrightloopFwd2Converter3": {
-            "$ref": "#/components/schemas/BrightloopConverter",
-            "component_type": null,
-            "included_in_fmu": false,
-            "readOnly": true,
-            "topic_override": null,
-            "valve_type": null,
-            "yard_tag": ""
-          },
-          "DcBrightloopFwd2Converter4": {
-            "$ref": "#/components/schemas/BrightloopConverter",
-            "component_type": null,
-            "included_in_fmu": false,
-            "readOnly": true,
-            "topic_override": null,
-            "valve_type": null,
-            "yard_tag": ""
-          },
-          "DcBrightloopAft1Converter1": {
-            "$ref": "#/components/schemas/BrightloopConverter",
-            "component_type": null,
-            "included_in_fmu": false,
-            "readOnly": true,
-            "topic_override": null,
-            "valve_type": null,
-            "yard_tag": ""
-          },
-          "DcBrightloopAft1Converter2": {
-            "$ref": "#/components/schemas/BrightloopConverter",
-            "component_type": null,
-            "included_in_fmu": false,
-            "readOnly": true,
-            "topic_override": null,
-            "valve_type": null,
-            "yard_tag": ""
-          },
-          "DcBrightloopAft1Converter3": {
-            "$ref": "#/components/schemas/BrightloopConverter",
-            "component_type": null,
-            "included_in_fmu": false,
-            "readOnly": true,
-            "topic_override": null,
-            "valve_type": null,
-            "yard_tag": ""
-          },
-          "DcBrightloopAft1Converter4": {
-            "$ref": "#/components/schemas/BrightloopConverter",
-            "component_type": null,
-            "included_in_fmu": false,
-            "readOnly": true,
-            "topic_override": null,
-            "valve_type": null,
-            "yard_tag": ""
-          },
-          "DcBrightloopAft2Converter1": {
-            "$ref": "#/components/schemas/BrightloopConverter",
-            "component_type": null,
-            "included_in_fmu": false,
-            "readOnly": true,
-            "topic_override": null,
-            "valve_type": null,
-            "yard_tag": ""
-          },
-          "DcBrightloopAft2Converter2": {
-            "$ref": "#/components/schemas/BrightloopConverter",
-            "component_type": null,
-            "included_in_fmu": false,
-            "readOnly": true,
-            "topic_override": null,
-            "valve_type": null,
-            "yard_tag": ""
-          },
-          "DcBrightloopAft2Converter3": {
-            "$ref": "#/components/schemas/BrightloopConverter",
-            "component_type": null,
-            "included_in_fmu": false,
-            "readOnly": true,
-            "topic_override": null,
-            "valve_type": null,
-            "yard_tag": ""
-          },
-          "DcBrightloopAft3Converter1": {
-            "$ref": "#/components/schemas/BrightloopConverter",
-            "component_type": null,
-            "included_in_fmu": false,
-            "readOnly": true,
-            "topic_override": null,
-            "valve_type": null,
-            "yard_tag": ""
-          },
-          "DcBrightloopAft3Converter2": {
-            "$ref": "#/components/schemas/BrightloopConverter",
-            "component_type": null,
-            "included_in_fmu": false,
-            "readOnly": true,
-            "topic_override": null,
-            "valve_type": null,
-            "yard_tag": ""
-          },
-          "DcBrightloopAft3Converter3": {
-            "$ref": "#/components/schemas/BrightloopConverter",
-            "component_type": null,
-            "included_in_fmu": false,
-            "readOnly": true,
-            "topic_override": null,
-            "valve_type": null,
-            "yard_tag": ""
-          },
-          "DcBrightloopAft4Converter1": {
-            "$ref": "#/components/schemas/BrightloopConverter",
-            "component_type": null,
-            "included_in_fmu": false,
-            "readOnly": true,
-            "topic_override": null,
-            "valve_type": null,
-            "yard_tag": ""
-          },
-          "DcBrightloopAft4Converter2": {
-            "$ref": "#/components/schemas/BrightloopConverter",
-            "component_type": null,
-            "included_in_fmu": false,
-            "readOnly": true,
-            "topic_override": null,
-            "valve_type": null,
-            "yard_tag": ""
-          },
-          "DcBrightloopAft4Converter3": {
-            "$ref": "#/components/schemas/BrightloopConverter",
-            "component_type": null,
-            "included_in_fmu": false,
-            "readOnly": true,
-            "topic_override": null,
-            "valve_type": null,
-            "yard_tag": ""
-          },
-          "DcBrightloopAft4Converter4": {
-            "$ref": "#/components/schemas/BrightloopConverter",
-            "component_type": null,
-            "included_in_fmu": false,
-            "readOnly": true,
-            "topic_override": null,
-            "valve_type": null,
-            "yard_tag": ""
-          },
-          "DrivesShorepower1A": {
-            "$ref": "#/components/schemas/ShorePowerConverter",
-            "component_type": null,
-            "included_in_fmu": false,
-            "readOnly": true,
-            "topic_override": null,
-            "valve_type": null,
-            "yard_tag": ""
-          },
-          "DrivesShorepower1B": {
-            "$ref": "#/components/schemas/ShorePowerConverter",
-            "component_type": null,
-            "included_in_fmu": false,
-            "readOnly": true,
-            "topic_override": null,
-            "valve_type": null,
-            "yard_tag": ""
-          },
-          "DrivesShorepower2A": {
-            "$ref": "#/components/schemas/ShorePowerConverter",
-            "component_type": null,
-            "included_in_fmu": false,
-            "readOnly": true,
-            "topic_override": null,
-            "valve_type": null,
-            "yard_tag": ""
-          },
-          "DrivesShorepower2B": {
-            "$ref": "#/components/schemas/ShorePowerConverter",
-            "component_type": null,
-            "included_in_fmu": false,
-            "readOnly": true,
-            "topic_override": null,
-            "valve_type": null,
-            "yard_tag": ""
-          }
-        },
-        "required": [
-          "ThrustersThrusterAft",
-          "ThrustersThrusterFwd",
-          "ThrustersSeawaterSupply",
-          "ThrustersPcsAft",
-          "ThrustersPcsFwd",
-          "PvtMainFwd",
-          "PvtMainAft",
-          "PvtOwners",
-          "PvtSeawaterSupply",
-          "PcmFreshwaterSupply",
-          "AdsorptionCoolingSupply",
-          "AdsorptionSeawaterSupply",
-          "AdsorptionAvailableHotTemperature",
-          "AdsorptionAvailableColdTemperature",
-          "AdsorptionAvailableSeawaterTemperature",
-          "AdsorptionChiller",
-          "DhwFreshwaterSupply",
-          "DhwHvacExchanger",
-          "DhwSeawaterSupply",
-          "DhwHotwaterDemand",
-          "DcBrightloopFwd1",
-          "DcBrightloopFwd2",
-          "DcBrightloopAft1",
-          "DcBrightloopAft2",
-          "DcBrightloopAft3",
-          "DcBrightloopAft4",
-          "DcUgrid1",
-          "DcUgrid2",
-          "DcSeawaterSupply",
-          "DrivesOilCoolerAft",
-          "DrivesOilCoolerFwd",
-          "DrivesPropdriveAft1",
-          "DrivesPropdriveAft2",
-          "DrivesPropdriveFwd1",
-          "DrivesPropdriveFwd2",
-          "DrivesShorepower",
-          "DrivesSeawaterSupply",
-          "DrivesPcsAft",
-          "DrivesPcsFwd",
-          "Mode",
-          "FreshwaterTemperaturePcmSupply",
-          "PvtPyranometerPs",
-          "PvtPyranometerSb",
-          "CoolingTemperatureAdsorptionSupply",
-          "DcBrightloopFwd1Converter1",
-          "DcBrightloopFwd1Converter2",
-          "DcBrightloopFwd1Converter3",
-          "DcBrightloopFwd1Converter4",
-          "DcBrightloopFwd2Converter1",
-          "DcBrightloopFwd2Converter2",
-          "DcBrightloopFwd2Converter3",
-          "DcBrightloopFwd2Converter4",
-          "DcBrightloopAft1Converter1",
-          "DcBrightloopAft1Converter2",
-          "DcBrightloopAft1Converter3",
-          "DcBrightloopAft1Converter4",
-          "DcBrightloopAft2Converter1",
-          "DcBrightloopAft2Converter2",
-          "DcBrightloopAft2Converter3",
-          "DcBrightloopAft3Converter1",
-          "DcBrightloopAft3Converter2",
-          "DcBrightloopAft3Converter3",
-          "DcBrightloopAft4Converter1",
-          "DcBrightloopAft4Converter2",
-          "DcBrightloopAft4Converter3",
-          "DcBrightloopAft4Converter4",
-          "DrivesShorepower1A",
-          "DrivesShorepower1B",
-          "DrivesShorepower2A",
-          "DrivesShorepower2B"
-        ],
-        "title": "ThrsSimulationInputs",
-        "type": "object"
-      },
-      "ThrsSimulationOutputs": {
-        "properties": {
-          "DrivesSeawaterReturn": {
-            "$ref": "#/components/schemas/TemperatureBoundary"
-          },
-          "DrivesDhwExchanger": {
-            "$ref": "#/components/schemas/ExchangerBoundary"
-          },
-          "DrivesDhwReturn": {
-            "$ref": "#/components/schemas/TemperatureBoundary"
-          },
-          "DcSeawaterReturn": {
-            "$ref": "#/components/schemas/TemperatureBoundary"
-          },
-          "DcDhwExchanger": {
-            "$ref": "#/components/schemas/ExchangerBoundary"
-          },
-          "DcDhwReturn": {
-            "$ref": "#/components/schemas/TemperatureBoundary"
-          },
-          "DhwDrivesExchanger": {
-            "$ref": "#/components/schemas/ExchangerBoundary"
-          },
-          "DhwDrivesReturn": {
-            "$ref": "#/components/schemas/TemperatureBoundary"
-          },
-          "DhwDcExchanger": {
-            "$ref": "#/components/schemas/ExchangerBoundary"
-          },
-          "DhwDcReturn": {
-            "$ref": "#/components/schemas/TemperatureBoundary"
-          },
-          "DhwAdsorptionExchanger": {
-            "$ref": "#/components/schemas/ExchangerBoundary"
-          },
-          "DhwAdsorptionReturn": {
-            "$ref": "#/components/schemas/TemperatureBoundary"
-          },
-          "DhwConsumersExchanger": {
-            "$ref": "#/components/schemas/ExchangerBoundary"
-          },
-          "DhwConsumersReturn": {
-            "$ref": "#/components/schemas/TemperatureBoundary"
-          },
-          "DhwSeawaterReturn": {
-            "$ref": "#/components/schemas/TemperatureBoundary"
-          },
-          "DhwSeawaterSupply": {
-            "$ref": "#/components/schemas/FlowBoundary"
-          },
-          "DhwFreshwaterReturn": {
-            "$ref": "#/components/schemas/Boundary"
-          },
-          "AdsorptionCoolingReturn": {
-            "$ref": "#/components/schemas/Boundary"
-          },
-          "AdsorptionSeawaterReturn": {
-            "$ref": "#/components/schemas/TemperatureBoundary"
-          },
-          "AdsorptionDhwExchanger": {
-            "$ref": "#/components/schemas/ExchangerBoundary"
-          },
-          "AdsorptionDhwReturn": {
-            "$ref": "#/components/schemas/TemperatureBoundary"
-          },
-          "AdsorptionConsumersExchanger": {
-            "$ref": "#/components/schemas/ExchangerBoundary"
-          },
-          "AdsorptionConsumersReturn": {
-            "$ref": "#/components/schemas/TemperatureBoundary"
-          },
-          "ConsumersAdsorptionExchanger": {
-            "$ref": "#/components/schemas/ExchangerBoundary"
-          },
-          "ConsumersAdsorptionReturn": {
-            "$ref": "#/components/schemas/TemperatureBoundary"
-          },
-          "ConsumersDhwExchanger": {
-            "$ref": "#/components/schemas/ExchangerBoundary"
-          },
-          "ConsumersDhwReturn": {
-            "$ref": "#/components/schemas/TemperatureBoundary"
-          },
-          "ConsumersPcmReturn": {
-            "$ref": "#/components/schemas/Boundary"
-          },
-          "PcmConsumersReturn": {
-            "$ref": "#/components/schemas/Boundary"
-          },
-          "PcmThrustersReturn": {
-            "$ref": "#/components/schemas/Boundary"
-          },
-          "PcmPvtReturn": {
-            "$ref": "#/components/schemas/Boundary"
-          },
-          "PcmFreshwaterReturn": {
-            "$ref": "#/components/schemas/Boundary"
-          },
-          "PvtPcmReturn": {
-            "$ref": "#/components/schemas/Boundary"
-          },
-          "PvtPcmSupply": {
-            "$ref": "#/components/schemas/FlowBoundary"
-          },
-          "PvtSeawaterReturn": {
-            "$ref": "#/components/schemas/TemperatureBoundary"
-          },
-          "ThrustersSeawaterReturn": {
-            "$ref": "#/components/schemas/TemperatureBoundary"
-          },
-          "ThrustersPcmSupply": {
-            "$ref": "#/components/schemas/FlowBoundary"
-          },
-          "ThrustersPcmReturn": {
-            "$ref": "#/components/schemas/Boundary"
-          },
-          "FreshwaterHotwaterFlow": {
-            "$ref": "#/components/schemas/FlowOnlySensor",
-            "component_type": "flow_sensor",
-            "included_in_fmu": false,
-            "readOnly": true,
-            "topic_override": null,
-            "valve_type": null,
-            "yard_tag": ""
-          },
-          "FreshwaterHotwaterTemperature": {
-            "$ref": "#/components/schemas/TemperatureSensor",
-            "component_type": null,
-            "included_in_fmu": false,
-            "readOnly": true,
-            "topic_override": null,
-            "valve_type": null,
-            "yard_tag": ""
-          },
-          "CoolingTemperatureAdsorptionReturn": {
-            "$ref": "#/components/schemas/TemperatureSensor",
-            "component_type": null,
-            "included_in_fmu": false,
-            "readOnly": true,
-            "topic_override": null,
-            "valve_type": null,
-            "yard_tag": ""
-          },
-          "CoolingFlowAdsorption": {
-            "$ref": "#/components/schemas/FlowSensor",
-            "component_type": null,
-            "included_in_fmu": false,
-            "readOnly": true,
-            "topic_override": null,
-            "valve_type": null,
-            "yard_tag": ""
-          },
-          "FreshwaterTemperaturePcmReturn": {
-            "$ref": "#/components/schemas/TemperatureSensor",
-            "component_type": null,
-            "included_in_fmu": false,
-            "readOnly": true,
-            "topic_override": null,
-            "valve_type": null,
-            "yard_tag": ""
-          },
-          "FreshwaterFlowPcm": {
-            "$ref": "#/components/schemas/FlowOnlySensor",
-            "component_type": null,
-            "included_in_fmu": false,
-            "readOnly": true,
-            "topic_override": null,
-            "valve_type": null,
-            "yard_tag": ""
-          },
-          "ConsumersFlowDhw": {
-            "$ref": "#/components/schemas/FlowSensor",
-            "component_type": null,
-            "included_in_fmu": false,
-            "readOnly": true,
-            "topic_override": null,
-            "valve_type": null,
-            "yard_tag": ""
-          },
-          "ConsumersFlowAdsorption": {
-            "$ref": "#/components/schemas/FlowSensor",
-            "component_type": null,
-            "included_in_fmu": false,
-            "readOnly": true,
-            "topic_override": null,
-            "valve_type": null,
-            "yard_tag": ""
-          },
-          "ConsumersFlowBypass": {
-            "$ref": "#/components/schemas/FlowSensor",
-            "component_type": null,
-            "included_in_fmu": false,
-            "readOnly": true,
-            "topic_override": null,
-            "valve_type": null,
-            "yard_tag": ""
-          },
-          "PcmTemperatureProducersSupply": {
-            "$ref": "#/components/schemas/TemperatureSensor",
-            "component_type": "temperature_sensor",
-            "included_in_fmu": false,
-            "readOnly": true,
-            "topic_override": null,
-            "valve_type": null,
-            "yard_tag": ""
-          }
-        },
-        "required": [
-          "DrivesSeawaterReturn",
-          "DrivesDhwExchanger",
-          "DrivesDhwReturn",
-          "DcSeawaterReturn",
-          "DcDhwExchanger",
-          "DcDhwReturn",
-          "DhwDrivesExchanger",
-          "DhwDrivesReturn",
-          "DhwDcExchanger",
-          "DhwDcReturn",
-          "DhwAdsorptionExchanger",
-          "DhwAdsorptionReturn",
-          "DhwConsumersExchanger",
-          "DhwConsumersReturn",
-          "DhwSeawaterReturn",
-          "DhwSeawaterSupply",
-          "DhwFreshwaterReturn",
-          "AdsorptionCoolingReturn",
-          "AdsorptionSeawaterReturn",
-          "AdsorptionDhwExchanger",
-          "AdsorptionDhwReturn",
-          "AdsorptionConsumersExchanger",
-          "AdsorptionConsumersReturn",
-          "ConsumersAdsorptionExchanger",
-          "ConsumersAdsorptionReturn",
-          "ConsumersDhwExchanger",
-          "ConsumersDhwReturn",
-          "ConsumersPcmReturn",
-          "PcmConsumersReturn",
-          "PcmThrustersReturn",
-          "PcmPvtReturn",
-          "PcmFreshwaterReturn",
-          "PvtPcmReturn",
-          "PvtPcmSupply",
-          "PvtSeawaterReturn",
-          "ThrustersSeawaterReturn",
-          "ThrustersPcmSupply",
-          "ThrustersPcmReturn",
-          "FreshwaterHotwaterFlow",
-          "FreshwaterHotwaterTemperature",
-          "CoolingTemperatureAdsorptionReturn",
-          "CoolingFlowAdsorption",
-          "FreshwaterTemperaturePcmReturn",
-          "FreshwaterFlowPcm",
-          "ConsumersFlowDhw",
-          "ConsumersFlowAdsorption",
-          "ConsumersFlowBypass",
-          "PcmTemperatureProducersSupply"
-        ],
-        "title": "ThrsSimulationOutputs",
-        "type": "object"
-      },
-      "Thruster": {
-        "properties": {
-          "HeatFlow": {
-            "$ref": "#/components/schemas/Stamped_Watt_"
-          },
-          "Active": {
-            "$ref": "#/components/schemas/Stamped_OnOff_",
-            "component_type": null,
-            "included_in_fmu": false,
-            "readOnly": true,
-            "topic_override": null,
-            "valve_type": null,
-            "yard_tag": ""
-          }
-        },
-        "required": [
-          "HeatFlow",
-          "Active"
-        ],
-        "title": "Thruster",
-        "type": "object"
-      },
       "ThrustersControlMode": {
         "properties": {
           "Mode": {
@@ -8521,6 +7746,784 @@
         "minimum": 0,
         "type": "number",
         "x-quantity": "power"
+      },
+      "SimulationInputs": {
+        "title": "SimulationInputs",
+        "type": "object",
+        "properties": {
+          "ThrustersThrusterAft": {
+            "$ref": "#/components/schemas/HeatSource"
+          },
+          "ThrustersThrusterFwd": {
+            "$ref": "#/components/schemas/HeatSource"
+          },
+          "ThrustersSeawaterSupply": {
+            "$ref": "#/components/schemas/Boundary"
+          },
+          "ThrustersPcmSupply": {
+            "$ref": "#/components/schemas/TemperatureBoundary"
+          },
+          "ThrustersPcsAft": {
+            "$ref": "#/components/schemas/Pcs"
+          },
+          "ThrustersPcsFwd": {
+            "$ref": "#/components/schemas/Pcs"
+          },
+          "Mode": {
+            "$ref": "#/components/schemas/AmcsModeStatus",
+            "component_type": null,
+            "included_in_fmu": false,
+            "topic_override": null,
+            "valve_type": null,
+            "yard_tag": ""
+          },
+          "PcmTemperatureProducersSupply": {
+            "$ref": "#/components/schemas/TemperatureSensor",
+            "component_type": null,
+            "included_in_fmu": false,
+            "readOnly": true,
+            "topic_override": null,
+            "valve_type": null,
+            "yard_tag": ""
+          },
+          "PvtMainFwd": {
+            "$ref": "#/components/schemas/HeatSource"
+          },
+          "PvtMainAft": {
+            "$ref": "#/components/schemas/HeatSource"
+          },
+          "PvtOwners": {
+            "$ref": "#/components/schemas/HeatSource"
+          },
+          "PvtPcmSupply": {
+            "$ref": "#/components/schemas/TemperatureBoundary"
+          },
+          "PvtSeawaterSupply": {
+            "$ref": "#/components/schemas/Boundary"
+          },
+          "PvtPyranometerPs": {
+            "$ref": "#/components/schemas/Pyranometer",
+            "component_type": "pyranometer",
+            "included_in_fmu": false,
+            "readOnly": true,
+            "topic_override": null,
+            "valve_type": null,
+            "yard_tag": ""
+          },
+          "PvtPyranometerSb": {
+            "$ref": "#/components/schemas/Pyranometer",
+            "component_type": "pyranometer",
+            "included_in_fmu": false,
+            "readOnly": true,
+            "topic_override": null,
+            "valve_type": null,
+            "yard_tag": ""
+          },
+          "PcmPvtSupply": {
+            "$ref": "#/components/schemas/Boundary"
+          },
+          "PcmThrustersSupply": {
+            "$ref": "#/components/schemas/Boundary"
+          },
+          "PcmFreshwaterSupply": {
+            "$ref": "#/components/schemas/Boundary"
+          },
+          "PcmConsumersSupply": {
+            "$ref": "#/components/schemas/TemperatureBoundary"
+          },
+          "FreshwaterTemperaturePcmSupply": {
+            "$ref": "#/components/schemas/TemperatureSensor",
+            "component_type": null,
+            "included_in_fmu": false,
+            "readOnly": true,
+            "topic_override": null,
+            "valve_type": null,
+            "yard_tag": ""
+          },
+          "ConsumersTemperatureDhwReturn": {
+            "$ref": "#/components/schemas/TemperatureSensor",
+            "component_type": null,
+            "included_in_fmu": false,
+            "readOnly": true,
+            "topic_override": null,
+            "valve_type": null,
+            "yard_tag": ""
+          },
+          "ConsumersTemperatureAdsorptionReturn": {
+            "$ref": "#/components/schemas/TemperatureSensor",
+            "component_type": null,
+            "included_in_fmu": false,
+            "readOnly": true,
+            "topic_override": null,
+            "valve_type": null,
+            "yard_tag": ""
+          },
+          "ConsumersAdsorptionSupply": {
+            "$ref": "#/components/schemas/Boundary"
+          },
+          "ConsumersDhwSupply": {
+            "$ref": "#/components/schemas/Boundary"
+          },
+          "ConsumersPcmSupply": {
+            "$ref": "#/components/schemas/Boundary"
+          },
+          "AdsorptionCoolingSupply": {
+            "$ref": "#/components/schemas/TemperatureBoundary"
+          },
+          "AdsorptionSeawaterSupply": {
+            "$ref": "#/components/schemas/Boundary"
+          },
+          "AdsorptionAvailableHotTemperature": {
+            "$ref": "#/components/schemas/TemperatureBoundary",
+            "component_type": null,
+            "included_in_fmu": false,
+            "topic_override": null,
+            "valve_type": null,
+            "yard_tag": ""
+          },
+          "AdsorptionAvailableColdTemperature": {
+            "$ref": "#/components/schemas/TemperatureBoundary",
+            "component_type": null,
+            "included_in_fmu": false,
+            "topic_override": null,
+            "valve_type": null,
+            "yard_tag": ""
+          },
+          "AdsorptionAvailableSeawaterTemperature": {
+            "$ref": "#/components/schemas/TemperatureBoundary",
+            "component_type": null,
+            "included_in_fmu": false,
+            "topic_override": null,
+            "valve_type": null,
+            "yard_tag": ""
+          },
+          "AdsorptionChiller": {
+            "$ref": "#/components/schemas/thrs__input_output__definitions__simulation__AdsorptionChiller",
+            "component_type": null,
+            "included_in_fmu": false,
+            "topic_override": null,
+            "valve_type": null,
+            "yard_tag": ""
+          },
+          "AdsorptionConsumersSupply": {
+            "$ref": "#/components/schemas/Boundary"
+          },
+          "AdsorptionDhwSupply": {
+            "$ref": "#/components/schemas/Boundary"
+          },
+          "CoolingTemperatureAdsorptionSupply": {
+            "$ref": "#/components/schemas/TemperatureSensor",
+            "component_type": null,
+            "included_in_fmu": false,
+            "readOnly": true,
+            "topic_override": null,
+            "valve_type": null,
+            "yard_tag": ""
+          },
+          "DrivesOilCoolerAft": {
+            "$ref": "#/components/schemas/HeatSource"
+          },
+          "DrivesOilCoolerFwd": {
+            "$ref": "#/components/schemas/HeatSource"
+          },
+          "DrivesPropdriveAft1": {
+            "$ref": "#/components/schemas/PropulsionDrive"
+          },
+          "DrivesPropdriveAft2": {
+            "$ref": "#/components/schemas/PropulsionDrive"
+          },
+          "DrivesPropdriveFwd1": {
+            "$ref": "#/components/schemas/PropulsionDrive"
+          },
+          "DrivesPropdriveFwd2": {
+            "$ref": "#/components/schemas/PropulsionDrive"
+          },
+          "DrivesShorepower": {
+            "$ref": "#/components/schemas/ActiveHeatSource"
+          },
+          "DrivesSeawaterSupply": {
+            "$ref": "#/components/schemas/Boundary"
+          },
+          "DrivesDhwSupply": {
+            "$ref": "#/components/schemas/Boundary"
+          },
+          "DrivesPcsAft": {
+            "$ref": "#/components/schemas/Pcs"
+          },
+          "DrivesPcsFwd": {
+            "$ref": "#/components/schemas/Pcs"
+          },
+          "DrivesShorepower1A": {
+            "$ref": "#/components/schemas/ShorePowerConverter",
+            "component_type": null,
+            "included_in_fmu": false,
+            "readOnly": true,
+            "topic_override": null,
+            "valve_type": null,
+            "yard_tag": ""
+          },
+          "DrivesShorepower1B": {
+            "$ref": "#/components/schemas/ShorePowerConverter",
+            "component_type": null,
+            "included_in_fmu": false,
+            "readOnly": true,
+            "topic_override": null,
+            "valve_type": null,
+            "yard_tag": ""
+          },
+          "DrivesShorepower2A": {
+            "$ref": "#/components/schemas/ShorePowerConverter",
+            "component_type": null,
+            "included_in_fmu": false,
+            "readOnly": true,
+            "topic_override": null,
+            "valve_type": null,
+            "yard_tag": ""
+          },
+          "DrivesShorepower2B": {
+            "$ref": "#/components/schemas/ShorePowerConverter",
+            "component_type": null,
+            "included_in_fmu": false,
+            "readOnly": true,
+            "topic_override": null,
+            "valve_type": null,
+            "yard_tag": ""
+          },
+          "DcUgrid1": {
+            "$ref": "#/components/schemas/Ugrid"
+          },
+          "DcUgrid2": {
+            "$ref": "#/components/schemas/Ugrid"
+          },
+          "DcSeawaterSupply": {
+            "$ref": "#/components/schemas/Boundary"
+          },
+          "DcDhwSupply": {
+            "$ref": "#/components/schemas/Boundary"
+          },
+          "DcBrightloopFwd1": {
+            "$ref": "#/components/schemas/ActiveHeatSource"
+          },
+          "DcBrightloopFwd2": {
+            "$ref": "#/components/schemas/ActiveHeatSource"
+          },
+          "DcBrightloopAft1": {
+            "$ref": "#/components/schemas/ActiveHeatSource"
+          },
+          "DcBrightloopAft2": {
+            "$ref": "#/components/schemas/ActiveHeatSource"
+          },
+          "DcBrightloopAft3": {
+            "$ref": "#/components/schemas/ActiveHeatSource"
+          },
+          "DcBrightloopAft4": {
+            "$ref": "#/components/schemas/ActiveHeatSource"
+          },
+          "DcBrightloopFwd1Converter1": {
+            "$ref": "#/components/schemas/BrightloopConverter",
+            "component_type": null,
+            "included_in_fmu": false,
+            "readOnly": true,
+            "topic_override": null,
+            "valve_type": null,
+            "yard_tag": ""
+          },
+          "DcBrightloopFwd1Converter2": {
+            "$ref": "#/components/schemas/BrightloopConverter",
+            "component_type": null,
+            "included_in_fmu": false,
+            "readOnly": true,
+            "topic_override": null,
+            "valve_type": null,
+            "yard_tag": ""
+          },
+          "DcBrightloopFwd1Converter3": {
+            "$ref": "#/components/schemas/BrightloopConverter",
+            "component_type": null,
+            "included_in_fmu": false,
+            "readOnly": true,
+            "topic_override": null,
+            "valve_type": null,
+            "yard_tag": ""
+          },
+          "DcBrightloopFwd1Converter4": {
+            "$ref": "#/components/schemas/BrightloopConverter",
+            "component_type": null,
+            "included_in_fmu": false,
+            "readOnly": true,
+            "topic_override": null,
+            "valve_type": null,
+            "yard_tag": ""
+          },
+          "DcBrightloopFwd2Converter1": {
+            "$ref": "#/components/schemas/BrightloopConverter",
+            "component_type": null,
+            "included_in_fmu": false,
+            "readOnly": true,
+            "topic_override": null,
+            "valve_type": null,
+            "yard_tag": ""
+          },
+          "DcBrightloopFwd2Converter2": {
+            "$ref": "#/components/schemas/BrightloopConverter",
+            "component_type": null,
+            "included_in_fmu": false,
+            "readOnly": true,
+            "topic_override": null,
+            "valve_type": null,
+            "yard_tag": ""
+          },
+          "DcBrightloopFwd2Converter3": {
+            "$ref": "#/components/schemas/BrightloopConverter",
+            "component_type": null,
+            "included_in_fmu": false,
+            "readOnly": true,
+            "topic_override": null,
+            "valve_type": null,
+            "yard_tag": ""
+          },
+          "DcBrightloopFwd2Converter4": {
+            "$ref": "#/components/schemas/BrightloopConverter",
+            "component_type": null,
+            "included_in_fmu": false,
+            "readOnly": true,
+            "topic_override": null,
+            "valve_type": null,
+            "yard_tag": ""
+          },
+          "DcBrightloopAft1Converter1": {
+            "$ref": "#/components/schemas/BrightloopConverter",
+            "component_type": null,
+            "included_in_fmu": false,
+            "readOnly": true,
+            "topic_override": null,
+            "valve_type": null,
+            "yard_tag": ""
+          },
+          "DcBrightloopAft1Converter2": {
+            "$ref": "#/components/schemas/BrightloopConverter",
+            "component_type": null,
+            "included_in_fmu": false,
+            "readOnly": true,
+            "topic_override": null,
+            "valve_type": null,
+            "yard_tag": ""
+          },
+          "DcBrightloopAft1Converter3": {
+            "$ref": "#/components/schemas/BrightloopConverter",
+            "component_type": null,
+            "included_in_fmu": false,
+            "readOnly": true,
+            "topic_override": null,
+            "valve_type": null,
+            "yard_tag": ""
+          },
+          "DcBrightloopAft1Converter4": {
+            "$ref": "#/components/schemas/BrightloopConverter",
+            "component_type": null,
+            "included_in_fmu": false,
+            "readOnly": true,
+            "topic_override": null,
+            "valve_type": null,
+            "yard_tag": ""
+          },
+          "DcBrightloopAft2Converter1": {
+            "$ref": "#/components/schemas/BrightloopConverter",
+            "component_type": null,
+            "included_in_fmu": false,
+            "readOnly": true,
+            "topic_override": null,
+            "valve_type": null,
+            "yard_tag": ""
+          },
+          "DcBrightloopAft2Converter2": {
+            "$ref": "#/components/schemas/BrightloopConverter",
+            "component_type": null,
+            "included_in_fmu": false,
+            "readOnly": true,
+            "topic_override": null,
+            "valve_type": null,
+            "yard_tag": ""
+          },
+          "DcBrightloopAft2Converter3": {
+            "$ref": "#/components/schemas/BrightloopConverter",
+            "component_type": null,
+            "included_in_fmu": false,
+            "readOnly": true,
+            "topic_override": null,
+            "valve_type": null,
+            "yard_tag": ""
+          },
+          "DcBrightloopAft3Converter1": {
+            "$ref": "#/components/schemas/BrightloopConverter",
+            "component_type": null,
+            "included_in_fmu": false,
+            "readOnly": true,
+            "topic_override": null,
+            "valve_type": null,
+            "yard_tag": ""
+          },
+          "DcBrightloopAft3Converter2": {
+            "$ref": "#/components/schemas/BrightloopConverter",
+            "component_type": null,
+            "included_in_fmu": false,
+            "readOnly": true,
+            "topic_override": null,
+            "valve_type": null,
+            "yard_tag": ""
+          },
+          "DcBrightloopAft3Converter3": {
+            "$ref": "#/components/schemas/BrightloopConverter",
+            "component_type": null,
+            "included_in_fmu": false,
+            "readOnly": true,
+            "topic_override": null,
+            "valve_type": null,
+            "yard_tag": ""
+          },
+          "DcBrightloopAft4Converter1": {
+            "$ref": "#/components/schemas/BrightloopConverter",
+            "component_type": null,
+            "included_in_fmu": false,
+            "readOnly": true,
+            "topic_override": null,
+            "valve_type": null,
+            "yard_tag": ""
+          },
+          "DcBrightloopAft4Converter2": {
+            "$ref": "#/components/schemas/BrightloopConverter",
+            "component_type": null,
+            "included_in_fmu": false,
+            "readOnly": true,
+            "topic_override": null,
+            "valve_type": null,
+            "yard_tag": ""
+          },
+          "DcBrightloopAft4Converter3": {
+            "$ref": "#/components/schemas/BrightloopConverter",
+            "component_type": null,
+            "included_in_fmu": false,
+            "readOnly": true,
+            "topic_override": null,
+            "valve_type": null,
+            "yard_tag": ""
+          },
+          "DcBrightloopAft4Converter4": {
+            "$ref": "#/components/schemas/BrightloopConverter",
+            "component_type": null,
+            "included_in_fmu": false,
+            "readOnly": true,
+            "topic_override": null,
+            "valve_type": null,
+            "yard_tag": ""
+          },
+          "DhwDrivesSupply": {
+            "$ref": "#/components/schemas/Boundary"
+          },
+          "DhwDcSupply": {
+            "$ref": "#/components/schemas/Boundary"
+          },
+          "DhwAdsorptionSupply": {
+            "$ref": "#/components/schemas/Boundary"
+          },
+          "DhwConsumersSupply": {
+            "$ref": "#/components/schemas/Boundary"
+          },
+          "DhwFreshwaterSupply": {
+            "$ref": "#/components/schemas/OverpressureTemperatureBoundary"
+          },
+          "DhwHvacExchanger": {
+            "$ref": "#/components/schemas/HvacExchanger"
+          },
+          "DhwSeawaterSupply": {
+            "$ref": "#/components/schemas/TemperatureBoundary"
+          },
+          "DhwHotwaterDemand": {
+            "$ref": "#/components/schemas/FlowBoundary"
+          },
+          "DrivesFlowRecovery": {
+            "$ref": "#/components/schemas/FlowSensor",
+            "component_type": null,
+            "included_in_fmu": false,
+            "readOnly": true,
+            "topic_override": null,
+            "valve_type": null,
+            "yard_tag": ""
+          },
+          "DrivesTemperatureRecovery": {
+            "$ref": "#/components/schemas/TemperatureSensor",
+            "component_type": null,
+            "included_in_fmu": false,
+            "readOnly": true,
+            "topic_override": null,
+            "valve_type": null,
+            "yard_tag": ""
+          },
+          "DcFlowRecovery": {
+            "$ref": "#/components/schemas/FlowSensor",
+            "component_type": null,
+            "included_in_fmu": false,
+            "readOnly": true,
+            "topic_override": null,
+            "valve_type": null,
+            "yard_tag": ""
+          },
+          "DcTemperatureRecovery": {
+            "$ref": "#/components/schemas/TemperatureSensor",
+            "component_type": null,
+            "included_in_fmu": false,
+            "readOnly": true,
+            "topic_override": null,
+            "valve_type": null,
+            "yard_tag": ""
+          },
+          "ConsumersFlowDhw": {
+            "$ref": "#/components/schemas/FlowSensor",
+            "component_type": null,
+            "included_in_fmu": false,
+            "readOnly": true,
+            "topic_override": null,
+            "valve_type": null,
+            "yard_tag": ""
+          },
+          "ConsumersTemperatureDhwSupply": {
+            "$ref": "#/components/schemas/TemperatureSensor",
+            "component_type": "temperature_sensor",
+            "included_in_fmu": false,
+            "readOnly": true,
+            "topic_override": null,
+            "valve_type": null,
+            "yard_tag": ""
+          },
+          "AdsorptionFlowDhw": {
+            "$ref": "#/components/schemas/FlowSensor",
+            "component_type": "flow_sensor",
+            "included_in_fmu": false,
+            "readOnly": true,
+            "topic_override": null,
+            "valve_type": null,
+            "yard_tag": ""
+          },
+          "AdsorptionTemperatureWasteReturn": {
+            "$ref": "#/components/schemas/TemperatureSensor",
+            "component_type": "temperature_sensor",
+            "included_in_fmu": false,
+            "readOnly": true,
+            "topic_override": null,
+            "valve_type": null,
+            "yard_tag": ""
+          }
+        }
+      },
+      "SimulationOutputs": {
+        "title": "SimulationOutputs",
+        "type": "object",
+        "properties": {
+          "ThrustersSeawaterReturn": {
+            "$ref": "#/components/schemas/TemperatureBoundary"
+          },
+          "ThrustersPcmSupply": {
+            "$ref": "#/components/schemas/FlowBoundary"
+          },
+          "ThrustersPcmReturn": {
+            "$ref": "#/components/schemas/Boundary"
+          },
+          "PvtPcmReturn": {
+            "$ref": "#/components/schemas/Boundary"
+          },
+          "PvtPcmSupply": {
+            "$ref": "#/components/schemas/FlowBoundary"
+          },
+          "PvtSeawaterReturn": {
+            "$ref": "#/components/schemas/TemperatureBoundary"
+          },
+          "PcmTemperatureProducersSupply": {
+            "$ref": "#/components/schemas/TemperatureSensor",
+            "component_type": "temperature_sensor",
+            "included_in_fmu": false,
+            "readOnly": true,
+            "topic_override": null,
+            "valve_type": null,
+            "yard_tag": ""
+          },
+          "PcmConsumersReturn": {
+            "$ref": "#/components/schemas/Boundary"
+          },
+          "PcmThrustersReturn": {
+            "$ref": "#/components/schemas/Boundary"
+          },
+          "PcmPvtReturn": {
+            "$ref": "#/components/schemas/Boundary"
+          },
+          "PcmFreshwaterReturn": {
+            "$ref": "#/components/schemas/Boundary"
+          },
+          "FreshwaterTemperaturePcmReturn": {
+            "$ref": "#/components/schemas/TemperatureSensor",
+            "component_type": null,
+            "included_in_fmu": false,
+            "readOnly": true,
+            "topic_override": null,
+            "valve_type": null,
+            "yard_tag": ""
+          },
+          "FreshwaterFlowPcm": {
+            "$ref": "#/components/schemas/FlowOnlySensor",
+            "component_type": null,
+            "included_in_fmu": false,
+            "readOnly": true,
+            "topic_override": null,
+            "valve_type": null,
+            "yard_tag": ""
+          },
+          "ConsumersFlowDhw": {
+            "$ref": "#/components/schemas/FlowSensor",
+            "component_type": null,
+            "included_in_fmu": false,
+            "readOnly": true,
+            "topic_override": null,
+            "valve_type": null,
+            "yard_tag": ""
+          },
+          "ConsumersFlowAdsorption": {
+            "$ref": "#/components/schemas/FlowSensor",
+            "component_type": null,
+            "included_in_fmu": false,
+            "readOnly": true,
+            "topic_override": null,
+            "valve_type": null,
+            "yard_tag": ""
+          },
+          "ConsumersFlowBypass": {
+            "$ref": "#/components/schemas/FlowSensor",
+            "component_type": null,
+            "included_in_fmu": false,
+            "readOnly": true,
+            "topic_override": null,
+            "valve_type": null,
+            "yard_tag": ""
+          },
+          "ConsumersAdsorptionExchanger": {
+            "$ref": "#/components/schemas/ExchangerBoundary"
+          },
+          "ConsumersAdsorptionReturn": {
+            "$ref": "#/components/schemas/TemperatureBoundary"
+          },
+          "ConsumersDhwExchanger": {
+            "$ref": "#/components/schemas/ExchangerBoundary"
+          },
+          "ConsumersDhwReturn": {
+            "$ref": "#/components/schemas/TemperatureBoundary"
+          },
+          "ConsumersPcmReturn": {
+            "$ref": "#/components/schemas/Boundary"
+          },
+          "AdsorptionCoolingReturn": {
+            "$ref": "#/components/schemas/Boundary"
+          },
+          "AdsorptionSeawaterReturn": {
+            "$ref": "#/components/schemas/TemperatureBoundary"
+          },
+          "AdsorptionDhwExchanger": {
+            "$ref": "#/components/schemas/ExchangerBoundary"
+          },
+          "AdsorptionDhwReturn": {
+            "$ref": "#/components/schemas/TemperatureBoundary"
+          },
+          "AdsorptionConsumersExchanger": {
+            "$ref": "#/components/schemas/ExchangerBoundary"
+          },
+          "AdsorptionConsumersReturn": {
+            "$ref": "#/components/schemas/TemperatureBoundary"
+          },
+          "CoolingTemperatureAdsorptionReturn": {
+            "$ref": "#/components/schemas/TemperatureSensor",
+            "component_type": null,
+            "included_in_fmu": false,
+            "readOnly": true,
+            "topic_override": null,
+            "valve_type": null,
+            "yard_tag": ""
+          },
+          "CoolingFlowAdsorption": {
+            "$ref": "#/components/schemas/FlowSensor",
+            "component_type": null,
+            "included_in_fmu": false,
+            "readOnly": true,
+            "topic_override": null,
+            "valve_type": null,
+            "yard_tag": ""
+          },
+          "DrivesSeawaterReturn": {
+            "$ref": "#/components/schemas/TemperatureBoundary"
+          },
+          "DrivesDhwExchanger": {
+            "$ref": "#/components/schemas/ExchangerBoundary"
+          },
+          "DrivesDhwReturn": {
+            "$ref": "#/components/schemas/TemperatureBoundary"
+          },
+          "DcSeawaterReturn": {
+            "$ref": "#/components/schemas/TemperatureBoundary"
+          },
+          "DcDhwExchanger": {
+            "$ref": "#/components/schemas/ExchangerBoundary"
+          },
+          "DcDhwReturn": {
+            "$ref": "#/components/schemas/TemperatureBoundary"
+          },
+          "DhwDrivesExchanger": {
+            "$ref": "#/components/schemas/ExchangerBoundary"
+          },
+          "DhwDrivesReturn": {
+            "$ref": "#/components/schemas/TemperatureBoundary"
+          },
+          "DhwDcExchanger": {
+            "$ref": "#/components/schemas/ExchangerBoundary"
+          },
+          "DhwDcReturn": {
+            "$ref": "#/components/schemas/TemperatureBoundary"
+          },
+          "DhwAdsorptionExchanger": {
+            "$ref": "#/components/schemas/ExchangerBoundary"
+          },
+          "DhwAdsorptionReturn": {
+            "$ref": "#/components/schemas/TemperatureBoundary"
+          },
+          "DhwConsumersExchanger": {
+            "$ref": "#/components/schemas/ExchangerBoundary"
+          },
+          "DhwConsumersReturn": {
+            "$ref": "#/components/schemas/TemperatureBoundary"
+          },
+          "DhwSeawaterReturn": {
+            "$ref": "#/components/schemas/TemperatureBoundary"
+          },
+          "DhwSeawaterSupply": {
+            "$ref": "#/components/schemas/FlowBoundary"
+          },
+          "DhwFreshwaterReturn": {
+            "$ref": "#/components/schemas/Boundary"
+          },
+          "FreshwaterHotwaterFlow": {
+            "$ref": "#/components/schemas/FlowOnlySensor",
+            "component_type": "flow_sensor",
+            "included_in_fmu": false,
+            "readOnly": true,
+            "topic_override": null,
+            "valve_type": null,
+            "yard_tag": ""
+          },
+          "FreshwaterHotwaterTemperature": {
+            "$ref": "#/components/schemas/TemperatureSensor",
+            "component_type": null,
+            "included_in_fmu": false,
+            "readOnly": true,
+            "topic_override": null,
+            "valve_type": null,
+            "yard_tag": ""
+          }
+        }
       }
     },
     "messages": {
@@ -8734,15 +8737,15 @@
         },
         "x-zero-component-type": null
       },
-      "ThrsSimulationInputs": {
+      "SimulationInputs": {
         "payload": {
-          "$ref": "#/components/schemas/ThrsSimulationInputs"
+          "$ref": "#/components/schemas/SimulationInputs"
         },
         "x-zero-component-type": null
       },
-      "ThrsSimulationOutputs": {
+      "SimulationOutputs": {
         "payload": {
-          "$ref": "#/components/schemas/ThrsSimulationOutputs"
+          "$ref": "#/components/schemas/SimulationOutputs"
         },
         "x-zero-component-type": null
       },
