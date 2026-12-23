@@ -5933,7 +5933,7 @@
         "type": "object"
       },
       "PlaybackRate": {
-        "maximum": 10,
+        "maximum": 100,
         "minimum": 0.25,
         "type": "number"
       },

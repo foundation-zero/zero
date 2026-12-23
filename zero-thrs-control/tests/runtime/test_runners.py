@@ -5,12 +5,18 @@ from typing import Any
 from unittest import mock
 from unittest.mock import AsyncMock, Mock, call
 
+import pytest
+
 from tests.helpers.collector import PolarsCollector
 from tests.helpers.simulation_runner import (
     SimulationTestRunner,
     flatten_controller_state,
 )
-from tests.orchestration.simples import simple_control_values, simple_controller_state
+from tests.orchestration.simples import (
+    SimpleParameters,
+    simple_control_values,
+    simple_controller_state,
+)
 from thrs.control.modules.thrusters.control import (
     ThrustersAlarms,
     ThrustersControl,
@@ -106,10 +112,11 @@ def test_simulation_test_runner(thrusters_fmu: Fmu):
     )
 
 
-async def test_lockstep_runner_ticks_and_publishes_channels():
+def _lockstep_runner() -> tuple[LockstepRunner[Any, Any, Any], SimpleNamespace]:
+    """A lockstep runner on mock channels, with what its simulation and control return."""
     control_values = simple_control_values(flow=1.0)
     controller_state = simple_controller_state()
-    parameters = mock.sentinel.parameters
+    parameters = SimpleParameters()
     sensor_values = Mock(mode=AmcsModeStatus(mode=Stamped.stamp(AmcsMode.EXTERNAL)))
 
     combined_sensor_values = CombinedValues(values={"module": sensor_values})
@@ -119,15 +126,13 @@ async def test_lockstep_runner_ticks_and_publishes_channels():
     control.initial.return_value = (control_values, controller_state)
     control.control.return_value = (control_values, controller_state)
     control.parameters = parameters
-    control.mode = None
-    control.manual_controls = control_values
 
     simulation = Mock()
     simulation.tick.return_value = SimpleNamespace(
         sensor_values=combined_sensor_values,
         control_values=combined_control_values,
-        simulation_inputs=SimpleNamespace(),
-        simulation_outputs=SimpleNamespace(),
+        simulation_inputs=mock.sentinel.simulation_inputs,
+        simulation_outputs=mock.sentinel.simulation_outputs,
     )
 
     control_channels = Mock()
@@ -135,7 +140,7 @@ async def test_lockstep_runner_ticks_and_publishes_channels():
     control_channels.get_automation_modes.return_value = None
     control_channels.get_manual_controls.return_value = control_values
     control_channels.get_control_values_set.return_value = None
-    control_channels.get_actuated_control_values.return_value = control_values
+    control_channels.get_actuated_control_values.return_value = None
     control_channels.send_control_values = AsyncMock()
     control_channels.send_computed_values = AsyncMock()
     control_channels.send_controller_state = AsyncMock()
@@ -158,76 +163,141 @@ async def test_lockstep_runner_ticks_and_publishes_channels():
     )
     module.set_automation_mode(AutomationMode(mode="automatic"))
 
-    simulation_module = SimulationUnit(simulation, simulation_channels)
-    persistence = PersistManager(NoopPersistentEngine())
-    runner = LockstepRunner([module], simulation_module, persistence)
+    runner = LockstepRunner(
+        [module],
+        SimulationUnit(simulation, simulation_channels),
+        PersistManager(NoopPersistentEngine()),
+    )
+    return runner, SimpleNamespace(
+        control=control,
+        simulation=simulation,
+        alarms=alarms,
+        control_channels=control_channels,
+        simulation_channels=simulation_channels,
+        sensor_values=sensor_values,
+        control_values=control_values,
+        controller_state=controller_state,
+        parameters=parameters,
+        combined_sensor_values=combined_sensor_values,
+        combined_control_values=combined_control_values,
+    )
+
+
+def _sends(mocks: SimpleNamespace) -> list[AsyncMock]:
+    return [
+        mocks.control_channels.send_control_values,
+        mocks.control_channels.send_computed_values,
+        mocks.control_channels.send_controller_state,
+        mocks.control_channels.send_actuated_control_values,
+        mocks.simulation_channels.send_device_values,
+        mocks.simulation_channels.send_simulation_inputs,
+        mocks.simulation_channels.send_simulation_outputs,
+    ]
+
+
+async def test_lockstep_runner_ticks_in_memory():
+    runner, mocks = _lockstep_runner()
 
     for _ in range(3):
         await runner.tick()
 
-    assert control_channels.send_control_values.await_count == 3
-    assert simulation_channels.send_device_values.await_count == 3
-    assert control_channels.send_controller_state.await_count == 3
-    assert control_channels.send_computed_values.await_count == 3
-    assert simulation_channels.send_simulation_inputs.await_count == 3
-    assert simulation_channels.send_simulation_outputs.await_count == 3
-    assert control_channels.send_actuated_control_values.await_count == 3
-    assert controller_state.automation_mode == AutomationMode(mode="automatic")
-    assert controller_state.manual_values == control_values
+    assert [send.await_count for send in _sends(mocks)] == [0] * 7
 
-    assert control.initial.call_count == 1
-    assert simulation.tick.call_count == 3
-    assert control.control.call_count == 3
-    assert alarms.check.call_count == 3
-
-    simulation.tick.assert_has_calls(
-        [
-            call(combined_control_values),
-            call(combined_control_values),
-            call(combined_control_values),
-        ]
-    )
-    control.control.assert_has_calls(
-        [
-            call(sensor_values),
-            call(sensor_values),
-            call(sensor_values),
-        ]
-    )
-    control.update_parameters.assert_has_calls(
-        [call(parameters), call(parameters), call(parameters)]
-    )
-    alarms.check.assert_has_calls(
-        [
-            call(sensor_values, control_values, controller_state),
-            call(sensor_values, control_values, controller_state),
-            call(sensor_values, control_values, controller_state),
-        ]
-    )
-
-    control_channels.send_control_values.assert_has_awaits(
-        [call(control_values), call(control_values), call(control_values)]
-    )
-    control_channels.send_computed_values.assert_has_awaits(
-        [call(sensor_values), call(sensor_values), call(sensor_values)]
+    simulated = [
+        control_values.values["module"].go_with_the
+        for [control_values], _ in mocks.simulation.tick.call_args_list
+    ]
+    assert simulated == [mocks.control_values.go_with_the] * 3
+    assert mocks.control.control.call_args_list == [call(mocks.sensor_values)] * 3
+    assert (
+        mocks.control.update_parameters.call_args_list == [call(mocks.parameters)] * 3
     )
     assert (
-        simulation_channels.send_device_values.await_args_list
-        == [call(combined_sensor_values, combined_control_values)] * 3
+        mocks.alarms.check.call_args_list
+        == [call(mocks.sensor_values, mocks.control_values, mocks.controller_state)] * 3
+    )
+    assert mocks.controller_state.automation_mode == AutomationMode(mode="automatic")
+    assert mocks.controller_state.manual_values == mocks.control_values
+
+
+async def test_lockstep_runner_gives_control_the_values_the_simulation_actuated():
+    runner, mocks = _lockstep_runner()
+    actuated = simple_control_values(flow=7.0)
+    combined_actuated = CombinedValues(values={"module": actuated})
+    mocks.simulation.tick.return_value.control_values = combined_actuated
+    [module] = runner.control_modules
+
+    await runner.tick()
+    # Leaving automatic, manual starts from the actuated control values.
+    module.set_automation_mode(AutomationMode(mode="manual"))
+    await runner.tick()
+    await runner.tick()
+
+    assert mocks.simulation.tick.call_args == call(combined_actuated)
+    assert not mocks.control_channels.get_actuated_control_values.called
+
+
+async def test_lockstep_runner_simulates_on_the_control_values_of_the_previous_tick():
+    runner, mocks = _lockstep_runner()
+    flows = iter([1.0, 2.0])
+
+    def control_in_place(*_: object) -> tuple[Any, Any]:
+        mocks.control_values.go_with_the.flow = Stamped.stamp(next(flows))
+        return mocks.control_values, mocks.controller_state
+
+    mocks.control.control.side_effect = control_in_place
+
+    await runner.tick()
+    await runner.tick()
+
+    [simulated], _ = mocks.simulation.tick.call_args
+    assert simulated.values["module"].go_with_the.flow.value == 1.0
+
+
+async def test_lockstep_runner_publishes_the_latest_tick_once():
+    runner, mocks = _lockstep_runner()
+
+    for _ in range(3):
+        await runner.tick()
+    await runner.publish()
+    await runner.publish()
+
+    channels = mocks.control_channels
+    channels.send_control_values.assert_awaited_once_with(mocks.control_values)
+    channels.send_computed_values.assert_awaited_once_with(mocks.sensor_values)
+    channels.send_controller_state.assert_awaited_once_with(mocks.controller_state)
+    channels.send_actuated_control_values.assert_awaited_once_with(mocks.control_values)
+    simulation_channels = mocks.simulation_channels
+    simulation_channels.send_device_values.assert_awaited_once_with(
+        mocks.combined_sensor_values, mocks.combined_control_values
+    )
+    simulation_channels.send_simulation_inputs.assert_awaited_once_with(
+        mock.sentinel.simulation_inputs
+    )
+    simulation_channels.send_simulation_outputs.assert_awaited_once_with(
+        mock.sentinel.simulation_outputs
     )
 
-    expected_inputs = SimpleNamespace()
-    expected_outputs = SimpleNamespace()
-    simulation_channels.send_simulation_inputs.assert_has_awaits(
-        [call(expected_inputs), call(expected_inputs), call(expected_inputs)]
-    )
-    simulation_channels.send_simulation_outputs.assert_has_awaits(
-        [call(expected_outputs), call(expected_outputs), call(expected_outputs)]
-    )
 
-    control_channels.send_controller_state.assert_has_awaits(
-        [call(controller_state), call(controller_state), call(controller_state)]
-    )
+async def test_lockstep_runner_publishes_nothing_before_the_first_tick():
+    runner, mocks = _lockstep_runner()
+
+    await runner.publish()
+
+    assert [send.await_count for send in _sends(mocks)] == [0] * 7
+
+
+async def test_lockstep_runner_publishes_a_tick_again_after_a_failed_publish():
+    runner, mocks = _lockstep_runner()
+    send_outputs = mocks.simulation_channels.send_simulation_outputs
+    send_outputs.side_effect = [RuntimeError("broker gone"), None]
+
+    await runner.tick()
+    with pytest.raises(ExceptionGroup):
+        await runner.publish()
+    await runner.publish()
+
+    assert send_outputs.await_count == 2
 
 
 async def test_control_runner_ticks_and_uses_channels():

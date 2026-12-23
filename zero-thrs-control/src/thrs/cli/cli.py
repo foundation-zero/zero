@@ -1,4 +1,4 @@
-from datetime import UTC, datetime
+from datetime import UTC, datetime, timedelta
 from pathlib import Path
 from typing import Annotated, Any
 
@@ -147,8 +147,17 @@ class LockstepCmd(BaseSettings):
     play: CliImplicitFlag[bool] = False
     module_persistence: CliImplicitFlag[bool] = True
     allow_boot_without_persistence_having_active_postgres: CliImplicitFlag[bool] = False
+    publish_interval_seconds: Annotated[
+        float,
+        Field(
+            gt=0,
+            description="Wall-clock seconds between publishes of the latest tick while the simulation ticks",
+        ),
+    ] = 1.0
 
-    async def setup(self, settings: Config, mqtt_client: MqttClient) -> Runtime:
+    async def setup(
+        self, settings: Config, mqtt_client: MqttClient
+    ) -> Runtime[LockstepRunner[CombinedValues, ThrsValues, ThrsValues]]:
         logger.debug("Starting lockstep command", mode=self.mode)
         mode = lookup_mode(self.mode)
 
@@ -165,6 +174,7 @@ class LockstepCmd(BaseSettings):
                 settings,
                 mode.control_modules,
                 mode.simulation_description,
+                subscribe_device_values=False,
             )
         )
 
@@ -184,6 +194,7 @@ class LockstepCmd(BaseSettings):
             mode.control_modules,
             time_fn=simulation_module.time,
             persistence=persistence,
+            subscribe_device_values=False,
         )
 
         runner = LockstepRunner(control_modules, simulation_module, persistence)
@@ -195,7 +206,10 @@ class LockstepCmd(BaseSettings):
             simulation_module.time,
         )
         loop = ControllableLoop(
-            simulation_module.tick_duration, simulation_module.time, directive_handling
+            simulation_module.tick_duration,
+            simulation_module.time,
+            directive_handling,
+            timedelta(seconds=self.publish_interval_seconds),
         )
         await loop.clear_previous()
         if self.play:

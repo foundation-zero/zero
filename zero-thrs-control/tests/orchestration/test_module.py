@@ -14,6 +14,7 @@ from tests.orchestration.simples import (
     simple_advisory_values,
     simple_control_values,
     simple_controller_state,
+    simple_non_advisory_values,
 )
 from thrs.control.state import AutomationMode
 from thrs.orchestration.module import Module
@@ -247,6 +248,57 @@ async def test_tick_publishes_the_actuated_control_values(
     await module.tick(advisory_sensor_values)
 
     assert mock_channels.send_actuated_control_values.await_args == mock.call(actuated)
+
+
+async def test_compute_runs_control_on_the_given_actuated_values_and_sends_nothing(
+    mock_channels: mock.Mock,
+    mock_control: mock.Mock,
+    module_factory: SimpleModuleFactory,
+):
+    mock_control.initial.return_value = (
+        simple_control_values(flow=1.0),
+        simple_controller_state(),
+    )
+    actuated = simple_control_values(flow=6.0)
+    non_advisory_sensor_values = simple_non_advisory_values(flow=2.0)
+
+    module = module_factory()
+
+    tick = module.compute(non_advisory_sensor_values, actuated)
+
+    assert tick.sensor_values is non_advisory_sensor_values
+    assert tick.actuated_control_values is actuated
+    assert tick.control_values is actuated
+    assert tick.controller_state.automation_mode == AutomationMode(mode="manual")
+    assert not mock_channels.get_actuated_control_values.called
+    assert mock_channels.send_computed_values.await_count == 0
+    assert mock_channels.send_control_values.await_count == 0
+    assert mock_channels.send_controller_state.await_count == 0
+    assert mock_channels.send_actuated_control_values.await_count == 0
+
+
+async def test_send_control_updates_sends_what_the_tick_holds(
+    advisory_sensor_values: mock.Mock,
+    mock_channels: mock.Mock,
+    mock_control: mock.Mock,
+    module_factory: SimpleModuleFactory,
+):
+    mock_control.initial.return_value = (
+        simple_control_values(flow=1.0),
+        simple_controller_state(),
+    )
+    mock_channels.get_actuated_control_values.return_value = None
+    actuated = simple_control_values(flow=6.0)
+
+    module = module_factory()
+    tick = module.compute(advisory_sensor_values, actuated)
+
+    await module.send_control_updates(tick)
+
+    mock_channels.send_computed_values.assert_awaited_once_with(advisory_sensor_values)
+    mock_channels.send_control_values.assert_awaited_once_with(tick.control_values)
+    mock_channels.send_controller_state.assert_awaited_once_with(tick.controller_state)
+    mock_channels.send_actuated_control_values.assert_awaited_once_with(actuated)
 
 
 async def test_tick_publishes_no_control_values_before_any_are_actuated(

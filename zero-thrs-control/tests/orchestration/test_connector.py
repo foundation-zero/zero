@@ -367,6 +367,43 @@ class TestControlChannelsAutoclear:
         assert channels.get_manual_controls() == manual_values
         assert channels.get_manual_controls() is None
 
+    def test_without_device_values_only_the_set_topics_are_subscribed(
+        self, settings: Config
+    ):
+        listeners: list[MqttReceiveMapping[object]] = []
+        connector = mock.Mock()
+        connector._register_listener.side_effect = listeners.append
+        description = ModuleDescription(
+            SimpleInOut,
+            SimpleInOut,
+            SimpleParameters,
+            lambda _parameters, _time: mock.Mock(),
+            SimpleControllerState,
+            lambda _time: mock.Mock(),
+        )
+
+        ControlChannels(
+            connector,
+            settings,
+            "testmodule",
+            description,
+            subscribe_device_values=False,
+        )
+
+        prefix = f"{settings.mqtt_controller_topic_prefix}/testmodule"
+        suffix = settings.mqtt_controller_topic_suffix
+        assert {
+            topic for listener in listeners for topic in listener.subscribe_topics()
+        } == {
+            f"{prefix}/{type_topic}/{suffix}"
+            for type_topic in (
+                "parameters",
+                "automation-mode",
+                "manual-values",
+                "control-values",
+            )
+        }
+
 
 class TestSimulationChannels:
     def test_control_values_start_at_the_initial_values(self, settings: Config):
@@ -383,6 +420,34 @@ class TestSimulationChannels:
         )
 
         assert channels.get_control_values() == initial
+
+    def test_without_device_values_only_the_simulation_inputs_are_subscribed(
+        self, settings: Config
+    ):
+        listeners: list[MqttReceiveMapping[object]] = []
+        connector = mock.Mock()
+        connector._register_listener.side_effect = listeners.append
+
+        SimulationChannels(
+            connector,
+            settings,
+            {"module1": SimpleInOut},
+            {"module1": SimpleInOut},
+            SimpleParameters,
+            SimpleParameters,
+            initial_control_values=CombinedValues(
+                values={"module1": SimpleInOut.initial()}
+            ),
+            subscribe_device_values=False,
+        )
+
+        simulation_inputs_topic = (
+            f"{settings.mqtt_simulator_topic_prefix}/simulation-inputs/"
+            f"{settings.mqtt_simulator_topic_suffix}"
+        )
+        assert [listener.subscribe_topics() for listener in listeners] == [
+            {simulation_inputs_topic}
+        ]
 
 
 class TestCombinedMqttMapping:

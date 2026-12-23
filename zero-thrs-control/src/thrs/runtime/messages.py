@@ -20,7 +20,7 @@ class OutgoingMessage(ThrsValues, ABC):
 
 
 type SimulationStatus = Literal["available", "running", "stepping"]
-type PlaybackRate = Annotated[float, Field(ge=0.25, le=10)]
+type PlaybackRate = Annotated[float, Field(ge=0.25, le=100)]
 
 
 class SimulationStatusMessage(OutgoingMessage):

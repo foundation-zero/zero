@@ -5,11 +5,11 @@ from thrs.runtime.loop import Loop
 from thrs.runtime.runners.base import Runner
 
 
-class Runtime:
+class Runtime[R: Runner]:
     def __init__(
         self,
-        loop: Loop,
-        runner: Runner,
+        loop: Loop[R],
+        runner: R,
         connector: MqttConnector,
     ) -> None:
         self._loop = loop
