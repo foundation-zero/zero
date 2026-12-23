@@ -43,10 +43,10 @@
         "label": "Overpressure"
       },
       "heatFlow": {
-        "label": "Heat Flow"
+        "label": "Heat flow"
       },
       "maximumTemperature": {
-        "label": "Maximum Temperature"
+        "label": "Maximum temperature"
       },
       "mode": {
         "label": "Mode"
