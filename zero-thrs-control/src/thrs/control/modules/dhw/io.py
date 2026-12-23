@@ -562,12 +562,24 @@ class DhwSimulationInputs(ThrsValues):
             temperature=self.dhw_drives_supply.temperature,
         )
 
-    @computed_field(json_schema_extra=computed_meta(included_in_fmu=False))
+    @computed_field(
+        json_schema_extra=computed_meta(
+            topic_override=TopicOverride(
+                path="500000-thrs/drives/drives-temperature-recovery"
+            ),
+            included_in_fmu=False,
+        )
+    )
     @property
     def drives_temperature_recovery(self) -> sensor.TemperatureSensor:
         return sensor.TemperatureSensor(temperature=self.dhw_drives_supply.temperature)
 
-    @computed_field(json_schema_extra=computed_meta(included_in_fmu=False))
+    @computed_field(
+        json_schema_extra=computed_meta(
+            topic_override=TopicOverride(path="500000-thrs/dc/dc-flow-recovery"),
+            included_in_fmu=False,
+        )
+    )
     @property
     def dc_flow_recovery(self) -> sensor.FlowSensor:
         return sensor.FlowSensor(
@@ -575,7 +587,12 @@ class DhwSimulationInputs(ThrsValues):
             temperature=self.dhw_dc_supply.temperature,
         )
 
-    @computed_field(json_schema_extra=computed_meta(included_in_fmu=False))
+    @computed_field(
+        json_schema_extra=computed_meta(
+            topic_override=TopicOverride(path="500000-thrs/dc/dc-temperature-recovery"),
+            included_in_fmu=False,
+        )
+    )
     @property
     def dc_temperature_recovery(self) -> sensor.TemperatureSensor:
         return sensor.TemperatureSensor(temperature=self.dhw_dc_supply.temperature)
@@ -601,7 +618,11 @@ class DhwSimulationInputs(ThrsValues):
 
     @computed_field(
         json_schema_extra=computed_meta(
-            included_in_fmu=False, component_type="flow_sensor"
+            topic_override=TopicOverride(
+                path="500000-thrs/adsorption/adsorption-flow-dhw"
+            ),
+            included_in_fmu=False,
+            component_type="flow_sensor",
         )
     )
     @property
@@ -613,7 +634,11 @@ class DhwSimulationInputs(ThrsValues):
 
     @computed_field(
         json_schema_extra=computed_meta(
-            included_in_fmu=False, component_type="temperature_sensor"
+            topic_override=TopicOverride(
+                path="500000-thrs/adsorption/adsorption-temperature-waste-return"
+            ),
+            included_in_fmu=False,
+            component_type="temperature_sensor",
         )
     )
     @property
@@ -638,14 +663,25 @@ class DhwSimulationOutputs(ThrsValues):
 
     @computed_field(
         json_schema_extra=computed_meta(
-            included_in_fmu=False, component_type="flow_sensor"
+            topic_override=TopicOverride(
+                path="250000-fresh-water/hot/hot-flow-from-tank"
+            ),
+            included_in_fmu=False,
+            component_type="flow_sensor",
         )
     )
     @property
     def freshwater_hotwater_flow(self) -> sensor.FlowOnlySensor:
         return sensor.FlowOnlySensor(flow=self.dhw_freshwater_return.flow)
 
-    @computed_field(json_schema_extra=computed_meta(included_in_fmu=False))
+    @computed_field(
+        json_schema_extra=computed_meta(
+            topic_override=TopicOverride(
+                path="250000-fresh-water/hot/hot-temperature-from-tank"
+            ),
+            included_in_fmu=False,
+        )
+    )
     @property
     def freshwater_hotwater_temperature(self) -> sensor.TemperatureSensor:
         return sensor.TemperatureSensor(

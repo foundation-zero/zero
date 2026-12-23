@@ -37,6 +37,9 @@ from thrs.runtime.runners.simulator import SimulationRunner
 from thrs.simulation.fmu import Fmu
 from thrs.simulation.io_mapping import ThrsModelIoMapping, flatten_model_values
 
+TICK_START = datetime(2026, 1, 1, tzinfo=UTC)
+TICK_DURATION = timedelta(seconds=1)
+
 
 def _mock_description(control: Mock, alarms: Mock) -> Mock:
     """Stand-in ModuleDescription whose factories return the given mock control and alarms.
@@ -122,12 +125,13 @@ async def test_lockstep_runner_ticks_and_publishes_channels():
     control.mode = None
     control.manual_controls = control_values
 
-    simulation = Mock()
+    simulation = Mock(tick_duration=TICK_DURATION)
     simulation.tick.return_value = SimpleNamespace(
         sensor_values=combined_sensor_values,
         control_values=combined_control_values,
         simulation_inputs=SimpleNamespace(),
         simulation_outputs=SimpleNamespace(),
+        timestamp=TICK_START,
     )
 
     control_channels = Mock()
@@ -144,6 +148,7 @@ async def test_lockstep_runner_ticks_and_publishes_channels():
     simulation_channels = Mock()
     simulation_channels.get_simulation_inputs.return_value = None
     simulation_channels.send_device_values = AsyncMock()
+    simulation_channels.send_derived_device_values = AsyncMock()
     simulation_channels.send_simulation_inputs = AsyncMock()
     simulation_channels.send_simulation_outputs = AsyncMock()
 
@@ -218,6 +223,10 @@ async def test_lockstep_runner_ticks_and_publishes_channels():
 
     expected_inputs = SimpleNamespace()
     expected_outputs = SimpleNamespace()
+    assert (
+        simulation_channels.send_derived_device_values.await_args_list
+        == [call(expected_inputs, expected_outputs, TICK_START + TICK_DURATION)] * 3
+    )
     simulation_channels.send_simulation_inputs.assert_has_awaits(
         [call(expected_inputs), call(expected_inputs), call(expected_inputs)]
     )
@@ -310,18 +319,20 @@ async def test_simulation_runner_ticks_and_uses_inputs():
 
     mock_liveness = Mock()
 
-    simulation = Mock()
+    simulation = Mock(tick_duration=TICK_DURATION)
     simulation.tick.return_value = SimpleNamespace(
         sensor_values=sensor_values,
         control_values=control_values,
         simulation_inputs=simulation_inputs,
         simulation_outputs=simulation_outputs,
+        timestamp=TICK_START,
     )
 
     channels = Mock()
     channels.get_control_values.return_value = control_values
     channels.get_simulation_inputs.return_value = simulation_inputs
     channels.send_device_values = AsyncMock()
+    channels.send_derived_device_values = AsyncMock()
     channels.send_simulation_inputs = AsyncMock()
     channels.send_simulation_outputs = AsyncMock()
 

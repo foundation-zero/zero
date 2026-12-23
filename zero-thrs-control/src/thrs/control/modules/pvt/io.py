@@ -1676,24 +1676,6 @@ class PvtSimulationInputs(ThrsValues):
     pvt_seawater_supply: simulation.Boundary
     mode: Annotated[AmcsModeStatus, component_meta(included_in_fmu=False)]
 
-    @computed_field(
-        json_schema_extra=computed_meta(
-            included_in_fmu=False, component_type="pyranometer"
-        )
-    )
-    @property
-    def pvt_pyranometer_ps(self) -> sensor.Pyranometer:
-        return sensor.Pyranometer(irradiance=Stamped.stamp(0))
-
-    @computed_field(
-        json_schema_extra=computed_meta(
-            included_in_fmu=False, component_type="pyranometer"
-        )
-    )
-    @property
-    def pvt_pyranometer_sb(self) -> sensor.Pyranometer:
-        return sensor.Pyranometer(irradiance=Stamped.stamp(0))
-
 
 class PvtSimulationOutputs(ThrsValues):
     pvt_pcm_return: simulation.Boundary

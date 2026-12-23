@@ -17,6 +17,7 @@ from thrs.input_output.base import (
 )
 from thrs.orchestration.comms import (
     ControlChannels,
+    DerivedDeviceMqttMapping,
     DirectivesChannels,
     DirectMqttMapping,
     MergedModuleMqttMapping,
@@ -88,7 +89,7 @@ def _describe_mapping(
             for sub in mapping._mappings.values()
             for pair in _describe_mapping(config, sub)
         ]
-    if isinstance(mapping, MergedModuleMqttMapping):
+    if isinstance(mapping, (MergedModuleMqttMapping, DerivedDeviceMqttMapping)):
         return []  # Only used for simulating amcs devices
     raise TypeError(
         f"Don't know how to describe {type(mapping)!r} for the AsyncAPI spec"

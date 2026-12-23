@@ -1,5 +1,6 @@
 import json
 from collections.abc import AsyncIterator
+from datetime import UTC, datetime
 from typing import Annotated
 from unittest import mock
 
@@ -34,6 +35,7 @@ from thrs.orchestration.comms import (
     PENDING_PUBLISHES_WARNING_THRESHOLD,
     PUBLISH_TIMEOUT_SECONDS,
     ControlChannels,
+    DerivedDeviceMqttMapping,
     DirectMqttMapping,
     MergedModuleMqttMapping,
     ModuleMqttMapping,
@@ -713,6 +715,129 @@ class TestMergedModuleMqttMapping:
 
         pump_payload = json.loads(topics["base/500000-thrs/module/pump"])
         assert set(pump_payload) == {"CC_DutyPoint", "CC_OnOff"}
+
+
+class DerivedValues(ThrsValues):
+    supply: TemperatureSensor
+
+    @computed_field(
+        json_schema_extra=computed_meta(
+            topic_override=TopicOverride(path="250000-fresh-water/hot/hot-temperature")
+        )
+    )
+    @property
+    def hot_temperature(self) -> TemperatureSensor:
+        return TemperatureSensor(temperature=self.supply.temperature)
+
+    @computed_field
+    @property
+    def without_topic(self) -> TemperatureSensor:
+        return TemperatureSensor(temperature=self.supply.temperature)
+
+
+class TestDerivedDeviceMqttMapping:
+    def test_publishes_only_the_derived_values_that_name_a_topic(self):
+        mapping = DerivedDeviceMqttMapping(DerivedValues, "base")
+
+        topics = mapping.split_to_topics(
+            (
+                DerivedValues(
+                    supply=TemperatureSensor(temperature=Stamped.stamp(45.0))
+                ),
+                datetime.now(UTC),
+            )
+        )
+
+        assert mapping.topics() == {"base/250000-fresh-water/hot/hot-temperature"}
+        assert set(topics) == mapping.topics()
+        payload = json.loads(topics["base/250000-fresh-water/hot/hot-temperature"])
+        assert payload["Temperature"]["Value"] == 45.0
+
+    def test_publishes_under_the_prefix_a_derived_value_overrides(self):
+        mapping = DerivedDeviceMqttMapping(DerivedValuesWithPrefix, "base")
+
+        assert mapping.topics() == {"other/heat-pump"}
+
+    def test_two_derived_values_on_one_topic_are_refused(self):
+        with pytest.raises(ValueError, match="hot-temperature"):
+            DerivedDeviceMqttMapping(DerivedValuesSharingATopic, "base")
+
+    def test_stamps_the_derived_values_with_the_given_time(self):
+        set_at = datetime(2026, 1, 1, tzinfo=UTC)
+        tick_at = datetime(2026, 1, 1, 2, tzinfo=UTC)
+        supply = TemperatureSensor(temperature=Stamped(value=45.0, timestamp=set_at))
+
+        topics = DerivedDeviceMqttMapping(DerivedValues, "base").split_to_topics(
+            (DerivedValues(supply=supply), tick_at)
+        )
+
+        payload = json.loads(topics["base/250000-fresh-water/hot/hot-temperature"])
+        assert datetime.fromisoformat(payload["Temperature"]["TimeStamp"]) == tick_at
+
+
+class DerivedValuesWithPrefix(ThrsValues):
+    supply: TemperatureSensor
+
+    @computed_field(
+        json_schema_extra=computed_meta(
+            topic_override=TopicOverride(prefix="other", path="heat-pump")
+        )
+    )
+    @property
+    def heat_pump(self) -> TemperatureSensor:
+        return TemperatureSensor(temperature=self.supply.temperature)
+
+
+class DerivedValuesSharingATopic(DerivedValues):
+    @computed_field(
+        json_schema_extra=computed_meta(
+            topic_override=TopicOverride(path="250000-fresh-water/hot/hot-temperature")
+        )
+    )
+    @property
+    def same_temperature(self) -> TemperatureSensor:
+        return TemperatureSensor(temperature=self.supply.temperature)
+
+
+class DeviceValues(ThrsValues):
+    hot_temperature: Annotated[
+        TemperatureSensor,
+        component_meta(
+            topic_override=TopicOverride(path="250000-fresh-water/hot/hot-temperature")
+        ),
+    ]
+
+
+class TestSimulationChannelsDerivedDevices:
+    def test_derived_input_and_output_on_one_topic_are_refused(self, settings: Config):
+        with pytest.raises(ValueError, match="hot-temperature"):
+            SimulationChannels(
+                mock.Mock(),
+                settings,
+                {"module1": SimpleInOut},
+                {"module1": SimpleInOut},
+                DerivedValues,
+                DerivedValues,
+                initial_control_values=CombinedValues(
+                    values={"module1": SimpleInOut.initial()}
+                ),
+            )
+
+    def test_derived_value_on_a_topic_a_modules_device_has_is_refused(
+        self, settings: Config
+    ):
+        with pytest.raises(ValueError, match="hot-temperature"):
+            SimulationChannels(
+                mock.Mock(),
+                settings,
+                {"module1": DeviceValues},
+                {"module1": SimpleInOut},
+                DerivedValues,
+                SimpleParameters,
+                initial_control_values=CombinedValues(
+                    values={"module1": SimpleInOut.initial()}
+                ),
+            )
 
 
 def reconnecting_client(error: str) -> mock.AsyncMock:
