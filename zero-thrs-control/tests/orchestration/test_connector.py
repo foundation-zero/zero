@@ -753,6 +753,11 @@ class TestDerivedDeviceMqttMapping:
         payload = json.loads(topics["base/250000-fresh-water/hot/hot-temperature"])
         assert payload["Temperature"]["Value"] == 45.0
 
+    def test_publishes_under_the_prefix_a_derived_value_overrides(self):
+        mapping = DerivedDeviceMqttMapping(DerivedValuesWithPrefix, "base")
+
+        assert mapping.topics() == {"other/heat-pump"}
+
     def test_two_derived_values_on_one_topic_are_refused(self):
         with pytest.raises(ValueError, match="hot-temperature"):
             DerivedDeviceMqttMapping(DerivedValuesSharingATopic, "base")
@@ -768,6 +773,19 @@ class TestDerivedDeviceMqttMapping:
 
         payload = json.loads(topics["base/250000-fresh-water/hot/hot-temperature"])
         assert datetime.fromisoformat(payload["Temperature"]["TimeStamp"]) == tick_at
+
+
+class DerivedValuesWithPrefix(ThrsValues):
+    supply: TemperatureSensor
+
+    @computed_field(
+        json_schema_extra=computed_meta(
+            topic_override=TopicOverride(prefix="other", path="heat-pump")
+        )
+    )
+    @property
+    def heat_pump(self) -> TemperatureSensor:
+        return TemperatureSensor(temperature=self.supply.temperature)
 
 
 class DerivedValuesSharingATopic(DerivedValues):

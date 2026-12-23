@@ -143,7 +143,7 @@ class SimulationUnit[
         await self._channels.send_derived_device_values(
             sim_result.simulation_inputs,
             sim_result.simulation_outputs,
-            sim_result.timestamp,
+            sim_result.timestamp + self.tick_duration,
         )
         await self._channels.send_simulation_inputs(sim_result.simulation_inputs)
         await self._channels.send_simulation_outputs(sim_result.simulation_outputs)

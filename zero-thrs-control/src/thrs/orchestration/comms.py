@@ -398,9 +398,9 @@ class DerivedDeviceMqttMapping[M: ThrsValues](MqttSendMapping[tuple[M, datetime]
 
     def __init__(self, message_type: type[M], topic_prefix: str) -> None:
         self._topics = {
-            name: f"{topic_prefix}/{path}"
+            name: f"{override.prefix or topic_prefix}/{override.path}"
             for name, field in message_type.model_computed_fields.items()
-            if (path := get_topic_override(field).path) is not None
+            if (override := get_topic_override(field)).path is not None
         }
         shared = sorted(
             topic
